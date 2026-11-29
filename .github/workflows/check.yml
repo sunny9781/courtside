@@ -61,3 +61,8 @@ jobs:
             -destination "$DEST" -derivedDataPath build $EXTRA \
             CODE_SIGNING_ALLOWED=NO build > build.log 2>&1 \
             || { grep -E "error:" build.log | sort -u | head -80; tail -30 build.log; exit 1; }
+          # The Apple TV app must carry its Top Shelf add-on (2.53).
+          if [ "${{ matrix.app }}" = tv ]; then
+            test -d build/Build/Products/Debug-appletvos/CourtsideTV.app/PlugIns/CourtsideTopShelf.appex
+            echo "Top Shelf add-on is inside the Apple TV app."
+          fi
