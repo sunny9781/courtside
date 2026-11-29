@@ -74,6 +74,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.59", date: "2026-11-29", time: "13:05", title: "Top Shelf checks", changes: [
+            Change(text: "Top Shelf: writes each step to the Apple TV's log (\"CourtsideShelf\"), to find out why the Home screen isn't showing the games.", apps: tv),
+        ]),
         Release(version: "2.58", date: "2026-11-29", time: "01:00", title: "Behind the scenes", changes: [
             Change(text: "Small changes for the Google Play version of the app. Nothing changes in Courtside itself.", apps: android),
         ]),

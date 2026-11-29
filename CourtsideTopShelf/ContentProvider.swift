@@ -1,5 +1,10 @@
+import OSLog
 import TVServices
 import UIKit
+
+/// Every step goes to the log as "CourtsideShelf: …" (search for that in the Mac's Console app with the Apple TV
+/// selected), so we can see where the Top Shelf stops.
+let shelfLog = Logger(subsystem: "ca.sunny9781.courtside.tv.topshelf", category: "shelf")
 
 /// Courtside's Top Shelf: when its icon is in the top row of the Apple TV Home screen, today's games show above
 /// the icons as score cards (NBA first; NFL, soccer or any live game when there's no NBA). Selecting a card opens
@@ -8,9 +13,18 @@ import UIKit
 /// Every download has a short time limit, and something always comes back: a card per game, or one
 /// "No scores right now" card (no games, or ESPN can't be reached).
 final class ContentProvider: TVTopShelfContentProvider {
+    override init() {
+        super.init()
+        shelfLog.error("CourtsideShelf: add-on started")
+    }
+
     override func loadTopShelfContent(completionHandler: @escaping (TVTopShelfContent?) -> Void) {
+        shelfLog.error("CourtsideShelf: the Home screen asked for content")
+        let started = Date()
         Task {
             let content = await Self.content()
+            let seconds = String(format: "%.1f", Date().timeIntervalSince(started))
+            shelfLog.error("CourtsideShelf: handing back content after \(seconds, privacy: .public) s")
             completionHandler(content)
         }
     }
@@ -18,6 +32,7 @@ final class ContentProvider: TVTopShelfContentProvider {
     private static func content() async -> TVTopShelfContent {
         let pick = await Scores.todaysPick()
         let games = Array(pick.games.prefix(12))
+        shelfLog.error("CourtsideShelf: \(pick.title, privacy: .public) has \(pick.games.count, privacy: .public) games")
         guard !games.isEmpty else { return message("No scores right now") }
 
         // 2.55: the pictures are ESPN's team logos (web addresses). Cards drawn by the add-on and saved as files were
@@ -31,6 +46,7 @@ final class ContentProvider: TVTopShelfContentProvider {
                 item.displayAction = TVTopShelfAction(url: url)
                 item.playAction = TVTopShelfAction(url: url)
             }
+            shelfLog.error("CourtsideShelf: card \(caption(game), privacy: .public) image \(logoURL(game)?.absoluteString ?? "none", privacy: .public)")
             if let logo = logoURL(game) {
                 item.setImageURL(logo, for: .screenScale1x)
                 item.setImageURL(logo, for: .screenScale2x)
