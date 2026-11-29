@@ -28,6 +28,15 @@ struct ShelfGame {
 }
 
 enum Scores {
+    /// Short time limits: tvOS gives the Top Shelf only a few seconds before it shows the plain picture instead.
+    static let session: URLSession = {
+        let c = URLSessionConfiguration.ephemeral
+        c.timeoutIntervalForRequest = 4
+        c.timeoutIntervalForResource = 5
+        c.urlCache = nil
+        return URLSession(configuration: c)
+    }()
+
     struct League {
         let id: String
         let name: String
@@ -98,7 +107,7 @@ enum Scores {
         let day = DateFormatter()
         day.dateFormat = "yyyyMMdd"
         guard let url = URL(string: "https://site.api.espn.com/apis/site/v2/sports/\(league.path)/scoreboard?dates=\(day.string(from: Date()))"),
-              let (data, _) = try? await URLSession.shared.data(from: url),
+              let (data, _) = try? await session.data(from: url),
               let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let events = root["events"] as? [[String: Any]] else { return [] }
         return events.compactMap { parse($0, league: league) }
