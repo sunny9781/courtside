@@ -74,7 +74,7 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
-        Release(version: "2.54", date: "2026-11-28", time: "22:05", title: "Top Shelf, lighter", changes: [
+        Release(version: "2.54", date: "2026-11-28", time: "21:55", title: "Top Shelf, lighter", changes: [
             Change(text: "Top Shelf: the score cards are drawn in a much lighter way and every download has a short time limit, so the Home screen gets them in time instead of showing only the Courtside picture. If the cards can't be drawn you'll see team logos, and if there are no scores a single \"No scores right now\" card.", apps: tv),
         ]),
         Release(version: "2.53", date: "2026-11-28", time: "21:30", title: "Scores on the Home screen", changes: [
