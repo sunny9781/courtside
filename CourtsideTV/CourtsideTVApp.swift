@@ -1,4 +1,5 @@
 import SwiftUI
+import TVServices
 
 @main
 struct CourtsideTVApp: App {
@@ -89,6 +90,8 @@ final class TVNav: ObservableObject {
 
 struct TVRootView: View {
     @EnvironmentObject var model: AppModel
+    @EnvironmentObject var nav: TVNav
+    @State private var shelfTold = Date.distantPast
 
     var body: some View {
         ZStack {
@@ -98,6 +101,22 @@ struct TVRootView: View {
             } else {
                 TVShell()
             }
+        }
+        // A Top Shelf card (2.53): courtside://game/nba-401585123 opens that game's streams.
+        .onOpenURL { url in
+            guard url.scheme == "courtside", url.host == "game" else { return }
+            let gameID = url.lastPathComponent
+            guard !gameID.isEmpty, gameID != "/" else { return }
+            let leagueID = String(gameID.prefix { $0 != "-" })
+            nav.tab = .home
+            if League.all.contains(where: { $0.id == leagueID }) { nav.homeSelection = .league(leagueID) }
+            nav.homePath = [gameID]
+        }
+        // New scores: ask the Home screen to redraw the Top Shelf cards (at most once a minute).
+        .onChange(of: model.games) {
+            guard Date().timeIntervalSince(shelfTold) > 60 else { return }
+            shelfTold = Date()
+            TVTopShelfContentProvider.topShelfContentDidChange()
         }
     }
 }

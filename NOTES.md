@@ -2,6 +2,17 @@
 
 Read this at the start of a session. Keep it short and current.
 
+## 2.53 (2026-11-28, Apple TV Top Shelf)
+- New target `CourtsideTopShelf` (tv-app-extension, bundle ca.sunny9781.courtside.tv.topshelf, `CourtsideTopShelf/`,
+  `CourtsideTopShelf-Info.plist`), embedded in CourtsideTV ("Embed Foundation Extensions" + target dependency, ids C0A6…).
+  Self-contained (no Shared/): `Scores.swift` fetches ESPN scoreboards itself (NBA → NFL → soccer leagues → other team
+  leagues live only), `ContentProvider` draws `ShelfCard` (308 pt square, ImageRenderer ×2) to Caches/topshelf/<id>-<time>.png
+  and returns one TVTopShelfSectionedContent section. Fallback image: a team logo URL.
+- Cards link to `courtside://game/<leagueID>-<espnID>` (CFBundleURLTypes in CourtsideTV-Info.plist); TVRootView
+  `.onOpenURL` → Home, `.league(id)`, `homePath = [gameID]`. TVRootView calls `topShelfContentDidChange()` when
+  `model.games` changes (at most once a minute).
+- Only shows when Courtside is in the top row of the Home screen. Unconfirmed on the TV (first install).
+
 ## 2.9 (2026-11-20, broken Mac 2.5)
 - Mac 2.5 (mac-115) was published without Contents/MacOS/Courtside: a Changelog.swift typo failed the build, and
   `xcodebuild | tail` hid it (no pipefail), so `test -d` passed on the half-built app → "damaged or incomplete".
