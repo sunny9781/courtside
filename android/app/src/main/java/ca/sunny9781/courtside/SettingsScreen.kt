@@ -51,7 +51,7 @@ fun SettingsScreen(model: AppModel) {
         Column(Modifier.width(Theme.playerWidth).padding(bottom = topInset(model)).padding(vertical = 8.dp)
             .focusRequester(model.leftPanel).onFocusChanged { model.sideFocused = it.hasFocus }.enterAt { side[section] },
             verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            for (item in Section.entries.filter { it != Section.LITE || model.settings.slowDevice }) {
+            for (item in Section.entries.filter { (it != Section.LITE || model.settings.slowDevice) && (it != Section.VPN || !BuildConfig.PLAY) }) {
                 TvButton(onClick = { model.settingsSection = item.name }, selected = section == item,
                     onFocus = { model.settingsSection = item.name },
                     modifier = Modifier.fillMaxWidth().tracked(side, item)) { focused ->
@@ -197,7 +197,9 @@ private fun Updates(model: AppModel) {
         "Channels and guide download at 3 PM, 9 PM, 3 AM and 9 AM. Scores update every minute.",
         value = if (model.refreshWaiting) "After this stream" else if (model.loading || model.guideLoading) "Refreshing…" else null) { model.refresh(force = true) }
     val ready = Updater.readyVersion
-    if (ready != null) {
+    // TipoffTV: Google Play installs the updates, so no update buttons.
+    if (BuildConfig.PLAY) Unit
+    else if (ready != null) {
         Action("Install version $ready", "Already downloaded. Android's own screen asks you to confirm the install.") { Updater.installNow(context) }
     } else if (Updater.downloading != null) {
         Action("Downloading version ${Updater.downloading}", null,
@@ -211,6 +213,8 @@ private fun Updates(model: AppModel) {
             value = if (Updater.checking) "Checking…" else null) { scope.launch { Updater.check(context, userInitiated = true, download = false) } }
     }
     Info("Version", "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
+    if (BuildConfig.PLAY) Label("TipoffTV is a media player only. It doesn't provide, host or sell any channels or content: it plays the source you sign in with, from a provider you already have.", size = 11.sp, color = Theme.muted, maxLines = 4,
+        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))
 }
 
 @Composable

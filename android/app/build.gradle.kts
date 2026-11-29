@@ -10,7 +10,8 @@ val appVersion = (project.findProperty("appVersion") as String?) ?: "1.0"
 
 android {
     namespace = "ca.sunny9781.courtside"
-    compileSdk = 35
+    // 36: Google Play needs new apps to target Android 16 (API 36) since Aug 31, 2026 (the TipoffTV build below).
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "ca.sunny9781.courtside"
@@ -25,6 +26,8 @@ android {
     // The signing key lives in GitHub secrets (never in the code). Updates only install over the top when every
     // build is signed with the same key.
     val keystorePath = System.getenv("COURTSIDE_KEYSTORE")
+    // TipoffTV (Google Play) is signed with its own upload key; Google re-signs it for the store (Play App Signing).
+    val playKeystorePath = System.getenv("PLAY_UPLOAD_KEYSTORE")
     signingConfigs {
         create("release") {
             if (keystorePath != null) {
@@ -34,6 +37,35 @@ android {
                 keyPassword = System.getenv("COURTSIDE_KEYSTORE_PASSWORD")
             }
         }
+        create("play") {
+            if (playKeystorePath != null) {
+                storeFile = file(playKeystorePath)
+                storePassword = System.getenv("PLAY_UPLOAD_KEYSTORE_PASSWORD")
+                keyAlias = "upload"
+                keyPassword = System.getenv("PLAY_UPLOAD_KEYSTORE_PASSWORD")
+            }
+        }
+    }
+
+    // Two apps from one codebase:
+    // - sideload: Courtside, as before (GitHub downloads, its own updater, built-in VPN).
+    // - play: TipoffTV for Google Play (no updater, no VPN; Play handles updates). Its own files are in src/play.
+    flavorDimensions += "dist"
+    productFlavors {
+        create("sideload") {
+            dimension = "dist"
+            buildConfigField("String", "APP_NAME", "\"Courtside\"")
+            buildConfigField("boolean", "PLAY", "false")
+            signingConfig = if (keystorePath != null) signingConfigs.getByName("release") else signingConfigs.getByName("debug")
+        }
+        create("play") {
+            dimension = "dist"
+            applicationId = "ca.sunny9781.tipofftv"
+            targetSdk = 36
+            buildConfigField("String", "APP_NAME", "\"TipoffTV\"")
+            buildConfigField("boolean", "PLAY", "true")
+            signingConfig = if (playKeystorePath != null) signingConfigs.getByName("play") else signingConfigs.getByName("debug")
+        }
     }
 
     buildTypes {
@@ -42,7 +74,6 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = if (keystorePath != null) signingConfigs.getByName("release") else signingConfigs.getByName("debug")
         }
     }
 
@@ -83,7 +114,8 @@ dependencies {
     // QR code for "Set up from your phone" on the TV sign-in screen.
     implementation("com.google.zxing:core:3.5.3")
     // Built-in VPN (Settings › VPN): WireGuard's own Android tunnel, carrying only Courtside's traffic.
-    implementation("com.wireguard.android:tunnel:1.0.20230706")
+    // Courtside only: Google Play allows VPN code only in apps whose main purpose is a VPN.
+    "sideloadImplementation"("com.wireguard.android:tunnel:1.0.20230706")
     // Prepares the app's code for speed when it's installed (the Play Store does this for its apps; sideloaded
     // apps need this library or everything runs slower).
     implementation("androidx.profileinstaller:profileinstaller:1.4.1")

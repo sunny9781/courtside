@@ -44,7 +44,7 @@ class XtreamClient(private val creds: Credentials) {
         val conn = (URL(url).openConnection() as HttpURLConnection).apply {
             connectTimeout = 20_000
             readTimeout = timeoutMs
-            setRequestProperty("User-Agent", "Courtside")
+            setRequestProperty("User-Agent", BuildConfig.APP_NAME)
         }
         try {
             if (conn.responseCode != 200) {
@@ -95,7 +95,7 @@ class XtreamClient(private val creds: Credentials) {
         val conn = (URL(url).openConnection() as HttpURLConnection).apply {
             connectTimeout = 20_000
             readTimeout = 120_000
-            setRequestProperty("User-Agent", "Courtside")
+            setRequestProperty("User-Agent", BuildConfig.APP_NAME)
         }
         try {
             if (conn.responseCode != 200) {

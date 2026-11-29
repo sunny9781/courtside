@@ -174,8 +174,8 @@ class PhoneSetupServer(private val onLogin: suspend (Credentials) -> String?,
         </style>"""
 
     private fun page(pinValue: String, error: String?, prefill: Credentials?): String = """
-        <!doctype html><html><head><title>Courtside setup</title>$style</head><body>
-        <h1>Courtside</h1><p>Send your Xtream Codes details to the TV.</p>
+        <!doctype html><html><head><title>${BuildConfig.APP_NAME} setup</title>$style</head><body>
+        <h1>${BuildConfig.APP_NAME}</h1><p>Send your Xtream Codes details to the TV.</p>
         ${error?.let { "<div class=\"err\">${esc(it)}</div>" } ?: ""}
         <form method="post" action="/login" onsubmit="this.querySelector('button').textContent='Signing in…'">
           <label>Server</label><input name="server" type="url" inputmode="url" autocapitalize="off" autocorrect="off"
@@ -189,7 +189,7 @@ class PhoneSetupServer(private val onLogin: suspend (Credentials) -> String?,
         </form></body></html>"""
 
     private fun done(title: String = "Signed in", detail: String = "The TV is loading your channels. You can close this page."): String = """
-        <!doctype html><html><head><title>Courtside setup</title>$style</head><body style="text-align:center">
+        <!doctype html><html><head><title>${BuildConfig.APP_NAME} setup</title>$style</head><body style="text-align:center">
         <div class="ok">✓</div><h1>${esc(title)}</h1><p>${esc(detail)}</p>
         </body></html>"""
 

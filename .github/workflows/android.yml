@@ -1,8 +1,12 @@
 name: Android TV app
 
-# Every push to main that touches android/ builds the Android TV app on GitHub's Linux machines (free for this
-# public repo) and publishes it on the "android" release: Courtside.apk plus android.json, which installed apps
-# check for updates. Other branches: run it by hand with "publish" off to just check that it builds.
+# Every push to main that touches android/ builds the Android apps on GitHub's Linux machines (free for this
+# public repo):
+# - Courtside (sideload flavor): published on the "android" release as Courtside.apk plus android.json, which
+#   installed apps check for updates.
+# - TipoffTV (play flavor, Google Play): a signed app bundle (.aab), kept as this run's download ("artifact") for
+#   uploading in Play Console by hand. Never put on the public releases.
+# Other branches: run it by hand with "publish" off to just check that both build.
 on:
   push:
     branches: [main]
@@ -51,6 +55,17 @@ jobs:
             echo "PUBLISH=false" >> "$GITHUB_ENV"
           fi
 
+      - name: TipoffTV upload key
+        env:
+          PLAY_KEYSTORE_B64: ${{ secrets.PLAY_UPLOAD_KEYSTORE }}
+        run: |
+          if [ -n "$PLAY_KEYSTORE_B64" ]; then
+            echo "$PLAY_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/play-upload.jks"
+            echo "PLAY_UPLOAD_KEYSTORE=$RUNNER_TEMP/play-upload.jks" >> "$GITHUB_ENV"
+          else
+            echo "::warning::No PLAY_UPLOAD_KEYSTORE secret yet: the TipoffTV bundle is signed with a throwaway key and Play won't accept it."
+          fi
+
       - name: What's new
         run: |
           mkdir -p android/app/src/main/assets
@@ -59,6 +74,7 @@ jobs:
       - name: Build
         env:
           COURTSIDE_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          PLAY_UPLOAD_KEYSTORE_PASSWORD: ${{ secrets.PLAY_UPLOAD_KEYSTORE_PASSWORD }}
         run: |
           BUILD=$(( ${{ github.run_number }} + 1 ))
           # The version is the newest one in What's new (Shared/Changelog.swift), like the Apple apps.
@@ -66,10 +82,41 @@ jobs:
           VERSION=${VERSION:-1.0}
           echo "BUILD=$BUILD" >> "$GITHUB_ENV"
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
-          gradle -p android assembleRelease -PbuildNumber="$BUILD" -PappVersion="$VERSION" --no-daemon --stacktrace 2>&1 | tee build.log | tail -60
-          test -f android/app/build/outputs/apk/release/app-release.apk || { grep -E "^e: |error:" build.log | head -60; exit 1; }
-          cp android/app/build/outputs/apk/release/app-release.apk Courtside.apk
-          ls -lh Courtside.apk
+          gradle -p android assembleSideloadRelease bundlePlayRelease -PbuildNumber="$BUILD" -PappVersion="$VERSION" --no-daemon --stacktrace 2>&1 | tee build.log | tail -60
+          test -f android/app/build/outputs/apk/sideload/release/app-sideload-release.apk || { grep -E "^e: |error:" build.log | head -60; exit 1; }
+          test -f android/app/build/outputs/bundle/playRelease/app-play-release.aab || { grep -E "^e: |error:" build.log | head -60; exit 1; }
+          cp android/app/build/outputs/apk/sideload/release/app-sideload-release.apk Courtside.apk
+          cp android/app/build/outputs/bundle/playRelease/app-play-release.aab "TipoffTV-$VERSION-$BUILD.aab"
+          ls -lh Courtside.apk TipoffTV-*.aab
+
+      - name: TipoffTV checks
+        run: |
+          # Play rejects these: Courtside-only permissions and code must not be in the TipoffTV bundle.
+          unzip -o -q TipoffTV-*.aab 'base/manifest/AndroidManifest.xml' 'base/lib/*' -d aab || true
+          if grep -a -q "REQUEST_INSTALL_PACKAGES\|BIND_VPN_SERVICE" aab/base/manifest/AndroidManifest.xml; then
+            echo "::error::TipoffTV bundle still has the updater or VPN"; exit 1
+          fi
+          # Android 15+ phones and TVs need native libraries aligned to 16 KB pages (Play warns, later blocks).
+          python3 - <<'PY'
+          import glob, struct
+          bad = []
+          for f in glob.glob('aab/base/lib/arm64-v8a/*.so'):
+              d = open(f, 'rb').read()
+              phoff, = struct.unpack_from('<Q', d, 0x20); phentsize, phnum = struct.unpack_from('<HH', d, 0x36)
+              for i in range(phnum):
+                  ptype, = struct.unpack_from('<I', d, phoff + i * phentsize)
+                  align, = struct.unpack_from('<Q', d, phoff + i * phentsize + 0x30)
+                  if ptype == 1 and align < 16384: bad.append(f.split('/')[-1]); break
+          print("16 KB pages: " + ("all native libraries OK" if not bad else "NOT aligned: " + ", ".join(sorted(set(bad)))))
+          if bad: print("::warning::Not 16 KB aligned: " + ", ".join(sorted(set(bad))))
+          PY
+
+      - name: Keep the TipoffTV bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: TipoffTV-${{ env.VERSION }}-${{ env.BUILD }}
+          path: TipoffTV-*.aab
+          retention-days: 30
 
       - name: Publish
         if: env.PUBLISH == 'true'

@@ -478,7 +478,7 @@ fun PhoneLogin(model: AppModel, editing: Credentials? = null, onDone: (() -> Uni
         .padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Spacer(Modifier.height(40.dp))
         Icon(Icons.Filled.SportsBasketball, null, tint = Theme.accent, modifier = Modifier.size(56.dp))
-        Label("Courtside", size = 32.sp, weight = FontWeight.Bold)
+        Label(BuildConfig.APP_NAME, size = 32.sp, weight = FontWeight.Bold)
         Label(if (editing == null) "Sign in with your IPTV provider's Xtream Codes login." else "Change your Xtream Codes login.",
             size = 14.sp, color = Theme.muted, maxLines = 2, align = androidx.compose.ui.text.style.TextAlign.Center)
         Spacer(Modifier.height(4.dp))
