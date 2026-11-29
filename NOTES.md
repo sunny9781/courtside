@@ -16,7 +16,10 @@ Read this at the start of a session. Keep it short and current.
   aligned to 16 KB pages. Upload key: secrets PLAY_UPLOAD_KEYSTORE (base64) + PLAY_UPLOAD_KEYSTORE_PASSWORD,
   alias `upload`; without them the bundle is signed with a throwaway key.
 - Package ID `com.sunnysideappsca.tipofftv` (studio Sunnyside Apps). Store text, Play Console answers and the
-  privacy policy: `store/listing.md`, `store/privacy.html` (SUPPORT_EMAIL / PRIVACY_URL still to fill in).
+  privacy policy: `store/listing.md`, `store/privacy.html`. The live site (home + privacy page) is the public repo
+  `sunny9781/tipofftv` on GitHub Pages: https://sunny9781.github.io/tipofftv/privacy.html. Support:
+  sunnysideappsca@gmail.com (`PlayInfo.kt`, shown in TipoffTV's Settings). TipoffTV hides the Changelog section
+  (it's Courtside's history).
 - Demo login (2.57, both flavors): server/username/password `demo` → `Demo.kt`, no network: invented channels,
   generated guide, freely licensed HLS test videos. For Play's reviewers (App access) and screenshots.
 - Scores still come from ESPN directly during closed testing; plan: move them behind our own small server and switch

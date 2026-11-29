@@ -74,6 +74,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.58", date: "2026-11-29", time: "01:00", title: "Behind the scenes", changes: [
+            Change(text: "Small changes for the Google Play version of the app. Nothing changes in Courtside itself.", apps: android),
+        ]),
         Release(version: "2.57", date: "2026-11-29", time: "00:45", title: "Demo login", changes: [
             Change(text: "Try the app without a provider: sign in with demo as the server, username and password. Invented channels play free test videos.", apps: android),
         ]),

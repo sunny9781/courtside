@@ -47,7 +47,7 @@ fun PhoneSettings(model: AppModel) {
         }
         Column(Modifier.fillMaxWidth().background(Theme.sidebar.copy(alpha = 0.96f)).padding(vertical = 8.dp)) {
             TrailingRow {
-                for (item in PhoneSection.entries.reversed().filter { it != PhoneSection.VPN || !BuildConfig.PLAY }) {
+                for (item in PhoneSection.entries.reversed().filter { !BuildConfig.PLAY || (it != PhoneSection.VPN && it != PhoneSection.CHANGELOG) }) {
                     TouchChip(section == item, onClick = { section = item; model.settingsSection = item.name }) { color ->
                         Icon(item.icon, item.title, tint = color, modifier = Modifier.size(20.dp))
                         if (section == item) Label(item.title, size = 14.sp, weight = FontWeight.SemiBold, color = color)
@@ -297,6 +297,10 @@ private fun GeneralSection(model: AppModel) {
     }
     if (BuildConfig.PLAY) Group("About", footer = "TipoffTV is a media player only. It doesn't provide, host or sell any channels or content: it plays the source you sign in with, from a provider you already have.") {
         Line(BuildConfig.APP_NAME, "${BuildConfig.VERSION_NAME}")
+        Divider()
+        Line("Privacy policy", color = Theme.accent, onClick = { PlayInfo.open(context, "https://${PlayInfo.PRIVACY}") })
+        Divider()
+        Line("Support", PlayInfo.SUPPORT, color = Theme.accent, onClick = { PlayInfo.open(context, "mailto:${PlayInfo.SUPPORT}") })
     }
     var logOpen by remember { mutableStateOf(false) }
     Group(null, footer = "Streams opened and closed, downloads, and what the provider said was in use.") {
