@@ -74,6 +74,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.53", date: "2026-11-28", time: "21:30", title: "Scores on the Home screen", changes: [
+            Change(text: "Top Shelf: put Courtside in the top row of the Apple TV Home screen and select it to see today's games as score cards above the icons: NBA, or NFL when there's no NBA, then soccer, then anything else that's live. Live games first, with the score and network. Select a card to open that game's streams.", apps: tv),
+        ]),
         Release(version: "2.52", date: "2026-11-28", time: "10:00", title: "No show channels on game screens", changes: [
             Change(text: "Game screens no longer list channels that loop shows or films just because they carry a broadcaster's name (for example Apple TV+ Series channels under an F1 race, since Apple TV shows F1). Channels named Series, Movies, Films, Cinema, Kids or 24/7 don't count as the broadcaster.", apps: [.mac, .tv, .ios, .android]),
         ]),

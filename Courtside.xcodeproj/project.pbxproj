@@ -12,7 +12,32 @@
 		C0A300000000000000000011 /* VLCKitSPM in Frameworks */ = {isa = PBXBuildFile; productRef = C0A300000000000000000012 /* VLCKitSPM */; };
 		C0A400000000000000000003 /* GoogleCastDynamic in Frameworks */ = {isa = PBXBuildFile; productRef = C0A400000000000000000002 /* GoogleCastDynamic */; };
 		C0A500000000000000000003 /* KSPlayerUI in Frameworks */ = {isa = PBXBuildFile; productRef = C0A500000000000000000002 /* KSPlayerUI */; };
+		C0A600000000000000000011 /* CourtsideTopShelf.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = C0A600000000000000000001 /* CourtsideTopShelf.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		C0A600000000000000000013 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = C0A10000000000000000000A /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = C0A600000000000000000007;
+			remoteInfo = CourtsideTopShelf;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		C0A600000000000000000012 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				C0A600000000000000000011 /* CourtsideTopShelf.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		C0A100000000000000000001 /* Courtside.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Courtside.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -21,6 +46,8 @@
 		C0A300000000000000000002 /* CourtsideiOS-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "CourtsideiOS-Info.plist"; sourceTree = "<group>"; };
 		C0A300000000000000000001 /* CourtsideiOS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CourtsideiOS.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		C0A200000000000000000001 /* CourtsideTV.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CourtsideTV.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C0A600000000000000000001 /* CourtsideTopShelf.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = CourtsideTopShelf.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		C0A600000000000000000002 /* CourtsideTopShelf-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "CourtsideTopShelf-Info.plist"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -42,6 +69,11 @@
 		C0A300000000000000000003 /* CourtsideiOS */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = CourtsideiOS;
+			sourceTree = "<group>";
+		};
+		C0A600000000000000000003 /* CourtsideTopShelf */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = CourtsideTopShelf;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -73,6 +105,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		C0A600000000000000000004 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -83,9 +122,11 @@
 				C0A100000000000000000013 /* Shared */,
 				C0A200000000000000000003 /* CourtsideTV */,
 				C0A300000000000000000003 /* CourtsideiOS */,
+				C0A600000000000000000003 /* CourtsideTopShelf */,
 				C0A100000000000000000002 /* Info.plist */,
 				C0A200000000000000000002 /* CourtsideTV-Info.plist */,
 				C0A300000000000000000002 /* CourtsideiOS-Info.plist */,
+				C0A600000000000000000002 /* CourtsideTopShelf-Info.plist */,
 				C0A100000000000000000006 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -96,6 +137,7 @@
 				C0A100000000000000000001 /* Courtside.app */,
 				C0A200000000000000000001 /* CourtsideTV.app */,
 				C0A300000000000000000001 /* CourtsideiOS.app */,
+				C0A600000000000000000001 /* CourtsideTopShelf.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -134,10 +176,12 @@
 				C0A200000000000000000008 /* Sources */,
 				C0A200000000000000000004 /* Frameworks */,
 				C0A200000000000000000009 /* Resources */,
+				C0A600000000000000000012 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				C0A600000000000000000014 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				C0A200000000000000000003 /* CourtsideTV */,
@@ -177,6 +221,26 @@
 			productReference = C0A300000000000000000001 /* CourtsideiOS.app */;
 			productType = "com.apple.product-type.application";
 		};
+		C0A600000000000000000007 /* CourtsideTopShelf */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C0A60000000000000000000E /* Build configuration list for PBXNativeTarget "CourtsideTopShelf" */;
+			buildPhases = (
+				C0A600000000000000000008 /* Sources */,
+				C0A600000000000000000004 /* Frameworks */,
+				C0A600000000000000000009 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				C0A600000000000000000003 /* CourtsideTopShelf */,
+			);
+			name = CourtsideTopShelf;
+			productName = CourtsideTopShelf;
+			productReference = C0A600000000000000000001 /* CourtsideTopShelf.appex */;
+			productType = "com.apple.product-type.tv-app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -194,6 +258,9 @@
 						CreatedOnToolsVersion = 16.0;
 					};
 					C0A300000000000000000007 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+					C0A600000000000000000007 = {
 						CreatedOnToolsVersion = 16.0;
 					};
 				};
@@ -220,6 +287,7 @@
 				C0A100000000000000000007 /* Courtside */,
 				C0A200000000000000000007 /* CourtsideTV */,
 				C0A300000000000000000007 /* CourtsideiOS */,
+				C0A600000000000000000007 /* CourtsideTopShelf */,
 			);
 		};
 /* End PBXProject section */
@@ -240,6 +308,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		C0A300000000000000000009 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C0A600000000000000000009 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -270,7 +345,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		C0A600000000000000000008 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		C0A600000000000000000014 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = C0A600000000000000000007 /* CourtsideTopShelf */;
+			targetProxy = C0A600000000000000000013 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		C0A10000000000000000000C /* Debug */ = {
@@ -467,6 +557,62 @@
 			};
 			name = Release;
 		};
+		C0A60000000000000000000F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "CourtsideTopShelf-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Courtside;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = ca.sunny9781.courtside.tv.topshelf;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = appletvos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "appletvos appletvsimulator";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 3;
+				TVOS_DEPLOYMENT_TARGET = 17.0;
+			};
+			name = Debug;
+		};
+		C0A600000000000000000010 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "CourtsideTopShelf-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Courtside;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = ca.sunny9781.courtside.tv.topshelf;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = appletvos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "appletvos appletvsimulator";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 3;
+				TVOS_DEPLOYMENT_TARGET = 17.0;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -502,6 +648,15 @@
 			buildConfigurations = (
 				C0A30000000000000000000F /* Debug */,
 				C0A300000000000000000010 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		C0A60000000000000000000E /* Build configuration list for PBXNativeTarget "CourtsideTopShelf" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C0A60000000000000000000F /* Debug */,
+				C0A600000000000000000010 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
