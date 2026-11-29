@@ -51,7 +51,7 @@ league, team or broadcaster.
 Sports (or Video Players & Editors)
 
 ## Tags / contact
-- Email: SUPPORT_EMAIL
+- Email: sunnysideappsca@gmail.com
 - Privacy policy: PRIVACY_URL
 
 ## App access (Play Console › App content › App access)

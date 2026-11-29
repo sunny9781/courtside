@@ -8,7 +8,8 @@ on:
     # Not for Apple TV- or Android-only changes. A release always touches Shared/Changelog.swift, so that alone
     # doesn't count: an Android release (android/** + the changelog) no longer republishes an unchanged Mac app.
     paths-ignore: ["**.md", "CourtsideTV/**", "CourtsideTV-Info.plist", "scripts/tv-*.sh", "android/**",
-                   "Shared/Changelog.swift", ".github/workflows/android.yml", ".github/workflows/check.yml"]
+                   "Shared/Changelog.swift", ".github/workflows/android.yml", ".github/workflows/check.yml",
+                   "store/**"]
   workflow_dispatch:
 
 concurrency:
