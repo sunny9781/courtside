@@ -36,9 +36,7 @@ import kotlin.concurrent.thread
  * Nothing goes through the internet, and the details are never logged. A PIN (in the QR code) stops anyone else on
  * the Wi-Fi from sending a login; five wrong PINs make a new one.
  */
-class PhoneSetupServer(private val onLogin: suspend (Credentials) -> String?,
-                       /** Settings › VPN (2.33): the page takes a WireGuard config instead of the Xtream login. */
-                       private val onVpn: (suspend (String) -> String?)? = null) {
+class PhoneSetupServer(private val onLogin: suspend (Credentials) -> String?) {
     @Volatile var pin: String = newPin(); private set
     @Volatile private var socket: ServerSocket? = null
     private var wrong = 0
@@ -91,27 +89,7 @@ class PhoneSetupServer(private val onLogin: suspend (Credentials) -> String?,
         }
         when {
             method == "GET" && path == "/" ->
-                send("200 OK", if (onVpn != null) vpnPage(query["pin"].orEmpty(), null) else page(query["pin"].orEmpty(), null, null))
-            method == "POST" && path == "/vpn" && onVpn != null -> {
-                val bytes = ByteArray(length.coerceIn(0, 32768))
-                var read = 0
-                while (read < bytes.size) { val n = input.read(bytes, read, bytes.size - read); if (n < 0) break; read += n }
-                val form = parse(String(bytes, 0, read))
-                if (form["pin"]?.trim() != pin) {
-                    synchronized(this) {
-                        wrong++
-                        if (wrong >= 5) { wrong = 0; pin = newPin(); onPinChange(pin) }
-                    }
-                    send("200 OK", vpnPage("", "That PIN doesn't match the one on the TV."))
-                    return
-                }
-                val config = form["config"].orEmpty().trim()
-                if (config.isEmpty()) { send("200 OK", vpnPage(pin, "Paste the WireGuard config first.")); return }
-                ConnLog.add("Phone setup: VPN config received")
-                val error = runBlocking(Dispatchers.Main) { onVpn.invoke(config) }
-                if (error == null) send("200 OK", done("VPN config saved", "The TV is connecting to the VPN. You can close this page."))
-                else send("200 OK", vpnPage(pin, error))
-            }
+                send("200 OK", page(query["pin"].orEmpty(), null, null))
             method == "POST" && path == "/login" -> {
                 val bytes = ByteArray(length.coerceIn(0, 8192))
                 var read = 0
@@ -193,25 +171,6 @@ class PhoneSetupServer(private val onLogin: suspend (Credentials) -> String?,
         <div class="ok">✓</div><h1>${esc(title)}</h1><p>${esc(detail)}</p>
         </body></html>"""
 
-    /** Settings › VPN: paste the WireGuard config (or pick the .conf file) and send it to the TV. */
-    private fun vpnPage(pinValue: String, error: String?): String = """
-        <!doctype html><html><head><title>Courtside VPN</title>$style
-        <style>textarea{width:100%;box-sizing:border-box;min-height:220px;background:#171B22;color:#F2F4F7;
-          border:1.5px solid #2E3643;border-radius:10px;padding:12px;font:13px ui-monospace,Menlo,monospace}
-          input[type=file]{padding:10px}</style></head><body>
-        <h1>Courtside VPN</h1><p>Send a WireGuard config to the TV. Only Courtside will use it.</p>
-        ${error?.let { "<div class=\"err\">${esc(it)}</div>" } ?: ""}
-        <form method="post" action="/vpn" onsubmit="this.querySelector('button').textContent='Sending…'">
-          <label>WireGuard config (.conf file)</label>
-          <input type="file" accept=".conf,text/plain" onchange="var f=this.files[0];if(f){var r=new FileReader();
-            r.onload=function(){document.getElementById('c').value=r.result};r.readAsText(f)}">
-          <textarea id="c" name="config" autocapitalize="off" autocorrect="off" spellcheck="false"
-            placeholder="[Interface]&#10;PrivateKey = …&#10;Address = …&#10;&#10;[Peer]&#10;PublicKey = …&#10;Endpoint = …" required></textarea>
-          <label>PIN on the TV</label><input name="pin" inputmode="numeric" pattern="[0-9]*" maxlength="4"
-            value="${esc(pinValue)}" required>
-          <button type="submit">Send to TV</button>
-        </form></body></html>"""
-
     companion object {
         const val PORT = 8642
         private fun newPin() = (1000..9999).random().toString()
@@ -236,11 +195,9 @@ class PhoneSetupServer(private val onLogin: suspend (Credentials) -> String?,
 
 /** The right-hand side of the TV sign-in screen: QR code, address and PIN, while the setup page is on. */
 @Composable
-fun PhoneSetupPanel(title: String = "Or set up from your phone", onVpn: (suspend (String) -> String?)? = null,
-                    onLogin: suspend (Credentials) -> String?) {
+fun PhoneSetupPanel(title: String = "Or set up from your phone", onLogin: suspend (Credentials) -> String?) {
     val latest by rememberUpdatedState(onLogin)
-    val latestVpn by rememberUpdatedState(onVpn)
-    val server = remember { PhoneSetupServer({ latest(it) }, if (onVpn != null) { c -> latestVpn?.invoke(c) } else null) }
+    val server = remember { PhoneSetupServer({ latest(it) }) }
     var pin by remember { mutableStateOf(server.pin) }
     var started by remember { mutableStateOf(false) }
     val address = remember { PhoneSetupServer.localAddress() }
