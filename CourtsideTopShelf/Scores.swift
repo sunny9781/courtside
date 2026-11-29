@@ -106,6 +106,12 @@ enum Scores {
     }
 
     static func fetch(_ league: League) async -> [ShelfGame] {
+        let games = await fetchGames(league)
+        shelfLog.error("CourtsideShelf: ESPN \(league.name, privacy: .public): \(games.count, privacy: .public) games")
+        return games
+    }
+
+    private static func fetchGames(_ league: League) async -> [ShelfGame] {
         let day = DateFormatter()
         day.dateFormat = "yyyyMMdd"
         guard let url = URL(string: "https://site.api.espn.com/apis/site/v2/sports/\(league.path)/scoreboard?dates=\(day.string(from: Date()))"),
