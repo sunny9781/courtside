@@ -47,7 +47,7 @@ fun PhoneSettings(model: AppModel) {
         }
         Column(Modifier.fillMaxWidth().background(Theme.sidebar.copy(alpha = 0.96f)).padding(vertical = 8.dp)) {
             TrailingRow {
-                for (item in PhoneSection.entries.reversed()) {
+                for (item in PhoneSection.entries.reversed().filter { it != PhoneSection.VPN || !BuildConfig.PLAY }) {
                     TouchChip(section == item, onClick = { section = item; model.settingsSection = item.name }) { color ->
                         Icon(item.icon, item.title, tint = color, modifier = Modifier.size(20.dp))
                         if (section == item) Label(item.title, size = 14.sp, weight = FontWeight.SemiBold, color = color)
@@ -137,7 +137,7 @@ private fun AccountSection(model: AppModel) {
     if (confirm) androidx.compose.material3.AlertDialog(
         onDismissRequest = { confirm = false },
         containerColor = Theme.card,
-        title = { Label("Sign out of Courtside?", size = 18.sp, weight = FontWeight.SemiBold) },
+        title = { Label("Sign out of ${BuildConfig.APP_NAME}?", size = 18.sp, weight = FontWeight.SemiBold) },
         text = { Label("Your login is removed from this phone.", size = 14.sp, color = Theme.muted, maxLines = 3) },
         confirmButton = {
             Box(Modifier.clip(RoundedCornerShape(8.dp)).clickable { confirm = false; model.signOut() }.padding(12.dp)) {
@@ -241,13 +241,13 @@ private fun PlaybackSettings(model: AppModel) {
     val context = LocalContext.current
     var castNote by remember { mutableStateOf<String?>(null) }
     Group("Chromecast", footer = castNote ?: when {
-        Cast.disabled -> "Chromecast was turned off because it made Courtside close while starting."
+        Cast.disabled -> "Chromecast was turned off because it made ${BuildConfig.APP_NAME} close while starting."
         !Cast.ready -> "Chromecast needs Google Play services on this phone."
         else -> "Tap the Cast button on the player to play on a TV. The TV plays the provider's HLS version of the channel, and the phone's own player stops, so only one connection is used."
     }) {
         when {
             Cast.disabled -> Line("Turn Chromecast back on", color = Theme.accent, onClick = {
-                Cast.enableAgain(context); castNote = "Chromecast comes back the next time Courtside opens."
+                Cast.enableAgain(context); castNote = "Chromecast comes back the next time ${BuildConfig.APP_NAME} opens."
             })
             Cast.connected -> Line("Casting to ${Cast.deviceName}", "Stop", valueColor = Theme.accent, onClick = { Cast.disconnect() })
             else -> Line(if (Cast.routes.isEmpty()) "No Chromecasts found on this Wi-Fi" else "${Cast.routes.size} found on this Wi-Fi",
@@ -280,10 +280,12 @@ private fun GeneralSection(model: AppModel) {
             model.loading || model.guideLoading -> "Refreshing…"
             else -> "Refresh now"
         }, color = Theme.accent, onClick = { model.refresh(force = true) })
-        Divider()
         val ready = Updater.readyVersion
         val downloading = Updater.downloading
+        // TipoffTV: Google Play installs the updates, so no update buttons.
+        if (!BuildConfig.PLAY) Divider()
         when {
+            BuildConfig.PLAY -> Unit
             downloading != null -> Line("Downloading $downloading", Updater.downloadProgress?.let { "${(it * 100).toInt()}%" })
             ready != null -> Line("Install version $ready", detail = "Android's own screen asks you to confirm the install.",
                 color = Theme.accent, onClick = { Updater.installNow(context) })
@@ -292,6 +294,9 @@ private fun GeneralSection(model: AppModel) {
         }
         Divider()
         Line("Version", "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
+    }
+    if (BuildConfig.PLAY) Group("About", footer = "TipoffTV is a media player only. It doesn't provide, host or sell any channels or content: it plays the source you sign in with, from a provider you already have.") {
+        Line(BuildConfig.APP_NAME, "${BuildConfig.VERSION_NAME}")
     }
     var logOpen by remember { mutableStateOf(false) }
     Group(null, footer = "Streams opened and closed, downloads, and what the provider said was in use.") {

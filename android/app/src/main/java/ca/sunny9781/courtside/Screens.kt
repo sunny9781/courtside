@@ -118,7 +118,7 @@ fun LoginScreen(model: AppModel, editing: Credentials? = null, onDone: (() -> Un
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Label("Courtside", size = 30.sp, weight = FontWeight.Bold)
+        Label(BuildConfig.APP_NAME, size = 30.sp, weight = FontWeight.Bold)
         Spacer(Modifier.height(6.dp))
         Label(if (editing == null) "Sign in with your Xtream Codes details" else "Change your Xtream Codes details",
             size = 14.sp, color = Theme.muted)
@@ -399,7 +399,8 @@ fun NavRail(model: AppModel) {
         val ready = Updater.readyVersion
         val available = Updater.availableVersion
         var busy by remember { mutableStateOf(false) }
-        TvButton(onClick = {
+        // TipoffTV: Google Play installs the updates, so no update button.
+        if (!BuildConfig.PLAY) TvButton(onClick = {
             if (busy || Updater.downloading != null) Unit
             else if (ready != null) Updater.installNow(context)
             else if (available != null) scope.launch { Updater.check(context, userInitiated = true, download = true) }

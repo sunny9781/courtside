@@ -72,7 +72,7 @@ class MainActivity : ComponentActivity() {
         if (crashFile.exists()) runCatching {
             val text = crashFile.readText()
             val first = text.lines().getOrNull(1)?.take(110) ?: ""
-            model.notice = "Courtside closed unexpectedly last time: $first"
+            model.notice = "${BuildConfig.APP_NAME} closed unexpectedly last time: $first"
             crashFile.renameTo(java.io.File(filesDir, "crash-last.txt"))
         }
         Perf.settings = model.settings
