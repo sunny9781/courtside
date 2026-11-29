@@ -4,7 +4,7 @@ Read this at the start of a session. Keep it short and current.
 
 ## TipoffTV: the Google Play build (2026-11-29)
 - Android has two product flavors (`android/app/build.gradle.kts`): `sideload` = Courtside (GitHub APK, own updater,
-  WireGuard VPN, targetSdk 35) and `play` = TipoffTV (`ca.sunny9781.tipofftv`, targetSdk 36 as Play requires,
+  WireGuard VPN, targetSdk 35) and `play` = TipoffTV (targetSdk 36 as Play requires,
   no updater, no VPN). Shared code stays in `src/main`; `BuildConfig.APP_NAME` / `BuildConfig.PLAY` for the few
   differences in screens.
 - Courtside-only files: `src/sideload/` (Updater.kt, Vpn.kt, the install permission + FileProvider, banner).
@@ -15,6 +15,10 @@ Read this at the start of a session. Keep it short and current.
   hand. It fails if the bundle has REQUEST_INSTALL_PACKAGES or a VPN service, and warns on native libraries not
   aligned to 16 KB pages. Upload key: secrets PLAY_UPLOAD_KEYSTORE (base64) + PLAY_UPLOAD_KEYSTORE_PASSWORD,
   alias `upload`; without them the bundle is signed with a throwaway key.
+- Package ID `com.sunnysideappsca.tipofftv` (studio Sunnyside Apps). Store text, Play Console answers and the
+  privacy policy: `store/listing.md`, `store/privacy.html` (SUPPORT_EMAIL / PRIVACY_URL still to fill in).
+- Demo login (2.57, both flavors): server/username/password `demo` → `Demo.kt`, no network: invented channels,
+  generated guide, freely licensed HLS test videos. For Play's reviewers (App access) and screenshots.
 - Scores still come from ESPN directly during closed testing; plan: move them behind our own small server and switch
   that to a licensed API before production. Full plan: claude.ai project doc `claude/gridlinetv-plan.md`.
 
