@@ -11,7 +11,11 @@ Read this at the start of a session. Keep it short and current.
 - Cards link to `courtside://game/<leagueID>-<espnID>` (CFBundleURLTypes in CourtsideTV-Info.plist); TVRootView
   `.onOpenURL` → Home, `.league(id)`, `homePath = [gameID]`. TVRootView calls `topShelfContentDidChange()` when
   `model.games` changes (at most once a minute).
-- Only shows when Courtside is in the top row of the Home screen. Unconfirmed on the TV (first install).
+- Only shows when Courtside is in the top row of the Home screen.
+- 2.53 showed only the static Courtside picture on Sunny's TV (installed, top row). 2.54: UIKit drawing
+  (`ShelfCard.draw`, UIGraphicsImageRenderer) instead of SwiftUI ImageRenderer, completion-handler entry point,
+  ephemeral URLSession with 4–5 s limits, PNGs in the temp folder, max 10 cards; fallbacks: logos if drawing fails,
+  one "No scores right now" card (NBA league logo) if nothing comes back. What shows tells which step fails.
 
 ## 2.9 (2026-11-20, broken Mac 2.5)
 - Mac 2.5 (mac-115) was published without Contents/MacOS/Courtside: a Changelog.swift typo failed the build, and

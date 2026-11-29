@@ -74,6 +74,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.54", date: "2026-11-28", time: "21:55", title: "Top Shelf, lighter", changes: [
+            Change(text: "Top Shelf: the score cards are drawn in a much lighter way and every download has a short time limit, so the Home screen gets them in time instead of showing only the Courtside picture. If the cards can't be drawn you'll see team logos, and if there are no scores a single \"No scores right now\" card.", apps: tv),
+        ]),
         Release(version: "2.53", date: "2026-11-28", time: "21:30", title: "Scores on the Home screen", changes: [
             Change(text: "Top Shelf: put Courtside in the top row of the Apple TV Home screen and select it to see today's games as score cards above the icons: NBA, or NFL when there's no NBA, then soccer, then anything else that's live. Live games first, with the score and network. Select a card to open that game's streams.", apps: tv),
         ]),
