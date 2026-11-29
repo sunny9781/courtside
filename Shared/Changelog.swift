@@ -74,6 +74,10 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.61", date: "2026-11-29", time: "16:40", title: "Less flicker", changes: [
+            Change(text: "Match frame rate: 59.94 and 60 fps (and 29.97/30, 23.976/24) count as the same, so flipping between channels like those no longer makes the TV go black to switch.", apps: [.tv, .android]),
+            Change(text: "Match frame rate: leaving full screen keeps the TV's refresh rate instead of switching back (one less flicker each time). HDR still switches back on Apple TV.", apps: [.tv, .android]),
+        ]),
         Release(version: "2.60", date: "2026-11-29", time: "14:30", title: "No built-in VPN or proxy", changes: [
             Change(text: "Settings › Proxy is gone. To use a VPN, install your VPN provider's app on this device, or set one up on your router.", apps: all),
             Change(text: "Settings › VPN is gone. To use a VPN, install your VPN provider's Android TV or phone app, or set one up on your router.", apps: android),
