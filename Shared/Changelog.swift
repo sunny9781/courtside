@@ -74,7 +74,7 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
-        Release(version: "2.55", date: "2026-11-28", time: "22:15", title: "Top Shelf shows up", changes: [
+        Release(version: "2.55", date: "2026-11-28", time: "22:05", title: "Top Shelf shows up", changes: [
             Change(text: "Top Shelf: each game is now the home team's logo with the score underneath (\"Celtics 98 · Raptors 102 · Q4 5:12\" or the start time). The drawn score cards never appeared: the Home screen can't read pictures the app makes itself.", apps: tv),
         ]),
         Release(version: "2.54", date: "2026-11-28", time: "21:55", title: "Top Shelf, lighter", changes: [
