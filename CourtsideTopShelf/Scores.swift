@@ -25,6 +25,8 @@ struct ShelfGame {
     let first: ShelfTeam
     let second: ShelfTeam
     let network: String
+    /// Soccer lists the home team first ("Arsenal v Chelsea"); other sports the away team ("Celtics at Raptors").
+    var homeFirst = false
 }
 
 enum Scores {
@@ -153,7 +155,7 @@ enum Scores {
 
         return ShelfGame(id: "\(league.id)-\(id)", leagueName: league.name, start: date(event["date"] as? String),
                          state: state, detail: (type["shortDetail"] as? String) ?? "",
-                         first: first, second: second, network: network)
+                         first: first, second: second, network: network, homeFirst: league.soccer)
     }
 
     private static func string(_ v: Any?) -> String? {
