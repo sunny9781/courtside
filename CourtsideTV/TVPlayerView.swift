@@ -142,7 +142,7 @@ struct TVPlayerView: View {
         .onDisappear {
             hideTask?.cancel()
             flipTask?.cancel()
-            DisplayMatcher.reset()
+            DisplayMatcher.leaveFullScreen()
         }
     }
 
@@ -418,8 +418,17 @@ enum DisplayMatcher {
 
     static var available: Bool { manager != nil }
 
+    /// The frame rate the TV was last switched to (0 = not switched).
+    private static var lastRate: Double = 0
+    /// The HDR player switched the TV to HDR: switch back when leaving full screen.
+    private static var hdrApplied = false
+
     static func match(frameRate fps: Double, height label: String) {
         guard fps > 0, let manager, manager.isDisplayCriteriaMatchingEnabled else { return }
+        // 2.61: 59.94 and 60 (29.97 and 30, 23.976 and 24) count as the same, so flipping between them doesn't
+        // make the TV go black for a difference nobody can see.
+        if lastRate > 0, abs(fps / lastRate - 1) < 0.002 { return }
+        lastRate = fps
         let size: (Int32, Int32) = label == "4K" ? (3840, 2160) : (label == "720p" ? (1280, 720) : (1920, 1080))
         var format: CMVideoFormatDescription?
         guard CMVideoFormatDescriptionCreate(allocator: kCFAllocatorDefault, codecType: kCMVideoCodecType_H264,
@@ -431,9 +440,20 @@ enum DisplayMatcher {
     static func apply(_ criteria: AVDisplayCriteria) {
         guard let manager, manager.isDisplayCriteriaMatchingEnabled else { return }
         manager.preferredDisplayCriteria = criteria
+        hdrApplied = true
+        lastRate = 0
+    }
+
+    /// Leaving full screen: the TV keeps its frame rate (2.61: switching back made it flicker every time), but goes
+    /// back out of HDR if the HDR player switched it.
+    static func leaveFullScreen() {
+        guard hdrApplied else { return }
+        reset()
     }
 
     static func reset() {
+        hdrApplied = false
+        lastRate = 0
         guard let manager, manager.preferredDisplayCriteria != nil else { return }
         manager.preferredDisplayCriteria = nil
     }

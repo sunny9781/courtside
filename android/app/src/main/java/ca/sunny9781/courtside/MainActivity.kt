@@ -113,7 +113,9 @@ class MainActivity : ComponentActivity() {
             val channelId = model.nowPlaying?.channel?.id
             val target = androidx.compose.runtime.remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
             LaunchedEffect(full, channelId, match) {
-                if (!full || !match || channelId == null) { target.floatValue = 0f; return@LaunchedEffect }
+                if (!match) { target.floatValue = 0f; return@LaunchedEffect }
+                // 2.61: leaving full screen keeps the TV where it is (switching back made it flicker every time).
+                if (!full || channelId == null) return@LaunchedEffect
                 model.measuredFrameRate[channelId]?.takeIf { it > 0f }?.let { target.floatValue = it; return@LaunchedEffect }
                 kotlinx.coroutines.withTimeoutOrNull(1500) {
                     androidx.compose.runtime.snapshotFlow { Playback.frameRate }.first { it > 0f }
@@ -220,6 +222,12 @@ class MainActivity : ComponentActivity() {
             return
         }
         val current = display.mode
+        // 2.61: 59.94 and 60 (29.97 and 30, 23.976 and 24) count as the same: the TV stays put rather than going black
+        // for a difference of one frame every 17 seconds (flipping between a US channel and an IPTV re-encode).
+        run {
+            val ratio = current.refreshRate / fps
+            if (ratio.roundToInt() >= 1 && abs(ratio - ratio.roundToInt()) < 0.002f * ratio.roundToInt()) return
+        }
         val candidates = display.supportedModes.filter {
             it.physicalWidth == current.physicalWidth && it.physicalHeight == current.physicalHeight
         }
