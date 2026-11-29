@@ -48,8 +48,8 @@ android {
     }
 
     // Two apps from one codebase:
-    // - sideload: Courtside, as before (GitHub downloads, its own updater, built-in VPN).
-    // - play: TipoffTV for Google Play (no updater, no VPN; Play handles updates). Its own files are in src/play.
+    // - sideload: Courtside, as before (GitHub downloads, its own updater).
+    // - play: TipoffTV for Google Play (no updater; Play handles updates). Its own files are in src/play.
     flavorDimensions += "dist"
     productFlavors {
         create("sideload") {
@@ -113,9 +113,6 @@ dependencies {
     implementation("io.coil-kt:coil-compose:2.7.0")
     // QR code for "Set up from your phone" on the TV sign-in screen.
     implementation("com.google.zxing:core:3.5.3")
-    // Built-in VPN (Settings › VPN): WireGuard's own Android tunnel, carrying only Courtside's traffic.
-    // Courtside only: Google Play allows VPN code only in apps whose main purpose is a VPN.
-    "sideloadImplementation"("com.wireguard.android:tunnel:1.0.20230706")
     // Prepares the app's code for speed when it's installed (the Play Store does this for its apps; sideloaded
     // apps need this library or everything runs slower).
     implementation("androidx.profileinstaller:profileinstaller:1.4.1")

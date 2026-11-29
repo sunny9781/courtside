@@ -198,8 +198,7 @@ final class PlaybackController: ObservableObject {
             guard let self, self.currentURL == url else { return }
             self.pendingOpen = nil
             ConnLog.add("Opened \(ConnLog.stream(url))\(quiet ? " again (it froze)" : "")")
-            // Settings › Proxy: the players open it from the app's own relay, which goes through the proxy.
-            let playURL = ProxyRelay.shared.wrap(url)
+            let playURL = url
             #if canImport(VLCKitSPM)
             #if os(tvOS) && canImport(KSPlayer)
             self.usesHDRPlayer = self.wantHDR

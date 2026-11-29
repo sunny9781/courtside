@@ -74,6 +74,10 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.60", date: "2026-11-29", time: "14:30", title: "No built-in VPN or proxy", changes: [
+            Change(text: "Settings › Proxy is gone. To use a VPN, install your VPN provider's app on this device, or set one up on your router.", apps: all),
+            Change(text: "Settings › VPN is gone. To use a VPN, install your VPN provider's Android TV or phone app, or set one up on your router.", apps: android),
+        ]),
         Release(version: "2.59", date: "2026-11-29", time: "13:05", title: "Top Shelf checks", changes: [
             Change(text: "Top Shelf: writes each step to the Apple TV's log (\"CourtsideShelf\"), to find out why the Home screen isn't showing the games.", apps: tv),
         ]),

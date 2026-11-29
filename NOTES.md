@@ -4,12 +4,13 @@ Read this at the start of a session. Keep it short and current.
 
 ## TipoffTV: the Google Play build (2026-11-29)
 - Android has two product flavors (`android/app/build.gradle.kts`): `sideload` = Courtside (GitHub APK, own updater,
-  WireGuard VPN, targetSdk 35) and `play` = TipoffTV (targetSdk 36 as Play requires,
-  no updater, no VPN). Shared code stays in `src/main`; `BuildConfig.APP_NAME` / `BuildConfig.PLAY` for the few
+  targetSdk 35) and `play` = TipoffTV (targetSdk 36 as Play requires,
+  no updater). Shared code stays in `src/main`; `BuildConfig.APP_NAME` / `BuildConfig.PLAY` for the few
   differences in screens.
-- Courtside-only files: `src/sideload/` (Updater.kt, Vpn.kt, the install permission + FileProvider, banner).
-  TipoffTV's do-nothing Updater/Vpn and its banner: `src/play/`. Prefs moved to `src/main/Prefs.kt`.
-  The WireGuard library is `sideloadImplementation` only: Play allows VPN code only in VPN apps.
+- Courtside-only files: `src/sideload/` (Updater.kt, the install permission + FileProvider, banner).
+  TipoffTV's do-nothing Updater and its banner: `src/play/`. Prefs moved to `src/main/Prefs.kt`.
+- 2.60: the built-in VPN (Android) and proxy (Apple) are removed from every app; people use their VPN provider's
+  own app or a router VPN instead. Don't add them back (Play rejects VPN code in non-VPN apps).
 - CI (android.yml): `assembleSideloadRelease` (published as before) + `bundlePlayRelease`, kept as the run's
   artifact `TipoffTV-<version>-<build>.aab` (30 days; never on the public releases) and uploaded to Play Console by
   hand. It fails if the bundle has REQUEST_INSTALL_PACKAGES or a VPN service, and warns on native libraries not
@@ -52,7 +53,7 @@ Read this at the start of a session. Keep it short and current.
   download without its program or a valid signature. A Changelog-only fix doesn't republish the Mac app (paths-ignore):
   after fixing a broken Mac release, run `gh workflow run mac.yml --ref main`.
 
-## 2.33 (2026-11-22, VPN on Android, proxy on Apple)
+## 2.33 (2026-11-22, VPN on Android, proxy on Apple) — removed in 2.60
 - Android: built-in WireGuard VPN (`Vpn.kt`, lib com.wireguard.android:tunnel GoBackend). The config gets
   `IncludedApplications = ca.sunny9781.courtside` (any app list in the file is replaced), so only Courtside uses it.
   Up in MainActivity.onStart, down in onStop (no background VPN). Prefs `vpnOn` / `vpnConfig` (Vpn reads the prefs
