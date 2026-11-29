@@ -60,7 +60,7 @@ android {
         }
         create("play") {
             dimension = "dist"
-            applicationId = "ca.sunny9781.tipofftv"
+            applicationId = "com.sunnysideappsca.tipofftv"
             targetSdk = 36
             buildConfigField("String", "APP_NAME", "\"TipoffTV\"")
             buildConfigField("boolean", "PLAY", "true")

@@ -58,6 +58,7 @@ class XtreamClient(private val creds: Credentials) {
 
     /** Checks the login and returns the account details. */
     suspend fun login(): AccountInfo {
+        if (Demo.on(creds)) return Demo.account
         val text = get(apiUrl(null))
         val root = try { JSONObject(text) } catch (e: Exception) {
             throw XtreamException("The server replied with something that isn't an Xtream Codes response.")
@@ -73,6 +74,7 @@ class XtreamClient(private val creds: Credentials) {
 
     /** Live categories and channels (the movie and series lists are never fetched). */
     suspend fun live(): Pair<List<ChannelCategory>, List<Channel>> = coroutineScope {
+        if (Demo.on(creds)) return@coroutineScope Demo.categories to Demo.channels
         // One after the other, never both at once: some providers count each open request as a connection.
         val catsText = get(apiUrl("get_live_categories"), label = "categories")
         val cats = JSONArray(catsText)
@@ -146,6 +148,7 @@ class XtreamClient(private val creds: Credentials) {
      */
     suspend fun guide(wanted: Set<String>, from: Long, to: Long, progress: (read: Long, total: Long) -> Unit = { _, _ -> }):
         Map<String, List<Programme>> = withContext(Dispatchers.IO) {
+        if (Demo.on(creds)) return@withContext Demo.guide(wanted, from, to)
         Vpn.require()
         ConnLog.add("Downloading the guide")
         val conn = (URL("$base/xmltv.php?username=${enc(creds.username)}&password=${enc(creds.password)}")
@@ -177,7 +180,7 @@ class XtreamClient(private val creds: Credentials) {
     }
 
     fun streamUrl(channel: Channel, hls: Boolean): String =
-        "$base/live/${enc(creds.username)}/${enc(creds.password)}/${channel.id}.${if (hls) "m3u8" else "ts"}"
+        if (Demo.on(creds)) Demo.streamUrl(channel) else "$base/live/${enc(creds.username)}/${enc(creds.password)}/${channel.id}.${if (hls) "m3u8" else "ts"}"
 
     companion object {
         private val withZone = SimpleDateFormat("yyyyMMddHHmmss Z", Locale.US)
