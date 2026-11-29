@@ -74,6 +74,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.56", date: "2026-11-29", time: "00:15", title: "Behind the scenes", changes: [
+            Change(text: "Groundwork for a Google Play version of the app. Nothing changes in Courtside itself.", apps: android),
+        ]),
         Release(version: "2.55", date: "2026-11-28", time: "22:05", title: "Top Shelf shows up", changes: [
             Change(text: "Top Shelf: each game is now the home team's logo with the score underneath (\"Celtics 98 · Raptors 102 · Q4 5:12\" or the start time). The drawn score cards never appeared: the Home screen can't read pictures the app makes itself.", apps: tv),
         ]),
