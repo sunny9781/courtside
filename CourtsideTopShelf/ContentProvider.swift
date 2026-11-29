@@ -46,7 +46,7 @@ final class ContentProvider: TVTopShelfContentProvider {
                 item.displayAction = TVTopShelfAction(url: url)
                 item.playAction = TVTopShelfAction(url: url)
             }
-            shelfLog.error("CourtsideShelf: card \(item.title, privacy: .public) image \(logoURL(game)?.absoluteString ?? "none", privacy: .public)")
+            shelfLog.error("CourtsideShelf: card \(caption(game), privacy: .public) image \(logoURL(game)?.absoluteString ?? "none", privacy: .public)")
             if let logo = logoURL(game) {
                 item.setImageURL(logo, for: .screenScale1x)
                 item.setImageURL(logo, for: .screenScale2x)
