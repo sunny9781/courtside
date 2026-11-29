@@ -16,6 +16,11 @@ Read this at the start of a session. Keep it short and current.
   (`ShelfCard.draw`, UIGraphicsImageRenderer) instead of SwiftUI ImageRenderer, completion-handler entry point,
   ephemeral URLSession with 4–5 s limits, PNGs in the temp folder, max 10 cards; fallbacks: logos if drawing fails,
   one "No scores right now" card (NBA league logo) if nothing comes back. What shows tells which step fails.
+- 2.54 still only the static picture. Console (search "topshelf"): the extension runs, HeadBoard fetches, then
+  "Skipping content update for [ca.sunny9781.courtside.tv] because it is unchanged": HeadBoard can't use image files
+  the extension writes (tmp/Caches; forums agree: bundle files and https URLs work, generated files don't; App Groups
+  would need a paid account). 2.55: no drawing; image = home team logo via ESPN combiner (https, 400×400), score/time
+  in the item title. Drawn cards would need images served over https (e.g. a small image service).
 
 ## 2.9 (2026-11-20, broken Mac 2.5)
 - Mac 2.5 (mac-115) was published without Contents/MacOS/Courtside: a Changelog.swift typo failed the build, and
