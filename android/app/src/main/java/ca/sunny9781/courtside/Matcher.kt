@@ -345,6 +345,18 @@ object Matcher {
         return networkHomes.firstOrNull { has(nameTokens, it.first) }?.second
     }
 
+    /**
+     * Home teams whose games their Canadian network produces in 4K (2.63, Sunny): the 4K channel of TSN or Sportsnet
+     * then counts for the game without its name or guide saying so. Add teams here as they're found.
+     */
+    private val fourKHomeTeams = mapOf("nba" to setOf("raptors"))
+
+    private fun homeIn4K(game: Game) = fourKHomeTeams[game.league.id]?.contains(game.home.nickname.lowercase()) == true
+
+    /** TSN's or Sportsnet's 4K channel ("TSN 4K", "CA| TSN 4K UHD", "Sportsnet 4K", "SN 4K"). */
+    private fun isCanadian4K(c: Indexed) = "tsn" in c.tokenSet || "sportsnet" in c.tokenSet || "sn" in c.tokenSet ||
+        c.tokenSet.any { it.startsWith("tsn") && it.length > 3 && it.drop(3).all(Char::isDigit) }
+
     private fun aboutOtherSport(c: Indexed, key: GameKey): Boolean =
         c.tokenSet.any { it in key.conflicts } || tokens(c.channel.categoryName).any { it in key.conflicts }
 
@@ -497,9 +509,19 @@ object Matcher {
                 measured[cid]?.let { q = it to rankOf(it) }
                 // 4K channels mostly carry only chosen events, so the network alone isn't enough.
                 if (q.second == 4 && cid !in named && cid !in inGuide) {
-                    if (!guideAllows(c.channel, k, guide)) continue
-                    reasons.clear(); reasons += "4K version of ${broadcast[cid] ?: likely[cid] ?: ""}, not confirmed for this game"
-                    score = 1
+                    val homeFeed = homeIn4K(k.game) && isCanadian4K(c)
+                    if (!homeFeed && !guideAllows(c.channel, k, guide)) continue
+                    val network = broadcast[cid] ?: likely[cid] ?: ""
+                    reasons.clear()
+                    if (homeFeed) {
+                        // 2.63 (Sunny): these home games are produced in 4K, so the network's 4K channel counts even
+                        // when its guide doesn't name the game (TSN 4K for the Raptors).
+                        reasons += "$network 4K: ${k.game.home.nickname} home games are in 4K"
+                        score = 2
+                    } else {
+                        reasons += "4K version of $network, not confirmed for this game"
+                        score = 1
+                    }
                 }
                 // A stream whose name or guide names the game is never put away with the local stations.
                 val confirmed = cid in named || cid in inGuide
