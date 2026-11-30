@@ -6,8 +6,8 @@ import CoreMedia
 /// Full-screen player.
 /// - Swipe or press up/down: previous/next stream for this game (or channel in this category).
 /// - Click: stream information (channel, what's on, resolution, frame rate, sound) and the streams watched before
-///   (most recent on the left). Left/right picks one, click plays it; Back hides it all again.
-/// - Swipe left/right: show the info bar.
+///   (most recent on the left, with resolution, frame rate and sound). Left/right picks one, click plays it; Back
+///   hides it all again. With nothing showing, left/right flips back to the stream watched just before.
 /// - Play/Pause: pause. Back (Menu): close.
 /// A stream that fails, stops, or buffers for 10 seconds switches to the next one (USA and Canada first).
 struct TVPlayerView: View {
@@ -78,6 +78,8 @@ struct TVPlayerView: View {
                 moveInStrip(-1)
             case .right where showDetails:
                 moveInStrip(1)
+            case .left, .right:
+                flipToLast()
             default: poke()
             }
         }
@@ -186,7 +188,17 @@ struct TVPlayerView: View {
 
     // MARK: Overlays
 
-    private var recents: [NowPlaying] { model.recentStreams(besides: item, limit: 4) }
+    private var recents: [NowPlaying] { model.recentStreams(besides: item, limit: 3) }
+
+    /// 2.65: left or right (with nothing showing) flips straight back to the stream watched just before; press again
+    /// to flip back. Ignored for half a second after a flip so a swipe can't open two streams on the one connection.
+    @MainActor private static var lastFlip = Date.distantPast
+    private func flipToLast() {
+        guard let last = recents.first, Date().timeIntervalSince(Self.lastFlip) > 0.5 else { poke(); return }
+        Self.lastFlip = Date()
+        model.play(last.channel, gameTitle: last.gameTitle, lineup: last.lineup)
+        flipMessage("Back to \(last.channel.name)")
+    }
 
     /// What can be picked in the strip: -2 = Reconnect, -1 = the bin, 0… = a recent stream.
     private var stripItems: [Int] { [-2] + (recents.isEmpty ? [] : [-1] + Array(recents.indices)) }
@@ -254,22 +266,32 @@ struct TVPlayerView: View {
                 if !list.isEmpty { stripIcon("trash", picked: picked == -1) }
                 ForEach(Array(list.enumerated()), id: \.element.channel.id) { i, recent in
                     let picked = i == self.picked
-                    HStack(spacing: 14) {
-                        TVChannelIcon(url: recent.channel.icon, size: 48)
-                        VStack(alignment: .leading, spacing: 3) {
+                    let id = recent.channel.id
+                    let tags = [model.measuredQuality[id], model.measuredHDR[id],
+                                model.measuredFrameRate[id].map(PlaybackController.fpsLabel), model.measuredAudio[id]]
+                        .compactMap { $0 }.filter { !$0.isEmpty }
+                    HStack(spacing: 18) {
+                        TVChannelIcon(url: recent.channel.icon, size: 70)
+                        VStack(alignment: .leading, spacing: 4) {
                             Text(model.playerTitle(recent))
-                                .font(.system(size: 21, weight: .semibold))
+                                .font(.system(size: 25, weight: .semibold))
                                 .foregroundStyle(Theme.text)
                             Text(recent.channel.name)
-                                .font(.system(size: 17))
+                                .font(.system(size: 20))
                                 .foregroundStyle(Theme.soft)
+                            if !tags.isEmpty {
+                                HStack(spacing: 8) {
+                                    ForEach(tags, id: \.self) { TVBadge(text: $0, fill: .white.opacity(0.12), color: .white.opacity(0.85)) }
+                                }
+                                .padding(.top, 4)
+                            }
                         }
                         .lineLimit(1)
                         Spacer(minLength: 0)
                     }
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 12)
-                    .frame(width: 330, alignment: .leading)
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 16)
+                    .frame(width: 460, alignment: .leading)
                     .background(RoundedRectangle(cornerRadius: 16).fill(.black.opacity(picked ? 0.35 : 0.18)))
                     .overlay(RoundedRectangle(cornerRadius: 16).stroke(picked ? Theme.accent : .white.opacity(0.08),
                                                                      lineWidth: picked ? 4 : 1))

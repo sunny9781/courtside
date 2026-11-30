@@ -74,6 +74,10 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.65", date: "2026-11-29", time: "20:10", title: "Bigger recent streams in full screen", changes: [
+            Change(text: "Full screen: the recently watched cards (centre button) are bigger and show each stream's resolution, HDR, frame rate and sound. The 3 most recent fit across the screen.", apps: [.tv, .android]),
+            Change(text: "Full screen: with nothing showing, left or right flips straight back to the stream you watched just before. Press again to flip back.", apps: [.tv, .android]),
+        ]),
         Release(version: "2.64", date: "2026-11-29", time: "19:40", title: "Crash fix", changes: [
             Change(text: "Fixes a crash (\"FocusRequester is not initialized\"): pressing up from the corner player on a page without a left panel tried to move to a panel that wasn't there.", apps: android),
         ]),
