@@ -170,7 +170,7 @@ object BroadcastSources {
         return out
     }
 
-    // 4K in Canada (2.64)
+    // 4K in Canada (2.65)
 
     /**
      * TSN's 4K schedule (tsn.ca, "TSN 4K Broadcast Schedule"): a table of League | Date | Time (ET) | Visitor | Home |

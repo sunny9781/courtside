@@ -312,7 +312,7 @@ fun EpgScreen(model: AppModel) {
         val density = androidx.compose.ui.platform.LocalDensity.current
         val bottomGap = model.cornerBounds?.takeIf { model.pinned != null }
             ?.let { with(density) { (view.height - it.bottom).coerceAtLeast(0f).toDp() } } ?: barInset(model)
-        // 2.64: up on the first channel goes to the last, down on the last to the first.
+        // 2.65: up on the first channel goes to the last, down on the last to the first.
         val listState = androidx.compose.foundation.lazy.rememberLazyListState()
         val wrapScope = rememberCoroutineScope()
         fun wrapTo(index: Int, key: String) {

@@ -543,7 +543,7 @@ struct TVGuideChannels: View, Equatable {
             .contentMargins(.bottom, TVLayout.margin, for: .scrollContent)
             // Ends level with the bottom of the corner player (2.21, like Android), not under the now-playing bar.
             .padding(.bottom, model.pinned != nil ? TVLayout.barHeight + TVLayout.margin : 0)
-            // 2.64: up on the first channel goes to the last, down on the last to the first.
+            // 2.65: up on the first channel goes to the last, down on the last to the first.
             .onMoveCommand { direction in
                 guard channels.count > 1, let first = channels.first?.id, let last = channels.last?.id else { return }
                 let target: Int?

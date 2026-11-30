@@ -347,7 +347,7 @@ enum Matcher {
     }
 
     /// The channel's name or category names another sport's league (NBA on a hockey game).
-    /// A network's 4K feed as a broadcaster name ("TSN 4K", "Sportsnet 4K"), from BroadcastSources (2.64).
+    /// A network's 4K feed as a broadcaster name ("TSN 4K", "Sportsnet 4K"), from BroadcastSources (2.65).
     static func is4KBroadcaster(_ name: String) -> Bool {
         name.lowercased().hasSuffix(" 4k")
     }
@@ -641,7 +641,7 @@ enum Matcher {
                     guard homeFeed || guideAllows(c.channel, k, guide: guide) else { continue }
                     let network = broadcast[cid] ?? likely[cid] ?? ""
                     if homeFeed {
-                        // 2.64: the network's 4K schedule (or rule) has this game, so its 4K channel counts even when
+                        // 2.65: the network's 4K schedule (or rule) has this game, so its 4K channel counts even when
                         // its guide doesn't name the game (TSN 4K for the Raptors).
                         reasons = ["\(network): this game is in 4K"]
                         score = 2

@@ -345,7 +345,7 @@ object Matcher {
         return networkHomes.firstOrNull { has(nameTokens, it.first) }?.second
     }
 
-    /** A network's 4K feed as a broadcaster name ("TSN 4K", "Sportsnet 4K"), from BroadcastSources (2.64). */
+    /** A network's 4K feed as a broadcaster name ("TSN 4K", "Sportsnet 4K"), from BroadcastSources (2.65). */
     private fun is4KBroadcaster(name: String) = name.lowercase().endsWith(" 4k")
 
     private fun aboutOtherSport(c: Indexed, key: GameKey): Boolean =
@@ -521,7 +521,7 @@ object Matcher {
                     val network = broadcast[cid] ?: likely[cid] ?: ""
                     reasons.clear()
                     if (homeFeed) {
-                        // 2.64: the network's 4K schedule (or rule) has this game, so its 4K channel counts even when
+                        // 2.65: the network's 4K schedule (or rule) has this game, so its 4K channel counts even when
                         // its guide doesn't name the game (TSN 4K for the Raptors).
                         reasons += "$network: this game is in 4K"
                         score = 2

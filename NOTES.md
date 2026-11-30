@@ -219,7 +219,7 @@ Sports IPTV app for Xtream Codes providers. Repo `sunny9781/courtside` (public).
   are no-ops). `refreshWaiting` is never set, so the "after this stream" labels never show. Sunny accepted the risk
   for one-connection providers that count API downloads as a connection.
 
-## 2.64 Canadian 4K schedules
+## 2.65 Canadian 4K schedules
 - BroadcastSources (both platforms) reads TSN's 4K schedule page (tsn.ca/other-sports/article/tsn-4k-broadcast-
   schedule/, an HTML table League | Date "Sunday, November 29, 2026" | Time | Visitor city | Home city | Notes),
   cached 12 h as tsn-4k.html, and adds Broadcast "TSN 4K" (confirmed) to matching games (same ET date + cities).
