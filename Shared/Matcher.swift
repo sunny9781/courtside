@@ -347,18 +347,9 @@ enum Matcher {
     }
 
     /// The channel's name or category names another sport's league (NBA on a hockey game).
-    /// Home teams whose games their Canadian network produces in 4K (2.63, Sunny): the 4K channel of TSN or
-    /// Sportsnet then counts for the game without its name or guide saying so. Add teams here as they're found.
-    static let fourKHomeTeams: [String: Set<String>] = ["nba": ["raptors"]]
-
-    static func homeIn4K(_ game: Game) -> Bool {
-        fourKHomeTeams[game.league.id]?.contains(game.home.nickname.lowercased()) ?? false
-    }
-
-    /// TSN's or Sportsnet's 4K channel ("TSN 4K", "CA| TSN 4K UHD", "Sportsnet 4K", "SN 4K").
-    static func isCanadian4K(_ c: IndexedChannel) -> Bool {
-        c.tokenSet.contains("tsn") || c.tokenSet.contains("sportsnet") || c.tokenSet.contains("sn")
-            || c.tokenSet.contains(where: { $0.hasPrefix("tsn") && $0.dropFirst(3).allSatisfy(\.isNumber) })
+    /// A network's 4K feed as a broadcaster name ("TSN 4K", "Sportsnet 4K"), from BroadcastSources (2.66).
+    static func is4KBroadcaster(_ name: String) -> Bool {
+        name.lowercased().hasSuffix(" 4k")
     }
 
     static func aboutOtherSport(_ c: IndexedChannel, _ key: GameKey) -> Bool {
@@ -554,6 +545,20 @@ enum Matcher {
             }
         }
         for name in allNames {
+            // A network's 4K feed ("TSN 4K", "Sportsnet 4K", 2.64): that network's channels that are 4K.
+            if is4KBroadcaster(name) {
+                let base = String(name.dropLast(2)).trimmingCharacters(in: .whitespaces)
+                var hits = Set<Int>()
+                for a in broadcasterAliases(base) {
+                    guard let first = a.tokens.first else { continue }
+                    for c in byWord[first] ?? [] where has(c.tokens, a) && !isShowChannel(c)
+                        && (quality(c.tokenSet).rank == 4 || CategoryGrouping.isUHD(c.channel.categoryName)) {
+                        hits.insert(c.channel.id)
+                    }
+                }
+                broadcasterHits[name] = hits
+                continue
+            }
             if isCallSign(name) {
                 broadcasterHits[name] = byCallSign[name] ?? []
                 continue
@@ -587,7 +592,11 @@ enum Matcher {
             let inGuide = Set((guideHits[id] ?? []).flatMap { byEPG[$0] ?? [] })
             var broadcast: [Int: String] = [:]
             var likely: [Int: String] = [:]
-            let sources = k.game.broadcasters.map { Broadcast(name: $0, country: nil, confirmed: true) } + (extras[id] ?? [])
+            // Channels confirmed as the 4K feed carrying this game (from TSN's 4K schedule or Sportsnet's rule).
+            var fourKFeed = Set<Int>()
+            let all = k.game.broadcasters.map { Broadcast(name: $0, country: nil, confirmed: true) } + (extras[id] ?? [])
+            // 4K feeds first, so "TSN 4K" labels its channel before plain "TSN" does.
+            let sources = all.filter { is4KBroadcaster($0.name) } + all.filter { !is4KBroadcaster($0.name) }
             for b in sources {
                 let label = b.country.map { "\(b.name) (\($0))" } ?? b.name
                 for cid in broadcasterHits[b.name] ?? [] where broadcast[cid] == nil {
@@ -601,6 +610,7 @@ enum Matcher {
                     if b.confirmed {
                         broadcast[cid] = label
                         likely[cid] = nil
+                        if is4KBroadcaster(b.name) { fourKFeed.insert(cid) }
                     } else if likely[cid] == nil, guideAllows(c, k, guide: guide) {
                         likely[cid] = label
                     }
@@ -627,13 +637,13 @@ enum Matcher {
                 // showing the game isn't enough: without the teams in the channel's name or its guide, it goes with
                 // the "likely" channels at the bottom, or is left out if its guide shows something else.
                 if q.rank == 4 && !named.contains(cid) && !inGuide.contains(cid) {
-                    let homeFeed = homeIn4K(k.game) && isCanadian4K(c)
+                    let homeFeed = fourKFeed.contains(cid)
                     guard homeFeed || guideAllows(c.channel, k, guide: guide) else { continue }
                     let network = broadcast[cid] ?? likely[cid] ?? ""
                     if homeFeed {
-                        // 2.63 (Sunny): these home games are produced in 4K, so the network's 4K channel counts
-                        // even when its guide doesn't name the game (TSN 4K for the Raptors).
-                        reasons = ["\(network) 4K: \(k.game.home.nickname) home games are in 4K"]
+                        // 2.66: the network's 4K schedule (or rule) has this game, so its 4K channel counts even when
+                        // its guide doesn't name the game (TSN 4K for the Raptors).
+                        reasons = ["\(network): this game is in 4K"]
                         score = 2
                     } else {
                         reasons = ["4K version of \(network), not confirmed for this game"]

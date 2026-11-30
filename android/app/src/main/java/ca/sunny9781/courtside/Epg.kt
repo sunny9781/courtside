@@ -11,6 +11,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.nativeKeyCode
+import androidx.compose.ui.input.key.type
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.foundation.focusable
@@ -307,8 +312,29 @@ fun EpgScreen(model: AppModel) {
         val density = androidx.compose.ui.platform.LocalDensity.current
         val bottomGap = model.cornerBounds?.takeIf { model.pinned != null }
             ?.let { with(density) { (view.height - it.bottom).coerceAtLeast(0f).toDp() } } ?: barInset(model)
+        // 2.66: up on the first channel goes to the last, down on the last to the first.
+        val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+        val wrapScope = rememberCoroutineScope()
+        fun wrapTo(index: Int, key: String) {
+            wrapScope.launch {
+                listState.scrollToItem(index)
+                androidx.compose.runtime.withFrameNanos { }
+                rows.focus(key)
+            }
+        }
         Column(Modifier.weight(1f).fillMaxHeight().padding(bottom = bottomGap).clipToBounds()) { run {
-            LazyColumn(Modifier.fillMaxSize().enterAt { rows[lastRow] }, verticalArrangement = Arrangement.spacedBy(3.dp),
+            LazyColumn(Modifier.fillMaxSize().enterAt { rows[lastRow] }.onPreviewKeyEvent { e ->
+                if (searching || channels.size < 2 || e.type != androidx.compose.ui.input.key.KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                when {
+                    e.key.nativeKeyCode == android.view.KeyEvent.KEYCODE_DPAD_UP && focusedChannel == channels.first().id -> {
+                        wrapTo(channels.size, "c:${channels.last().id}"); true   // index 0 is the header
+                    }
+                    e.key.nativeKeyCode == android.view.KeyEvent.KEYCODE_DPAD_DOWN && focusedChannel == channels.last().id -> {
+                        wrapTo(0, "c:${channels.first().id}"); true
+                    }
+                    else -> false
+                }
+            }, state = listState, verticalArrangement = Arrangement.spacedBy(3.dp),
                 contentPadding = PaddingValues(top = 6.dp, bottom = 0.dp)) {
                 item(key = "header") {
                     GuideHeader(if (searching) "Results for “$hitsFor”" else (selected?.name ?: ""), start, now)

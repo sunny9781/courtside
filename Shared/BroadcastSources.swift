@@ -21,7 +21,11 @@ enum BroadcastSources {
         async let nhl = nhlBroadcasts(games.filter { $0.league.id == "nhl" }, now: now)
         async let nba = nbaBroadcasts(games.filter { $0.league.id == "nba" })
         async let mlb = mlbBroadcasts(games.filter { $0.league.id == "mlb" }, now: now)
+        async let tsn = tsn4KBroadcasts(games)
+        let tsn4K = await tsn
         let confirmed = (await nhl).merging(await nba, uniquingKeysWith: +).merging(await mlb, uniquingKeysWith: +)
+            .merging(tsn4K.games, uniquingKeysWith: +)
+            .merging(sportsnet4K(games, tsn: tsn4K), uniquingKeysWith: +)
 
         // Confirmed entries replace a "usually on" guess for the same network.
         for (id, list) in confirmed {
@@ -97,6 +101,110 @@ enum BroadcastSources {
         }
         guard let data = try? Data(contentsOf: file) else { return nil }
         return try? JSONSerialization.jsonObject(with: data)
+    }
+
+    // MARK: 4K in Canada (2.66)
+
+    /// TSN's 4K schedule (tsn.ca, "TSN 4K Broadcast Schedule"): a table of League | Date | Time (ET) | Visitor | Home
+    /// | Notes, teams by city ("Denver", "Toronto"). Every row is a game TSN airs in 4K. Cached for 12 hours.
+    /// `loaded` is false when the page couldn't be read (then Sportsnet's rule below covers both networks).
+    private static func tsn4KBroadcasts(_ games: [Game]) async -> (games: [String: [Broadcast]], loaded: Bool) {
+        let wanted = games.filter { ["nhl", "nba", "cfl"].contains($0.league.id) || $0.league.sport == .hockey }
+        guard !wanted.isEmpty, let html = await tsn4KPage() else { return ([:], false) }
+        var out: [String: [Broadcast]] = [:]
+        for row in tableRows(html) where row.count >= 5 {
+            guard let day = parseLongDate(row[1]) else { continue }
+            let away = row[3].lowercased(), home = row[4].lowercased()
+            guard !home.isEmpty, !away.isEmpty else { continue }
+            for g in wanted where sportsDayString(g.start) == day && sameCity(g.home, home) && sameCity(g.away, away) {
+                out[g.id] = [Broadcast(name: "TSN 4K", country: "Canada", confirmed: true)]
+            }
+        }
+        return (out, true)
+    }
+
+    private static func tsn4KPage() async -> String? {
+        let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+        let file = caches.appendingPathComponent("Courtside", isDirectory: true).appendingPathComponent("tsn-4k.html")
+        let fresh = ((try? file.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate)
+            .map { Date().timeIntervalSince($0) < 12 * 3600 } ?? false
+        if !fresh, let url = URL(string: "https://www.tsn.ca/other-sports/article/tsn-4k-broadcast-schedule/") {
+            var request = URLRequest(url: url)
+            request.timeoutInterval = 20
+            request.setValue("Mozilla/5.0 (Macintosh) Courtside", forHTTPHeaderField: "User-Agent")
+            if let result = try? await URLSession.shared.data(for: request),
+               (result.1 as? HTTPURLResponse)?.statusCode == 200, result.0.count > 1000 {
+                try? FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+                try? result.0.write(to: file, options: .atomic)
+            }
+        }
+        guard let data = try? Data(contentsOf: file) else { return nil }
+        return String(data: data, encoding: .utf8)
+    }
+
+    /// Sportsnet publishes no 4K schedule, but every Raptors home game is in 4K (split with TSN: a home game not
+    /// on TSN's 4K list is Sportsnet's) and so is every Blue Jays home game.
+    private static func sportsnet4K(_ games: [Game], tsn: (games: [String: [Broadcast]], loaded: Bool)) -> [String: [Broadcast]] {
+        var out: [String: [Broadcast]] = [:]
+        for g in games {
+            let home = g.home.name.lowercased()
+            if g.league.id == "nba", home.contains("raptors") {
+                if tsn.games[g.id] == nil { out[g.id] = [Broadcast(name: "Sportsnet 4K", country: "Canada", confirmed: true)] }
+                // TSN's page couldn't be read: either network may have it.
+                if !tsn.loaded { out[g.id, default: []].append(Broadcast(name: "TSN 4K", country: "Canada", confirmed: true)) }
+            } else if g.league.id == "mlb", home.contains("blue jays") {
+                out[g.id] = [Broadcast(name: "Sportsnet 4K", country: "Canada", confirmed: true)]
+            }
+        }
+        return out
+    }
+
+    /// The cells of each table row, tags stripped ("<tr><td>NBA</td><td>Sunday, November 29, 2026</td>…").
+    static func tableRows(_ html: String) -> [[String]] {
+        var rows: [[String]] = []
+        for chunk in html.components(separatedBy: "<tr").dropFirst() {
+            let row = chunk.components(separatedBy: "</tr>")[0]
+            let cells = row.components(separatedBy: "<td").dropFirst().map { cell -> String in
+                let inner = cell.components(separatedBy: "</td>")[0]
+                let text = (inner.firstIndex(of: ">").map { String(inner[inner.index(after: $0)...]) } ?? inner)
+                    .replacingOccurrences(of: "<[^>]+>", with: "", options: .regularExpression)
+                    .replacingOccurrences(of: "&nbsp;", with: " ").replacingOccurrences(of: "&amp;", with: "&")
+                return text.trimmingCharacters(in: .whitespacesAndNewlines)
+            }
+            if !cells.isEmpty { rows.append(cells) }
+        }
+        return rows
+    }
+
+    /// "Sunday, November 29, 2026" or "Thursday, December 03, 2026" → "2026-11-29".
+    static func parseLongDate(_ text: String) -> String? {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.timeZone = TimeZone(identifier: "America/New_York")
+        let cleaned = text.replacingOccurrences(of: ".", with: "").trimmingCharacters(in: .whitespaces)
+        for format in ["EEEE, MMMM d, yyyy", "EEEE, MMM d, yyyy", "MMMM d, yyyy"] {
+            f.dateFormat = format
+            if let d = f.date(from: cleaned) {
+                f.dateFormat = "yyyy-MM-dd"
+                return f.string(from: d)
+            }
+        }
+        return nil
+    }
+
+    private static func sportsDayString(_ start: Date?) -> String? {
+        guard let start else { return nil }
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.timeZone = TimeZone(identifier: "America/New_York")
+        f.dateFormat = "yyyy-MM-dd"
+        return f.string(from: start)
+    }
+
+    /// "Toronto" matches the Toronto Raptors / Maple Leafs; "Utah" the Utah Mammoth.
+    private static func sameCity(_ team: Team, _ city: String) -> Bool {
+        let location = team.location.lowercased(), name = team.name.lowercased()
+        return location == city || name.hasPrefix(city) || (!location.isEmpty && city.hasPrefix(location))
     }
 
     // MARK: MLB (statsapi.mlb.com)

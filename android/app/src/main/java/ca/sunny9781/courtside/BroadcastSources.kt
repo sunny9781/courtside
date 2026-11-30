@@ -36,8 +36,10 @@ object BroadcastSources {
                 val nhl = async { runCatching { nhl(games.filter { it.league.id == "nhl" }, now) }.getOrDefault(emptyMap()) }
                 val nba = async { runCatching { nba(context, games.filter { it.league.id == "nba" }) }.getOrDefault(emptyMap()) }
                 val mlb = async { runCatching { mlb(games.filter { it.league.id == "mlb" }, now) }.getOrDefault(emptyMap()) }
+                val tsn = async { runCatching { tsn4K(context, games) }.getOrDefault(emptyMap<String, List<Broadcast>>() to false) }
+                val tsn4K = tsn.await()
                 val all = HashMap<String, MutableList<Broadcast>>()
-                for (part in listOf(nhl.await(), nba.await(), mlb.await())) {
+                for (part in listOf(nhl.await(), nba.await(), mlb.await(), tsn4K.first, sportsnet4K(games, tsn4K))) {
                     for ((id, list) in part) all.getOrPut(id) { mutableListOf() }.addAll(list)
                 }
                 all
@@ -166,6 +168,95 @@ object BroadcastSources {
             }
         }
         return out
+    }
+
+    // 4K in Canada (2.66)
+
+    /**
+     * TSN's 4K schedule (tsn.ca, "TSN 4K Broadcast Schedule"): a table of League | Date | Time (ET) | Visitor | Home |
+     * Notes, teams by city. Every row is a game TSN airs in 4K. Cached for 12 hours. The flag is false when the page
+     * couldn't be read (then Sportsnet's rule covers both networks).
+     */
+    private fun tsn4K(context: Context, games: List<Game>): Pair<Map<String, List<Broadcast>>, Boolean> {
+        val wanted = games.filter { it.league.id in setOf("nhl", "nba", "cfl") || it.league.sport == Sport.HOCKEY }
+        if (wanted.isEmpty()) return emptyMap<String, List<Broadcast>>() to false
+        val file = File(context.cacheDir, "tsn-4k.html")
+        val fresh = file.exists() && System.currentTimeMillis() - file.lastModified() < 12 * 3600_000L
+        if (!fresh) runCatching {
+            val text = get("https://www.tsn.ca/other-sports/article/tsn-4k-broadcast-schedule/")
+            if (text != null && text.length > 1000) {
+                val tmp = File(context.cacheDir, "tsn-4k.html.tmp")
+                tmp.writeText(text)
+                tmp.renameTo(file)
+            }
+        }
+        if (!file.exists()) return emptyMap<String, List<Broadcast>>() to false
+        val out = HashMap<String, List<Broadcast>>()
+        val dayOf = dayFormat("yyyy-MM-dd", "America/New_York")
+        for (row in tableRows(file.readText())) {
+            if (row.size < 5) continue
+            val day = parseLongDate(row[1]) ?: continue
+            val away = row[3].lowercase()
+            val home = row[4].lowercase()
+            if (home.isEmpty() || away.isEmpty()) continue
+            for (g in wanted) {
+                val start = g.start ?: continue
+                if (dayOf.format(java.util.Date(start)) == day && sameCity(g.home, home) && sameCity(g.away, away))
+                    out[g.id] = listOf(Broadcast("TSN 4K", "Canada", true))
+            }
+        }
+        return out to true
+    }
+
+    /**
+     * Sportsnet publishes no 4K schedule, but every Raptors home game is in 4K (split with TSN: a home game not on
+     * TSN's 4K list is Sportsnet's) and so is every Blue Jays home game.
+     */
+    private fun sportsnet4K(games: List<Game>, tsn: Pair<Map<String, List<Broadcast>>, Boolean>): Map<String, List<Broadcast>> {
+        val out = HashMap<String, MutableList<Broadcast>>()
+        for (g in games) {
+            val home = g.home.name.lowercase()
+            if (g.league.id == "nba" && "raptors" in home) {
+                if (g.id !in tsn.first) out.getOrPut(g.id) { mutableListOf() } += Broadcast("Sportsnet 4K", "Canada", true)
+                // TSN's page couldn't be read: either network may have it.
+                if (!tsn.second) out.getOrPut(g.id) { mutableListOf() } += Broadcast("TSN 4K", "Canada", true)
+            } else if (g.league.id == "mlb" && "blue jays" in home) {
+                out[g.id] = mutableListOf(Broadcast("Sportsnet 4K", "Canada", true))
+            }
+        }
+        return out
+    }
+
+    /** The cells of each table row, tags stripped. */
+    fun tableRows(html: String): List<List<String>> {
+        val rows = mutableListOf<List<String>>()
+        for (chunk in html.split("<tr").drop(1)) {
+            val row = chunk.substringBefore("</tr>")
+            val cells = row.split("<td").drop(1).map { cell ->
+                val inner = cell.substringBefore("</td>")
+                inner.substringAfter(">", inner).replace(Regex("<[^>]+>"), "")
+                    .replace("&nbsp;", " ").replace("&amp;", "&").trim()
+            }
+            if (cells.isNotEmpty()) rows += cells
+        }
+        return rows
+    }
+
+    /** "Sunday, November 29, 2026" or "Thursday, December 03, 2026" → "2026-11-29". */
+    fun parseLongDate(text: String): String? {
+        val cleaned = text.replace(".", "").trim()
+        for (pattern in listOf("EEEE, MMMM d, yyyy", "EEEE, MMM d, yyyy", "MMMM d, yyyy")) {
+            val parsed = runCatching { dayFormat(pattern, "America/New_York").parse(cleaned) }.getOrNull() ?: continue
+            return dayFormat("yyyy-MM-dd", "America/New_York").format(parsed)
+        }
+        return null
+    }
+
+    /** "Toronto" matches the Toronto Raptors / Maple Leafs; "Utah" the Utah Mammoth. */
+    private fun sameCity(team: Team, city: String): Boolean {
+        val location = team.location.lowercase()
+        val name = team.name.lowercase()
+        return location == city || name.startsWith(city) || (location.isNotEmpty() && city.startsWith(location))
     }
 
     // Helpers

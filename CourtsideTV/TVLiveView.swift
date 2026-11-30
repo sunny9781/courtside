@@ -505,6 +505,7 @@ struct TVGuideChannels: View, Equatable {
         TimelineView(.everyMinute) { context in
             let now = context.date
             let start = TVGuide.windowStart(now)
+            ScrollViewReader { proxy in
             ScrollView(.vertical) {
                 LazyVStack(alignment: .leading, spacing: 6) {
                     TVGuideHeader(title: title, start: start, now: now)
@@ -520,6 +521,7 @@ struct TVGuideChannels: View, Equatable {
                         }
                         .buttonStyle(TVGuideButtonStyle())
                         .focused($focusedChannel, equals: channel.id)
+                        .id(channel.id)
                         .contextMenu {
                             WatchAlongsideButton(channel: channel)
                             let on = model.isFavorite(channel: channel.id)
@@ -541,6 +543,23 @@ struct TVGuideChannels: View, Equatable {
             .contentMargins(.bottom, TVLayout.margin, for: .scrollContent)
             // Ends level with the bottom of the corner player (2.21, like Android), not under the now-playing bar.
             .padding(.bottom, model.pinned != nil ? TVLayout.barHeight + TVLayout.margin : 0)
+            // 2.66: up on the first channel goes to the last, down on the last to the first.
+            .onMoveCommand { direction in
+                guard channels.count > 1, let first = channels.first?.id, let last = channels.last?.id else { return }
+                let target: Int?
+                switch direction {
+                case .up where focusedChannel == first: target = last
+                case .down where focusedChannel == last: target = first
+                default: target = nil
+                }
+                guard let target else { return }
+                proxy.scrollTo(target, anchor: direction == .up ? .bottom : .top)
+                Task { @MainActor in
+                    try? await Task.sleep(for: .milliseconds(60))
+                    focusedChannel = target
+                }
+            }
+            }
         }
         // Back from full screen: focus goes back to the channel you were watching.
         .onChange(of: model.nowPlaying == nil) {
