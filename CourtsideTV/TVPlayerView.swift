@@ -45,6 +45,10 @@ struct TVPlayerView: View {
 
             statusOverlay
 
+            // 2.66: clicking left/right on the remote (not swiping) flips back to the last stream.
+            TVArrowClick { _ in if !showDetails { flipToLast() } }
+                .frame(width: 0, height: 0)
+
             VStack(spacing: 0) {
                 if showDetails {
                     recentStrip
@@ -78,8 +82,6 @@ struct TVPlayerView: View {
                 moveInStrip(-1)
             case .right where showDetails:
                 moveInStrip(1)
-            case .left, .right:
-                flipToLast()
             default: poke()
             }
         }
@@ -188,9 +190,9 @@ struct TVPlayerView: View {
 
     // MARK: Overlays
 
-    private var recents: [NowPlaying] { model.recentStreams(besides: item, limit: 3) }
+    private var recents: [NowPlaying] { model.recentStreams(besides: item, limit: 10) }
 
-    /// 2.65: left or right (with nothing showing) flips straight back to the stream watched just before; press again
+    /// 2.65: left or right click (with nothing showing; 2.66: not a swipe) flips straight back to the stream watched just before; press again
     /// to flip back. Ignored for half a second after a flip so a swipe can't open two streams on the one connection.
     @MainActor private static var lastFlip = Date.distantPast
     private func flipToLast() {
@@ -260,27 +262,29 @@ struct TVPlayerView: View {
                  : "RECENTLY WATCHED · CLICK TO SWITCH")
                 .font(.system(size: 17, weight: .bold))
                 .foregroundStyle(Theme.muted)
+            ScrollViewReader { proxy in
+            ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 18) {
                 // Reconnect, then the bin (clears the list).
-                stripIcon("arrow.clockwise", picked: picked == -2)
-                if !list.isEmpty { stripIcon("trash", picked: picked == -1) }
+                stripIcon("arrow.clockwise", picked: picked == -2).id(-2)
+                if !list.isEmpty { stripIcon("trash", picked: picked == -1).id(-1) }
                 ForEach(Array(list.enumerated()), id: \.element.channel.id) { i, recent in
                     let picked = i == self.picked
                     let id = recent.channel.id
                     let tags = [model.measuredQuality[id], model.measuredHDR[id],
                                 model.measuredFrameRate[id].map(PlaybackController.fpsLabel), model.measuredAudio[id]]
                         .compactMap { $0 }.filter { !$0.isEmpty }
-                    HStack(spacing: 18) {
-                        TVChannelIcon(url: recent.channel.icon, size: 70)
+                    HStack(spacing: 14) {
+                        TVChannelIcon(url: recent.channel.icon, size: 56)
                         VStack(alignment: .leading, spacing: 4) {
                             Text(model.playerTitle(recent))
-                                .font(.system(size: 25, weight: .semibold))
+                                .font(.system(size: 22, weight: .semibold))
                                 .foregroundStyle(Theme.text)
                             Text(recent.channel.name)
-                                .font(.system(size: 20))
+                                .font(.system(size: 18))
                                 .foregroundStyle(Theme.soft)
                             if !tags.isEmpty {
-                                HStack(spacing: 8) {
+                                HStack(spacing: 6) {
                                     ForEach(tags, id: \.self) { TVBadge(text: $0, fill: .white.opacity(0.12), color: .white.opacity(0.85)) }
                                 }
                                 .padding(.top, 4)
@@ -289,15 +293,24 @@ struct TVPlayerView: View {
                         .lineLimit(1)
                         Spacer(minLength: 0)
                     }
-                    .padding(.horizontal, 20)
-                    .padding(.vertical, 16)
-                    .frame(width: 460, alignment: .leading)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 14)
+                    .frame(width: 360, alignment: .leading)
                     .background(RoundedRectangle(cornerRadius: 16).fill(.black.opacity(picked ? 0.35 : 0.18)))
                     .overlay(RoundedRectangle(cornerRadius: 16).stroke(picked ? Theme.accent : .white.opacity(0.08),
                                                                      lineWidth: picked ? 4 : 1))
                     .scaleEffect(picked ? 1.04 : 1)
                     .animation(.easeOut(duration: 0.15), value: recentIndex)
+                    .id(i)
                 }
+            }
+            .padding(.horizontal, 6)
+            .padding(.vertical, 8)
+            }
+            // 2.66: 4 cards fit; up to 10 scroll into view as left/right moves along.
+            .scrollDisabled(true)
+            .onChange(of: picked) { _, now in withAnimation(.easeOut(duration: 0.2)) { proxy.scrollTo(now) } }
+            .onAppear { proxy.scrollTo(picked) }
             }
         }
         .padding(.horizontal, 80)

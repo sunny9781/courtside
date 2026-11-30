@@ -15,6 +15,10 @@ import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.gestures.animateScrollBy
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -565,7 +569,7 @@ fun FullScreenPlayer(model: AppModel, item: NowPlaying) {
     var showDetails by remember { mutableStateOf(false) }
     var detailsTick by remember { mutableIntStateOf(0) }
     LaunchedEffect(detailsTick) { if (showDetails) { delay(8000); showDetails = false } }
-    val recents = model.recentStreams(item, limit = 3)
+    val recents = model.recentStreams(item, limit = 10)
     // What's picked in the strip: -2 = Reconnect, -1 = the bin, 0… = a recent stream.
     var recentIndex by remember { mutableIntStateOf(0) }
     val stripItems = listOf(-2) + (if (recents.isEmpty()) emptyList() else listOf(-1) + recents.indices)
@@ -696,11 +700,24 @@ fun FullScreenPlayer(model: AppModel, item: NowPlaying) {
                     -1 -> "CLEAR RECENT STREAMS · OK"
                     else -> "RECENTLY WATCHED · OK TO SWITCH"
                 }, size = 9.sp, weight = FontWeight.Bold, color = Theme.muted)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    ReconnectButton(picked = picked == -2)
-                    if (recents.isNotEmpty()) ClearRecentButton(picked = picked == -1)
-                    recents.forEachIndexed { i, r ->
-                        RecentCard(model, r, picked = i == picked, width = 240.dp)
+                // 2.66: 4 cards fit across; up to 10 scroll into view as left/right moves along.
+                val stripState = rememberLazyListState()
+                LaunchedEffect(picked) {
+                    val at = stripItems.indexOf(picked).coerceAtLeast(0)
+                    val info = stripState.layoutInfo
+                    val seen = info.visibleItemsInfo.firstOrNull { it.index == at }
+                    when {
+                        seen == null -> stripState.animateScrollToItem(at)
+                        seen.offset < info.viewportStartOffset -> stripState.animateScrollBy((seen.offset - info.viewportStartOffset).toFloat())
+                        seen.offset + seen.size > info.viewportEndOffset ->
+                            stripState.animateScrollBy((seen.offset + seen.size - info.viewportEndOffset).toFloat())
+                    }
+                }
+                LazyRow(state = stripState, userScrollEnabled = false, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    this.item { ReconnectButton(picked = picked == -2) }
+                    if (recents.isNotEmpty()) this.item { ClearRecentButton(picked = picked == -1) }
+                    itemsIndexed(recents, key = { _, r -> r.channel.id }) { i, r ->
+                        RecentCard(model, r, picked = i == picked, width = 190.dp)
                     }
                 }
             }
@@ -762,13 +779,14 @@ fun RecentCard(model: AppModel, recent: NowPlaying, picked: Boolean, width: andr
     Row(modifier.width(width).clip(RoundedCornerShape(12.dp))
         .background(Color.Black.copy(alpha = if (picked) 0.4f else 0.22f))
         .border(if (picked) 2.dp else 1.dp, if (picked) Theme.accent else Color.White.copy(alpha = 0.08f), RoundedCornerShape(12.dp))
-        .padding(horizontal = 11.dp, vertical = 9.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        ChannelIcon(recent.channel.icon, 34.dp)
+        .padding(horizontal = 10.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        ChannelIcon(recent.channel.icon, 28.dp)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Label(model.playerTitle(recent), size = 13.sp, weight = FontWeight.SemiBold, color = Color.White, maxLines = 1)
-            Label(recent.channel.name, size = 11.sp, color = Color.White.copy(alpha = 0.7f), maxLines = 1)
-            if (tags.isNotEmpty()) Row(Modifier.padding(top = 2.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            Label(model.playerTitle(recent), size = 12.sp, weight = FontWeight.SemiBold, color = Color.White, maxLines = 1)
+            Label(recent.channel.name, size = 10.sp, color = Color.White.copy(alpha = 0.7f), maxLines = 1)
+            if (tags.isNotEmpty()) Row(Modifier.padding(top = 2.dp).horizontalScroll(rememberScrollState(), enabled = false),
+                horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 tags.forEach { Badge(it, fill = Color.White.copy(alpha = 0.12f), color = Color.White.copy(alpha = 0.85f)) }
             }
         }

@@ -183,3 +183,40 @@ struct TVPlayPauseHold: UIViewRepresentable {
         }
     }
 }
+
+/// Clicks of the remote's left/right (the clickpad's edge or the arrow buttons), not swipes: `onMoveCommand` can't
+/// tell them apart, so a light swipe used to flip streams (2.66). Calls back with -1 for left, 1 for right.
+struct TVArrowClick: UIViewRepresentable {
+    let action: (Int) -> Void
+
+    func makeUIView(context: Context) -> ClickView {
+        let view = ClickView()
+        view.action = action
+        view.isUserInteractionEnabled = false
+        return view
+    }
+
+    func updateUIView(_ view: ClickView, context: Context) { view.action = action }
+
+    final class ClickView: UIView {
+        var action: ((Int) -> Void)?
+        private var recognizers: [UITapGestureRecognizer] = []
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            recognizers.forEach { $0.view?.removeGestureRecognizer($0) }
+            recognizers = []
+            guard let window else { return }
+            for (type, d) in [(UIPress.PressType.leftArrow, -1), (.rightArrow, 1)] {
+                let r = UITapGestureRecognizer(target: self, action: d < 0 ? #selector(left) : #selector(right))
+                r.allowedPressTypes = [NSNumber(value: type.rawValue)]
+                r.cancelsTouchesInView = false
+                window.addGestureRecognizer(r)
+                recognizers.append(r)
+            }
+        }
+
+        @objc private func left() { action?(-1) }
+        @objc private func right() { action?(1) }
+    }
+}
