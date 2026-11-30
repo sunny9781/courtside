@@ -350,12 +350,23 @@ struct TVRail: View {
             status
             // Newer Courtside out? Apple TV is updated from the Mac, so this is only a sign, not a button: it can't be
             // selected, and turns yellow when an update is available (checked on opening and every hour).
-            Image(systemName: versions.newer != nil ? "arrow.down.circle.fill" : "arrow.clockwise")
-                .font(.system(size: 24))
-                .frame(width: 40)
-                .foregroundStyle(versions.newer != nil ? Theme.champion : Theme.muted.opacity(0.6))
-                .padding(.horizontal, 16)
-                .frame(width: inner, alignment: .leading)
+            // 2.66: up to date, the version number instead.
+            Group {
+                if versions.newer != nil {
+                    Image(systemName: "arrow.down.circle.fill")
+                        .font(.system(size: 24))
+                        .foregroundStyle(Theme.champion)
+                } else {
+                    Text(appVersion)
+                        .font(.system(size: 18, weight: .semibold))
+                        .foregroundStyle(Theme.muted)
+                        .lineLimit(1)
+                        .fixedSize()
+                }
+            }
+            .frame(width: 40)
+            .padding(.horizontal, 16)
+            .frame(width: inner, alignment: .leading)
           }
           .frame(maxHeight: .infinity, alignment: .bottom)
         }

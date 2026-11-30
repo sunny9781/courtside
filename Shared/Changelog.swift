@@ -82,6 +82,7 @@ enum Changelog {
         Release(version: "2.66", date: "2026-11-29", time: "20:25", title: "Up to 10 recent streams", changes: [
             Change(text: "Full screen: the recently watched cards are a bit smaller so 4 fit across, and the row scrolls along with left/right to show up to 10.", apps: [.tv, .android]),
             Change(text: "Full screen: only a click of left or right flips back to the last stream; a swipe on the remote just shows the info bar again.", apps: tv),
+            Change(text: "The update icon at the bottom of the left menu shows the version number when you're up to date, and the update button as before when there's a new version.", apps: [.tv, .android]),
         ]),
         Release(version: "2.65", date: "2026-11-29", time: "20:10", title: "Bigger recent streams in full screen", changes: [
             Change(text: "Full screen: the recently watched cards (centre button) are bigger and show each stream's resolution, HDR, frame rate and sound. The 3 most recent fit across the screen.", apps: [.tv, .android]),

@@ -418,10 +418,11 @@ fun NavRail(model: AppModel) {
             modifier = Modifier.fillMaxWidth()) { focused ->
             Box(Modifier.fillMaxWidth().height(32.dp), contentAlignment = Alignment.Center) {
                 val color = if (focused) Theme.bg else if (ready != null || available != null) Theme.onAccent else Theme.muted
-                Icon(if (Updater.downloading != null || busy) Icons.Filled.HourglassTop
-                    else if (ready != null || available != null) Icons.Filled.Download else if (Updater.checking) Icons.Filled.HourglassTop
-                    else if (Updater.status != null) Icons.Filled.Check else Icons.Filled.Refresh,
-                    null, tint = color, modifier = Modifier.size(16.dp))
+                val idle = Updater.downloading == null && !busy && ready == null && available == null && !Updater.checking
+                // 2.66: up to date, the version number (pressing it still checks); an update out, the download icon.
+                if (idle) Label(BuildConfig.VERSION_NAME, size = 10.sp, weight = FontWeight.SemiBold, color = color, maxLines = 1)
+                else Icon(if (Updater.downloading != null || busy || Updater.checking) Icons.Filled.HourglassTop
+                    else Icons.Filled.Download, null, tint = color, modifier = Modifier.size(16.dp))
             }
         }
       }
