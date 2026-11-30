@@ -219,6 +219,12 @@ Sports IPTV app for Xtream Codes providers. Repo `sunny9781/courtside` (public).
   are no-ops). `refreshWaiting` is never set, so the "after this stream" labels never show. Sunny accepted the risk
   for one-connection providers that count API downloads as a connection.
 
+## 2.63 Raptors home games in 4K
+- ESPN often lists no broadcasters for Raptors games, and a 4K network channel without the teams in its name/guide
+  is demoted to likely (hidden). `Matcher.fourKHomeTeams` (nba: raptors; both Matchers) makes TSN/Sportsnet 4K
+  channels (`isCanadian4K`) count (score 2, skips guideAllows) for those home games. TSN/Sportsnet come from
+  RightsTable (Canada). Add other teams there if Sunny finds more.
+
 ## Android phone app (2.0, 2026-11-20)
 - Same APK as the TVs. `Device.tv` (Device.kt: UI mode television, leanback, Fire TV, or no touchscreen) picks the
   layout in `CourtsideApp`: TVs keep `Shell`, phones/tablets get `PhoneApp` (Phone.kt, PhoneHome.kt, PhoneEpg.kt,

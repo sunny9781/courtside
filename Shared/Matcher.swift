@@ -347,6 +347,20 @@ enum Matcher {
     }
 
     /// The channel's name or category names another sport's league (NBA on a hockey game).
+    /// Home teams whose games their Canadian network produces in 4K (2.63, Sunny): the 4K channel of TSN or
+    /// Sportsnet then counts for the game without its name or guide saying so. Add teams here as they're found.
+    static let fourKHomeTeams: [String: Set<String>] = ["nba": ["raptors"]]
+
+    static func homeIn4K(_ game: Game) -> Bool {
+        fourKHomeTeams[game.league.id]?.contains(game.home.nickname.lowercased()) ?? false
+    }
+
+    /// TSN's or Sportsnet's 4K channel ("TSN 4K", "CA| TSN 4K UHD", "Sportsnet 4K", "SN 4K").
+    static func isCanadian4K(_ c: IndexedChannel) -> Bool {
+        c.tokenSet.contains("tsn") || c.tokenSet.contains("sportsnet") || c.tokenSet.contains("sn")
+            || c.tokenSet.contains(where: { $0.hasPrefix("tsn") && $0.dropFirst(3).allSatisfy(\.isNumber) })
+    }
+
     static func aboutOtherSport(_ c: IndexedChannel, _ key: GameKey) -> Bool {
         if !c.tokenSet.isDisjoint(with: key.conflicts) { return true }
         return !Set(tokens(c.channel.categoryName)).isDisjoint(with: key.conflicts)
@@ -613,10 +627,18 @@ enum Matcher {
                 // showing the game isn't enough: without the teams in the channel's name or its guide, it goes with
                 // the "likely" channels at the bottom, or is left out if its guide shows something else.
                 if q.rank == 4 && !named.contains(cid) && !inGuide.contains(cid) {
-                    guard guideAllows(c.channel, k, guide: guide) else { continue }
+                    let homeFeed = homeIn4K(k.game) && isCanadian4K(c)
+                    guard homeFeed || guideAllows(c.channel, k, guide: guide) else { continue }
                     let network = broadcast[cid] ?? likely[cid] ?? ""
-                    reasons = ["4K version of \(network), not confirmed for this game"]
-                    score = 1
+                    if homeFeed {
+                        // 2.63 (Sunny): these home games are produced in 4K, so the network's 4K channel counts
+                        // even when its guide doesn't name the game (TSN 4K for the Raptors).
+                        reasons = ["\(network) 4K: \(k.game.home.nickname) home games are in 4K"]
+                        score = 2
+                    } else {
+                        reasons = ["4K version of \(network), not confirmed for this game"]
+                        score = 1
+                    }
                 }
                 list.append(StreamMatch(channel: c.channel, reason: reasons.joined(separator: " · "), score: score,
                                         quality: q.label, qualityRank: q.rank, recent: recent.contains(cid),
