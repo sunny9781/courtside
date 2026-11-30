@@ -74,7 +74,7 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
-        Release(version: "2.62", date: "2026-11-29", time: "19:30", title: "Finished games back with their league", changes: [
+        Release(version: "2.62", date: "2026-11-29", time: "19:25", title: "Finished games back with their league", changes: [
             Change(text: "Finished games are back under their own league (NBA, NCAA…), always after the live and upcoming games, instead of a separate Finished entry at the end of the list. Android's Lite mode still folds them into one row if its Finished games option is on.", apps: [.tv, .android]),
         ]),
         Release(version: "2.61", date: "2026-11-29", time: "16:30", title: "Less flicker", changes: [
