@@ -74,6 +74,11 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.64", date: "2026-11-29", time: "20:05", title: "Canadian 4K schedules, EPG wraps around", changes: [
+            Change(text: "Games TSN airs in 4K (from TSN's 4K schedule: Leafs, Jets, Senators, Raptors, CFL, World Juniors…) list the TSN 4K channel under 4K and get the 4K tag, even when the EPG doesn't name the game", apps: everywhere),
+            Change(text: "Raptors home games on Sportsnet and Blue Jays home games list Sportsnet 4K the same way (Sportsnet doesn't publish a 4K schedule, but all of these are in 4K)", apps: everywhere),
+            Change(text: "EPG: up on the first channel goes to the last one, and down on the last goes back to the first", apps: tvAndroid),
+        ]),
         Release(version: "2.63", date: "2026-11-29", time: "19:45", title: "Raptors home games in 4K", changes: [
             Change(text: "Raptors home games list TSN 4K and Sportsnet 4K under 4K on the game screen (and show the 4K tag), even when the EPG doesn't name the game", apps: everywhere),
         ]),

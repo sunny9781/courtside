@@ -345,17 +345,8 @@ object Matcher {
         return networkHomes.firstOrNull { has(nameTokens, it.first) }?.second
     }
 
-    /**
-     * Home teams whose games their Canadian network produces in 4K (2.63, Sunny): the 4K channel of TSN or Sportsnet
-     * then counts for the game without its name or guide saying so. Add teams here as they're found.
-     */
-    private val fourKHomeTeams = mapOf("nba" to setOf("raptors"))
-
-    private fun homeIn4K(game: Game) = fourKHomeTeams[game.league.id]?.contains(game.home.nickname.lowercase()) == true
-
-    /** TSN's or Sportsnet's 4K channel ("TSN 4K", "CA| TSN 4K UHD", "Sportsnet 4K", "SN 4K"). */
-    private fun isCanadian4K(c: Indexed) = "tsn" in c.tokenSet || "sportsnet" in c.tokenSet || "sn" in c.tokenSet ||
-        c.tokenSet.any { it.startsWith("tsn") && it.length > 3 && it.drop(3).all(Char::isDigit) }
+    /** A network's 4K feed as a broadcaster name ("TSN 4K", "Sportsnet 4K"), from BroadcastSources (2.64). */
+    private fun is4KBroadcaster(name: String) = name.lowercase().endsWith(" 4k")
 
     private fun aboutOtherSport(c: Indexed, key: GameKey): Boolean =
         c.tokenSet.any { it in key.conflicts } || tokens(c.channel.categoryName).any { it in key.conflicts }
@@ -450,7 +441,18 @@ object Matcher {
         }
         val broadcasterHits = HashMap<String, Set<Int>>()
         for (name in (games.flatMap { it.broadcasters } + extras.values.flatMap { l -> l.map { it.name } }).toSet()) {
-            broadcasterHits[name] = if (isCallSign(name)) {
+            broadcasterHits[name] = if (is4KBroadcaster(name)) {
+                // A network's 4K feed ("TSN 4K", "Sportsnet 4K", 2.64): that network's channels that are 4K.
+                val hits = HashSet<Int>()
+                for (a in broadcasterAliases(name.dropLast(2).trim())) {
+                    val first = a.tokens.firstOrNull() ?: continue
+                    for (c in byWord[first] ?: continue) {
+                        if (has(c.tokens, a) && !isShowChannel(c) &&
+                            (quality(c.tokenSet).second == 4 || Categories.isUHD(c.channel.categoryName))) hits.add(c.channel.id)
+                    }
+                }
+                hits
+            } else if (isCallSign(name)) {
                 byCallSign[name] ?: emptySet()
             } else {
                 val hits = HashSet<Int>()
@@ -476,7 +478,11 @@ object Matcher {
             val inGuide = (guideHits[id] ?: emptySet<String>()).flatMap { byEpg[it] ?: emptyList() }.toSet()
             val broadcast = HashMap<Int, String>()
             val likely = HashMap<Int, String>()
-            val sources = k.game.broadcasters.map { Broadcast(it, null, true) } + (extras[id] ?: emptyList())
+            // Channels confirmed as the 4K feed carrying this game (TSN's 4K schedule or Sportsnet's rule).
+            val fourKFeed = HashSet<Int>()
+            val all = k.game.broadcasters.map { Broadcast(it, null, true) } + (extras[id] ?: emptyList())
+            // 4K feeds first, so "TSN 4K" labels its channel before plain "TSN" does.
+            val sources = all.filter { is4KBroadcaster(it.name) } + all.filterNot { is4KBroadcaster(it.name) }
             for (b in sources) {
                 val label = b.country?.let { "${b.name} ($it)" } ?: b.name
                 for (cid in broadcasterHits[b.name] ?: emptySet()) {
@@ -489,6 +495,7 @@ object Matcher {
                     if (b.confirmed) {
                         broadcast[cid] = label
                         likely.remove(cid)
+                        if (is4KBroadcaster(b.name)) fourKFeed += cid
                     } else if (cid !in likely && guideAllows(ic.channel, k, guide)) {
                         likely[cid] = label
                     }
@@ -509,14 +516,14 @@ object Matcher {
                 measured[cid]?.let { q = it to rankOf(it) }
                 // 4K channels mostly carry only chosen events, so the network alone isn't enough.
                 if (q.second == 4 && cid !in named && cid !in inGuide) {
-                    val homeFeed = homeIn4K(k.game) && isCanadian4K(c)
+                    val homeFeed = cid in fourKFeed
                     if (!homeFeed && !guideAllows(c.channel, k, guide)) continue
                     val network = broadcast[cid] ?: likely[cid] ?: ""
                     reasons.clear()
                     if (homeFeed) {
-                        // 2.63 (Sunny): these home games are produced in 4K, so the network's 4K channel counts even
-                        // when its guide doesn't name the game (TSN 4K for the Raptors).
-                        reasons += "$network 4K: ${k.game.home.nickname} home games are in 4K"
+                        // 2.64: the network's 4K schedule (or rule) has this game, so its 4K channel counts even when
+                        // its guide doesn't name the game (TSN 4K for the Raptors).
+                        reasons += "$network: this game is in 4K"
                         score = 2
                     } else {
                         reasons += "4K version of $network, not confirmed for this game"

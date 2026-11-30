@@ -219,11 +219,17 @@ Sports IPTV app for Xtream Codes providers. Repo `sunny9781/courtside` (public).
   are no-ops). `refreshWaiting` is never set, so the "after this stream" labels never show. Sunny accepted the risk
   for one-connection providers that count API downloads as a connection.
 
-## 2.63 Raptors home games in 4K
-- ESPN often lists no broadcasters for Raptors games, and a 4K network channel without the teams in its name/guide
-  is demoted to likely (hidden). `Matcher.fourKHomeTeams` (nba: raptors; both Matchers) makes TSN/Sportsnet 4K
-  channels (`isCanadian4K`) count (score 2, skips guideAllows) for those home games. TSN/Sportsnet come from
-  RightsTable (Canada). Add other teams there if Sunny finds more.
+## 2.64 Canadian 4K schedules
+- BroadcastSources (both platforms) reads TSN's 4K schedule page (tsn.ca/other-sports/article/tsn-4k-broadcast-
+  schedule/, an HTML table League | Date "Sunday, November 29, 2026" | Time | Visitor city | Home city | Notes),
+  cached 12 h as tsn-4k.html, and adds Broadcast "TSN 4K" (confirmed) to matching games (same ET date + cities).
+- Sportsnet publishes no 4K schedule: rule = Raptors home games not on TSN's list → "Sportsnet 4K" (both if TSN's
+  page couldn't be read), every Blue Jays home game → "Sportsnet 4K".
+- Matcher: a broadcaster named "… 4K" hits that network's 4K/UHD channels only (`is4KBroadcaster`), is applied
+  before plain networks, and its channels (`fourKFeed`) skip the 4K demotion and guideAllows (score 2). Replaces
+  the 2.63 hard-coded Raptors rule.
+- EPG wraps (TVs): Android LazyListState + onPreviewKeyEvent on the channel list; Apple TV onMoveCommand +
+  ScrollViewReader in TVGuideChannels.
 
 ## Android phone app (2.0, 2026-11-20)
 - Same APK as the TVs. `Device.tv` (Device.kt: UI mode television, leanback, Fire TV, or no touchscreen) picks the
