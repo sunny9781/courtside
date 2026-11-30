@@ -234,7 +234,7 @@ fun EpgScreen(model: AppModel) {
         // Holds focus while the rows change (see go()); it can't be reached with the remote.
         Box(Modifier.size(1.dp).focusRequester(holder).focusProperties { canFocus = holding[0] }
             .focusable())
-        LazyColumn(Modifier.width(CATEGORY_WIDTH).fillMaxHeight().padding(bottom = topInset(model)).focusRequester(model.leftPanel)
+        LazyColumn(Modifier.width(CATEGORY_WIDTH).fillMaxHeight().padding(bottom = topInset(model)).leftPanel(model)
             .onFocusChanged { model.sideFocused = it.hasFocus }
             .flushOn(settle, androidx.compose.ui.focus.FocusDirection.Right).enterAt { if (justBack()) rows[returnRow()] else cats["cat:$categoryTarget"] },
             verticalArrangement = Arrangement.spacedBy(3.dp), contentPadding = PaddingValues(vertical = 8.dp)) {
