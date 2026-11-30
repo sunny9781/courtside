@@ -74,6 +74,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.68", date: "2026-11-29", time: "20:55", title: "Picks go full screen", changes: [
+            Change(text: "With the corner player already playing, picking another stream (on a game screen, in the EPG or a channel sport) opens it full screen instead of swapping the corner player's stream. With nothing playing, the first pick still starts in the corner.", apps: [.tv, .android]),
+        ]),
         Release(version: "2.67", date: "2026-11-29", time: "20:30", title: "Quieter full screen", changes: [
             Change(text: "Full screen: scores and the connection count stop updating, and the pages behind the player stop redrawing, so the stream gets the device to itself. Everything catches up the moment you leave full screen. Multiview keeps updating as before", apps: everywhere),
         ]),
