@@ -79,6 +79,11 @@ enum Changelog {
             Change(text: "Raptors home games on Sportsnet and Blue Jays home games list Sportsnet 4K the same way (Sportsnet doesn't publish a 4K schedule, but all of these are in 4K)", apps: everywhere),
             Change(text: "EPG: up on the first channel goes to the last one, and down on the last goes back to the first", apps: tvAndroid),
         ]),
+        Release(version: "2.66", date: "2026-11-29", time: "20:25", title: "Up to 10 recent streams", changes: [
+            Change(text: "Full screen: the recently watched cards are a bit smaller so 4 fit across, and the row scrolls along with left/right to show up to 10.", apps: [.tv, .android]),
+            Change(text: "Full screen: only a click of left or right flips back to the last stream; a swipe on the remote just shows the info bar again.", apps: tv),
+            Change(text: "The update icon at the bottom of the left menu shows the version number when you're up to date, and the update button as before when there's a new version.", apps: [.tv, .android]),
+        ]),
         Release(version: "2.65", date: "2026-11-29", time: "20:10", title: "Bigger recent streams in full screen", changes: [
             Change(text: "Full screen: the recently watched cards (centre button) are bigger and show each stream's resolution, HDR, frame rate and sound. The 3 most recent fit across the screen.", apps: [.tv, .android]),
             Change(text: "Full screen: with nothing showing, left or right flips straight back to the stream you watched just before. Press again to flip back.", apps: [.tv, .android]),
