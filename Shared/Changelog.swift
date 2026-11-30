@@ -74,6 +74,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.63", date: "2026-11-29", time: "19:45", title: "Crash fix", changes: [
+            Change(text: "Fixes a crash (\"FocusRequester is not initialized\"): pressing up from the corner player on a page without a left panel tried to move to a panel that wasn't there.", apps: android),
+        ]),
         Release(version: "2.63", date: "2026-11-29", time: "19:45", title: "Raptors home games in 4K", changes: [
             Change(text: "Raptors home games list TSN 4K and Sportsnet 4K under 4K on the game screen (and show the 4K tag), even when the EPG doesn't name the game", apps: everywhere),
         ]),
