@@ -74,7 +74,7 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
-        Release(version: "2.63", date: "2026-11-29", time: "19:45", title: "Crash fix", changes: [
+        Release(version: "2.64", date: "2026-11-29", time: "19:40", title: "Crash fix", changes: [
             Change(text: "Fixes a crash (\"FocusRequester is not initialized\"): pressing up from the corner player on a page without a left panel tried to move to a panel that wasn't there.", apps: android),
         ]),
         Release(version: "2.63", date: "2026-11-29", time: "19:45", title: "Raptors home games in 4K", changes: [

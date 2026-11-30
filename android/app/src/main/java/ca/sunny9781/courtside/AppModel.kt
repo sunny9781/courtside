@@ -222,7 +222,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     val homeList = androidx.compose.foundation.lazy.LazyListState()
     /** The left panel of whichever page is showing: pressing up from the player goes there (not to the top bar). */
     val leftPanel = androidx.compose.ui.focus.FocusRequester()
-    /** How many left panels are on screen (2.63): Up from the player only goes to one that exists. Moving focus to the
+    /** How many left panels are on screen (2.64): Up from the player only goes to one that exists. Moving focus to the
      *  requester while no panel had it crashed the app ("FocusRequester is not initialized"). */
     var leftPanelsShown = 0
 

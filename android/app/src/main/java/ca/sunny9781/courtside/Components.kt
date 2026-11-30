@@ -272,7 +272,7 @@ class FocusTargets {
     }
 }
 
-/** Marks the page's left panel (2.63), so Up from the player knows whether there is one to go to. */
+/** Marks the page's left panel (2.64), so Up from the player knows whether there is one to go to. */
 @Composable
 fun Modifier.leftPanel(model: AppModel): Modifier {
     DisposableEffect(model) {
