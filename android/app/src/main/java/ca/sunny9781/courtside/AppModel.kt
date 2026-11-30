@@ -366,6 +366,22 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     private var accountJob: kotlinx.coroutines.Job? = null
 
     /** The provider's own connection count, fetched again (it's only right once the provider has noticed a change). */
+    /** Full screen on one stream (not multiview): the app stays quiet behind the player (2.67). */
+    val behindFullScreen: Boolean get() = nowPlaying != null && !multiview
+    private var missedWhileFull = false
+
+    /** Leaving full screen: scores and the connection count catch up straight away. */
+    private fun watchFullScreen() {
+        viewModelScope.launch {
+            androidx.compose.runtime.snapshotFlow { behindFullScreen }.collect { quiet ->
+                if (quiet || !missedWhileFull) return@collect
+                missedWhileFull = false
+                if (!settings.liteNoScores) { lastScores = System.currentTimeMillis(); runCatching { loadScores() } }
+                if (pinned != null || nowPlaying != null) refreshAccount()
+            }
+        }
+    }
+
     fun refreshAccount() {
         val creds = credentials ?: return
         viewModelScope.launch {
@@ -515,11 +531,15 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         // while the app isn't on screen (it catches up as soon as it's back).
         // Started once: the loop also starts the hourly refreshes, so a refresh mustn't cancel it.
         if (scoresJob?.isActive == true) return
+        watchFullScreen()
         scoresJob = viewModelScope.launch {
             while (true) {
                 delay(60_000)
                 if (!onScreen) continue
                 refreshIfDue()
+                // 2.67 (Sunny): nothing in full screen (multiview excepted): no scores, no connection count, so the
+                // pages behind the player don't redraw. Caught up the moment full screen closes (below).
+                if (behindFullScreen) { missedWhileFull = true; continue }
                 val soon = System.currentTimeMillis() + 15 * 60_000L
                 val busy = allGames.any { it.state == GameState.LIVE || (it.state == GameState.UPCOMING && (it.start ?: Long.MAX_VALUE) < soon) }
                 if (!busy && System.currentTimeMillis() - lastScores < 290_000) continue

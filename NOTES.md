@@ -231,6 +231,14 @@ Sports IPTV app for Xtream Codes providers. Repo `sunny9781/courtside` (public).
 - EPG wraps (TVs): Android LazyListState + onPreviewKeyEvent on the channel list; Apple TV onMoveCommand +
   ScrollViewReader in TVGuideChannels.
 
+## 2.67 Quiet full screen (all apps, Sunny)
+- `behindFullScreen` = nowPlaying != nil && not multiview (Android `model.multiview`, Apple `Multiview.shared.active`).
+  Then the minute loops skip score downloads and the connection count (`missedWhileFull`); leaving full screen
+  catches up at once (Android snapshotFlow in `watchFullScreen`, Apple `fullScreenChanged` from nowPlaying didSet;
+  Apple scores moved into `updateScores()`). The channel/EPG set-time downloads still run.
+- Guide clocks pause behind the player: Android EPG/phone timeline LaunchedEffect keyed on behindFullScreen;
+  Apple TimelineViews use `QuietSchedule(paused:)` (Shared/QuietSchedule.swift).
+
 ## Android phone app (2.0, 2026-11-20)
 - Same APK as the TVs. `Device.tv` (Device.kt: UI mode television, leanback, Fire TV, or no touchscreen) picks the
   layout in `CourtsideApp`: TVs keep `Shell`, phones/tablets get `PhoneApp` (Phone.kt, PhoneHome.kt, PhoneEpg.kt,

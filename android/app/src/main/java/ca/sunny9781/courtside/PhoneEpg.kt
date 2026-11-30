@@ -276,7 +276,12 @@ private fun EpgBottomBar(model: AppModel, search: String, setSearch: (String) ->
 @Composable
 private fun PhoneTimeline(model: AppModel, channels: List<Channel>, playing: Int?, onTap: (Channel) -> Unit) {
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(Unit) { while (true) { delay(30_000); now = System.currentTimeMillis() } }
+    // Stopped behind the full-screen player (2.67), and brought up to date the moment it closes.
+    LaunchedEffect(model.behindFullScreen) {
+        if (model.behindFullScreen) return@LaunchedEffect
+        now = System.currentTimeMillis()
+        while (true) { delay(30_000); now = System.currentTimeMillis() }
+    }
     val start = Guide.windowStart(now)
     Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
         Row(Modifier.fillMaxWidth().height(22.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {

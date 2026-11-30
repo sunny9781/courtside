@@ -33,7 +33,7 @@ struct GuideView: View {
     private let rowHeight: CGFloat = 56
 
     var body: some View {
-        TimelineView(.periodic(from: .now, by: 30)) { context in
+        TimelineView(QuietSchedule(every: 30, paused: model.behindFullScreen)) { context in
             let now = context.date
             let list = rows
             let selected = list.first { $0.id == selectedID }

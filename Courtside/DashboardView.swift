@@ -185,7 +185,7 @@ struct DashboardView: View {
     // MARK: All sports overview
 
     private var overview: some View {
-        TimelineView(.periodic(from: .now, by: 60)) { context in
+        TimelineView(QuietSchedule(paused: model.behindFullScreen)) { context in
             let now = context.date
             let shown = model.games.filter { !Sport.hidden(hiddenSports).contains($0.league.sport) }
             let live = shown.filter { $0.state == .live }

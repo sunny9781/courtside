@@ -107,7 +107,7 @@ struct GameDetailView: View {
     private var streamList: some View {
         // "All": each group's name above its streams (just a heading).
         let shown = selected == "All" ? groups : [(name: selected, streams: current)]
-        return TimelineView(.periodic(from: .now, by: 60)) { _ in
+        return TimelineView(QuietSchedule(paused: model.behindFullScreen)) { _ in
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 6) {
                     if current.isEmpty {

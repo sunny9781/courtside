@@ -64,7 +64,10 @@ fun EpgScreen(model: AppModel) {
     var focusedChannel by remember { mutableStateOf<Int?>(null) }
     // The guide's clock: moves the time line (and the guide's start) along every minute.
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(Unit) {
+    // Stopped behind the full-screen player (2.67), and brought up to date the moment it closes.
+    LaunchedEffect(model.behindFullScreen) {
+        if (model.behindFullScreen) return@LaunchedEffect
+        now = System.currentTimeMillis()
         while (true) { delay(60_000 - System.currentTimeMillis() % 60_000 + 50); now = System.currentTimeMillis() }
     }
     val start = Guide.windowStart(now)

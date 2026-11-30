@@ -39,7 +39,22 @@ final class AppModel: ObservableObject {
     @Published var isLoading = false
     @Published var errorMessage: String?
     @Published var lastRefresh: Date?
-    @Published var nowPlaying: NowPlaying? { didSet { streamsChanged(); noteWatching() } }
+    @Published var nowPlaying: NowPlaying? { didSet { streamsChanged(); noteWatching(); fullScreenChanged() } }
+
+    /// Full screen on one stream (not multiview): the app stays quiet behind the player (2.67, Sunny): no scores,
+    /// no connection count, guide clocks paused, so the pages behind it don't redraw.
+    var behindFullScreen: Bool { nowPlaying != nil && !Multiview.shared.active }
+    private var missedWhileFull = false
+
+    /// Leaving full screen: scores and the connection count catch up straight away.
+    private func fullScreenChanged() {
+        guard nowPlaying == nil, missedWhileFull else { return }
+        missedWhileFull = false
+        Task { [weak self] in
+            await self?.updateScores()
+            if let self, self.pinned != nil { await self.refreshAccount() }
+        }
+    }
     /// What the pinned player at the top is playing (iPhone/iPad and Mac). Nil hides it.
     @Published var pinned: NowPlaying? { didSet { streamsChanged(); noteWatching() } }
     /// Streams watched before the current one, most recent first (2.4): the full-screen info shows them along the
@@ -615,26 +630,32 @@ final class AppModel: ObservableObject {
                 try? await Task.sleep(for: .seconds(60))
                 guard !Task.isCancelled, let self else { return }
                 self.refreshIfDue()
+                // 2.67: nothing behind the full-screen player; caught up when it closes (fullScreenChanged).
+                if self.behindFullScreen { self.missedWhileFull = true; continue }
                 let busy = self.allGames.contains { g in
                     g.state == .live || (g.state == .upcoming && (g.start ?? .distantFuture) < Date().addingTimeInterval(15 * 60))
                 }
                 if !busy && Date().timeIntervalSince(last) < 290 { continue }
                 last = Date()
-                // Leagues with games still to play, and any switched back on since (not fetched yet today).
-                let on = League.active
-                let missing = on.filter { !self.fetchedLeagues.contains($0.id) }
-                let active = Set(self.allGames.filter { $0.state != .finished }.map(\.league)).union(missing)
-                    .filter { on.contains($0) }
-                guard !active.isEmpty else { continue }
-                self.fetchedLeagues.formUnion(missing.map(\.id))
-                if let fresh = try? await ScheduleClient().games(for: Array(active)) {
-                    let freshIDs = Set(fresh.map(\.id))
-                    let kept = self.allGames.filter { !active.contains($0.league) && !freshIDs.contains($0.id) }
-                    self.allGames = (kept + fresh).sorted { ($0.start ?? .distantFuture) < ($1.start ?? .distantFuture) }
-                    self.games = Self.visible(self.allGames) + self.games.filter { $0.id.hasPrefix("guide-") }
-                    await self.rematch()
-                }
+                await self.updateScores()
             }
+        }
+    }
+
+    /// Today's scores for the leagues with games still to play, and any switched back on since.
+    private func updateScores() async {
+        let on = League.active
+        let missing = on.filter { !fetchedLeagues.contains($0.id) }
+        let active = Set(allGames.filter { $0.state != .finished }.map(\.league)).union(missing)
+            .filter { on.contains($0) }
+        guard !active.isEmpty else { return }
+        fetchedLeagues.formUnion(missing.map(\.id))
+        if let fresh = try? await ScheduleClient().games(for: Array(active)) {
+            let freshIDs = Set(fresh.map(\.id))
+            let kept = allGames.filter { !active.contains($0.league) && !freshIDs.contains($0.id) }
+            allGames = (kept + fresh).sorted { ($0.start ?? .distantFuture) < ($1.start ?? .distantFuture) }
+            games = Self.visible(allGames) + games.filter { $0.id.hasPrefix("guide-") }
+            await rematch()
         }
     }
 
@@ -647,6 +668,7 @@ final class AppModel: ObservableObject {
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(60))
                 guard let self, !Task.isCancelled else { return }
+                if self.behindFullScreen { self.missedWhileFull = true; continue }   // 2.67
                 if self.pinned != nil || self.nowPlaying != nil { await self.refreshAccount() }
             }
         }

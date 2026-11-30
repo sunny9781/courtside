@@ -403,7 +403,7 @@ struct TVLiveView: View {
 
     private var channelList: some View {
         // Redrawn every minute so the time line and the guide's start move along.
-        TimelineView(.everyMinute) { context in
+        TimelineView(QuietSchedule(paused: model.behindFullScreen)) { context in
             let now = context.date
             let start = TVGuide.windowStart(now)
             ScrollView(.vertical) {
@@ -502,7 +502,7 @@ struct TVGuideChannels: View, Equatable {
 
     var body: some View {
         // Redrawn every minute so the time line and the guide's start move along.
-        TimelineView(.everyMinute) { context in
+        TimelineView(QuietSchedule(paused: model.behindFullScreen)) { context in
             let now = context.date
             let start = TVGuide.windowStart(now)
             ScrollViewReader { proxy in

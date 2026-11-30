@@ -14,7 +14,7 @@ struct IOSGuideTimeline: View {
     private let span: TimeInterval = 150 * 60
 
     var body: some View {
-        TimelineView(.periodic(from: .now, by: 30)) { context in
+        TimelineView(QuietSchedule(every: 30, paused: model.behindFullScreen)) { context in
             let now = context.date
             let start = Self.windowStart(now)
             GeometryReader { geo in
