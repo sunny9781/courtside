@@ -74,6 +74,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.62", date: "2026-11-29", time: "19:30", title: "Finished games back with their league", changes: [
+            Change(text: "Finished games are back under their own league (NBA, NCAA…), always after the live and upcoming games, instead of a separate Finished entry at the end of the list. Android's Lite mode still folds them into one row if its Finished games option is on.", apps: [.tv, .android]),
+        ]),
         Release(version: "2.61", date: "2026-11-29", time: "16:30", title: "Less flicker", changes: [
             Change(text: "Match frame rate: 59.94 and 60 fps (and 29.97/30, 23.976/24) count as the same, so flipping between channels like those no longer makes the TV go black to switch.", apps: [.tv, .android]),
             Change(text: "Match frame rate: leaving full screen keeps the TV's refresh rate instead of switching back (one less flicker each time). HDR still switches back on Apple TV.", apps: [.tv, .android]),

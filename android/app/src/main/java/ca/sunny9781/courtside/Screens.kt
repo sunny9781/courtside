@@ -1012,30 +1012,31 @@ private fun GamesPane(model: AppModel, targets: FocusTargets, onOpen: (String) -
         is HomeSelection.OfLeague -> League.all.firstOrNull { it.id == selection.leagueId }?.let { l ->
             listOf(PaneSection(l.id, l.name, null, l, sortedGames(model.gamesIn(l.id))))
         } ?: emptyList()
-        // 2.45: the sport's finished games, under a heading per league.
+        // 2.62: there's no Finished entry any more (a sport's finished games are back under each league); an old
+        // selection shows the whole sport.
         is HomeSelection.Finished -> model.leagues(selection.sport).mapNotNull { l ->
-            val g = model.gamesIn(l.id).filter { it.state == GameState.FINISHED }
+            val g = model.gamesIn(l.id)
             if (g.isEmpty()) null else PaneSection(l.id, l.name, null, l, sortedGames(g))
         }
     }
-    val finishedPage = selection is HomeSelection.Finished
     // A sport with no live scores but channels (pickleball): its channels as an EPG list, not score cards.
     if (sport != null && sport in model.home.channelSports) {
         SportChannels(model, sport, targets, modifier)
         return
     }
-    // Finished games have their own entry in the league list (2.45), so a sport's or league's page only has the games
-    // that are live or coming up.
+    // 2.62: finished games are back under their own league, always after its live and upcoming games (sortedGames).
     // Lite mode only (2.2): games starting more than 2 hours from now fold the same way ("Later today · 18"), so a
     // busy day (31 basketball games) mostly draws what's live or about to start. Elsewhere they're ordinary cards.
     val soon = System.currentTimeMillis() + 2 * 3600_000L
     val foldLater = Perf.foldLater
     fun isLater(g: Game) = foldLater && g.state == GameState.UPCOMING && (g.start ?: 0L) > soon
-    val open = if (finishedPage) sections
-        else sections.map { it.copy(games = it.games.filter { g -> g.state != GameState.FINISHED && !isLater(g) }) }
-            .filter { it.games.isNotEmpty() }
-    val later = if (finishedPage) emptyList() else sections.flatMap { it.games.filter { g -> isLater(g) } }
-    val finished = emptyList<Game>()
+    // Lite mode's "Finished games" option folds them into one "Finished · N" row at the bottom instead (less to draw).
+    val foldFinished = Perf.foldFinished
+    val open = sections.map { sec ->
+        sec.copy(games = sec.games.filter { g -> !isLater(g) && !(foldFinished && g.state == GameState.FINISHED) })
+    }.filter { it.games.isNotEmpty() }
+    val later = sections.flatMap { it.games.filter { g -> isLater(g) } }
+    val finished = if (foldFinished) sections.flatMap { it.games.filter { g -> g.state == GameState.FINISHED } } else emptyList()
     // Finished games show by default; Lite mode folds them (less to draw).
     var showFinished by remember(selection) { mutableStateOf(!Perf.foldFinished) }
     // NFL RedZone (2.41): while any NFL game is live, a card at the top of Football / NFL that opens a game screen of
@@ -1355,13 +1356,6 @@ private fun LeagueList(model: AppModel, sport: Sport, targets: FocusTargets, mod
                     model.setLeagueHidden(league.id, true)
                     model.notice = "${league.name} is hidden. Settings › Hidden brings it back."
                 })) }) { choose(s, true) }
-        }
-        val done = model.games(sport).count { it.state == GameState.FINISHED }
-        if (done > 0) {
-            val s = HomeSelection.Finished(sport)
-            Spacer(Modifier.height(6.dp))
-            LeagueRow(targets, "lg:finished", null, "Finished", 0, done, selection == s, model,
-                onFocus = { choose(s, false) }) { choose(s, true) }
         }
     }
 }

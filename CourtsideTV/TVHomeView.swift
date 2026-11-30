@@ -312,7 +312,7 @@ struct TVLeagueList: View {
                     .foregroundStyle(Theme.muted)
                     .padding(.leading, 22)
                     .padding(.bottom, 4)
-                // Counts leave out finished games (2.45): they're under Finished, at the end.
+                // Counts leave out finished games (2.45); the games themselves are listed, finished ones last (2.62).
                 let all = model.games(for: sport).filter { $0.state != .finished }
                 row(.sport(sport), league: nil, name: "All", games: all)
                 ForEach(model.leagues(for: sport)) { league in
@@ -329,11 +329,6 @@ struct TVLeagueList: View {
                                 model.notice = "\(league.name) is hidden. Settings › Hidden brings it back."
                             }
                         }
-                }
-                let done = model.games(for: sport).filter { $0.state == .finished }
-                if !done.isEmpty {
-                    row(.finished(sport), league: nil, name: "Finished", games: done)
-                        .padding(.top, 10)
                 }
             }
             .padding(.vertical, 20)
@@ -413,9 +408,9 @@ struct TVGamesPane: View {
             let games = model.games.filter { $0.league.id == id }
             return [PaneSection(id: id, title: league.name, symbol: nil, league: league, games: sortedGames(games))]
         case .finished(let sport):
-            // 2.45: the sport's finished games, under a heading per league.
+            // 2.62: no Finished entry any more; an old selection shows the whole sport.
             return model.leagues(for: sport).compactMap { league in
-                let games = model.games.filter { $0.league.id == league.id && $0.state == .finished }
+                let games = model.games.filter { $0.league.id == league.id }
                 return games.isEmpty ? nil
                     : PaneSection(id: league.id, title: league.name, symbol: nil, league: league, games: sortedGames(games))
             }
@@ -431,17 +426,11 @@ struct TVGamesPane: View {
         }
     }
 
-    /// The sections with only the games that are live or coming up; finished ones have their own entry in the league
-    /// list (2.45). (No "Later today" fold since 2.2: that's an Android Lite mode option only.)
-    private var open: [PaneSection] {
-        if case .finished = nav.homeSelection { return sections }
-        return sections.compactMap { s in
-            let games = s.games.filter { $0.state != .finished }
-            return games.isEmpty ? nil : PaneSection(id: s.id, title: s.title, symbol: s.symbol, league: s.league, games: games)
-        }
-    }
+    /// 2.62: every game under its own league, finished ones always last (sortedGames: live, coming up, finished).
+    /// (No "Later today" fold since 2.2: that's an Android Lite mode option only.)
+    private var open: [PaneSection] { sections }
 
-    /// Nothing folds any more (2.45): finished games are under Finished in the league list.
+    /// Nothing folds: finished games sit at the end of their own league.
     private var finished: [Game] { [] }
 
     /// NFL RedZone (2.41): while any NFL game is live, a card at the top of Football / NFL that opens a game screen of
@@ -926,9 +915,7 @@ struct TVCardButtonStyle: ButtonStyle {
     }
 }
 
-/// A sport gets the league list beside it when it has several leagues, or finished games (for the Finished entry,
-/// 2.45); not channel sports.
+/// A sport gets the league list beside it when it has several leagues; not channel sports.
 @MainActor func hasLeagueList(_ sport: Sport, model: AppModel) -> Bool {
-    !isChannelSport(sport, model: model)
-        && (model.leagues(for: sport).count > 1 || model.games(for: sport).contains { $0.state == .finished })
+    !isChannelSport(sport, model: model) && model.leagues(for: sport).count > 1
 }
