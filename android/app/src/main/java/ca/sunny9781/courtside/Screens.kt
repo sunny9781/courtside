@@ -552,7 +552,8 @@ fun barInset(model: AppModel) = if (model.pinned != null) Theme.barHeight + Them
 /**
  * Full screen. Up/down: previous/next stream for this game (or channel in this category). Any other button shows
  * the info bar. The centre button shows the stream information and the streams watched before (most recent on the
- * left): left/right picks one, the centre button plays it, Back hides them. Play/Pause pauses. Back returns to the player at the top. A stream that fails, stops or buffers for
+ * left, with their resolution, frame rate and sound): left/right picks one, the centre button plays it, Back hides
+ * them. With nothing showing, left or right flips back to the stream watched just before. Play/Pause pauses. Back returns to the player at the top. A stream that fails, stops or buffers for
  * 10 seconds switches to the next one (USA and Canada first).
  */
 @Composable
@@ -564,7 +565,7 @@ fun FullScreenPlayer(model: AppModel, item: NowPlaying) {
     var showDetails by remember { mutableStateOf(false) }
     var detailsTick by remember { mutableIntStateOf(0) }
     LaunchedEffect(detailsTick) { if (showDetails) { delay(8000); showDetails = false } }
-    val recents = model.recentStreams(item, limit = 5)
+    val recents = model.recentStreams(item, limit = 3)
     // What's picked in the strip: -2 = Reconnect, -1 = the bin, 0… = a recent stream.
     var recentIndex by remember { mutableIntStateOf(0) }
     val stripItems = listOf(-2) + (if (recents.isEmpty()) emptyList() else listOf(-1) + recents.indices)
@@ -654,6 +655,13 @@ fun FullScreenPlayer(model: AppModel, item: NowPlaying) {
                             val d = if (e.key.nativeKeyCode == KeyEvent.KEYCODE_DPAD_LEFT) -1 else 1
                             recentIndex = stripItems[(stripItems.indexOf(picked) + d).coerceIn(0, stripItems.size - 1)]
                             detailsTick++
+                        } else if (e.nativeKeyEvent.repeatCount == 0) {
+                            // 2.65: left or right flips straight back to the stream watched just before (press again
+                            // to flip back). Held keys don't repeat it, so the one connection opens one stream at a time.
+                            recents.firstOrNull()?.let {
+                                model.play(it.channel, it.gameTitle, it.lineup)
+                                message("Back to ${it.channel.name}")
+                            }
                         }
                         poke++; true
                     }
@@ -692,7 +700,7 @@ fun FullScreenPlayer(model: AppModel, item: NowPlaying) {
                     ReconnectButton(picked = picked == -2)
                     if (recents.isNotEmpty()) ClearRecentButton(picked = picked == -1)
                     recents.forEachIndexed { i, r ->
-                        RecentCard(model, r, picked = i == picked, width = 165.dp)
+                        RecentCard(model, r, picked = i == picked, width = 240.dp)
                     }
                 }
             }
@@ -741,19 +749,28 @@ private fun StripIcon(icon: androidx.compose.ui.graphics.vector.ImageVector, des
     }
 }
 
-/** A recently watched stream in full screen: channel logo, what was on (or the game), and the channel. Mostly see-through. */
+/**
+ * A recently watched stream in full screen: channel logo, what was on (or the game), the channel, and the
+ * resolution, HDR, frame rate and sound last seen on it. Mostly see-through.
+ */
 @Composable
 fun RecentCard(model: AppModel, recent: NowPlaying, picked: Boolean, width: androidx.compose.ui.unit.Dp,
                modifier: Modifier = Modifier) {
-    Row(modifier.width(width).clip(RoundedCornerShape(10.dp))
-        .background(Color.Black.copy(alpha = if (picked) 0.35f else 0.18f))
-        .border(if (picked) 2.dp else 1.dp, if (picked) Theme.accent else Color.White.copy(alpha = 0.08f), RoundedCornerShape(10.dp))
-        .padding(horizontal = 9.dp, vertical = 7.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        ChannelIcon(recent.channel.icon, 24.dp)
-        Column(Modifier.weight(1f)) {
-            Label(model.playerTitle(recent), size = 11.sp, weight = FontWeight.SemiBold, color = Color.White, maxLines = 1)
-            Label(recent.channel.name, size = 9.sp, color = Color.White.copy(alpha = 0.7f), maxLines = 1)
+    val id = recent.channel.id
+    val tags = listOfNotNull(model.measuredQuality[id], model.measuredHdr[id],
+        model.measuredFrameRate[id]?.let { Playback.fpsLabel(it) }, model.measuredAudio[id]).filter { it.isNotEmpty() }
+    Row(modifier.width(width).clip(RoundedCornerShape(12.dp))
+        .background(Color.Black.copy(alpha = if (picked) 0.4f else 0.22f))
+        .border(if (picked) 2.dp else 1.dp, if (picked) Theme.accent else Color.White.copy(alpha = 0.08f), RoundedCornerShape(12.dp))
+        .padding(horizontal = 11.dp, vertical = 9.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        ChannelIcon(recent.channel.icon, 34.dp)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Label(model.playerTitle(recent), size = 13.sp, weight = FontWeight.SemiBold, color = Color.White, maxLines = 1)
+            Label(recent.channel.name, size = 11.sp, color = Color.White.copy(alpha = 0.7f), maxLines = 1)
+            if (tags.isNotEmpty()) Row(Modifier.padding(top = 2.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                tags.forEach { Badge(it, fill = Color.White.copy(alpha = 0.12f), color = Color.White.copy(alpha = 0.85f)) }
+            }
         }
     }
 }
