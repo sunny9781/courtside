@@ -227,7 +227,8 @@ fun EpgScreen(model: AppModel) {
 
     val playing = model.pinned?.channel
     fun click(ch: Channel, lineup: List<Channel>) {
-        if (ch.id == playing?.id) model.play(ch, null, lineup, from = "epg") else model.pin(ch, null, lineup)
+        // 2.68: with the corner player open, a channel you pick goes full screen (it used to swap the corner's).
+        if (playing != null) model.play(ch, null, lineup, from = "epg") else model.pin(ch, null, lineup)
     }
 
     Row(Modifier.fillMaxSize().padding(end = Theme.margin)
