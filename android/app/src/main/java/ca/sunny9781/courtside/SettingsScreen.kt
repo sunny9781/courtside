@@ -47,7 +47,7 @@ fun SettingsScreen(model: AppModel) {
     Row(Modifier.fillMaxSize().padding(end = Theme.margin).enterAt { side[section] },
         horizontalArrangement = Arrangement.spacedBy(24.dp)) {
         Column(Modifier.width(Theme.playerWidth).padding(bottom = topInset(model)).padding(vertical = 8.dp)
-            .focusRequester(model.leftPanel).onFocusChanged { model.sideFocused = it.hasFocus }.enterAt { side[section] },
+            .leftPanel(model).onFocusChanged { model.sideFocused = it.hasFocus }.enterAt { side[section] },
             verticalArrangement = Arrangement.spacedBy(3.dp)) {
             for (item in Section.entries.filter { (it != Section.LITE || model.settings.slowDevice) && (!BuildConfig.PLAY || it != Section.CHANGELOG) }) {
                 TvButton(onClick = { model.settingsSection = item.name }, selected = section == item,

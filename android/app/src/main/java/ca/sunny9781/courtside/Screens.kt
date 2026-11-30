@@ -491,7 +491,7 @@ fun PlayerStrip(model: AppModel, item: NowPlaying, targets: FocusTargets, modifi
     TvButton(onClick = { model.play(item.channel, item.gameTitle, item.lineup, from = "strip") }, focusedScale = 1f,
         onLongClick = { model.swallowSelect = true; model.stopPinned(); model.notice = "Stopped" },
         modifier = modifier.focusProperties { canFocus = !model.tabsFocused }
-            .focusProperties { up = model.leftPanel }
+            .focusProperties { up = if (model.leftPanelsShown > 0) model.leftPanel else FocusRequester.Default }
             .tracked(targets, "video").size(Theme.playerWidth, Theme.playerWidth * 9 / 16)) { _ ->
         // The video itself is drawn by the shell in this spot (one view for the corner and full screen); this only
         // says where, inside the focus outline.
@@ -621,7 +621,7 @@ fun FullScreenPlayer(model: AppModel, item: NowPlaying) {
             break
         }
     }
-    LaunchedEffect(Unit) { focus.requestFocus() }
+    LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
 
     // See-through: the video is drawn underneath by the shell (the same view as the corner player).
     Box(
@@ -831,7 +831,7 @@ fun HomeScreen(model: AppModel) {
     // bar), the games to the right, down to the bottom of the screen beside the player.
     Row(Modifier.fillMaxSize().padding(end = Theme.margin)
         .enterAt { firstGame?.let { "game:$it" }?.takeIf { it in pane.live }?.let { pane[it] } ?: side[sidebarKey(model.homeSelection)] }) {
-        Row(Modifier.width(Theme.playerWidth).padding(bottom = topInset(model)).focusRequester(model.leftPanel)
+        Row(Modifier.width(Theme.playerWidth).padding(bottom = topInset(model)).leftPanel(model)
             .onFocusChanged { model.sideFocused = it.hasFocus }
             .enterAt { if (folded) leagueTargets[leagueKey()] else side[sidebarKey(model.homeSelection)] }) {
             SportList(model, side, compact = folded, onRight = { openLeagues() },
@@ -1497,7 +1497,7 @@ fun GameScreen(model: AppModel, gameId: String) {
     Row(Modifier.fillMaxSize().background(Theme.bg).padding(end = Theme.margin).enterAt { rows["s:$previewId"] },
         horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         // Categories, on top of the player.
-        LazyColumn(Modifier.width(Theme.playerWidth).fillMaxHeight().padding(bottom = topInset(model)).focusRequester(model.leftPanel)
+        LazyColumn(Modifier.width(Theme.playerWidth).fillMaxHeight().padding(bottom = topInset(model)).leftPanel(model)
             .onFocusChanged { model.sideFocused = it.hasFocus }
             .flushOn(catSettle, androidx.compose.ui.focus.FocusDirection.Right).enterAt { cats["cat:$selected"] },
             verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(vertical = 8.dp)) {

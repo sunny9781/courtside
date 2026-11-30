@@ -272,6 +272,16 @@ class FocusTargets {
     }
 }
 
+/** Marks the page's left panel (2.64), so Up from the player knows whether there is one to go to. */
+@Composable
+fun Modifier.leftPanel(model: AppModel): Modifier {
+    DisposableEffect(model) {
+        model.leftPanelsShown++
+        onDispose { model.leftPanelsShown-- }
+    }
+    return this.focusRequester(model.leftPanel)
+}
+
 /** Tags an item so FocusTargets can find it. */
 @Composable
 fun Modifier.tracked(targets: FocusTargets, key: Any): Modifier {
