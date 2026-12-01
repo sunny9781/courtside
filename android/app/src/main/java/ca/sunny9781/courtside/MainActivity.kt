@@ -19,7 +19,7 @@ class MainActivity : ComponentActivity() {
 
     /**
      * Debug builds only, for the store screenshots (.github/workflows/screenshots.yml):
-     * `am start ... --es shot home|epg|game|settings` signs in with the demo login and opens that screen.
+     * `am start ... --es shot home|epg|epg-sports|game|settings` signs in with the demo login and opens that screen.
      */
     private fun shot(intent: android.content.Intent?) {
         if (!BuildConfig.DEBUG) return
@@ -30,6 +30,13 @@ class MainActivity : ComponentActivity() {
             if (!model.isDemo) model.signIn(Demo.creds)
             when (screen) {
                 "epg" -> { model.openGameId = null; model.tab = Tab.EPG }
+                // The guide opened on the demo's sports channels (category 1 in Demo.kt).
+                "epg-sports" -> {
+                    model.openGameId = null
+                    model.settings.guideCategory = "1"
+                    PhoneUi.epgPath = listOf("cat:1")
+                    model.tab = Tab.EPG
+                }
                 "settings" -> { model.openGameId = null; model.tab = Tab.SETTINGS }
                 "game" -> { model.tab = Tab.HOME; model.openGameId = Demo.FEATURED }
                 else -> { model.openGameId = null; model.tab = Tab.HOME }

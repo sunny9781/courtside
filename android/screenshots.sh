@@ -34,9 +34,14 @@ shot() {
   echo "$OUT/$name.png"
 }
 
-# First start: sign in to the demo, download its channels and guide, start the corner player.
+# Before signing in: the sign-in screen (on a TV it shows the "set up from your phone" QR code).
+adb shell am start -W -n "$APP/$ACTIVITY" >/dev/null
+sleep 12
+adb exec-out screencap -p > "$OUT/0-signin.png"
+
+# Then sign in to the demo, download its channels and guide, start the corner player.
 shot 1-home home 45
 shot 2-game game 25
-shot 3-epg epg 20
+shot 3-epg epg-sports 20
 shot 4-settings settings 12
 ls -l "$OUT"

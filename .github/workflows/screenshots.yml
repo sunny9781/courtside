@@ -73,7 +73,8 @@ jobs:
           path: shots/
           retention-days: 30
 
-  # Also keeps the newest set on the tipofftv-screenshots branch (easy to browse on GitHub).
+  # Also keeps the newest set on the tipofftv-screenshots branch (easy to browse on GitHub): raw shots in phone/ and
+  # tv/, and the captioned images to upload to Play in store/phone and store/tv.
   save:
     needs: shots
     if: always()
@@ -86,6 +87,19 @@ jobs:
           pattern: TipoffTV-screenshots-*
           path: shots
           merge-multiple: true
+      - uses: actions/checkout@v4
+        with:
+          path: repo
+          sparse-checkout: |
+            android/store_images.py
+            store/graphics/mockups
+
+      - name: Captioned store images (plus the mockups)
+        run: |
+          sudo apt-get install -y -qq fonts-inter >/dev/null
+          pip install -q pillow
+          python3 repo/android/store_images.py shots repo/store/graphics/mockups shots/store
+
       - name: Save to the tipofftv-screenshots branch
         run: |
           cd shots

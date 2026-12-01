@@ -42,6 +42,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         private set
     /** Signed in with the built-in demo login (Demo.kt). */
     val isDemo: Boolean get() = credentials?.let(Demo::on) == true
+    init { Demo.active = isDemo }
     var account by mutableStateOf<AccountInfo?>(null)
         private set
     var categories by mutableStateOf<List<ChannelCategory>>(emptyList())
@@ -418,6 +419,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         val same = creds.server == credentials?.server && creds.username == credentials?.username
         if (!same) signOut()
         credentials = creds
+        Demo.active = isDemo
         account = info
         Prefs.saveCredentials(context, creds)
         if (!same) refresh(force = true)
@@ -430,6 +432,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         val info = XtreamClient(creds).login()
         account = info
         credentials = creds
+        Demo.active = isDemo
         Prefs.saveCredentials(context, creds)
         refresh()
         null
@@ -447,6 +450,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         pinned = null
         nowPlaying = null
         credentials = null
+        Demo.active = false
         Prefs.saveCredentials(context, null)
         channels = emptyList(); categories = emptyList(); matches = emptyMap(); guide = emptyMap(); account = null
         extraBroadcasts = emptyMap()

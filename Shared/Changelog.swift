@@ -74,6 +74,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.70", date: "2026-11-30", time: "22:10", title: "Demo fixes", changes: [
+            Change(text: "Demo login: Tipoff Sports 1 plays again (one of the free test videos had gone offline), and leagues get generic names like Pro Basketball.", apps: android),
+        ]),
         Release(version: "2.69", date: "2026-11-30", time: "21:40", title: "Demo games", changes: [
             Change(text: "The demo login (demo / demo / demo) now has invented games with live scores on its demo channels, so you can try game screens without a provider.", apps: android),
         ]),

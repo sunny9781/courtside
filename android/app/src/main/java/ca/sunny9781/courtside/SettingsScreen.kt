@@ -223,7 +223,7 @@ private fun Hidden(model: AppModel) {
     if (sports.isNotEmpty() || leagues.isNotEmpty()) {
         Label("SPORTS", size = 10.sp, weight = FontWeight.Bold, color = Theme.muted, modifier = Modifier.padding(start = 10.dp, top = 8.dp))
         for (sport in sports) Action(sport.title, null, value = "Show") { model.setSportHidden(sport, false) }
-        for (league in leagues) Action(league.name, sport(league), value = "Show") { model.setLeagueHidden(league.id, false) }
+        for (league in leagues) Action(league.label, sport(league), value = "Show") { model.setLeagueHidden(league.id, false) }
     }
     if (cats.isNotEmpty()) {
         Label("CATEGORIES", size = 10.sp, weight = FontWeight.Bold, color = Theme.muted, modifier = Modifier.padding(start = 10.dp, top = 8.dp))

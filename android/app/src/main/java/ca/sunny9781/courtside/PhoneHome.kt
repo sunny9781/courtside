@@ -184,17 +184,17 @@ private fun LeagueChip(model: AppModel, league: League, sport: Sport, selection:
             onLongClick = { menu = true },
             onClick = { model.pickedSport = true; model.homeSelection = HomeSelection.OfLeague(league.id) }) { color ->
             LeagueLogo(model, league, 18.dp)
-            Label(league.name, size = 14.sp, weight = FontWeight.SemiBold, color = color)
+            Label(league.label, size = 14.sp, weight = FontWeight.SemiBold, color = color)
             if (live > 0) Badge("$live", fill = Theme.accent, color = Theme.onAccent)
             else if (g.isNotEmpty()) Label("${g.size}", size = 13.sp, color = color.copy(alpha = 0.6f))
         }
         androidx.compose.material3.DropdownMenu(menu, { menu = false }) {
-            androidx.compose.material3.DropdownMenuItem(text = { androidx.compose.material3.Text("Hide ${league.name}") },
+            androidx.compose.material3.DropdownMenuItem(text = { androidx.compose.material3.Text("Hide ${league.label}") },
                 onClick = {
                     menu = false
                     if (selection == HomeSelection.OfLeague(league.id)) model.homeSelection = HomeSelection.OfSport(sport)
                     model.setLeagueHidden(league.id, true)
-                    model.notice = "${league.name} is hidden. Settings › Hidden brings it back."
+                    model.notice = "${league.label} is hidden. Settings › Hidden brings it back."
                 })
         }
     }
@@ -272,7 +272,7 @@ private fun GameList(model: AppModel, selection: HomeSelection, sport: Sport?, c
                         Row(Modifier.padding(top = 14.dp, bottom = 9.dp), verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             LeagueLogo(model, sec.league, 24.dp)
-                            Label(sec.league.name, size = 20.sp, weight = FontWeight.Bold)
+                            Label(sec.league.label, size = 20.sp, weight = FontWeight.Bold)
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             for (game in sec.games) PhoneGameCard(model, game, Modifier.weight(1f)) { model.openGameId = game.id }
@@ -287,7 +287,7 @@ private fun GameList(model: AppModel, selection: HomeSelection, sport: Sport?, c
                 Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     LeagueLogo(model, s.league, 24.dp)
-                    Label(s.league.name, size = 20.sp, weight = FontWeight.Bold)
+                    Label(s.league.label, size = 20.sp, weight = FontWeight.Bold)
                 }
             }
             cards(s.games, s.id)
