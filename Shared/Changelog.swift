@@ -74,6 +74,10 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.73", date: "2026-12-01", time: "12:50", title: "Sign-in fixes", changes: [
+            Change(text: "Setting up the TV from your phone (the QR code) now accepts a server without http:// in front, such as demo.", apps: android),
+            Change(text: "The sign-in screens show the app's own logo.", apps: android),
+        ]),
         Release(version: "2.72", date: "2026-12-01", time: "12:20", title: "Phone sign-in", changes: [
             Change(text: "On a phone, tapping Done on the keyboard after the password now signs you in, and the Sign in button moves up above the keyboard instead of hiding behind it.", apps: android),
         ]),
