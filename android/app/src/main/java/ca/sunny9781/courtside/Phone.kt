@@ -474,7 +474,18 @@ fun PhoneLogin(model: AppModel, editing: Credentials? = null, onDone: (() -> Uni
     var error by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     if (onDone != null) BackHandler { onDone() }
-    Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).verticalScroll(rememberScrollState())
+    val ready = !working && server.isNotBlank() && username.isNotBlank() && password.isNotEmpty()
+    fun submit() {
+        working = true
+        error = null
+        scope.launch {
+            val creds = Credentials(server.trim(), username.trim(), password)
+            error = if (editing == null) model.signIn(creds) else model.updateAccount(creds)
+            working = false
+            if (error == null) onDone?.invoke()
+        }
+    }
+    Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).imePadding().verticalScroll(rememberScrollState())
         .padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Spacer(Modifier.height(40.dp))
         Icon(Icons.Filled.SportsBasketball, null, tint = Theme.accent, modifier = Modifier.size(56.dp))
@@ -485,20 +496,11 @@ fun PhoneLogin(model: AppModel, editing: Credentials? = null, onDone: (() -> Uni
         Column(Modifier.widthIn(max = 460.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             TouchField("Server, for example http://example.com:8080", server, { server = it }, KeyboardType.Uri)
             TouchField("Username", username, { username = it })
-            TouchField("Password", password, { password = it }, KeyboardType.Password, secret = true)
+            TouchField("Password", password, { password = it }, KeyboardType.Password, secret = true, onDone = { if (ready) submit() })
             error?.let { Label(it, size = 13.sp, color = Theme.losing, maxLines = 4) }
-            val ready = !working && server.isNotBlank() && username.isNotBlank() && password.isNotEmpty()
             Box(Modifier.fillMaxWidth().height(50.dp).clip(RoundedCornerShape(12.dp)).background(Theme.accent)
-                .alpha(if (ready || working) 1f else 0.5f).clickable(enabled = ready) {
-                    working = true
-                    error = null
-                    scope.launch {
-                        val creds = Credentials(server.trim(), username.trim(), password)
-                        error = if (editing == null) model.signIn(creds) else model.updateAccount(creds)
-                        working = false
-                        if (error == null) onDone?.invoke()
-                    }
-                }, contentAlignment = Alignment.Center) {
+                .alpha(if (ready || working) 1f else 0.5f).clickable(enabled = ready) { submit() },
+                contentAlignment = Alignment.Center) {
                 Label(if (working) (if (editing == null) "Signing in…" else "Checking…") else (if (editing == null) "Sign in" else "Save"),
                     size = 16.sp, weight = FontWeight.Bold, color = Theme.onAccent)
             }

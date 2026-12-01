@@ -74,6 +74,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.72", date: "2026-12-01", time: "12:20", title: "Phone sign-in", changes: [
+            Change(text: "On a phone, tapping Done on the keyboard after the password now signs you in, and the Sign in button moves up above the keyboard instead of hiding behind it.", apps: android),
+        ]),
         Release(version: "2.71", date: "2026-11-30", time: "22:35", title: "Simpler Mac sign-in", changes: [
             Change(text: "A new address for the Google Play version's privacy policy. Nothing changes in Courtside itself.", apps: android),
             Change(text: "The sign-in screen no longer shows the \"set up from your phone\" QR code: on a Mac the keyboard is quicker. The TV apps keep it.", apps: mac),
