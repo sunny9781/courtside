@@ -74,6 +74,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.69", date: "2026-11-30", time: "21:40", title: "Demo games", changes: [
+            Change(text: "The demo login (demo / demo / demo) now has invented games with live scores on its demo channels, so you can try game screens without a provider.", apps: android),
+        ]),
         Release(version: "2.68", date: "2026-11-29", time: "20:55", title: "Picks go full screen", changes: [
             Change(text: "With the corner player already playing, picking another stream (on a game screen, in the EPG or a channel sport) opens it full screen instead of swapping the corner player's stream. With nothing playing, the first pick still starts in the corner.", apps: [.tv, .android]),
         ]),

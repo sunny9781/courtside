@@ -40,6 +40,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     var credentials by mutableStateOf(Prefs.loadCredentials(app))
         private set
+    /** Signed in with the built-in demo login (Demo.kt). */
+    val isDemo: Boolean get() = credentials?.let(Demo::on) == true
     var account by mutableStateOf<AccountInfo?>(null)
         private set
     var categories by mutableStateOf<List<ChannelCategory>>(emptyList())
@@ -558,7 +560,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
      */
     private fun loadBroadcasts() {
         val todays = games.filter { !it.id.startsWith("guide-") }
-        if (todays.isEmpty()) return
+        if (todays.isEmpty() || isDemo) return
         broadcastsJob?.cancel()
         broadcastsJob = viewModelScope.launch {
             val found = runCatching { BroadcastSources.fetch(context, todays) }.getOrNull() ?: return@launch
@@ -569,7 +571,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     private suspend fun loadScores() {
         // Hidden sports and leagues are switched off: no scores fetched, nothing matched.
-        val (list, logos) = Espn.schedule(activeLeagues())
+        // The demo login (Play's reviewers, store screenshots) gets invented games instead of today's real ones.
+        val (list, logos) = if (isDemo) Demo.schedule() else Espn.schedule(activeLeagues())
         allGames = list
         leagueLogos = logos
         // Nothing changed since last minute (same games, same states, only scores ticking): just update the cards.

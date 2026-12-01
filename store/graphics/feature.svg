@@ -1,7 +1,3 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="500" viewBox="0 0 1024 500">
-<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1E242F"/><stop offset="1" stop-color="#0E1116"/></linearGradient></defs>
-<rect width="1024" height="500" fill="url(#g)"/>
-<g transform="translate(200 250) scale(3.3) translate(-54 -54)"><path fill="#FF8A3D" d="M54,22a32,32 0,1 0,0.01 0z"/><path stroke="#14100C" stroke-width="3" fill="none" d="M22,54h64M54,22v64M31,31c12,10 12,36 0,46M77,31c-12,10 -12,36 0,46"/></g>
-<text x="360" y="258" font-family="Inter" font-weight="700" font-size="96" fill="#F2F4F7">TipoffTV</text>
-<text x="364" y="318" font-family="Inter" font-weight="500" font-size="34" fill="#9AA4B2">Your IPTV, organized for sports</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="500" viewBox="0 0 1024 500"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1E242F"/><stop offset="1" stop-color="#0E1116"/></linearGradient></defs><rect width="1024" height="500" fill="url(#g)"/><g transform="translate(200 250) scale(2.6) translate(-56 -60.5)"><rect x="12" y="22" width="88" height="64" rx="14" fill="none" stroke="#F2F4F7" stroke-width="6"/><rect x="26" y="36" width="60" height="36" rx="18" fill="none" stroke="#8B95A5" stroke-width="4"/><path d="M56 36 v36" stroke="#8B95A5" stroke-width="4"/><circle cx="56" cy="54" r="7" fill="#FF7A2F"/><path d="M40 96 h32" stroke="#F2F4F7" stroke-width="6" stroke-linecap="round"/></g>
+<text x="360" y="258" font-family="Inter" font-weight="700" font-size="96" fill="#F2F4F7">Tipoff<tspan fill="#FF7A2F">TV</tspan></text>
+<text x="364" y="318" font-family="Inter" font-weight="500" font-size="34" fill="#9AA4B2">Your IPTV, organized for sports</text></svg>
