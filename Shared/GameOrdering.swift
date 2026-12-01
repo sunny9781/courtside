@@ -119,13 +119,22 @@ func isChannelSport(_ sport: Sport, model: AppModel) -> Bool {
     return !games.isEmpty && games.allSatisfy { $0.id.hasPrefix("guide-") }
 }
 
+/// A channel sport's games for its channel list: the sport's own channels, and shows on now. A show later today is
+/// left out, because the list shows what each channel has on now (2.74: a boxing show at 9 put a channel showing
+/// MotoGP under Fighting at 1).
+@MainActor
+func channelSportGames(_ sport: Sport, model: AppModel) -> [Game] {
+    let now = Date()
+    return model.games(for: sport).filter { $0.isChannel || ($0.start ?? .distantFuture) <= now }
+}
+
 /// A channel sport's channels (its own channels and today's shows), under the category each comes from, the sport's
 /// own channels first.
 @MainActor
 func channelSportGroups(_ sport: Sport, model: AppModel) -> [(category: String, channels: [Channel])] {
     var seen = Set<Int>()
     let name = sport.rawValue.lowercased()
-    let all = model.games(for: sport).flatMap { model.matches[$0.id] ?? [] }.map(\.channel)
+    let all = channelSportGames(sport, model: model).flatMap { model.matches[$0.id] ?? [] }.map(\.channel)
         .filter { seen.insert($0.id).inserted }
         .sorted { a, b in
             let ao = a.name.lowercased().contains(name), bo = b.name.lowercased().contains(name)

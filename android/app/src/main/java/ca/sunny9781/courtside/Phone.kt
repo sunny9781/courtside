@@ -131,6 +131,16 @@ private fun PhoneShell(model: AppModel) {
         }
     }
     LaunchedEffect(full) { if (!full) PhoneUi.fullByRotation = false }
+    // Full screen on a phone plays sideways (2.74), even with auto-rotate off. Full screen that came from turning the
+    // phone sideways is left free, so turning it back upright still closes it. Tablets turn as they like.
+    val activity = androidx.compose.ui.platform.LocalContext.current as? android.app.Activity
+    val tablet = isTablet()
+    LaunchedEffect(full) {
+        if (activity == null || tablet) return@LaunchedEffect
+        activity.requestedOrientation = if (full && !PhoneUi.fullByRotation)
+            android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+        else android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+    }
 
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
@@ -422,8 +432,8 @@ private fun PhoneFullScreen(model: AppModel, item: NowPlaying) {
                 if (android.os.Build.VERSION.SDK_INT >= 26 && activity != null &&
                     activity.packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_PICTURE_IN_PICTURE))
                     RoundButton(Icons.Filled.PictureInPictureAlt, "Picture in picture", size = 42.dp) { activity.enterPip() }
-                RoundButton(if (Playback.status == Playback.Status.PAUSED) Icons.Filled.PlayArrow else Icons.Filled.Pause,
-                    "Pause", size = 42.dp) { Playback.togglePause(); poke++ }
+                // Live TV: stop rather than pause (2.74), like the player above the tabs.
+                RoundButton(Icons.Filled.Stop, "Stop", size = 42.dp) { model.closePlayer(); model.stopPinned() }
             }
             Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth()
                 .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.8f))))

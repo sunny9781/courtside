@@ -752,7 +752,7 @@ struct TVSportChannels: View {
 
     private var channels: [Channel] {
         var seen = Set<Int>()
-        let all = model.games(for: sport).flatMap { model.matches[$0.id] ?? [] }.map(\.channel)
+        let all = channelSportGames(sport, model: model).flatMap { model.matches[$0.id] ?? [] }.map(\.channel)
             .filter { seen.insert($0.id).inserted }
         let name = sport.rawValue.lowercased()
         return all.sorted { a, b in

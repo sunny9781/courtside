@@ -573,6 +573,8 @@ object Matcher {
         // The sport's own channels get one card each (below); their schedules aren't split into cards.
         for (c in channels) {
             if (c.channel.epgId.isEmpty() || c.channel.id in ownIds) continue
+            // Shows on sports channels only (2.74): a kids' or Netflix channel with "boxing" in an episode title isn't one.
+            if (!CategoryGrouping.isSports(c.channel.categoryName) && !CategoryGrouping.isSports(c.channel.name)) continue
             for (p in (guide[c.channel.epgId] ?: continue).overlapping(now, until)) {
                 val lower = p.title.lowercase()
                 if (p.words.none { it in words } && !lower.contains(sportName)) continue

@@ -1328,7 +1328,7 @@ private fun FoldRow(title: String, open: Boolean, modifier: Modifier, onClick: (
 /** Every channel showing the sport (its own channels and today's shows), like the EPG. Click to play, again for full screen. */
 @Composable
 private fun SportChannels(model: AppModel, sport: Sport, targets: FocusTargets, modifier: Modifier) {
-    val games = model.games(sport)
+    val games = model.channelSportGames(sport)
     val channels = games.flatMap { model.streams(it.id) }.map { it.channel }.distinctBy { it.id }
         .sortedWith(compareBy({ !it.name.lowercase().contains(sport.title.lowercase()) }, { it.name }))
     val playing = model.pinned?.channel?.id
