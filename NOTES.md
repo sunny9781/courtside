@@ -18,7 +18,7 @@ Read this at the start of a session. Keep it short and current.
   alias `upload`; without them the bundle is signed with a throwaway key.
 - Package ID `com.sunnysideappsca.tipofftv` (studio Sunnyside Apps). Store text, Play Console answers and the
   privacy policy: `store/listing.md`, `store/privacy.html`. The live site (home + privacy page) is the public repo
-  `sunny9781/tipofftv` on GitHub Pages: https://sunny9781.github.io/tipofftv/privacy.html. Support:
+  `sunnysideappsca/tipofftv` (GitHub organization, separate from the personal account) on GitHub Pages: https://sunnysideappsca.github.io/tipofftv/privacy.html. Support:
   sunnysideappsca@gmail.com (`PlayInfo.kt`, shown in TipoffTV's Settings). TipoffTV hides the Changelog section
   (it's Courtside's history).
 - Demo login (2.57, both flavors): server/username/password `demo` → `Demo.kt`, no network: invented channels,
