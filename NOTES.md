@@ -296,6 +296,10 @@ Sports IPTV app for Xtream Codes providers. Repo `sunny9781/courtside` (public).
   (iPhone etc.), use check.yml as before. Release builds stay on GitHub either way.
 
 ## Open items
+- **Next Android change: add native debug symbols for TipoffTV** (Sunny, 2026-12-01). Play warns "This App Bundle
+  contains native code, and you've not uploaded debug symbols". Add `ndk { debugSymbolLevel = "SYMBOL_TABLE" }` to the
+  release build type, then check the next bundle's Play upload no longer warns. If the libraries' .so files arrive
+  already stripped, there's nothing to extract and the warning stays; say so rather than chase it.
 - 1.87 Apple TV HDR player (KSPlayer): HDR badge confirmed on the TV in full screen. Still to confirm: 1/2 connections,
   4K <-> normal switching, fps/sound tags. First build after 1.87 downloads KSPlayer + FFmpegKit git history (~2.5 GB,
   one time; later builds reuse build-tv/SourcePackages).
