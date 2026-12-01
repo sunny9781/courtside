@@ -263,7 +263,7 @@ private fun HiddenSection(model: AppModel) {
                 Row(Modifier.fillMaxWidth().heightIn(min = 46.dp).padding(start = 58.dp, end = 14.dp),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     LeagueLogo(model, league, 22.dp)
-                    Label(league.name, size = 14.sp, color = Theme.soft, modifier = Modifier.weight(1f))
+                    Label(league.label, size = 14.sp, color = Theme.soft, modifier = Modifier.weight(1f))
                     TouchSwitch(league.id !in s.hiddenLeagueSet) { model.setLeagueHidden(league.id, !it) }
                 }
             }

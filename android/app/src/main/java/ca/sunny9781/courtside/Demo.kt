@@ -9,6 +9,21 @@ package ca.sunny9781.courtside
 object Demo {
     val creds = Credentials("demo", "demo", "demo")
 
+    /** Signed in with the demo login: league names on screen become generic (League.label). */
+    @Volatile var active = false
+
+    private val leagueNames = mapOf(
+        "nba" to "Pro Basketball", "wnba" to "Women's Pro Basketball", "ncaam" to "College Basketball",
+        "ncaaw" to "Women's College Basketball", "nfl" to "Pro Football", "ncaaf" to "College Football",
+        "cfl" to "Canadian Football", "nhl" to "Pro Hockey", "mlb" to "Pro Baseball", "epl" to "Pro Soccer",
+    )
+
+    /** A generic name for a league ("Pro Basketball", "Soccer 2"), so nothing real shows in the demo. */
+    fun leagueName(league: League): String = leagueNames[league.id] ?: run {
+        val same = League.all.filter { it.sport == league.sport }
+        if (same.size <= 1) league.sport.title else "${league.sport.title} ${same.indexOf(league) + 1}"
+    }
+
     /** "demo", "http://demo", "demo/" all count. */
     fun on(creds: Credentials): Boolean =
         creds.server.trim().lowercase().removePrefix("http://").removePrefix("https://").trimEnd('/') == "demo" &&
@@ -26,13 +41,13 @@ object Demo {
         ChannelCategory(KIDS, "Demo Kids"),
     )
 
-    /** Freely licensed test streams. Big Buck Bunny, Sintel and Tears of Steel are Blender films (CC BY). */
-    private val streams = listOf(
-        "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",                                                   // Big Buck Bunny
-        "https://bitdash-a.akamaihd.net/content/sintel/hls/playlist.m3u8",                                    // Sintel
-        "https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8", // Tears of Steel
-        "https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8", // Apple test pattern
-    )
+    /** Freely licensed test streams: Big Buck Bunny and Tears of Steel are Blender films (CC BY). */
+    private const val BUNNY = "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"
+    private const val STEEL = "https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8"
+    private const val PATTERN = "https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8"
+    /** Which video each demo channel plays (the featured game's channels get Big Buck Bunny). */
+    private val streams = mapOf(101 to BUNNY, 102 to STEEL, 103 to PATTERN, 104 to BUNNY,
+        201 to STEEL, 202 to PATTERN, 301 to BUNNY, 401 to STEEL)
 
     private class Ch(val id: Int, val name: String, val category: String, val shows: List<String>)
 
@@ -47,7 +62,7 @@ object Demo {
             "Match Day: Elmwood vs Stonehill", "Full Time")),
         Ch(201, "Demo News", NEWS, listOf("Morning Desk", "Midday Update", "Evening Report", "World Tonight")),
         Ch(202, "Demo Weather", NEWS, listOf("Forecast Now", "Weekend Outlook", "Forecast Now", "Storm Watch")),
-        Ch(301, "Demo Movies", MOVIES, listOf("Big Buck Bunny", "Sintel", "Tears of Steel", "Open Movie Night")),
+        Ch(301, "Demo Movies", MOVIES, listOf("Big Buck Bunny", "Tears of Steel", "Big Buck Bunny", "Open Movie Night")),
         Ch(401, "Demo Kids", KIDS, listOf("Cartoon Corner", "Story Time", "Cartoon Corner", "Science Kids")),
     )
 
@@ -58,7 +73,7 @@ object Demo {
         list.mapIndexed { i, c -> Channel(c.id, i + 1, c.name, c.category, names[c.category] ?: "", "demo.${c.id}", null) }
     }
 
-    fun streamUrl(channel: Channel): String = streams[Math.floorMod(channel.id, streams.size)]
+    fun streamUrl(channel: Channel): String = streams[channel.id] ?: BUNNY
 
     private fun team(location: String, nickname: String, abbr: String, score: String, record: String) =
         Team("$location $nickname", nickname, location, location, abbr, score, null, record)

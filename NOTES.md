@@ -27,7 +27,10 @@ Read this at the start of a session. Keep it short and current.
   the demo guide, so they match the demo channels. TipoffTV's icon is logo option F ("Stadium", `src/play/res`).
 - Store screenshots: Actions › "TipoffTV screenshots" (screenshots.yml + android/screenshots.sh): phone (Pixel 7) and
   TV (1080p) emulators, debug build opened with `--es shot home|game|epg|settings` (MainActivity.shot, debug only,
-  Lite mode off). Results on the `tipofftv-screenshots` branch. Video stays black/errors on the emulators.
+  Lite mode off). Results on the `tipofftv-screenshots` branch: raw shots in phone/ tv/, Play-ready captioned
+  images in store/phone store/tv (android/store_images.py + mockups in store/graphics/mockups for auto-group and
+  multiview). 2.70: the demo shows generic league names (`League.label`, `Demo.active`); Sintel's test link died,
+  so demo channels use Big Buck Bunny / Tears of Steel / Apple's test pattern (`Demo.streams`).
 - Scores still come from ESPN directly during closed testing; plan: move them behind our own small server and switch
   that to a licensed API before production. Full plan: claude.ai project doc `claude/gridlinetv-plan.md`.
 

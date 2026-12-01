@@ -1386,12 +1386,12 @@ private fun LeagueList(model: AppModel, sport: Sport, targets: FocusTargets, mod
         for (league in model.leagues(sport)) {
             val g = model.gamesIn(league.id).filter { it.state != GameState.FINISHED }
             val s = HomeSelection.OfLeague(league.id)
-            LeagueRow(targets, "lg:${league.id}", league, league.name, g.count { it.state == GameState.LIVE }, g.size,
+            LeagueRow(targets, "lg:${league.id}", league, league.label, g.count { it.state == GameState.LIVE }, g.size,
                 selection == s, model, dimmed = g.isEmpty(), onFocus = { choose(s, false) },
-                onHold = { prompt = HoldPrompt(league.name, listOf(HoldOption("Hide", Icons.Filled.VisibilityOff) {
+                onHold = { prompt = HoldPrompt(league.label, listOf(HoldOption("Hide", Icons.Filled.VisibilityOff) {
                     if (model.homeSelection == s) model.homeSelection = HomeSelection.OfSport(sport)
                     model.setLeagueHidden(league.id, true)
-                    model.notice = "${league.name} is hidden. Settings › Hidden brings it back."
+                    model.notice = "${league.label} is hidden. Settings › Hidden brings it back."
                 })) }) { choose(s, true) }
         }
     }
@@ -1426,7 +1426,7 @@ private fun GameCard(model: AppModel, game: Game, showLeague: Boolean, modifier:
         Column(Modifier.padding(12.dp).alpha(when (game.state) { GameState.UPCOMING -> 0.6f; GameState.FINISHED -> 0.85f; else -> 1f }),
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                Label(if (showLeague) "${game.league.name} · ${cardHeader(game)}" else cardHeader(game), size = 10.sp,
+                Label(if (showLeague) "${game.league.label} · ${cardHeader(game)}" else cardHeader(game), size = 10.sp,
                     weight = FontWeight.Bold, color = if (game.state == GameState.LIVE) Theme.accent else soft,
                     modifier = Modifier.weight(1f))
                 if (main.any { it.is4K }) Badge("4K", fill = Theme.accent, color = Theme.onAccent)

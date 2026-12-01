@@ -94,6 +94,9 @@ data class League(
     /** Tournaments, races and fight cards rather than one team against another. */
     val isEvent: Boolean = false
 ) {
+    /** The name screens show: the real one, or a generic one while signed in with the demo login (Demo.kt). */
+    val label: String get() = if (Demo.active) Demo.leagueName(this) else name
+
     companion object {
         val all = listOf(
             League("nba", "NBA", Sport.BASKETBALL, "basketball/nba", setOf("nba")),
@@ -178,7 +181,7 @@ data class Game(
     val title: String get() = if (isEvent) eventTitle else "${away.nickname} at ${home.nickname}"
     val hasSides: Boolean get() = away.name.isNotEmpty() && home.name.isNotEmpty()
     val headerText: String get() = buildString {
-        append(league.name)
+        append(league.label)
         when (state) {
             GameState.LIVE -> append(" · LIVE · ").append(statusText)
             GameState.FINISHED -> append(" · ").append(statusText.ifEmpty { "Final" })
