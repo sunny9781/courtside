@@ -156,7 +156,7 @@ class PhoneSetupServer(private val onLogin: suspend (Credentials) -> String?) {
         <h1>${BuildConfig.APP_NAME}</h1><p>Send your Xtream Codes details to the TV.</p>
         ${error?.let { "<div class=\"err\">${esc(it)}</div>" } ?: ""}
         <form method="post" action="/login" onsubmit="this.querySelector('button').textContent='Signing in…'">
-          <label>Server</label><input name="server" type="url" inputmode="url" autocapitalize="off" autocorrect="off"
+          <label>Server</label><input name="server" type="text" inputmode="url" autocapitalize="off" autocorrect="off"
             placeholder="http://example.com:8080" value="${esc(prefill?.server ?: "")}" required>
           <label>Username</label><input name="username" autocapitalize="off" autocorrect="off" autocomplete="username"
             value="${esc(prefill?.username ?: "")}" required>

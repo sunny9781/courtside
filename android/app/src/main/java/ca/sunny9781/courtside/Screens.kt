@@ -122,6 +122,7 @@ fun LoginScreen(model: AppModel, editing: Credentials? = null, onDone: (() -> Un
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
+        androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.ic_ball), null, modifier = Modifier.size(88.dp))
         Label(BuildConfig.APP_NAME, size = 30.sp, weight = FontWeight.Bold)
         Spacer(Modifier.height(6.dp))
         Label(if (editing == null) "Sign in with your Xtream Codes details" else "Change your Xtream Codes details",
