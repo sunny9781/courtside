@@ -365,7 +365,7 @@ fun tapChannel(model: AppModel, channel: Channel, lineup: List<Channel>, gameTit
 /** A sport with channels instead of scores (pickleball): its channels under a heading per category. */
 @Composable
 private fun SportChannelList(model: AppModel, sport: Sport) {
-    val games = model.games(sport)
+    val games = model.channelSportGames(sport)
     val channels = games.flatMap { model.streams(it.id) }.map { it.channel }.distinctBy { it.id }
         .sortedWith(compareBy({ !it.name.lowercase().contains(sport.title.lowercase()) }, { it.name }))
     val byCategory = channels.groupBy { it.categoryName.ifEmpty { "Other" } }

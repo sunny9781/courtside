@@ -74,6 +74,12 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.74", date: "2026-12-01", time: "14:00", title: "Full screen on phones, tidier Fighting", changes: [
+            Change(text: "Full screen turns sideways on its own, even with auto-rotate off. Full screen you got to by turning the phone still closes when you turn it back.", apps: android),
+            Change(text: "Full screen has a Stop button instead of Pause: it's live TV.", apps: android),
+            Change(text: "Sports with no schedule (boxing, pickleball) only list a channel while the show is on, so a channel showing MotoGP no longer turns up under Fighting because of a boxing show later on.", apps: everywhere),
+            Change(text: "Those shows only count on sports channels: a kids' or Netflix channel with \"boxing\" in an episode title is left out.", apps: everywhere),
+        ]),
         Release(version: "2.73", date: "2026-12-01", time: "12:50", title: "Sign-in fixes", changes: [
             Change(text: "Setting up the TV from your phone (the QR code) now accepts a server without http:// in front, such as demo.", apps: android),
             Change(text: "The sign-in screens show the app's own logo.", apps: android),
@@ -150,7 +156,7 @@ enum Changelog {
             Change(text: "Top Shelf: put Courtside in the top row of the Apple TV Home screen and select it to see today's games as score cards above the icons: NBA, or NFL when there's no NBA, then soccer, then anything else that's live. Live games first, with the score and network. Select a card to open that game's streams.", apps: tv),
         ]),
         Release(version: "2.52", date: "2026-11-28", time: "10:00", title: "No show channels on game screens", changes: [
-            Change(text: "Game screens no longer list channels that loop shows or films just because they carry a broadcaster's name (for example Apple TV+ Series channels under an F1 race, since Apple TV shows F1). Channels named Series, Movies, Films, Cinema, Kids or 24/7 don't count as the broadcaster.", apps: [.mac, .tv, .ios, .android]),
+            Change(text: "Game screens no longer list channels that loop shows or films just because they carry a broadcaster's name (for example Apple TV+ Series channels under an F1 race, since Apple TV shows F1). Channels named Series, Movies, Films, Cinema, Kids or 24/7 don't count as the broadcaster.", apps: everywhere),
         ]),
         Release(version: "2.51", date: "2026-11-25", time: "23:45", title: "Lighter channel updates", changes: [
             Change(text: "No more \"closed unexpectedly: the TV ran out of memory\" when Android simply closed Courtside in the background to free memory (that's normal on smaller TVs like the Chromecast). It's still reported if it happens while the app is on screen.", apps: android),
@@ -281,9 +287,9 @@ enum Changelog {
             Change(text: "Connection log: how long matching took, after each channel or guide download (instead of every 10 minutes).", apps: [.android]),
         ]),
         Release(version: "2.22", date: "2026-11-21", time: "09:05", title: "Faster matching and guide", changes: [
-            Change(text: "Matching streams to games does less work: guide titles are split into words once, only programmes in today's game times are checked, and networks are looked up by name instead of checking every channel.", apps: [.mac, .tv, .ios, .android]),
-            Change(text: "What's on now, the EPG rows and the EPG filter find programmes with a quick search instead of reading each channel's whole schedule.", apps: [.mac, .tv, .ios, .android]),
-            Change(text: "Settings › Connection log shows how long matching took (at most every 10 minutes).", apps: [.mac, .tv, .ios, .android]),
+            Change(text: "Matching streams to games does less work: guide titles are split into words once, only programmes in today's game times are checked, and networks are looked up by name instead of checking every channel.", apps: everywhere),
+            Change(text: "What's on now, the EPG rows and the EPG filter find programmes with a quick search instead of reading each channel's whole schedule.", apps: everywhere),
+            Change(text: "Settings › Connection log shows how long matching took (at most every 10 minutes).", apps: everywhere),
         ]),
         Release(version: "2.21", date: "2026-11-21", time: "02:30", title: "Catching up with Android", changes: [
             Change(text: "Game screen: a green, amber or red dot on streams shows how reliable they've been on this device (buffering, freezes, drops, slow or failed starts). It shows once a stream has been watched for 5 minutes in all (or right away for one that keeps failing).", apps: [.mac, .tv, .ios]),
@@ -342,8 +348,8 @@ enum Changelog {
         ]),
         Release(version: "2.8", date: "2026-11-20", time: "17:00", title: "Clear recent streams", changes: [
             Change(text: "Full screen: the centre button no longer shows the stream information panel at the top right, just the recent streams.", apps: android),
-            Change(text: "Recent streams: a bin on the left clears the list (on a TV, press left from the first card, then the centre button).", apps: [.mac, .tv, .ios, .android]),
-            Change(text: "Recent streams: the cards are much more see-through.", apps: [.mac, .tv, .ios, .android]),
+            Change(text: "Recent streams: a bin on the left clears the list (on a TV, press left from the first card, then the centre button).", apps: everywhere),
+            Change(text: "Recent streams: the cards are much more see-through.", apps: everywhere),
         ]),
         Release(version: "2.7", date: "2026-11-20", time: "16:45", title: "Navigation from the left", changes: [
             Change(text: "No top bar: Home, EPG and Settings are in a rail down the left edge. Left from a left panel (or Back) opens it with names, connections, the EPG time and the version button; right goes back into the page.", apps: android),
@@ -362,15 +368,15 @@ enum Changelog {
             Change(text: "Full screen: the streams you watched before show along the bottom when you press the centre button, most recent on the left. Left and right pick one, the centre button plays it, Back hides them.", apps: [.tv, .android]),
             Change(text: "Full screen: clicking the video (or I) also shows the streams you watched before, most recent on the left. Click one to go back to it, or use Left/Right and Return.", apps: mac),
             Change(text: "Full screen: tapping shows the streams you watched before along the bottom, most recent on the left. Tap one to go back to it.", apps: [.ios, .android]),
-            Change(text: "A stream only joins the recent list once it has played for 5 seconds, so flipping past streams doesn't fill it up.", apps: [.mac, .tv, .ios, .android]),
-            Change(text: "EPG: no percentage or progress bar while it refreshes, just Refreshing EPG… (the bar sat at 100% while the guide was being read).", apps: [.mac, .tv, .ios, .android]),
+            Change(text: "A stream only joins the recent list once it has played for 5 seconds, so flipping past streams doesn't fill it up.", apps: everywhere),
+            Change(text: "EPG: no percentage or progress bar while it refreshes, just Refreshing EPG… (the bar sat at 100% while the guide was being read).", apps: everywhere),
         ]),
         Release(version: "2.3", date: "2026-11-20", time: "14:15", title: "More games per row", changes: [
             Change(text: "Home: score cards fill the width, so another card fits on each row when there's room.", apps: mac),
             Change(text: "Home: with one league on screen, its logo, name and \"9 coming up\" sit at the right end of the league chips instead of on a row of their own. With several leagues, each heading is a smaller, single line.", apps: mac),
         ]),
         Release(version: "2.2", date: "2026-11-20", time: "12:00", title: "Later games on Home", changes: [
-            Change(text: "Home: games starting more than 2 hours away show as normal cards, after the ones coming up soon (no Later today fold).", apps: [.mac, .tv, .ios, .android]),
+            Change(text: "Home: games starting more than 2 hours away show as normal cards, after the ones coming up soon (no Later today fold).", apps: everywhere),
             Change(text: "Lite mode: a new Later games switch. Off folds games starting more than 2 hours away into one Later today row on Home (on when the rest of Lite mode is on).", apps: android),
         ]),
         Release(version: "2.1", date: "2026-11-20", time: "11:30", title: "A tidier EPG", changes: [
@@ -422,10 +428,10 @@ enum Changelog {
             Change(text: "Hold select on the player in the corner to stop the stream (for remotes without Play/Pause, like the Chromecast's). Play/Pause still stops it too.", apps: android),
             Change(text: "Full screen: no more black flash a few seconds in. Match frame rate now switches the TV only as a channel starts (using the frame rate it played at last time); the first time a channel plays, its frame rate is counted and used from then on.", apps: android),
             Change(text: "Lite mode options say what you get when they're on: Logos, Live scores, Player in the corner, Finished games, Quick page switching.", apps: android),
-            Change(text: "EPG: no resolution, frame rate or sound tags on the channel names (the now-playing bar shows them for what's playing).", apps: [.mac, .tv, .ios, .android]),
+            Change(text: "EPG: no resolution, frame rate or sound tags on the channel names (the now-playing bar shows them for what's playing).", apps: everywhere),
             Change(text: "League chips are always in the same order: All, then the most popular league first (NBA, WNBA, NCAA...), instead of moving around as games go live.", apps: [.tv, .ios, .android]),
-            Change(text: "Game screen: a 4K stream whose name or guide names the race or game always shows at the top under 4K, never under Local and likely.", apps: [.mac, .tv, .ios, .android]),
-            Change(text: "Switching to the next stream when one stalls is off by default (Settings › Playback turns it back on).", apps: [.mac, .tv, .ios, .android]),
+            Change(text: "Game screen: a 4K stream whose name or guide names the race or game always shows at the top under 4K, never under Local and likely.", apps: everywhere),
+            Change(text: "Switching to the next stream when one stalls is off by default (Settings › Playback turns it back on).", apps: everywhere),
             Change(text: "Home: no more \"Nothing live or coming up\" or \"Nothing in the next 2 hours\" messages.", apps: [.tv, .android]),
             Change(text: "Logos are kept once loaded (in memory and on disk), so Home shows them straight away instead of loading them again.", apps: [.mac, .tv, .ios]),
             Change(text: "Scores update every minute only while a game is live or about to start (otherwise every 5 minutes).", apps: [.mac, .tv, .ios]),
@@ -652,10 +658,10 @@ enum Changelog {
             Change(text: "EPG favourites: hold the select button on a category or channel and choose Add to Favourites. Favourite channels get their own Favourites list at the top, favourite categories are listed first, and favourite channels come first in their category.", apps: [.tv, .android]),
             Change(text: "EPG favourites: tap the heart on a category or channel. Your favourites sit along the bottom above the filter (categories, a line, then channels), and favourites come first in every list.", apps: ios),
             Change(text: "EPG: swipe from the left edge to go back, like other iPhone apps; the back button is at the top.", apps: ios),
-            Change(text: "Switching streams closes the old one first and waits a moment before opening the next, so it never uses a second connection. Flipping quickly through channels only opens the one you stop on.", apps: [.mac, .tv, .ios, .android]),
-            Change(text: "A game screen starts with a stream that isn't 4K, now also when the 4K only shows in the category name or the picture it played before.", apps: [.mac, .tv, .ios, .android]),
-            Change(text: "Channels and the guide are downloaded fresh every 6 hours by default (was 12).", apps: [.mac, .tv, .ios, .android]),
-            Change(text: "What's new only lists the changes for this app.", apps: [.mac, .tv, .ios, .android]),
+            Change(text: "Switching streams closes the old one first and waits a moment before opening the next, so it never uses a second connection. Flipping quickly through channels only opens the one you stop on.", apps: everywhere),
+            Change(text: "A game screen starts with a stream that isn't 4K, now also when the 4K only shows in the category name or the picture it played before.", apps: everywhere),
+            Change(text: "Channels and the guide are downloaded fresh every 6 hours by default (was 12).", apps: everywhere),
+            Change(text: "What's new only lists the changes for this app.", apps: everywhere),
             Change(text: "The bar of icons along the bottom of Home and Settings is centred.", apps: ios),
             Change(text: "Game screen: \"Local stations and likely channels\" no longer repeats its name inside when opened.", apps: ios),
             Change(text: "Updating: if the first install doesn't take (common on Chromecast), the app tries again by itself, and frees memory before the installer opens.", apps: android)

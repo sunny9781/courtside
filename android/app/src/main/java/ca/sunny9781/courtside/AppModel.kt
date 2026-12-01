@@ -757,6 +757,16 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     fun games(sport: Sport): List<Game> = home.bySport[sport] ?: emptyList()
 
+    /**
+     * A channel sport's games for its channel list: the sport's own channels, and shows on now. A show later today is
+     * left out, because the list shows what each channel has on now (2.74: a boxing show at 9 put a channel showing
+     * MotoGP under Fighting at 1).
+     */
+    fun channelSportGames(sport: Sport): List<Game> {
+        val now = System.currentTimeMillis()
+        return games(sport).filter { it.isChannel || (it.start ?: Long.MAX_VALUE) <= now }
+    }
+
     fun gamesIn(leagueId: String): List<Game> = home.byLeague[leagueId] ?: emptyList()
 
     /** A sport's leagues that are switched on. */

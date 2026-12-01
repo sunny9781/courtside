@@ -448,7 +448,9 @@ enum Matcher {
         let midnight = Calendar.current.date(byAdding: .day, value: 1, to: Calendar.current.startOfDay(for: now)) ?? now
         let until = min(now.addingTimeInterval(6 * 3600), midnight)
         // The sport's own channels get one card each (below); their schedules aren't split into cards.
-        for c in channels where !c.channel.epgID.isEmpty && !ownIDs.contains(c.channel.id) {
+        // Shows on sports channels only (2.74): a kids' or Netflix channel with "boxing" in an episode title isn't one.
+        for c in channels where !c.channel.epgID.isEmpty && !ownIDs.contains(c.channel.id)
+            && (CategoryGrouping.isSports(c.channel.categoryName) || CategoryGrouping.isSports(c.channel.name)) {
             for p in (guide[c.channel.epgID] ?? []).overlapping(now, until) {
                 let lower = p.title.lowercased()
                 guard p.words.contains(where: { wordSet.contains($0) }) || lower.contains(sportName) else { continue }
