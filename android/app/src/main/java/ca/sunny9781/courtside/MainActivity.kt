@@ -24,6 +24,8 @@ class MainActivity : ComponentActivity() {
     private fun shot(intent: android.content.Intent?) {
         if (!BuildConfig.DEBUG) return
         val screen = intent?.getStringExtra("shot") ?: return
+        // Screenshots show the full app, even on the emulator (which counts as a slow TV and would start in Lite mode).
+        model.settings.lite = false
         lifecycleScope.launch {
             if (!model.isDemo) model.signIn(Demo.creds)
             when (screen) {

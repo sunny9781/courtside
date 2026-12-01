@@ -10,6 +10,11 @@ mkdir -p "$OUT"
 
 adb install -r android/app/build/outputs/apk/play/debug/app-play-debug.apk
 
+# Toronto time, so the guide and game times read like an evening in Canada.
+adb root >/dev/null 2>&1; sleep 3
+adb shell setprop persist.sys.timezone America/Toronto || true
+adb shell cmd alarm set-timezone America/Toronto 2>/dev/null || true
+
 # A tidy status bar on the phone: 12:00, full battery and signal, no notifications.
 if [ "$DEVICE" = phone ]; then
   adb shell settings put global sysui_demo_allowed 1
@@ -22,7 +27,8 @@ fi
 
 shot() {
   local name="$1" screen="$2" wait="$3"
-  adb shell am start -n "$APP/$ACTIVITY" --es shot "$screen" >/dev/null
+  # A fresh start each time (-S), so the screen to open is always read.
+  adb shell am start -S -W -n "$APP/$ACTIVITY" --es shot "$screen" >/dev/null
   sleep "$wait"
   adb exec-out screencap -p > "$OUT/$name.png"
   echo "$OUT/$name.png"
@@ -30,8 +36,7 @@ shot() {
 
 # First start: sign in to the demo, download its channels and guide, start the corner player.
 shot 1-home home 45
-shot 2-game game 20
-shot 3-epg epg 15
-shot 4-settings settings 8
-shot 5-home-again home 10
+shot 2-game game 25
+shot 3-epg epg 20
+shot 4-settings settings 12
 ls -l "$OUT"

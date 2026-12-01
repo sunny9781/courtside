@@ -37,7 +37,7 @@ object Demo {
     private class Ch(val id: Int, val name: String, val category: String, val shows: List<String>)
 
     private val list = listOf(
-        Ch(101, "Tipoff Sports 1", SPORTS, listOf("Hoops Tonight: Harbour City vs Pine Valley", "Tip-Off Live",
+        Ch(101, "Tipoff Sports 1", SPORTS, listOf("Hoops Tonight: Bayport vs Pine Valley", "Tip-Off Live",
             "Fastbreak Highlights", "Hoops Tonight: Riverside vs Northgate")),
         Ch(102, "Tipoff Sports 2", SPORTS, listOf("Ice Night: Lakeview vs Summit", "Rink Report",
             "Ice Night: Bayport vs Timber Creek", "Extra Time Talk")),
@@ -74,7 +74,7 @@ object Demo {
         val base = now - now % half
         return listOf(
             DemoGame(Game("demo-1", league("nba"), base - hour, GameState.LIVE, "3rd · 4:12",
-                team("Harbour City", "Hawks", "HCH", "88", "14-6"), team("Pine Valley", "Pumas", "PVP", "92", "12-8"),
+                team("Bayport", "Hawks", "BAY", "88", "14-6"), team("Pine Valley", "Pumas", "PVP", "92", "12-8"),
                 emptyList()), listOf(101, 104)),
             DemoGame(Game("demo-2", league("nhl"), base - hour, GameState.LIVE, "2nd · 08:41",
                 team("Lakeview", "Lynx", "LKV", "2", "15-7-2"), team("Summit", "Storm", "SUM", "1", "11-9-4"),
