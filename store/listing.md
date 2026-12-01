@@ -52,7 +52,7 @@ Sports (or Video Players & Editors)
 
 ## Tags / contact
 - Email: sunnysideappsca@gmail.com
-- Privacy policy: https://sunny9781.github.io/tipofftv/privacy.html
+- Privacy policy: https://sunnysideappsca.github.io/tipofftv/privacy.html
 
 ## App access (Play Console › App content › App access)
 "All or some functionality is restricted" → add instructions:

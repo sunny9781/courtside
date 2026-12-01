@@ -74,6 +74,10 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.71", date: "2026-11-30", time: "22:35", title: "Simpler Mac sign-in", changes: [
+            Change(text: "A new address for the Google Play version's privacy policy. Nothing changes in Courtside itself.", apps: android),
+            Change(text: "The sign-in screen no longer shows the \"set up from your phone\" QR code: on a Mac the keyboard is quicker. The TV apps keep it.", apps: mac),
+        ]),
         Release(version: "2.70", date: "2026-11-30", time: "22:10", title: "Demo fixes", changes: [
             Change(text: "Demo login: Tipoff Sports 1 plays again (one of the free test videos had gone offline), and leagues get generic names like Pro Basketball.", apps: android),
         ]),
