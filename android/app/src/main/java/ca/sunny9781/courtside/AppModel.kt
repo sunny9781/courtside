@@ -39,9 +39,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     val tile2 = TilePlayer(app, "tile 2")
 
     var credentials by mutableStateOf(Prefs.loadCredentials(app))
+        private set
     /** Signed in with the built-in demo login (Demo.kt). */
     val isDemo: Boolean get() = credentials?.let(Demo::on) == true
-        private set
     var account by mutableStateOf<AccountInfo?>(null)
         private set
     var categories by mutableStateOf<List<ChannelCategory>>(emptyList())
