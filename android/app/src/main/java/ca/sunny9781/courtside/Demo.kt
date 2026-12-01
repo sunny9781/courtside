@@ -7,6 +7,8 @@ package ca.sunny9781.courtside
  * Nothing real: no real channels, broadcasters, teams or leagues.
  */
 object Demo {
+    val creds = Credentials("demo", "demo", "demo")
+
     /** "demo", "http://demo", "demo/" all count. */
     fun on(creds: Credentials): Boolean =
         creds.server.trim().lowercase().removePrefix("http://").removePrefix("https://").trimEnd('/') == "demo" &&
@@ -58,18 +60,65 @@ object Demo {
 
     fun streamUrl(channel: Channel): String = streams[Math.floorMod(channel.id, streams.size)]
 
+    private fun team(location: String, nickname: String, abbr: String, score: String, record: String) =
+        Team("$location $nickname", nickname, location, location, abbr, score, null, record)
+
+    private fun league(id: String) = League.all.first { it.id == id }
+
+    private class DemoGame(val game: Game, val channels: List<Int>)
+
+    /** Invented games for today, each shown on a demo channel (the guide titles name both teams, so they match). */
+    private fun games(now: Long): List<DemoGame> {
+        val hour = 3600_000L
+        val half = 30 * 60_000L
+        val base = now - now % half
+        return listOf(
+            DemoGame(Game("demo-1", league("nba"), base - hour, GameState.LIVE, "3rd · 4:12",
+                team("Harbour City", "Hawks", "HCH", "88", "14-6"), team("Pine Valley", "Pumas", "PVP", "92", "12-8"),
+                emptyList()), listOf(101, 104)),
+            DemoGame(Game("demo-2", league("nhl"), base - hour, GameState.LIVE, "2nd · 08:41",
+                team("Lakeview", "Lynx", "LKV", "2", "15-7-2"), team("Summit", "Storm", "SUM", "1", "11-9-4"),
+                emptyList()), listOf(102)),
+            DemoGame(Game("demo-3", league("nfl"), base - hour, GameState.LIVE, "3rd · 5:20",
+                team("Coastal", "Cougars", "CST", "14", "8-4"), team("Prairie", "Pioneers", "PRA", "10", "7-5"),
+                emptyList()), listOf(103)),
+            DemoGame(Game("demo-4", league("nba"), base + 2 * hour, GameState.UPCOMING, "",
+                team("Riverside", "Royals", "RIV", "", "10-10"), team("Northgate", "Knights", "NGK", "", "13-7"),
+                emptyList()), listOf(101)),
+            DemoGame(Game("demo-5", league("epl"), base - 3 * hour, GameState.FINISHED, "FT",
+                team("Ashford", "Athletic", "ASH", "2", ""), team("Kingsbridge", "Rovers", "KBR", "1", ""),
+                emptyList()), listOf(104)),
+        )
+    }
+
+    /** The demo's "scoreboard": invented teams, no logos. */
+    fun schedule(now: Long = System.currentTimeMillis()): Pair<List<Game>, Map<String, String>> =
+        games(now).map { it.game } to emptyMap()
+
+    /** The game screenshots open on. */
+    const val FEATURED = "demo-1"
+
     /** Programmes for the wanted channels between `from` and `to` (ms): 30 to 90 minutes each, lined up on the half hour. */
     fun guide(wanted: Set<String>, from: Long, to: Long): Map<String, List<Programme>> {
         val half = 30 * 60_000L
         val out = HashMap<String, List<Programme>>()
+        val demoGames = games(System.currentTimeMillis())
         for (c in list) {
             val key = "demo.${c.id}"
             if (key !in wanted) continue
+            // A sports channel shows its games (titled with both teams) and filler shows around them.
+            val slots = demoGames.filter { c.id in it.channels }.map {
+                val start = it.game.start ?: 0L
+                Programme("${it.game.away.name} vs ${it.game.home.name}", start, start + 3 * half)
+            }.sortedBy { it.start }
             val progs = ArrayList<Programme>()
             var t = from - from % half - half
             var n = ((t / half) + c.id).toInt()
             while (t < to) {
-                val length = half * (1 + Math.floorMod(n * 7 + c.id, 3))   // 30, 60 or 90 minutes
+                val slot = slots.firstOrNull { it.start <= t && it.end > t } ?: slots.firstOrNull { it.start > t && it.start < t + 3 * half }
+                if (slot != null && slot.start <= t) { progs.add(Programme(slot.title, t, slot.end)); t = slot.end; continue }
+                var length = half * (1 + Math.floorMod(n * 7 + c.id, 3))   // 30, 60 or 90 minutes
+                if (slot != null) length = minOf(length, slot.start - t)
                 progs.add(Programme(c.shows[Math.floorMod(n, c.shows.size)], t, t + length))
                 t += length
                 n++

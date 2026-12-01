@@ -6,6 +6,8 @@ import android.view.Display
 import androidx.activity.ComponentActivity
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.compose.setContent
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import androidx.activity.viewModels
 import androidx.compose.runtime.LaunchedEffect
 import kotlin.math.abs
@@ -15,8 +17,32 @@ import kotlin.math.roundToInt
 class MainActivity : ComponentActivity() {
     private val model: AppModel by viewModels()
 
+    /**
+     * Debug builds only, for the store screenshots (.github/workflows/screenshots.yml):
+     * `am start ... --es shot home|epg|game|settings` signs in with the demo login and opens that screen.
+     */
+    private fun shot(intent: android.content.Intent?) {
+        if (!BuildConfig.DEBUG) return
+        val screen = intent?.getStringExtra("shot") ?: return
+        lifecycleScope.launch {
+            if (!model.isDemo) model.signIn(Demo.creds)
+            when (screen) {
+                "epg" -> { model.openGameId = null; model.tab = Tab.EPG }
+                "settings" -> { model.openGameId = null; model.tab = Tab.SETTINGS }
+                "game" -> { model.tab = Tab.HOME; model.openGameId = Demo.FEATURED }
+                else -> { model.openGameId = null; model.tab = Tab.HOME }
+            }
+        }
+    }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        shot(intent)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        shot(intent)
         Device.detect(this)
         if (Device.tv) {
             requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
