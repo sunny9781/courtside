@@ -72,3 +72,26 @@ jobs:
           name: TipoffTV-screenshots-${{ matrix.device }}
           path: shots/
           retention-days: 30
+
+  # Also keeps the newest set on the tipofftv-screenshots branch (easy to browse on GitHub).
+  save:
+    needs: shots
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: TipoffTV-screenshots-*
+          path: shots
+          merge-multiple: true
+      - name: Save to the tipofftv-screenshots branch
+        run: |
+          cd shots
+          git init -q -b tipofftv-screenshots
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git commit -q -m "TipoffTV screenshots from run ${{ github.run_id }}"
+          git push -f -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" tipofftv-screenshots
