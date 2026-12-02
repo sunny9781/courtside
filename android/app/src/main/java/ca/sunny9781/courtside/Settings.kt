@@ -42,11 +42,6 @@ class Settings(context: Context) {
     /** Off by default (1.96): turned off once for everyone, then it's your choice. */
     var autoSwitch by Flag("autoSwitch", false)
     var matchFrameRate by Flag("matchFrameRate", true)
-    /**
-     * 2.77 test: the player finds where each picture starts in a TS stream itself (TS_FLAGS' FLAG_DETECT_ACCESS_UNITS).
-     * On a Chromecast with Google TV, 59.94 sports dropped ~3000 frames in 10 s with it on (more than the stream has).
-     */
-    var detectFrames by Flag("detectFrames", true)
     /** A less powerful TV (anything but an Nvidia Shield): Settings shows the Lite mode section only here. */
     val slowDevice = Device.isTv(context) && !android.os.Build.MANUFACTURER.equals("NVIDIA", ignoreCase = true)
     /** Before 1.94 Lite mode was one switch ("lite"); each option starts where that switch was. */

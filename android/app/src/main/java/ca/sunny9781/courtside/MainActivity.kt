@@ -111,7 +111,6 @@ class MainActivity : ComponentActivity() {
             crashFile.renameTo(java.io.File(filesDir, "crash-last.txt"))
         }
         Perf.settings = model.settings
-        Playback.detectFrames = model.settings.detectFrames
         // Logos: a small memory cache and no fade-in animation (cheap on low-power TVs).
         coil.Coil.setImageLoader(coil.ImageLoader.Builder(this)
             .memoryCache { coil.memory.MemoryCache.Builder(this).maxSizePercent(0.08).build() }
