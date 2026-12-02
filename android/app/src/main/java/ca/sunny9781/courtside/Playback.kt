@@ -529,10 +529,8 @@ object Playback {
 
     private const val Format_NO_VALUE = androidx.media3.common.Format.NO_VALUE
 
-    fun fpsLabel(fps: Float): String {
-        val rounded = Math.round(fps * 100) / 100f
-        return if (rounded % 1f == 0f) "${rounded.toInt()} fps" else "$rounded fps"
-    }
+    /** "60 fps", "30 fps", "24 fps": whole numbers (2.79, Sunny), so 59.94 shows as 60 and 23.976 as 24. */
+    fun fpsLabel(fps: Float): String = "${Math.round(fps)} fps"
 }
 
 /**
