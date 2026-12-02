@@ -74,6 +74,8 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            // Native crash symbols go into the Play bundle (Play warned without them; 2.75).
+            ndk { debugSymbolLevel = "SYMBOL_TABLE" }
         }
     }
 
