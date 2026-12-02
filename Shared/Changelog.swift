@@ -74,6 +74,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.77", date: "2026-12-01", time: "21:35", title: "Choppy sports test", changes: [
+            Change(text: "Settings › Playback › Find frames in the stream: a test switch. Turn it off if 60 fps sports look choppy (Chromecast with Google TV).", apps: tvAndroid),
+        ]),
         Release(version: "2.76", date: "2026-12-01", time: "21:15", title: "Sound details", changes: [
             Change(text: "Full screen's information also shows how the sound is played (the box's decoder, the app's own, or sent to the TV as is) and any gaps in the sound.", apps: tvAndroid),
         ]),
