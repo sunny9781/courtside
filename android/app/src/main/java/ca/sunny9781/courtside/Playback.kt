@@ -92,8 +92,12 @@ object Playback {
      */
     private val TS_FLAGS get() = DefaultTsPayloadReaderFactory.FLAG_ALLOW_NON_IDR_KEYFRAMES or
         (if (detectFrames) DefaultTsPayloadReaderFactory.FLAG_DETECT_ACCESS_UNITS else 0)
-    /** Settings › Find frames in the stream (2.77 test). */
-    var detectFrames = true
+    /**
+     * 2.78: the player finding where each picture starts by itself (FLAG_DETECT_ACCESS_UNITS) is off at first. With it
+     * on, a 59.94 NBA feed dropped ~3000 frames in 10 s on a Chromecast with Google TV (more than it has) and played
+     * choppy; off, it's smooth. A stream that shows no picture within 5 s without it is opened again with it.
+     */
+    private var detectFrames = false
     private var fallbackUrl: String? = null
     private val freeze = FreezeWatch()
     private val handler = Handler(Looper.getMainLooper())
@@ -221,6 +225,7 @@ object Playback {
         resolution = ""
         frameRate = 0f
         drops.clear(); droppedRecent = 0
+        detectFrames = false
         underruns.clear(); underrunsRecent = 0
         audioDecoder = ""
         audio = ""
@@ -444,6 +449,14 @@ object Playback {
         // A picture for 8 seconds but no sound: "No sound" (2.17, a dead audio feed), replaced if it turns up later.
         if (firstFrame && audio.isEmpty() && status == Status.PLAYING && System.currentTimeMillis() - openedAt > 8000) audio = NO_SOUND
         hdrLabel(player.videoFormat).let { if (it.isNotEmpty() && it != hdr) hdr = it }
+        if (!firstFrame && !detectFrames && player.playWhenReady && System.currentTimeMillis() - openedAt > 5000) {
+            player.currentMediaItem?.localConfiguration?.uri?.toString()?.let { url ->
+                ConnLog.add("No picture after 5 s: opening it again, finding frames in the stream")
+                detectFrames = true
+                open(url)
+                return
+            }
+        }
         val fallback = fallbackUrl
         if (!firstFrame && fallback != null && player.playWhenReady && System.currentTimeMillis() - openedAt > 8000) {
             ConnLog.add("No picture after 8 s: trying the other format")
