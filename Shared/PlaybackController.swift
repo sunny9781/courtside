@@ -514,12 +514,10 @@ final class PlaybackController: ObservableObject {
     }
     #endif
 
-    /// "60 fps", "59.94 fps", "25 fps".
+    /// "60 fps", "30 fps", "24 fps": whole numbers (2.79, Sunny), so 59.94 shows as 60 and 23.976 as 24.
     static func fpsLabel(_ fps: Double) -> String {
         guard fps > 0 else { return "" }
-        let rounded = fps.rounded()
-        if abs(fps - rounded) < 0.05 { return "\(Int(rounded)) fps" }
-        return String(format: "%.2f fps", fps)
+        return "\(Int(fps.rounded())) fps"
     }
 
     private static func label(_ height: CGFloat) -> String {

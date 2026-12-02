@@ -74,6 +74,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.79", date: "2026-12-01", time: "22:00", title: "Simpler frame rates", changes: [
+            Change(text: "Frame rates show as whole numbers: 59.94 fps is 60 fps, 29.97 is 30, 23.976 is 24.", apps: everywhere),
+        ]),
         Release(version: "2.78", date: "2026-12-01", time: "21:50", title: "Smooth 60 fps sports", changes: [
             Change(text: "Fixed choppy 60 fps channels on the Chromecast with Google TV and other Google TVs (thousands of dropped frames). A stream that then shows no picture within 5 seconds is opened again the old way, by itself.", apps: tvAndroid),
             Change(text: "The test switch from 2.77 (Find frames in the stream) is gone: the app does it by itself.", apps: tvAndroid),
