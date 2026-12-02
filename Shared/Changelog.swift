@@ -74,6 +74,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.75", date: "2026-12-01", time: "21:00", title: "Playback details", changes: [
+            Change(text: "Full screen's information (the centre button) shows the video decoder, frames dropped in the last 10 seconds, how much is buffered and the screen's refresh rate, to track down choppy playback.", apps: tvAndroid),
+        ]),
         Release(version: "2.74", date: "2026-12-01", time: "14:00", title: "Full screen on phones, tidier Fighting", changes: [
             Change(text: "Full screen turns sideways on its own, even with auto-rotate off. Full screen you got to by turning the phone still closes when you turn it back.", apps: android),
             Change(text: "Full screen has a Stop button instead of Pause: it's live TV.", apps: android),

@@ -697,6 +697,11 @@ fun FullScreenPlayer(model: AppModel, item: NowPlaying) {
         Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
         if (showDetails) {
             Column(Modifier.padding(horizontal = 40.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                // 2.75: what the box is doing, to tell a slow decoder from a slow stream.
+                val hz = (LocalContext.current as? android.app.Activity)?.window?.decorView?.display?.refreshRate ?: 0f
+                Label("Decoder ${Playback.decoder.ifEmpty { "?" }} · Dropped ${Playback.droppedRecent} frames in 10 s · " +
+                    "Buffer ${"%.1f".format(Playback.bufferedMs / 1000f)} s · Screen ${"%.2f".format(hz)} Hz",
+                    size = 11.sp, color = Theme.muted, maxLines = 2)
                 Label(when (picked) {
                     -2 -> "RECONNECT TO THIS STREAM · OK"
                     -1 -> "CLEAR RECENT STREAMS · OK"

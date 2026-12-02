@@ -47,6 +47,11 @@ object Playback {
     var audio by mutableStateOf("")
         private set
     var frameRate by mutableStateOf(0f)
+    /** Diagnostics for the information panel (2.75): the video decoder in use and frames dropped lately. */
+    var decoder by mutableStateOf("")
+    var droppedRecent by mutableStateOf(0)
+    var bufferedMs by mutableStateOf(0L)
+    private val drops = ArrayDeque<Pair<Long, Int>>()
         private set
     /** "HDR10", "HLG" or "Dolby Vision" when the stream is HDR (empty otherwise). */
     var hdr by mutableStateOf("")
@@ -140,6 +145,18 @@ object Playback {
             ) {
                 if (!wasCanceled) ConnLog.add("Stream dropped, player reconnecting (${error.javaClass.simpleName})")
             }
+            override fun onVideoDecoderInitialized(
+                eventTime: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime,
+                decoderName: String, initializedTimestampMs: Long, initializationDurationMs: Long
+            ) {
+                val soft = decoderName.startsWith("c2.android.") || decoderName.startsWith("OMX.google.") || decoderName.contains("ffmpeg", true)
+                decoder = decoderName + if (soft) " (software)" else ""
+            }
+            override fun onDroppedVideoFrames(
+                eventTime: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime, droppedFrames: Int, elapsedMs: Long
+            ) {
+                drops.addLast(System.currentTimeMillis() to droppedFrames)
+            }
         })
         // Headphones or a speaker connected or disconnected (Bluetooth, HDMI): a Dolby stream was set up for the old
         // output (sent to the TV as is, or decoded here), so it's reopened for the new one, otherwise it goes silent.
@@ -171,6 +188,7 @@ object Playback {
         hdr = ""
         resolution = ""
         frameRate = 0f
+        drops.clear(); droppedRecent = 0
         audio = ""
         fallbackUrl = hlsFallback
         currentUrl = url
@@ -380,6 +398,10 @@ object Playback {
     private fun poll() {
         if (!::player.isInitialized || currentUrl == null) return
         measureFrameRate()
+        val now = System.currentTimeMillis()
+        while (drops.isNotEmpty() && now - drops.first().first > 10_000) drops.removeFirst()
+        droppedRecent = drops.sumOf { it.second }
+        bufferedMs = player.totalBufferedDuration
         StreamStats.tick(playing = firstFrame && status == Status.PLAYING,
             buffering = firstFrame && player.playWhenReady && status == Status.BUFFERING)
         soundLabel(player.audioFormat).let { if (it.isNotEmpty() && it != audio) audio = it }
