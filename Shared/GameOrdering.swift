@@ -67,7 +67,7 @@ extension Team {
     var hasLongScore: Bool { score.count > 4 }
 }
 
-/// Live games first, then upcoming by start time, then finished.
+/// Live games first, nearest the end first (2.81, Sunny), then upcoming by start time, then finished.
 func sortedGames(_ games: [Game]) -> [Game] {
     func rank(_ g: Game) -> Int {
         switch g.state {
@@ -76,8 +76,51 @@ func sortedGames(_ games: [Game]) -> [Game] {
         case .finished: return 2
         }
     }
-    return games.sorted {
-        (rank($0), $0.start ?? .distantFuture) < (rank($1), $1.start ?? .distantFuture)
+    return games.sorted { a, b in
+        if rank(a) != rank(b) { return rank(a) < rank(b) }
+        if a.state == .live, let order = liveOrder(a, b) { return order }
+        return (a.start ?? .distantFuture) < (b.start ?? .distantFuture)
+    }
+}
+
+/// Two live games: the one nearer its end first. Games without a known progress go after those with one. nil: a tie.
+func liveOrder(_ a: Game, _ b: Game) -> Bool? {
+    switch (a.progress >= 0, b.progress >= 0) {
+    case (true, false): return true
+    case (false, true): return false
+    case (true, true) where abs(a.progress - b.progress) > 0.001: return a.progress > b.progress
+    default: return nil
+    }
+}
+
+/// How far through a game is, from ESPN's period and clock (see Game.progress). -1 when the sport isn't known.
+enum GameProgress {
+    static func of(path: String, period: Int, clock: Double, detail: String) -> Double {
+        guard period > 0 else { return -1 }
+        let lower = detail.lowercased()
+        if path.hasPrefix("baseball") {
+            // Innings: top, middle, bottom, end.
+            let half = lower.hasPrefix("bot") || lower.hasPrefix("mid") ? 0.5 : lower.hasPrefix("end") ? 1.0 : 0.0
+            return (Double(period - 1) + half) / 9
+        }
+        if path.hasPrefix("soccer") {
+            // The clock counts up (seconds played); halftime shows 45 minutes.
+            let played = max(clock, Double(period - 1) * 2700)
+            return played / 5400
+        }
+        let shape: (periods: Int, seconds: Double)?
+        switch true {
+        case path.hasSuffix("/nba"): shape = (4, 720)
+        case path.hasSuffix("/wnba"), path.hasSuffix("womens-college-basketball"): shape = (4, 600)
+        case path.hasSuffix("mens-college-basketball"): shape = (2, 1200)
+        case path.hasPrefix("football"): shape = (4, 900)
+        case path.hasPrefix("hockey"): shape = (3, 1200)
+        default: shape = nil
+        }
+        guard let shape else { return -1 }
+        if period > shape.periods { return 1 + Double(period - shape.periods) * 0.01 + (1 - min(max(clock, 0), shape.seconds) / shape.seconds) * 0.01 }
+        let left = min(max(clock, 0), shape.seconds)
+        return (Double(period - 1) * shape.seconds + shape.seconds - left) / (Double(shape.periods) * shape.seconds)
     }
 }
 

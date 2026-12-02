@@ -176,7 +176,12 @@ data class Game(
     val eventDetail: String = "",
     val venue: String = "",
     /** A channel for a sport with no schedule (pickleball), listed after its events. */
-    val isChannel: Boolean = false
+    val isChannel: Boolean = false,
+    /**
+     * How far through a live game is (0 at the start, 1 at the end of regulation, over 1 in overtime), from ESPN's
+     * period and clock; -1 when unknown. Home puts the games nearest the end first (2.81).
+     */
+    val progress: Double = -1.0
 ) {
     val title: String get() = if (isEvent) eventTitle else "${away.nickname} at ${home.nickname}"
     val hasSides: Boolean get() = away.name.isNotEmpty() && home.name.isNotEmpty()
@@ -220,3 +225,33 @@ data class StreamMatch(
 
 /** What the player shows. The lineup is what up/down flips through. */
 data class NowPlaying(val channel: Channel, val gameTitle: String?, val lineup: List<Channel>)
+
+
+/** How far through a game is, from ESPN's period and clock (see Game.progress). -1 when the sport isn't known. */
+object GameProgress {
+    fun of(path: String, period: Int, clock: Double, detail: String): Double {
+        if (period <= 0) return -1.0
+        val lower = detail.lowercase()
+        if (path.startsWith("baseball")) {
+            val half = if (lower.startsWith("bot") || lower.startsWith("mid")) 0.5 else if (lower.startsWith("end")) 1.0 else 0.0
+            return ((period - 1) + half) / 9
+        }
+        if (path.startsWith("soccer")) return maxOf(clock, (period - 1) * 2700.0) / 5400
+        val (periods, seconds) = when {
+            path.endsWith("/nba") -> 4 to 720.0
+            path.endsWith("/wnba") || path.endsWith("womens-college-basketball") -> 4 to 600.0
+            path.endsWith("mens-college-basketball") -> 2 to 1200.0
+            path.startsWith("football") -> 4 to 900.0
+            path.startsWith("hockey") -> 3 to 1200.0
+            else -> return -1.0
+        }
+        val left = clock.coerceIn(0.0, seconds)
+        if (period > periods) return 1 + (period - periods) * 0.01 + (1 - left / seconds) * 0.01
+        return ((period - 1) * seconds + seconds - left) / (periods * seconds)
+    }
+
+    /** Live games first, nearest the end first (2.81, Sunny), then upcoming by start time, then finished. */
+    val order: Comparator<Game> = compareBy<Game> { when (it.state) { GameState.LIVE -> 0; GameState.UPCOMING -> 1; else -> 2 } }
+        .thenBy { if (it.state == GameState.LIVE) (if (it.progress >= 0) -it.progress else 1e9) else 0.0 }
+        .thenBy { it.start ?: Long.MAX_VALUE }
+}

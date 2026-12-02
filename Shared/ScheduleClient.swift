@@ -176,8 +176,13 @@ struct ScheduleClient {
             venue = [name, place].filter { !$0.isEmpty }.joined(separator: " · ")
         }
 
-        return Game(id: "\(league.id)-\(id)", league: league, start: start, state: state, statusText: statusText,
-                    away: away, home: home, broadcasters: broadcasters, venue: venue)
+        var game = Game(id: "\(league.id)-\(id)", league: league, start: start, state: state, statusText: statusText,
+                        away: away, home: home, broadcasters: broadcasters, venue: venue)
+        if state == .live, let s = event["status"] as? [String: Any] {
+            game.progress = GameProgress.of(path: league.path, period: Flex.int(s["period"]) ?? 0,
+                                            clock: Flex.double(s["clock"]) ?? 0, detail: detail)
+        }
+        return game
     }
 
     // MARK: Events (UFC cards, tennis and golf tournaments, races)
