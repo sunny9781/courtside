@@ -74,6 +74,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.76", date: "2026-12-01", time: "21:15", title: "Sound details", changes: [
+            Change(text: "Full screen's information also shows how the sound is played (the box's decoder, the app's own, or sent to the TV as is) and any gaps in the sound.", apps: tvAndroid),
+        ]),
         Release(version: "2.75", date: "2026-12-01", time: "21:00", title: "Playback details", changes: [
             Change(text: "Full screen's information (the centre button) shows the video decoder, frames dropped in the last 10 seconds, how much is buffered and the screen's refresh rate, to track down choppy playback.", apps: tvAndroid),
         ]),
