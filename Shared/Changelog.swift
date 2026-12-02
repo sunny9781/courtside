@@ -74,6 +74,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.82", date: "2026-12-01", time: "23:55", title: "Grey finished games", changes: [
+            Change(text: "Finished games show their team names in grey; only the winner's score stays gold, so it stands out.", apps: everywhere),
+        ]),
         Release(version: "2.81", date: "2026-12-01", time: "22:30", title: "Closest finishes first", changes: [
             Change(text: "Live games are ordered by how close they are to the end: a 4th quarter comes before a 2nd, overtime first. Basketball, football, hockey, baseball and soccer; others keep their start-time order.", apps: everywhere),
         ]),

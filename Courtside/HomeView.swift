@@ -363,14 +363,15 @@ struct LiveGameCard: View {
                     EventLines(game: game)
                 } else {
                     VStack(spacing: 10) {
-                        TeamLine(team: game.away, scoreColor: game.scoreColor(game.away))
-                        TeamLine(team: game.home, scoreColor: game.scoreColor(game.home))
+                        // Finished games in grey, except the winner's gold score (2.82, Sunny).
+                        TeamLine(team: game.away, scoreColor: game.scoreColor(game.away), nameColor: game.nameColor)
+                        TeamLine(team: game.home, scoreColor: game.scoreColor(game.home), nameColor: game.nameColor)
                     }
                 }
             }
             .padding(20)
         }
-        .opacity(game.state == .upcoming ? 0.55 : (game.state == .finished ? 0.8 : 1))
+        .opacity(game.state == .upcoming ? 0.55 : 1)
         .help(game.state == .upcoming ? "Starts \(game.statusText). Click to see its streams." : "")
         // Right-click › Watch alongside (2.44, like the TVs): the best stream of this game beside the one playing.
         .contextMenu {
@@ -383,6 +384,7 @@ struct TeamLine: View {
     let team: Team
     var big = false
     var scoreColor: Color = Theme.text
+    var nameColor: Color = Theme.text
 
     var body: some View {
         HStack(spacing: 12) {
@@ -390,7 +392,7 @@ struct TeamLine: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(team.shortName)
                     .font(big ? Theme.display(30) : .system(size: 17, weight: .semibold))
-                    .foregroundStyle(Theme.text)
+                    .foregroundStyle(nameColor)
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
                 if team.hasLongScore {

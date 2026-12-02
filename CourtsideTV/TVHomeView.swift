@@ -685,7 +685,7 @@ struct TVGameRow: View {
     var body: some View {
         let main = model.mainStreams(game.id)
         let text: Color = focused ? Theme.bg
-            : (game.state == .upcoming ? Theme.muted : (game.state == .finished ? Theme.soft : Theme.text))
+            : (game.state == .upcoming ? Theme.muted : game.nameColor)
         HStack(spacing: 0) {
             // Upcoming: just the start time (the row is already grey).
             let status = game.state == .upcoming ? game.startText : game.headerText
@@ -818,7 +818,7 @@ struct TVScoreCard: View {
 
     var body: some View {
         let main = model.mainStreams(game.id)
-        let text: Color = focused ? Theme.bg : Theme.text
+        let text: Color = focused ? Theme.bg : game.nameColor   // finished: grey (2.82)
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
                 Text(game.state == .upcoming ? game.startText : game.headerText)
