@@ -74,6 +74,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.80", date: "2026-12-01", time: "22:10", title: "Lite mode off by default", changes: [
+            Change(text: "Lite mode no longer turns on by itself on TVs other than the Shield: logos, live scores and the player in the corner are on everywhere. It's still in Settings › Lite mode if a TV feels slow.", apps: android),
+        ]),
         Release(version: "2.79", date: "2026-12-01", time: "22:00", title: "Simpler frame rates", changes: [
             Change(text: "Frame rates show as whole numbers: 59.94 fps is 60 fps, 29.97 is 30, 23.976 is 24.", apps: everywhere),
         ]),

@@ -44,8 +44,12 @@ class Settings(context: Context) {
     var matchFrameRate by Flag("matchFrameRate", true)
     /** A less powerful TV (anything but an Nvidia Shield): Settings shows the Lite mode section only here. */
     val slowDevice = Device.isTv(context) && !android.os.Build.MANUFACTURER.equals("NVIDIA", ignoreCase = true)
-    /** Before 1.94 Lite mode was one switch ("lite"); each option starts where that switch was. */
-    private val liteDefault = p.getBoolean("lite", slowDevice)
+    /**
+     * Before 1.94 Lite mode was one switch ("lite"); each option starts where that switch was. Off by default
+     * everywhere since 2.80 (Sunny): it used to start on for every TV but the Shield, which hid logos, live scores and
+     * the corner player on Google TVs. Options someone turned on themselves stay on.
+     */
+    private val liteDefault = p.getBoolean("lite", false)
     // Lite mode's options, from the least to the most effect on speed (the order Settings › Lite mode lists them).
     /** Wait a little longer (350 ms instead of 250) before showing a page as you move through lists. */
     var liteSettle by Flag("liteSettle", liteDefault)
