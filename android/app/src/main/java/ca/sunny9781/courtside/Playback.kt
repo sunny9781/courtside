@@ -90,8 +90,10 @@ object Playback {
      * IPTV streams often start between keyframes and don't mark them: without these flags the picture can stay black
      * while the player waits for one that never comes.
      */
-    private const val TS_FLAGS = DefaultTsPayloadReaderFactory.FLAG_ALLOW_NON_IDR_KEYFRAMES or
-        DefaultTsPayloadReaderFactory.FLAG_DETECT_ACCESS_UNITS
+    private val TS_FLAGS get() = DefaultTsPayloadReaderFactory.FLAG_ALLOW_NON_IDR_KEYFRAMES or
+        (if (detectFrames) DefaultTsPayloadReaderFactory.FLAG_DETECT_ACCESS_UNITS else 0)
+    /** Settings › Find frames in the stream (2.77 test). */
+    var detectFrames = true
     private var fallbackUrl: String? = null
     private val freeze = FreezeWatch()
     private val handler = Handler(Looper.getMainLooper())
