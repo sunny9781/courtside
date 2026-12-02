@@ -51,11 +51,17 @@ object Playback {
     /** Diagnostics for the information panel (2.75): the video decoder in use and frames dropped lately. */
     var decoder by mutableStateOf("")
         private set
+    /** The sound decoder in use, or "sent to the TV" when Dolby goes out over HDMI as is (2.76). */
+    var audioDecoder by mutableStateOf("")
+        private set
     var droppedRecent by mutableStateOf(0)
         private set
     var bufferedMs by mutableStateOf(0L)
         private set
     private val drops = ArrayDeque<Pair<Long, Int>>()
+    private val underruns = ArrayDeque<Long>()
+    var underrunsRecent by mutableStateOf(0)
+        private set
     /** "HDR10", "HLG" or "Dolby Vision" when the stream is HDR (empty otherwise). */
     var hdr by mutableStateOf("")
         private set
@@ -155,6 +161,27 @@ object Playback {
                 val soft = decoderName.startsWith("c2.android.") || decoderName.startsWith("OMX.google.") || decoderName.contains("ffmpeg", true)
                 decoder = decoderName + if (soft) " (software)" else ""
             }
+            override fun onAudioDecoderInitialized(
+                eventTime: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime,
+                decoderName: String, initializedTimestampMs: Long, initializationDurationMs: Long
+            ) {
+                audioDecoder = decoderName
+            }
+            override fun onAudioTrackInitialized(
+                eventTime: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime,
+                config: androidx.media3.exoplayer.audio.AudioSink.AudioTrackConfig
+            ) {
+                // Encoded output (AC-3, E-AC-3...) means passthrough: the TV or soundbar decodes it.
+                val pcm = config.encoding == androidx.media3.common.C.ENCODING_PCM_16BIT ||
+                    config.encoding == androidx.media3.common.C.ENCODING_PCM_FLOAT
+                if (!pcm) audioDecoder = "sent to the TV"
+            }
+            override fun onAudioUnderrun(
+                eventTime: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime,
+                bufferSize: Int, bufferSizeMs: Long, elapsedSinceLastFeedMs: Long
+            ) {
+                underruns.addLast(System.currentTimeMillis())
+            }
             override fun onDroppedVideoFrames(
                 eventTime: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime, droppedFrames: Int, elapsedMs: Long
             ) {
@@ -192,6 +219,8 @@ object Playback {
         resolution = ""
         frameRate = 0f
         drops.clear(); droppedRecent = 0
+        underruns.clear(); underrunsRecent = 0
+        audioDecoder = ""
         audio = ""
         fallbackUrl = hlsFallback
         currentUrl = url
@@ -404,6 +433,8 @@ object Playback {
         val now = System.currentTimeMillis()
         while (drops.isNotEmpty() && now - drops.first().first > 10_000) drops.removeFirst()
         droppedRecent = drops.sumOf { it.second }
+        while (underruns.isNotEmpty() && now - underruns.first() > 10_000) underruns.removeFirst()
+        underrunsRecent = underruns.size
         bufferedMs = player.totalBufferedDuration
         StreamStats.tick(playing = firstFrame && status == Status.PLAYING,
             buffering = firstFrame && player.playWhenReady && status == Status.BUFFERING)
