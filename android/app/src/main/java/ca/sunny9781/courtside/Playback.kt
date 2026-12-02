@@ -47,12 +47,15 @@ object Playback {
     var audio by mutableStateOf("")
         private set
     var frameRate by mutableStateOf(0f)
+        private set
     /** Diagnostics for the information panel (2.75): the video decoder in use and frames dropped lately. */
     var decoder by mutableStateOf("")
-    var droppedRecent by mutableStateOf(0)
-    var bufferedMs by mutableStateOf(0L)
-    private val drops = ArrayDeque<Pair<Long, Int>>()
         private set
+    var droppedRecent by mutableStateOf(0)
+        private set
+    var bufferedMs by mutableStateOf(0L)
+        private set
+    private val drops = ArrayDeque<Pair<Long, Int>>()
     /** "HDR10", "HLG" or "Dolby Vision" when the stream is HDR (empty otherwise). */
     var hdr by mutableStateOf("")
         private set
