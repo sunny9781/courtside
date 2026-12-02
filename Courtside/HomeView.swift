@@ -68,7 +68,7 @@ struct SportView: View {
                                 VStack(alignment: .leading, spacing: 16) {
                                     LeagueSummary(league: item, games: games)
                                     HStack(alignment: .top, spacing: 16) {
-                                        ForEach(games.sorted { ($0.state == .live ? 0 : 1, $0.start ?? .distantFuture) < ($1.state == .live ? 0 : 1, $1.start ?? .distantFuture) }) { game in
+                                        ForEach(sortedGames(games)) { game in
                                             LiveGameCard(game: game, streams: model.streamCount(game.id)) { onOpen(game) }
                                                 .frame(width: card)
                                         }
@@ -138,7 +138,7 @@ struct LeagueSection: View {
             // The smallest width that fits the longest names; the grid fits as many as it can per row and stretches
             // them to fill it (no empty band on the right).
             let width = cardWidth(for: model.games(for: league.sport), charWidth: 9.5, fixed: 112, minimum: 260, maximum: 560) * 0.86
-            grid(finishedPage ? finished.sorted(by: byStart) : live.sorted(by: byStart) + upcoming.sorted(by: byStart), width: width)
+            grid(finishedPage ? finished.sorted(by: byStart) : sortedGames(live) + upcoming.sorted(by: byStart), width: width)
             if !finished.isEmpty && !finishedPage {
                 FoldButton(text: "Finished · \(finished.count)", open: $showFinished)
                 if showFinished { grid(finished.sorted(by: byStart), width: width) }

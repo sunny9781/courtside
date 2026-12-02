@@ -1036,7 +1036,7 @@ private data class PaneSection(val id: String, val title: String, val icon: andr
                                val league: League?, val games: List<Game>)
 
 private fun sortedGames(games: List<Game>) = games.sortedWith(
-    compareBy<Game> { when (it.state) { GameState.LIVE -> 0; GameState.UPCOMING -> 1; else -> 2 } }.thenBy { it.start ?: Long.MAX_VALUE })
+    GameProgress.order)
 
 @Composable
 private fun GamesPane(model: AppModel, targets: FocusTargets, onOpen: (String) -> Unit, onFocusGame: (String) -> Unit,

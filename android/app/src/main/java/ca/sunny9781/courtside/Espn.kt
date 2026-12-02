@@ -161,7 +161,11 @@ object Espn {
                 .joinToString(", ")
             venue = listOf(v.optString("fullName"), place).filter { it.isNotEmpty() }.joinToString(" · ")
         }
-        return Game("${league.id}-$id", league, start, state, status, away, home, broadcasters(listOf(comp)), venue = venue)
+        val st = e.optJSONObject("status")
+        val progress = if (state == GameState.LIVE && st != null)
+            GameProgress.of(league.path, st.optInt("period", 0), st.optDouble("clock", 0.0), detail) else -1.0
+        return Game("${league.id}-$id", league, start, state, status, away, home, broadcasters(listOf(comp)), venue = venue,
+            progress = progress)
     }
 
     private fun athleteName(c: JSONObject): String {

@@ -54,7 +54,7 @@ private fun FinishedChip(model: AppModel, sport: Sport, selection: HomeSelection
 }
 
 private fun phoneSorted(games: List<Game>) = games.sortedWith(
-    compareBy<Game> { when (it.state) { GameState.LIVE -> 0; GameState.UPCOMING -> 1; else -> 2 } }.thenBy { it.start ?: Long.MAX_VALUE })
+    GameProgress.order)
 
 private data class Sec(val id: String, val league: League, val games: List<Game>)
 

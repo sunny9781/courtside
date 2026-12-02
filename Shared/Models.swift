@@ -248,6 +248,9 @@ struct Game: Identifiable, Hashable {
     let away: Team
     let home: Team
     let broadcasters: [String]
+    /// How far through a live game is (0 at the start, 1 at the end of regulation, over 1 in overtime), from ESPN's
+    /// period and clock; -1 when unknown (events, tennis, golf...). Home puts the games nearest the end first (2.81).
+    var progress: Double = -1
     /// Tournaments, races and fight cards: shown by name instead of "Team A at Team B".
     var isEvent = false
     var eventTitle = ""
@@ -312,6 +315,14 @@ enum Flex {
         if let i = value as? Int { return i }
         if let s = value as? String { return Int(s) }
         if let d = value as? Double { return Int(d) }
+        return nil
+    }
+
+    static func double(_ value: Any?) -> Double? {
+        if let d = value as? Double { return d }
+        if let i = value as? Int { return Double(i) }
+        if let n = value as? NSNumber { return n.doubleValue }
+        if let s = value as? String { return Double(s) }
         return nil
     }
 
