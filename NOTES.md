@@ -298,9 +298,11 @@ Sports IPTV app for Xtream Codes providers. Repo `sunny9781/courtside` (public).
 ## Open items
 - Native debug symbols: added in 2.75 (`ndk { debugSymbolLevel = "SYMBOL_TABLE" }`). Still to confirm the Play upload
   of build 278+ no longer warns; if it does, the libraries' .so files arrive stripped and there's nothing to add.
-- Choppy playback on Chromecast with Google TV and a Sony Google TV (720p 59.94, smooth in TiviMate; frame-rate
-  matching off made no difference). 2.75 shows decoder, dropped frames (10 s), buffer and screen Hz in full screen's
-  centre-button panel; next step depends on those numbers.
+- Choppy 59.94 sports on Chromecast with Google TV / Sony Google TV: fixed in 2.78. Cause: TS FLAG_DETECT_ACCESS_UNITS
+  (~3000 dropped frames in 10 s on c2.amlogic.avc.decoder; Shield/Apple TV fine). Now off at first; a stream with no
+  picture after 5 s reopens with it on. Watch for channels that start slower (the 5 s retry). Full screen's
+  centre-button panel shows decoder, dropped frames, buffer, screen Hz, sound decoder and sound gaps (2.75/2.76).
+- Frame rates show as whole numbers everywhere (2.79, Sunny).
 - 1.87 Apple TV HDR player (KSPlayer): HDR badge confirmed on the TV in full screen. Still to confirm: 1/2 connections,
   4K <-> normal switching, fps/sound tags. First build after 1.87 downloads KSPlayer + FFmpegKit git history (~2.5 GB,
   one time; later builds reuse build-tv/SourcePackages).
