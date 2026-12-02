@@ -531,7 +531,7 @@ struct IOSGameCard: View {
         .padding(compact ? 10 : 14)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: 14).fill(Theme.card))
-        .opacity(game.state == .upcoming ? 0.6 : (game.state == .finished ? 0.85 : 1))
+        .opacity(game.state == .upcoming ? 0.6 : 1)
         .contentShape(Rectangle())
     }
 
@@ -542,7 +542,7 @@ struct IOSGameCard: View {
                 Text(compact && !team.abbr.isEmpty && (team.shortName.isEmpty ? team.name : team.shortName).count > 11
                      ? team.abbr : (team.shortName.isEmpty ? team.name : team.shortName))
                     .font(compact ? .subheadline.weight(.semibold) : .body.weight(.semibold))
-                    .foregroundStyle(Theme.text)
+                    .foregroundStyle(game.nameColor)   // finished: grey, the winner's score stays gold (2.82)
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
                 if game.state != .upcoming && team.hasLongScore {

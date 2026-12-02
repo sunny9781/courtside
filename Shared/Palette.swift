@@ -37,6 +37,9 @@ extension Color {
 extension Game {
     /// Score colour for one side: live leader green, trailing red; final winner gold, loser grey;
     /// tied stays white; not started is grey.
+    /// Team names and titles: grey once the game is over (2.82, Sunny); the winner's score stays gold.
+    var nameColor: Color { state == .finished ? Theme.muted : Theme.text }
+
     func scoreColor(_ side: Team) -> Color {
         let other = side == away ? home : away
         guard let mine = Double(side.score), let theirs = Double(other.score) else { return Theme.text }

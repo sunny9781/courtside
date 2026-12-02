@@ -1245,7 +1245,8 @@ private fun GameCard(game: Game, streams: Int, has4K: Boolean, modifier: Modifie
     // change isn't drawn again.
     TvButton(onClick = onClick, onFocus = onFocus, modifier = modifier, background = Theme.card, onLongClick = onHold,
         shape = RoundedCornerShape(12.dp)) { focused ->
-        val text = if (focused) Theme.bg else Theme.text
+        // Finished games in grey, except the winner's gold score (2.82, Sunny).
+        val text = if (focused) Theme.bg else if (game.state == GameState.FINISHED) Theme.muted else Theme.text
         val dim = if (game.state == GameState.UPCOMING && !focused) 0.7f else 1f
         Column(Modifier.fillMaxWidth().padding(horizontal = 11.dp, vertical = 9.dp).alpha(dim),
             verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -1429,8 +1430,9 @@ private fun GameCard(model: AppModel, game: Game, showLeague: Boolean, modifier:
     val count = main.size
     TvButton(onClick = onClick, onFocus = onFocus, background = Theme.card, focusedScale = 1.05f,
         modifier = modifier.fillMaxWidth().heightIn(min = 96.dp)) { focused ->
-        val text = if (focused) Theme.bg else Theme.text
-        val soft = if (focused) Theme.bg else Theme.soft
+        // Finished games in grey, except the winner's gold score (2.82, Sunny).
+        val text = if (focused) Theme.bg else if (game.state == GameState.FINISHED) Theme.muted else Theme.text
+        val soft = if (focused) Theme.bg else if (game.state == GameState.FINISHED) Theme.muted else Theme.soft
         Column(Modifier.padding(12.dp).alpha(when (game.state) { GameState.UPCOMING -> 0.6f; GameState.FINISHED -> 0.85f; else -> 1f }),
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {

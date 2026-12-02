@@ -430,7 +430,7 @@ private fun HomeBottomBar(model: AppModel, sport: Sport?) {
 private fun PhoneGameCard(model: AppModel, game: Game, modifier: Modifier, onClick: () -> Unit) {
     val main = model.mainStreams(game.id)
     Column(modifier.clip(RoundedCornerShape(14.dp)).background(Theme.card).clickable(onClick = onClick)
-        .alpha(when (game.state) { GameState.UPCOMING -> 0.6f; GameState.FINISHED -> 0.85f; else -> 1f })
+        .alpha(if (game.state == GameState.UPCOMING) 0.6f else 1f)
         .padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
             Label(cardHeader(game), size = 11.sp, weight = FontWeight.Bold,
@@ -444,7 +444,7 @@ private fun PhoneGameCard(model: AppModel, game: Game, modifier: Modifier, onCli
         }
         if (game.isEvent && !game.hasSides) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Label(game.eventTitle, size = 14.sp, weight = FontWeight.SemiBold, maxLines = 2)
+                Label(game.eventTitle, size = 14.sp, weight = FontWeight.SemiBold, maxLines = 2, color = finishedText(game))
                 if (game.eventDetail.isNotEmpty()) Label(game.eventDetail, size = 13.sp, color = Theme.soft, maxLines = 2)
             }
         } else for (team in listOf(game.away, game.home)) {
@@ -452,7 +452,8 @@ private fun PhoneGameCard(model: AppModel, game: Game, modifier: Modifier, onCli
                 Logo(team.logo, 22.dp, team.abbr)
                 val name = team.shortName.ifEmpty { team.name }
                 Column(Modifier.weight(1f)) {
-                    Label(if (team.abbr.isNotEmpty() && name.length > 11) team.abbr else name, size = 14.sp, weight = FontWeight.SemiBold, maxLines = 2)
+                    Label(if (team.abbr.isNotEmpty() && name.length > 11) team.abbr else name, size = 14.sp, weight = FontWeight.SemiBold, maxLines = 2,
+                        color = finishedText(game))
                     if (game.state != GameState.UPCOMING && team.hasLongScore)
                         Label(team.score, size = 13.sp, weight = FontWeight.Bold, color = scoreColor(game, team))
                 }
@@ -638,3 +639,7 @@ private fun StreamRow(model: AppModel, m: StreamMatch, previewing: Boolean, modi
         }
     }
 }
+
+
+/** Finished games in grey, except the winner's gold score (2.82, Sunny). */
+private fun finishedText(game: Game) = if (game.state == GameState.FINISHED) Theme.muted else Theme.text
