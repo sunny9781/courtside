@@ -222,7 +222,14 @@ class MainActivity : ComponentActivity() {
             if (event.action == android.view.KeyEvent.ACTION_DOWN) Cast.volumeStep(event.keyCode == android.view.KeyEvent.KEYCODE_VOLUME_UP)
             return true
         }
-        return super.dispatchKeyEvent(event)
+        // 2.87: a remote press that moves focus to a spot that has just left the screen made Compose throw
+        // "FocusRequester is not initialized" and close the app (Chromecast). That press is now ignored instead.
+        return try {
+            super.dispatchKeyEvent(event)
+        } catch (e: IllegalStateException) {
+            if (e.message?.contains("FocusRequester is not initialized") != true) throw e
+            true
+        }
     }
 
     override fun onStart() {
