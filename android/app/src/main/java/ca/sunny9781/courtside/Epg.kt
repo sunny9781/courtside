@@ -19,6 +19,7 @@ import kotlinx.coroutines.launch
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.background
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
@@ -129,6 +130,44 @@ fun EpgScreen(model: AppModel) {
     }
     // Hold the select button on a category or channel: add it to favourites, or take it off.
     var prompt by remember { mutableStateOf<HoldPrompt?>(null) }
+    // 2.88: favouriting (or hiding) a channel moves it to the top of the list (or out of it). The selector stays where
+    // it was: on that channel if it's still there, otherwise on the next one (the previous one at the end).
+    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+    val held = remember { arrayOfNulls<KeepPlace>(1) }
+    fun keepPlace(ch: Channel) {
+        if (searching || channels.none { it.id == ch.id }) return
+        val offset = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == "c:${ch.id}" }?.offset ?: return
+        held[0] = KeepPlace(ch.id, channels.map { it.id }, offset, System.currentTimeMillis())
+    }
+    // Runs when the list changes (hiding changes it a moment later; a favourite that doesn't move the channel, never).
+    LaunchedEffect(channels) {
+        val k = held[0] ?: return@LaunchedEffect
+        val ids = channels.map { it.id }
+        if (ids == k.before) return@LaunchedEffect
+        held[0] = null
+        if (System.currentTimeMillis() - k.at > 3000) return@LaunchedEffect
+        val target = stayOn(k.id, k.before, ids) ?: return@LaunchedEffect
+        val key = "c:$target"
+        // Put the row where the one you held was (the list keeps its place by the first row on screen, so it would
+        // otherwise end up a row off, or wherever the moved channel pulled it).
+        suspend fun place() {
+            listState.scrollToItem(ids.indexOf(target) + 1)   // index 0 is the header
+            listState.scrollBy(-k.offset.toFloat())
+        }
+        fun inPlace() = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == key }?.offset
+            .let { it != null && (it == k.offset || !listState.canScrollBackward || !listState.canScrollForward) }
+        place()
+        // The menu closing hands focus back to the row you held, now somewhere else: keep it on this one until it settles.
+        var steady = 0
+        var placed = 1
+        for (i in 0 until 40) {
+            androidx.compose.runtime.withFrameNanos { }
+            if (focusedChannel == target && lastRow == key && inPlace()) { if (++steady >= 8) break; continue }
+            steady = 0
+            if (!inPlace() && placed < 4) { placed++; place(); continue }
+            rows.focus(key)
+        }
+    }
     fun holdCategory(id: String, name: String) {
         val key = id.removePrefix("g:")
         val fav = model.isFavoriteCategory(key)
@@ -148,8 +187,9 @@ fun EpgScreen(model: AppModel) {
             listOf(HoldOption("Watch alongside", Icons.Filled.ViewColumn) { model.watchChannelAlongside(ch) }) else emptyList()
         prompt = HoldPrompt(ch.name, alongside + listOf(
             HoldOption(if (fav) "Remove from Favourites" else "Add to Favourites",
-                if (fav) Icons.Filled.HeartBroken else Icons.Filled.Favorite) { model.toggleFavoriteChannel(ch.id) },
+                if (fav) Icons.Filled.HeartBroken else Icons.Filled.Favorite) { keepPlace(ch); model.toggleFavoriteChannel(ch.id) },
             HoldOption("Hide", Icons.Filled.VisibilityOff) {
+                keepPlace(ch)
                 if (fav) model.toggleFavoriteChannel(ch.id)
                 model.setChannelHidden(ch.id, true)
                 model.notice = "${ch.name} is hidden. Settings › Hidden brings it back."
@@ -317,7 +357,6 @@ fun EpgScreen(model: AppModel) {
         val bottomGap = model.cornerBounds?.takeIf { model.pinned != null }
             ?.let { with(density) { (view.height - it.bottom).coerceAtLeast(0f).toDp() } } ?: barInset(model)
         // 2.66: up on the first channel goes to the last, down on the last to the first.
-        val listState = androidx.compose.foundation.lazy.rememberLazyListState()
         val wrapScope = rememberCoroutineScope()
         fun wrapTo(index: Int, key: String) {
             wrapScope.launch {
@@ -372,6 +411,21 @@ fun EpgScreen(model: AppModel) {
 }
 
 private const val FAVORITES = "fav"
+
+/** Where the selector was when a channel was favourited or hidden: its channel, the list then, and the row's place. */
+private class KeepPlace(val id: Int, val before: List<Int>, val offset: Int, val at: Long)
+
+/**
+ * After a channel's place in the list changed (favourited, unfavourited, hidden): the channel to stay on. The same
+ * one if it's still in the same place, otherwise the one after it in the old list, or before it at the end.
+ */
+internal fun stayOn(id: Int, before: List<Int>, after: List<Int>): Int? {
+    val i = before.indexOf(id)
+    if (i < 0) return null
+    if (after.getOrNull(i) == id) return id
+    val now = after.toSet()
+    return before.drop(i + 1).firstOrNull { it in now } ?: before.take(i).lastOrNull { it in now }
+}
 
 /** One choice in the menu that holding the select button on a row opens. */
 internal class HoldOption(val label: String, val icon: androidx.compose.ui.graphics.vector.ImageVector, val action: () -> Unit)

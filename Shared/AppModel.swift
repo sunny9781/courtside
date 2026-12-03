@@ -183,6 +183,16 @@ final class AppModel: ObservableObject {
         return channels.filter { isFavorite(channel: $0.id) } + channels.filter { !isFavorite(channel: $0.id) }
     }
 
+    /// After a channel's place in a list changed (favourited, unfavourited, hidden), the channel the selector stays
+    /// on (2.88): the same one if it's still in the same place, otherwise the one after it in the old list, or the one
+    /// before it at the end. Android has the same (`stayOn` in Epg.kt).
+    nonisolated static func stayOn(_ id: Int, before: [Int], after: [Int]) -> Int? {
+        guard let i = before.firstIndex(of: id) else { return nil }
+        if i < after.count, after[i] == id { return id }
+        let now = Set(after)
+        return before[(i + 1)...].first { now.contains($0) } ?? before[..<i].last { now.contains($0) }
+    }
+
     /// The same categories or groups with favourites first.
     func favoritesFirst(_ nodes: [CategoryGrouping.Node]) -> [CategoryGrouping.Node] {
         guard !favoriteCategories.isEmpty else { return nodes }
