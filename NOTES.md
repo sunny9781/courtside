@@ -310,6 +310,8 @@ Sports IPTV app for Xtream Codes providers. Repo `sunny9781/courtside` (public).
   `numberOfLostPictures`, no buffer; HDR player KSPlayer `dynamicInfo.bytesRead`/`droppedVideoFrameCount` +
   playableTime − currentPlaybackTime; iPhone AVPlayer access log + loadedTimeRanges. Asked for to tell ISP throttling
   (Sunny's 4K feed buffers, fine for a friend on another ISP) from other causes.
+  2.85 (Sunny): the box shows only with the centre-button info (TVs; Mac details panel; iPhone/Android phone
+  controls). Stalls also count a picture frozen >1.2 s while the player says playing (HDR player did that).
 - 1.87 Apple TV HDR player (KSPlayer): HDR badge confirmed on the TV in full screen. Still to confirm: 1/2 connections,
   4K <-> normal switching, fps/sound tags. First build after 1.87 downloads KSPlayer + FFmpegKit git history (~2.5 GB,
   one time; later builds reuse build-tv/SourcePackages).

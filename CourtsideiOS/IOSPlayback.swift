@@ -34,6 +34,8 @@ final class AVEngine: NSObject, ObservableObject, AVPictureInPictureControllerDe
     let live = LiveStats()
     private var liveBytes = LiveCounter()
     private var liveDropped = LiveCounter()
+    private var liveProgress: Double = -1
+    private var liveProgressAt = Date()
     let view = PlayerLayerView()
     let player = AVPlayer()
     private(set) var currentURL: URL?
@@ -99,8 +101,12 @@ final class AVEngine: NSObject, ObservableObject, AVPictureInPictureControllerDe
                 guard let self else { return }
                 self.poll()
                 if let item = self.player.currentItem {
+                    // 2.85: a picture that stopped moving for over a second counts as a stall too.
+                    let position = CMTimeGetSeconds(item.currentTime())
+                    if position != self.liveProgress || self.status != .playing { self.liveProgress = position; self.liveProgressAt = Date() }
+                    let frozen = self.status == .playing && Date().timeIntervalSince(self.liveProgressAt) > 1.2
                     self.live.tick(item: item, bytes: &self.liveBytes, dropped: &self.liveDropped,
-                                   stalled: !self.resolution.isEmpty && self.status == .buffering)
+                                   stalled: !self.resolution.isEmpty && (self.status == .buffering || frozen))
                 }
                 let picture = !self.resolution.isEmpty
                 StreamStats.shared.tick(picture: picture, playing: picture && self.status == .playing,

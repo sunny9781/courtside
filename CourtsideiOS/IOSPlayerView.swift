@@ -37,7 +37,7 @@ struct IOSPlayerView: View {
             statusOverlay
 
             // 2.83: the playback stats readout (Settings › Playback).
-            if statsOverlay && !cast.isCasting {
+            if statsOverlay && showControls && !cast.isCasting {   // with the controls only (2.85)
                 LiveStatsBox(stats: playback.live, scale: 0.8)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
                     .padding(.top, 50)

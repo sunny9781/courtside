@@ -107,6 +107,8 @@ object Playback {
     private var detectFrames = false
     private var fallbackUrl: String? = null
     private val freeze = FreezeWatch()
+    private var liveProgress = -1L
+    private var liveProgressAt = 0L
     private val handler = Handler(Looper.getMainLooper())
 
     fun init(context: Context) {
@@ -450,7 +452,11 @@ object Playback {
         while (underruns.isNotEmpty() && now - underruns.first() > 10_000) underruns.removeFirst()
         underrunsRecent = underruns.size
         bufferedMs = player.totalBufferedDuration
-        LiveStats.tick(now, stalled = firstFrame && player.playWhenReady && status == Status.BUFFERING)
+        // 2.85: a picture that stopped moving for over a second counts as a stall too, not only buffering.
+        val position = player.currentPosition
+        if (position != liveProgress || status != Status.PLAYING) { liveProgress = position; liveProgressAt = now }
+        val frozen = status == Status.PLAYING && now - liveProgressAt > 1200
+        LiveStats.tick(now, stalled = firstFrame && player.playWhenReady && (status == Status.BUFFERING || frozen))
         StreamStats.tick(playing = firstFrame && status == Status.PLAYING,
             buffering = firstFrame && player.playWhenReady && status == Status.BUFFERING)
         soundLabel(player.audioFormat).let { if (it.isNotEmpty() && it != audio) audio = it }

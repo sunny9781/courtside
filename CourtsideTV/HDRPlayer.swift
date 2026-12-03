@@ -154,6 +154,8 @@ final class HDRPlayer: NSObject, KSPlayerLayerDelegate {
     var bytesRead: Int64 { layer?.player.dynamicInfo.bytesRead ?? 0 }
     /// Frames dropped since it opened.
     var droppedFrames: Int64 { Int64(layer?.player.dynamicInfo.droppedVideoFrameCount ?? 0) }
+    /// Where playback is now, read from the player (the delegate's time only comes about once a second).
+    var playbackTime: Double { layer?.player.currentPlaybackTime ?? 0 }
     /// Seconds downloaded ahead of what's showing.
     var bufferedSeconds: Double? {
         guard let player = layer?.player else { return nil }
