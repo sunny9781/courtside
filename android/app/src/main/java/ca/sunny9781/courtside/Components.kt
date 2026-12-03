@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Tv
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
@@ -272,24 +271,34 @@ class FocusTargets {
     }
 }
 
-/** Marks the page's left panel (2.64), so Up from the player knows whether there is one to go to. */
-@Composable
-fun Modifier.leftPanel(model: AppModel): Modifier {
-    DisposableEffect(model) {
-        model.leftPanelsShown++
-        onDispose { model.leftPanelsShown-- }
-    }
-    return this.focusRequester(model.leftPanel)
-}
+/**
+ * Marks the page's left panel (2.64), so Up from the player knows whether there is one to go to. 2.87: counted while
+ * the panel is attached to the screen (not merely composed), the same moment its focus requester works; counting it
+ * from composition crashed a Chromecast ("FocusRequester is not initialized").
+ */
+fun Modifier.leftPanel(model: AppModel): Modifier =
+    this.focusRequester(model.leftPanel)
+        .then(WhileAttached(model, { model.leftPanelsShown++ }, { model.leftPanelsShown-- }))
 
-/** Tags an item so FocusTargets can find it. */
-@Composable
-fun Modifier.tracked(targets: FocusTargets, key: Any): Modifier {
-    DisposableEffect(targets, key) {
-        targets.live.add(key)
-        onDispose { targets.live.remove(key) }
+/** Tags an item so FocusTargets can find it (2.87: only while it's attached to the screen, see leftPanel). */
+fun Modifier.tracked(targets: FocusTargets, key: Any): Modifier =
+    this.focusRequester(targets.requester(key))
+        .then(WhileAttached(targets to key, { targets.live.add(key) }, { targets.live.remove(key) }))
+
+/** Runs [attached] when the modifier's node joins the screen and [detached] when it leaves (2.87). */
+private class WhileAttached(val key: Any, val attached: () -> Unit, val detached: () -> Unit) :
+    androidx.compose.ui.node.ModifierNodeElement<WhileAttached.Node>() {
+    class Node(var attached: () -> Unit, var detached: () -> Unit) : Modifier.Node() {
+        override fun onAttach() = attached()
+        override fun onDetach() = detached()
     }
-    return this.focusRequester(targets.requester(key))
+    override fun create() = Node(attached, detached)
+    override fun update(node: Node) {
+        if (node.isAttached) { node.detached(); attached() }
+        node.attached = attached; node.detached = detached
+    }
+    override fun equals(other: Any?) = other is WhileAttached && other.key == key
+    override fun hashCode() = key.hashCode()
 }
 
 /** A group that focus enters at `target()` (moving in from another part of the screen), or never while `blocked`. */

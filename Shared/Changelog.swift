@@ -74,6 +74,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.87", date: "2026-12-03", time: "00:45", title: "Remote crash fixed", changes: [
+            Change(text: "Fixed a crash (\"FocusRequester is not initialized\") when pressing the remote just as a menu or panel left the screen, seen on a Chromecast with Google TV.", apps: android),
+        ]),
         Release(version: "2.86", date: "2026-12-02", time: "23:59", title: "Choppy playback fixes itself", changes: [
             Change(text: "A channel that turns choppy (lots of dropped frames, mostly 50 and 60 fps games on a Chromecast with Google TV) is quietly reopened the smooth way, no need to close the app.", apps: android),
             Change(text: "A channel that needed a second try to show a picture no longer gets stuck playing choppy after a reconnect or going full screen; every new channel starts the smooth way.", apps: android),
