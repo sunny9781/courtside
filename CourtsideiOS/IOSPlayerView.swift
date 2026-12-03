@@ -11,6 +11,7 @@ struct IOSPlayerView: View {
     @EnvironmentObject var model: AppModel
     @AppStorage(Prefs.bufferMs) private var bufferMs = 2000
     @AppStorage(Prefs.autoSwitch) private var autoSwitch = false
+    @AppStorage(Prefs.statsOverlay) private var statsOverlay = false
     @ObservedObject private var playback = IOSPlayback.shared
     @ObservedObject private var cast = CastManager.shared
     @State private var tried: Set<Int> = []
@@ -34,6 +35,14 @@ struct IOSPlayerView: View {
             }
 
             statusOverlay
+
+            // 2.83: the playback stats readout (Settings › Playback).
+            if statsOverlay && !cast.isCasting {
+                LiveStatsBox(stats: playback.live, scale: 0.8)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+                    .padding(.top, 50)
+                    .padding(.trailing, 16)
+            }
 
             if showControls { controls }
 

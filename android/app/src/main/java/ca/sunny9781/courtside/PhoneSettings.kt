@@ -176,6 +176,8 @@ private fun PlaybackSettings(model: AppModel) {
         Choice("Buffer", listOf(1000 to "1 s", 2000 to "2 s", 3000 to "3 s", 5000 to "5 s"), s.bufferMs) { s.bufferMs = it }
         Divider()
         Choice("Stream format", listOf(false to "TS", true to "HLS"), s.preferHls) { s.preferHls = it }
+        Divider()
+        Toggle("Playback stats on screen", s.statsOverlay) { s.statsOverlay = it }
     }
     Group("Games") {
         Toggle("Hide SD streams", s.hideSD) { s.hideSD = it }

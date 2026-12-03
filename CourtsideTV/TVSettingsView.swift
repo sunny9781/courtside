@@ -6,6 +6,7 @@ struct TVSettingsView: View {
     @EnvironmentObject var nav: TVNav
     @AppStorage(Prefs.autoSwitch) private var autoSwitch = false
     @AppStorage(Prefs.matchFrameRate) private var matchFrameRate = true
+    @AppStorage(Prefs.statsOverlay) private var statsOverlay = false
     @AppStorage(Prefs.hdrPlayerFor4K) private var hdrPlayerFor4K = true
     @AppStorage(Prefs.hdrPlayerForAll) private var hdrPlayerForAll = true
     @AppStorage(Prefs.guideGrouped) private var grouped = true
@@ -189,6 +190,9 @@ struct TVSettingsView: View {
                            $hdrPlayerForAll)
                 }
             }
+            toggle("Playback stats on screen",
+                   detail: "Full screen shows how fast the stream is arriving, how much is buffered, stalls and dropped frames. If the speed falls and the buffer runs out when it stalls, it's the connection; if the speed holds, it's the stream or the Apple TV.",
+                   $statsOverlay)
             action("Buffer", detail: "More buffer means fewer stalls but a longer delay behind live.",
                    value: "\(bufferMs / 1000) s") {
                 bufferMs = next(after: bufferMs, in: [1000, 2000, 3000, 5000])

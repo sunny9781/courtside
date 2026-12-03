@@ -688,6 +688,8 @@ fun FullScreenPlayer(model: AppModel, item: NowPlaying) {
                 else -> {}
             }
         }
+        // 2.83: the playback stats readout, when it's turned on in Settings › Playback.
+        if (model.settings.statsOverlay) LiveStatsBox(Modifier.align(Alignment.TopEnd).padding(top = 30.dp, end = 30.dp))
         flip?.let {
             Box(Modifier.align(Alignment.TopCenter).padding(top = 30.dp).clip(RoundedCornerShape(20.dp))
                 .background(Color.Black.copy(alpha = 0.75f)).padding(horizontal = 16.dp, vertical = 9.dp)) {
@@ -699,7 +701,7 @@ fun FullScreenPlayer(model: AppModel, item: NowPlaying) {
             Column(Modifier.padding(horizontal = 40.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 // 2.75: what the box is doing, to tell a slow decoder from a slow stream.
                 val hz = (LocalContext.current as? android.app.Activity)?.window?.decorView?.display?.refreshRate ?: 0f
-                Label("Decoder ${Playback.decoder.ifEmpty { "?" }} · Dropped ${Playback.droppedRecent} frames in 10 s · " +
+                Label("Incoming ${LiveStats.label(LiveStats.nowMbps)} Mb/s · Decoder ${Playback.decoder.ifEmpty { "?" }} · Dropped ${Playback.droppedRecent} frames in 10 s · " +
                     "Buffer ${"%.1f".format(Playback.bufferedMs / 1000f)} s · Screen ${"%.2f".format(hz)} Hz\n" +
                     "Sound ${Playback.audio.ifEmpty { "?" }}: ${Playback.audioDecoder.ifEmpty { "?" }} · " +
                     "Sound gaps ${Playback.underrunsRecent} in 10 s",

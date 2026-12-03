@@ -85,6 +85,13 @@ object Playback {
         private set
     private var openedAt = 0L
     private lateinit var http: DefaultHttpDataSource.Factory
+    private lateinit var countedHttp: DefaultHttpDataSource.Factory
+
+    private fun httpFactory() = DefaultHttpDataSource.Factory()
+        .setUserAgent("VLC/3.0.21 LibVLC/3.0.21")
+        .setAllowCrossProtocolRedirects(true)
+        .setConnectTimeoutMs(10_000)
+        .setReadTimeoutMs(15_000)
 
     /**
      * IPTV streams often start between keyframes and don't mark them: without these flags the picture can stay black
@@ -114,11 +121,9 @@ object Playback {
             am.isLowRamDevice || info.totalMem < 3L * 1024 * 1024 * 1024
         }
         // Some providers only answer players they know and send streams on through redirects (even to https).
-        http = DefaultHttpDataSource.Factory()
-            .setUserAgent("VLC/3.0.21 LibVLC/3.0.21")
-            .setAllowCrossProtocolRedirects(true)
-            .setConnectTimeoutMs(10_000)
-            .setReadTimeoutMs(15_000)
+        http = httpFactory()
+        // 2.83: the main player's downloads are counted for the on-screen stats (LiveStats); multiview's tile isn't.
+        countedHttp = httpFactory().setTransferListener(LiveStats.listener)
         player = ExoPlayer.Builder(context, FreshDecoderRenderers(context)).setLoadControl(load).build().apply {
             videoChangeFrameRateStrategy = C.VIDEO_CHANGE_FRAME_RATE_STRATEGY_OFF
             addListener(object : Player.Listener {
@@ -225,6 +230,7 @@ object Playback {
         resolution = ""
         frameRate = 0f
         drops.clear(); droppedRecent = 0
+        LiveStats.reset()
         detectFrames = false
         underruns.clear(); underrunsRecent = 0
         audioDecoder = ""
@@ -236,15 +242,16 @@ object Playback {
     }
 
     /** The player for a stream address (also used by multiview's second tile, TilePlayer). */
-    internal fun source(url: String): MediaSource {
+    internal fun source(url: String, counted: Boolean = false): MediaSource {
         val item = MediaItem.fromUri(url)
+        val factory = if (counted) countedHttp else http
         return if (url.endsWith(".m3u8")) {
-            HlsMediaSource.Factory(http)
+            HlsMediaSource.Factory(factory)
                 .setExtractorFactory(DefaultHlsExtractorFactory(TS_FLAGS, true))
                 .setAllowChunklessPreparation(true)
                 .createMediaSource(item)
         } else {
-            ProgressiveMediaSource.Factory(http, DefaultExtractorsFactory().setTsExtractorFlags(TS_FLAGS)).createMediaSource(item)
+            ProgressiveMediaSource.Factory(factory, DefaultExtractorsFactory().setTsExtractorFlags(TS_FLAGS)).createMediaSource(item)
         }
     }
 
@@ -268,7 +275,7 @@ object Playback {
             pendingOpen = null
             openedAt = System.currentTimeMillis()
             ConnLog.add("Opened ${ConnLog.stream(url)}")
-            player.setMediaSource(source(url))
+            player.setMediaSource(source(url, counted = true))
             player.prepare()
             player.playWhenReady = true
         }
@@ -356,7 +363,7 @@ object Playback {
         pendingOpen?.let { mainHandler.removeCallbacks(it) }
         val reopen = Runnable {
             pendingOpen = null
-            player.setMediaSource(source(url)); player.prepare(); player.play()
+            player.setMediaSource(source(url, counted = true)); player.prepare(); player.play()
         }
         val close = Runnable {
             player.stop()
@@ -443,6 +450,7 @@ object Playback {
         while (underruns.isNotEmpty() && now - underruns.first() > 10_000) underruns.removeFirst()
         underrunsRecent = underruns.size
         bufferedMs = player.totalBufferedDuration
+        LiveStats.tick(now, stalled = firstFrame && player.playWhenReady && status == Status.BUFFERING)
         StreamStats.tick(playing = firstFrame && status == Status.PLAYING,
             buffering = firstFrame && player.playWhenReady && status == Status.BUFFERING)
         soundLabel(player.audioFormat).let { if (it.isNotEmpty() && it != audio) audio = it }
@@ -477,7 +485,7 @@ object Playback {
                 player.clearMediaItems()
                 val run = Runnable {
                     pendingOpen = null
-                    player.setMediaSource(source(url)); player.prepare(); player.play()
+                    player.setMediaSource(source(url, counted = true)); player.prepare(); player.play()
                 }
                 pendingOpen = run
                 mainHandler.postDelayed(run, 400)

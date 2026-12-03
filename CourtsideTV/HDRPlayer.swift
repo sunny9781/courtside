@@ -148,6 +148,18 @@ final class HDRPlayer: NSObject, KSPlayerLayerDelegate {
         return label.isEmpty ? nil : label
     }
 
+    // MARK: Playback stats (2.83)
+
+    /// Bytes read from the stream since it opened.
+    var bytesRead: Int64 { layer?.player.dynamicInfo.bytesRead ?? 0 }
+    /// Frames dropped since it opened.
+    var droppedFrames: Int64 { Int64(layer?.player.dynamicInfo.droppedVideoFrameCount ?? 0) }
+    /// Seconds downloaded ahead of what's showing.
+    var bufferedSeconds: Double? {
+        guard let player = layer?.player else { return nil }
+        return player.playableTime - player.currentPlaybackTime
+    }
+
     // MARK: KSPlayerLayerDelegate
 
     func player(layer: KSPlayerLayer, state: KSPlayerState) {

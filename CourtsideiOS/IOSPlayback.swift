@@ -30,6 +30,10 @@ final class AVEngine: NSObject, ObservableObject, AVPictureInPictureControllerDe
     @Published private(set) var pipActive = false
     @Published private(set) var pipStarting = false
 
+    /// Incoming speed, buffer, stalls and dropped frames for the on-screen readout (2.83).
+    let live = LiveStats()
+    private var liveBytes = LiveCounter()
+    private var liveDropped = LiveCounter()
     let view = PlayerLayerView()
     let player = AVPlayer()
     private(set) var currentURL: URL?
@@ -81,6 +85,7 @@ final class AVEngine: NSObject, ObservableObject, AVPictureInPictureControllerDe
         lastBufferMs = bufferMs
         freezeWatch.reset()
         droppedSince = nil
+        live.reset()
         if player.currentItem != nil { ConnLog.add("Closed \(ConnLog.stream((player.currentItem?.asset as? AVURLAsset)?.url))") }
         ConnLog.add("Opened \(ConnLog.stream(url))")
         player.allowsExternalPlayback = true
@@ -93,6 +98,10 @@ final class AVEngine: NSObject, ObservableObject, AVPictureInPictureControllerDe
             Task { @MainActor in
                 guard let self else { return }
                 self.poll()
+                if let item = self.player.currentItem {
+                    self.live.tick(item: item, bytes: &self.liveBytes, dropped: &self.liveDropped,
+                                   stalled: !self.resolution.isEmpty && self.status == .buffering)
+                }
                 let picture = !self.resolution.isEmpty
                 StreamStats.shared.tick(picture: picture, playing: picture && self.status == .playing,
                                         buffering: picture && self.status == .buffering)
@@ -311,6 +320,7 @@ final class IOSPlayback: ObservableObject {
     var frameRate: Double { usingVLC ? vlc.frameRate : av.frameRate }
     var dynamicRange: String { usingVLC ? "" : av.dynamicRange }
     var audio: String { usingVLC ? vlc.audio : av.audio }
+    var live: LiveStats { usingVLC ? vlc.live : av.live }
     var isActive: Bool { channelID != nil }
     var canPictureInPicture: Bool { !usingVLC && AVEngine.pipSupported }
 
