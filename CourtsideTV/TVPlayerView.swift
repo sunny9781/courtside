@@ -15,6 +15,7 @@ struct TVPlayerView: View {
     @AppStorage(Prefs.bufferMs) private var bufferMs = 2000
     @AppStorage(Prefs.autoSwitch) private var autoSwitch = false
     @AppStorage(Prefs.matchFrameRate) private var matchFrameRate = true
+    @AppStorage(Prefs.statsOverlay) private var statsOverlay = false
     @ObservedObject private var controller = PlaybackController.shared
     @FocusState private var focused: Bool
     @State private var tried: Set<Int> = []
@@ -44,6 +45,14 @@ struct TVPlayerView: View {
                 .ignoresSafeArea()
 
             statusOverlay
+
+            // 2.83: the playback stats readout (Settings › Playback › Playback stats on screen).
+            if statsOverlay {
+                LiveStatsBox(stats: controller.live, scale: 1.6)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+                    .padding(.top, 50)
+                    .padding(.trailing, 60)
+            }
 
             // 2.66: clicking left/right on the remote (not swiping) flips back to the last stream.
             TVArrowClick { _ in if !showDetails { flipToLast() } }

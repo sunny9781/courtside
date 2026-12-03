@@ -303,6 +303,13 @@ Sports IPTV app for Xtream Codes providers. Repo `sunny9781/courtside` (public).
   picture after 5 s reopens with it on. Watch for channels that start slower (the 5 s retry). Full screen's
   centre-button panel shows decoder, dropped frames, buffer, screen Hz, sound decoder and sound gaps (2.75/2.76).
 - Frame rates show as whole numbers everywhere (2.79, Sunny).
+- Playback stats on screen (2.83, all apps; Settings › Playback, `statsOverlay`, default off): `LiveStats` (Shared/LiveStats.swift,
+  android LiveStats.kt, same maths) shows incoming Mb/s (2 s, 1-min average/lowest), buffer, stalls in 5 min, dropped
+  frames in 10 s. Sources: Android a TransferListener on the main player's own http factory (`countedHttp`; multiview
+  tile not counted) + totalBufferedDuration; Apple VLC `numberOfReadBytesOnInput` (32-bit, wraps; `LiveCounter`) +
+  `numberOfLostPictures`, no buffer; HDR player KSPlayer `dynamicInfo.bytesRead`/`droppedVideoFrameCount` +
+  playableTime − currentPlaybackTime; iPhone AVPlayer access log + loadedTimeRanges. Asked for to tell ISP throttling
+  (Sunny's 4K feed buffers, fine for a friend on another ISP) from other causes.
 - 1.87 Apple TV HDR player (KSPlayer): HDR badge confirmed on the TV in full screen. Still to confirm: 1/2 connections,
   4K <-> normal switching, fps/sound tags. First build after 1.87 downloads KSPlayer + FFmpegKit git history (~2.5 GB,
   one time; later builds reuse build-tv/SourcePackages).

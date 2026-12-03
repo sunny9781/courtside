@@ -3,6 +3,7 @@ import SwiftUI
 struct IOSSettingsView: View {
     @EnvironmentObject var model: AppModel
     @AppStorage(Prefs.autoSwitch) private var autoSwitch = false
+    @AppStorage(Prefs.statsOverlay) private var statsOverlay = false
     @AppStorage(Prefs.hideSD) private var hideSD = true
     @AppStorage(Prefs.guidePreview) private var guidePreview = true
     @AppStorage(Prefs.bufferMs) private var bufferMs = 2000
@@ -57,6 +58,7 @@ struct IOSSettingsView: View {
                 if section == .playback {
                 Section {
                     Toggle("Switch to the next stream when one stalls", isOn: $autoSwitch)
+                    Toggle("Playback stats on screen", isOn: $statsOverlay)
                     if UserDefaults.standard.bool(forKey: CastManager.disabledKey) {
                         Button("Turn Chromecast back on") {
                             CastManager.enableAgain()

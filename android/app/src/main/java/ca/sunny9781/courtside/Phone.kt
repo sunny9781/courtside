@@ -416,6 +416,7 @@ private fun PhoneFullScreen(model: AppModel, item: NowPlaying) {
                 else -> {}
             }
         }
+        if (model.settings.statsOverlay) LiveStatsBox(Modifier.align(Alignment.TopEnd).padding(top = 24.dp, end = 24.dp))
         flip?.let {
             Box(Modifier.align(Alignment.TopCenter).padding(top = 60.dp).clip(RoundedCornerShape(20.dp))
                 .background(Color.Black.copy(alpha = 0.75f)).padding(horizontal = 16.dp, vertical = 10.dp)) {

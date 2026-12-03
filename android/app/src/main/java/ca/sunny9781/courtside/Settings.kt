@@ -42,6 +42,8 @@ class Settings(context: Context) {
     /** Off by default (1.96): turned off once for everyone, then it's your choice. */
     var autoSwitch by Flag("autoSwitch", false)
     var matchFrameRate by Flag("matchFrameRate", true)
+    /** 2.83: incoming speed, buffer, stalls and dropped frames in a corner of full screen. */
+    var statsOverlay by Flag("statsOverlay", false)
     /** A less powerful TV (anything but an Nvidia Shield): Settings shows the Lite mode section only here. */
     val slowDevice = Device.isTv(context) && !android.os.Build.MANUFACTURER.equals("NVIDIA", ignoreCase = true)
     /**

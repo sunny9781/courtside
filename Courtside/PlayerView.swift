@@ -27,6 +27,7 @@ struct PlayerView: View {
     @EnvironmentObject var model: AppModel
     @AppStorage(Prefs.bufferMs) private var bufferMs = 2000
     @AppStorage(Prefs.autoSwitch) private var autoSwitch = false
+    @AppStorage(Prefs.statsOverlay) private var statsOverlay = false
     /// Streams already tried in this viewing, so automatic switching never loops.
     @State private var tried: Set<Int> = []
     /// When the current stream started buffering (or opening) without playing.
@@ -66,6 +67,13 @@ struct PlayerView: View {
                 .onTapGesture { toggleDetails() }
 
             statusOverlay
+
+            // 2.83: the playback stats readout (Settings › Playback).
+            if statsOverlay {
+                LiveStatsBox(stats: controller.live)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+                    .padding(24)
+            }
 
             if showDetails {
                 detailsPanel

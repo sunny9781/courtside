@@ -7,6 +7,7 @@ struct SettingsView: View {
     @AppStorage(Prefs.guideHours) private var guideHours = 6
     @AppStorage(Prefs.refreshHours) private var refreshHours = 6
     @AppStorage(Prefs.autoSwitch) private var autoSwitch = false
+    @AppStorage(Prefs.statsOverlay) private var statsOverlay = false
     @AppStorage(Prefs.guidePreview) private var guidePreview = true
     @AppStorage(Prefs.sportOrder) private var sportOrder = ""
     @AppStorage(Prefs.hiddenSports) private var hiddenSports = ""
@@ -151,6 +152,7 @@ struct SettingsView: View {
                 }
                 toggle("Switch to the next stream when one stalls (USA and Canada first)", $autoSwitch)
                 toggle("Mini player previews (EPG and game screens)", $guidePreview)
+                toggle("Playback stats on the player (incoming speed, buffer, stalls, dropped frames)", $statsOverlay)
                 engineNote
             }
 

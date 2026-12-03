@@ -30,6 +30,10 @@ final class PlaybackController: ObservableObject {
     @Published var soundHeard = false
     /// "HDR10", "HLG", "Dolby Vision" when the stream is HDR (Apple TV's HDR player only; VLC doesn't say).
     @Published var dynamicRange = ""
+    /// Incoming speed, buffer, stalls and dropped frames for the on-screen readout (2.83).
+    let live = LiveStats()
+    private var liveBytes = LiveCounter()
+    private var liveDropped = LiveCounter()
     /// Half-second ticks the current stream has been playing (to time the frame-rate check).
     private var playingPolls = 0
     /// Called when a stream starts or stops (the app uses it to re-check connections in use).
@@ -136,6 +140,7 @@ final class PlaybackController: ObservableObject {
         freezeWatch.reset()
         droppedSince = nil
         stats?.begin(url)
+        live.reset()
         #if os(tvOS) && canImport(KSPlayer)
         wantHDR = hdrPlayer && !hdrFailed.contains(url)
         #endif
@@ -331,6 +336,7 @@ final class PlaybackController: ObservableObject {
             Task { @MainActor in
                 guard let self else { return }
                 self.poll()
+                self.feedLive()
                 let picture = !self.resolution.isEmpty
                 self.stats?.tick(picture: picture, playing: picture && self.status == .playing,
                                         buffering: picture && self.status == .buffering)
@@ -407,6 +413,33 @@ final class PlaybackController: ObservableObject {
             status = .opening
         }
         if item.presentationSize.height > 0 { resolution = Self.label(item.presentationSize.height) }
+        #endif
+    }
+
+    /// Hands the player's running totals (bytes downloaded, frames dropped) and buffer to the readout. Each stream
+    /// opened (a reopen too) starts its own totals, so they're counted per source (see LiveCounter).
+    private func feedLive() {
+        guard currentURL != nil, pendingOpen == nil else { return }
+        let stalled = !resolution.isEmpty && status == .buffering
+        #if canImport(VLCKitSPM)
+        #if os(tvOS) && canImport(KSPlayer)
+        if usesHDRPlayer {
+            let source = AnyHashable(hdr.openedAt)
+            liveBytes.feed(source, hdr.bytesRead)
+            liveDropped.feed(source, hdr.droppedFrames)
+            live.tick(bytes: liveBytes.total, dropped: liveDropped.total, buffer: hdr.bufferedSeconds, stalled: stalled)
+            return
+        }
+        #endif
+        guard let media = player.media else { return }
+        // VLCKit hands these over as 32-bit numbers, which wrap after 4 GB (a 4K stream does that in under an hour).
+        let source = AnyHashable(ObjectIdentifier(media))
+        liveBytes.feed(source, Int64(UInt32(bitPattern: Int32(truncatingIfNeeded: media.numberOfReadBytesOnInput))), wraps32: true)
+        liveDropped.feed(source, Int64(media.numberOfLostPictures))
+        live.tick(bytes: liveBytes.total, dropped: liveDropped.total, buffer: nil, stalled: stalled)
+        #else
+        guard let item = player.currentItem else { return }
+        live.tick(item: item, bytes: &liveBytes, dropped: &liveDropped, stalled: stalled)
         #endif
     }
 
@@ -525,5 +558,21 @@ final class PlaybackController: ObservableObject {
         if height >= 1000 { return "1080p" }
         if height >= 700 { return "720p" }
         return "\(Int(height))p"
+    }
+}
+
+/// A running total from a player's counter (bytes read, frames dropped), across reopens: each new source (a new VLC
+/// media, a new HDR player) counts again from 0, and its growth is added on.
+struct LiveCounter {
+    private var source: AnyHashable?
+    private var last: Int64 = 0
+    private(set) var total: Int64 = 0
+
+    mutating func feed(_ source: AnyHashable, _ value: Int64, wraps32: Bool = false) {
+        if source != self.source { self.source = source; last = 0 }
+        var grew = value - last
+        if grew < 0 { grew = wraps32 ? grew + (1 << 32) : value }
+        total += grew
+        last = value
     }
 }
