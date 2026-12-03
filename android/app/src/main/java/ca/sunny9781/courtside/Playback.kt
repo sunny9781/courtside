@@ -308,14 +308,16 @@ object Playback {
     private var countFrames = 0
 
     /**
-     * Many streams (most 4K ones) don't say their frame rate, so it's counted from the frames actually shown over
+     * Many streams (most 4K ones) don't say their frame rate, so it's counted from the frames decoded over
      * a few seconds and rounded to the usual rates (25, 29.97, 50, 59.94...).
      */
     private fun measureFrameRate() {
         if (frameRate > 0f || !firstFrame || !player.isPlaying) { countFrom = 0L; return }
         val counters = player.videoDecoderCounters ?: return
         counters.ensureUpdated()
-        val frames = counters.renderedOutputBufferCount
+        // 2.88: every decoded frame, shown or dropped. Counting only the shown ones measured the screen, not the
+        // stream: a 30 fps movie on a TV left at 23.98 Hz counted as about 24 and was never fixed.
+        val frames = counters.renderedOutputBufferCount + counters.droppedBufferCount + counters.skippedOutputBufferCount
         val now = System.currentTimeMillis()
         if (countFrom == 0L || frames < countFrames) { countFrom = now; countFrames = frames; return }
         val elapsed = now - countFrom

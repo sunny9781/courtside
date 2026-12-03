@@ -74,6 +74,10 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.89", date: "2026-12-03", time: "01:25", title: "Smooth movies", changes: [
+            Change(text: "A movie or channel that doesn't say its frame rate no longer plays choppy when the TV was left at the previous one's refresh rate (like 23.98 Hz): once frames start dropping, the TV switches to a rate that fits.", apps: android),
+            Change(text: "Frame rates are counted from every frame received, not only the ones shown, so they're right even when the TV is at the wrong refresh rate.", apps: android),
+        ]),
         Release(version: "2.88", date: "2026-12-03", time: "01:15", title: "Favouriting keeps your place", changes: [
             Change(text: "EPG: adding a channel to Favourites (or taking it off, or hiding it) no longer throws the selector up the list. It stays on that channel if it didn't move, otherwise on the next one (the previous one at the end of the list).", apps: tvAndroid),
             Change(text: "EPG: favouriting or hiding the selected channel keeps the selection in its place, on the next channel, instead of following it to the top.", apps: mac),

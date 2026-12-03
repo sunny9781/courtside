@@ -151,10 +151,18 @@ class MainActivity : ComponentActivity() {
                 if (!match) { target.floatValue = 0f; return@LaunchedEffect }
                 // 2.61: leaving full screen keeps the TV where it is (switching back made it flicker every time).
                 if (!full || channelId == null) return@LaunchedEffect
-                model.measuredFrameRate[channelId]?.takeIf { it > 0f }?.let { target.floatValue = it; return@LaunchedEffect }
-                kotlinx.coroutines.withTimeoutOrNull(1500) {
+                val known = model.measuredFrameRate[channelId]?.takeIf { it > 0f }
+                if (known != null) target.floatValue = known
+                else kotlinx.coroutines.withTimeoutOrNull(1500) {
                     androidx.compose.runtime.snapshotFlow { Playback.frameRate }.first { it > 0f }
                 }?.let { target.floatValue = it }
+                // 2.88: the TV left at a refresh rate that doesn't fit what's playing (the last channel's or movie's,
+                // when this one didn't say its rate at the start) drops frames and plays choppy. Once frames are being
+                // dropped and the rate has been counted, switch to one that fits (matchRefreshRate does nothing when
+                // the screen already fits). One blink, once: the target then stays put for this channel.
+                androidx.compose.runtime.snapshotFlow { Playback.frameRate to (Playback.droppedRecent >= 10) }
+                    .first { (fps, dropping) -> fps > 0f && dropping && fps != target.floatValue }
+                    .let { (fps, _) -> target.floatValue = fps }
             }
             LaunchedEffect(target.floatValue) { matchRefreshRate(target.floatValue) }
         }
