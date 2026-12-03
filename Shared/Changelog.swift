@@ -74,6 +74,10 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.88", date: "2026-12-03", time: "01:15", title: "Favouriting keeps your place", changes: [
+            Change(text: "EPG: adding a channel to Favourites (or taking it off, or hiding it) no longer throws the selector up the list. It stays on that channel if it didn't move, otherwise on the next one (the previous one at the end of the list).", apps: tvAndroid),
+            Change(text: "EPG: favouriting or hiding the selected channel keeps the selection in its place, on the next channel, instead of following it to the top.", apps: mac),
+        ]),
         Release(version: "2.87", date: "2026-12-03", time: "00:45", title: "Remote crash fixed", changes: [
             Change(text: "Fixed a crash (\"FocusRequester is not initialized\") when pressing the remote just as a menu or panel left the screen, seen on a Chromecast with Google TV.", apps: android),
         ]),
