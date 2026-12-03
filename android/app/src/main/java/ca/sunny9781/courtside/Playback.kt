@@ -97,14 +97,27 @@ object Playback {
      * IPTV streams often start between keyframes and don't mark them: without these flags the picture can stay black
      * while the player waits for one that never comes.
      */
-    private val TS_FLAGS get() = DefaultTsPayloadReaderFactory.FLAG_ALLOW_NON_IDR_KEYFRAMES or
-        (if (detectFrames) DefaultTsPayloadReaderFactory.FLAG_DETECT_ACCESS_UNITS else 0)
+    private fun tsFlags(detect: Boolean) = DefaultTsPayloadReaderFactory.FLAG_ALLOW_NON_IDR_KEYFRAMES or
+        (if (detect) DefaultTsPayloadReaderFactory.FLAG_DETECT_ACCESS_UNITS else 0)
     /**
      * 2.78: the player finding where each picture starts by itself (FLAG_DETECT_ACCESS_UNITS) is off at first. With it
      * on, a 59.94 NBA feed dropped ~3000 frames in 10 s on a Chromecast with Google TV (more than it has) and played
      * choppy; off, it's smooth. A stream that shows no picture within 5 s without it is opened again with it.
      */
     private var detectFrames = false
+    /**
+     * 2.86: this channel has shown a picture without finding frames (smooth mode works for it), so a slow reopen
+     * (a dropped connection, going full screen) never switches it to finding frames. Reset for every new channel.
+     */
+    private var smoothWorked = false
+    /**
+     * 2.86: automatic reopens for choppy playback (many dropped frames) on this channel, and when the last one was.
+     * At most [MAX_CHOPPY_FIXES] per channel, so it can never loop.
+     */
+    private var choppyFixes = 0
+    private var choppyFixAt = 0L
+    private var choppySince = 0L
+    private var firstFrameAt = 0L
     private var fallbackUrl: String? = null
     private val freeze = FreezeWatch()
     private var liveProgress = -1L
@@ -133,6 +146,8 @@ object Playback {
                 override fun onIsPlayingChanged(isPlaying: Boolean) = refreshStatus()
                 override fun onRenderedFirstFrame() {
                     firstFrame = true
+                    firstFrameAt = System.currentTimeMillis()
+                    if (!detectFrames) smoothWorked = true
                     StreamStats.firstPicture()
                     fallbackUrl = null   // this format works: a later drop reopens it, never the other format
                 }
@@ -234,6 +249,8 @@ object Playback {
         drops.clear(); droppedRecent = 0
         LiveStats.reset()
         detectFrames = false
+        smoothWorked = false
+        choppyFixes = 0; choppyFixAt = 0L; choppySince = 0L
         underruns.clear(); underrunsRecent = 0
         audioDecoder = ""
         audio = ""
@@ -244,16 +261,17 @@ object Playback {
     }
 
     /** The player for a stream address (also used by multiview's second tile, TilePlayer). */
-    internal fun source(url: String, counted: Boolean = false): MediaSource {
+    internal fun source(url: String, counted: Boolean = false, detect: Boolean = false): MediaSource {
         val item = MediaItem.fromUri(url)
+        val flags = tsFlags(detect)
         val factory = if (counted) countedHttp else http
         return if (url.endsWith(".m3u8")) {
             HlsMediaSource.Factory(factory)
-                .setExtractorFactory(DefaultHlsExtractorFactory(TS_FLAGS, true))
+                .setExtractorFactory(DefaultHlsExtractorFactory(flags, true))
                 .setAllowChunklessPreparation(true)
                 .createMediaSource(item)
         } else {
-            ProgressiveMediaSource.Factory(factory, DefaultExtractorsFactory().setTsExtractorFlags(TS_FLAGS)).createMediaSource(item)
+            ProgressiveMediaSource.Factory(factory, DefaultExtractorsFactory().setTsExtractorFlags(flags)).createMediaSource(item)
         }
     }
 
@@ -263,6 +281,7 @@ object Playback {
     private fun open(url: String) {
         status = Status.OPENING
         firstFrame = false
+        drops.clear(); droppedRecent = 0; choppySince = 0L
         openedAt = System.currentTimeMillis()
         attempt++
         // One connection at a time: close the old stream first and give the provider a moment to see it gone
@@ -277,7 +296,7 @@ object Playback {
             pendingOpen = null
             openedAt = System.currentTimeMillis()
             ConnLog.add("Opened ${ConnLog.stream(url)}")
-            player.setMediaSource(source(url, counted = true))
+            player.setMediaSource(source(url, counted = true, detect = detectFrames))
             player.prepare()
             player.playWhenReady = true
         }
@@ -365,7 +384,7 @@ object Playback {
         pendingOpen?.let { mainHandler.removeCallbacks(it) }
         val reopen = Runnable {
             pendingOpen = null
-            player.setMediaSource(source(url, counted = true)); player.prepare(); player.play()
+            player.setMediaSource(source(url, counted = true, detect = detectFrames)); player.prepare(); player.play()
         }
         val close = Runnable {
             player.stop()
@@ -463,7 +482,7 @@ object Playback {
         // A picture for 8 seconds but no sound: "No sound" (2.17, a dead audio feed), replaced if it turns up later.
         if (firstFrame && audio.isEmpty() && status == Status.PLAYING && System.currentTimeMillis() - openedAt > 8000) audio = NO_SOUND
         hdrLabel(player.videoFormat).let { if (it.isNotEmpty() && it != hdr) hdr = it }
-        if (!firstFrame && !detectFrames && player.playWhenReady && System.currentTimeMillis() - openedAt > 5000) {
+        if (!firstFrame && !detectFrames && !smoothWorked && player.playWhenReady && System.currentTimeMillis() - openedAt > 5000) {
             player.currentMediaItem?.localConfiguration?.uri?.toString()?.let { url ->
                 ConnLog.add("No picture after 5 s: opening it again, finding frames in the stream")
                 detectFrames = true
@@ -471,6 +490,7 @@ object Playback {
                 return
             }
         }
+        if (fixChoppy(now)) return
         val fallback = fallbackUrl
         if (!firstFrame && fallback != null && player.playWhenReady && System.currentTimeMillis() - openedAt > 8000) {
             ConnLog.add("No picture after 8 s: trying the other format")
@@ -491,7 +511,7 @@ object Playback {
                 player.clearMediaItems()
                 val run = Runnable {
                     pendingOpen = null
-                    player.setMediaSource(source(url, counted = true)); player.prepare(); player.play()
+                    player.setMediaSource(source(url, counted = true, detect = detectFrames)); player.prepare(); player.play()
                 }
                 pendingOpen = run
                 mainHandler.postDelayed(run, 400)
@@ -500,6 +520,34 @@ object Playback {
             FreezeWatch.Action.NONE -> {}
         }
     }
+
+    /**
+     * 2.86: choppy playback fixes itself. Playing for 10 s or more and dropping over a fifth of the frames (counted
+     * over 10 s, against the stream's own rate, so 50 and 60 fps alike) for 5 s straight: the stream is quietly
+     * reopened without finding frames (smooth mode, with a fresh decoder). The 2.78 rule could switch a channel to
+     * finding frames, which made a Chromecast with Google TV drop thousands of frames on 50/60 fps feeds until the
+     * app was closed. At most twice per channel, a minute apart, so it can't loop; a channel that then shows no
+     * picture within 5 s goes back to finding frames as before.
+     */
+    private fun fixChoppy(now: Long): Boolean {
+        val rate = if (frameRate > 0f) frameRate else 30f
+        val choppy = firstFrame && status == Status.PLAYING && player.playWhenReady &&
+            now - firstFrameAt >= 10_000 && droppedRecent >= maxOf(60, (rate * 10 * 0.2f).toInt())
+        if (!choppy) { choppySince = 0L; return false }
+        if (choppySince == 0L) choppySince = now
+        if (now - choppySince < 5000) return false
+        if (choppyFixes >= MAX_CHOPPY_FIXES || (choppyFixAt != 0L && now - choppyFixAt < 60_000)) return false
+        val url = player.currentMediaItem?.localConfiguration?.uri?.toString() ?: return false
+        choppyFixes++
+        choppyFixAt = now
+        ConnLog.add("Choppy ($droppedRecent frames dropped in 10 s${if (detectFrames) ", finding frames" else ""}): reopening ${ConnLog.stream(url)} in smooth mode")
+        detectFrames = false
+        smoothWorked = false   // if smooth mode shows no picture now, the 5 s rule may switch back (once more)
+        open(url)
+        return true
+    }
+
+    private const val MAX_CHOPPY_FIXES = 2
 
     fun label(height: Int): String = when {
         height >= 2000 -> "4K"
