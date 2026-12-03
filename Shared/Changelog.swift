@@ -74,6 +74,10 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.86", date: "2026-12-02", time: "23:59", title: "Choppy playback fixes itself", changes: [
+            Change(text: "A channel that turns choppy (lots of dropped frames, mostly 50 and 60 fps games on a Chromecast with Google TV) is quietly reopened the smooth way, no need to close the app.", apps: android),
+            Change(text: "A channel that needed a second try to show a picture no longer gets stuck playing choppy after a reconnect or going full screen; every new channel starts the smooth way.", apps: android),
+        ]),
         Release(version: "2.85", date: "2026-12-02", time: "21:30", title: "Stats with the information", changes: [
             Change(text: "Playback stats on screen now show only with full screen's information (the centre button), not all the time.", apps: tvAndroid),
             Change(text: "Playback stats on screen now show only with the player's details (click the video), not all the time.", apps: mac),
