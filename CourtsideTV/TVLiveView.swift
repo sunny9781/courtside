@@ -496,6 +496,19 @@ struct TVGuideChannels: View, Equatable {
     let channels: [Channel]
     let playingID: Int?
     @FocusState private var focusedChannel: Int?
+    /// 2.88: favouriting (or hiding) a channel moves it to the top of the list (or out of it), and focus used to go
+    /// with it. The selector stays where it was instead: on that channel if it's still there, otherwise on the next
+    /// one (the previous one at the end), at the same height on screen.
+    private struct Held { let id: Int; let before: [Int]; let frame: CGRect?; let at: Date }
+    @State private var held: Held?
+    /// Where each row on screen is (its top, in the scroll view), and the scroll view's height. Not drawn from, so a
+    /// plain box: updating it doesn't redraw the list.
+    private final class Places { var frame: [Int: CGRect] = [:]; var height: CGFloat = 0 }
+    @State private var places = Places()
+
+    private func hold(_ id: Int) {
+        held = Held(id: id, before: channels.map(\.id), frame: places.frame[id], at: .now)
+    }
 
     static func == (a: Self, b: Self) -> Bool {
         a.title == b.title && a.playingID == b.playingID && a.channels.map(\.id) == b.channels.map(\.id)
@@ -523,13 +536,16 @@ struct TVGuideChannels: View, Equatable {
                         .buttonStyle(TVGuideButtonStyle())
                         .focused($focusedChannel, equals: channel.id)
                         .id(channel.id)
+                        .onGeometryChange(for: CGRect.self) { $0.frame(in: .scrollView) } action: { places.frame[channel.id] = $0 }
                         .contextMenu {
                             WatchAlongsideButton(channel: channel)
                             let on = model.isFavorite(channel: channel.id)
                             Button(on ? "Remove from Favourites" : "Add to Favourites", systemImage: on ? "heart.slash" : "heart") {
+                                hold(channel.id)
                                 model.toggleFavorite(channel: channel.id)
                             }
                             Button("Hide", systemImage: "eye.slash") {
+                                hold(channel.id)
                                 if model.isFavorite(channel: channel.id) { model.toggleFavorite(channel: channel.id) }
                                 model.setChannelHidden(channel.id, true)
                                 model.notice = "\(channel.name) is hidden. Settings › Hidden brings it back."
@@ -539,11 +555,36 @@ struct TVGuideChannels: View, Equatable {
                 }
                 .padding(.vertical, 10)
             }
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { places.height = $0 }
             // Use the full width: no Apple TV side insets on top of our own small margin.
             .ignoresSafeArea(.container, edges: .horizontal)
             .contentMargins(.bottom, TVLayout.margin, for: .scrollContent)
             // Ends level with the bottom of the corner player (2.21, like Android), not under the now-playing bar.
             .padding(.bottom, model.pinned != nil ? TVLayout.barHeight + TVLayout.margin : 0)
+            // 2.88: after favouriting or hiding a channel, stay on it or its neighbour, at the same height.
+            .onChange(of: channels.map(\.id)) { _, ids in
+                guard let k = held, ids != k.before else { return }
+                held = nil
+                guard Date.now.timeIntervalSince(k.at) < 3,
+                      let target = AppModel.stayOn(k.id, before: k.before, after: ids) else { return }
+                // scrollTo lines up the same point of the row and of the screen: this one puts the row's top where
+                // the held row's top was.
+                let anchor: UnitPoint? = k.frame.map { f in
+                    UnitPoint(x: 0, y: min(max(f.minY / max(places.height - f.height, 1), 0), 1))
+                }
+                proxy.scrollTo(target, anchor: anchor)
+                focusedChannel = target
+                // The menu closing hands focus back to the row you held, now somewhere else: take it back.
+                Task { @MainActor in
+                    for _ in 0..<4 {
+                        try? await Task.sleep(for: .milliseconds(120))
+                        if focusedChannel != target {
+                            proxy.scrollTo(target, anchor: anchor)
+                            focusedChannel = target
+                        }
+                    }
+                }
+            }
             // 2.66: up on the first channel goes to the last, down on the last to the first.
             .onMoveCommand { direction in
                 guard channels.count > 1, let first = channels.first?.id, let last = channels.last?.id else { return }

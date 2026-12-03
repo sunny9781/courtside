@@ -165,7 +165,20 @@ struct GuideView: View {
         model.notice = "\(name) is hidden. Settings › Hidden brings it back."
     }
 
-    private func hideChannel(_ channel: Channel) {
+    /// The heart on a channel (2.88): favourites move to the top of the list, so if it was the selected channel and it
+    /// moved, the selection stays in its place: on the next channel (the previous one at the end).
+    private func favourite(_ channel: Channel, in list: [Channel]) {
+        let before = list.map(\.id)
+        model.toggleFavorite(channel: channel.id)
+        guard selectedID == channel.id else { return }
+        if let id = AppModel.stayOn(channel.id, before: before, after: rows.map(\.id)) { selectedID = id }
+    }
+
+    private func hideChannel(_ channel: Channel, in list: [Channel]) {
+        if selectedID == channel.id {
+            let before = list.map(\.id)
+            selectedID = AppModel.stayOn(channel.id, before: before, after: before.filter { $0 != channel.id })
+        }
         if model.isFavorite(channel: channel.id) { model.toggleFavorite(channel: channel.id) }
         model.setChannelHidden(channel.id, true)
         model.notice = "\(channel.name) is hidden. Settings › Hidden brings it back."
@@ -560,8 +573,8 @@ struct GuideView: View {
         return HStack(spacing: 8) {
             ChannelCell(channel: channel, selected: selected, width: column, height: rowHeight,
                         favorite: model.isFavorite(channel: channel.id),
-                        onFavorite: { model.toggleFavorite(channel: channel.id) },
-                        onHide: { hideChannel(channel) })
+                        onFavorite: { favourite(channel, in: list) },
+                        onHide: { hideChannel(channel, in: list) })
                 .onTapGesture(count: 2) { watch(channel, list) }
                 .onTapGesture { select(channel) }
 
