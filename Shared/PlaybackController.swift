@@ -416,14 +416,28 @@ final class PlaybackController: ObservableObject {
         #endif
     }
 
+    private var liveProgress: Double = -1
+    private var liveProgressAt = Date()
+    /// When the picture last moved on (any change of play position, a jump back after a reopen too).
+    private func noteProgress(_ position: Double) {
+        if position != liveProgress || status != .playing { liveProgress = position; liveProgressAt = Date() }
+    }
+
     /// Hands the player's running totals (bytes downloaded, frames dropped) and buffer to the readout. Each stream
     /// opened (a reopen too) starts its own totals, so they're counted per source (see LiveCounter).
     private func feedLive() {
         guard currentURL != nil, pendingOpen == nil else { return }
-        let stalled = !resolution.isEmpty && status == .buffering
+        // 2.85: a stall is buffering, or a picture that stopped moving for over a second while the player still says
+        // it's playing (the HDR player often does that, so Sunny saw stalls the readout didn't count).
+        var stalled: Bool {
+            guard !resolution.isEmpty else { return false }
+            if status == .buffering { return true }
+            return status == .playing && Date().timeIntervalSince(liveProgressAt) > 1.2
+        }
         #if canImport(VLCKitSPM)
         #if os(tvOS) && canImport(KSPlayer)
         if usesHDRPlayer {
+            noteProgress(hdr.playbackTime)
             let source = AnyHashable(hdr.openedAt)
             liveBytes.feed(source, hdr.bytesRead)
             liveDropped.feed(source, hdr.droppedFrames)
@@ -432,6 +446,7 @@ final class PlaybackController: ObservableObject {
         }
         #endif
         guard let media = player.media else { return }
+        noteProgress(Double(player.time.intValue) / 1000)
         // VLCKit hands these over as 32-bit numbers, which wrap after 4 GB (a 4K stream does that in under an hour).
         let source = AnyHashable(ObjectIdentifier(media))
         liveBytes.feed(source, Int64(UInt32(bitPattern: Int32(truncatingIfNeeded: media.numberOfReadBytesOnInput))), wraps32: true)
@@ -439,6 +454,7 @@ final class PlaybackController: ObservableObject {
         live.tick(bytes: liveBytes.total, dropped: liveDropped.total, buffer: nil, stalled: stalled)
         #else
         guard let item = player.currentItem else { return }
+        noteProgress(CMTimeGetSeconds(item.currentTime()))
         live.tick(item: item, bytes: &liveBytes, dropped: &liveDropped, stalled: stalled)
         #endif
     }

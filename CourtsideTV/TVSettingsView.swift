@@ -191,7 +191,7 @@ struct TVSettingsView: View {
                 }
             }
             toggle("Playback stats on screen",
-                   detail: "Full screen shows how fast the stream is arriving, how much is buffered, stalls and dropped frames. If the speed falls and the buffer runs out when it stalls, it's the connection; if the speed holds, it's the stream or the Apple TV.",
+                   detail: "Full screen's information (the centre button) also shows how fast the stream is arriving, how much is buffered, stalls and dropped frames. If the speed falls and the buffer runs out when it stalls, it's the connection; if the speed holds, it's the stream or the Apple TV.",
                    $statsOverlay)
             action("Buffer", detail: "More buffer means fewer stalls but a longer delay behind live.",
                    value: "\(bufferMs / 1000) s") {

@@ -74,6 +74,12 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.85", date: "2026-12-02", time: "21:30", title: "Stats with the information", changes: [
+            Change(text: "Playback stats on screen now show only with full screen's information (the centre button), not all the time.", apps: tvAndroid),
+            Change(text: "Playback stats on screen now show only with the player's details (click the video), not all the time.", apps: mac),
+            Change(text: "Playback stats on screen now show only with the player's controls (tap the video), not all the time.", apps: ios),
+            Change(text: "Playback stats: a picture that freezes for over a second counts as a stall too, even when the player doesn't say it's buffering.", apps: everywhere),
+        ], titleApps: [.mac, .tv, .ios, .android]),
         Release(version: "2.84", date: "2026-12-02", time: "21:20", title: "Full screen info hides again", changes: [
             Change(text: "The channel information in full screen now hides once the picture starts, even on channels that take a while to open or buffer at first (it used to stay on screen).", apps: tv),
         ]),

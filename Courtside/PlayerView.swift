@@ -69,7 +69,7 @@ struct PlayerView: View {
             statusOverlay
 
             // 2.83: the playback stats readout (Settings › Playback).
-            if statsOverlay {
+            if statsOverlay && showDetails {   // with the click-for-details panel only (2.85)
                 LiveStatsBox(stats: controller.live)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
                     .padding(24)

@@ -46,8 +46,9 @@ struct TVPlayerView: View {
 
             statusOverlay
 
-            // 2.83: the playback stats readout (Settings › Playback › Playback stats on screen).
-            if statsOverlay {
+            // 2.83: the playback stats readout (Settings › Playback › Playback stats on screen); only with the
+            // centre-button information since 2.85 (Sunny).
+            if statsOverlay && showDetails {
                 LiveStatsBox(stats: controller.live, scale: 1.6)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
                     .padding(.top, 50)
