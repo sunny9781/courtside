@@ -74,6 +74,10 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.88", date: "2026-12-03", time: "01:25", title: "Smooth movies", changes: [
+            Change(text: "A movie or channel that doesn't say its frame rate no longer plays choppy when the TV was left at the previous one's refresh rate (like 23.98 Hz): once frames start dropping, the TV switches to a rate that fits.", apps: android),
+            Change(text: "Frame rates are counted from every frame received, not only the ones shown, so they're right even when the TV is at the wrong refresh rate.", apps: android),
+        ]),
         Release(version: "2.87", date: "2026-12-03", time: "00:45", title: "Remote crash fixed", changes: [
             Change(text: "Fixed a crash (\"FocusRequester is not initialized\") when pressing the remote just as a menu or panel left the screen, seen on a Chromecast with Google TV.", apps: android),
         ]),
