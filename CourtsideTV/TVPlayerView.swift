@@ -343,7 +343,12 @@ struct TVPlayerView: View {
         hideTask?.cancel()
         hideTask = Task {
             try? await Task.sleep(for: .seconds(4))
-            if !Task.isCancelled, controller.status == .playing {
+            // Wait for the picture rather than checking once: a channel still opening or buffering at 4 seconds
+            // (slow channels, the HDR player, a reconnect) used to leave the information on screen for good.
+            while !Task.isCancelled, controller.status != .playing {
+                try? await Task.sleep(for: .milliseconds(500))
+            }
+            if !Task.isCancelled {
                 withAnimation(.easeOut(duration: 0.4)) { showInfo = false }
             }
         }

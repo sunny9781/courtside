@@ -74,6 +74,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.84", date: "2026-12-02", time: "21:20", title: "Full screen info hides again", changes: [
+            Change(text: "The channel information in full screen now hides once the picture starts, even on channels that take a while to open or buffer at first (it used to stay on screen).", apps: tv),
+        ]),
         Release(version: "2.83", date: "2026-12-02", time: "21:06", title: "Playback stats on screen", changes: [
             Change(text: "Settings › Playback › Playback stats on screen: full screen shows how fast the stream is arriving (now, and the last minute's average and lowest), how much is buffered, stalls in the last 5 minutes and frames dropped in the last 10 seconds. If the speed falls and the buffer runs out when it stalls, it's the internet connection; if the speed holds, it's the stream or the device.", apps: everywhere),
             Change(text: "Apple TV with VLC (not 4K) and the Mac don't show the buffer: VLC doesn't report it. Stalls and speed still show.", apps: macTV),
