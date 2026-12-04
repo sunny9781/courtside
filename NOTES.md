@@ -488,7 +488,7 @@ Sports IPTV app for Xtream Codes providers. Repo `sunny9781/courtside` (public).
 - Works on the Shield. 2.34: Chromecast struggled with two tiles; on `slowDevice` the auto-pick ranks 720p > SD > 1080p
   and a 1080p tile 1 moves to a 720p stream of its game (closed first). Lite devices keep multiview off by default.
 
-## EPG scrubbing (2.92)
+## EPG scrubbing (2.93)
 - TVs: Right on a guide row = +30 min (`shift`, half hours), Left = back while shifted (at 0 Left leaves as before),
   Back = now. Max shift: window end reaches the last programme of the shown channels (`Guide.latestStart`, Android).
   Apple TV: `@State shift` inside TVGuideChannels (still `.equatable()`); `TVNav.guideScrubbed` disables the rail,
