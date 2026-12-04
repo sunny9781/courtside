@@ -22,6 +22,8 @@ final class AVEngine: NSObject, ObservableObject, AVPictureInPictureControllerDe
     /// "HDR10", "HLG" or "Dolby Vision" from the video track's format (2.21); empty for SDR or not known yet.
     @Published private(set) var dynamicRange = ""
     private var rangeLookup: Task<Void, Never>?
+    /// The video track's own frame rate, asked once per stream (2.90).
+    private var fpsLookup: Task<Void, Never>?
     /// The sound ("Stereo", "5.1 Dolby"...), from the audio track's format.
     @Published private(set) var audio = ""
     /// When the picture started playing (for "No sound").
@@ -82,6 +84,8 @@ final class AVEngine: NSObject, ObservableObject, AVPictureInPictureControllerDe
         dynamicRange = ""
         rangeLookup?.cancel()
         rangeLookup = nil
+        fpsLookup?.cancel()
+        fpsLookup = nil
         playingSince = nil
         audioLookup?.cancel()
         lastBufferMs = bufferMs
@@ -193,10 +197,7 @@ final class AVEngine: NSObject, ObservableObject, AVPictureInPictureControllerDe
         if size.height > 0 {
             resolution = size.height >= 2000 ? "4K" : (size.height >= 1000 ? "1080p" : (size.height >= 700 ? "720p" : "\(Int(size.height))p"))
         }
-        if frameRate == 0, let fps = item.tracks.first(where: { $0.assetTrack?.mediaType == .video })?.currentVideoFrameRate,
-           fps > 0 {
-            frameRate = Double(fps > 61 ? fps / 2 : fps)
-        }
+        updateFrameRate(item)
         if dynamicRange.isEmpty, rangeLookup == nil, status == .playing,
            let track = item.tracks.first(where: { $0.assetTrack?.mediaType == .video })?.assetTrack {
             rangeLookup = Task { @MainActor [weak self] in
@@ -226,6 +227,49 @@ final class AVEngine: NSObject, ObservableObject, AVPictureInPictureControllerDe
         case .skip: onRepeatedFreezing?()
         case .none: break
         }
+    }
+
+    /// Frame rate (2.90). First the stream's own figure (the video track's nominal rate, or the FRAME-RATE the HLS
+    /// playlist gives its variants). Streams that don't say get it counted from the picture, but only after 4 seconds
+    /// of steady playing: Apple's count right after a stream opens covers the first couple of frames only, which is
+    /// how 1080p games showed "1 fps" and "6 fps". Counts under 10 are ignored, and the rest snap to 24/25/30/50/60.
+    private func updateFrameRate(_ item: AVPlayerItem) {
+        guard frameRate == 0 else { return }
+        if fpsLookup == nil, let asset = item.asset as? AVURLAsset {
+            let track = item.tracks.first(where: { $0.assetTrack?.mediaType == .video })?.assetTrack
+            let height = item.presentationSize.height
+            guard track != nil || status == .playing else { return }
+            fpsLookup = Task { @MainActor [weak self] in
+                var fps = 0.0
+                if let track, let rate = try? await track.load(.nominalFrameRate) { fps = Double(rate) }
+                if fps <= 0, let variants = try? await asset.load(.variants) {
+                    let rates = variants.compactMap { v -> (Double, Double)? in
+                        guard let attrs = v.videoAttributes, let rate = attrs.nominalFrameRate, rate > 0 else { return nil }
+                        return (Double(attrs.presentationSize.height), rate)
+                    }
+                    // The variant that matches the picture's height, else the best one.
+                    fps = rates.first(where: { height > 0 && abs($0.0 - height) < 8 })?.1
+                        ?? rates.max(by: { $0.0 < $1.0 })?.1 ?? 0
+                }
+                guard !Task.isCancelled, let self, self.frameRate == 0, let snapped = Self.snapFrameRate(fps) else { return }
+                self.frameRate = snapped
+            }
+            return
+        }
+        guard status == .playing, let since = playingSince, Date().timeIntervalSince(since) >= 4,
+              let counted = item.tracks.first(where: { $0.assetTrack?.mediaType == .video })?.currentVideoFrameRate,
+              let snapped = Self.snapFrameRate(Double(counted)) else { return }
+        frameRate = snapped
+    }
+
+    /// A frame rate as one of the usual ones (23.976, 24, 25, 29.97, 30, 50, 59.94, 60) when it's within 8% of it;
+    /// over 61 is halved (interlaced streams count fields). Under 10 is nil: a count taken too early, not a real rate.
+    nonisolated static func snapFrameRate(_ raw: Double) -> Double? {
+        guard raw.isFinite, raw >= 10 else { return nil }
+        let fps = raw > 61 ? raw / 2 : raw
+        let usual = [23.976, 24, 25, 29.97, 30, 50, 59.94, 60]
+        guard let nearest = usual.min(by: { abs($0 - fps) < abs($1 - fps) }) else { return fps }
+        return abs(nearest - fps) / nearest <= 0.08 ? nearest : fps
     }
 
     /// HDR10 (PQ), HLG or Dolby Vision from the video format; nil for SDR.

@@ -129,7 +129,8 @@ final class AppModel: ObservableObject {
         let saved = UserDefaults.standard.dictionary(forKey: Prefs.measuredQuality) as? [String: String] ?? [:]
         measuredQuality = Dictionary(uniqueKeysWithValues: saved.compactMap { k, v in Int(k).map { ($0, v) } })
         let fps = UserDefaults.standard.dictionary(forKey: Prefs.measuredFrameRate) as? [String: Double] ?? [:]
-        measuredFrameRate = Dictionary(uniqueKeysWithValues: fps.compactMap { k, v in Int(k).map { ($0, v) } })
+        // Under 10 fps was a count taken as an iPhone stream opened ("1 fps", fixed in 2.90): forgotten.
+        measuredFrameRate = Dictionary(uniqueKeysWithValues: fps.compactMap { k, v in v >= 10 ? Int(k).map { ($0, v) } : nil })
     }
 
     /// Sample data for screenshots (`-demo`), with no network and no real login.
@@ -221,7 +222,7 @@ final class AppModel: ObservableObject {
     }
 
     func recordFrameRate(_ channelID: Int, _ fps: Double) {
-        guard fps > 0, measuredFrameRate[channelID] != fps else { return }
+        guard fps >= 10, measuredFrameRate[channelID] != fps else { return }
         measuredFrameRate[channelID] = fps
         let saved = Dictionary(uniqueKeysWithValues: measuredFrameRate.map { (String($0.key), $0.value) })
         UserDefaults.standard.set(saved, forKey: Prefs.measuredFrameRate)
