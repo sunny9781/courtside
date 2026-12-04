@@ -168,17 +168,27 @@ struct IOSShell: View {
     private var tabs: some View {
         TabView(selection: $nav.tab) {
             IOSHomeView()
+                .refreshStrip()
                 .tabItem { Label("Home", systemImage: "house.fill") }
                 .tag(IOSTab.home)
             IOSEPGView()
+                .refreshStrip()
                 .pinnedPlayerSlot(.epg)
                 .tabItem { Label("EPG", systemImage: "tv") }
                 .tag(IOSTab.epg)
             IOSSettingsView()
+                .refreshStrip()
                 .pinnedPlayerSlot(.settings)
                 .tabItem { Label("Settings", systemImage: "slider.horizontal.3") }
                 .tag(IOSTab.settings)
         }
+    }
+}
+
+/// Channels or the guide refreshing (2.94): a bar along the bottom of the tab, just above the tab bar.
+private extension View {
+    func refreshStrip() -> some View {
+        overlay(alignment: .bottom) { RefreshStrip() }
     }
 }
 

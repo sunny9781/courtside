@@ -160,6 +160,8 @@ private fun PhoneShell(model: AppModel) {
                     Tab.EPG -> Column(Modifier.fillMaxSize()) { if (tablet) PinnedSlot(model); Box(Modifier.weight(1f)) { PhoneEpg(model) } }
                     Tab.SETTINGS -> Column(Modifier.fillMaxSize()) { if (tablet) PinnedSlot(model); Box(Modifier.weight(1f)) { PhoneSettings(model) } }
                 }
+                // Channels or the guide refreshing: a bar along the bottom, just above the tabs (2.94).
+                RefreshStrip(model, Modifier.align(Alignment.BottomStart))
                 model.notice?.let { message ->
                     Box(Modifier.align(Alignment.BottomCenter).padding(bottom = 90.dp, start = 16.dp, end = 16.dp)
                         .clip(RoundedCornerShape(22.dp)).background(Theme.raised).padding(horizontal = 18.dp, vertical = 11.dp)) {
