@@ -181,7 +181,18 @@ struct XtreamClient {
 
     /// The stream address contains the username and password, so never log or share it.
     func streamURL(for channel: Channel, hls: Bool) -> URL? {
-        if creds.isM3U { return channel.url }   // the playlist's own address; no TS/HLS choice
+        if creds.isM3U {
+            // The playlist's own address. Where an HLS copy is wanted (iPhone's player can't play TS), a ".ts"
+            // address is tried as ".m3u8", which is how Xtream-style providers serve both.
+            guard var u = channel.url else { return nil }
+            if hls, u.pathExtension.lowercased() == "ts",
+               var comps = URLComponents(url: u, resolvingAgainstBaseURL: false) {
+                comps.path = String(comps.path.dropLast(3)) + ".m3u8"
+                u = comps.url ?? u
+            }
+            M3U.note(u, channel: channel.id)
+            return u
+        }
         let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-._~"))
         guard let user = creds.username.addingPercentEncoding(withAllowedCharacters: allowed),
               let pass = creds.password.addingPercentEncoding(withAllowedCharacters: allowed) else { return nil }
@@ -418,6 +429,20 @@ enum M3U {
 
     static func rememberedGuide(for creds: XtreamCredentials) -> String? {
         UserDefaults.standard.string(forKey: guideKey(creds))
+    }
+
+    // Which channel each M3U address belongs to, so logs and stream stats can name it by number (never the address).
+    private static let idsLock = NSLock()
+    private static var ids: [URL: Int] = [:]
+
+    static func note(_ url: URL, channel: Int) {
+        idsLock.lock(); defer { idsLock.unlock() }
+        ids[url] = channel
+    }
+
+    static func channelID(for url: URL) -> Int? {
+        idsLock.lock(); defer { idsLock.unlock() }
+        return ids[url]
     }
 
     static func isGzip(_ file: URL) -> Bool {

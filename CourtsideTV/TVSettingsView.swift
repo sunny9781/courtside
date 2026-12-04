@@ -127,15 +127,30 @@ struct TVSettingsView: View {
     private var content: some View {
         switch section {
         case .account:
-            info("Username", model.credentials?.username ?? "")
-            info("Status", model.account?.status ?? "–")
-            info("Expires", model.account?.expires?.formatted(date: .long, time: .omitted) ?? "No expiry date")
-            info("Connections", connections)
+            if let creds = model.credentials, creds.isM3U {
+                // Only the host: playlist and guide addresses often contain a login.
+                info("Type", "M3U playlist")
+                info("Playlist", creds.host)
+                info("Guide", creds.guide != nil ? "Set" : M3U.rememberedGuide(for: creds) != nil ? "From the playlist" : "None")
+                info("Status", model.account?.status ?? "–")
+                Text("M3U playlists don't report connections or an expiry date.")
+                    .font(.system(size: 20))
+                    .foregroundStyle(Theme.muted)
+                    .padding(.horizontal, 22)
+            } else {
+                info("Username", model.credentials?.username ?? "")
+                info("Status", model.account?.status ?? "–")
+                info("Expires", model.account?.expires?.formatted(date: .long, time: .omitted) ?? "No expiry date")
+                info("Connections", connections)
+            }
             // Saved accounts (2.91): only one is on at a time; selecting one that's off switches to it. Hold to remove.
             if model.accounts.count > 1 {
                 ForEach(Array(model.accounts.enumerated()), id: \.element.id) { i, acct in
                     let on = acct.sameAccount(as: model.credentials)
-                    action(acct.username, detail: on ? "\(acct.host) · On" : "\(acct.host) · Select to switch to this account. Hold to remove.",
+                    // M3U rows: "M3U · host", no username (it's always "m3u").
+                    let place = acct.isM3U ? "" : "\(acct.label) · "
+                    action(acct.isM3U ? acct.label : acct.username,
+                           detail: on ? place + "On" : place + "Select to switch to this account. Hold to remove.",
                            value: on ? "On" : "Off") {
                         if !on { Task { await model.switchAccount(to: acct) } }
                     }
@@ -145,9 +160,10 @@ struct TVSettingsView: View {
                     .padding(.top, i == 0 ? 20 : 0)
                 }
             }
-            action("Add account", detail: "Save another Xtream Codes login. Only one account is on at a time.") { addingAccount = true }
+            action("Add account", detail: "Save another Xtream Codes login or M3U playlist. Only one account is on at a time.") { addingAccount = true }
                 .padding(.top, 20)
-            action("Edit account", detail: "Change the server, username or password.") { editingAccount = true }
+            action("Edit account", detail: model.credentials?.isM3U == true ? "Change the playlist or guide address."
+                                                                            : "Change the server, username or password.") { editingAccount = true }
             action("Sign out", detail: nil, destructive: true) { confirmSignOut = true }
                 .padding(.top, 20)
                 // The connection count is fetched fresh each time you open Account.

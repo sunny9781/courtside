@@ -58,11 +58,13 @@ final class Multiview: ObservableObject {
         Task { @MainActor in
             defer { self.starting = false }
             await model.refreshAccount()
-            let max = model.account?.maxConnections ?? 0
-            let used = model.account?.activeConnections ?? max
-            guard max >= 2, max - used >= 1 else {
-                model.notice = "No free connection for multiview (\(used) of \(max) in use)"
-                return
+            // M3U playlists (2.96) report no connection count: try it and let the provider decide.
+            if let max = model.account?.maxConnections, !(model.credentials?.isM3U ?? false) {
+                let used = model.account?.activeConnections ?? max
+                guard max >= 2, max - used >= 1 else {
+                    model.notice = "No free connection for multiview (\(used) of \(max) in use)"
+                    return
+                }
             }
             guard model.pinned == current, model.nowPlaying == nil, !self.active else { return }
             let pick: Channel

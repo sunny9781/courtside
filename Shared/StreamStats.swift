@@ -55,8 +55,9 @@ final class StreamStats: ObservableObject {
     }
 
     /// The stream ID from an Xtream address (".../live/user/pass/1234.ts" → 1234).
-    static func id(of url: URL) -> Int? {
-        Int(url.deletingPathExtension().lastPathComponent)
+    nonisolated static func id(of url: URL) -> Int? {
+        if let known = M3U.channelID(for: url) { return known }   // 2.96: M3U addresses can have any shape
+        return Int(url.deletingPathExtension().lastPathComponent)
     }
 
     /// A stream was pressed: ends the last viewing and starts one for this stream.
