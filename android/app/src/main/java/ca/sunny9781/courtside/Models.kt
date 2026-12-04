@@ -4,7 +4,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.ui.graphics.vector.ImageVector
 
-data class Credentials(val server: String, val username: String, val password: String)
+data class Credentials(val server: String, val username: String, val password: String) {
+    /** Same provider account (the password may differ). */
+    fun sameAccount(other: Credentials?) = other != null && server == other.server && username == other.username
+    /** "example.com" from "http://example.com:8080", for the accounts list. */
+    val host: String get() = server.substringAfter("://").substringBefore("/").substringBefore(":").ifEmpty { server }
+}
 
 data class AccountInfo(
     val status: String,

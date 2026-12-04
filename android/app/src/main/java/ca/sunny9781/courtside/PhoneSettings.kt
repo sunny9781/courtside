@@ -1,7 +1,9 @@
 package ca.sunny9781.courtside
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -115,6 +117,7 @@ private fun <T> Choice(title: String, options: List<Pair<T, String>>, value: T, 
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun AccountSection(model: AppModel) {
     LaunchedEffect(Unit) { model.refreshAccount() }
@@ -129,15 +132,50 @@ private fun AccountSection(model: AppModel) {
         Divider()
         Line("Connections", a?.maxConnections?.let { "${a.activeConnections ?: 0} of $it in use" } ?: "–")
         Divider()
+        Line("Add account", color = Theme.accent, onClick = { model.addingAccount = true })
+        Divider()
         Line("Edit account", color = Theme.accent, onClick = { model.editingAccount = true })
         Divider()
         Line("Sign out", color = Theme.losing, onClick = { confirm = true })
     }
+    // Saved accounts (2.91): only one is on at a time; switching one on turns the other off. Hold to remove.
+    var removing by remember { mutableStateOf<Credentials?>(null) }
+    if (model.accounts.size > 1) Group("Accounts", footer = "Only one account is on at a time. Hold an account that's off to remove it.") {
+        model.accounts.forEachIndexed { i, acct ->
+            if (i > 0) Divider()
+            val on = acct.sameAccount(model.credentials)
+            Row(Modifier.fillMaxWidth().heightIn(min = 52.dp)
+                .combinedClickable(onLongClick = { if (!on) removing = acct }, onClick = { if (!on) model.switchAccount(acct) })
+                .padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(Modifier.weight(1f)) {
+                    Label(acct.username, size = 15.sp, maxLines = 1)
+                    Label(acct.host, size = 12.sp, color = Theme.muted, maxLines = 1)
+                }
+                TouchSwitch(on) { if (it && !on) model.switchAccount(acct) }
+            }
+        }
+    }
+    removing?.let { acct -> androidx.compose.material3.AlertDialog(
+        onDismissRequest = { removing = null },
+        containerColor = Theme.card,
+        title = { Label("Remove ${acct.username}?", size = 18.sp, weight = FontWeight.SemiBold) },
+        text = { Label("This login (${acct.host}) is removed from this phone.", size = 14.sp, color = Theme.muted, maxLines = 3) },
+        confirmButton = {
+            Box(Modifier.clip(RoundedCornerShape(8.dp)).clickable { removing = null; model.removeAccount(acct) }.padding(12.dp)) {
+                Label("Remove", size = 15.sp, weight = FontWeight.Bold, color = Theme.losing)
+            }
+        },
+        dismissButton = {
+            Box(Modifier.clip(RoundedCornerShape(8.dp)).clickable { removing = null }.padding(12.dp)) {
+                Label("Cancel", size = 15.sp, color = Theme.soft)
+            }
+        }) }
     if (confirm) androidx.compose.material3.AlertDialog(
         onDismissRequest = { confirm = false },
         containerColor = Theme.card,
         title = { Label("Sign out of ${BuildConfig.APP_NAME}?", size = 18.sp, weight = FontWeight.SemiBold) },
-        text = { Label("Your login is removed from this phone.", size = 14.sp, color = Theme.muted, maxLines = 3) },
+        text = { Label(if (model.accounts.size > 1) "This login is removed from this phone and your next saved account switches on." else "Your login is removed from this phone.", size = 14.sp, color = Theme.muted, maxLines = 3) },
         confirmButton = {
             Box(Modifier.clip(RoundedCornerShape(8.dp)).clickable { confirm = false; model.signOut() }.padding(12.dp)) {
                 Label("Sign out", size = 15.sp, weight = FontWeight.Bold, color = Theme.losing)

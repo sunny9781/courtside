@@ -14,6 +14,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -108,6 +109,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         private set
 
     private var guideJob: kotlinx.coroutines.Job? = null
+    private var refreshJob: kotlinx.coroutines.Job? = null
 
     /** A stream is open (or about to be). Downloads wait until it's closed, so only one connection is ever in use. */
     private val streamOpen get() = Playback.currentUrl != null || Cast.hasMedia || tile2.isOpen
@@ -211,6 +213,11 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
     /** Settings › Account › Edit account is open. */
     var editingAccount by mutableStateOf(false)
+    /** Settings › Account › Add account (2.91): the login screen adds a saved account without switching to it. */
+    var addingAccount by mutableStateOf(false)
+    /** Saved logins (2.91), the one switched on (`credentials`) included. Only one is on at a time. */
+    var accounts by mutableStateOf(Prefs.loadAccounts(app).filter { it.server != "demo" })
+        private set
     /** The EPG groups you've opened, outermost first. */
     var guidePath by mutableStateOf<List<String>>(emptyList())
     /** Where full screen was opened from ("strip", "game", "epg"), so focus goes back there afterwards. */
@@ -416,12 +423,14 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         } catch (e: Exception) {
             return e.message ?: "Couldn't sign in with those details."
         }
-        val same = creds.server == credentials?.server && creds.username == credentials?.username
-        if (!same) signOut()
+        val old = credentials
+        val same = creds.sameAccount(old)
+        if (!same) clearAccountData()
         credentials = creds
         Demo.active = isDemo
         account = info
         Prefs.saveCredentials(context, creds)
+        keepAccount(creds, replacing = old)
         if (!same) refresh(force = true)
         return null
     }
@@ -434,13 +443,80 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         credentials = creds
         Demo.active = isDemo
         Prefs.saveCredentials(context, creds)
+        keepAccount(creds)
         refresh()
         null
     } catch (e: Exception) {
         e.message ?: "Couldn't sign in."
     }
 
+    /** Settings › Account › Add account: checks the login and saves it switched off (the current one stays on). */
+    suspend fun addAccount(creds: Credentials): String? {
+        try {
+            XtreamClient(creds).login()
+        } catch (e: Exception) {
+            return e.message ?: "Couldn't sign in with those details."
+        }
+        if (creds.sameAccount(credentials)) {
+            credentials = creds
+            Prefs.saveCredentials(context, creds)
+        }
+        keepAccount(creds)
+        return null
+    }
+
+    /**
+     * Switches a saved account on (2.91). Only one is on at a time, so the current one goes off: its stream stops and
+     * the other account's channels and guide download fresh.
+     */
+    fun switchAccount(creds: Credentials) {
+        if (creds.sameAccount(credentials)) return
+        clearAccountData()
+        credentials = creds
+        Demo.active = isDemo
+        Prefs.saveCredentials(context, creds)
+        val downloads = listOfNotNull(refreshJob, guideJob)
+        viewModelScope.launch {
+            // The old account's downloads finish cancelling first, so none of its channels land in the new one.
+            downloads.forEach { it.cancelAndJoin() }
+            if (!creds.sameAccount(credentials)) return@launch
+            runCatching { account = XtreamClient(creds).login() }
+            refresh(force = true)
+        }
+    }
+
+    /** Removes a saved account that isn't on. */
+    fun removeAccount(creds: Credentials) {
+        if (creds.sameAccount(credentials)) return
+        accounts = accounts.filterNot { it.sameAccount(creds) }
+        Prefs.saveAccounts(context, accounts)
+    }
+
+    /** Adds or updates a saved login, keeping its place in the list. */
+    private fun keepAccount(creds: Credentials, replacing: Credentials? = null) {
+        if (creds.server == "demo") return
+        val list = accounts.toMutableList()
+        val at = list.indexOfFirst { it.sameAccount(replacing) || it.sameAccount(creds) }
+        if (at >= 0) list[at] = creds else list.add(creds)
+        accounts = list.distinctBy { it.server + "|" + it.username }
+        Prefs.saveAccounts(context, accounts)
+    }
+
+    /** Signs out of the account that's on and forgets it; the next saved account (if any) switches on. */
     fun signOut() {
+        val old = credentials
+        clearAccountData()
+        credentials = null
+        Demo.active = false
+        Prefs.saveCredentials(context, null)
+        accounts = accounts.filterNot { it.sameAccount(old) }
+        Prefs.saveAccounts(context, accounts)
+        accounts.firstOrNull()?.let { switchAccount(it) }
+    }
+
+    private fun clearAccountData() {
+        refreshJob?.cancel()
+        guideJob?.cancel()
         stopMultiview()
         Playback.stop()
         Cast.stopMedia()
@@ -449,11 +525,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         channelsByCategory = emptyMap(); channelById = emptyMap()
         pinned = null
         nowPlaying = null
-        credentials = null
-        Demo.active = false
-        Prefs.saveCredentials(context, null)
         channels = emptyList(); categories = emptyList(); matches = emptyMap(); guide = emptyMap(); account = null
         extraBroadcasts = emptyMap()
+        updatedAt = null
     }
 
     // MARK: Loading
@@ -466,7 +540,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         if (loading) return
         val creds = credentials ?: return
         val owner = creds.server + "|" + creds.username
-        viewModelScope.launch {
+        refreshJob = viewModelScope.launch {
             loading = true
             error = null
             try {
