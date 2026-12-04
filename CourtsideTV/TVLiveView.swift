@@ -203,35 +203,33 @@ struct TVLiveView: View {
         ScrollView(.vertical) {
             LazyVStack(alignment: .leading, spacing: 4) {
                 // One search for categories and channels; results show on the right.
-                TextField("Filter", text: $search)
-                    .id("catTop")
-                    .font(.system(size: 24))
-                    // Done on the keyboard goes to the first result.
-                    .onSubmit {
-                        runSearch()
-                        if let first = hits.first?.channels.first?.id {
-                            Task { @MainActor in
-                                try? await Task.sleep(for: .milliseconds(150))
-                                focusedChannel = first
+                // While something is typed, an X to the right of the box empties it (Back on this list does too).
+                HStack(spacing: 8) {
+                    TextField("Filter", text: $search)
+                        .font(.system(size: 24))
+                        // Done on the keyboard goes to the first result.
+                        .onSubmit {
+                            runSearch()
+                            if let first = hits.first?.channels.first?.id {
+                                Task { @MainActor in
+                                    try? await Task.sleep(for: .milliseconds(150))
+                                    focusedChannel = first
+                                }
                             }
                         }
-                    }
-                    .focused($filterFocused)
-                    .padding(.bottom, 6)
-                // While something is typed: one click empties the filter (Back on this list does too).
-                if !search.isEmpty {
-                    Button { clearFilter() } label: {
-                        HStack(spacing: 14) {
-                            Image(systemName: "xmark.circle")
-                                .font(.system(size: 22))
-                            Text("Clear Filter")
-                                .font(.system(size: 22, weight: .medium))
-                            Spacer()
+                        .focused($filterFocused)
+                    if !search.isEmpty {
+                        Button { clearFilter() } label: {
+                            Image(systemName: "xmark")
+                                .font(.system(size: 24, weight: .semibold))
+                                .frame(maxWidth: .infinity)
                         }
+                        .buttonStyle(TVRowButtonStyle())
+                        .frame(width: 84)
                     }
-                    .buttonStyle(TVRowButtonStyle())
-                    .padding(.bottom, 6)
                 }
+                .id("catTop")
+                .padding(.bottom, 6)
                 Button {
                     grouped.toggle()
                     path = []

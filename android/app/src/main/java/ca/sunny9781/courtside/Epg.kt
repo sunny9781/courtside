@@ -292,15 +292,20 @@ fun EpgScreen(model: AppModel) {
             // One search for categories and channels; results show on the right.
             // Enter (or Search) on the keyboard closes it and goes to the first result.
             item(key = "filter") {
-                Box(Modifier.onFocusChanged { filterFocused = it.hasFocus }) {
-                    Field("Filter", search, { search = it }, width = CATEGORY_WIDTH) {
-                        hits.firstOrNull()?.let { h -> h.channels.firstOrNull()?.let { rows.focus("h:${h.id}:${it.id}") } }
+                // While something is typed, an X to the right of the box empties it (Back on this list does too).
+                Row(Modifier.width(CATEGORY_WIDTH), verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Box(Modifier.weight(1f).onFocusChanged { filterFocused = it.hasFocus }) {
+                        Field("Filter", search, { search = it }, width = if (search.isEmpty()) CATEGORY_WIDTH else CATEGORY_WIDTH - CLEAR_WIDTH - 6.dp) {
+                            hits.firstOrNull()?.let { h -> h.channels.firstOrNull()?.let { rows.focus("h:${h.id}:${it.id}") } }
+                        }
+                    }
+                    if (search.isNotEmpty()) TvButton(onClick = { clearFilter() },
+                        modifier = Modifier.width(CLEAR_WIDTH).height(42.dp).tracked(cats, "cat:clear")) { focused ->
+                        Icon(Icons.Filled.Close, "Clear filter", tint = if (focused) Theme.bg else Theme.text,
+                            modifier = Modifier.size(20.dp).align(Alignment.Center))
                     }
                 }
-            }
-            // While something is typed: one click empties the filter (Back on this list does too).
-            if (search.isNotEmpty()) item(key = "clear") {
-                CategoryRow(cats, "cat:clear", Icons.Filled.Close, "Clear Filter", null, false) { clearFilter() }
             }
             item(key = "group") {
                 CategoryRow(cats, "cat:toggle", Icons.Filled.Layers, "Auto-Group", if (s.grouped) "On" else "Off", false) {
@@ -497,6 +502,7 @@ internal fun nameWidthFor(channels: List<Channel>): androidx.compose.ui.unit.Dp 
     CHANNEL_WIDTH
 /** The category column: narrow, so the names sit close to their counts. */
 private val CATEGORY_WIDTH = Theme.playerWidth
+private val CLEAR_WIDTH = 46.dp
 private val NEXT_WIDTH = 210.dp
 /** The same column widths on every screen: channel (with its logo), what's on now, what's next. */
 internal val CHANNEL_WIDTH = 210.dp
