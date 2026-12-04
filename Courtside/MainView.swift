@@ -36,6 +36,9 @@ struct ShellView: View {
                 }
                 content
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    // Channels or the guide refreshing (2.94): a bar along the bottom of the window.
+                    .overlay(alignment: .bottom) { RefreshStrip() }
+                    .animation(.easeOut(duration: 0.2), value: model.refreshState == nil)
             }
             .background(Theme.bg)
             .ignoresSafeArea()
@@ -399,9 +402,7 @@ struct EPGProgress: View {
     @EnvironmentObject var model: AppModel
 
     var body: some View {
-        Text(model.downloadingChannels ? "Refreshing channels…"
-             : model.guideReading ? "Reading EPG…"
-             : "Refreshing EPG…")
+        Text(model.refreshState?.label ?? "Refreshing EPG…")
             .font(.system(size: 12, weight: .medium))
             .foregroundStyle(Theme.muted)
             .padding(.horizontal, 12)

@@ -74,6 +74,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.94", date: "2026-12-04", time: "11:30", title: "Refresh progress bar", changes: [
+            Change(text: "While channels or the guide refresh, an orange bar runs along the bottom of the screen and fills as the guide downloads, with how far along it is.", apps: everywhere),
+        ]),
         Release(version: "2.93", date: "2026-12-04", time: "11:05", title: "Scrub the EPG", changes: [
             Change(text: "Right on a channel moves the EPG on half an hour at a time (hold it to keep going); Left moves it back, and Back jumps straight to now.", apps: tvAndroid),
             Change(text: "Drag sideways on the timeline to scrub through the schedule; Now brings it back.", apps: [.ios, .android]),

@@ -289,6 +289,9 @@ fun Shell(model: AppModel) {
             // Under it, one line across the very bottom: what's playing. Fixed in place; pages scroll under it.
             model.pinned?.let { item -> NowPlayingBar(model, item, Modifier.align(Alignment.BottomStart)) }
             model.pinned?.let { item -> PlayerStrip(model, item, strip, Modifier.align(Alignment.BottomStart).padding(bottom = Theme.margin + Theme.barHeight)) }
+            // Channels or the guide refreshing: a bar along the very bottom of the screen (2.94). Its words sit above it
+            // only with nothing playing; otherwise the now-playing bar says it at its right end.
+            RefreshStrip(model, Modifier.align(Alignment.BottomStart), showLabel = model.pinned == null, labelSize = 12.sp)
             }
         }
         // The video: one view for the corner and full screen, which only changes size. Moving the stream between two
@@ -539,8 +542,7 @@ fun NowPlayingBar(model: AppModel, item: NowPlaying, modifier: Modifier = Modifi
             // The EPG refresh, at the right end (the closed rail only has room for "EPG…").
             val epg = when {
                 model.refreshWaiting -> "EPG refreshes after this stream"
-                model.guideLoading -> "Refreshing EPG…"
-                else -> null
+                else -> model.refreshState()?.label
             }
             if (epg != null) {
                 Spacer(Modifier.weight(1f))

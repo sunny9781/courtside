@@ -205,6 +205,11 @@ struct TVShell: View {
                     .disabled(nav.guideScrubbed)
                     .transition(.opacity)
             }
+            // Channels or the guide refreshing (2.94): a bar along the very bottom of the screen. Its words sit above it
+            // only with nothing playing; otherwise the now-playing bar says it at its right end.
+            RefreshStrip(showLabel: model.pinned == nil, labelSize: 22, barHeight: 5)
+                .padding(.leading, TVLayout.rail)
+                .animation(.easeOut(duration: 0.2), value: model.refreshState == nil)
             // The rail stays slim, icons only (2.38), so the player stays in view.
             TVRail()
                 .frame(maxHeight: .infinity, alignment: .top)
@@ -302,9 +307,7 @@ private var appVersion: String {
 @MainActor
 func tvEPGStatus(_ model: AppModel) -> (text: String, busy: Bool)? {
     if model.refreshWaiting { return ("EPG refreshes after this stream", true) }
-    if model.downloadingChannels { return ("Refreshing EPG · channels…", true) }
-    if model.guideReading { return ("Reading EPG…", true) }
-    if model.guideDownloading { return ("Refreshing EPG…", true) }
+    if let refresh = model.refreshState { return (refresh.label, true) }
     if let saved = model.guideUpdated ?? model.savedAt { return ("EPG \(saved.formatted(date: .omitted, time: .shortened))", false) }
     return nil
 }

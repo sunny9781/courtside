@@ -34,6 +34,13 @@ Read this at the start of a session. Keep it short and current.
 - Scores still come from ESPN directly during closed testing; plan: move them behind our own small server and switch
   that to a licensed API before production. Full plan: claude.ai project doc `claude/gridlinetv-plan.md`.
 
+## 2.94 Refresh progress bar (all apps, Sunny)
+- While channels or the guide download, a bar runs along the bottom: `RefreshStrip` / `RefreshBar` (Shared/RefreshBar.swift,
+  android RefreshBar.kt), state from `refreshState` (label + fraction; nil fraction = sliding piece). Fills from
+  `guideProgress`. TVs: very bottom of the screen right of the rail; its label only with nothing playing (the
+  now-playing bar's right end says it otherwise). Mac: bottom of the window. Phones: just above the tab bar.
+  Android got `downloadingChannels` (true only around `client.live()`).
+
 ## 2.53 (2026-11-28, Apple TV Top Shelf)
 - New target `CourtsideTopShelf` (tv-app-extension, bundle ca.sunny9781.courtside.tv.topshelf, `CourtsideTopShelf/`,
   `CourtsideTopShelf-Info.plist`), embedded in CourtsideTV ("Embed Foundation Extensions" + target dependency, ids C0A6…).

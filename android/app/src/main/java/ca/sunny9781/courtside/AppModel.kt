@@ -98,6 +98,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     /** The guide is downloading (the top bar shows "Refreshing EPG" and how far along it is). */
     var guideLoading by mutableStateOf(false)
         private set
+    /** The channel list is downloading from the provider (not scores): the bar along the bottom slides (2.94). */
+    var downloadingChannels by mutableStateOf(false)
+        private set
     /** How much of the guide has come in, 0 to 1 (null when the provider doesn't say how big it is). */
     var guideProgress by mutableStateOf<Float?>(null)
         private set
@@ -580,7 +583,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 }
                 runCatching { account = client.login() }
                 waitForNoStream()
-                val (cats, chans) = client.live()
+                downloadingChannels = true
+                val (cats, chans) = try { client.live() } finally { downloadingChannels = false }
                 // The hourly check usually finds the same list: then nothing on screen is rebuilt.
                 val changed = cats != rawCategories || chans != rawChannels
                 if (changed) {
