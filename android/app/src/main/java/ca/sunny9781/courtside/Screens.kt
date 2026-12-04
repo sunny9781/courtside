@@ -74,6 +74,7 @@ fun CourtsideApp(model: AppModel) {
         when {
             model.credentials == null -> LoginScreen(model)
             model.editingAccount -> LoginScreen(model, model.credentials) { model.editingAccount = false }
+            model.addingAccount -> LoginScreen(model, adding = true) { model.addingAccount = false }
             else -> Shell(model)
         }
     }
@@ -110,7 +111,7 @@ fun Modifier.wrapRows(): Modifier {
 // MARK: Login
 
 @Composable
-fun LoginScreen(model: AppModel, editing: Credentials? = null, onDone: (() -> Unit)? = null) {
+fun LoginScreen(model: AppModel, editing: Credentials? = null, adding: Boolean = false, onDone: (() -> Unit)? = null) {
     var server by remember { mutableStateOf(editing?.server ?: "") }
     var username by remember { mutableStateOf(editing?.username ?: "") }
     var password by remember { mutableStateOf(editing?.password ?: "") }
@@ -125,7 +126,7 @@ fun LoginScreen(model: AppModel, editing: Credentials? = null, onDone: (() -> Un
         androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.ic_ball), null, modifier = Modifier.size(88.dp))
         Label(BuildConfig.APP_NAME, size = 30.sp, weight = FontWeight.Bold)
         Spacer(Modifier.height(6.dp))
-        Label(if (editing == null) "Sign in with your Xtream Codes details" else "Change your Xtream Codes details",
+        Label(if (adding) "Add another Xtream Codes login (saved switched off)" else if (editing == null) "Sign in with your Xtream Codes details" else "Change your Xtream Codes details",
             size = 14.sp, color = Theme.muted)
         Spacer(Modifier.height(24.dp))
         Field("Server (http://example.com:8080)", server, { server = it }, KeyboardType.Uri)
@@ -138,12 +139,12 @@ fun LoginScreen(model: AppModel, editing: Credentials? = null, onDone: (() -> Un
             error = null
             scope.launch {
                 val creds = Credentials(server.trim(), username.trim(), password)
-                error = if (editing == null) model.signIn(creds) else model.updateAccount(creds)
+                error = when { adding -> model.addAccount(creds); editing == null -> model.signIn(creds); else -> model.updateAccount(creds) }
                 working = false
                 if (error == null) onDone?.invoke()
             }
         }, background = Theme.accent) { focused ->
-            Label(if (working) (if (editing == null) "Signing in…" else "Checking…") else (if (editing == null) "Sign in" else "Save"),
+            Label(if (working) (if (editing == null && !adding) "Signing in…" else "Checking…") else (if (adding) "Add account" else if (editing == null) "Sign in" else "Save"),
                 size = 15.sp, weight = FontWeight.SemiBold,
                 color = if (focused) Theme.bg else Theme.onAccent, modifier = Modifier.padding(horizontal = 28.dp, vertical = 10.dp))
         }
@@ -165,7 +166,7 @@ fun LoginScreen(model: AppModel, editing: Credentials? = null, onDone: (() -> Un
     Box(Modifier.width(1.dp).height(320.dp).background(Theme.border))
     Spacer(Modifier.width(48.dp))
     PhoneSetupPanel { creds ->
-        val result = if (editing == null) model.signIn(creds) else model.updateAccount(creds)
+        val result = when { adding -> model.addAccount(creds); editing == null -> model.signIn(creds); else -> model.updateAccount(creds) }
         if (result == null) onDone?.invoke()
         result
     }

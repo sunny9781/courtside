@@ -97,6 +97,27 @@ private fun Account(model: AppModel) {
     Info("Expires", a?.expires?.let { DateFormat.getDateInstance(DateFormat.LONG).format(Date(it * 1000)) } ?: "No expiry date")
     Info("Connections", a?.maxConnections?.let { "${a.activeConnections ?: 0} of $it in use" } ?: "–")
     Spacer(Modifier.height(10.dp))
+    // Saved accounts (2.91): only one is on at a time. Turning one on switches the other off.
+    if (model.accounts.size > 1) {
+        Label("ACCOUNTS", size = 11.sp, weight = FontWeight.SemiBold, color = Theme.muted,
+            modifier = Modifier.padding(start = 10.dp, top = 4.dp, bottom = 2.dp))
+        model.accounts.forEach { acct ->
+            val on = acct.sameAccount(model.credentials)
+            var removing by remember(acct) { mutableStateOf(false) }
+            Action(acct.username, if (removing) "Click again to remove this account. Move away to cancel."
+                else if (on) "${acct.host} · On" else "${acct.host} · Click to switch to this account. Hold to remove.",
+                value = if (on) "On" else "Off", destructive = removing,
+                modifier = Modifier.onFocusChanged { if (!it.isFocused) removing = false },
+                onLongClick = if (on) null else ({ removing = true })) {
+                when {
+                    removing -> model.removeAccount(acct)
+                    !on -> model.switchAccount(acct)
+                }
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+    }
+    Action("Add account", "Save another Xtream Codes login. Only one account is on at a time.") { model.addingAccount = true }
     Action("Edit account", "Change the server, username or password.") { model.editingAccount = true }
     var confirm by remember { mutableStateOf(false) }
     Action(if (confirm) "Click again to sign out" else "Sign out", if (confirm) "Press Back or move away to cancel." else null,
@@ -287,8 +308,8 @@ private fun Toggle(title: String, detail: String?, on: Boolean, set: (Boolean) -
 
 @Composable
 private fun Action(title: String, detail: String?, value: String? = null, destructive: Boolean = false,
-                   modifier: Modifier = Modifier, perform: () -> Unit) {
-    TvButton(onClick = perform, modifier = modifier.fillMaxWidth()) { focused ->
+                   modifier: Modifier = Modifier, onLongClick: (() -> Unit)? = null, perform: () -> Unit) {
+    TvButton(onClick = perform, modifier = modifier.fillMaxWidth(), onLongClick = onLongClick) { focused ->
         Row(Modifier.padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {

@@ -21,6 +21,7 @@ struct TVSettingsView: View {
     private var section: Section { Section(rawValue: nav.settingsSection) ?? .account }
     @State private var confirmSignOut = false
     @State private var editingAccount = false
+    @State private var addingAccount = false
     @FocusState private var focusedSection: Section?
     /// Updates open in What's new (the newest starts open).
     @State private var openReleases: Set<String> = Set(Changelog.forThisApp.prefix(1).map(\.id))
@@ -112,6 +113,11 @@ struct TVSettingsView: View {
                 .environmentObject(model)
                 .background(Theme.bg)
         }
+        .fullScreenCover(isPresented: $addingAccount) {
+            TVLoginView(adding: true) { addingAccount = false }
+                .environmentObject(model)
+                .background(Theme.bg)
+        }
     }
 
     @ViewBuilder
@@ -122,8 +128,23 @@ struct TVSettingsView: View {
             info("Status", model.account?.status ?? "–")
             info("Expires", model.account?.expires?.formatted(date: .long, time: .omitted) ?? "No expiry date")
             info("Connections", connections)
-            action("Edit account", detail: "Change the server, username or password.") { editingAccount = true }
+            // Saved accounts (2.91): only one is on at a time; selecting one that's off switches to it. Hold to remove.
+            if model.accounts.count > 1 {
+                ForEach(Array(model.accounts.enumerated()), id: \.element.id) { i, acct in
+                    let on = acct.sameAccount(as: model.credentials)
+                    action(acct.username, detail: on ? "\(acct.host) · On" : "\(acct.host) · Select to switch to this account. Hold to remove.",
+                           value: on ? "On" : "Off") {
+                        if !on { Task { await model.switchAccount(to: acct) } }
+                    }
+                    .contextMenu {
+                        if !on { Button("Remove", role: .destructive) { model.removeAccount(acct) } }
+                    }
+                    .padding(.top, i == 0 ? 20 : 0)
+                }
+            }
+            action("Add account", detail: "Save another Xtream Codes login. Only one account is on at a time.") { addingAccount = true }
                 .padding(.top, 20)
+            action("Edit account", detail: "Change the server, username or password.") { editingAccount = true }
             action("Sign out", detail: nil, destructive: true) { confirmSignOut = true }
                 .padding(.top, 20)
                 // The connection count is fetched fresh each time you open Account.

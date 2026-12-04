@@ -17,6 +17,7 @@ struct SettingsView: View {
     @State private var section: SettingsSection = .account
     @State private var openSport: Sport?
     @State private var editingAccount = false
+    @State private var addingAccount = false
 
     enum SettingsSection: String, CaseIterable, Identifiable {
         // The same sections as on the TVs.
@@ -76,6 +77,35 @@ struct SettingsView: View {
                 .environmentObject(model)
                 .frame(width: 560, height: 420)
         }
+        .sheet(isPresented: $addingAccount) {
+            LoginView(adding: true) { addingAccount = false }
+                .environmentObject(model)
+                .frame(width: 560, height: 420)
+        }
+    }
+
+    /// One saved account (2.91): a switch that turns it on (the others go off), and Remove for one that's off.
+    private func accountRow(_ acct: XtreamCredentials) -> some View {
+        let on = acct.sameAccount(as: model.credentials)
+        return HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(acct.username)
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(Theme.text)
+                Text(acct.host)
+                    .font(.system(size: 11))
+                    .foregroundStyle(Theme.muted)
+            }
+            Spacer()
+            if !on {
+                Button("Remove") { model.removeAccount(acct) }
+                    .buttonStyle(GhostButtonStyle(tint: Theme.danger))
+            }
+            Toggle("", isOn: Binding(get: { on }, set: { if $0 { Task { await model.switchAccount(to: acct) } } }))
+                .toggleStyle(.switch)
+                .labelsHidden()
+                .disabled(on || model.switchingAccount)
+        }
     }
 
     @ViewBuilder
@@ -91,9 +121,22 @@ struct SettingsView: View {
                 HStack {
                     Button("Edit account") { editingAccount = true }
                         .buttonStyle(GhostButtonStyle())
+                    Button("Add account") { addingAccount = true }
+                        .buttonStyle(GhostButtonStyle())
                     Spacer()
                     Button("Sign out") { model.signOut() }
                         .buttonStyle(GhostButtonStyle(tint: Theme.danger))
+                }
+            }
+            if model.accounts.count > 1 {
+                panel("Accounts") {
+                    Text("Only one account is on at a time. Switching one on turns the other off and downloads its channels and guide.")
+                        .font(.system(size: 12))
+                        .foregroundStyle(Theme.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                    ForEach(model.accounts) { acct in
+                        accountRow(acct)
+                    }
                 }
             }
 

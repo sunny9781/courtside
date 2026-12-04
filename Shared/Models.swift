@@ -1,9 +1,23 @@
 import Foundation
 
-struct XtreamCredentials: Codable, Equatable {
+struct XtreamCredentials: Codable, Equatable, Identifiable {
     var server: String
     var username: String
     var password: String
+
+    /// One per provider account (server + username), for lists.
+    var id: String { server + "|" + username }
+
+    /// Same provider account (the password may differ).
+    func sameAccount(as other: XtreamCredentials?) -> Bool {
+        guard let other else { return false }
+        return server == other.server && username == other.username
+    }
+
+    /// "example.com" from "http://example.com:8080", for the accounts list.
+    var host: String {
+        URL(string: server.contains("://") ? server : "http://" + server)?.host ?? server
+    }
 }
 
 struct AccountInfo: Equatable, Codable {

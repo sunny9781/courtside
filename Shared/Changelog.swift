@@ -74,6 +74,10 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.92", date: "2026-12-04", time: "10:45", title: "More than one account", changes: [
+            Change(text: "Settings › Account › Add account saves another Xtream Codes login. Only one account is on at a time: switch one on in the Accounts list and the other goes off, its stream stops and that account's channels and guide download.", apps: everywhere),
+            Change(text: "Remove an account that's off: hold it (TVs, Android phones), swipe it (iPhone) or click Remove (Mac). Signing out removes the account that's on and switches on the next saved one.", apps: everywhere),
+        ]),
         Release(version: "2.91", date: "2026-12-04", time: "10:15", title: "Clear the filter in one step", changes: [
             Change(text: "While something is typed in the EPG's filter box, an X to its right clears it, and Back on the category list clears the filter before doing anything else.", apps: tvAndroid),
             Change(text: "The filter box in the top bar has an X to clear it while something is typed.", apps: mac),
