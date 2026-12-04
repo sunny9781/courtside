@@ -167,6 +167,8 @@ struct Field: View {
     let placeholder: String
     @Binding var text: String
     var secure = false
+    /// Shows an X on the right while something is typed (filter boxes).
+    var clearable = false
 
     var body: some View {
         Group {
@@ -179,6 +181,17 @@ struct Field: View {
         .textFieldStyle(.plain)
         .font(.system(size: 14))
         .foregroundStyle(Theme.text)
+        // While something is typed, an X on the right empties the box.
+        .padding(.trailing, clearable && !text.isEmpty ? 22 : 0)
+        .overlay(alignment: .trailing) {
+            if clearable && !text.isEmpty {
+                Button { text = "" } label: {
+                    Image(systemName: "xmark.circle.fill").foregroundStyle(Theme.muted)
+                }
+                .buttonStyle(.plain)
+                .help("Clear")
+            }
+        }
         .padding(.horizontal, 14)
         .frame(height: 42)
         .background(RoundedRectangle(cornerRadius: 10).fill(Theme.raised))

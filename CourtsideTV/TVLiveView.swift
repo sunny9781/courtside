@@ -25,6 +25,8 @@ struct TVLiveView: View {
     @State private var pendingCategory: Task<Void, Never>?
     @State private var waitingCategory: String?
     @State private var search = ""
+    /// The filter box, so clearing it leaves you on the box rather than wherever focus falls.
+    @FocusState private var filterFocused: Bool
     @State private var hits: [EPGSearch.Hit] = []
     /// Result groups opened or closed by hand (otherwise they follow Hit.startsOpen).
     @State private var flipped: Set<String> = []
@@ -201,20 +203,33 @@ struct TVLiveView: View {
         ScrollView(.vertical) {
             LazyVStack(alignment: .leading, spacing: 4) {
                 // One search for categories and channels; results show on the right.
-                TextField("Filter", text: $search)
-                    .id("catTop")
-                    .font(.system(size: 24))
-                    // Done on the keyboard goes to the first result.
-                    .onSubmit {
-                        runSearch()
-                        if let first = hits.first?.channels.first?.id {
-                            Task { @MainActor in
-                                try? await Task.sleep(for: .milliseconds(150))
-                                focusedChannel = first
+                // While something is typed, an X to the right of the box empties it (Back on this list does too).
+                HStack(spacing: 8) {
+                    TextField("Filter", text: $search)
+                        .font(.system(size: 24))
+                        // Done on the keyboard goes to the first result.
+                        .onSubmit {
+                            runSearch()
+                            if let first = hits.first?.channels.first?.id {
+                                Task { @MainActor in
+                                    try? await Task.sleep(for: .milliseconds(150))
+                                    focusedChannel = first
+                                }
                             }
                         }
+                        .focused($filterFocused)
+                    if !search.isEmpty {
+                        Button { clearFilter() } label: {
+                            Image(systemName: "xmark")
+                                .font(.system(size: 24, weight: .semibold))
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(TVRowButtonStyle())
+                        .frame(width: 84)
                     }
-                    .padding(.bottom, 6)
+                }
+                .id("catTop")
+                .padding(.bottom, 6)
                 Button {
                     grouped.toggle()
                     path = []
@@ -308,7 +323,8 @@ struct TVLiveView: View {
         // Use the full width: no Apple TV side insets on top of our own small margin.
         .ignoresSafeArea(.container, edges: .horizontal)
         // Back on the categories inside a group goes up a level; at the top, up to the tabs (TVShell).
-        .onExitCommand(perform: path.isEmpty ? nil : { path.removeLast() })
+        // A typed filter goes first: Back clears it, then works as before.
+        .onExitCommand(perform: !search.isEmpty ? { clearFilter() } : path.isEmpty ? nil : { path.removeLast() })
         // Opening or leaving a group swaps the rows (2.46): the list kept its old scroll position, so a group opened
         // from far down (Sports › NBA) showed a blank list until you moved. Back to the top, then focus the first
         // row inside (or, going up, the group you came out of).
@@ -440,6 +456,11 @@ struct TVLiveView: View {
     }
 
     private var searching: Bool { search.trimmingCharacters(in: .whitespaces).count >= 2 }
+
+    private func clearFilter() {
+        search = ""
+        filterFocused = true
+    }
 
     private func runSearch() {
         hits = searching ? EPGSearch.run(search, model: model, grouped: grouped) : []

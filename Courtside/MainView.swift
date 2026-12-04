@@ -191,7 +191,7 @@ struct TopBar: View {
                 }
                 Spacer()
                 if let filter {
-                    Field(placeholder: "Filter", text: filter)
+                    Field(placeholder: "Filter", text: filter, clearable: true)
                         .frame(width: 220)
                 }
                 status
