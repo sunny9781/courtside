@@ -20,7 +20,12 @@ struct GuideView: View {
     @State private var flipped: Set<String> = []
     @State private var expanded: Set<String> = []
     @State private var selectedID: Int?
-    @State private var offset = 0          // in half hours from the default start
+    /// The half hour the grid is drawn from, in half hours from the default start. Only changes when a scrub crosses
+    /// a half hour: within one, the drawn rows just slide (`GuideScrub`), so scrubbing never redraws the grid.
+    @State private var base = 0
+    /// Where the schedule is scrubbed to, in minutes. Held in @State without observing it, so a scrub only moves the
+    /// small views that read it (the rows' slide, the time header, the now line, the Now button).
+    @State private var scrub = GuideScrub()
     @FocusState private var gridFocused: Bool
     let onOpenGame: (String) -> Void
 
@@ -95,7 +100,7 @@ struct GuideView: View {
         }
         .onChange(of: categoryID) {
             selectedID = nil
-            offset = 0
+            scrubTo(0)
             channelSearch = ""
         }
     }
@@ -464,8 +469,10 @@ struct GuideView: View {
         GeometryReader { geo in
             let column = channelColumnWidth(list)
             let area = max(geo.size.width - column - 8, 200)
-            let windowStart = Self.floorToHalfHour(now).addingTimeInterval(Double(offset) * 1800)
-            let windowEnd = windowStart.addingTimeInterval(Double(area / slotWidth) * 1800)
+            let windowStart = Self.floorToHalfHour(now).addingTimeInterval(Double(base) * 1800)
+            // Drawn an hour and a half past the right edge, so a scrub within this half hour only slides the rows.
+            let windowEnd = windowStart.addingTimeInterval((Double(area / slotWidth) + 3) * 1800)
+            let upper = maxShift(list, area: area, now: now)
 
             VStack(spacing: 6) {
                 timeHeader(column: column, area: area, windowStart: windowStart, now: now, count: list.count)
@@ -480,13 +487,10 @@ struct GuideView: View {
                             }
                         }
                         .overlay(alignment: .topLeading) {
-                            if now >= windowStart && now <= windowEnd {
-                                Rectangle()
-                                    .fill(Theme.accent)
-                                    .frame(width: 2)
-                                    .offset(x: column + 8 + x(now, windowStart))
-                                    .allowsHitTesting(false)
-                            }
+                            // Only while now is in view.
+                            GuideNowLine(scrub: scrub, x: x(now, windowStart), area: area, slotWidth: slotWidth)
+                                .offset(x: column + 8)
+                                .allowsHitTesting(false)
                         }
                     }
                     .onChange(of: selectedID) {
@@ -495,6 +499,25 @@ struct GuideView: View {
                         }
                     }
                 }
+                // Click and drag the programmes sideways to scrub through the schedule.
+                .simultaneousGesture(
+                    DragGesture(minimumDistance: 6)
+                        .onChanged { g in
+                            guard g.startLocation.x > column + 8 else { return }
+                            let from = scrub.dragFrom ?? scrub.minutes
+                            scrub.dragFrom = from
+                            scrubTo(from - Double(g.translation.width / slotWidth) * 30)
+                        }
+                        .onEnded { _ in scrub.dragFrom = nil }
+                )
+            }
+            // Two fingers sideways on the trackpad (or Shift + the scroll wheel) scrubs too.
+            .background(ScrubWheel(leftInset: column + 8) { dx in
+                scrubTo(scrub.minutes - Double(dx / slotWidth) * 30)
+            })
+            .onChange(of: upper, initial: true) {
+                scrub.upper = upper
+                if scrub.minutes > upper { scrubTo(upper) }
             }
         }
         .focusable()
@@ -514,9 +537,9 @@ struct GuideView: View {
         case .downArrow:
             selectedID = list[min(index + 1, list.count - 1)].id
         case .leftArrow:
-            offset = max(offset - 1, -2)
+            stepEarlier()
         case .rightArrow:
-            offset = min(offset + 1, guideHours * 2)
+            stepLater()
         case .return:
             if let selected { watch(selected, list) }
         default:
@@ -538,11 +561,9 @@ struct GuideView: View {
                         .foregroundStyle(Theme.muted)
                 }
                 Spacer(minLength: 4)
-                RoundIconButton(symbol: "chevron.left", help: "Earlier (Left arrow)") { offset = max(offset - 1, -2) }
-                Button("Now") { offset = 0 }
-                    .buttonStyle(GhostButtonStyle())
-                    .disabled(offset == 0)
-                RoundIconButton(symbol: "chevron.right", help: "Later (Right arrow)") { offset = min(offset + 1, guideHours * 2) }
+                RoundIconButton(symbol: "chevron.left", help: "Earlier (Left arrow)") { stepEarlier() }
+                GuideNowButton(scrub: scrub) { scrubTo(0) }
+                RoundIconButton(symbol: "chevron.right", help: "Later (Right arrow)") { stepLater() }
             }
             .font(.system(size: 12, weight: .semibold))
             .foregroundStyle(Theme.soft)
@@ -550,11 +571,15 @@ struct GuideView: View {
             .frame(width: column)
 
             ZStack(alignment: .leading) {
-                ForEach(0...Int(area / slotWidth), id: \.self) { i in
-                    Text(windowStart.addingTimeInterval(Double(i) * 1800).formatted(date: .omitted, time: .shortened))
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(Theme.muted)
-                        .offset(x: CGFloat(i) * slotWidth)
+                GuideSlide(scrub: scrub, slotWidth: slotWidth) {
+                    ZStack(alignment: .leading) {
+                        ForEach(0...(Int(area / slotWidth) + 2), id: \.self) { i in
+                            Text(Self.headerTime(windowStart.addingTimeInterval(Double(i) * 1800)))
+                                .font(.system(size: 13, weight: .semibold))
+                                .foregroundStyle(Theme.muted)
+                                .offset(x: CGFloat(i) * slotWidth)
+                        }
+                    }
                 }
             }
             .frame(width: area, height: 40, alignment: .leading)
@@ -565,6 +590,39 @@ struct GuideView: View {
     private func x(_ date: Date, _ windowStart: Date) -> CGFloat {
         CGFloat(date.timeIntervalSince(windowStart) / 1800) * slotWidth
     }
+
+    /// "9:30 PM", or "Sat 1:00 AM" once the schedule is past today.
+    static func headerTime(_ t: Date) -> String {
+        let time = t.formatted(date: .omitted, time: .shortened)
+        return Calendar.current.isDateInToday(t) ? time : "\(t.formatted(.dateTime.weekday(.abbreviated))) \(time)"
+    }
+
+    // MARK: Scrubbing
+
+    /// How far ahead the schedule goes, in minutes: until the right edge reaches the last programme of these channels,
+    /// and no further than Settings' guide hours.
+    private func maxShift(_ list: [Channel], area: CGFloat, now: Date) -> Double {
+        let cap = Double(guideHours * 60)
+        guard let last = list.compactMap({ model.guide[$0.epgID]?.last?.end }).max() else { return cap }
+        let visible = Double(area / slotWidth) * 30
+        let toEnd = last.timeIntervalSince(Self.floorToHalfHour(now)) / 60 - visible
+        return max(min(cap, toEnd), 0)
+    }
+
+    /// Moves the schedule to `minutes` from the default start (an hour back at most). Redraws the rows only when it
+    /// crosses a half hour.
+    private func scrubTo(_ minutes: Double) {
+        let m = min(max(minutes, -60), max(scrub.upper, 0))
+        if m != scrub.minutes { scrub.minutes = m }
+        let b = Int((m / 30).rounded(.down))
+        if b != base { base = b }
+    }
+
+    /// Left arrow / the < button: back to the previous half hour.
+    private func stepEarlier() { scrubTo(((scrub.minutes / 30).rounded(.up) - 1) * 30) }
+
+    /// Right arrow / the > button: on to the next half hour.
+    private func stepLater() { scrubTo(((scrub.minutes / 30).rounded(.down) + 1) * 30) }
 
     private func row(_ channel: Channel, list: [Channel], selected: Bool, column: CGFloat, area: CGFloat,
                      windowStart: Date, windowEnd: Date, now: Date) -> some View {
@@ -593,24 +651,28 @@ struct GuideView: View {
                         .onTapGesture { select(channel) }
                 }
 
-                ForEach(progs, id: \.self) { p in
-                    let start = max(p.start, windowStart)
-                    let end = min(p.end, windowEnd)
-                    let width = max(x(end, windowStart) - x(start, windowStart) - 4, 0)
-                    let gameID = model.guideLinks[Matcher.linkKey(channel.epgID, p.start)]
+                GuideSlide(scrub: scrub, slotWidth: slotWidth) {
+                    ZStack(alignment: .topLeading) {
+                        ForEach(progs, id: \.self) { p in
+                            let start = max(p.start, windowStart)
+                            let end = min(p.end, windowEnd)
+                            let width = max(x(end, windowStart) - x(start, windowStart) - 4, 0)
+                            let gameID = model.guideLinks[Matcher.linkKey(channel.epgID, p.start)]
 
-                    // Every show in its sport's colour (or its channel's own), what's already been on darker.
-                    let past = p.start < now ? min(max(x(now, windowStart) - x(start, windowStart), 0), width) : 0
-                    ProgrammeBlock(programme: p, width: width, height: rowHeight,
-                                   isNow: p.start <= now && p.end > now, selectedRow: selected,
-                                   gameID: gameID, streams: gameID.map { model.streamCount($0) },
-                                   colour: GuideColour.fill(title: p.title, channel: channel, games: model.games),
-                                   past: past)
-                        .offset(x: x(start, windowStart))
-                        .onTapGesture(count: 2) {
-                            if let gameID { onOpenGame(gameID) } else { watch(channel, list) }
+                            // Every show in its sport's colour (or its channel's own), what's already been on darker.
+                            let past = p.start < now ? min(max(x(now, windowStart) - x(start, windowStart), 0), width) : 0
+                            ProgrammeBlock(programme: p, width: width, height: rowHeight,
+                                           isNow: p.start <= now && p.end > now, selectedRow: selected,
+                                           gameID: gameID, streams: gameID.map { model.streamCount($0) },
+                                           colour: GuideColour.fill(title: p.title, channel: channel, games: model.games),
+                                           past: past)
+                                .offset(x: x(start, windowStart))
+                                .onTapGesture(count: 2) {
+                                    if let gameID { onOpenGame(gameID) } else { watch(channel, list) }
+                                }
+                                .onTapGesture { select(channel) }
                         }
-                        .onTapGesture { select(channel) }
+                    }
                 }
             }
             .frame(width: area, height: rowHeight, alignment: .topLeading)
@@ -621,6 +683,112 @@ struct GuideView: View {
     static func floorToHalfHour(_ date: Date) -> Date {
         let t = date.timeIntervalSince1970
         return Date(timeIntervalSince1970: (t / 1800).rounded(.down) * 1800)
+    }
+}
+
+// MARK: Scrubbing pieces
+
+/// Where the EPG is scrubbed to. Kept out of GuideView's own state so moving it doesn't redraw the grid: only the
+/// views below, which observe it, move.
+final class GuideScrub: ObservableObject {
+    /// Minutes from the default start (the last half hour), -60 at the earliest.
+    @Published var minutes: Double = 0
+    /// The furthest it can go, in minutes (set from the grid).
+    var upper: Double = 0
+    /// Where a click-and-drag started.
+    var dragFrom: Double?
+
+    /// How far the rows slide left within their half hour, in points.
+    func slide(_ slotWidth: CGFloat) -> CGFloat {
+        let within = minutes - (minutes / 30).rounded(.down) * 30
+        return CGFloat(within / 30) * slotWidth
+    }
+}
+
+/// Slides its content left by the part of the scrub within the current half hour.
+struct GuideSlide<Content: View>: View {
+    @ObservedObject var scrub: GuideScrub
+    let slotWidth: CGFloat
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        content.offset(x: -scrub.slide(slotWidth))
+    }
+}
+
+/// The orange line at the current time, shown only while it's in view.
+struct GuideNowLine: View {
+    @ObservedObject var scrub: GuideScrub
+    /// Where now is from the drawn start, before the slide.
+    let x: CGFloat
+    let area: CGFloat
+    let slotWidth: CGFloat
+
+    var body: some View {
+        let at = x - scrub.slide(slotWidth)
+        if at >= 0 && at <= area {
+            Rectangle()
+                .fill(Theme.accent)
+                .frame(width: 2)
+                .offset(x: at)
+        }
+    }
+}
+
+struct GuideNowButton: View {
+    @ObservedObject var scrub: GuideScrub
+    let action: () -> Void
+
+    var body: some View {
+        Button("Now", action: action)
+            .buttonStyle(GhostButtonStyle())
+            .disabled(scrub.minutes == 0)
+    }
+}
+
+/// Catches sideways scrolling (two fingers on the trackpad, or Shift + a scroll wheel) over the programmes, to the
+/// right of `leftInset`, and hands it on in points. Up and down scrolling is left to the channel list.
+struct ScrubWheel: NSViewRepresentable {
+    let leftInset: CGFloat
+    let onScroll: (CGFloat) -> Void
+
+    func makeNSView(context: Context) -> WheelView { WheelView() }
+
+    func updateNSView(_ view: WheelView, context: Context) {
+        view.leftInset = leftInset
+        view.onScroll = onScroll
+    }
+
+    final class WheelView: NSView {
+        var leftInset: CGFloat = 0
+        var onScroll: ((CGFloat) -> Void)?
+        private var monitor: Any?
+
+        /// Never in the way of clicks.
+        override func hitTest(_ point: NSPoint) -> NSView? { nil }
+
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            if let monitor { NSEvent.removeMonitor(monitor); self.monitor = nil }
+            guard window != nil else { return }
+            monitor = NSEvent.addLocalMonitorForEvents(matching: .scrollWheel) { [weak self] event in
+                guard let self, self.take(event) else { return event }
+                return nil
+            }
+        }
+
+        private func take(_ event: NSEvent) -> Bool {
+            guard let window, event.window === window, !isHiddenOrHasHiddenAncestor else { return false }
+            let p = convert(event.locationInWindow, from: nil)
+            guard bounds.contains(p), p.x > leftInset else { return false }
+            var dx = event.scrollingDeltaX
+            var dy = event.scrollingDeltaY
+            if dx == 0 && event.modifierFlags.contains(.shift) { dx = dy; dy = 0 }
+            guard dx != 0, abs(dx) > abs(dy) else { return false }
+            // A wheel turns in lines, a trackpad in points.
+            onScroll?(event.hasPreciseScrollingDeltas ? dx : dx * 12)
+            return true
+        }
     }
 }
 

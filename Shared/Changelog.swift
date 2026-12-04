@@ -74,6 +74,12 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.91", date: "2026-12-04", time: "10:45", title: "Scrub the EPG", changes: [
+            Change(text: "Right on a channel moves the EPG on half an hour at a time (hold it to keep going); Left moves it back, and Back jumps straight to now.", apps: tvAndroid),
+            Change(text: "Drag sideways on the timeline to scrub through the schedule; Now brings it back.", apps: [.ios, .android]),
+            Change(text: "Scrub the EPG by dragging the programmes or swiping sideways on the trackpad; the arrows and buttons still step half an hour.", apps: mac),
+            Change(text: "When the EPG shows another day, its first time says which day.", apps: everywhere),
+        ]),
         Release(version: "2.90", date: "2026-12-03", time: "19:55", title: "Right frame rates on iPhone", changes: [
             Change(text: "Fixed fps badges like \"1 fps\" and \"6 fps\" on 30 and 60 fps channels: the frame rate now comes from the stream itself, or is counted only once the picture has played steadily for a few seconds. Wrong ones saved earlier are cleared.", apps: ios),
         ]),
