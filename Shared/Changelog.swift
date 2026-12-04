@@ -80,6 +80,10 @@ enum Changelog {
             Change(text: "Scrub the EPG by dragging the programmes or swiping sideways on the trackpad; the arrows and buttons still step half an hour.", apps: mac),
             Change(text: "When the EPG shows another day, its first time says which day.", apps: everywhere),
         ]),
+        Release(version: "2.91", date: "2026-12-04", time: "10:15", title: "Clear the filter in one step", changes: [
+            Change(text: "While something is typed in the EPG's filter box, an X to its right clears it, and Back on the category list clears the filter before doing anything else.", apps: tvAndroid),
+            Change(text: "The filter box in the top bar has an X to clear it while something is typed.", apps: mac),
+        ]),
         Release(version: "2.90", date: "2026-12-03", time: "19:55", title: "Right frame rates on iPhone", changes: [
             Change(text: "Fixed fps badges like \"1 fps\" and \"6 fps\" on 30 and 60 fps channels: the frame rate now comes from the stream itself, or is counted only once the picture has played steadily for a few seconds. Wrong ones saved earlier are cleared.", apps: ios),
         ]),

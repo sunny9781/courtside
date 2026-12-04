@@ -227,6 +227,11 @@ fun EpgScreen(model: AppModel) {
         model.guidePath = path
         pathMoves++
     }
+    // Empties the filter and stays in the categories, on the row under the box (the Clear row goes away).
+    fun clearFilter() {
+        search = ""
+        cats.focus("cat:toggle")
+    }
     fun up() {
         // Back out of a group lands on that group.
         val left = model.guidePath.lastOrNull()
@@ -247,6 +252,8 @@ fun EpgScreen(model: AppModel) {
     BackHandler(enabled = model.guidePath.isNotEmpty() && model.nowPlaying == null && model.sideFocused) { up() }
     // Back on a scrubbed guide: back to now first, staying on the channel.
     BackHandler(enabled = shift > 0 && model.nowPlaying == null && !model.sideFocused) { shift = 0 }
+    // A typed filter goes first (composed after the one above, so it wins): Back clears it, then works as before.
+    BackHandler(enabled = search.isNotEmpty() && model.nowPlaying == null && model.sideFocused) { clearFilter() }
     val sideTarget by rememberUpdatedState(listOf("cat:$categoryTarget", "cat:${level.firstOrNull()?.let { key(it) }}"))
     LaunchedEffect(Unit) {
         model.focusMoves.collect { m -> if (m == "side") sideTarget.firstOrNull { cats.focus(it) } }
@@ -291,9 +298,18 @@ fun EpgScreen(model: AppModel) {
             // One search for categories and channels; results show on the right.
             // Enter (or Search) on the keyboard closes it and goes to the first result.
             item(key = "filter") {
-                Box(Modifier.onFocusChanged { filterFocused = it.hasFocus }) {
-                    Field("Filter", search, { search = it }, width = CATEGORY_WIDTH) {
-                        hits.firstOrNull()?.let { h -> h.channels.firstOrNull()?.let { rows.focus("h:${h.id}:${it.id}") } }
+                // While something is typed, an X to the right of the box empties it (Back on this list does too).
+                Row(Modifier.width(CATEGORY_WIDTH), verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Box(Modifier.weight(1f).onFocusChanged { filterFocused = it.hasFocus }) {
+                        Field("Filter", search, { search = it }, width = if (search.isEmpty()) CATEGORY_WIDTH else CATEGORY_WIDTH - CLEAR_WIDTH - 6.dp) {
+                            hits.firstOrNull()?.let { h -> h.channels.firstOrNull()?.let { rows.focus("h:${h.id}:${it.id}") } }
+                        }
+                    }
+                    if (search.isNotEmpty()) TvButton(onClick = { clearFilter() },
+                        modifier = Modifier.width(CLEAR_WIDTH).height(42.dp).tracked(cats, "cat:clear")) { focused ->
+                        Icon(Icons.Filled.Close, "Clear filter", tint = if (focused) Theme.bg else Theme.text,
+                            modifier = Modifier.size(20.dp).align(Alignment.Center))
                     }
                 }
             }
@@ -504,6 +520,7 @@ internal fun nameWidthFor(channels: List<Channel>): androidx.compose.ui.unit.Dp 
     CHANNEL_WIDTH
 /** The category column: narrow, so the names sit close to their counts. */
 private val CATEGORY_WIDTH = Theme.playerWidth
+private val CLEAR_WIDTH = 46.dp
 private val NEXT_WIDTH = 210.dp
 /** The same column widths on every screen: channel (with its logo), what's on now, what's next. */
 internal val CHANNEL_WIDTH = 210.dp
