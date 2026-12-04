@@ -34,6 +34,11 @@ Read this at the start of a session. Keep it short and current.
 - Scores still come from ESPN directly during closed testing; plan: move them behind our own small server and switch
   that to a licensed API before production. Full plan: claude.ai project doc `claude/gridlinetv-plan.md`.
 
+## 2.95 Settings › Tips (all apps, Sunny)
+- A Tips section (before Changelog) lists the shortcuts that aren't obvious, per device: `Shared/Tips.swift`
+  (`Tips.forThisApp`: tv / mac / ios lists) and android `Tips.kt` (`Tips.tv`, `Tips.phone(tablet)`).
+  Hand-written from the code, so when a shortcut, hold menu or gesture changes, update the tip too.
+
 ## 2.94 Refresh progress bar (all apps, Sunny)
 - While channels or the guide download, a bar runs along the bottom: `RefreshStrip` / `RefreshBar` (Shared/RefreshBar.swift,
   android RefreshBar.kt), state from `refreshState` (label + fraction; nil fraction = sliding piece). Fills from

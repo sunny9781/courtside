@@ -25,7 +25,7 @@ struct IOSSettingsView: View {
 
     enum SettingsSection: String, CaseIterable, Identifiable {
         // The same sections as on the TVs.
-        case account = "Account", playback = "Playback", general = "General", hidden = "Hidden", changelog = "Changelog"
+        case account = "Account", playback = "Playback", general = "General", hidden = "Hidden", tips = "Tips", changelog = "Changelog"
         var id: String { rawValue }
         var symbol: String {
             switch self {
@@ -33,6 +33,7 @@ struct IOSSettingsView: View {
             case .playback: return "play.rectangle"
             case .general: return "slider.horizontal.3"
             case .hidden: return "eye.slash"
+            case .tips: return "lightbulb"
             case .changelog: return "sparkles"
             }
         }
@@ -170,6 +171,20 @@ struct IOSSettingsView: View {
                 }
                 IOSConnectionLogSection()
 
+                }
+
+                if section == .tips {
+                    ForEach(Tips.forThisApp) { group in
+                        Section(group.title) {
+                            ForEach(group.tips, id: \.self) { tip in
+                                VStack(alignment: .leading, spacing: 3) {
+                                    Text(tip.how).font(.subheadline.weight(.semibold))
+                                    Text(tip.what).font(.subheadline).foregroundStyle(Theme.soft)
+                                }
+                                .padding(.vertical, 2)
+                            }
+                        }
+                    }
                 }
 
                 if section == .changelog {

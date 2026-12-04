@@ -31,6 +31,8 @@ private enum class Section(val title: String, val icon: ImageVector) {
     LITE("Lite mode", Icons.Filled.Speed),
     /** Hidden sports, categories, groups and channels (hold the select button on one to hide it). */
     HIDDEN("Hidden", Icons.Filled.VisibilityOff),
+    /** Shortcuts that aren't obvious (hold Back, scrubbing the EPG…). */
+    TIPS("Tips", Icons.Filled.Lightbulb),
     CHANGELOG("Changelog", Icons.Filled.AutoAwesome)
 }
 
@@ -80,6 +82,7 @@ fun SettingsScreen(model: AppModel) {
                 }
                 Section.LITE -> LiteSection(model)
                 Section.HIDDEN -> Hidden(model)
+                Section.TIPS -> TipsSection()
                 Section.CHANGELOG -> Changelog(model)
             }
         }
@@ -217,6 +220,16 @@ private fun Changelog(model: AppModel) {
                 }
             }
         }
+    }
+}
+
+/** Shortcuts that aren't obvious, by screen. Rows take focus (they do nothing) so the remote can scroll through them. */
+@Composable
+private fun TipsSection() {
+    for (group in Tips.tv) {
+        Label(group.title.uppercase(), size = 10.sp, weight = FontWeight.Bold, color = Theme.muted,
+            modifier = Modifier.padding(start = 10.dp, top = 8.dp))
+        for (tip in group.tips) Action(tip.how, tip.what) {}
     }
 }
 

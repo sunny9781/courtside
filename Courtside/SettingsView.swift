@@ -26,6 +26,8 @@ struct SettingsView: View {
         case general = "General"
         /// Sports and leagues switched off, and hidden categories and channels.
         case hidden = "Hidden"
+        /// Shortcuts that aren't obvious (right-click menus, keys, scrubbing the EPG…).
+        case tips = "Tips"
         case changelog = "Changelog"
 
         var id: String { rawValue }
@@ -36,6 +38,7 @@ struct SettingsView: View {
             case .playback: return "play.rectangle"
             case .general: return "slider.horizontal.3"
             case .hidden: return "eye.slash"
+            case .tips: return "lightbulb"
             case .changelog: return "sparkles"
             }
         }
@@ -252,6 +255,27 @@ struct SettingsView: View {
             }
             ConnectionLogPanel()
             AppVersionPanel()
+
+        case .tips:
+            ForEach(Tips.forThisApp) { group in
+                panel(group.title) {
+                    VStack(alignment: .leading, spacing: 12) {
+                        ForEach(group.tips, id: \.self) { tip in
+                            HStack(alignment: .firstTextBaseline, spacing: 16) {
+                                Text(tip.how)
+                                    .font(.system(size: 13, weight: .semibold))
+                                    .foregroundStyle(Theme.text)
+                                    .frame(width: 200, alignment: .leading)
+                                Text(tip.what)
+                                    .font(.system(size: 13))
+                                    .foregroundStyle(Theme.soft)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                            }
+                        }
+                    }
+                }
+            }
 
         case .changelog:
             panel("Changelog") {

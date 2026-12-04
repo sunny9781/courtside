@@ -74,6 +74,12 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.95", date: "2026-12-04", time: "12:55", title: "Tips in Settings", changes: [
+            Change(text: "Settings › Tips lists the shortcuts that aren't obvious, screen by screen: holding Play/Pause for full screen, flipping back with left or right, scrubbing the EPG, holding select for Favourites, Hide and Watch alongside, and more.", apps: tv),
+            Change(text: "Settings › Tips lists the shortcuts that aren't obvious, screen by screen: holding Back for full screen, flipping back with left or right, scrubbing the EPG, holding select for Favourites, Hide and Watch alongside, and more.", apps: android),
+            Change(text: "Settings › Tips lists the shortcuts that aren't obvious, screen by screen: right-click menus, the arrow keys in full screen and the EPG, dragging to scrub the EPG, reordering sports, and more.", apps: mac),
+            Change(text: "Settings › Tips lists the gestures that aren't obvious, screen by screen: tapping a stream again for full screen, turning the phone sideways, dragging the EPG timeline, holding a league to hide it, and more.", apps: ios),
+        ], titleApps: [.mac, .tv, .ios, .android]),
         Release(version: "2.94", date: "2026-12-04", time: "11:30", title: "Refresh progress bar", changes: [
             Change(text: "While channels or the guide refresh, an orange bar runs along the bottom of the screen and fills as the guide downloads, with how far along it is.", apps: everywhere),
         ]),
