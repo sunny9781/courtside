@@ -24,8 +24,9 @@ object ConnLog {
 
     /** "stream 12345 (TS)" from a stream address, without the login in it. */
     fun stream(url: String): String {
-        val file = url.substringAfterLast('/')
-        val id = file.substringBefore('.')
+        val file = url.substringBefore('?').substringBefore('#').substringAfterLast('/')
+        // M3U addresses (2.96) can end in anything, a token included: only a number (or the channel id) is shown.
+        val id = StreamStats.idFor[url]?.toString() ?: file.substringBefore('.').takeIf { it.isNotEmpty() && it.all(Char::isDigit) } ?: "?"
         return "stream $id (${if (file.endsWith(".m3u8")) "HLS" else "TS"})"
     }
 }

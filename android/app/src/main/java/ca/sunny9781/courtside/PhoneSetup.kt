@@ -32,7 +32,8 @@ import kotlin.concurrent.thread
 
 /**
  * Set up from your phone: while the sign-in screen is showing, the TV serves a small web page on the home network.
- * The phone scans the QR code (or types the address), fills in the Xtream details and sends them straight to the TV.
+ * The phone scans the QR code (or types the address), fills in the Xtream details (or an M3U playlist, 2.96) and
+ * sends them straight to the TV.
  * Nothing goes through the internet, and the details are never logged. A PIN (in the QR code) stops anyone else on
  * the Wi-Fi from sending a login; five wrong PINs make a new one.
  */
@@ -101,7 +102,20 @@ class PhoneSetupServer(private val onLogin: suspend (Credentials) -> String?) {
                         wrong++
                         if (wrong >= 5) { wrong = 0; pin = newPin(); onPinChange(pin) }
                     }
-                    send("200 OK", page("", "That PIN doesn't match the one on the TV.", creds.copy(password = "")))
+                    send("200 OK", page("", "That PIN doesn't match the one on the TV.", creds.copy(password = ""), m3u = form["kind"] == M3U.KIND))
+                    return
+                }
+                // 2.96: the M3U form sends kind=m3u with the playlist and optional guide addresses.
+                if (form["kind"] == M3U.KIND) {
+                    val playlist = form["playlist"].orEmpty().trim()
+                    if (playlist.isEmpty()) {
+                        send("200 OK", page(pin, "Fill in the playlist address.", null, m3u = true))
+                        return
+                    }
+                    ConnLog.add("Phone setup: M3U details received")
+                    val error = runBlocking(Dispatchers.Main) { onLogin(Credentials.m3u(playlist, form["guide"])) }
+                    if (error == null) send("200 OK", done())
+                    else send("200 OK", page(pin, error, null, m3u = true))
                     return
                 }
                 if (creds.server.isEmpty() || creds.username.isEmpty() || creds.password.isEmpty()) {
@@ -149,13 +163,36 @@ class PhoneSetupServer(private val onLogin: suspend (Credentials) -> String?) {
                  font-size:17px;font-weight:600}
           .err{background:#3a1d1d;color:#F87171;border-radius:10px;padding:12px;margin-bottom:8px}
           .ok{font-size:56px;color:#4ADE80;margin:30px 0 10px}
+          .tabs{display:flex;gap:8px;margin-bottom:6px} .tabs a{flex:1;text-align:center;padding:10px;border-radius:10px;
+                background:#171B22;color:#9AA3B2;text-decoration:none;font-size:15px}
+          .tabs a.on{background:#FF8A3D;color:#14100C;font-weight:600}
+          .hint{font-size:13px;color:#9AA3B2;margin:6px 0 0}
         </style>"""
 
-    private fun page(pinValue: String, error: String?, prefill: Credentials?): String = """
+    /** `m3u`: the M3U playlist tab is the one showing (2.96; after an error from that form). */
+    private fun page(pinValue: String, error: String?, prefill: Credentials?, m3u: Boolean = false): String = """
         <!doctype html><html><head><title>${BuildConfig.APP_NAME} setup</title>$style</head><body>
-        <h1>${BuildConfig.APP_NAME}</h1><p>Send your Xtream Codes details to the TV.</p>
+        <h1>${BuildConfig.APP_NAME}</h1><p>Send your login to the TV.</p>
+        <div class="tabs"><a href="#" id="tx" class="${if (m3u) "" else "on"}" onclick="return pick(false)">Xtream Codes</a>
+          <a href="#" id="tm" class="${if (m3u) "on" else ""}" onclick="return pick(true)">M3U playlist</a></div>
         ${error?.let { "<div class=\"err\">${esc(it)}</div>" } ?: ""}
-        <form method="post" action="/login" onsubmit="this.querySelector('button').textContent='Signing in…'">
+        <form id="fm" method="post" action="/login" style="display:${if (m3u) "block" else "none"}"
+          onsubmit="this.querySelector('button').textContent='Signing in…'">
+          <input type="hidden" name="kind" value="m3u">
+          <label>Playlist address (M3U)</label><input name="playlist" type="text" inputmode="url" autocapitalize="off"
+            autocorrect="off" placeholder="http://example.com/playlist.m3u" required>
+          <label>Guide address (XMLTV, optional)</label><input name="guide" type="text" inputmode="url"
+            autocapitalize="off" autocorrect="off" placeholder="http://example.com/guide.xml">
+          <div class="hint">Leave the guide empty to use the one the playlist names, if any.</div>
+          <label>PIN on the TV</label><input name="pin" inputmode="numeric" pattern="[0-9]*" maxlength="4"
+            value="${esc(pinValue)}" required>
+          <button type="submit">Send to TV</button>
+        </form>
+        <script>function pick(m){document.getElementById('fm').style.display=m?'block':'none';
+          document.getElementById('fx').style.display=m?'none':'block';
+          document.getElementById('tm').className=m?'on':'';document.getElementById('tx').className=m?'':'on';return false}</script>
+        <form id="fx" method="post" action="/login" style="display:${if (m3u) "none" else "block"}"
+          onsubmit="this.querySelector('button').textContent='Signing in…'">
           <label>Server</label><input name="server" type="text" inputmode="url" autocapitalize="off" autocorrect="off"
             placeholder="http://example.com:8080" value="${esc(prefill?.server ?: "")}" required>
           <label>Username</label><input name="username" autocapitalize="off" autocorrect="off" autocomplete="username"

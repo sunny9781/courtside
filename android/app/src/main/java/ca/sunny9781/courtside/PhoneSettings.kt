@@ -125,15 +125,29 @@ private fun AccountSection(model: AppModel) {
     LaunchedEffect(Unit) { model.refreshAccount() }
     val a = model.account
     var confirm by remember { mutableStateOf(false) }
-    Group("Account") {
-        Line("Username", model.credentials?.username ?: "")
-        Divider()
-        Line("Status", a?.status ?: "–")
-        Divider()
-        Line("Expires", a?.expires?.let { DateFormat.getDateInstance(DateFormat.LONG).format(Date(it * 1000)) } ?: "No expiry date")
-        Divider()
-        Line("Connections", a?.maxConnections?.let { "${a.activeConnections ?: 0} of $it in use" } ?: "–")
-        Divider()
+    val creds = model.credentials
+    val m3u = creds?.isM3U == true
+    // M3U playlists (2.96): the host only, never the whole address (it usually holds the login).
+    Group("Account", footer = if (m3u) listOfNotNull(model.guideStatus, "M3U playlists don't report connections or an expiry date.").joinToString("\n\n") else null) {
+        if (creds != null && m3u) {
+            Line("Type", "M3U playlist")
+            Divider()
+            Line("Playlist", creds.host)
+            Divider()
+            Line("Guide address", if (creds.guide != null) "Set" else if (M3U.rememberedGuide(creds) != null) "From the playlist" else "None")
+            Divider()
+            Line("Status", a?.status ?: "–")
+            Divider()
+        } else {
+            Line("Username", creds?.username ?: "")
+            Divider()
+            Line("Status", a?.status ?: "–")
+            Divider()
+            Line("Expires", a?.expires?.let { DateFormat.getDateInstance(DateFormat.LONG).format(Date(it * 1000)) } ?: "No expiry date")
+            Divider()
+            Line("Connections", a?.maxConnections?.let { "${a.activeConnections ?: 0} of $it in use" } ?: "–")
+            Divider()
+        }
         Line("Add account", color = Theme.accent, onClick = { model.addingAccount = true })
         Divider()
         Line("Edit account", color = Theme.accent, onClick = { model.editingAccount = true })
@@ -151,8 +165,9 @@ private fun AccountSection(model: AppModel) {
                 .padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Column(Modifier.weight(1f)) {
-                    Label(acct.username, size = 15.sp, maxLines = 1)
-                    Label(acct.host, size = 12.sp, color = Theme.muted, maxLines = 1)
+                    // M3U playlists (2.96) show as "M3U · example.com", with no username.
+                    Label(acct.title, size = 15.sp, maxLines = 1)
+                    if (!acct.isM3U) Label(acct.host, size = 12.sp, color = Theme.muted, maxLines = 1)
                 }
                 TouchSwitch(on) { if (it && !on) model.switchAccount(acct) }
             }
@@ -161,8 +176,8 @@ private fun AccountSection(model: AppModel) {
     removing?.let { acct -> androidx.compose.material3.AlertDialog(
         onDismissRequest = { removing = null },
         containerColor = Theme.card,
-        title = { Label("Remove ${acct.username}?", size = 18.sp, weight = FontWeight.SemiBold) },
-        text = { Label("This login (${acct.host}) is removed from this phone.", size = 14.sp, color = Theme.muted, maxLines = 3) },
+        title = { Label("Remove ${acct.title}?", size = 18.sp, weight = FontWeight.SemiBold) },
+        text = { Label(if (acct.isM3U) "This playlist is removed from this phone." else "This login (${acct.host}) is removed from this phone.", size = 14.sp, color = Theme.muted, maxLines = 3) },
         confirmButton = {
             Box(Modifier.clip(RoundedCornerShape(8.dp)).clickable { removing = null; model.removeAccount(acct) }.padding(12.dp)) {
                 Label("Remove", size = 15.sp, weight = FontWeight.Bold, color = Theme.losing)

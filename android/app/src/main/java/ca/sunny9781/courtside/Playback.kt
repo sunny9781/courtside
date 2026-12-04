@@ -265,7 +265,8 @@ object Playback {
         val item = MediaItem.fromUri(url)
         val flags = tsFlags(detect)
         val factory = if (counted) countedHttp else http
-        return if (url.endsWith(".m3u8")) {
+        // M3U addresses (2.96) can carry a query after the .m3u8.
+        return if (url.substringBefore('?').endsWith(".m3u8")) {
             HlsMediaSource.Factory(factory)
                 .setExtractorFactory(DefaultHlsExtractorFactory(flags, true))
                 .setAllowChunklessPreparation(true)

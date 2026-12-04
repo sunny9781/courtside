@@ -481,19 +481,23 @@ private fun PhoneFullScreen(model: AppModel, item: NowPlaying) {
 
 @Composable
 fun PhoneLogin(model: AppModel, editing: Credentials? = null, adding: Boolean = false, onDone: (() -> Unit)? = null) {
-    var server by remember { mutableStateOf(editing?.server ?: "") }
-    var username by remember { mutableStateOf(editing?.username ?: "") }
-    var password by remember { mutableStateOf(editing?.password ?: "") }
+    // 2.96: Xtream Codes or an M3U playlist (Edit account keeps the account's type).
+    var m3u by remember { mutableStateOf(editing?.isM3U == true) }
+    var server by remember { mutableStateOf(editing?.takeUnless { it.isM3U }?.server ?: "") }
+    var username by remember { mutableStateOf(editing?.takeUnless { it.isM3U }?.username ?: "") }
+    var password by remember { mutableStateOf(editing?.takeUnless { it.isM3U }?.password ?: "") }
+    var playlist by remember { mutableStateOf(editing?.takeIf { it.isM3U }?.server ?: "") }
+    var guide by remember { mutableStateOf(editing?.takeIf { it.isM3U }?.guide ?: "") }
     var working by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     if (onDone != null) BackHandler { onDone() }
-    val ready = !working && server.isNotBlank() && username.isNotBlank() && password.isNotEmpty()
+    val ready = !working && (if (m3u) playlist.isNotBlank() else server.isNotBlank() && username.isNotBlank() && password.isNotEmpty())
     fun submit() {
         working = true
         error = null
         scope.launch {
-            val creds = Credentials(server.trim(), username.trim(), password)
+            val creds = if (m3u) Credentials.m3u(playlist, guide) else Credentials(server.trim(), username.trim(), password)
             error = when { adding -> model.addAccount(creds); editing == null -> model.signIn(creds); else -> model.updateAccount(creds) }
             working = false
             if (error == null) onDone?.invoke()
@@ -504,13 +508,29 @@ fun PhoneLogin(model: AppModel, editing: Credentials? = null, adding: Boolean = 
         Spacer(Modifier.height(40.dp))
         androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.ic_ball), null, modifier = Modifier.size(96.dp))
         Label(BuildConfig.APP_NAME, size = 32.sp, weight = FontWeight.Bold)
-        Label(if (adding) "Add another Xtream Codes login. It's saved switched off; turn it on in Settings › Account." else if (editing == null) "Sign in with your IPTV provider's Xtream Codes login." else "Change your Xtream Codes login.",
+        val kindName = if (m3u) "M3U playlist" else "Xtream Codes login"
+        Label(if (adding) "Add another $kindName. It's saved switched off; turn it on in Settings › Account." else if (editing == null) "Sign in with your IPTV provider's Xtream Codes login or M3U playlist." else "Change your $kindName.",
             size = 14.sp, color = Theme.muted, maxLines = 2, align = androidx.compose.ui.text.style.TextAlign.Center)
         Spacer(Modifier.height(4.dp))
         Column(Modifier.widthIn(max = 460.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            TouchField("Server, for example http://example.com:8080", server, { server = it }, KeyboardType.Uri)
-            TouchField("Username", username, { username = it })
-            TouchField("Password", password, { password = it }, KeyboardType.Password, secret = true, onDone = { if (ready) submit() })
+            if (editing == null) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                for ((value, title) in listOf(false to "Xtream Codes", true to "M3U playlist")) {
+                    val on = m3u == value
+                    Box(Modifier.weight(1f).height(40.dp).clip(RoundedCornerShape(10.dp)).background(if (on) Theme.accent else Theme.card)
+                        .clickable { m3u = value; error = null }, contentAlignment = Alignment.Center) {
+                        Label(title, size = 14.sp, weight = FontWeight.SemiBold, color = if (on) Theme.onAccent else Theme.soft)
+                    }
+                }
+            }
+            if (m3u) {
+                TouchField("Playlist address (M3U)", playlist, { playlist = it }, KeyboardType.Uri)
+                TouchField("Guide address (XMLTV, optional)", guide, { guide = it }, KeyboardType.Uri, onDone = { if (ready) submit() })
+                Label("Leave the guide empty to use the one the playlist names, if any.", size = 12.sp, color = Theme.muted, maxLines = 2)
+            } else {
+                TouchField("Server, for example http://example.com:8080", server, { server = it }, KeyboardType.Uri)
+                TouchField("Username", username, { username = it })
+                TouchField("Password", password, { password = it }, KeyboardType.Password, secret = true, onDone = { if (ready) submit() })
+            }
             error?.let { Label(it, size = 13.sp, color = Theme.losing, maxLines = 4) }
             Box(Modifier.fillMaxWidth().height(50.dp).clip(RoundedCornerShape(12.dp)).background(Theme.accent)
                 .alpha(if (ready || working) 1f else 0.5f).clickable(enabled = ready) { submit() },
