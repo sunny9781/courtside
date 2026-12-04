@@ -1,10 +1,13 @@
 import Foundation
+import Compression
 
 enum XtreamError: LocalizedError {
     case badServer
     case loginFailed(String)
     case badResponse
     case guideUnreadable
+    case noGuide
+    case playlistUnreadable(String)
 
     var errorDescription: String? {
         switch self {
@@ -16,6 +19,10 @@ enum XtreamError: LocalizedError {
             return "The server replied with something that isn't an Xtream Codes response."
         case .guideUnreadable:
             return "The provider's guide file couldn't be read."
+        case .noGuide:
+            return "This M3U playlist has no guide address. Add an XMLTV guide address to the account for the EPG."
+        case .playlistUnreadable(let why):
+            return why
         }
     }
 }
@@ -66,6 +73,14 @@ struct XtreamClient {
     /// Checks the login and returns the account details. Throws with a readable message when it fails.
     @discardableResult
     func login() async throws -> AccountInfo {
+        if creds.isM3U {
+            // An M3U playlist has no account details: it works if it downloads and has live channels in it.
+            let list = try await M3U.download(creds.server)
+            guard !list.channels.isEmpty else {
+                throw XtreamError.playlistUnreadable("That playlist has no live channels in it.")
+            }
+            return .m3u
+        }
         let json = try await getJSON(action: nil)
         guard let dict = json as? [String: Any],
               let user = dict["user_info"] as? [String: Any] else {
@@ -90,6 +105,11 @@ struct XtreamClient {
 
     /// Live categories and channels only. The video-on-demand and series actions are never called.
     func live() async throws -> (categories: [ChannelCategory], channels: [Channel]) {
+        if creds.isM3U {
+            let list = try await M3U.download(creds.server)
+            M3U.rememberGuide(list.guide, for: creds)
+            return (list.categories, list.channels)
+        }
         // One after the other, never both at once: some providers count each open request as a connection.
         let cats = try await getJSON(action: "get_live_categories")
         let streams = try await getJSON(action: "get_live_streams")
@@ -120,7 +140,17 @@ struct XtreamClient {
     /// Downloads the provider's full XMLTV guide to a file.
     /// `progress` gets the bytes received and the total (or -1 when the provider doesn't say).
     func downloadGuide(to destination: URL, progress: @escaping @Sendable (Int64, Int64) -> Void = { _, _ in }) async throws {
-        var request = URLRequest(url: try url("/xmltv.php"))
+        let address: URL
+        if creds.isM3U {
+            // The guide address typed in the account, else the one the playlist names in its header.
+            guard let raw = creds.guide ?? M3U.rememberedGuide(for: creds), let u = URL(string: raw) else {
+                throw XtreamError.noGuide
+            }
+            address = u
+        } else {
+            address = try url("/xmltv.php")
+        }
+        var request = URLRequest(url: address)
         request.timeoutInterval = 300
         let watcher = DownloadWatcher(onProgress: progress)
         let (tmp, response) = try await URLSession.shared.download(for: request, delegate: watcher)
@@ -129,7 +159,13 @@ struct XtreamClient {
         }
         try FileManager.default.createDirectory(at: destination.deletingLastPathComponent(), withIntermediateDirectories: true)
         try? FileManager.default.removeItem(at: destination)
-        try FileManager.default.moveItem(at: tmp, to: destination)
+        // M3U guides are often .xml.gz files.
+        if M3U.isGzip(tmp) {
+            defer { try? FileManager.default.removeItem(at: tmp) }
+            guard M3U.gunzip(tmp, to: destination) else { throw XtreamError.guideUnreadable }
+        } else {
+            try FileManager.default.moveItem(at: tmp, to: destination)
+        }
     }
 
     /// Reads only the wanted channels and time window out of a guide file.
@@ -145,6 +181,7 @@ struct XtreamClient {
 
     /// The stream address contains the username and password, so never log or share it.
     func streamURL(for channel: Channel, hls: Bool) -> URL? {
+        if creds.isM3U { return channel.url }   // the playlist's own address; no TS/HLS choice
         let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-._~"))
         guard let user = creds.username.addingPercentEncoding(withAllowedCharacters: allowed),
               let pass = creds.password.addingPercentEncoding(withAllowedCharacters: allowed) else { return nil }
@@ -238,5 +275,211 @@ final class XMLTVParser: NSObject, XMLParserDelegate {
             result[ch, default: []].append(Programme(title: clean, start: s, end: e))
             channel = nil
         }
+    }
+}
+
+/// M3U playlists (2.96): the other common way IPTV providers hand out their channels.
+/// Reads #EXTM3U / #EXTINF lines (tvg-id, tvg-name, tvg-logo, tvg-chno, group-title, #EXTGRP) and keeps live
+/// channels only: films and series entries (/movie/, /series/, .mp4, .mkv…) are skipped, like the Xtream login.
+enum M3U {
+    struct Playlist {
+        var categories: [ChannelCategory]
+        var channels: [Channel]
+        /// The guide address in the header (url-tvg / x-tvg-url), if any.
+        var guide: String?
+    }
+
+    static func download(_ address: String) async throws -> Playlist {
+        guard let url = URL(string: address), url.scheme?.hasPrefix("http") == true else {
+            throw XtreamError.playlistUnreadable("That playlist address doesn't look right. It should start with http:// or https://")
+        }
+        var request = URLRequest(url: url)
+        request.timeoutInterval = 90
+        let (data, response) = try await URLSession.shared.data(for: request)
+        guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {
+            throw XtreamError.playlistUnreadable("The playlist address didn't work. Check it and try again.")
+        }
+        let text = String(decoding: data, as: UTF8.self)
+        guard text.contains("#EXTINF") else {
+            throw XtreamError.playlistUnreadable("That address doesn't give an M3U playlist.")
+        }
+        return parse(text)
+    }
+
+    static func parse(_ text: String) -> Playlist {
+        var categories: [ChannelCategory] = []
+        var categorySeen = Set<String>()
+        var channels: [Channel] = []
+        var usedIDs = Set<Int>()
+        var guide: String?
+        var info: [String: String] = [:]
+        var name = ""
+        var group = ""
+        var pending = false
+        var position = 0
+
+        for raw in text.split(omittingEmptySubsequences: true, whereSeparator: { $0.isNewline }) {
+            let line = raw.trimmingCharacters(in: .whitespaces)
+            if line.isEmpty { continue }
+            if line.hasPrefix("#EXTM3U") {
+                let a = attributes(line)
+                if let g = a["url-tvg"] ?? a["x-tvg-url"] {
+                    guide = g.split(separator: ",").first.map { $0.trimmingCharacters(in: .whitespaces) }
+                }
+            } else if line.hasPrefix("#EXTINF") {
+                info = attributes(line)
+                name = commaTitle(line)
+                group = info["group-title"] ?? ""
+                pending = true
+            } else if line.hasPrefix("#EXTGRP:") {
+                if group.isEmpty { group = String(line.dropFirst(8)).trimmingCharacters(in: .whitespaces) }
+            } else if line.hasPrefix("#") {
+                continue
+            } else if pending {
+                pending = false
+                guard let url = URL(string: line), isLive(line) else { continue }
+                position += 1
+                let title = name.isEmpty ? (info["tvg-name"] ?? "Channel \(position)") : name
+                let cat = group.isEmpty ? "Other" : group
+                if categorySeen.insert(cat).inserted {
+                    categories.append(ChannelCategory(id: cat, name: cat))
+                }
+                // Ids must stay the same between downloads (favourites, hidden channels, measured quality).
+                var id = stableID(cat + "|" + title + "|" + (info["tvg-id"] ?? ""))
+                while !usedIDs.insert(id).inserted { id = id % 2_000_000_000 + 1 }
+                var icon: URL?
+                if let logo = info["tvg-logo"], logo.lowercased().hasPrefix("http") { icon = URL(string: logo) }
+                channels.append(Channel(id: id, number: info["tvg-chno"].flatMap { Int($0) } ?? position, name: title,
+                                        categoryID: cat, categoryName: cat,
+                                        epgID: (info["tvg-id"] ?? "").trimmingCharacters(in: .whitespaces).lowercased(),
+                                        icon: icon, url: url))
+            }
+        }
+        return Playlist(categories: categories, channels: channels, guide: guide)
+    }
+
+    /// key="value" pairs of an #EXTINF or #EXTM3U line (keys lowercased).
+    static func attributes(_ line: String) -> [String: String] {
+        var out: [String: String] = [:]
+        let chars = Array(line)
+        var i = 0
+        var inQuote = false
+        while i < chars.count {
+            let c = chars[i]
+            if c == "\"" { inQuote.toggle() }
+            if !inQuote && c == "=" && i + 1 < chars.count && chars[i + 1] == "\"" {
+                var k = i - 1
+                while k >= 0 && chars[k] != " " && chars[k] != ":" && chars[k] != "," { k -= 1 }
+                let key = String(chars[(k + 1)..<i]).lowercased()
+                var j = i + 2
+                while j < chars.count && chars[j] != "\"" { j += 1 }
+                out[key] = String(chars[(i + 2)..<min(j, chars.count)])
+                i = j + 1
+                continue
+            }
+            i += 1
+        }
+        return out
+    }
+
+    /// The channel name: everything after the last comma that isn't inside quotes.
+    static func commaTitle(_ line: String) -> String {
+        var inQuote = false
+        var cut: String.Index?
+        for i in line.indices {
+            if line[i] == "\"" { inQuote.toggle() } else if line[i] == "," && !inQuote { cut = i }
+        }
+        guard let cut else { return "" }
+        return line[line.index(after: cut)...].trimmingCharacters(in: .whitespaces)
+    }
+
+    /// Live channels only (the app has no films or series).
+    static func isLive(_ address: String) -> Bool {
+        let lower = address.lowercased()
+        if lower.contains("/movie/") || lower.contains("/series/") { return false }
+        let path = lower.split(separator: "?").first.map(String.init) ?? lower
+        for ext in [".mp4", ".mkv", ".avi", ".mov", ".m4v", ".wmv"] where path.hasSuffix(ext) { return false }
+        return true
+    }
+
+    /// FNV-1a, so the same channel gets the same id on every device and every download.
+    static func stableID(_ s: String) -> Int {
+        var h: UInt32 = 2_166_136_261
+        for b in s.utf8 { h = (h ^ UInt32(b)) &* 16_777_619 }
+        return Int(h % 2_000_000_000) + 1
+    }
+
+    // The guide address from the playlist's header, kept per account for the guide download.
+    private static func guideKey(_ creds: XtreamCredentials) -> String { "m3uGuide." + String(stableID(creds.server)) }
+
+    static func rememberGuide(_ guide: String?, for creds: XtreamCredentials) {
+        UserDefaults.standard.set(guide, forKey: guideKey(creds))
+    }
+
+    static func rememberedGuide(for creds: XtreamCredentials) -> String? {
+        UserDefaults.standard.string(forKey: guideKey(creds))
+    }
+
+    static func isGzip(_ file: URL) -> Bool {
+        guard let h = try? FileHandle(forReadingFrom: file) else { return false }
+        defer { try? h.close() }
+        let head = (try? h.read(upToCount: 2)) ?? Data()
+        return head.count == 2 && head[head.startIndex] == 0x1f && head[head.startIndex + 1] == 0x8b
+    }
+
+    /// Unpacks a .gz file a piece at a time (guides can be hundreds of MB unpacked).
+    static func gunzip(_ source: URL, to destination: URL) -> Bool {
+        guard let input = try? FileHandle(forReadingFrom: source) else { return false }
+        defer { try? input.close() }
+        FileManager.default.createFile(atPath: destination.path, contents: nil)
+        guard let output = try? FileHandle(forWritingTo: destination) else { return false }
+        defer { try? output.close() }
+
+        // Skip the gzip header (RFC 1952): 10 bytes plus the optional extra, name, comment and header CRC.
+        guard let head = try? input.read(upToCount: 64 * 1024), head.count > 10 else { return false }
+        let bytes = [UInt8](head)
+        let flags = bytes[3]
+        var start = 10
+        if flags & 4 != 0, start + 2 <= bytes.count { start += 2 + Int(bytes[start]) + Int(bytes[start + 1]) << 8 }
+        if flags & 8 != 0 { while start < bytes.count && bytes[start] != 0 { start += 1 }; start += 1 }
+        if flags & 16 != 0 { while start < bytes.count && bytes[start] != 0 { start += 1 }; start += 1 }
+        if flags & 2 != 0 { start += 2 }
+        guard start < bytes.count else { return false }
+
+        let stream = UnsafeMutablePointer<compression_stream>.allocate(capacity: 1)
+        defer { stream.deallocate() }
+        guard compression_stream_init(stream, COMPRESSION_STREAM_DECODE, COMPRESSION_ZLIB) == COMPRESSION_STATUS_OK else {
+            return false
+        }
+        defer { compression_stream_destroy(stream) }
+        let outSize = 256 * 1024
+        let outBuf = UnsafeMutablePointer<UInt8>.allocate(capacity: outSize)
+        defer { outBuf.deallocate() }
+
+        var chunk = Data(bytes[start...])
+        var finished = false
+        while !finished {
+            let more = (try? input.read(upToCount: 256 * 1024)) ?? Data()
+            let last = more.isEmpty
+            let ok: Bool = chunk.withUnsafeBytes { (raw: UnsafeRawBufferPointer) -> Bool in
+                guard let base = raw.bindMemory(to: UInt8.self).baseAddress else { return true }
+                stream.pointee.src_ptr = base
+                stream.pointee.src_size = chunk.count
+                repeat {
+                    stream.pointee.dst_ptr = outBuf
+                    stream.pointee.dst_size = outSize
+                    let status = compression_stream_process(stream, last ? Int32(COMPRESSION_STREAM_FINALIZE.rawValue) : 0)
+                    let produced = outSize - stream.pointee.dst_size
+                    if produced > 0 { output.write(Data(bytes: outBuf, count: produced)) }
+                    if status == COMPRESSION_STATUS_END { finished = true; return true }
+                    if status == COMPRESSION_STATUS_ERROR { return false }
+                } while stream.pointee.src_size > 0 || stream.pointee.dst_size == 0
+                return true
+            }
+            if !ok { return false }
+            if last { break }
+            chunk = more
+        }
+        return true
     }
 }

@@ -245,7 +245,11 @@ final class AppModel: ObservableObject {
 
     /// Returns nil on success, or a message to show on the login screen.
     func signIn(server: String, username: String, password: String) async -> String? {
-        let creds = XtreamCredentials(server: server, username: username, password: password)
+        await signIn(XtreamCredentials(server: server, username: username, password: password))
+    }
+
+    /// Any login: Xtream Codes or an M3U playlist (2.96, `XtreamCredentials.m3u`).
+    func signIn(_ creds: XtreamCredentials) async -> String? {
         do {
             account = try await XtreamClient(creds: creds).login()
         } catch {
@@ -260,7 +264,10 @@ final class AppModel: ObservableObject {
     /// Settings › Account › Edit account. The new details are checked first (nothing changes if they don't work);
     /// a different server or username starts fresh with that account's channels.
     func updateAccount(server: String, username: String, password: String) async -> String? {
-        let creds = XtreamCredentials(server: server, username: username, password: password)
+        await updateAccount(XtreamCredentials(server: server, username: username, password: password))
+    }
+
+    func updateAccount(_ creds: XtreamCredentials) async -> String? {
         let fresh: AccountInfo
         do {
             fresh = try await XtreamClient(creds: creds).login()
@@ -268,19 +275,24 @@ final class AppModel: ObservableObject {
             return error.localizedDescription
         }
         let old = credentials
+        // An M3U account whose guide address changed keeps its channels but downloads the new guide.
         let sameAccount = creds.sameAccount(as: old)
+        let guideChanged = sameAccount && creds.isM3U && creds.guide != old?.guide
         if !sameAccount { clearAccountData() }
         CredentialStore.save(creds)
         credentials = creds
         account = fresh
         keepAccount(creds, replacing: old)
-        if !sameAccount { await refresh(force: true) }
+        if !sameAccount { await refresh(force: true) } else if guideChanged { await loadGuide() }
         return nil
     }
 
     /// Settings › Account › Add account (2.91): checks the login and saves it switched off (the current one stays on).
     func addAccount(server: String, username: String, password: String) async -> String? {
-        let creds = XtreamCredentials(server: server, username: username, password: password)
+        await addAccount(XtreamCredentials(server: server, username: username, password: password))
+    }
+
+    func addAccount(_ creds: XtreamCredentials) async -> String? {
         do {
             _ = try await XtreamClient(creds: creds).login()
         } catch {
@@ -469,7 +481,7 @@ final class AppModel: ObservableObject {
         defer { checkingChannels = false; downloadingChannels = false }
         let client = XtreamClient(creds: creds)
         do {
-            if let fresh = try? await client.login() { account = fresh }
+            if !creds.isM3U, let fresh = try? await client.login() { account = fresh }
             let (cats, list) = try await client.live()
             let changed = cats != rawCategories || list != rawChannels
             saveChannels(categories: cats, channels: list)
@@ -662,7 +674,8 @@ final class AppModel: ObservableObject {
             defer { downloadingChannels = false; ConnLog.add("Finished the channels") }
             let client = XtreamClient(creds: creds)
             do {
-                account = try await client.login()
+                // M3U (2.96): downloading the playlist is the check, so it isn't fetched twice.
+                account = creds.isM3U ? .m3u : try await client.login()
                 let (cats, list) = try await client.live()
                 // Usually the same list as the saved one: then nothing on screen is rebuilt.
                 if cats != rawCategories || list != rawChannels {
@@ -770,7 +783,8 @@ final class AppModel: ObservableObject {
     }
 
     func refreshAccount() async {
-        guard !DemoData.isOn, let creds = credentials else { return }
+        // M3U playlists (2.96) have no account details or connection count to ask for.
+        guard !DemoData.isOn, let creds = credentials, !creds.isM3U else { return }
         // The provider's own count, as it reports it (shown in Settings).
         if let fresh = try? await XtreamClient(creds: creds).login() {
             account = fresh
@@ -1026,7 +1040,8 @@ final class AppModel: ObservableObject {
         guard let creds = credentials else { return }
         let wanted = Set(channels.map(\.epgID).filter { !$0.isEmpty })
         guard !wanted.isEmpty else {
-            guideStatus = "Your provider doesn't link its channels to a guide."
+            guideStatus = creds.isM3U ? "This playlist doesn't link its channels to a guide (no tvg-id)."
+                                      : "Your provider doesn't link its channels to a guide."
             return
         }
         if guide.isEmpty { await loadSavedGuide() }

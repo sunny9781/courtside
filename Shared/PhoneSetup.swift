@@ -146,6 +146,21 @@ final class PhoneSetupServer: ObservableObject {
                 send("200 OK", page(pin: "", error: "That PIN doesn't match the one on the screen.", server: server, username: username))
                 return
             }
+            // 2.96: the M3U form sends kind=m3u with the playlist and optional guide addresses.
+            if r.body["kind"] == "m3u" {
+                let playlist = (r.body["playlist"] ?? "").trimmingCharacters(in: .whitespaces)
+                guard !playlist.isEmpty else {
+                    send("200 OK", page(pin: pin, error: "Fill in the playlist address.", server: "", username: "", m3u: true))
+                    return
+                }
+                ConnLog.add("Phone setup: M3U details received")
+                if let error = await onLogin(.m3u(playlist: playlist, guide: r.body["guide"])) {
+                    send("200 OK", page(pin: pin, error: error, server: "", username: "", m3u: true))
+                } else {
+                    send("200 OK", done())
+                }
+                return
+            }
             guard !server.isEmpty, !username.isEmpty, !password.isEmpty else {
                 send("200 OK", page(pin: pin, error: "Fill in the server, username and password.", server: server, username: username))
                 return
@@ -182,15 +197,37 @@ final class PhoneSetupServer: ObservableObject {
                  font-size:17px;font-weight:600}
           .err{background:#3a1d1d;color:#F87171;border-radius:10px;padding:12px;margin-bottom:8px}
           .ok{font-size:56px;color:#4ADE80;margin:30px 0 10px}
+          .tabs{display:flex;gap:8px;margin-bottom:6px} .tabs a{flex:1;text-align:center;padding:10px;border-radius:10px;
+                background:#171B22;color:#9AA3B2;text-decoration:none;font-size:15px}
+          .tabs a.on{background:#FF8A3D;color:#14100C;font-weight:600}
+          .hint{font-size:13px;color:#9AA3B2;margin:6px 0 0}
         </style>
         """
 
-    private func page(pin: String, error: String?, server: String, username: String) -> String {
+    private func page(pin: String, error: String?, server: String, username: String, m3u: Bool = false) -> String {
         """
         <!doctype html><html><head><title>Courtside setup</title>\(style)</head><body>
-        <h1>Courtside</h1><p>Send your Xtream Codes details to \(Self.deviceWord).</p>
+        <h1>Courtside</h1><p>Send your login to \(Self.deviceWord).</p>
+        <div class="tabs"><a href="#" id="tx" class="\(m3u ? "" : "on")" onclick="return pick(false)">Xtream Codes</a>
+          <a href="#" id="tm" class="\(m3u ? "on" : "")" onclick="return pick(true)">M3U playlist</a></div>
         \(error.map { "<div class=\"err\">\(esc($0))</div>" } ?? "")
-        <form method="post" action="/login" onsubmit="this.querySelector('button').textContent='Signing in…'">
+        <form id="fm" method="post" action="/login" style="display:\(m3u ? "block" : "none")"
+          onsubmit="this.querySelector('button').textContent='Signing in…'">
+          <input type="hidden" name="kind" value="m3u">
+          <label>Playlist address (M3U)</label><input name="playlist" type="url" inputmode="url" autocapitalize="off"
+            autocorrect="off" placeholder="http://example.com/playlist.m3u" required>
+          <label>Guide address (XMLTV, optional)</label><input name="guide" type="url" inputmode="url"
+            autocapitalize="off" autocorrect="off" placeholder="http://example.com/guide.xml">
+          <div class="hint">Leave the guide empty to use the one the playlist names, if any.</div>
+          <label>PIN on the screen</label><input name="pin" inputmode="numeric" pattern="[0-9]*" maxlength="4"
+            value="\(esc(pin))" required>
+          <button type="submit">Send to \(Self.deviceWord)</button>
+        </form>
+        <script>function pick(m){document.getElementById('fm').style.display=m?'block':'none';
+          document.getElementById('fx').style.display=m?'none':'block';
+          document.getElementById('tm').className=m?'on':'';document.getElementById('tx').className=m?'':'on';return false}</script>
+        <form id="fx" method="post" action="/login" style="display:\(m3u ? "none" : "block")"
+          onsubmit="this.querySelector('button').textContent='Signing in…'">
           <label>Server</label><input name="server" type="url" inputmode="url" autocapitalize="off" autocorrect="off"
             placeholder="http://example.com:8080" value="\(esc(server))" required>
           <label>Username</label><input name="username" autocapitalize="off" autocorrect="off" autocomplete="username"
