@@ -24,6 +24,7 @@ import androidx.compose.foundation.background
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.foundation.border
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -71,7 +72,9 @@ fun EpgScreen(model: AppModel) {
         now = System.currentTimeMillis()
         while (true) { delay(60_000 - System.currentTimeMillis() % 60_000 + 50); now = System.currentTimeMillis() }
     }
-    val start = Guide.windowStart(now)
+    // Scrubbed later (2.91), in half hours: Right on a channel moves the guide on, Left (or Back) moves it back.
+    var shift by remember { mutableIntStateOf(0) }
+    val start = Guide.windowStart(now) + shift * Guide.STEP
     var filterFocused by remember { mutableStateOf(false) }
     var lastRow by remember { mutableStateOf<String?>(null) }
     var pathMoves by remember { mutableIntStateOf(0) }
@@ -128,6 +131,7 @@ fun EpgScreen(model: AppModel) {
         if (selected?.id == FAVORITES) favList
         else model.favoritesFirst((selected?.categories ?: emptyList()).flatMap { model.channelsByCategory[it.id] ?: emptyList() }.distinctBy { it.id })
     }
+    LaunchedEffect(selected?.id, searching) { shift = 0 }
     // Hold the select button on a category or channel: add it to favourites, or take it off.
     var prompt by remember { mutableStateOf<HoldPrompt?>(null) }
     // 2.88: favouriting (or hiding) a channel moves it to the top of the list (or out of it). The selector stays where
@@ -246,6 +250,8 @@ fun EpgScreen(model: AppModel) {
     }
     // Back in the categories: out of the group you're in. From the channels, Back goes to the categories first.
     BackHandler(enabled = model.guidePath.isNotEmpty() && model.nowPlaying == null && model.sideFocused) { up() }
+    // Back on a scrubbed guide: back to now first, staying on the channel.
+    BackHandler(enabled = shift > 0 && model.nowPlaying == null && !model.sideFocused) { shift = 0 }
     // A typed filter goes first (composed after the one above, so it wins): Back clears it, then works as before.
     BackHandler(enabled = search.isNotEmpty() && model.nowPlaying == null && model.sideFocused) { clearFilter() }
     val sideTarget by rememberUpdatedState(listOf("cat:$categoryTarget", "cat:${level.firstOrNull()?.let { key(it) }}"))
@@ -383,7 +389,19 @@ fun EpgScreen(model: AppModel) {
         }
         Column(Modifier.weight(1f).fillMaxHeight().padding(bottom = bottomGap).clipToBounds()) { run {
             LazyColumn(Modifier.fillMaxSize().enterAt { rows[lastRow] }.onPreviewKeyEvent { e ->
-                if (searching || channels.size < 2 || e.type != androidx.compose.ui.input.key.KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                if (e.type != androidx.compose.ui.input.key.KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                // Scrubbing (2.91): half an hour a press, held keys repeat. Only the shift changes, so the rows on
+                // screen just move their programmes along (no new list, no focus change).
+                when (e.key.nativeKeyCode) {
+                    android.view.KeyEvent.KEYCODE_DPAD_RIGHT -> {
+                        val shown = if (searching) hits.flatMap { it.channels } else channels
+                        val most = ((Guide.latestStart(model, shown, now) - Guide.windowStart(now)) / Guide.STEP).toInt()
+                        if (shift < most) shift++
+                        return@onPreviewKeyEvent true
+                    }
+                    android.view.KeyEvent.KEYCODE_DPAD_LEFT -> if (shift > 0) { shift--; return@onPreviewKeyEvent true }
+                }
+                if (searching || channels.size < 2) return@onPreviewKeyEvent false
                 when {
                     e.key.nativeKeyCode == android.view.KeyEvent.KEYCODE_DPAD_UP && focusedChannel == channels.first().id -> {
                         wrapTo(channels.size, "c:${channels.last().id}"); true   // index 0 is the header
@@ -396,7 +414,7 @@ fun EpgScreen(model: AppModel) {
             }, state = listState, verticalArrangement = Arrangement.spacedBy(3.dp),
                 contentPadding = PaddingValues(top = 6.dp, bottom = 0.dp)) {
                 item(key = "header") {
-                    GuideHeader(if (searching) "Results for “$hitsFor”" else (selected?.name ?: ""), start, now)
+                    GuideHeader(if (searching) "Results for “$hitsFor”" else (selected?.name ?: ""), start, now, scrubbed = shift > 0)
                 }
                 if (searching) {
                     if (hits.isEmpty()) item(key = "none") {
@@ -655,7 +673,34 @@ internal object Guide {
     val rowHeight = 46.dp
 
     /** The guide starts at the last half hour, so up to 30 minutes of what's on is behind the line. */
-    fun windowStart(now: Long): Long = now - now % (30 * 60_000L)
+    fun windowStart(now: Long): Long = now - now % STEP
+
+    /** One step of scrubbing (2.91): half an hour. */
+    const val STEP = 30 * 60_000L
+
+    /**
+     * How far the guide can be scrubbed, as a start time: until its right edge reaches the last programme of these
+     * channels. Worked out when a scrub starts or steps, never per frame.
+     */
+    fun latestStart(model: AppModel, channels: List<Channel>, now: Long): Long {
+        var last = 0L
+        for (c in channels) model.guide[c.epgId]?.lastOrNull()?.let { if (it.end > last) last = it.end }
+        return maxOf(windowStart(now), last - SPAN)
+    }
+
+    /** "Sat" when the time isn't today, else "". */
+    fun dayIfNotToday(at: Long, now: Long): String {
+        val a = java.util.Calendar.getInstance().apply { timeInMillis = at }
+        val b = java.util.Calendar.getInstance().apply { timeInMillis = now }
+        if (a.get(java.util.Calendar.YEAR) == b.get(java.util.Calendar.YEAR) &&
+            a.get(java.util.Calendar.DAY_OF_YEAR) == b.get(java.util.Calendar.DAY_OF_YEAR)) return ""
+        return java.text.SimpleDateFormat("EEE", java.util.Locale.getDefault()).format(java.util.Date(at))
+    }
+
+    fun until(ms: Long): String {
+        val m = (ms / 60_000).coerceAtLeast(0)
+        return if (m >= 60) "in ${m / 60}h ${m % 60}m" else "in ${m}m"
+    }
 
     fun fill(sport: Sport): androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color(when (sport) {
         Sport.BASKETBALL -> 0xFF8A4214; Sport.HOCKEY -> 0xFF22508F; Sport.FOOTBALL -> 0xFF267040
@@ -748,21 +793,30 @@ internal object Guide {
     }
 }
 
-/** Times along the top of the guide, with the current time in a pill over the line. */
+/** Times along the top of the guide, with the current time in a pill over the line (when it's in view). */
 @Composable
-private fun GuideHeader(title: String, start: Long, now: Long) {
+private fun GuideHeader(title: String, start: Long, now: Long, scrubbed: Boolean = false) {
     Row(Modifier.fillMaxWidth().height(18.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        Label(title, size = 10.sp, weight = FontWeight.Bold, color = Theme.muted, modifier = Modifier.width(Guide.channelWidth))
+        Row(Modifier.width(Guide.channelWidth), verticalAlignment = Alignment.CenterVertically) {
+            Label(title, size = 10.sp, weight = FontWeight.Bold, color = Theme.muted, maxLines = 1, modifier = Modifier.weight(1f))
+            // Scrubbed later (2.91): Back or Left back to the start brings it to now.
+            if (scrubbed) Label("◀ Now", size = 10.sp, weight = FontWeight.Bold, color = Theme.accent)
+        }
         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f).fillMaxHeight()) {
             val perMs = maxWidth.value / Guide.SPAN
+            val day = Guide.dayIfNotToday(start, now)
             for (i in 0 until 5) {
-                Label(clockTime(start + i * 30 * 60_000L), size = 10.sp, color = Theme.muted,
-                    modifier = Modifier.offset(x = (i * 30 * 60_000L * perMs).dp))
+                val t = start + i * Guide.STEP
+                Label(if (i == 0 && day.isNotEmpty()) "$day ${clockTime(t)}" else clockTime(t), size = 10.sp, color = Theme.muted,
+                    weight = if (i == 0 && day.isNotEmpty()) FontWeight.Bold else FontWeight.Normal,
+                    modifier = Modifier.offset(x = (i * Guide.STEP * perMs).dp))
             }
-            Box(Modifier.offset(x = ((now - start) * perMs).dp - 14.dp)
-                .background(Theme.accent, androidx.compose.foundation.shape.RoundedCornerShape(8.dp)).padding(horizontal = 5.dp, vertical = 1.dp)) {
-                Label(clockTime(now).replace(" AM", "").replace(" PM", "").replace(" am", "").replace(" pm", ""),
-                    size = 9.sp, weight = FontWeight.Bold, color = Theme.onAccent)
+            if (now >= start && now <= start + Guide.SPAN) {
+                Box(Modifier.offset(x = ((now - start) * perMs).dp - 14.dp)
+                    .background(Theme.accent, androidx.compose.foundation.shape.RoundedCornerShape(8.dp)).padding(horizontal = 5.dp, vertical = 1.dp)) {
+                    Label(clockTime(now).replace(" AM", "").replace(" PM", "").replace(" am", "").replace(" pm", ""),
+                        size = 9.sp, weight = FontWeight.Bold, color = Theme.onAccent)
+                }
             }
         }
     }
@@ -774,8 +828,10 @@ private fun GuideHeader(title: String, start: Long, now: Long) {
  */
 @Composable
 internal fun GuideRow(model: AppModel, channel: Channel, playing: Boolean, start: Long, now: Long, modifier: Modifier,
-                      onLongClick: (() -> Unit)? = null, onFocus: () -> Unit, onClick: () -> Unit) {
-    val end = start + Guide.SPAN
+                      onLongClick: (() -> Unit)? = null, span: Long = Guide.SPAN, slideMs: (() -> Long)? = null,
+                      onFocus: () -> Unit, onClick: () -> Unit) {
+    // span: how much is laid out (more than shows when the phone's timeline slides it by slideMs, 2.91).
+    val end = start + span
     // Cut once per channel and guide window (it moves every half hour), not on every redraw of the row.
     val programmes = remember(channel.epgId, start, model.guide) { model.guide[channel.epgId].orEmpty().overlapping(start, end) }
     val shape = androidx.compose.foundation.shape.RoundedCornerShape(6.dp)
@@ -800,19 +856,24 @@ internal fun GuideRow(model: AppModel, channel: Channel, playing: Boolean, start
                 }
             }
             // The programmes, by time.
-            androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f).fillMaxHeight()) {
+            androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f).fillMaxHeight().clipToBounds()) {
                 val perMs = maxWidth.value / Guide.SPAN
+                // The programme on at the left edge when scrubbed later, else what's on now: the one lit on focus.
+                val at = maxOf(now, start)
                 if (programmes.isEmpty()) {
                     Box(Modifier.fillMaxSize().background(Theme.card, shape).padding(horizontal = 8.dp), contentAlignment = Alignment.CenterStart) {
                         Label("No guide information", size = 10.sp, color = Theme.muted)
                     }
                 }
+                // Everything laid out, moved along by the scrub (only a translation per frame: no new layout).
+                Box(Modifier.wrapContentWidth(Alignment.Start, unbounded = true).requiredWidth(maxWidth * (span.toFloat() / Guide.SPAN))
+                    .fillMaxHeight().then(if (slideMs != null) Modifier.graphicsLayer { translationX = -(slideMs() * perMs).dp.toPx() } else Modifier)) {
                 for (p in programmes) {
                     val s = maxOf(p.start, start)
                     val e = minOf(p.end, end)
                     val width = ((e - s) * perMs - 2f).coerceAtLeast(0f)
                     val isNow = p.start <= now && p.end > now
-                    val lit = focused && isNow
+                    val lit = focused && p.start <= at && p.end > at
                     val elapsed = ((now - s) * perMs).coerceIn(0f, width)
                     val sub = if (lit) androidx.compose.ui.graphics.Color(0xFF4A4F5C) else androidx.compose.ui.graphics.Color.White.copy(alpha = 0.78f)
                     // What's playing: an orange outline (the colour of the time line) around its channel and show.
@@ -823,14 +884,17 @@ internal fun GuideRow(model: AppModel, channel: Channel, playing: Boolean, start
                         Box(Modifier.width(elapsed.dp).fillMaxHeight()
                             .background(androidx.compose.ui.graphics.Color.Black.copy(alpha = if (lit) 0.07f else 0.28f)))
                         Column(Modifier.fillMaxHeight().padding(horizontal = 6.dp), verticalArrangement = Arrangement.Center) {
-                            Label(if (lit) "${clockTime(p.start)} – ${clockTime(p.end)}   ${Guide.left(p.end - now)}" else clockTime(p.start),
+                            Label(if (lit) "${clockTime(p.start)} – ${clockTime(p.end)}   ${if (isNow) Guide.left(p.end - now) else Guide.until(p.start - now)}"
+                                  else clockTime(p.start),
                                 size = 8.sp, color = sub)
                             Label(p.title, size = 10.sp, weight = if (lit) FontWeight.Bold else FontWeight.SemiBold,
                                 color = if (lit) Theme.bg else Theme.text, maxLines = 2)
                         }
                     }
                 }
-                Box(Modifier.offset(x = ((now - start) * perMs).dp - 1.dp).width(2.dp).fillMaxHeight().background(Theme.accent))
+                if (now in start..end)
+                    Box(Modifier.offset(x = ((now - start) * perMs).dp - 1.dp).width(2.dp).fillMaxHeight().background(Theme.accent))
+                }
             }
         }
     }

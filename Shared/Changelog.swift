@@ -74,6 +74,12 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.93", date: "2026-12-04", time: "11:05", title: "Scrub the EPG", changes: [
+            Change(text: "Right on a channel moves the EPG on half an hour at a time (hold it to keep going); Left moves it back, and Back jumps straight to now.", apps: tvAndroid),
+            Change(text: "Drag sideways on the timeline to scrub through the schedule; Now brings it back.", apps: [.ios, .android]),
+            Change(text: "Scrub the EPG by dragging the programmes or swiping sideways on the trackpad; the arrows and buttons still step half an hour.", apps: mac),
+            Change(text: "When the EPG shows another day, its first time says which day.", apps: everywhere),
+        ]),
         Release(version: "2.92", date: "2026-12-04", time: "10:45", title: "More than one account", changes: [
             Change(text: "Settings › Account › Add account saves another Xtream Codes login. Only one account is on at a time: switch one on in the Accounts list and the other goes off, its stream stops and that account's channels and guide download.", apps: everywhere),
             Change(text: "Remove an account that's off: hold it (TVs, Android phones), swipe it (iPhone) or click Remove (Mac). Signing out removes the account that's on and switches on the next saved one.", apps: everywhere),

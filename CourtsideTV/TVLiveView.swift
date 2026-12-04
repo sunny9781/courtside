@@ -137,6 +137,8 @@ struct TVLiveView: View {
                 // bottom); the schedule starts at the top.
                 categoryList(current?.id)
                     .focusSection()
+                    // While the guide is scrubbed later, left steps back in time instead of coming here (2.91).
+                    .disabled(nav.guideScrubbed)
                     .frame(width: TVLayout.sidebar)
                 .padding(.bottom, model.pinned != nil ? TVLayout.playerInset : TVLayout.margin)
                 Group {
@@ -146,7 +148,7 @@ struct TVLiveView: View {
                         // Its own view, redrawn only when what it shows changes (2.28): moving through the
                         // categories on the left no longer redraws the guide on every press.
                         TVGuideChannels(title: current?.name ?? "", channels: guideChannels,
-                                        playingID: playingChannel?.id)
+                                        playingID: playingChannel?.id, nav: nav)
                             .equatable()
                     }
                 }
@@ -516,7 +518,11 @@ struct TVGuideChannels: View, Equatable {
     let title: String
     let channels: [Channel]
     let playingID: Int?
+    /// Held, not watched: the guide mustn't redraw on every focus move elsewhere. Only told when scrubbing turns on/off.
+    let nav: TVNav
     @FocusState private var focusedChannel: Int?
+    /// 2.91: how far the timeline is scrubbed past now, in half hours (right +1, left -1, Back = 0).
+    @State private var shift = 0
     /// 2.88: favouriting (or hiding) a channel moves it to the top of the list (or out of it), and focus used to go
     /// with it. The selector stays where it was instead: on that channel if it's still there, otherwise on the next
     /// one (the previous one at the end), at the same height on screen.
@@ -535,15 +541,31 @@ struct TVGuideChannels: View, Equatable {
         a.title == b.title && a.playingID == b.playingID && a.channels.map(\.id) == b.channels.map(\.id)
     }
 
+    /// Moves the timeline (no animation, so each press shows at once). Tells the shell only when it turns on or off.
+    private func setShift(_ value: Int) {
+        if shift != value { shift = value }
+        let on = value > 0
+        if nav.guideScrubbed != on { nav.guideScrubbed = on }
+    }
+
+    /// The furthest it goes: the window's end stays within the last programme of the channels shown (half hours).
+    /// A few hundred dictionary lookups, only when right is pressed.
+    private func maxShift(_ now: Date) -> Int {
+        let last = channels.compactMap { model.guide[$0.epgID]?.last?.end }.max() ?? now
+        let end = TVGuide.windowStart(last)
+        let halves = Int(end.timeIntervalSince(TVGuide.windowStart(now)) / 1800) - Int(TVGuide.span / 1800)
+        return max(halves, 0)
+    }
+
     var body: some View {
         // Redrawn every minute so the time line and the guide's start move along.
         TimelineView(QuietSchedule(paused: model.behindFullScreen)) { context in
             let now = context.date
-            let start = TVGuide.windowStart(now)
+            let start = TVGuide.windowStart(now).addingTimeInterval(Double(shift) * 1800)
             ScrollViewReader { proxy in
             ScrollView(.vertical) {
                 LazyVStack(alignment: .leading, spacing: 6) {
-                    TVGuideHeader(title: title, start: start, now: now)
+                    TVGuideHeader(title: title, start: start, now: now, scrubbed: shift > 0)
                     ForEach(channels) { channel in
                         Button {
                             if model.pinned != nil {
@@ -608,6 +630,17 @@ struct TVGuideChannels: View, Equatable {
             }
             // 2.66: up on the first channel goes to the last, down on the last to the first.
             .onMoveCommand { direction in
+                // 2.91: right scrubs the timeline later, left back towards now (nothing is focusable to the right,
+                // and while scrubbed nothing to the left, so these arrive here). Held, the remote repeats them.
+                if direction == .right, focusedChannel != nil {
+                    let limit = maxShift(Date())
+                    if shift < limit { setShift(shift + 1) }
+                    return
+                }
+                if direction == .left, shift > 0 {
+                    setShift(shift - 1)
+                    return
+                }
                 guard channels.count > 1, let first = channels.first?.id, let last = channels.last?.id else { return }
                 let target: Int?
                 switch direction {
@@ -624,6 +657,11 @@ struct TVGuideChannels: View, Equatable {
             }
             }
         }
+        // Back on a scrubbed guide: back to now, on the same channel.
+        .onReceive(NotificationCenter.default.publisher(for: .tvGuideNow)) { _ in setShift(0) }
+        // Another category starts at now; leaving the EPG lets the rail and the categories take focus again.
+        .onChange(of: title) { setShift(0) }
+        .onDisappear { setShift(0) }
         // Back from full screen: focus goes back to the channel you were watching.
         .onChange(of: model.nowPlaying == nil) {
             guard model.nowPlaying == nil, let id = model.lastPlayedChannelID, channels.contains(where: { $0.id == id }) else { return }
@@ -774,6 +812,12 @@ enum TVGuide {
         let m = max(Int(seconds / 60), 0)
         return m >= 60 ? "\(m / 60)h \(m % 60)m left" : "\(m)m left"
     }
+
+    /// How long until a later programme starts: "in 2h 10m" (2.91, scrubbed guide).
+    static func until(_ seconds: TimeInterval) -> String {
+        let m = max(Int(seconds / 60), 0)
+        return m >= 60 ? "in \(m / 60)h \(m % 60)m" : "in \(m)m"
+    }
 }
 
 /// Times along the top of the guide, with the current time in a pill over the line.
@@ -781,32 +825,45 @@ struct TVGuideHeader: View {
     let title: String
     let start: Date
     let now: Date
+    /// Scrubbed later than now (2.91): a "◀ Now" hint (Back), and the day before the first time when it's not today.
+    var scrubbed = false
 
     var body: some View {
         HStack(spacing: TVGuide.gap) {
-            Text(title)
-                .font(.system(size: 19, weight: .bold))
-                .foregroundStyle(Theme.muted)
-                .lineLimit(1)
-                .frame(width: TVGuide.channelWidth, alignment: .leading)
+            HStack(spacing: 8) {
+                Text(title)
+                    .lineLimit(1)
+                if scrubbed {
+                    Spacer(minLength: 0)
+                    Text("◀ Now").fixedSize()
+                }
+            }
+            .font(.system(size: 19, weight: .bold))
+            .foregroundStyle(Theme.muted)
+            .frame(width: TVGuide.channelWidth, alignment: .leading)
             GeometryReader { geo in
                 let perSecond = geo.size.width / TVGuide.span
+                let otherDay = !Calendar.current.isDate(start, inSameDayAs: now)
                 ZStack(alignment: .topLeading) {
                     ForEach(0..<5, id: \.self) { i in
-                        Text(TVGuide.time(start.addingTimeInterval(Double(i) * 1800)))
-                            .font(.system(size: 19, weight: .medium))
+                        let t = start.addingTimeInterval(Double(i) * 1800)
+                        Text(i == 0 && otherDay ? "\(t.formatted(.dateTime.weekday(.abbreviated))) \(TVGuide.time(t))" : TVGuide.time(t))
+                            .font(.system(size: 19, weight: i == 0 && otherDay ? .bold : .medium))
                             .foregroundStyle(Theme.muted)
+                            .fixedSize()
                             .offset(x: CGFloat(i) * 1800 * perSecond)
                     }
-                    Text(now.formatted(date: .omitted, time: .shortened).replacingOccurrences(of: " AM", with: "")
-                        .replacingOccurrences(of: " PM", with: ""))
-                        .font(.system(size: 17, weight: .bold))
-                        .foregroundStyle(Theme.onAccent)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 3)
-                        .background(Capsule().fill(Theme.accent))
-                        .fixedSize()
-                        .offset(x: now.timeIntervalSince(start) * perSecond - 28, y: -2)
+                    if now >= start && now <= start.addingTimeInterval(TVGuide.span) {
+                        Text(now.formatted(date: .omitted, time: .shortened).replacingOccurrences(of: " AM", with: "")
+                            .replacingOccurrences(of: " PM", with: ""))
+                            .font(.system(size: 17, weight: .bold))
+                            .foregroundStyle(Theme.onAccent)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 3)
+                            .background(Capsule().fill(Theme.accent))
+                            .fixedSize()
+                            .offset(x: now.timeIntervalSince(start) * perSecond - 28, y: -2)
+                    }
                 }
             }
         }
@@ -844,10 +901,13 @@ struct TVGuideRow: View {
                     ForEach(programmes, id: \.self) { p in
                         cell(p, perSecond: perSecond, height: geo.size.height)
                     }
-                    Rectangle()
-                        .fill(Theme.accent)
-                        .frame(width: 3, height: geo.size.height)
-                        .offset(x: now.timeIntervalSince(start) * perSecond - 1)
+                    // The current time, when it's in view (not once scrubbed later, 2.91).
+                    if now >= start && now <= end {
+                        Rectangle()
+                            .fill(Theme.accent)
+                            .frame(width: 3, height: geo.size.height)
+                            .offset(x: now.timeIntervalSince(start) * perSecond - 1)
+                    }
                 }
             }
         }
@@ -887,7 +947,10 @@ struct TVGuideRow: View {
         let e = min(p.end, start.addingTimeInterval(TVGuide.span))
         let width = max(e.timeIntervalSince(s) * perSecond - TVGuide.gap / 2, 0)
         let isNow = p.start <= now && p.end > now
-        let lit = focused && isNow
+        // The row you're on lights what's on at the left edge of the window (now, or later once scrubbed, 2.91).
+        let at = max(now, start)
+        let isAt = p.start <= at && p.end > at
+        let lit = focused && isAt
         let colour = TVGuide.fill(title: p.title, channel: channel, games: model.games)
         let sub = lit ? Color(hex: 0x4A4F5C) : Color.white.opacity(0.78)
         let elapsed = min(max(now.timeIntervalSince(s) * perSecond, 0), width)
@@ -898,8 +961,10 @@ struct TVGuideRow: View {
             // Times on top, then the title over up to two lines (three on the row you're on).
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 12) {
-                    Text(focused && isNow ? "\(TVGuide.time(p.start)) – \(TVGuide.time(p.end))" : TVGuide.time(p.start))
-                    if focused && isNow { Text(TVGuide.left(p.end.timeIntervalSince(now))) }
+                    Text(lit ? "\(TVGuide.time(p.start)) – \(TVGuide.time(p.end))" : TVGuide.time(p.start))
+                    if lit {
+                        Text(isNow ? TVGuide.left(p.end.timeIntervalSince(now)) : TVGuide.until(p.start.timeIntervalSince(now)))
+                    }
                 }
                 .font(.system(size: 16))
                 .foregroundStyle(sub)

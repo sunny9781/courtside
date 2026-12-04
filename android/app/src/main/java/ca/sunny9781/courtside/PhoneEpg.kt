@@ -18,6 +18,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -271,7 +275,8 @@ private fun EpgBottomBar(model: AppModel, search: String, setSearch: (String) ->
 
 /**
  * Sideways on a category: the guide as a timeline (two and a half hours from the last half hour), coloured by sport,
- * with an orange line at the current time. Tap a row to play it (again for full screen).
+ * with an orange line at the current time. Tap a row to play it (again for full screen). Drag sideways to scrub it
+ * later (2.91); Now brings it back.
  */
 @Composable
 private fun PhoneTimeline(model: AppModel, channels: List<Channel>, playing: Int?, onTap: (Channel) -> Unit) {
@@ -282,19 +287,49 @@ private fun PhoneTimeline(model: AppModel, channels: List<Channel>, playing: Int
         now = System.currentTimeMillis()
         while (true) { delay(30_000); now = System.currentTimeMillis() }
     }
-    val start = Guide.windowStart(now)
-    Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
-        Row(Modifier.fillMaxWidth().height(22.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            Spacer(Modifier.width(Guide.channelWidth))
-            BoxWithConstraints(Modifier.weight(1f).fillMaxHeight()) {
-                val perMs = maxWidth.value / Guide.SPAN
-                for (i in 0 until 5) Label(clockTime(start + i * 30 * 60_000L), size = 11.sp, weight = FontWeight.SemiBold, color = Theme.muted,
-                    modifier = Modifier.offset(x = (i * 30 * 60_000L * perMs).dp))
+    // Where the scrub is: the time at the guide's left edge (0 = now). Changes every frame of a drag, but only the
+    // half hour it's in (base) recomposes the rows; the rest is a translation inside each row.
+    val scrub = remember { mutableLongStateOf(0L) }
+    val nowRef by rememberUpdatedState(now)
+    val base by remember { derivedStateOf { Guide.windowStart(maxOf(scrub.longValue, Guide.windowStart(nowRef))) } }
+    val slide: () -> Long = { maxOf(scrub.longValue, Guide.windowStart(nowRef)) - base }
+    val scrubbed by remember { derivedStateOf { scrub.longValue > Guide.windowStart(nowRef) } }
+    LaunchedEffect(channels) { scrub.longValue = 0L }
+    val span = Guide.SPAN + 60 * 60_000L
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
+        val pxPerMs = with(density) { (maxWidth - Guide.channelWidth - 4.dp).toPx() } / Guide.SPAN
+        var limit by remember { mutableLongStateOf(0L) }
+        Column(Modifier.fillMaxSize().pointerInput(channels) {
+            detectHorizontalDragGestures(onDragStart = {
+                limit = Guide.latestStart(model, channels, nowRef)
+                if (scrub.longValue < Guide.windowStart(nowRef)) scrub.longValue = Guide.windowStart(nowRef)
+            }) { change, dx ->
+                change.consume()
+                scrub.longValue = (scrub.longValue - (dx / pxPerMs).toLong()).coerceIn(Guide.windowStart(nowRef), maxOf(limit, Guide.windowStart(nowRef)))
             }
-        }
-        LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(4.dp), contentPadding = PaddingValues(bottom = 20.dp)) {
-            items(channels, key = { it.id }) { ch ->
-                GuideRow(model, ch, ch.id == playing, start, now, Modifier, onFocus = {}) { onTap(ch) }
+        }) {
+            Row(Modifier.fillMaxWidth().height(22.dp), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.width(Guide.channelWidth), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    val day = Guide.dayIfNotToday(base, now)
+                    if (day.isNotEmpty()) Label(day, size = 11.sp, weight = FontWeight.Bold, color = Theme.text)
+                    if (scrubbed) Box(Modifier.clip(RoundedCornerShape(10.dp)).background(Theme.accent)
+                        .clickable { scrub.longValue = 0L }.padding(horizontal = 10.dp, vertical = 2.dp)) {
+                        Label("Now", size = 11.sp, weight = FontWeight.Bold, color = Theme.onAccent)
+                    }
+                }
+                BoxWithConstraints(Modifier.weight(1f).fillMaxHeight().clipToBounds()) {
+                    val perMs = maxWidth.value / Guide.SPAN
+                    Box(Modifier.fillMaxSize().graphicsLayer { translationX = -slide() * pxPerMs }) {
+                        for (i in 0 until 7) Label(clockTime(base + i * Guide.STEP), size = 11.sp, weight = FontWeight.SemiBold, color = Theme.muted,
+                            modifier = Modifier.offset(x = (i * Guide.STEP * perMs).dp))
+                    }
+                }
+            }
+            LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(4.dp), contentPadding = PaddingValues(bottom = 20.dp)) {
+                items(channels, key = { it.id }) { ch ->
+                    GuideRow(model, ch, ch.id == playing, base, now, Modifier, span = span, slideMs = slide, onFocus = {}) { onTap(ch) }
+                }
             }
         }
     }

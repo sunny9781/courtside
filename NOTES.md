@@ -487,3 +487,13 @@ Sports IPTV app for Xtream Codes providers. Repo `sunny9781/courtside` (public).
   an auto-pick shows no picture in 7 s. Tile 2 records no reliability stats yet.
 - Works on the Shield. 2.34: Chromecast struggled with two tiles; on `slowDevice` the auto-pick ranks 720p > SD > 1080p
   and a 1080p tile 1 moves to a 720p stream of its game (closed first). Lite devices keep multiview off by default.
+
+## EPG scrubbing (2.93)
+- TVs: Right on a guide row = +30 min (`shift`, half hours), Left = back while shifted (at 0 Left leaves as before),
+  Back = now. Max shift: window end reaches the last programme of the shown channels (`Guide.latestStart`, Android).
+  Apple TV: `@State shift` inside TVGuideChannels (still `.equatable()`); `TVNav.guideScrubbed` disables the rail,
+  pinned strip and categories so Left reaches `onMoveCommand`; Back posts `.tvGuideNow`.
+- Focused row lights the programme on at max(now, window start); "in 2h 10m" when it's later.
+- Phones (iPhone `IOSGuideTimeline`, Android `PhoneTimeline`) and Mac (`GuideView`: drag, trackpad sideways,
+  shift+wheel via `ScrubWheel`): continuous. Rows lay out base half hour .. +3.5 h once and only translate
+  (graphicsLayer / .offset) until the scrub crosses a half hour. Now button returns. Header shows the day if not today.

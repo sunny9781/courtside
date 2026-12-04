@@ -69,6 +69,10 @@ final class TVNav: ObservableObject {
     /// Each tab remembers where you were: the Settings section and the EPG groups you'd opened.
     @Published var settingsSection = "Account"
     @Published var guidePath: [String] = []
+    /// The EPG timeline is scrubbed later than now (2.91): left steps back in time instead of leaving the guide, so
+    /// the rail, the corner player and the category list can't take focus meanwhile. Set only when it turns on or
+    /// off, not on every step.
+    @Published var guideScrubbed = false
     /// Back steps out one level: from a page to its left column's selected row, from the left column up to the
     /// tabs. These ask the screen (or the tabs) to take focus.
     @Published var sideRequest = 0
@@ -197,6 +201,8 @@ struct TVShell: View {
                     .padding(.leading, TVLayout.rail)
                     .padding(.bottom, TVLayout.margin + TVLayout.barHeight)
                     .focusSection()
+                    // While the EPG is scrubbed, left steps back in time rather than landing on the player.
+                    .disabled(nav.guideScrubbed)
                     .transition(.opacity)
             }
             // The rail stays slim, icons only (2.38), so the player stays in view.
@@ -204,7 +210,7 @@ struct TVShell: View {
                 .frame(maxHeight: .infinity, alignment: .top)
                 // Leaving full screen: focus goes back into the page (the screen you were on, then the stream you
                 // watched), not to the rail, which tvOS sometimes picked first as the screen came back.
-                .disabled(model.nowPlaying != nil || leavingFullScreen)
+                .disabled(model.nowPlaying != nil || leavingFullScreen || nav.guideScrubbed)
         }
         .onChange(of: model.nowPlaying == nil) {
             guard model.nowPlaying == nil else { return }
@@ -251,6 +257,10 @@ struct TVShell: View {
     /// the tabs → Home's tab → leaves the app. A game screen goes back to its card first.
     private var exitAction: (() -> Void)? {
         if nav.tab == .home && !nav.homePath.isEmpty && nav.zone != .tabs { return { nav.homePath.removeLast() } }
+        // EPG scrubbed later (2.91): Back first goes back to now, staying on the channel.
+        if nav.tab == .epg && nav.guideScrubbed && nav.zone == .page {
+            return { NotificationCenter.default.post(name: .tvGuideNow, object: nil) }
+        }
         switch nav.zone {
         case .page: return { nav.sideRequest += 1 }
         case .side where nav.tab == .home && nav.leaguesFocused: return { nav.sportRequest += 1 }
@@ -279,6 +289,8 @@ struct TVShell: View {
 
 extension Notification.Name {
     static let tvSwitchTab = Notification.Name("tvSwitchTab")
+    /// Back on a scrubbed EPG: the timeline goes back to now.
+    static let tvGuideNow = Notification.Name("tvGuideNow")
 }
 
 /// "1.22"
