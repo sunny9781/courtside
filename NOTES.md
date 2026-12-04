@@ -34,6 +34,19 @@ Read this at the start of a session. Keep it short and current.
 - Scores still come from ESPN directly during closed testing; plan: move them behind our own small server and switch
   that to a licensed API before production. Full plan: claude.ai project doc `claude/gridlinetv-plan.md`.
 
+## 2.96 M3U playlist login (all apps, Sunny)
+- An M3U account is an `XtreamCredentials` / Android `Credentials` with `kind = "m3u"`, server = playlist URL,
+  username "m3u", password "", `guide` = optional XMLTV URL; saved/switched like any 2.92 account.
+- Parser: Swift `enum M3U` in Shared/XtreamClient.swift, Android `M3u.kt`. Live entries only (skips /movie/, /series/,
+  .mp4/.mkv…). Categories = group-title ("Other"), epgID = tvg-id, channel id = FNV-1a of group|title|tvg-id (same on
+  both platforms, stable for favourites). `Channel.url` holds the entry's stream address. Header url-tvg/x-tvg-url is
+  remembered per account (`m3uGuide.<hash>`) and used when no guide address is set; .gz guides are unpacked.
+- `XtreamClient` branches on `creds.isM3U`: login = download playlist; no account info (`AccountInfo.m3u`), so the
+  connection count/expiry are hidden and multiview doesn't check free connections. iPhone (AVPlayer) tries a ".ts"
+  address as ".m3u8". Logs name M3U streams by channel id (`M3U.note/channelID`), never by address.
+- Phone setup page (TV/Mac QR) has Xtream / M3U tabs (kind=m3u, playlist, guide).
+- No catch-up/VOD anywhere in the app, so nothing lost there; M3U can't give connection counts or expiry.
+
 ## 2.95 Settings › Tips (all apps, Sunny)
 - A Tips section (before Changelog) lists the shortcuts that aren't obvious, per device: `Shared/Tips.swift`
   (`Tips.forThisApp`: tv / mac / ios lists) and android `Tips.kt` (`Tips.tv`, `Tips.phone(tablet)`).
