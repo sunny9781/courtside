@@ -9,6 +9,10 @@ import UIKit
 @MainActor
 final class AppModel: ObservableObject {
     @Published var credentials: XtreamCredentials?
+    /// Saved logins (2.91), the one switched on (`credentials`) included. Only one is on at a time.
+    @Published private(set) var accounts: [XtreamCredentials] = []
+    /// An account is being switched on (Settings shows it until its channels start downloading).
+    @Published private(set) var switchingAccount = false
     @Published var account: AccountInfo?
     @Published var categories: [ChannelCategory] = []
     @Published var categoryTree: [CategoryGrouping.Node] = []
@@ -115,6 +119,7 @@ final class AppModel: ObservableObject {
 
     init() {
         credentials = CredentialStore.load()
+        accounts = CredentialStore.loadAccounts().filter { $0.server != "demo" }
         #if os(macOS)
         let becameActive = NSApplication.didBecomeActiveNotification
         #else
@@ -248,6 +253,7 @@ final class AppModel: ObservableObject {
         }
         CredentialStore.save(creds)
         credentials = creds
+        keepAccount(creds)
         return nil
     }
 
@@ -261,25 +267,99 @@ final class AppModel: ObservableObject {
         } catch {
             return error.localizedDescription
         }
-        let sameAccount = creds.server == credentials?.server && creds.username == credentials?.username
-        if !sameAccount { signOut() }
+        let old = credentials
+        let sameAccount = creds.sameAccount(as: old)
+        if !sameAccount { clearAccountData() }
         CredentialStore.save(creds)
         credentials = creds
         account = fresh
+        keepAccount(creds, replacing: old)
         if !sameAccount { await refresh(force: true) }
         return nil
     }
 
+    /// Settings › Account › Add account (2.91): checks the login and saves it switched off (the current one stays on).
+    func addAccount(server: String, username: String, password: String) async -> String? {
+        let creds = XtreamCredentials(server: server, username: username, password: password)
+        do {
+            _ = try await XtreamClient(creds: creds).login()
+        } catch {
+            return error.localizedDescription
+        }
+        if creds.sameAccount(as: credentials) {
+            CredentialStore.save(creds)
+            credentials = creds
+        }
+        keepAccount(creds)
+        return nil
+    }
+
+    /// Switches a saved account on (2.91). Only one is on at a time, so the current one goes off: its stream stops
+    /// and the other account's channels and guide download fresh.
+    func switchAccount(to creds: XtreamCredentials) async {
+        guard !creds.sameAccount(as: credentials), !switchingAccount else { return }
+        switchingAccount = true
+        defer { switchingAccount = false }
+        Multiview.shared.end(model: self)
+        nowPlaying = nil
+        pinned = nil
+        PlaybackController.shared.stop()
+        // A download already under way for the old account finishes first, so none of its channels land in the new one.
+        guideTask?.cancel()
+        _ = await guideTask?.value
+        var waited = 0
+        while (isLoading || checkingChannels) && waited < 1200 {
+            try? await Task.sleep(for: .milliseconds(100))
+            waited += 1
+        }
+        clearAccountData()
+        CredentialStore.save(creds)
+        credentials = creds
+        await refresh(force: true)
+    }
+
+    /// Removes a saved account that isn't on.
+    func removeAccount(_ creds: XtreamCredentials) {
+        guard !creds.sameAccount(as: credentials) else { return }
+        accounts.removeAll { $0.sameAccount(as: creds) }
+        CredentialStore.saveAccounts(accounts)
+    }
+
+    /// Adds or updates a saved login, keeping its place in the list.
+    private func keepAccount(_ creds: XtreamCredentials, replacing old: XtreamCredentials? = nil) {
+        guard creds.server != "demo" else { return }
+        if let i = accounts.firstIndex(where: { $0.sameAccount(as: old) || $0.sameAccount(as: creds) }) {
+            accounts[i] = creds
+        } else {
+            accounts.append(creds)
+        }
+        var seen = Set<String>()
+        accounts = accounts.filter { seen.insert($0.server + "|" + $0.username).inserted }
+        CredentialStore.saveAccounts(accounts)
+    }
+
+    /// Signs out of the account that's on and forgets it; the next saved account (if any) switches on.
     func signOut() {
+        let old = credentials
+        clearAccountData()
+        CredentialStore.delete()
+        credentials = nil
+        accounts.removeAll { $0.sameAccount(as: old) }
+        CredentialStore.saveAccounts(accounts)
+        if let next = accounts.first {
+            Task { await switchAccount(to: next) }
+        }
+    }
+
+    /// Everything downloaded for the account that's on: channels, guide, games and the stream.
+    private func clearAccountData() {
         scoreTask?.cancel()
         guideTask?.cancel()
         accountTask?.cancel()
-        CredentialStore.delete()
         try? FileManager.default.removeItem(at: Self.guideFile)
         try? FileManager.default.removeItem(at: Self.savedGuideFile)
         try? FileManager.default.removeItem(at: Self.channelsFile)
         savedAt = nil
-        credentials = nil
         account = nil
         categories = []
         categoryTree = []
@@ -293,7 +373,11 @@ final class AppModel: ObservableObject {
         guideLinks = [:]
         extraBroadcasts = [:]
         indexed = []
+        rawCategories = []
+        rawChannels = []
+        Multiview.shared.end(model: self)
         nowPlaying = nil
+        pinned = nil
         PlaybackController.shared.stop()
         errorMessage = nil
         lastRefresh = nil

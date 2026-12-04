@@ -4,6 +4,8 @@ struct LoginView: View {
     @EnvironmentObject var model: AppModel
     /// Settings › Account › Edit account: starts filled in, and saves instead of signing in.
     var editing: XtreamCredentials? = nil
+    /// Settings › Account › Add account (2.91): saves another login, switched off.
+    var adding = false
     var onDone: (() -> Void)? = nil
     @State private var server = ""
     @State private var username = ""
@@ -24,7 +26,8 @@ struct LoginView: View {
                 }
                 .font(Theme.display(28))
 
-                Text(editing == nil ? "Sign in with your Xtream Codes details. They're saved privately on this Mac and never leave it."
+                Text(adding ? "Add another Xtream Codes login. It's saved switched off; turn it on in Settings › Account."
+                     : editing == nil ? "Sign in with your Xtream Codes details. They're saved privately on this Mac and never leave it."
                                     : "Change your Xtream Codes details. They're checked before they're saved.")
                     .font(.system(size: 14))
                     .foregroundStyle(Theme.muted)
@@ -43,7 +46,7 @@ struct LoginView: View {
                 }
 
                 HStack(spacing: 12) {
-                    Button(editing == nil ? "Sign in" : "Save") {
+                    Button(adding ? "Add account" : editing == nil ? "Sign in" : "Save") {
                         Task { await signIn() }
                     }
                     .buttonStyle(AccentButtonStyle())
@@ -74,6 +77,13 @@ struct LoginView: View {
 
     private func signIn() async {
         busy = true
+        if adding {
+            message = await model.addAccount(server: server.trimmingCharacters(in: .whitespaces),
+                                             username: username.trimmingCharacters(in: .whitespaces), password: password)
+            busy = false
+            if message == nil { onDone?() }
+            return
+        }
         if editing != nil {
             message = await model.updateAccount(server: server.trimmingCharacters(in: .whitespaces),
                                                 username: username.trimmingCharacters(in: .whitespaces), password: password)

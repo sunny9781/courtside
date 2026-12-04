@@ -18,6 +18,7 @@ struct IOSSettingsView: View {
     @State private var confirmSignOut = false
     @State private var castNote: String?
     @State private var editingAccount = false
+    @State private var addingAccount = false
     /// The section showing; the bar at the bottom switches it (like Home's sports), so nothing needs long scrolling.
     @State private var section: SettingsSection = .account
     @State private var barWidth: CGFloat = 390
@@ -46,10 +47,33 @@ struct IOSSettingsView: View {
                     LabeledContent("Status", value: model.account?.status ?? "–")
                     LabeledContent("Expires", value: model.account?.expires?.formatted(date: .long, time: .omitted) ?? "No expiry date")
                     LabeledContent("Connections", value: connections)
+                    Button("Add account") { addingAccount = true }
                     Button("Edit account") { editingAccount = true }
                     HStack {
                         Spacer()
                         Button("Sign out", role: .destructive) { confirmSignOut = true }
+                    }
+                }
+                // Saved accounts (2.91): only one is on at a time; switching one on turns the other off.
+                if model.accounts.count > 1 {
+                    Section {
+                        ForEach(model.accounts) { acct in
+                            let on = acct.sameAccount(as: model.credentials)
+                            Toggle(isOn: Binding(get: { on }, set: { if $0 { Task { await model.switchAccount(to: acct) } } })) {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(acct.username)
+                                    Text(acct.host).font(.caption).foregroundStyle(Theme.muted)
+                                }
+                            }
+                            .disabled(on || model.switchingAccount)
+                            .swipeActions {
+                                if !on { Button("Remove", role: .destructive) { model.removeAccount(acct) } }
+                            }
+                        }
+                    } header: {
+                        Text("Accounts")
+                    } footer: {
+                        Text("Only one account is on at a time. Swipe left on one that's off to remove it.")
                     }
                 }
 
@@ -178,9 +202,15 @@ struct IOSSettingsView: View {
             .toolbar(.hidden, for: .navigationBar)
             .confirmationDialog("Sign out of Courtside?", isPresented: $confirmSignOut, titleVisibility: .visible) {
                 Button("Sign out", role: .destructive) { model.signOut() }
+            } message: {
+                if model.accounts.count > 1 { Text("This login is removed and your next saved account switches on.") }
             }
             .sheet(isPresented: $editingAccount) {
                 IOSLoginView(editing: model.credentials) { editingAccount = false }
+                    .environmentObject(model)
+            }
+            .sheet(isPresented: $addingAccount) {
+                IOSLoginView(adding: true) { addingAccount = false }
                     .environmentObject(model)
             }
         }
@@ -294,6 +324,8 @@ struct IOSLoginView: View {
     @EnvironmentObject var model: AppModel
     /// Settings › Account › Edit account: starts filled in, and saves instead of signing in.
     var editing: XtreamCredentials? = nil
+    /// Settings › Account › Add account (2.91): saves another login, switched off.
+    var adding = false
     var onDone: (() -> Void)? = nil
     @State private var server = ""
     @State private var username = ""
@@ -309,7 +341,8 @@ struct IOSLoginView: View {
                     .foregroundStyle(Theme.accent)
                     .padding(.top, 60)
                 Text("Courtside").font(.largeTitle.bold()).foregroundStyle(Theme.text)
-                Text(editing == nil ? "Sign in with your IPTV provider's Xtream Codes login." : "Change your Xtream Codes login.")
+                Text(adding ? "Add another Xtream Codes login. It's saved switched off; turn it on in Settings › Account."
+                     : editing == nil ? "Sign in with your IPTV provider's Xtream Codes login." : "Change your Xtream Codes login.")
                     .font(.subheadline)
                     .foregroundStyle(Theme.muted)
                     .multilineTextAlignment(.center)
@@ -333,7 +366,8 @@ struct IOSLoginView: View {
                     Task {
                         working = true
                         let s = server.trimmingCharacters(in: .whitespaces), u = username.trimmingCharacters(in: .whitespaces)
-                        error = editing == nil ? await model.signIn(server: s, username: u, password: password)
+                        error = adding ? await model.addAccount(server: s, username: u, password: password)
+                              : editing == nil ? await model.signIn(server: s, username: u, password: password)
                                                : await model.updateAccount(server: s, username: u, password: password)
                         working = false
                         if error == nil { onDone?() }
@@ -341,7 +375,7 @@ struct IOSLoginView: View {
                 } label: {
                     HStack {
                         if working { ProgressView().tint(Theme.onAccent) }
-                        Text(working ? (editing == nil ? "Signing in…" : "Checking…") : (editing == nil ? "Sign in" : "Save")).bold()
+                        Text(working ? (editing == nil && !adding ? "Signing in…" : "Checking…") : (adding ? "Add account" : editing == nil ? "Sign in" : "Save")).bold()
                     }
                     .frame(maxWidth: .infinity)
                     .frame(height: 50)

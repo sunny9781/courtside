@@ -4,6 +4,8 @@ struct TVLoginView: View {
     @EnvironmentObject var model: AppModel
     /// Settings › Account › Edit account: starts filled in, and saves instead of signing in.
     var editing: XtreamCredentials? = nil
+    /// Settings › Account › Add account (2.91): saves another login, switched off.
+    var adding = false
     var onDone: (() -> Void)? = nil
     @State private var server = ""
     @State private var username = ""
@@ -33,7 +35,7 @@ struct TVLoginView: View {
             Text("Courtside")
                 .font(.system(size: 64, weight: .bold))
                 .foregroundStyle(Theme.text)
-            Text(editing == nil ? "Sign in with your IPTV provider's Xtream Codes login." : "Change your Xtream Codes login.")
+            Text(adding ? "Add another Xtream Codes login. It's saved switched off." : editing == nil ? "Sign in with your IPTV provider's Xtream Codes login." : "Change your Xtream Codes login.")
                 .font(.system(size: 26))
                 .foregroundStyle(Theme.muted)
 
@@ -60,7 +62,7 @@ struct TVLoginView: View {
             } label: {
                 HStack(spacing: 16) {
                     if working { ProgressView() }
-                    Text(working ? (editing == nil ? "Signing in…" : "Checking…") : (editing == nil ? "Sign in" : "Save"))
+                    Text(working ? (editing == nil && !adding ? "Signing in…" : "Checking…") : (adding ? "Add account" : editing == nil ? "Sign in" : "Save"))
                 }
                 .frame(width: 360)
             }
@@ -74,7 +76,9 @@ struct TVLoginView: View {
 
     /// Details sent from the phone: signs in (or saves, when editing) the same way the form does.
     private func phoneLogin(_ creds: XtreamCredentials) async -> String? {
-        let error = editing == nil
+        let error = adding
+            ? await model.addAccount(server: creds.server, username: creds.username, password: creds.password)
+            : editing == nil
             ? await model.signIn(server: creds.server, username: creds.username, password: creds.password)
             : await model.updateAccount(server: creds.server, username: creds.username, password: creds.password)
         if error == nil { onDone?() }
@@ -84,7 +88,8 @@ struct TVLoginView: View {
     private func signIn() async {
         working = true
         let s = server.trimmingCharacters(in: .whitespaces), u = username.trimmingCharacters(in: .whitespaces)
-        error = editing == nil ? await model.signIn(server: s, username: u, password: password)
+        error = adding ? await model.addAccount(server: s, username: u, password: password)
+              : editing == nil ? await model.signIn(server: s, username: u, password: password)
                                : await model.updateAccount(server: s, username: u, password: password)
         working = false
         if error == nil { onDone?() }

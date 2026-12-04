@@ -75,6 +75,7 @@ fun PhoneApp(model: AppModel) {
         when {
             model.credentials == null -> PhoneLogin(model)
             model.editingAccount -> PhoneLogin(model, model.credentials) { model.editingAccount = false }
+            model.addingAccount -> PhoneLogin(model, adding = true) { model.addingAccount = false }
             else -> PhoneShell(model)
         }
     }
@@ -477,7 +478,7 @@ private fun PhoneFullScreen(model: AppModel, item: NowPlaying) {
 // MARK: Sign in
 
 @Composable
-fun PhoneLogin(model: AppModel, editing: Credentials? = null, onDone: (() -> Unit)? = null) {
+fun PhoneLogin(model: AppModel, editing: Credentials? = null, adding: Boolean = false, onDone: (() -> Unit)? = null) {
     var server by remember { mutableStateOf(editing?.server ?: "") }
     var username by remember { mutableStateOf(editing?.username ?: "") }
     var password by remember { mutableStateOf(editing?.password ?: "") }
@@ -491,7 +492,7 @@ fun PhoneLogin(model: AppModel, editing: Credentials? = null, onDone: (() -> Uni
         error = null
         scope.launch {
             val creds = Credentials(server.trim(), username.trim(), password)
-            error = if (editing == null) model.signIn(creds) else model.updateAccount(creds)
+            error = when { adding -> model.addAccount(creds); editing == null -> model.signIn(creds); else -> model.updateAccount(creds) }
             working = false
             if (error == null) onDone?.invoke()
         }
@@ -501,7 +502,7 @@ fun PhoneLogin(model: AppModel, editing: Credentials? = null, onDone: (() -> Uni
         Spacer(Modifier.height(40.dp))
         androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.ic_ball), null, modifier = Modifier.size(96.dp))
         Label(BuildConfig.APP_NAME, size = 32.sp, weight = FontWeight.Bold)
-        Label(if (editing == null) "Sign in with your IPTV provider's Xtream Codes login." else "Change your Xtream Codes login.",
+        Label(if (adding) "Add another Xtream Codes login. It's saved switched off; turn it on in Settings › Account." else if (editing == null) "Sign in with your IPTV provider's Xtream Codes login." else "Change your Xtream Codes login.",
             size = 14.sp, color = Theme.muted, maxLines = 2, align = androidx.compose.ui.text.style.TextAlign.Center)
         Spacer(Modifier.height(4.dp))
         Column(Modifier.widthIn(max = 460.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -512,7 +513,7 @@ fun PhoneLogin(model: AppModel, editing: Credentials? = null, onDone: (() -> Uni
             Box(Modifier.fillMaxWidth().height(50.dp).clip(RoundedCornerShape(12.dp)).background(Theme.accent)
                 .alpha(if (ready || working) 1f else 0.5f).clickable(enabled = ready) { submit() },
                 contentAlignment = Alignment.Center) {
-                Label(if (working) (if (editing == null) "Signing in…" else "Checking…") else (if (editing == null) "Sign in" else "Save"),
+                Label(if (working) (if (editing == null && !adding) "Signing in…" else "Checking…") else (if (adding) "Add account" else if (editing == null) "Sign in" else "Save"),
                     size = 16.sp, weight = FontWeight.Bold, color = Theme.onAccent)
             }
             if (onDone != null) Box(Modifier.fillMaxWidth().clickable { onDone() }.padding(10.dp), contentAlignment = Alignment.Center) {

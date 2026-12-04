@@ -74,6 +74,10 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.91", date: "2026-12-04", time: "10:25", title: "More than one account", changes: [
+            Change(text: "Settings › Account › Add account saves another Xtream Codes login. Only one account is on at a time: switch one on in the Accounts list and the other goes off, its stream stops and that account's channels and guide download.", apps: everywhere),
+            Change(text: "Remove an account that's off: hold it (TVs, Android phones), swipe it (iPhone) or click Remove (Mac). Signing out removes the account that's on and switches on the next saved one.", apps: everywhere),
+        ]),
         Release(version: "2.90", date: "2026-12-03", time: "19:55", title: "Right frame rates on iPhone", changes: [
             Change(text: "Fixed fps badges like \"1 fps\" and \"6 fps\" on 30 and 60 fps channels: the frame rate now comes from the stream itself, or is counted only once the picture has played steadily for a few seconds. Wrong ones saved earlier are cleared.", apps: ios),
         ]),
