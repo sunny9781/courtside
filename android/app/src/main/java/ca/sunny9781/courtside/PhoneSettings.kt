@@ -28,7 +28,8 @@ import java.util.Date
 
 private enum class PhoneSection(val title: String, val icon: ImageVector) {
     ACCOUNT("Account", Icons.Filled.AccountCircle), PLAYBACK("Playback", Icons.Filled.Slideshow),
-    GENERAL("General", Icons.Filled.Tune), HIDDEN("Hidden", Icons.Filled.VisibilityOff), CHANGELOG("Changelog", Icons.Filled.AutoAwesome)
+    GENERAL("General", Icons.Filled.Tune), HIDDEN("Hidden", Icons.Filled.VisibilityOff),
+    TIPS("Tips", Icons.Filled.Lightbulb), CHANGELOG("Changelog", Icons.Filled.AutoAwesome)
 }
 
 /** Settings: the same sections as the TVs, switched with chips along the bottom so nothing needs long scrolling. */
@@ -43,6 +44,7 @@ fun PhoneSettings(model: AppModel) {
                 PhoneSection.PLAYBACK -> PlaybackSettings(model)
                 PhoneSection.GENERAL -> GeneralSection(model)
                 PhoneSection.HIDDEN -> HiddenSection(model)
+                PhoneSection.TIPS -> TipsSection()
                 PhoneSection.CHANGELOG -> ChangelogSection(model)
             }
         }
@@ -321,6 +323,19 @@ private fun HiddenSection(model: AppModel) {
         for ((id, name) in chans) {
             if (!first) Divider(); first = false
             Line(name, "Show", valueColor = Theme.accent, onClick = { model.setChannelHidden(id, false) })
+        }
+    }
+}
+
+/** Shortcuts and gestures that aren't obvious, by screen. */
+@Composable
+private fun TipsSection() {
+    for (group in Tips.phone(isTablet())) {
+        Group(group.title) {
+            group.tips.forEachIndexed { i, tip ->
+                if (i > 0) Divider()
+                Line(tip.how, detail = tip.what)
+            }
         }
     }
 }

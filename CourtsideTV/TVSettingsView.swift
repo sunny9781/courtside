@@ -34,6 +34,8 @@ struct TVSettingsView: View {
         case general = "General"
         /// Hidden (switched off) sports, categories and channels, to show them again.
         case hidden = "Hidden"
+        /// Shortcuts that aren't obvious (hold Play/Pause, scrubbing the EPG…).
+        case tips = "Tips"
         case changelog = "Changelog"
 
         var id: String { rawValue }
@@ -44,6 +46,7 @@ struct TVSettingsView: View {
             case .hidden: return "eye.slash"
             case .playback: return "play.circle"
             case .general: return "slider.horizontal.3"
+            case .tips: return "lightbulb"
             case .changelog: return "sparkles"
             }
         }
@@ -245,6 +248,15 @@ struct TVSettingsView: View {
                 .padding(.horizontal, 22)
                 .padding(.top, 6)
 
+        case .tips:
+            // Rows are focusable (no action) so the remote can scroll through them.
+            ForEach(Tips.forThisApp) { group in
+                hiddenHeading(group.title)
+                ForEach(group.tips, id: \.self) { tip in
+                    Button {} label: { TVSettingRow(title: tip.how, detail: tip.what) }
+                        .buttonStyle(TVRowButtonStyle())
+                }
+            }
         case .changelog:
             ForEach(Array(Changelog.forThisApp.enumerated()), id: \.element.id) { index, release in
                 Button {

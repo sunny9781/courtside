@@ -1,0 +1,83 @@
+package ca.sunny9781.courtside
+
+/**
+ * Settings › Tips: the shortcuts and gestures that aren't obvious, written for each device's own buttons.
+ * Keep these in step with the code when a shortcut changes (the Apple apps have theirs in Shared/Tips.swift).
+ */
+object Tips {
+    data class Tip(val how: String, val what: String)
+    data class Group(val title: String, val tips: List<Tip>)
+
+    private fun tip(how: String, what: String) = Tip(how, what)
+
+    /** Android TV / Google TV. */
+    val tv: List<Group> = listOf(
+        Group("Player in the corner", listOf(
+            tip("Hold Back", "The player in the corner goes full screen, from any screen. Clicking the video does too."),
+            tip("Press Play/Pause", "Stops the player in the corner and frees the connection. In full screen it pauses instead."),
+            tip("Hold select on the video", "Stops it too, for remotes without Play/Pause (like the Chromecast's)."),
+            tip("Pick a stream while one plays", "With the corner player already open, a stream or channel you pick opens straight in full screen."),
+        )),
+        Group("Full screen", listOf(
+            tip("Up / Down", "The previous or next stream for the same game (or the next channel in the list). Channel up/down too."),
+            tip("Left or Right", "Flips back to the stream you watched just before. Press again to flip back."),
+            tip("Centre button", "Shows your recent streams. Left and right pick one, the centre button plays it. Left of them: Reconnect (for a stuck stream) and a bin that clears the list."),
+            tip("Back", "Hides the recent streams first, then goes back to the corner player without reconnecting."),
+        )),
+        Group("Home", listOf(
+            tip("Hold select on a sport", "Favourite it (it moves to the top) or Hide it (switched off: no scores, nothing matched)."),
+            tip("Hold select on a league", "Hide that league from Home. Settings › Hidden brings it back."),
+            tip("Hold select on a score card", "While something plays: Watch alongside, the two games side by side (needs a second free connection)."),
+        )),
+        Group("Game screen", listOf(
+            tip("Hold select on a stream", "Watch alongside the one that's playing (multiview)."),
+        )),
+        Group("EPG", listOf(
+            tip("Right on a channel", "Moves the guide on half an hour. Hold it to keep going; Left moves it back."),
+            tip("Back while scrubbed", "Jumps the guide straight back to now, on the same channel."),
+            tip("Up on the first channel", "Jumps to the last one (and Down on the last goes back to the first)."),
+            tip("Hold select on a channel", "Watch alongside, add to Favourites (listed first) or Hide."),
+            tip("Hold select on a category", "Add to Favourites or Hide."),
+            tip("Enter on the filter keyboard", "Jumps to the first result."),
+            tip("Back on the categories", "While something is typed in the filter, clears it first (or press the X beside it)."),
+        )),
+        Group("Multiview", listOf(
+            tip("Select on a tile", "Gives it the sound (and makes it big, if Settings › Playback › Multiview says so)."),
+            tip("Hold select on a tile", "Swap its stream, pick another game, or remove it."),
+            tip("Back", "Leaves multiview; the game with the sound keeps playing."),
+        )),
+        Group("Getting around", listOf(
+            tip("Back", "Steps out one level at a time: the page, its menu on the left, the Home / EPG / Settings icons, Home, then out of the app."),
+            tip("Settings › Account", "Select a saved account to switch to it (the other goes off). Hold select on one that's off to remove it."),
+        )),
+    )
+
+    /** Android phones and tablets (tablets don't go full screen by turning sideways). */
+    fun phone(tablet: Boolean): List<Group> = listOf(
+        Group("Player at the top", listOfNotNull(
+            tip("Tap a stream again", "A stream or channel you tap plays at the top; tap it again for full screen."),
+            tip("Double-tap the video", "Full screen."),
+            if (tablet) null else tip("Turn the phone sideways", "On a game whose stream is playing: full screen. Turn it back upright to leave."),
+            tip("Tap the video", "Shows the quality and the buttons."),
+            tip("Leave the app", "The stream keeps playing in a small floating window (picture in picture). Closing the window or locking the phone stops it."),
+        )),
+        Group("Full screen", listOf(
+            tip("Tap", "Shows the controls, the previous / next stream buttons, Reconnect and your recent streams (tap one to go back to it)."),
+            tip("Swipe up or down", "Back to the player at the top."),
+        )),
+        Group("Home", listOf(
+            tip("Pull down", "Downloads the channels and guide again. Tapping \"Updated\" at the top does too."),
+            tip("Press and hold a league chip", "Hide that league from Home. Settings › Hidden brings it back."),
+        )),
+        Group("EPG", listOfNotNull(
+            if (tablet) null else tip("Turn the phone sideways", "In a category: the timeline guide."),
+            tip("Drag the timeline sideways", "Scrubs through the schedule; Now brings it back."),
+        )),
+        Group("Chromecast", listOf(
+            tip("Volume buttons", "While casting, they change the TV's volume."),
+        )),
+        Group("Settings", listOf(
+            tip("Settings › Account", "Tap a saved account to switch to it (the other goes off). Press and hold one that's off to remove it."),
+        )),
+    )
+}
