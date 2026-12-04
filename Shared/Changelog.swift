@@ -74,6 +74,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.91", date: "2026-12-04", time: "10:15", title: "Clear the EPG filter in one step", changes: [
+            Change(text: "On the EPG, a Clear Filter row shows under the filter box while something is typed, and Back on the category list clears the filter before doing anything else.", apps: tvAndroid),
+        ]),
         Release(version: "2.90", date: "2026-12-03", time: "19:55", title: "Right frame rates on iPhone", changes: [
             Change(text: "Fixed fps badges like \"1 fps\" and \"6 fps\" on 30 and 60 fps channels: the frame rate now comes from the stream itself, or is counted only once the picture has played steadily for a few seconds. Wrong ones saved earlier are cleared.", apps: ios),
         ]),

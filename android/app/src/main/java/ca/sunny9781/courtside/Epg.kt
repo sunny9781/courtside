@@ -223,6 +223,11 @@ fun EpgScreen(model: AppModel) {
         model.guidePath = path
         pathMoves++
     }
+    // Empties the filter and stays in the categories, on the row under the box (the Clear row goes away).
+    fun clearFilter() {
+        search = ""
+        cats.focus("cat:toggle")
+    }
     fun up() {
         // Back out of a group lands on that group.
         val left = model.guidePath.lastOrNull()
@@ -241,6 +246,8 @@ fun EpgScreen(model: AppModel) {
     }
     // Back in the categories: out of the group you're in. From the channels, Back goes to the categories first.
     BackHandler(enabled = model.guidePath.isNotEmpty() && model.nowPlaying == null && model.sideFocused) { up() }
+    // A typed filter goes first (composed after the one above, so it wins): Back clears it, then works as before.
+    BackHandler(enabled = search.isNotEmpty() && model.nowPlaying == null && model.sideFocused) { clearFilter() }
     val sideTarget by rememberUpdatedState(listOf("cat:$categoryTarget", "cat:${level.firstOrNull()?.let { key(it) }}"))
     LaunchedEffect(Unit) {
         model.focusMoves.collect { m -> if (m == "side") sideTarget.firstOrNull { cats.focus(it) } }
@@ -290,6 +297,10 @@ fun EpgScreen(model: AppModel) {
                         hits.firstOrNull()?.let { h -> h.channels.firstOrNull()?.let { rows.focus("h:${h.id}:${it.id}") } }
                     }
                 }
+            }
+            // While something is typed: one click empties the filter (Back on this list does too).
+            if (search.isNotEmpty()) item(key = "clear") {
+                CategoryRow(cats, "cat:clear", Icons.Filled.Close, "Clear Filter", null, false) { clearFilter() }
             }
             item(key = "group") {
                 CategoryRow(cats, "cat:toggle", Icons.Filled.Layers, "Auto-Group", if (s.grouped) "On" else "Off", false) {

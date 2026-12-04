@@ -25,6 +25,8 @@ struct TVLiveView: View {
     @State private var pendingCategory: Task<Void, Never>?
     @State private var waitingCategory: String?
     @State private var search = ""
+    /// The filter box, so clearing it leaves you on the box rather than wherever focus falls.
+    @FocusState private var filterFocused: Bool
     @State private var hits: [EPGSearch.Hit] = []
     /// Result groups opened or closed by hand (otherwise they follow Hit.startsOpen).
     @State private var flipped: Set<String> = []
@@ -214,7 +216,22 @@ struct TVLiveView: View {
                             }
                         }
                     }
+                    .focused($filterFocused)
                     .padding(.bottom, 6)
+                // While something is typed: one click empties the filter (Back on this list does too).
+                if !search.isEmpty {
+                    Button { clearFilter() } label: {
+                        HStack(spacing: 14) {
+                            Image(systemName: "xmark.circle")
+                                .font(.system(size: 22))
+                            Text("Clear Filter")
+                                .font(.system(size: 22, weight: .medium))
+                            Spacer()
+                        }
+                    }
+                    .buttonStyle(TVRowButtonStyle())
+                    .padding(.bottom, 6)
+                }
                 Button {
                     grouped.toggle()
                     path = []
@@ -308,7 +325,8 @@ struct TVLiveView: View {
         // Use the full width: no Apple TV side insets on top of our own small margin.
         .ignoresSafeArea(.container, edges: .horizontal)
         // Back on the categories inside a group goes up a level; at the top, up to the tabs (TVShell).
-        .onExitCommand(perform: path.isEmpty ? nil : { path.removeLast() })
+        // A typed filter goes first: Back clears it, then works as before.
+        .onExitCommand(perform: !search.isEmpty ? { clearFilter() } : path.isEmpty ? nil : { path.removeLast() })
         // Opening or leaving a group swaps the rows (2.46): the list kept its old scroll position, so a group opened
         // from far down (Sports › NBA) showed a blank list until you moved. Back to the top, then focus the first
         // row inside (or, going up, the group you came out of).
@@ -440,6 +458,11 @@ struct TVLiveView: View {
     }
 
     private var searching: Bool { search.trimmingCharacters(in: .whitespaces).count >= 2 }
+
+    private func clearFilter() {
+        search = ""
+        filterFocused = true
+    }
 
     private func runSearch() {
         hits = searching ? EPGSearch.run(search, model: model, grouped: grouped) : []
