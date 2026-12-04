@@ -4,6 +4,23 @@ struct XtreamCredentials: Codable, Equatable, Identifiable {
     var server: String
     var username: String
     var password: String
+    /// 2.96: "m3u" for an M3U playlist account (nil = Xtream Codes). For those, `server` holds the playlist
+    /// address, `username` is "m3u", `password` is empty and `guide` is the optional XMLTV guide address.
+    var kind: String? = nil
+    var guide: String? = nil
+
+    /// An M3U playlist login (2.96). Its addresses often contain a login too, so never log or share them.
+    static func m3u(playlist: String, guide: String?) -> XtreamCredentials {
+        func clean(_ s: String) -> String {
+            let t = s.trimmingCharacters(in: .whitespacesAndNewlines)
+            return t.isEmpty || t.contains("://") ? t : "http://" + t
+        }
+        let g = clean(guide ?? "")
+        return XtreamCredentials(server: clean(playlist), username: "m3u", password: "", kind: "m3u",
+                                 guide: g.isEmpty ? nil : g)
+    }
+
+    var isM3U: Bool { kind == "m3u" }
 
     /// One per provider account (server + username), for lists.
     var id: String { server + "|" + username }
@@ -18,6 +35,9 @@ struct XtreamCredentials: Codable, Equatable, Identifiable {
     var host: String {
         URL(string: server.contains("://") ? server : "http://" + server)?.host ?? server
     }
+
+    /// For the accounts list: "example.com" (Xtream, with the username beside it) or "M3U · example.com".
+    var label: String { isM3U ? "M3U · " + host : host }
 }
 
 struct AccountInfo: Equatable, Codable {
@@ -25,6 +45,9 @@ struct AccountInfo: Equatable, Codable {
     var expires: Date?
     var maxConnections: Int?
     var activeConnections: Int?
+
+    /// What an M3U playlist account shows (2.96): no expiry date or connection count to ask for.
+    static let m3u = AccountInfo(status: "Active", expires: nil, maxConnections: nil, activeConnections: nil)
 }
 
 struct ChannelCategory: Identifiable, Hashable, Codable {
@@ -41,6 +64,9 @@ struct Channel: Identifiable, Hashable, Codable {
     /// Lowercased XMLTV channel id, empty when the provider doesn't link one.
     let epgID: String
     let icon: URL?
+    /// 2.96: an M3U channel's own stream address (nil for Xtream, where it's built from the login).
+    /// Contains the provider's login, so never log or share it.
+    var url: URL? = nil
 }
 
 struct Programme: Hashable, Codable {

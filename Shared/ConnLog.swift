@@ -24,8 +24,8 @@ final class ConnLog: ObservableObject {
     /// "stream 12345 (TS)" from a stream address, without the login in it.
     static func stream(_ url: URL?) -> String {
         guard let url else { return "stream" }
-        let file = url.lastPathComponent
-        let id = file.split(separator: ".").first.map(String.init) ?? file
+        // Only ever a channel number: an M3U address's last part can be a login token (2.96).
+        let id = StreamStats.id(of: url).map(String.init) ?? "?"
         return "stream \(id) (\(url.pathExtension == "m3u8" ? "HLS" : "TS"))"
     }
 }

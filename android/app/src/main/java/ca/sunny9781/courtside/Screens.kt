@@ -112,9 +112,13 @@ fun Modifier.wrapRows(): Modifier {
 
 @Composable
 fun LoginScreen(model: AppModel, editing: Credentials? = null, adding: Boolean = false, onDone: (() -> Unit)? = null) {
-    var server by remember { mutableStateOf(editing?.server ?: "") }
-    var username by remember { mutableStateOf(editing?.username ?: "") }
-    var password by remember { mutableStateOf(editing?.password ?: "") }
+    // 2.96: Xtream Codes or an M3U playlist (Edit account keeps the account's type).
+    var m3u by remember { mutableStateOf(editing?.isM3U == true) }
+    var server by remember { mutableStateOf(editing?.takeUnless { it.isM3U }?.server ?: "") }
+    var username by remember { mutableStateOf(editing?.takeUnless { it.isM3U }?.username ?: "") }
+    var password by remember { mutableStateOf(editing?.takeUnless { it.isM3U }?.password ?: "") }
+    var playlist by remember { mutableStateOf(editing?.takeIf { it.isM3U }?.server ?: "") }
+    var guide by remember { mutableStateOf(editing?.takeIf { it.isM3U }?.guide ?: "") }
     var working by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
@@ -126,19 +130,39 @@ fun LoginScreen(model: AppModel, editing: Credentials? = null, adding: Boolean =
         androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.ic_ball), null, modifier = Modifier.size(88.dp))
         Label(BuildConfig.APP_NAME, size = 30.sp, weight = FontWeight.Bold)
         Spacer(Modifier.height(6.dp))
-        Label(if (adding) "Add another Xtream Codes login (saved switched off)" else if (editing == null) "Sign in with your Xtream Codes details" else "Change your Xtream Codes details",
+        val kindName = if (m3u) "M3U playlist" else "Xtream Codes login"
+        Label(if (adding) "Add another $kindName (saved switched off)" else if (editing == null) "Sign in with your Xtream Codes login or an M3U playlist" else "Change your $kindName",
             size = 14.sp, color = Theme.muted)
-        Spacer(Modifier.height(24.dp))
-        Field("Server (http://example.com:8080)", server, { server = it }, KeyboardType.Uri)
-        Field("Username", username, { username = it })
-        Field("Password", password, { password = it }, KeyboardType.Password, secret = true)
+        Spacer(Modifier.height(if (editing == null) 16.dp else 24.dp))
+        if (editing == null) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                for ((value, title) in listOf(false to "Xtream Codes", true to "M3U playlist")) {
+                    TvButton(onClick = { m3u = value; error = null }, selected = m3u == value, background = Theme.card) { focused ->
+                        Label(title, size = 14.sp, weight = FontWeight.SemiBold,
+                            color = if (focused) Theme.bg else if (m3u == value) Theme.accent else Theme.muted,
+                            modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
+                    }
+                }
+            }
+            Spacer(Modifier.height(10.dp))
+        }
+        if (m3u) {
+            Field("Playlist address (M3U)", playlist, { playlist = it }, KeyboardType.Uri)
+            Field("Guide address (XMLTV, optional)", guide, { guide = it }, KeyboardType.Uri)
+            Label("Leave the guide empty to use the one the playlist names, if any.", size = 12.sp, color = Theme.muted,
+                maxLines = 2, modifier = Modifier.width(420.dp).padding(top = 2.dp))
+        } else {
+            Field("Server (http://example.com:8080)", server, { server = it }, KeyboardType.Uri)
+            Field("Username", username, { username = it })
+            Field("Password", password, { password = it }, KeyboardType.Password, secret = true)
+        }
         Spacer(Modifier.height(12.dp))
         TvButton(onClick = {
             if (working) return@TvButton
             working = true
             error = null
             scope.launch {
-                val creds = Credentials(server.trim(), username.trim(), password)
+                val creds = if (m3u) Credentials.m3u(playlist, guide) else Credentials(server.trim(), username.trim(), password)
                 error = when { adding -> model.addAccount(creds); editing == null -> model.signIn(creds); else -> model.updateAccount(creds) }
                 working = false
                 if (error == null) onDone?.invoke()

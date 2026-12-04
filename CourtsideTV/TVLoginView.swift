@@ -10,6 +10,10 @@ struct TVLoginView: View {
     @State private var server = ""
     @State private var username = ""
     @State private var password = ""
+    /// 2.96: an M3U playlist (playlist + optional XMLTV guide address) instead of an Xtream Codes login.
+    @State private var m3u = false
+    @State private var playlist = ""
+    @State private var guide = ""
     @State private var error: String?
     @State private var working = false
 
@@ -23,7 +27,12 @@ struct TVLoginView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .onAppear {
-            if let editing { server = editing.server; username = editing.username; password = editing.password }
+            guard let editing else { return }
+            if editing.isM3U {
+                m3u = true; playlist = editing.server; guide = editing.guide ?? ""
+            } else {
+                server = editing.server; username = editing.username; password = editing.password
+            }
         }
     }
 
@@ -35,15 +44,36 @@ struct TVLoginView: View {
             Text("Courtside")
                 .font(.system(size: 64, weight: .bold))
                 .foregroundStyle(Theme.text)
-            Text(adding ? "Add another Xtream Codes login. It's saved switched off." : editing == nil ? "Sign in with your IPTV provider's Xtream Codes login." : "Change your Xtream Codes login.")
+            Text(intro)
                 .font(.system(size: 26))
                 .foregroundStyle(Theme.muted)
 
+            // Edit keeps the account's type, so the choice is only offered when signing in or adding.
+            if editing == nil {
+                Picker("Login type", selection: $m3u) {
+                    Text("Xtream Codes").tag(false)
+                    Text("M3U playlist").tag(true)
+                }
+                .pickerStyle(.segmented)
+                .frame(width: 820)
+                .onChange(of: m3u) { error = nil }
+            }
+
             VStack(spacing: 20) {
-                TextField("Server, for example http://example.com:8080", text: $server)
-                    .keyboardType(.URL)
-                TextField("Username", text: $username)
-                SecureField("Password", text: $password)
+                if m3u {
+                    TextField("Playlist address (M3U)", text: $playlist)
+                        .keyboardType(.URL)
+                    TextField("Guide address (XMLTV, optional)", text: $guide)
+                        .keyboardType(.URL)
+                    Text("Leave the guide empty to use the one the playlist names, if any.")
+                        .font(.system(size: 22))
+                        .foregroundStyle(Theme.muted)
+                } else {
+                    TextField("Server, for example http://example.com:8080", text: $server)
+                        .keyboardType(.URL)
+                    TextField("Username", text: $username)
+                    SecureField("Password", text: $password)
+                }
             }
             .textInputAutocapitalization(.never)
             .autocorrectionDisabled()
@@ -66,7 +96,7 @@ struct TVLoginView: View {
                 }
                 .frame(width: 360)
             }
-            .disabled(working || server.isEmpty || username.isEmpty || password.isEmpty)
+            .disabled(working || !filledIn)
 
             if let onDone {
                 Button("Cancel", action: onDone)
@@ -74,24 +104,45 @@ struct TVLoginView: View {
         }
     }
 
-    /// Details sent from the phone: signs in (or saves, when editing) the same way the form does.
-    private func phoneLogin(_ creds: XtreamCredentials) async -> String? {
-        let error = adding
-            ? await model.addAccount(server: creds.server, username: creds.username, password: creds.password)
-            : editing == nil
-            ? await model.signIn(server: creds.server, username: creds.username, password: creds.password)
-            : await model.updateAccount(server: creds.server, username: creds.username, password: creds.password)
+    private var intro: String {
+        if adding {
+            return m3u ? "Add an M3U playlist. It's saved switched off." : "Add another Xtream Codes login. It's saved switched off."
+        }
+        if editing != nil { return m3u ? "Change your M3U playlist." : "Change your Xtream Codes login." }
+        return m3u ? "Sign in with your IPTV provider's M3U playlist." : "Sign in with your IPTV provider's Xtream Codes login."
+    }
+
+    private var filledIn: Bool {
+        m3u ? !playlist.trimmingCharacters(in: .whitespaces).isEmpty
+            : !server.isEmpty && !username.isEmpty && !password.isEmpty
+    }
+
+    /// Signs in, adds or saves (when editing). The login is passed whole, so an M3U one keeps its type and guide.
+    private func submit(_ creds: XtreamCredentials) async -> String? {
+        let error = adding ? await model.addAccount(creds)
+                  : editing == nil ? await model.signIn(creds)
+                                   : await model.updateAccount(creds)
         if error == nil { onDone?() }
         return error
     }
 
+    /// Details sent from the phone (Xtream Codes or M3U): signs in (or saves, when editing) the same way the form does.
+    private func phoneLogin(_ creds: XtreamCredentials) async -> String? {
+        // Edit keeps the account's type.
+        if let editing, editing.isM3U != creds.isM3U {
+            return editing.isM3U ? "This account is an M3U playlist. Send a playlist address instead."
+                                 : "This account is an Xtream Codes login. Send a server, username and password instead."
+        }
+        return await submit(creds)
+    }
+
     private func signIn() async {
         working = true
-        let s = server.trimmingCharacters(in: .whitespaces), u = username.trimmingCharacters(in: .whitespaces)
-        error = adding ? await model.addAccount(server: s, username: u, password: password)
-              : editing == nil ? await model.signIn(server: s, username: u, password: password)
-                               : await model.updateAccount(server: s, username: u, password: password)
+        let creds = m3u
+            ? XtreamCredentials.m3u(playlist: playlist, guide: guide)
+            : XtreamCredentials(server: server.trimmingCharacters(in: .whitespaces),
+                                username: username.trimmingCharacters(in: .whitespaces), password: password)
+        error = await submit(creds)
         working = false
-        if error == nil { onDone?() }
     }
 }

@@ -95,10 +95,22 @@ private fun Account(model: AppModel) {
     // The connection count is fetched fresh each time you open Account.
     LaunchedEffect(Unit) { model.refreshAccount() }
     val a = model.account
-    Info("Username", model.credentials?.username ?: "")
-    Info("Status", a?.status ?: "–")
-    Info("Expires", a?.expires?.let { DateFormat.getDateInstance(DateFormat.LONG).format(Date(it * 1000)) } ?: "No expiry date")
-    Info("Connections", a?.maxConnections?.let { "${a.activeConnections ?: 0} of $it in use" } ?: "–")
+    val creds = model.credentials
+    if (creds?.isM3U == true) {
+        // M3U playlists (2.96): the host only, never the whole address (it usually holds the login).
+        Info("Type", "M3U playlist")
+        Info("Playlist", creds.host)
+        Info("Guide address", if (creds.guide != null) "Set" else if (M3U.rememberedGuide(creds) != null) "From the playlist" else "None")
+        Info("Status", a?.status ?: "–")
+        model.guideStatus?.let { Label(it, size = 12.sp, color = Theme.losing, maxLines = 3, modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)) }
+        Label("M3U playlists don't report connections or an expiry date.", size = 12.sp, color = Theme.muted, maxLines = 2,
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))
+    } else {
+        Info("Username", creds?.username ?: "")
+        Info("Status", a?.status ?: "–")
+        Info("Expires", a?.expires?.let { DateFormat.getDateInstance(DateFormat.LONG).format(Date(it * 1000)) } ?: "No expiry date")
+        Info("Connections", a?.maxConnections?.let { "${a.activeConnections ?: 0} of $it in use" } ?: "–")
+    }
     Spacer(Modifier.height(10.dp))
     // Saved accounts (2.91): only one is on at a time. Turning one on switches the other off.
     if (model.accounts.size > 1) {
@@ -107,8 +119,10 @@ private fun Account(model: AppModel) {
         model.accounts.forEach { acct ->
             val on = acct.sameAccount(model.credentials)
             var removing by remember(acct) { mutableStateOf(false) }
-            Action(acct.username, if (removing) "Click again to remove this account. Move away to cancel."
-                else if (on) "${acct.host} · On" else "${acct.host} · Click to switch to this account. Hold to remove.",
+            // M3U playlists (2.96) show as "M3U · example.com", with no username.
+            val where = if (acct.isM3U) "" else "${acct.host} · "
+            Action(acct.title, if (removing) "Click again to remove this account. Move away to cancel."
+                else if (on) "${where}On" else "${where}Click to switch to this account. Hold to remove.",
                 value = if (on) "On" else "Off", destructive = removing,
                 modifier = Modifier.onFocusChanged { if (!it.isFocused) removing = false },
                 onLongClick = if (on) null else ({ removing = true })) {
@@ -120,8 +134,8 @@ private fun Account(model: AppModel) {
         }
         Spacer(Modifier.height(10.dp))
     }
-    Action("Add account", "Save another Xtream Codes login. Only one account is on at a time.") { model.addingAccount = true }
-    Action("Edit account", "Change the server, username or password.") { model.editingAccount = true }
+    Action("Add account", "Save another Xtream Codes login or M3U playlist. Only one account is on at a time.") { model.addingAccount = true }
+    Action("Edit account", if (creds?.isM3U == true) "Change the playlist or guide address." else "Change the server, username or password.") { model.editingAccount = true }
     var confirm by remember { mutableStateOf(false) }
     Action(if (confirm) "Click again to sign out" else "Sign out", if (confirm) "Press Back or move away to cancel." else null,
         destructive = true, modifier = Modifier.onFocusChanged { if (!it.isFocused) confirm = false }) {

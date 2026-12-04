@@ -58,6 +58,12 @@ class XtreamClient(private val creds: Credentials) {
     /** Checks the login and returns the account details. */
     suspend fun login(): AccountInfo {
         if (Demo.on(creds)) return Demo.account
+        if (creds.isM3U) {
+            // An M3U playlist has no account details: it works if it downloads and has live channels in it.
+            val list = M3U.download(creds.server)
+            if (list.channels.isEmpty()) throw XtreamException("That playlist has no live channels in it.")
+            return AccountInfo.m3u
+        }
         val text = get(apiUrl(null))
         val root = try { JSONObject(text) } catch (e: Exception) {
             throw XtreamException("The server replied with something that isn't an Xtream Codes response.")
@@ -74,6 +80,11 @@ class XtreamClient(private val creds: Credentials) {
     /** Live categories and channels (the movie and series lists are never fetched). */
     suspend fun live(): Pair<List<ChannelCategory>, List<Channel>> = coroutineScope {
         if (Demo.on(creds)) return@coroutineScope Demo.categories to Demo.channels
+        if (creds.isM3U) {
+            val list = M3U.download(creds.server)
+            M3U.rememberGuide(list.guide, creds)
+            return@coroutineScope list.categories to list.channels
+        }
         // One after the other, never both at once: some providers count each open request as a connection.
         val catsText = get(apiUrl("get_live_categories"), label = "categories")
         val cats = JSONArray(catsText)
@@ -147,9 +158,15 @@ class XtreamClient(private val creds: Credentials) {
     suspend fun guide(wanted: Set<String>, from: Long, to: Long, progress: (read: Long, total: Long) -> Unit = { _, _ -> }):
         Map<String, List<Programme>> = withContext(Dispatchers.IO) {
         if (Demo.on(creds)) return@withContext Demo.guide(wanted, from, to)
+        val address = if (creds.isM3U) {
+            // The guide address typed in the account, else the one the playlist names in its header.
+            val raw = creds.guide ?: M3U.rememberedGuide(creds)
+                ?: throw XtreamException("This M3U playlist has no guide address. Add an XMLTV guide address to the account for the EPG.")
+            runCatching { URL(raw) }.getOrNull()?.takeIf { it.protocol == "http" || it.protocol == "https" }
+                ?: throw XtreamException("The guide address doesn't look right. It should start with http:// or https://")
+        } else URL("$base/xmltv.php?username=${enc(creds.username)}&password=${enc(creds.password)}")
         ConnLog.add("Downloading the guide")
-        val conn = (URL("$base/xmltv.php?username=${enc(creds.username)}&password=${enc(creds.password)}")
-            .openConnection() as HttpURLConnection).apply {
+        val conn = (address.openConnection() as HttpURLConnection).apply {
             connectTimeout = 20_000
             readTimeout = 300_000
             setRequestProperty("Accept-Encoding", "gzip")
@@ -169,7 +186,8 @@ class XtreamClient(private val creds: Credentials) {
                 override fun read(): Int = super.read().also { if (it >= 0) count(1) }
                 override fun read(b: ByteArray, off: Int, len: Int): Int = super.read(b, off, len).also { count(it) }
             }
-            val input = if (conn.contentEncoding == "gzip") GZIPInputStream(raw) else raw
+            // M3U guides are often .xml.gz files (gzipped whatever the server says): unpacked by their first bytes.
+            val input = M3U.unpacked(if (conn.contentEncoding == "gzip") GZIPInputStream(raw) else raw)
             input.use { parseGuide(it, wanted, from, to) }.also { ConnLog.add("Finished the guide") }
         } finally {
             conn.disconnect()
@@ -177,7 +195,9 @@ class XtreamClient(private val creds: Credentials) {
     }
 
     fun streamUrl(channel: Channel, hls: Boolean): String =
-        if (Demo.on(creds)) Demo.streamUrl(channel) else "$base/live/${enc(creds.username)}/${enc(creds.password)}/${channel.id}.${if (hls) "m3u8" else "ts"}"
+        // M3U (2.96): the playlist's own address, whatever `hls` says (a TS → HLS fallback just opens it again).
+        if (creds.isM3U) (channel.url ?: "").also { if (it.isNotEmpty()) StreamStats.idFor[it] = channel.id }
+        else if (Demo.on(creds)) Demo.streamUrl(channel) else "$base/live/${enc(creds.username)}/${enc(creds.password)}/${channel.id}.${if (hls) "m3u8" else "ts"}"
 
     companion object {
         private val withZone = SimpleDateFormat("yyyyMMddHHmmss Z", Locale.US)

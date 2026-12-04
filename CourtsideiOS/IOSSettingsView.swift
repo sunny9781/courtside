@@ -43,16 +43,30 @@ struct IOSSettingsView: View {
         NavigationStack {
             Form {
                 if section == .account {
-                Section("Account") {
-                    LabeledContent("Username", value: model.credentials?.username ?? "")
-                    LabeledContent("Status", value: model.account?.status ?? "–")
-                    LabeledContent("Expires", value: model.account?.expires?.formatted(date: .long, time: .omitted) ?? "No expiry date")
-                    LabeledContent("Connections", value: connections)
+                Section {
+                    if let creds = model.credentials, creds.isM3U {
+                        // 2.96: an M3U playlist. Only the host shows: its addresses often contain a login.
+                        LabeledContent("Type", value: "M3U playlist")
+                        LabeledContent("Playlist", value: creds.host)
+                        LabeledContent("Guide", value: guideState(creds))
+                        LabeledContent("Status", value: model.account?.status ?? "–")
+                    } else {
+                        LabeledContent("Username", value: model.credentials?.username ?? "")
+                        LabeledContent("Status", value: model.account?.status ?? "–")
+                        LabeledContent("Expires", value: model.account?.expires?.formatted(date: .long, time: .omitted) ?? "No expiry date")
+                        LabeledContent("Connections", value: connections)
+                    }
                     Button("Add account") { addingAccount = true }
                     Button("Edit account") { editingAccount = true }
                     HStack {
                         Spacer()
                         Button("Sign out", role: .destructive) { confirmSignOut = true }
+                    }
+                } header: {
+                    Text("Account")
+                } footer: {
+                    if model.credentials?.isM3U == true {
+                        Text("M3U playlists don't report connections or an expiry date.")
                     }
                 }
                 // Saved accounts (2.91): only one is on at a time; switching one on turns the other off.
@@ -62,8 +76,12 @@ struct IOSSettingsView: View {
                             let on = acct.sameAccount(as: model.credentials)
                             Toggle(isOn: Binding(get: { on }, set: { if $0 { Task { await model.switchAccount(to: acct) } } })) {
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text(acct.username)
-                                    Text(acct.host).font(.caption).foregroundStyle(Theme.muted)
+                                    if acct.isM3U {
+                                        Text(acct.label)
+                                    } else {
+                                        Text(acct.username)
+                                        Text(acct.label).font(.caption).foregroundStyle(Theme.muted)
+                                    }
                                 }
                             }
                             .disabled(on || model.switchingAccount)
@@ -300,6 +318,12 @@ struct IOSSettingsView: View {
         .navigationTitle(sport.rawValue)
     }
 
+    /// An M3U account's guide: typed in, named by the playlist, or none.
+    private func guideState(_ creds: XtreamCredentials) -> String {
+        if creds.guide != nil { return "Set" }
+        return M3U.rememberedGuide(for: creds) != nil ? "From the playlist" : "None"
+    }
+
     private var connections: String {
         guard let max = model.account?.maxConnections else { return "–" }
         return "\(model.account?.activeConnections ?? 0) of \(max) in use"
@@ -345,6 +369,10 @@ struct IOSLoginView: View {
     @State private var server = ""
     @State private var username = ""
     @State private var password = ""
+    /// 2.96: an M3U playlist (playlist address + optional XMLTV guide) instead of an Xtream Codes login.
+    @State private var m3u = false
+    @State private var playlist = ""
+    @State private var guide = ""
     @State private var error: String?
     @State private var working = false
 
@@ -356,19 +384,39 @@ struct IOSLoginView: View {
                     .foregroundStyle(Theme.accent)
                     .padding(.top, 60)
                 Text("Courtside").font(.largeTitle.bold()).foregroundStyle(Theme.text)
-                Text(adding ? "Add another Xtream Codes login. It's saved switched off; turn it on in Settings › Account."
-                     : editing == nil ? "Sign in with your IPTV provider's Xtream Codes login." : "Change your Xtream Codes login.")
+                Text(intro)
                     .font(.subheadline)
                     .foregroundStyle(Theme.muted)
                     .multilineTextAlignment(.center)
 
+                // Editing keeps the account's type.
+                if editing == nil {
+                    Picker("Login type", selection: $m3u) {
+                        Text("Xtream Codes").tag(false)
+                        Text("M3U playlist").tag(true)
+                    }
+                    .pickerStyle(.segmented)
+                    .disabled(working)
+                }
+
                 VStack(spacing: 12) {
-                    field("Server, for example http://example.com:8080", text: $server)
-                        .keyboardType(.URL)
-                    field("Username", text: $username)
-                    SecureField("Password", text: $password)
-                        .padding(14)
-                        .background(RoundedRectangle(cornerRadius: 12).fill(Theme.card))
+                    if m3u {
+                        field("Playlist address (M3U)", text: $playlist)
+                            .keyboardType(.URL)
+                        field("Guide address (XMLTV, optional)", text: $guide)
+                            .keyboardType(.URL)
+                        Text("Leave the guide empty to use the one the playlist names, if any.")
+                            .font(.footnote)
+                            .foregroundStyle(Theme.muted)
+                            .multilineTextAlignment(.center)
+                    } else {
+                        field("Server, for example http://example.com:8080", text: $server)
+                            .keyboardType(.URL)
+                        field("Username", text: $username)
+                        SecureField("Password", text: $password)
+                            .padding(14)
+                            .background(RoundedRectangle(cornerRadius: 12).fill(Theme.card))
+                    }
                 }
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
@@ -380,10 +428,17 @@ struct IOSLoginView: View {
                 Button {
                     Task {
                         working = true
-                        let s = server.trimmingCharacters(in: .whitespaces), u = username.trimmingCharacters(in: .whitespaces)
-                        error = adding ? await model.addAccount(server: s, username: u, password: password)
-                              : editing == nil ? await model.signIn(server: s, username: u, password: password)
-                                               : await model.updateAccount(server: s, username: u, password: password)
+                        let creds: XtreamCredentials
+                        if m3u {
+                            creds = .m3u(playlist: playlist, guide: guide)
+                        } else {
+                            creds = XtreamCredentials(server: server.trimmingCharacters(in: .whitespaces),
+                                                      username: username.trimmingCharacters(in: .whitespaces),
+                                                      password: password)
+                        }
+                        error = adding ? await model.addAccount(creds)
+                              : editing == nil ? await model.signIn(creds)
+                                               : await model.updateAccount(creds)
                         working = false
                         if error == nil { onDone?() }
                     }
@@ -397,7 +452,7 @@ struct IOSLoginView: View {
                     .foregroundStyle(Theme.onAccent)
                     .background(RoundedRectangle(cornerRadius: 12).fill(Theme.accent))
                 }
-                .disabled(working || server.isEmpty || username.isEmpty || password.isEmpty)
+                .disabled(working || !filledIn)
 
                 if let onDone {
                     Button("Cancel", action: onDone).foregroundStyle(Theme.muted)
@@ -409,8 +464,30 @@ struct IOSLoginView: View {
         }
         .background(Theme.bg)
         .onAppear {
-            if let editing { server = editing.server; username = editing.username; password = editing.password }
+            guard let editing else { return }
+            if editing.isM3U {
+                m3u = true
+                playlist = editing.server
+                guide = editing.guide ?? ""
+            } else {
+                server = editing.server; username = editing.username; password = editing.password
+            }
         }
+    }
+
+    private var intro: String {
+        if adding {
+            return m3u ? "Add an M3U playlist. It's saved switched off; turn it on in Settings › Account."
+                       : "Add another Xtream Codes login. It's saved switched off; turn it on in Settings › Account."
+        }
+        if editing != nil { return m3u ? "Change your M3U playlist." : "Change your Xtream Codes login." }
+        return m3u ? "Sign in with your IPTV provider's M3U playlist address."
+                   : "Sign in with your IPTV provider's Xtream Codes login."
+    }
+
+    private var filledIn: Bool {
+        m3u ? !playlist.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            : !server.isEmpty && !username.isEmpty && !password.isEmpty
     }
 
     private func field(_ placeholder: String, text: Binding<String>) -> some View {

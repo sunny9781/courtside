@@ -88,7 +88,10 @@ object StreamStats {
     }
 
     /** The stream ID from an Xtream address (".../live/user/pass/1234.ts" → 1234). */
-    fun idOf(url: String): Int? = url.substringAfterLast('/').substringBefore('.').toIntOrNull()
+    fun idOf(url: String): Int? = idFor[url] ?: url.substringAfterLast('/').substringBefore('.').toIntOrNull()
+
+    /** M3U channels (2.96): their addresses don't end in the channel id, so the id is noted when one is opened. */
+    val idFor = java.util.concurrent.ConcurrentHashMap<String, Int>()
 
     /** A stream was pressed: ends the last session and starts one for this stream. */
     fun begin(url: String) {

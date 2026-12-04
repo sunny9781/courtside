@@ -43,7 +43,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         private set
     /** Signed in with the built-in demo login (Demo.kt). */
     val isDemo: Boolean get() = credentials?.let(Demo::on) == true
-    init { Demo.active = isDemo }
+    init { Demo.active = isDemo; M3U.init(app) }
     var account by mutableStateOf<AccountInfo?>(null)
         private set
     var categories by mutableStateOf<List<ChannelCategory>>(emptyList())
@@ -109,6 +109,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         private set
     /** A refresh is waiting for the stream to stop (so the app never uses two connections). */
     var refreshWaiting by mutableStateOf(false)
+        private set
+    /** Why the last guide download didn't work (an M3U playlist with no guide address…), null when it did (2.96). */
+    var guideStatus by mutableStateOf<String?>(null)
         private set
 
     private var guideJob: kotlinx.coroutines.Job? = null
@@ -396,7 +399,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun refreshAccount() {
-        val creds = credentials ?: return
+        // M3U playlists (2.96) have no account details or connection count to ask for.
+        val creds = credentials?.takeUnless { it.isM3U } ?: return
         viewModelScope.launch {
             runCatching { account = XtreamClient(creds).login() }
             account?.let { ConnLog.add("Provider says ${it.activeConnections ?: "?"}/${it.maxConnections ?: "?"} in use") }
@@ -428,13 +432,15 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         }
         val old = credentials
         val same = creds.sameAccount(old)
+        // An M3U account whose guide address changed keeps its channels but downloads the new guide.
+        val guideChanged = same && creds.isM3U && creds.guide != old?.guide
         if (!same) clearAccountData()
         credentials = creds
         Demo.active = isDemo
         account = info
         Prefs.saveCredentials(context, creds)
         keepAccount(creds, replacing = old)
-        if (!same) refresh(force = true)
+        if (!same) refresh(force = true) else if (guideChanged) startGuide(XtreamClient(creds))
         return null
     }
 
@@ -483,7 +489,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             // The old account's downloads finish cancelling first, so none of its channels land in the new one.
             downloads.forEach { it.cancelAndJoin() }
             if (!creds.sameAccount(credentials)) return@launch
-            runCatching { account = XtreamClient(creds).login() }
+            // M3U (2.96): the refresh downloads the playlist, which is the check, so it isn't fetched twice.
+            if (creds.isM3U) account = AccountInfo.m3u else runCatching { account = XtreamClient(creds).login() }
             refresh(force = true)
         }
     }
@@ -529,6 +536,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         pinned = null
         nowPlaying = null
         channels = emptyList(); categories = emptyList(); matches = emptyMap(); guide = emptyMap(); account = null
+        guideStatus = null
         extraBroadcasts = emptyMap()
         updatedAt = null
     }
@@ -563,7 +571,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                     if (matches.isEmpty() && lastMatches.isNotEmpty()) matches = lastMatches
                     updatedAt = saved.savedAt
                     loading = false
-                    launch { runCatching { account = client.login() } }
+                    if (creds.isM3U) account = AccountInfo.m3u else launch { runCatching { account = client.login() } }
                     val g = savedGuide.await()
                     if (g.isNotEmpty()) { guide = g; matchGuideSports() }
                     loadScores()    // matches today's games with the guide already in place
@@ -581,7 +589,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                     val g = savedGuide.await()
                     if (g.isNotEmpty() && guide.isEmpty()) { guide = g; matchGuideSports() }
                 }
-                runCatching { account = client.login() }
+                // M3U (2.96): downloading the playlist below is the check, so it isn't fetched twice.
+                if (creds.isM3U) account = AccountInfo.m3u else runCatching { account = client.login() }
                 waitForNoStream()
                 downloadingChannels = true
                 val (cats, chans) = try { client.live() } finally { downloadingChannels = false }
@@ -694,7 +703,11 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     private suspend fun loadGuide(client: XtreamClient) {
         val wanted = channels.mapNotNull { it.epgId.ifEmpty { null } }.toSet()
-        if (wanted.isEmpty()) return
+        if (wanted.isEmpty()) {
+            if (channels.isNotEmpty()) guideStatus = if (credentials?.isM3U == true)
+                "This playlist doesn't link its channels to a guide (no tvg-id)." else "Your provider doesn't link its channels to a guide."
+            return
+        }
         val now = System.currentTimeMillis()
         val job = kotlin.coroutines.coroutineContext[kotlinx.coroutines.Job]
         guideLoading = true
@@ -715,8 +728,12 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                     }
                 }
                 guide = g
+                guideStatus = null
                 updatedAt = System.currentTimeMillis()
                 withContext(Dispatchers.IO) { Cache.saveGuide(context, g) }
+            }.onFailure { e ->
+                // Our own messages only (never an address): no guide address, a guide file that couldn't be read…
+                if (e is XtreamException) { guideStatus = e.message; ConnLog.add("Guide: ${e.message}") }
             }
         } finally {
             guideLoading = false
@@ -1190,13 +1207,16 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         multiviewChecking = true
         viewModelScope.launch {
             try {
-                val info = runCatching { XtreamClient(creds).login() }.getOrNull()
-                if (info != null) account = info
-                val max = info?.maxConnections ?: 0
-                val active = info?.activeConnections ?: max
-                ConnLog.add("Multiview: provider says $active/$max in use")
-                // Our own stream is already counted in active.
-                if (max < 2 || max - active < 1) { notice = "No free connection for multiview"; return@launch }
+                // M3U playlists (2.96) don't report connections: multiview is up to you there.
+                if (!creds.isM3U) {
+                    val info = runCatching { XtreamClient(creds).login() }.getOrNull()
+                    if (info != null) account = info
+                    val max = info?.maxConnections ?: 0
+                    val active = info?.activeConnections ?: max
+                    ConnLog.add("Multiview: provider says $active/$max in use")
+                    // Our own stream is already counted in active.
+                    if (max < 2 || max - active < 1) { notice = "No free connection for multiview"; return@launch }
+                }
                 val first = nowPlaying ?: pinned ?: return@launch
                 val candidates = if (pick != null) listOf(pick) else multiviewCandidates(gameId ?: return@launch, avoid = first.channel.id)
                 val second = candidates.firstOrNull() ?: run { notice = "No other stream for this game"; return@launch }

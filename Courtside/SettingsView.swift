@@ -78,12 +78,12 @@ struct SettingsView: View {
         .sheet(isPresented: $editingAccount) {
             LoginView(editing: model.credentials) { editingAccount = false }
                 .environmentObject(model)
-                .frame(width: 560, height: 420)
+                .frame(width: 560, height: 480)
         }
         .sheet(isPresented: $addingAccount) {
             LoginView(adding: true) { addingAccount = false }
                 .environmentObject(model)
-                .frame(width: 560, height: 420)
+                .frame(width: 560, height: 480)
         }
     }
 
@@ -92,12 +92,15 @@ struct SettingsView: View {
         let on = acct.sameAccount(as: model.credentials)
         return HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(acct.username)
+                // M3U accounts have no username (it's always "m3u"): just "M3U · host".
+                Text(acct.isM3U ? acct.label : acct.username)
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(Theme.text)
-                Text(acct.host)
-                    .font(.system(size: 11))
-                    .foregroundStyle(Theme.muted)
+                if !acct.isM3U {
+                    Text(acct.label)
+                        .font(.system(size: 11))
+                        .foregroundStyle(Theme.muted)
+                }
             }
             Spacer()
             if !on {
@@ -116,11 +119,23 @@ struct SettingsView: View {
         switch section {
         case .account:
             panel("Your provider") {
-                row("Server", host)
-                row("Username", model.credentials?.username ?? "")
-                row("Status", model.account?.status ?? "–")
-                row("Expires", model.account?.expires?.formatted(date: .long, time: .omitted) ?? "No expiry date")
-                row("Connections", connections)
+                if let creds = model.credentials, creds.isM3U {
+                    // Only the host: playlist and guide addresses often contain a login.
+                    row("Type", "M3U playlist")
+                    row("Playlist", creds.host)
+                    row("Guide", guideState(creds))
+                    row("Status", model.account?.status ?? "–")
+                    Text("M3U playlists don't report connections or an expiry date.")
+                        .font(.system(size: 12))
+                        .foregroundStyle(Theme.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else {
+                    row("Server", host)
+                    row("Username", model.credentials?.username ?? "")
+                    row("Status", model.account?.status ?? "–")
+                    row("Expires", model.account?.expires?.formatted(date: .long, time: .omitted) ?? "No expiry date")
+                    row("Connections", connections)
+                }
                 HStack {
                     Button("Edit account") { editingAccount = true }
                         .buttonStyle(GhostButtonStyle())
@@ -378,6 +393,13 @@ struct SettingsView: View {
         guard let server = model.credentials?.server else { return "" }
         let withScheme = server.contains("://") ? server : "http://" + server
         return URL(string: withScheme)?.host ?? server
+    }
+
+    /// An M3U account's guide: typed in, named by the playlist, or none.
+    private func guideState(_ creds: XtreamCredentials) -> String {
+        if creds.guide != nil { return "Set" }
+        if let named = M3U.rememberedGuide(for: creds), !named.isEmpty { return "From the playlist" }
+        return "None"
     }
 
     private var connections: String {

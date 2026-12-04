@@ -4,11 +4,40 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.ui.graphics.vector.ImageVector
 
-data class Credentials(val server: String, val username: String, val password: String) {
+data class Credentials(
+    val server: String,
+    val username: String,
+    val password: String,
+    /**
+     * 2.96: "m3u" for an M3U playlist account (null = Xtream Codes). For those, `server` holds the playlist address,
+     * `username` is "m3u", `password` is empty and `guide` is the optional XMLTV guide address. Both addresses
+     * usually contain the provider's login, so never log or share them.
+     */
+    val kind: String? = null,
+    val guide: String? = null
+) {
+    val isM3U: Boolean get() = kind == M3U.KIND
     /** Same provider account (the password may differ). */
     fun sameAccount(other: Credentials?) = other != null && server == other.server && username == other.username
     /** "example.com" from "http://example.com:8080", for the accounts list. */
-    val host: String get() = server.substringAfter("://").substringBefore("/").substringBefore(":").ifEmpty { server }
+    val host: String get() = server.substringAfter("://").substringBefore("/").substringBefore("?").substringBefore("#")
+        .substringAfterLast("@").substringBefore(":").ifEmpty { if (isM3U) "playlist" else server }
+    /** For the accounts list: "example.com" (Xtream, with the username beside it) or "M3U · example.com". */
+    val label: String get() = if (isM3U) "M3U · $host" else host
+    /** The account's name in lists: the username, or "M3U · example.com" for a playlist (no username to show). */
+    val title: String get() = if (isM3U) label else username
+
+    companion object {
+        /** An M3U playlist login (2.96): http:// is added when an address has no scheme. */
+        fun m3u(playlist: String, guide: String?): Credentials {
+            fun clean(s: String): String {
+                val t = s.trim()
+                return if (t.isEmpty() || t.contains("://")) t else "http://$t"
+            }
+            val g = clean(guide ?: "")
+            return Credentials(clean(playlist), "m3u", "", kind = M3U.KIND, guide = g.ifEmpty { null })
+        }
+    }
 }
 
 data class AccountInfo(
@@ -16,7 +45,12 @@ data class AccountInfo(
     val expires: Long?,          // seconds since 1970
     val maxConnections: Int?,
     val activeConnections: Int?
-)
+) {
+    companion object {
+        /** What an M3U playlist account shows (2.96): no expiry date or connection count to ask for. */
+        val m3u = AccountInfo("Active", null, null, null)
+    }
+}
 
 data class ChannelCategory(val id: String, val name: String)
 
@@ -28,7 +62,12 @@ data class Channel(
     val categoryName: String,
     /** Lowercased XMLTV channel id, empty when the provider doesn't link one. */
     val epgId: String,
-    val icon: String?
+    val icon: String?,
+    /**
+     * 2.96: an M3U channel's own stream address (null for Xtream, where it's built from the login).
+     * Contains the provider's login, so never log or share it.
+     */
+    val url: String? = null
 ) {
     /** For the EPG filter, which checks every channel on each key press. */
     val lowerName: String by lazy(LazyThreadSafetyMode.PUBLICATION) { name.lowercase() }

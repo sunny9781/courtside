@@ -74,6 +74,11 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.96", date: "2026-12-04", time: "17:00", title: "Sign in with an M3U playlist", changes: [
+            Change(text: "Sign in, Add account and the phone setup page now offer M3U playlist besides Xtream Codes: a playlist address and an optional XMLTV guide address (left empty, the guide the playlist names is used). An M3U account is saved and switched like any other.", apps: [.tv, .android]),
+            Change(text: "Sign in and Add account now offer M3U playlist besides Xtream Codes: a playlist address and an optional XMLTV guide address (left empty, the guide the playlist names is used). An M3U account is saved and switched like any other.", apps: [.mac, .ios]),
+            Change(text: "Games, the EPG and favourites work from the playlist's channels and guide. M3U playlists don't report connections or an expiry date, so those aren't shown for them.", apps: everywhere),
+        ], titleApps: [.mac, .tv, .ios, .android]),
         Release(version: "2.95", date: "2026-12-04", time: "12:55", title: "Tips in Settings", changes: [
             Change(text: "Settings › Tips lists the shortcuts that aren't obvious, screen by screen: holding Play/Pause for full screen, flipping back with left or right, scrubbing the EPG, holding select for Favourites, Hide and Watch alongside, and more.", apps: tv),
             Change(text: "Settings › Tips lists the shortcuts that aren't obvious, screen by screen: holding Back for full screen, flipping back with left or right, scrubbing the EPG, holding select for Favourites, Hide and Watch alongside, and more.", apps: android),
