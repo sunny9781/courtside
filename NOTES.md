@@ -34,6 +34,14 @@ Read this at the start of a session. Keep it short and current.
 - Scores still come from ESPN directly during closed testing; plan: move them behind our own small server and switch
   that to a licensed API before production. Full plan: claude.ai project doc `claude/gridlinetv-plan.md`.
 
+## 2.97 iPhone multiview (Sunny)
+- Stacked: two tiles one under the other (`CourtsideiOS/IOSMultiview.swift`, fullScreenCover from IOSShell; the pinned
+  player is hidden while `Multiview.shared.active`). Tap = sound only (iOS ignores `big`), hold = swap/another game/
+  remove, Done = keep the sound tile in the pinned player (`resume` only goes full screen on tvOS now).
+- Shared Multiview drives tiles through `MultiviewPlayer`; iOS sets `mainPlayer = IOSPlayback.shared` (AVPlayer first,
+  VLC fallback, `setMuted`), tile 2 = `second` (VLC). Entry: hold menus on stream rows, live game cards, EPG channels
+  (`IOSWatchAlongsideButton`, hidden while casting). Leaving the app ends multiview (tile 1 carries on / PiP).
+
 ## 2.96 M3U playlist login (all apps, Sunny)
 - An M3U account is an `XtreamCredentials` / Android `Credentials` with `kind = "m3u"`, server = playlist URL,
   username "m3u", password "", `guide` = optional XMLTV URL; saved/switched like any 2.92 account.
