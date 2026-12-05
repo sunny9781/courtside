@@ -22,12 +22,15 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -228,6 +231,8 @@ fun MultiviewScreen(model: AppModel) {
     // panel's first row doesn't get the rest of the press).
     var panelWanted by remember { mutableStateOf<Int?>(null) }
     val tileFocus = remember { List(2) { FocusRequester() } }
+    /** Where tile 2's video goes (its tile, measured like tile 1's `model.tileBounds`). */
+    var tile2Bounds by remember { mutableStateOf<Rect?>(null) }
     BackHandler(enabled = panelFor == null) { model.leaveMultiview() }
     LaunchedEffect(panelFor) {
         if (panelFor == null) { delay(50); runCatching { tileFocus[focused.coerceIn(0, 1)].requestFocus() } }
@@ -243,7 +248,19 @@ fun MultiviewScreen(model: AppModel) {
         }
         false
     }.focusProperties { exit = { FocusRequester.Cancel } }.focusGroup()) {
-        Column(Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 16.dp)) {
+        // Tile 2's video: one view that stays put (a new one would mean a new surface and a fresh decoder, a moment
+        // of black), placed over its tile, or full screen while leaving with tile 2 (2.98) over the main player
+        // opening the same stream, until that takes over.
+        val density = LocalDensity.current
+        val b = tile2Bounds
+        TileVideo(model.tile2, when {
+            model.handingOver -> Modifier.fillMaxSize()
+            b != null -> with(density) {
+                Modifier.offset { IntOffset(b.left.toInt(), b.top.toInt()) }.size(b.width.toDp(), b.height.toDp())
+            }
+            else -> Modifier.size(0.dp)
+        })
+        if (!model.handingOver) Column(Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 16.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Label("Multiview", size = 20.sp, weight = FontWeight.Bold)
                 Spacer(Modifier.weight(1f))
@@ -276,6 +293,7 @@ fun MultiviewScreen(model: AppModel) {
                 Row(horizontalArrangement = Arrangement.spacedBy(gap), verticalAlignment = Alignment.CenterVertically) {
                     tiles.forEachIndexed { i, tile ->
                         TileView(model, i, tile, widths[i], tileFocus[i], canFocus = panelFor == null,
+                            onVideoBounds = { if (i == 0) model.tileBounds = it else tile2Bounds = it },
                             left = tileFocus[0], right = tileFocus[1],
                             onFocus = { focused = i }, onClick = { model.tileSelected(i) },
                             onHold = { panelWanted = i })
@@ -287,7 +305,7 @@ fun MultiviewScreen(model: AppModel) {
                       else "Select  move sound  ·  Hold select  swap or remove  ·  Back  leave", size = 12.sp, color = Theme.muted)
             }
         }
-        panelFor?.let { i -> TilePanel(model, i) { panelFor = null } }
+        if (!model.handingOver) panelFor?.let { i -> TilePanel(model, i) { panelFor = null } }
     }
 }
 
@@ -296,6 +314,7 @@ private val SELECT_KEYCODES = setOf(android.view.KeyEvent.KEYCODE_DPAD_CENTER, a
 
 @Composable
 private fun TileView(model: AppModel, i: Int, tile: AppModel.Tile, width: Dp, focus: FocusRequester, canFocus: Boolean,
+                     onVideoBounds: (Rect) -> Unit,
                      left: FocusRequester, right: FocusRequester,
                      onFocus: () -> Unit, onClick: () -> Unit, onHold: () -> Unit) {
     val shape = RoundedCornerShape(8.dp)
@@ -304,14 +323,14 @@ private fun TileView(model: AppModel, i: Int, tile: AppModel.Tile, width: Dp, fo
     val resolution = if (i == 0) Playback.resolution else model.tile2.resolution
     val sound = model.soundTile == i
     Column(Modifier.width(width), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        // See-through (focusedFill transparent): tile 1's video is drawn underneath by the shell.
+        // See-through (focusedFill transparent): the tile's video is drawn underneath.
         TvButton(onClick = onClick, onFocus = onFocus, onLongClick = onHold, focusedFill = Color.Transparent, shape = shape,
             modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f).focusRequester(focus)
                 .focusProperties { this.canFocus = canFocus; this.left = left; this.right = right }) { focused ->
             Box(Modifier.fillMaxSize().border(if (focused) 3.dp else 1.dp, if (focused) Theme.accent else Theme.border, shape)
                 .padding(3.dp)) {
-                if (i == 0) Box(Modifier.fillMaxSize().onGloballyPositioned { model.tileBounds = it.boundsInRoot() })
-                else TileVideo(model.tile2, Modifier.fillMaxSize())
+                // Both tiles' videos are drawn underneath, at these bounds: tile 1's by the shell, tile 2's by MultiviewScreen.
+                Box(Modifier.fillMaxSize().onGloballyPositioned { onVideoBounds(it.boundsInRoot()) })
                 val message = when (status) {
                     Playback.Status.OPENING -> "Opening…"
                     Playback.Status.BUFFERING -> "Buffering…"
@@ -351,6 +370,8 @@ private fun TileVideo(tile: TilePlayer, modifier: Modifier) {
                 resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
                 setShutterBackgroundColor(android.graphics.Color.BLACK)
                 isFocusable = false
+                // Above the main video's surface where they overlap (leaving with tile 2, 2.98).
+                (videoSurfaceView as? android.view.SurfaceView)?.setZOrderMediaOverlay(true)
                 player = tile.player
             }
         },

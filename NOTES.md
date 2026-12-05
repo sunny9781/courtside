@@ -34,6 +34,15 @@ Read this at the start of a session. Keep it short and current.
 - Scores still come from ESPN directly during closed testing; plan: move them behind our own small server and switch
   that to a licensed API before production. Full plan: claude.ai project doc `claude/gridlinetv-plan.md`.
 
+## 2.98 Smooth exit from multiview (all apps, Sunny)
+- Leaving with tile 2 (its sound, or Remove tile on tile 1) used to close tile 2 and reopen its stream on the main
+  player (sound gap + reconnect). Now `Multiview.handOver` / Android `AppModel.handOver`: close tile 1, wait 1 s, open
+  tile 2's stream on the main player muted, while tile 2 plays on with sound over the whole multiview screen
+  (`handingOver`: Apple views show main video under `second.view`; Android places the main video full screen and tile
+  2's single `TileVideo` (now positioned from `tile2Bounds`, SurfaceView `setZOrderMediaOverlay`) over it). Main shows a
+  picture (+0.5 s, max 12 s) → tile 2 closes, main unmutes, full screen / mini player carries on with no reopen.
+  Provider never sees more than the two multiview had. Leaving with tile 1 was already seamless.
+
 ## 2.97 iPhone multiview (Sunny)
 - Stacked: two tiles one under the other (`CourtsideiOS/IOSMultiview.swift`, fullScreenCover from IOSShell; the pinned
   player is hidden while `Multiview.shared.active`). Tap = sound only (iOS ignores `big`), hold = swap/another game/

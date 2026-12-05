@@ -74,6 +74,10 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.98", date: "2026-12-04", time: "20:45", title: "Smooth exit from multiview", changes: [
+            Change(text: "Leaving multiview with the second tile's sound no longer drops the sound and reconnects: that stream keeps playing full screen while the player opens it underneath, then the player takes over without a gap.", apps: [.tv, .android]),
+            Change(text: "Leaving multiview with the second tile's sound no longer drops the sound and reconnects: that stream keeps playing while the player opens it underneath, then the player takes over without a gap.", apps: [.mac, .ios]),
+        ], titleApps: [.mac, .tv, .ios, .android]),
         Release(version: "2.97", date: "2026-12-04", time: "20:30", title: "Multiview on iPhone", changes: [
             Change(text: "Watch two streams at once, one under the other: while something plays, press and hold another stream, a live game or an EPG channel and pick Watch alongside. Tap a tile for its sound, press and hold one to swap its stream, pick another game or remove it, and Done keeps the one with the sound playing at the top. Needs a free connection; Settings › Playback can turn it off.", apps: ios),
         ]),

@@ -14,8 +14,13 @@ struct MacMultiviewView: View {
         VStack(spacing: 14) {
             header
             GeometryReader { geo in
-                tileRow(size: geo.size)
-                    .frame(width: geo.size.width, height: geo.size.height)
+                if mv.handingOver {
+                    handover
+                        .frame(width: geo.size.width, height: geo.size.height)
+                } else {
+                    tileRow(size: geo.size)
+                        .frame(width: geo.size.width, height: geo.size.height)
+                }
             }
             Text(selectMode == "sound"
                  ? "Click a tile to move the sound  ·  Right-click to swap or remove  ·  Esc to leave"
@@ -75,6 +80,18 @@ struct MacMultiviewView: View {
                 .frame(height: 26)
                 .background(Capsule().fill(Theme.accent))
                 .help("Leave multiview: the tile with the sound carries on in the player (Esc)")
+        }
+    }
+
+    /// Leaving with tile 2 (2.98): only its video, over the app's player opening the same stream underneath, until
+    /// that takes over (no gap in the sound or picture).
+    private var handover: some View {
+        ZStack {
+            Color.black
+            if !DemoData.isOn {
+                VideoSurface(view: PlaybackController.shared.view)
+                VideoSurface(view: mv.second.view)
+            }
         }
     }
 

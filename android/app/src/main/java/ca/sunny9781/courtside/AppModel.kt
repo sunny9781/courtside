@@ -1132,6 +1132,13 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     /** Streams you picked by hand for a game: they come first for that game for the rest of the session. */
     private val pickedForGame = HashMap<String, Int>()
     private val tileFallback = arrayOfNulls<Job>(2)
+    /**
+     * Leaving with tile 2's stream (2.98): its video fills the screen while the main player opens the same stream
+     * underneath, muted, and takes over once it shows a picture (no gap in the sound or the picture).
+     */
+    var handingOver by mutableStateOf(false)
+        private set
+    private var handover: Job? = null
 
     /** "Watch alongside" is offered: a stream plays, multiview is on in Settings, and this is a TV. */
     val canWatchAlongside: Boolean
@@ -1319,9 +1326,10 @@ class AppModel(app: Application) : AndroidViewModel(app) {
      * (closing first, so it never counts as more than two).
      */
     fun leaveMultiview(keep: Int = soundTile) {
-        if (!multiview) return
+        if (!multiview || handingOver) return
         val kept = tiles.getOrNull(keep)?.item
         tileFallback.forEach { it?.cancel() }
+        if (keep != 0 && kept != null && tile2.isOpen && !Cast.connected) { handOver(kept); return }
         multiview = false
         tiles = emptyList()
         bigTile = null
@@ -1336,8 +1344,61 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         checkAccountSoon()
     }
 
+    /**
+     * Tile 2 kept (2.98, Sunny): it carries on, with its sound, full screen, while tile 1's stream closes (so the
+     * provider never counts more than the two multiview already had) and the main player opens tile 2's stream a
+     * second later, muted, underneath. Once that shows a picture (half a second more so it's moving; at most 12 s),
+     * tile 2 closes and the main player carries on full screen. Before, tile 2 was closed first and its stream
+     * reopened, so the sound dropped and the picture reconnected.
+     */
+    private fun handOver(item: NowPlaying) {
+        val creds = credentials ?: return
+        handingOver = true
+        bigTile = null
+        soundTile = 1
+        tile2.setVolume(1f)
+        Playback.player.volume = 0f
+        Playback.stop()
+        handover = viewModelScope.launch {
+            delay(1000)
+            if (!multiview) return@launch
+            pinned = item
+            noteWatching(item)
+            ConnLog.add("Multiview: opening ${item.channel.name} on the main player before closing tile 2")
+            Playback.play(XtreamClient(creds).streamUrl(item.channel, hls = false), null)
+            val started = System.currentTimeMillis()
+            var pictureAt = 0L
+            while (multiview && System.currentTimeMillis() - started < 12_000) {
+                if (Playback.status == Playback.Status.FAILED) break
+                if (Playback.hasPicture) {
+                    if (pictureAt == 0L) pictureAt = System.currentTimeMillis()
+                    if (System.currentTimeMillis() - pictureAt >= 500) break
+                }
+                delay(200)
+            }
+            if (!multiview) return@launch
+            if (pictureAt == 0L) ConnLog.add("Multiview: no picture on the main player yet; handing over anyway")
+            multiview = false
+            handingOver = false
+            tiles = emptyList()
+            bigTile = null
+            soundTile = 0
+            tileBounds = null
+            Playback.player.volume = 1f
+            tile2.close()
+            // Full screen on the stream the main player already has (no restart, even with "prefer HLS" on).
+            recent.add(item.channel.id)
+            fullScreenFrom = "strip"
+            nowPlaying = item
+            checkAccountSoon()
+        }
+    }
+
     /** Leaving the app or signing out: tile 2 stops (the main player is stopped by the caller). */
     fun stopMultiview() {
+        handover?.cancel()
+        handover = null
+        handingOver = false
         tileFallback.forEach { it?.cancel() }
         tile2.close()
         multiview = false

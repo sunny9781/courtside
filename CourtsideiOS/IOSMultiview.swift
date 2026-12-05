@@ -13,8 +13,13 @@ struct IOSMultiviewView: View {
         VStack(spacing: 12) {
             header
             GeometryReader { geo in
-                tiles(size: geo.size)
-                    .frame(width: geo.size.width, height: geo.size.height)
+                if mv.handingOver {
+                    handover
+                        .frame(width: geo.size.width, height: geo.size.height)
+                } else {
+                    tiles(size: geo.size)
+                        .frame(width: geo.size.width, height: geo.size.height)
+                }
             }
             Text("Tap a tile for its sound  ·  Press and hold to swap or remove")
                 .font(.footnote)
@@ -55,6 +60,18 @@ struct IOSMultiviewView: View {
                 .padding(.horizontal, 16)
                 .frame(height: 32)
                 .background(Capsule().fill(Theme.accent))
+        }
+    }
+
+    /// Leaving with tile 2 (2.98): only its video, over the top player opening the same stream underneath, until
+    /// that takes over (no gap in the sound or picture).
+    private var handover: some View {
+        ZStack {
+            Color.black
+            if !DemoData.isOn {
+                IOSVideo()
+                IOSVideoSurface(view: mv.second.view)
+            }
         }
     }
 
