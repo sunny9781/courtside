@@ -152,6 +152,20 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         return now - channelsEvery
     }
 
+    /**
+     * 2.99, out of sight and asked for memory back: drops guide programmes that ended over three hours ago (the EPG
+     * starts half an hour back). Each channel keeps its last programme, so the guide's end and refresh time don't move.
+     */
+    fun trimGuide() {
+        val cutoff = System.currentTimeMillis() - 3 * 3600_000L
+        val g = guide
+        if (g.values.none { (it.firstOrNull()?.end ?: Long.MAX_VALUE) < cutoff }) return
+        guide = g.mapValues { (_, list) ->
+            if ((list.firstOrNull()?.end ?: Long.MAX_VALUE) >= cutoff) list
+            else list.filterIndexed { i, p -> p.end >= cutoff || i == list.lastIndex }
+        }
+    }
+
     private fun guideEnd(g: Map<String, List<Programme>>): Long {
         val ends = g.values.mapNotNull { it.lastOrNull()?.end }.sorted()
         return if (ends.isEmpty()) 0L else ends[ends.size / 2]

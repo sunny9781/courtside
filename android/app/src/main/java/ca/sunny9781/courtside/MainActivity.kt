@@ -91,7 +91,10 @@ class MainActivity : ComponentActivity() {
                         if (onScreen) "Android closed it while on screen: the TV ran out of memory" else null
                     android.app.ApplicationExitInfo.REASON_ANR -> "Android closed it: not responding"
                     android.app.ApplicationExitInfo.REASON_CRASH_NATIVE -> "Crash in the video decoder or system code"
-                    android.app.ApplicationExitInfo.REASON_SIGNALED -> "Android stopped it (signal ${last.status})"
+                    // 2.99: the Shield's memory killer reports its background closes as "signal 9" (SIGKILL), not as
+                    // LOW_MEMORY. Same thing, same rule: only worth reporting if it happened on screen.
+                    android.app.ApplicationExitInfo.REASON_SIGNALED ->
+                        if (onScreen || last.status != 9) "Android stopped it (signal ${last.status})" else null
                     android.app.ApplicationExitInfo.REASON_EXCESSIVE_RESOURCE_USAGE -> "Android closed it: too much CPU or memory"
                     android.app.ApplicationExitInfo.REASON_INITIALIZATION_FAILURE -> "It failed to start"
                     else -> null // Closed normally (Back, Home, swiped away, updated): nothing to report.
@@ -103,6 +106,11 @@ class MainActivity : ComponentActivity() {
                         "used ${last.pss / 1000} MB (rss ${last.rss / 1000} MB) · ${if (onScreen) "on screen" else "in the background"}\n$why. ${last.description ?: ""}\n$trace")
                 }
             }
+        }
+        // 2.99: a background "signal 9" kept from 2.98 or earlier wasn't a crash either: take it out of Settings.
+        java.io.File(filesDir, "crash-last.txt").let { last ->
+            runCatching { if (last.exists() && last.readLines().let { it.getOrNull(0)?.endsWith("in the background") == true &&
+                    it.getOrNull(1)?.startsWith("Android stopped it (signal 9)") == true }) last.delete() }
         }
         if (crashFile.exists()) runCatching {
             val text = crashFile.readText()
@@ -257,6 +265,19 @@ class MainActivity : ComponentActivity() {
         model.pinned = null
         if (model.nowPlaying != null) model.closePlayer()
         model.pinned = null
+    }
+
+    /**
+     * 2.99: Android asks apps to give memory back once they're out of sight, and closes the biggest ones first when it
+     * runs short. Leaving the app already stops the streams (onStop); this lets go of what can be rebuilt quickly:
+     * the logos held in memory (they come back from the disk cache) and guide programmes that ended hours ago.
+     */
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        @Suppress("DEPRECATION")
+        if (level < android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN || model.onScreen) return
+        runCatching { coil.Coil.imageLoader(this).memoryCache?.clear() }
+        model.trimGuide()
     }
 
     /** Picks the display mode at the current resolution whose refresh rate fits the frame rate (0 = back to default). */

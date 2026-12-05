@@ -74,6 +74,10 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.99", date: "2026-12-05", time: "01:05", title: "Background closes aren't crashes", changes: [
+            Change(text: "Settings › Last crash no longer lists Android closing the app while it sat in the background (\"signal 9\"): that's the TV freeing memory, not a crash. One already listed from before is cleared.", apps: android),
+            Change(text: "Out of sight, the app gives memory back when Android asks: logos held in memory and guide programmes that ended hours ago, so it's less likely to be closed.", apps: android),
+        ]),
         Release(version: "2.98", date: "2026-12-04", time: "20:45", title: "Smooth exit from multiview", changes: [
             Change(text: "Leaving multiview with the second tile's sound no longer drops the sound and reconnects: that stream keeps playing full screen while the player opens it underneath, then the player takes over without a gap.", apps: [.tv, .android]),
             Change(text: "Leaving multiview with the second tile's sound no longer drops the sound and reconnects: that stream keeps playing while the player opens it underneath, then the player takes over without a gap.", apps: [.mac, .ios]),
