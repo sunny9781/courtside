@@ -144,6 +144,7 @@ struct IOSGameView: View {
                                      hdr: model.measuredHDR[match.channel.id],
                                      previewing: match.channel.id == previewID)
                             .onTapGesture { tap(match) }
+                            .contextMenu { IOSWatchAlongsideButton(channel: match.channel, game: game) }
                     }
                 }
             }

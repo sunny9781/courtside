@@ -74,6 +74,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.97", date: "2026-12-04", time: "20:30", title: "Multiview on iPhone", changes: [
+            Change(text: "Watch two streams at once, one under the other: while something plays, press and hold another stream, a live game or an EPG channel and pick Watch alongside. Tap a tile for its sound, press and hold one to swap its stream, pick another game or remove it, and Done keeps the one with the sound playing at the top. Needs a free connection; Settings › Playback can turn it off.", apps: ios),
+        ]),
         Release(version: "2.96", date: "2026-12-04", time: "17:00", title: "Sign in with an M3U playlist", changes: [
             Change(text: "Sign in, Add account and the phone setup page now offer M3U playlist besides Xtream Codes: a playlist address and an optional XMLTV guide address (left empty, the guide the playlist names is used). An M3U account is saved and switched like any other.", apps: [.tv, .android]),
             Change(text: "Sign in and Add account now offer M3U playlist besides Xtream Codes: a playlist address and an optional XMLTV guide address (left empty, the guide the playlist names is used). An M3U account is saved and switched like any other.", apps: [.mac, .ios]),

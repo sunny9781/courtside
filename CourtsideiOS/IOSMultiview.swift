@@ -1,0 +1,309 @@
+import SwiftUI
+
+/// Multiview on iPhone and iPad (2.97, Sunny): two streams, one under the other, over the whole app. Tile 1 is the
+/// stream already playing at the top (no reopen); tile 2 opens on a second player (VLC). Tap a tile to give it the
+/// sound; press and hold to swap its stream, pick another game or remove it; Done leaves, keeping the tile with the
+/// sound in the player at the top. The logic (connections, picking streams, opening and closing) is shared with the
+/// Mac and Apple TV in Shared/Multiview.swift.
+struct IOSMultiviewView: View {
+    @EnvironmentObject var model: AppModel
+    @ObservedObject private var mv = Multiview.shared
+
+    var body: some View {
+        VStack(spacing: 12) {
+            header
+            GeometryReader { geo in
+                tiles(size: geo.size)
+                    .frame(width: geo.size.width, height: geo.size.height)
+            }
+            Text("Tap a tile for its sound  ·  Press and hold to swap or remove")
+                .font(.footnote)
+                .foregroundStyle(Theme.muted)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color.black.ignoresSafeArea())
+        .disabled(mv.leaving)
+        .onReceive(Timer.publish(every: 1, on: .main, in: .common).autoconnect()) { _ in mv.tick(model: model) }
+        .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
+        .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
+        .statusBarHidden()
+    }
+
+    private var header: some View {
+        HStack(spacing: 10) {
+            Text("Multiview")
+                .font(.title3.bold())
+                .foregroundStyle(Theme.text)
+            if let max = model.account?.maxConnections, max > 0 {
+                Label("\(mv.tiles.count) of \(max)", systemImage: "person.2.fill")
+                    .font(.caption.weight(.semibold).monospacedDigit())
+                    .foregroundStyle(mv.tiles.count >= max ? Theme.onAccent : Theme.muted)
+                    .padding(.horizontal, 10)
+                    .frame(height: 24)
+                    .background(Capsule().fill(mv.tiles.count >= max ? Theme.accent : Theme.raised))
+            }
+            Spacer()
+            if mv.leaving { ProgressView() }
+            Button("Done") { mv.leave(model: model) }
+                .buttonStyle(.plain)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Theme.onAccent)
+                .padding(.horizontal, 16)
+                .frame(height: 32)
+                .background(Capsule().fill(Theme.accent))
+        }
+    }
+
+    /// One under the other, each 16:9 and as wide as fits (full width on an upright iPhone; sideways or on iPad
+    /// the height decides).
+    private func tiles(size: CGSize) -> some View {
+        let gap: CGFloat = 14
+        let caption: CGFloat = 26
+        let n = CGFloat(max(mv.tiles.count, 1))
+        let perTile = (size.height - gap * (n - 1)) / n - caption - 6
+        let w = max(120, min(size.width, perTile * 16 / 9))
+        return VStack(spacing: gap) {
+            ForEach(Array(mv.tiles.indices), id: \.self) { i in
+                VStack(alignment: .leading, spacing: 6) {
+                    tileVideo(i)
+                        .frame(width: w, height: w * 9 / 16)
+                        .contentShape(Rectangle())
+                        .onTapGesture { mv.select(i) }
+                        .contextMenu { tileMenu(i) }
+                    tileCaption(i)
+                        .frame(width: w, height: caption, alignment: .leading)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func tileVideo(_ i: Int) -> some View {
+        if i == 0 {
+            IOSMainTile(tile: mv.tiles[i], sound: mv.sound == i)
+        } else {
+            IOSSecondTile(controller: mv.second, tile: mv.tiles[i], sound: mv.sound == i)
+        }
+    }
+
+    @ViewBuilder
+    private func tileCaption(_ i: Int) -> some View {
+        if i == 0 {
+            IOSMainTileCaption(channel: mv.tiles[i].channel)
+        } else {
+            IOSSecondTileCaption(controller: mv.second, channel: mv.tiles[i].channel)
+        }
+    }
+
+    /// Press and hold a tile: its game's streams (4K left out), another live game, or remove the tile.
+    @ViewBuilder
+    private func tileMenu(_ index: Int) -> some View {
+        if mv.tiles.indices.contains(index) {
+            let tile = mv.tiles[index]
+            if let game = tile.gameID.flatMap({ model.game($0) }) {
+                let list = mv.streams(game, model: model)
+                if !list.isEmpty {
+                    Menu("Streams for \(game.title)") {
+                        ForEach(list) { match in
+                            Button {
+                                mv.swap(index, to: match.channel, game: game, model: model)
+                            } label: {
+                                let quality = model.measuredQuality[match.channel.id] ?? match.quality
+                                let name = "\(match.channel.name)\(quality.isEmpty ? "" : "  ·  \(quality)")"
+                                if match.channel.id == tile.channel.id {
+                                    Label(name, systemImage: "checkmark")
+                                } else {
+                                    Text(name)
+                                }
+                            }
+                            .disabled(match.channel.id == tile.channel.id)
+                        }
+                    }
+                }
+            }
+            let groups = mv.liveGames(model: model)
+            Menu("Pick another game") {
+                if groups.isEmpty {
+                    Text("Nothing is live right now")
+                }
+                ForEach(groups, id: \.sport) { group in
+                    Section(group.sport.rawValue) {
+                        ForEach(group.games) { g in
+                            Button(gameLine(g)) { mv.pick(g, for: index, model: model) }
+                        }
+                    }
+                }
+            }
+            Button("Remove tile", systemImage: "xmark", role: .destructive) { mv.remove(index, model: model) }
+        }
+    }
+
+    private func gameLine(_ game: Game) -> String {
+        if game.isEvent && !game.hasSides { return "\(game.title)  ·  \(game.statusText)" }
+        return "\(game.title)  ·  \(game.away.score)–\(game.home.score)  ·  \(game.statusText)"
+    }
+}
+
+/// Tile 1: the player that was already playing at the top (Apple's player or VLC).
+private struct IOSMainTile: View {
+    @ObservedObject private var playback = IOSPlayback.shared
+    let tile: Multiview.Tile
+    let sound: Bool
+
+    var body: some View {
+        IOSMultiviewTileFrame(tile: tile, sound: sound, picture: !playback.resolution.isEmpty, status: playback.status,
+                              resolution: playback.resolution, frameRate: playback.frameRate, audio: playback.audio) {
+            IOSVideo()
+        }
+    }
+}
+
+/// Tile 2: multiview's own second player.
+private struct IOSSecondTile: View {
+    @ObservedObject var controller: PlaybackController
+    let tile: Multiview.Tile
+    let sound: Bool
+
+    var body: some View {
+        IOSMultiviewTileFrame(tile: tile, sound: sound, picture: !controller.resolution.isEmpty, status: controller.status,
+                              resolution: controller.resolution, frameRate: controller.frameRate, audio: controller.audio) {
+            IOSVideoSurface(view: controller.view)
+        }
+    }
+}
+
+/// A tile's video with the score (or channel) top left, the sound top right and an orange outline on the tile with
+/// the sound. The player at the top is hidden while multiview is open, so each tile records what it measures.
+private struct IOSMultiviewTileFrame<Video: View>: View {
+    @EnvironmentObject var model: AppModel
+    let tile: Multiview.Tile
+    let sound: Bool
+    let picture: Bool
+    let status: PlaybackController.Status
+    let resolution: String
+    let frameRate: Double
+    let audio: String
+    @ViewBuilder let video: () -> Video
+
+    var body: some View {
+        ZStack {
+            Color.black
+            if !DemoData.isOn { video() }
+            if !picture {
+                if case .failed = status {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                        .font(.title2)
+                        .foregroundStyle(Theme.accent)
+                } else {
+                    ProgressView()
+                }
+            }
+        }
+        .overlay(alignment: .topLeading) { chip.padding(8) }
+        .overlay(alignment: .topTrailing) {
+            Image(systemName: sound ? "speaker.wave.2.fill" : "speaker.slash.fill")
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(sound ? Theme.accent : Theme.muted)
+                .frame(width: 28, height: 28)
+                .background(Circle().fill(.black.opacity(0.6)))
+                .padding(8)
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 10))
+        .overlay(RoundedRectangle(cornerRadius: 10)
+            .stroke(sound ? Theme.accent : Color.white.opacity(0.08), lineWidth: sound ? 2 : 1))
+        .onChange(of: resolution) {
+            if !resolution.isEmpty { model.recordQuality(tile.channel.id, resolution) }
+        }
+        .onChange(of: frameRate) {
+            if frameRate > 0 { model.recordFrameRate(tile.channel.id, frameRate) }
+        }
+        .onChange(of: audio) {
+            if !audio.isEmpty { model.recordAudio(tile.channel.id, audio) }
+        }
+    }
+
+    private var chip: some View {
+        Group {
+            if let id = tile.gameID, let game = model.game(id) {
+                Text(GameScoreText.slim(game))
+            } else {
+                Text(tile.channel.name)
+            }
+        }
+        .font(.caption.weight(.bold))
+        .foregroundStyle(Theme.text)
+        .lineLimit(1)
+        .padding(.horizontal, 9)
+        .padding(.vertical, 4)
+        .background(Capsule().fill(.black.opacity(0.65)))
+    }
+}
+
+private struct IOSMainTileCaption: View {
+    @ObservedObject private var playback = IOSPlayback.shared
+    let channel: Channel
+
+    var body: some View {
+        IOSMultiviewCaption(channel: channel, resolution: playback.resolution, frameRate: playback.frameRate,
+                            audio: playback.audio)
+    }
+}
+
+private struct IOSSecondTileCaption: View {
+    @ObservedObject var controller: PlaybackController
+    let channel: Channel
+
+    var body: some View {
+        IOSMultiviewCaption(channel: channel, resolution: controller.resolution, frameRate: controller.frameRate,
+                            audio: controller.audio)
+    }
+}
+
+/// Under a tile: reliability dot, channel name, quality.
+private struct IOSMultiviewCaption: View {
+    @EnvironmentObject var model: AppModel
+    let channel: Channel
+    let resolution: String
+    let frameRate: Double
+    let audio: String
+
+    var body: some View {
+        HStack(spacing: 6) {
+            ReliabilityDot(channelID: channel.id, size: 8, bare: true)
+            Text(channel.name)
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(Theme.soft)
+                .lineLimit(1)
+            let quality = resolution.isEmpty ? (model.measuredQuality[channel.id] ?? "") : resolution
+            if !quality.isEmpty { IOSBadge(text: quality).fixedSize() }
+            if frameRate > 0 { IOSBadge(text: PlaybackController.fpsLabel(frameRate)).fixedSize() }
+            if !audio.isEmpty { IOSBadge(text: audio).fixedSize() }
+            Spacer(minLength: 0)
+        }
+    }
+}
+
+/// "Watch alongside" for press-and-hold menus (game-screen streams, game cards, EPG channels): only while a stream
+/// plays in the player at the top (not on a Chromecast) and multiview is on in Settings › Playback.
+struct IOSWatchAlongsideButton: View {
+    @EnvironmentObject var model: AppModel
+    @AppStorage(Prefs.multiview) private var multiviewOn = true
+    @ObservedObject private var cast = CastManager.shared
+    var channel: Channel? = nil
+    var game: Game? = nil
+
+    var body: some View {
+        if multiviewOn, !cast.isCasting, model.pinned != nil, model.nowPlaying == nil,
+           channel?.id != model.pinned?.channel.id {
+            Button {
+                Multiview.shared.watchAlongside(channel, game: game, model: model)
+            } label: {
+                Label("Watch alongside", systemImage: "rectangle.split.1x2")
+            }
+        }
+    }
+}

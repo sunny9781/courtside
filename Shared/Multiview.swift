@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Multiview (2.30 Apple TV, 2.44 Mac): two streams side by side, full screen (the whole window on the Mac). Tile 1 is the stream already playing, on the app's own
+/// Multiview (2.30 Apple TV, 2.44 Mac, 2.97 iPhone stacked): two streams side by side, full screen (the whole window on the Mac). Tile 1 is the stream already playing, on the app's own
 /// player (no reopen); tile 2 has a second player of its own, VLC only. Only offered while a stream plays and the
 /// provider has a free connection; never more streams open than tiles, and a tile's old stream is closed (and given a
 /// second to be gone) before its new one opens. Each player keeps its own freeze watch and reconnects.
@@ -41,6 +41,11 @@ final class Multiview: ObservableObject {
     private var preferred: [String: Int] = [:]
 
     func controller(_ index: Int) -> PlaybackController { index == 0 ? PlaybackController.shared : second }
+
+    /// Tile 1's player: the app's own. The iPhone sets its own (Apple's player first, VLC when a channel needs it).
+    var mainPlayer: (any MultiviewPlayer)?
+    private var main: any MultiviewPlayer { mainPlayer ?? PlaybackController.shared }
+    private func tilePlayer(_ index: Int) -> any MultiviewPlayer { index == 0 ? main : second }
 
     private var bufferMs: Int { max(UserDefaults.standard.integer(forKey: Prefs.bufferMs), 500) }
 
@@ -98,7 +103,7 @@ final class Multiview: ObservableObject {
             self.panel = nil
             self.leaving = false
             self.second.onChange = { [weak model] in model?.checkConnectionsSoon() }
-            PlaybackController.shared.setMuted(false)
+            self.main.setMuted(false)
             self.active = true
             ConnLog.add("Multiview: started")
             self.open(1, model: model, wait: false)
@@ -114,7 +119,7 @@ final class Multiview: ObservableObject {
         let kept = tiles[keep]
         for i in tiles.indices where i != keep { close(i) }
         panel = nil
-        PlaybackController.shared.setMuted(false)
+        main.setMuted(false)
         second.setMuted(false)
         let item = NowPlaying(channel: kept.channel, gameTitle: kept.gameTitle,
                               lineup: kept.lineup.isEmpty ? [kept.channel] : kept.lineup)
@@ -135,11 +140,11 @@ final class Multiview: ObservableObject {
         }
     }
 
-    /// The kept stream carries on: full screen on Apple TV; in the Mac's mini player at the top (it reopens the stream
+    /// The kept stream carries on: full screen on Apple TV; in the Mac's (and iPhone's) mini player at the top (it reopens the stream
     /// there once multiview has gone, or carries on with no reconnect when it's already on the app's player).
     private func resume(_ item: NowPlaying, model: AppModel) {
         model.pinned = item
-        #if !os(macOS)
+        #if os(tvOS)
         model.play(item.channel, gameTitle: item.gameTitle, lineup: item.lineup)
         #endif
     }
@@ -154,7 +159,7 @@ final class Multiview: ObservableObject {
     func end(model: AppModel) {
         guard active else { return }
         for i in tiles.indices where i != 0 { close(i) }
-        PlaybackController.shared.setMuted(false)
+        main.setMuted(false)
         finish()
     }
 
@@ -182,7 +187,7 @@ final class Multiview: ObservableObject {
             big = index
         }
         sound = index
-        for i in tiles.indices { controller(i).setMuted(i != index) }
+        for i in tiles.indices { tilePlayer(i).setMuted(i != index) }
     }
 
     /// Puts another stream in a tile: the old one is fully closed first. `backups` only for streams the app picked.
@@ -218,15 +223,13 @@ final class Multiview: ObservableObject {
         guard active, !leaving else { return }
         for index in tiles.indices {
             guard let next = tiles[index].backups.first else { continue }
-            let player = controller(index)
-            guard player.currentURL != nil else { continue }   // still waiting to open
-            if !player.resolution.isEmpty {
+            let player = tilePlayer(index)
+            guard player.isOpen else { continue }   // still waiting to open
+            if player.hasPicture {
                 tiles[index].backups = []
                 continue
             }
-            var failed = false
-            if case .failed = player.status { failed = true }
-            guard failed || Date().timeIntervalSince(tiles[index].openedAt) > 7 else { continue }
+            guard player.hasFailed || Date().timeIntervalSince(tiles[index].openedAt) > 7 else { continue }
             ConnLog.add("Multiview: tile \(index + 1) showed no picture; trying \(next.name)")
             close(index)
             tiles[index].channel = next
@@ -247,25 +250,24 @@ final class Multiview: ObservableObject {
     /// the provider to see the old stream gone.
     private func open(_ index: Int, model: AppModel, wait: Bool) {
         guard tiles.indices.contains(index) else { return }
-        let player = controller(index)
+        let player = tilePlayer(index)
         generation[index, default: 0] += 1
         let gen = generation[index] ?? 0
         let channel = tiles[index].channel
         Task { @MainActor in
             if wait { try? await Task.sleep(for: .seconds(1)) }
-            guard self.active, !self.leaving, self.generation[index] == gen, self.tiles.indices.contains(index),
-                  let url = model.streamURL(for: channel, hls: !PlaybackController.usesVLC) else { return }
+            guard self.active, !self.leaving, self.generation[index] == gen, self.tiles.indices.contains(index) else { return }
             self.tiles[index].openedAt = Date()
             player.setMuted(index != self.sound)
-            player.play(url, bufferMs: self.bufferMs, hdrPlayer: false)
+            guard player.openTile(channel, model: model, bufferMs: self.bufferMs) else { return }
             ConnLog.add("Multiview: opened tile \(index + 1) (\(channel.name))")
         }
     }
 
     private func close(_ index: Int) {
         generation[index, default: 0] += 1
-        let player = controller(index)
-        guard player.currentURL != nil else { return }
+        let player = tilePlayer(index)
+        guard player.isOpen else { return }
         player.stop()
         ConnLog.add("Multiview: closed tile \(index + 1)")
     }
@@ -323,5 +325,34 @@ final class Multiview: ObservableObject {
             let live = sortedGames(model.games(for: sport).filter { $0.state == .live })
             return live.isEmpty ? nil : (sport: sport, games: live)
         }
+    }
+}
+
+/// A tile's player, as multiview drives it: the Apple TV and Mac use PlaybackController for both tiles; the iPhone's
+/// tile 1 is its own player (IOSPlayback: Apple's player first, VLC when a channel needs it).
+@MainActor
+protocol MultiviewPlayer: AnyObject {
+    /// A stream is open (or opening).
+    var isOpen: Bool { get }
+    var hasPicture: Bool { get }
+    var hasFailed: Bool { get }
+    func setMuted(_ on: Bool)
+    func stop()
+    /// Opens the channel; false when it has no address.
+    func openTile(_ channel: Channel, model: AppModel, bufferMs: Int) -> Bool
+}
+
+extension PlaybackController: MultiviewPlayer {
+    var isOpen: Bool { currentURL != nil }
+    var hasPicture: Bool { !resolution.isEmpty }
+    var hasFailed: Bool {
+        if case .failed = status { return true }
+        return false
+    }
+
+    func openTile(_ channel: Channel, model: AppModel, bufferMs: Int) -> Bool {
+        guard let url = model.streamURL(for: channel, hls: !Self.usesVLC) else { return false }
+        play(url, bufferMs: bufferMs, hdrPlayer: false)
+        return true
     }
 }

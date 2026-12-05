@@ -210,6 +210,7 @@ struct IOSGamesList: View {
                                 ForEach(section.games) { game in
                                     NavigationLink(value: game.id) { IOSGameCard(game: game, compact: true) }
                                         .buttonStyle(.plain)
+                                        .contextMenu { if game.state == .live { IOSWatchAlongsideButton(game: game) } }
                                 }
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -243,6 +244,7 @@ struct IOSGamesList: View {
                                     IOSGameCard(game: game, compact: showsSportChips)
                                 }
                                 .buttonStyle(.plain)
+                                .contextMenu { if game.state == .live { IOSWatchAlongsideButton(game: game) } }
                             }
                         }
                         .padding(.horizontal)

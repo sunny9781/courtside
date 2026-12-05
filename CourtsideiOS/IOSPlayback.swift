@@ -357,6 +357,8 @@ final class IOSPlayback: ObservableObject {
     @Published private(set) var channelID: Int?
     private var vlcOnly: Set<Int> = Set(UserDefaults.standard.array(forKey: "vlcOnlyChannels") as? [Int] ?? [])
     private var fallback: Task<Void, Never>?
+    /// No sound (multiview, 2.97: only the tile with the sound plays audio). Kept across streams until turned off.
+    private(set) var muted = false
     private var bag: Set<AnyCancellable> = []
 
     private init() {
@@ -391,6 +393,7 @@ final class IOSPlayback: ObservableObject {
         }
         guard let hls = model.streamURL(for: channel, hls: true) else { return }
         usingVLC = false
+        av.player.isMuted = muted
         av.play(hls, bufferMs: bufferMs)
         // If Apple's player can't show a picture within 8 seconds (fails, never starts, or plays sound over a black
         // screen because it can't decode the video, as with some 4K channels), use VLC for this channel from now on.
@@ -416,6 +419,12 @@ final class IOSPlayback: ObservableObject {
         vlc.play(url, bufferMs: bufferMs)
     }
 
+    func setMuted(_ on: Bool) {
+        muted = on
+        av.player.isMuted = on
+        vlc.setMuted(on)
+    }
+
     func togglePause() {
         if usingVLC { vlc.togglePause() } else { av.togglePause() }
     }
@@ -426,6 +435,21 @@ final class IOSPlayback: ObservableObject {
         vlc.stop()
         channelID = nil
         usingVLC = false
+    }
+}
+
+/// Multiview's tile 1 on iPhone/iPad (2.97): the stream already playing at the top, no reopen.
+extension IOSPlayback: MultiviewPlayer {
+    var isOpen: Bool { channelID != nil }
+    var hasPicture: Bool { !resolution.isEmpty }
+    var hasFailed: Bool {
+        if case .failed = status { return true }
+        return false
+    }
+
+    func openTile(_ channel: Channel, model: AppModel, bufferMs: Int) -> Bool {
+        play(channel, model: model, bufferMs: bufferMs)
+        return true
     }
 }
 

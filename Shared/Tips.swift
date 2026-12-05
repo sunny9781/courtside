@@ -115,6 +115,12 @@ enum Tips {
             tip("Tap the video", "Shows the quality and the buttons (fold it into a slim bar, full screen, stop)."),
             tip("Swipe up to leave the app", "The stream keeps playing in a small floating window (Picture in Picture)."),
         ]),
+        Group(title: "Multiview", tips: [
+            tip("Press and hold a stream, a live game or an EPG channel", "While something plays: Watch alongside, two streams one under the other."),
+            tip("Tap a tile", "Gives it the sound."),
+            tip("Press and hold a tile", "Another stream of that game, another live game, or remove the tile."),
+            tip("Done", "Leaves multiview; the tile with the sound keeps playing at the top."),
+        ]),
         Group(title: "Full screen", tips: [
             tip("Tap", "Shows the controls, the arrows for the previous or next stream, Reconnect and your recent streams (tap one to go back to it)."),
             tip("Swipe", "Back to the player at the top."),
