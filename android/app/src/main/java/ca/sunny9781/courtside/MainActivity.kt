@@ -258,6 +258,8 @@ class MainActivity : ComponentActivity() {
     override fun onStop() {
         super.onStop()
         model.onScreen = false
+        // A film pauses where it is (3.1), and carries on from there when you come back.
+        VodNow.pauseAndSave?.invoke()
         // Multiview's second tile stops too (2.30).
         model.stopMultiview()
         // Casting: the TV carries on playing (the phone isn't using a connection).

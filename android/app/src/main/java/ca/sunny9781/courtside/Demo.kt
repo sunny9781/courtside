@@ -75,6 +75,9 @@ object Demo {
 
     fun streamUrl(channel: Channel): String = streams[channel.id] ?: BUNNY
 
+    /** 3.1: Movies & Shows in the demo plays the same open films (n picks one of the three). */
+    fun vodUrl(n: Int): String = listOf(BUNNY, STEEL, PATTERN)[Math.floorMod(n, 3)]
+
     private fun team(location: String, nickname: String, abbr: String, score: String, record: String) =
         Team("$location $nickname", nickname, location, location, abbr, score, null, record)
 

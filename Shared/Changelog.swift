@@ -74,6 +74,12 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.1", date: "2026-12-05", time: "14:45", title: "Movies & Shows", changes: [
+            Change(text: "A Movies & Shows tab (beside the EPG) with your provider's films and series, when your account has them: categories, posters, each film's or show's page with its plot, cast, seasons and episodes, and search.", apps: android),
+            Change(text: "Films and episodes play in their own player: pause, move back and forward (Left/Right on a TV remote, drag on a phone), pick the audio language and subtitles, and the next episode starts by itself. The live stream stops first, so it only uses one connection.", apps: android),
+            Change(text: "Continue watching: films and episodes carry on from where you stopped, and a show moves on to its next episode.", apps: android),
+            Change(text: "Works with Xtream Codes logins and M3U playlists (playlist films and \"Show S01 E02\" episodes are sorted into shows). Settings › Movies & Shows turns the tab off, hides adult categories (on by default) and clears Continue watching.", apps: android),
+        ]),
         Release(version: "3.0", date: "2026-12-05", time: "01:15", title: "Background closes aren't crashes, on every device", changes: [
             Change(text: "Settings › Last crash also leaves out Android closing the app in the background for using too much CPU or memory, the way some TVs and phones free up room. Closes while the app is on screen are still listed.", apps: android),
         ]),

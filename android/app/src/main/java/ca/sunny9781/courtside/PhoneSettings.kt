@@ -28,7 +28,7 @@ import java.util.Date
 
 private enum class PhoneSection(val title: String, val icon: ImageVector) {
     ACCOUNT("Account", Icons.Filled.AccountCircle), PLAYBACK("Playback", Icons.Filled.Slideshow),
-    GENERAL("General", Icons.Filled.Tune), HIDDEN("Hidden", Icons.Filled.VisibilityOff),
+    GENERAL("General", Icons.Filled.Tune), MOVIES("Movies & Shows", Icons.Filled.Movie), HIDDEN("Hidden", Icons.Filled.VisibilityOff),
     TIPS("Tips", Icons.Filled.Lightbulb), CHANGELOG("Changelog", Icons.Filled.AutoAwesome)
 }
 
@@ -43,6 +43,7 @@ fun PhoneSettings(model: AppModel) {
                 PhoneSection.ACCOUNT -> AccountSection(model)
                 PhoneSection.PLAYBACK -> PlaybackSettings(model)
                 PhoneSection.GENERAL -> GeneralSection(model)
+                PhoneSection.MOVIES -> MoviesSection(model)
                 PhoneSection.HIDDEN -> HiddenSection(model)
                 PhoneSection.TIPS -> TipsSection()
                 PhoneSection.CHANGELOG -> ChangelogSection(model)
@@ -50,7 +51,7 @@ fun PhoneSettings(model: AppModel) {
         }
         Column(Modifier.fillMaxWidth().background(Theme.sidebar.copy(alpha = 0.96f)).padding(vertical = 8.dp)) {
             TrailingRow {
-                for (item in PhoneSection.entries.reversed().filter { !BuildConfig.PLAY || it != PhoneSection.CHANGELOG }) {
+                for (item in PhoneSection.entries.reversed().filter { (!BuildConfig.PLAY || it != PhoneSection.CHANGELOG) && (it != PhoneSection.MOVIES || model.vod.available) }) {
                     TouchChip(section == item, onClick = { section = item; model.settingsSection = item.name }) { color ->
                         Icon(item.icon, item.title, tint = color, modifier = Modifier.size(20.dp))
                         if (section == item) Label(item.title, size = 14.sp, weight = FontWeight.SemiBold, color = color)
@@ -287,6 +288,22 @@ private fun GeneralSection(model: AppModel) {
     val crash = remember { runCatching { java.io.File(context.filesDir, "crash-last.txt").readText() }.getOrNull() }
     if (crash != null) Group("Last crash") {
         Label(crash.lines().take(6).joinToString("\n"), size = 11.sp, color = Theme.muted, maxLines = 6, modifier = Modifier.padding(14.dp))
+    }
+}
+
+/** Movies & Shows (3.1): the tab itself, adult categories, Continue watching and the saved lists. */
+@Composable
+private fun MoviesSection(model: AppModel) {
+    val s = model.settings
+    Group("Movies & Shows", footer = "Where you stopped in each film and episode stays on this device. The lists are kept for a day.") {
+        Toggle("Show the Movies tab", s.vodTab) { s.vodTab = it }
+        Divider()
+        Toggle("Hide adult categories", s.vodHideAdult) { s.vodHideAdult = it; model.vod.hideAdultChanged() }
+        Divider()
+        var cleared by remember { mutableStateOf(false) }
+        Line(if (cleared) "Cleared" else "Clear Continue watching", color = Theme.accent, onClick = { model.vod.progress.clear(); cleared = true })
+        Divider()
+        Line("Refresh the lists now", color = Theme.accent, onClick = { model.vod.clearCache() })
     }
 }
 

@@ -46,6 +46,11 @@ object Tips {
             tip("Hold select on a tile", "Swap its stream, pick another game, or remove it."),
             tip("Back", "Leaves multiview; the game with the sound keeps playing."),
         )),
+        Group("Movies & Shows", listOf(
+            tip("Left / Right while a film plays", "Back or forward 10 seconds; hold for 30. Select pauses."),
+            tip("Up or Down while a film plays", "Shows the controls: audio language, subtitles and the next episode."),
+            tip("Back while a film plays", "Hides the controls first, then closes the film. It carries on from there next time (Continue watching)."),
+        )),
         Group("Getting around", listOf(
             tip("Back", "Steps out one level at a time: the page, its menu on the left, the Home / EPG / Settings icons, Home, then out of the app."),
             tip("Settings › Account", "Select a saved account to switch to it (the other goes off). Hold select on one that's off to remove it."),
@@ -72,6 +77,10 @@ object Tips {
         Group("EPG", listOfNotNull(
             if (tablet) null else tip("Turn the phone sideways", "In a category: the timeline guide."),
             tip("Drag the timeline sideways", "Scrubs through the schedule; Now brings it back."),
+        )),
+        Group("Movies & Shows", listOf(
+            tip("Tap a film while it plays", "Shows the controls: drag the bar to move through it, audio language and subtitles on the right."),
+            tip("Continue watching", "Films and episodes carry on from where you stopped, from the top of the Movies tab."),
         )),
         Group("Chromecast", listOf(
             tip("Volume buttons", "While casting, they change the TV's volume."),
