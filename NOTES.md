@@ -252,6 +252,9 @@ Sports IPTV app for Xtream Codes providers. Repo `sunny9781/courtside` (public).
   pushes a screen per group and the Mac expands in place, so they never had it.
 
 ## 2.47 Android exit reasons
+- 2.99: SIGNALED status 9 while not on screen is skipped too (Shield's lmkd reports background kills that way, not as
+  LOW_MEMORY); an old one in crash-last.txt is deleted. `onTrimMemory` (UI_HIDDEN+, off screen) clears Coil's memory
+  cache and `AppModel.trimGuide()` (programmes ended 3 h+ ago, each channel keeps its last). Apple apps have no crash report.
 - MainActivity also writes crash.txt from `ApplicationExitInfo` (Android 11+, newest unseen, pref `lastExitSeen`;
   first run only sets the baseline) for LOW_MEMORY / ANR (with trace) / CRASH_NATIVE / SIGNALED / EXCESSIVE_RESOURCE,
   with pss/rss MB. Sunny's Chromecast choppiness → crash (2026-11-24, Lite off) left no Java crash: one of these.
