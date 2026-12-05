@@ -39,7 +39,11 @@ final class ContentProvider: TVTopShelfContentProvider {
         // never shown: the Home screen can't read files the add-on makes ("Skipping content update… unchanged").
         var items: [TVTopShelfSectionedItem] = []
         for game in games {
-            let item = TVTopShelfSectionedItem(identifier: game.id)
+            // 3.2: the identifier carries what the card shows (and the app's build). The Home screen keeps the
+            // cards it last drew and skips new content it thinks is the same ("Skipping content update…
+            // because it is unchanged"); with the bare game id, new scores, start times and fixed cards never
+            // replaced the old ones.
+            let item = TVTopShelfSectionedItem(identifier: identifier(game.id, caption(game)))
             item.imageShape = .square
             item.title = caption(game)
             if let url = URL(string: "courtside://game/\(game.id)") {
@@ -60,6 +64,13 @@ final class ContentProvider: TVTopShelfContentProvider {
         default: section.title = "Today in the \(pick.title)"
         }
         return TVTopShelfSectionedContent(sections: [section])
+    }
+
+    /// "nba-401585123|Celtics at Raptors · 7:30 PM|b12345": changes whenever the card's text or the app changes.
+    /// Plain text, not a hash (Swift's hashes differ in every launch).
+    private static func identifier(_ id: String, _ text: String) -> String {
+        let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "0"
+        return "\(id)|\(text)|b\(build)"
     }
 
     /// The home team's logo, at a size that suits the card (ESPN's image service, https).
@@ -92,7 +103,7 @@ final class ContentProvider: TVTopShelfContentProvider {
 
     /// One card that says what went wrong (and shows the add-on itself runs).
     private static func message(_ text: String) -> TVTopShelfContent {
-        let item = TVTopShelfSectionedItem(identifier: "message")
+        let item = TVTopShelfSectionedItem(identifier: identifier("message", text))
         item.imageShape = .square
         item.title = text
         if let logo = URL(string: "https://a.espncdn.com/i/teamlogos/leagues/500/nba.png") {

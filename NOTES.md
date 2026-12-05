@@ -115,6 +115,11 @@ Read this at the start of a session. Keep it short and current.
   the extension writes (tmp/Caches; forums agree: bundle files and https URLs work, generated files don't; App Groups
   would need a paid account). 2.55: no drawing; image = home team logo via ESPN combiner (https, 400×400), score/time
   in the item title. Drawn cards would need images served over https (e.g. a small image service).
+- 3.2 (Sunny: still no games, 2026-12-05): item identifiers were the bare game id, and HeadBoard skips content it
+  thinks is unchanged, so the shelf stayed on old/broken content. Identifiers are now `<gameID>|<caption>|b<build>`
+  (plain text, never hashValue). NSExtensionPrincipalClass moved first in the NSExtension dict (forum report: otherwise
+  the extension can end at once). If it still shows the plain picture: restart the Apple TV once (clears HeadBoard's
+  cache), then check Console for "CourtsideShelf".
 
 ## 2.9 (2026-11-20, broken Mac 2.5)
 - Mac 2.5 (mac-115) was published without Contents/MacOS/Courtside: a Changelog.swift typo failed the build, and

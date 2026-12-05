@@ -74,6 +74,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.2", date: "2026-12-05", time: "15:15", title: "Top Shelf games", changes: [
+            Change(text: "Top Shelf: today's games now replace the plain Courtside picture. The Home screen kept the first thing it was given and treated every later update as the same, so new games, start times and scores never appeared. If you still see the plain picture after updating, restart the Apple TV once (Settings › System › Restart).", apps: tv),
+        ]),
         Release(version: "3.1", date: "2026-12-05", time: "14:45", title: "Movies & Shows", changes: [
             Change(text: "A Movies & Shows tab (beside the EPG) with your provider's films and series, when your account has them: categories, posters, each film's or show's page with its plot, cast, seasons and episodes, and search.", apps: android),
             Change(text: "Films and episodes play in their own player: pause, move back and forward (Left/Right on a TV remote, drag on a phone), pick the audio language and subtitles, and the next episode starts by itself. The live stream stops first, so it only uses one connection.", apps: android),
