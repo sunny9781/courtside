@@ -19,27 +19,10 @@ struct TVMultiviewView: View {
     var body: some View {
         ZStack(alignment: .leading) {
             Color.black.ignoresSafeArea()
-            VStack(spacing: 24) {
-                header
-                GeometryReader { geo in
-                    tileRow(width: geo.size.width)
-                        .frame(width: geo.size.width, height: geo.size.height)
-                }
-                Text(selectMode == "sound"
-                     ? "Select  move sound  ·  Hold select  swap or remove  ·  Back  leave"
-                     : "Select  make big / move sound  ·  Hold select  swap or remove  ·  Back  leave")
-                    .font(.system(size: 22, weight: .medium))
-                    .foregroundStyle(Theme.muted)
-                    .frame(maxWidth: .infinity)
-            }
-            .padding(.horizontal, 60)
-            .padding(.vertical, 40)
-            .disabled(mv.panel != nil || mv.leaving)
-
-            if let panel = mv.panel {
-                TVMultiviewPanel(panel: panel)
-                    .id(panel)
-                    .transition(.move(edge: .leading))
+            if mv.handingOver {
+                handover
+            } else {
+                tilesScreen
             }
         }
         .ignoresSafeArea()
@@ -69,6 +52,45 @@ struct TVMultiviewView: View {
             }
         }
         .onChange(of: focusedTile) { if let focusedTile { lastTile = focusedTile } }
+    }
+
+    /// Leaving with tile 2 (2.98): its video full screen, as the player will show it, over the app's player opening
+    /// the same stream underneath. The app's player then takes over in place, with no gap.
+    private var handover: some View {
+        ZStack {
+            Color.black
+            if !DemoData.isOn {
+                TVVideoSurface(view: PlaybackController.shared.view)
+                TVVideoSurface(view: mv.second.view)
+            }
+        }
+        .ignoresSafeArea()
+    }
+
+    @ViewBuilder
+    private var tilesScreen: some View {
+        VStack(spacing: 24) {
+            header
+            GeometryReader { geo in
+                tileRow(width: geo.size.width)
+                    .frame(width: geo.size.width, height: geo.size.height)
+            }
+            Text(selectMode == "sound"
+                 ? "Select  move sound  ·  Hold select  swap or remove  ·  Back  leave"
+                 : "Select  make big / move sound  ·  Hold select  swap or remove  ·  Back  leave")
+                .font(.system(size: 22, weight: .medium))
+                .foregroundStyle(Theme.muted)
+                .frame(maxWidth: .infinity)
+        }
+        .padding(.horizontal, 60)
+        .padding(.vertical, 40)
+        .disabled(mv.panel != nil || mv.leaving)
+
+        if let panel = mv.panel {
+            TVMultiviewPanel(panel: panel)
+                .id(panel)
+                .transition(.move(edge: .leading))
+        }
     }
 
     private var header: some View {

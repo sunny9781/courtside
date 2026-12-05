@@ -326,7 +326,9 @@ fun Shell(model: AppModel) {
             val t = model.tileBounds
             val place = when {
                 full -> Modifier.fillMaxSize()
-                // Multiview: tile 1 is this same view, in its tile.
+                // Multiview: tile 1 is this same view, in its tile. Handing over to tile 2's stream (2.98): full
+                // screen, under tile 2's video, until it takes over.
+                multi && model.handingOver -> Modifier.fillMaxSize()
                 multi -> if (t == null) Modifier.size(0.dp) else with(density) {
                     Modifier.offset { androidx.compose.ui.unit.IntOffset(t.left.toInt(), t.top.toInt()) }
                         .size(t.width.toDp(), t.height.toDp())

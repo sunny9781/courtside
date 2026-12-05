@@ -31,6 +31,10 @@ final class Multiview: ObservableObject {
     @Published var panel: Panel?
     /// Leaving: tile 2's stream moving to the app's player.
     @Published private(set) var leaving = false
+    /// Leaving with tile 2's stream (2.98): the screens show only that tile's video, over the app's player (which
+    /// opens the same stream underneath), until the app's player takes over.
+    @Published private(set) var handingOver = false
+    private var handoverItem: NowPlaying?
     private var starting = false
 
     /// Tile 2's player (made the first time multiview opens).
@@ -117,26 +121,60 @@ final class Multiview: ObservableObject {
         let keep = index ?? sound
         guard tiles.indices.contains(keep) else { end(model: model); return }
         let kept = tiles[keep]
-        for i in tiles.indices where i != keep { close(i) }
         panel = nil
-        main.setMuted(false)
-        second.setMuted(false)
         let item = NowPlaying(channel: kept.channel, gameTitle: kept.gameTitle,
                               lineup: kept.lineup.isEmpty ? [kept.channel] : kept.lineup)
         if keep == 0 {
             // Already on the app's player: it carries on with it, no reconnect.
+            for i in tiles.indices where i != keep { close(i) }
+            main.setMuted(false)
+            second.setMuted(false)
             resume(item, model: model)
             finish()
         } else {
-            // Tile 2's player only lives in multiview: its stream moves to the app's player, closed and reopened a
-            // second apart, so the provider never counts more than one.
-            close(keep)
-            leaving = true
-            Task { @MainActor in
-                try? await Task.sleep(for: .seconds(1))
-                self.resume(item, model: model)
-                self.finish()
+            handOver(keep, item: item, model: model)
+        }
+    }
+
+    /// Leaving with tile 2's stream (2.98, Sunny): it keeps playing, with its sound, over the whole multiview
+    /// screen, while the app's player (tile 1's, closed first so the provider never counts more than the two
+    /// multiview already had) opens the same stream underneath, muted. Once that shows a picture, tile 2 closes and
+    /// the app's player carries on: no gap in the sound or the picture. (Before, tile 2 was closed first and its
+    /// stream reopened a second later, so the sound dropped and the picture reconnected.)
+    private func handOver(_ keep: Int, item: NowPlaying, model: AppModel) {
+        leaving = true
+        handingOver = true
+        handoverItem = item
+        for i in tiles.indices where i != keep { close(i) }
+        main.setMuted(true)
+        tilePlayer(keep).setMuted(false)
+        sound = keep
+        let channel = item.channel
+        Task { @MainActor in
+            // A second for the provider to see tile 1's stream gone.
+            try? await Task.sleep(for: .seconds(1))
+            guard self.active, self.handingOver else { return }
+            if self.main.openTile(channel, model: model, bufferMs: self.bufferMs) {
+                ConnLog.add("Multiview: opening \(channel.name) on the main player before closing tile \(keep + 1)")
+                let started = Date()
+                var pictureAt: Date?
+                // Up to 12 s for a picture, then half a second more so it's really moving before tile 2 goes.
+                while self.active, self.handingOver, Date().timeIntervalSince(started) < 12 {
+                    if self.main.hasFailed { break }
+                    if self.main.hasPicture {
+                        if pictureAt == nil { pictureAt = Date() }
+                        if let at = pictureAt, Date().timeIntervalSince(at) >= 0.5 { break }
+                    }
+                    try? await Task.sleep(for: .milliseconds(200))
+                }
+                guard self.active, self.handingOver else { return }
+                if pictureAt == nil { ConnLog.add("Multiview: no picture on the main player yet; handing over anyway") }
             }
+            self.close(keep)
+            self.main.setMuted(false)
+            self.second.setMuted(false)
+            self.resume(item, model: model)
+            self.finish()
         }
     }
 
@@ -160,12 +198,16 @@ final class Multiview: ObservableObject {
         guard active else { return }
         for i in tiles.indices where i != 0 { close(i) }
         main.setMuted(false)
+        // Mid hand-over the app's player already has the kept stream: the player and the bar follow it.
+        if handingOver, let item = handoverItem { model.pinned = item }
         finish()
     }
 
     private func finish() {
         active = false
         leaving = false
+        handingOver = false
+        handoverItem = nil
         tiles = []
         panel = nil
         big = nil
