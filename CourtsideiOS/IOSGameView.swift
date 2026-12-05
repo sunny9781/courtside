@@ -45,9 +45,7 @@ struct IOSGameView: View {
         VStack(spacing: 0) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    // While one of this game's streams plays, the score is in the player at the top.
-                    if let game, !model.pinnedIsFrom(gameID: gameID) { score(game) }
-
+                    // No score here (3.3, Sunny): Home's cards already show it.
                     // Only worth a filter when there are more than 10 streams (or one is already typed).
                     if allStreams.filter({ !$0.hidden }).count > 10 || !search.isEmpty {
                     HStack(spacing: 8) {
@@ -185,58 +183,6 @@ struct IOSGameView: View {
     private func fullScreen() {
         guard let pinned = model.pinned, previewID != nil else { return }
         model.play(pinned.channel, gameTitle: pinned.gameTitle, lineup: pinned.lineup)
-    }
-
-    private func score(_ game: Game) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 8) {
-                IOSLeagueLogo(league: game.league, size: 20)
-                Text(game.headerText)
-                    .font(.caption.bold())
-                    .foregroundStyle(game.state == .live ? Theme.accent : Theme.soft)
-            }
-            if game.isEvent && !game.hasSides {
-                Text(game.eventTitle).font(.title2.bold()).foregroundStyle(Theme.text)
-                if !game.eventDetail.isEmpty {
-                    Text(game.eventDetail).foregroundStyle(Theme.soft)
-                }
-            } else {
-                teamLine(game.away, game: game)
-                teamLine(game.home, game: game)
-            }
-            let info = [game.state == .upcoming && !game.isChannel ? "Starts \(game.startText)" : "", game.venue,
-                        game.broadcasters.isEmpty ? "" : "On " + game.broadcasters.joined(separator: ", ")]
-                .filter { !$0.isEmpty }
-            if !info.isEmpty {
-                Text(info.joined(separator: " · ")).font(.caption).foregroundStyle(Theme.muted)
-            }
-        }
-        .padding(14)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 14).fill(Theme.card))
-    }
-
-    private func teamLine(_ team: Team, game: Game) -> some View {
-        HStack(spacing: 12) {
-            IOSTeamLogo(team: team, size: 40)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(team.name).font(.headline).foregroundStyle(Theme.text).lineLimit(2)
-                if game.state != .upcoming && team.hasLongScore {
-                    Text(team.score)
-                        .font(.title3.bold().monospacedDigit())
-                        .foregroundStyle(game.scoreColor(team))
-                }
-                if !team.record.isEmpty {
-                    Text(team.record).font(.caption).foregroundStyle(Theme.muted)
-                }
-            }
-            Spacer()
-            if game.state != .upcoming && !team.hasLongScore {
-                Text(team.score)
-                    .font(.system(size: 30, weight: .bold).monospacedDigit())
-                    .foregroundStyle(game.scoreColor(team))
-            }
-        }
     }
 }
 

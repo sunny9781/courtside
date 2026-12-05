@@ -119,17 +119,18 @@ struct IOSGamesList: View {
         case .liveNow:
             // No Live Now page any more: until today's games are in, nothing is picked.
             return []
-        // Finished games are under the Finished chip (2.45), not on a sport's or league's page.
+        // Finished games stay in their league, after the live and upcoming ones (3.3, Sunny: no Finished chip on
+        // iPhone/iPad any more).
         case .sport(let sport):
             return model.leagues(for: sport).compactMap { league in
-                let games = model.games.filter { $0.league.id == league.id && $0.state != .finished }
+                let games = model.games.filter { $0.league.id == league.id }
                 return games.isEmpty ? nil
                     : GameSection(id: league.id, title: league.name, symbol: nil, league: league, games: sortedGames(games))
             }
         case .league(let id):
             guard let league = League.all.first(where: { $0.id == id }) else { return [] }
             return [GameSection(id: id, title: league.name, symbol: nil, league: league,
-                                games: sortedGames(model.games.filter { $0.league.id == id && $0.state != .finished }))]
+                                games: sortedGames(model.games.filter { $0.league.id == id }))]
         case .finished(let sport):
             return model.leagues(for: sport).compactMap { league in
                 let games = model.games.filter { $0.league.id == league.id && $0.state == .finished }
@@ -393,9 +394,8 @@ struct IOSGamesList: View {
     @ViewBuilder
     private func leagueItems(_ sport: Sport) -> some View {
         let leagues = model.leagues(for: sport)
-        // Always the same order: All, then the most popular league first (NBA, WNBA, NCAA...), Finished last.
+        // Always the same order: All, then the most popular league first (NBA, WNBA, NCAA...).
         let ordered = leagues
-        finishedChip(sport)
         ForEach(ordered.reversed()) { league in
             let count = model.games.filter { $0.league.id == league.id && $0.state != .finished }.count
             IOSChip(selected: nav.homeSelection == .league(league.id), action: { nav.homeSelection = .league(league.id) }) {
@@ -443,23 +443,9 @@ struct IOSGamesList: View {
         }
     }
 
-    /// Chips when the sport has several leagues, or finished games (for the Finished chip, 2.45).
+    /// Chips when the sport has several leagues.
     private func hasChips(_ sport: Sport) -> Bool {
-        model.leagues(for: sport).count > 1 || model.games(for: sport).contains { $0.state == .finished }
-    }
-
-    /// Finished (2.45): the sport's finished games on their own, out of the other lists.
-    @ViewBuilder
-    private func finishedChip(_ sport: Sport) -> some View {
-        let done = model.games(for: sport).filter { $0.state == .finished }.count
-        if done > 0 {
-            IOSChip(selected: nav.homeSelection == .finished(sport), action: { nav.homeSelection = .finished(sport) }) {
-                HStack(spacing: 6) {
-                    Text("Finished")
-                    Text("\(done)").opacity(0.6)
-                }
-            }
-        }
+        model.leagues(for: sport).count > 1
     }
 
     private func leagueChips(_ sport: Sport) -> some View {
@@ -489,8 +475,7 @@ struct IOSGamesList: View {
                         }
                     }
                 }
-                finishedChip(sport)
-            }
+                    }
             .padding(.horizontal)
         }
     }

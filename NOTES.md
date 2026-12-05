@@ -63,6 +63,12 @@ Read this at the start of a session. Keep it short and current.
   picture (+0.5 s, max 12 s) → tile 2 closes, main unmutes, full screen / mini player carries on with no reopen.
   Provider never sees more than the two multiview had. Leaving with tile 1 was already seamless.
 
+## 3.3 (Sunny)
+- iPhone/iPad: no Finished chip (finished games back in their league sections, sorted last); no score card on the game
+  screen. TVs/Mac/Android keep the 2.45 Finished entry.
+- Watch alongside (all Apple apps): when the provider says no free connection, re-ask every 5 s for up to 45 s
+  (stale count from a stream just left, or the iPhone's AVPlayer try before VLC) before giving up.
+
 ## 2.97 iPhone multiview (Sunny)
 - Stacked: two tiles one under the other (`CourtsideiOS/IOSMultiview.swift`, fullScreenCover from IOSShell; the pinned
   player is hidden while `Multiview.shared.active`). Tap = sound only (iOS ignores `big`), hold = swap/another game/
