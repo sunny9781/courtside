@@ -74,6 +74,11 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.2", date: "2026-12-05", time: "15:13", title: "Tidier iPhone screens, steadier multiview", changes: [
+            Change(text: "Watch alongside no longer gives up when the provider still counts a stream you just left: it asks again every few seconds for up to 45 seconds before saying no connection is free.", apps: all),
+            Change(text: "Game screens list the streams straight away, without the score at the top (Home's cards already show it).", apps: ios),
+            Change(text: "No more Finished chip: finished games stay in their league, after the live and upcoming ones.", apps: ios),
+        ], titleApps: [.ios]),
         Release(version: "3.1", date: "2026-12-05", time: "14:45", title: "Movies & Shows", changes: [
             Change(text: "A Movies & Shows tab (beside the EPG) with your provider's films and series, when your account has them: categories, posters, each film's or show's page with its plot, cast, seasons and episodes, and search.", apps: android),
             Change(text: "Films and episodes play in their own player: pause, move back and forward (Left/Right on a TV remote, drag on a phone), pick the audio language and subtitles, and the next episode starts by itself. The live stream stops first, so it only uses one connection.", apps: android),
