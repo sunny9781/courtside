@@ -74,6 +74,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.0", date: "2026-12-05", time: "01:15", title: "Background closes aren't crashes, on every device", changes: [
+            Change(text: "Settings › Last crash also leaves out Android closing the app in the background for using too much CPU or memory, the way some TVs and phones free up room. Closes while the app is on screen are still listed.", apps: android),
+        ]),
         Release(version: "2.99", date: "2026-12-05", time: "01:05", title: "Background closes aren't crashes", changes: [
             Change(text: "Settings › Last crash no longer lists Android closing the app while it sat in the background (\"signal 9\"): that's the TV freeing memory, not a crash. One already listed from before is cleared.", apps: android),
             Change(text: "Out of sight, the app gives memory back when Android asks: logos held in memory and guide programmes that ended hours ago, so it's less likely to be closed.", apps: android),
