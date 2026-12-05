@@ -1,0 +1,462 @@
+package ca.sunny9781.courtside
+
+import android.view.KeyEvent
+import androidx.activity.compose.BackHandler
+import androidx.annotation.OptIn
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.Icon
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.media3.common.AudioAttributes
+import androidx.media3.common.C
+import androidx.media3.common.MediaItem
+import androidx.media3.common.MimeTypes
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.Player
+import androidx.media3.common.TrackSelectionOverride
+import androidx.media3.common.Tracks
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.DefaultDataSource
+import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.exoplayer.DefaultLoadControl
+import androidx.media3.exoplayer.DefaultRenderersFactory
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.ui.AspectRatioFrameLayout
+import androidx.media3.ui.PlayerView
+import kotlinx.coroutines.delay
+
+/**
+ * The movie player (3.1): films and episodes from Movies & Shows. Its own ExoPlayer, made when a film opens and
+ * released when it closes; the live player is stopped first (one connection). Unlike live TV it seeks, pauses,
+ * resumes where you stopped, picks the audio language and subtitles, and plays a show's next episode by itself.
+ * None of the live safety nets (reopening a frozen picture, switching streams) apply here.
+ */
+object VodNow {
+    /** Pauses the film and saves where it is (the app going to the background). */
+    var pauseAndSave: (() -> Unit)? = null
+}
+
+@OptIn(UnstableApi::class)
+private fun buildPlayer(context: android.content.Context): ExoPlayer {
+    val http = DefaultHttpDataSource.Factory()
+        .setUserAgent("VLC/3.0.21 LibVLC/3.0.21")
+        .setAllowCrossProtocolRedirects(true)
+        .setConnectTimeoutMs(15_000)
+        .setReadTimeoutMs(30_000)
+    val renderers = DefaultRenderersFactory(context)
+        // Sound the box can't decode itself (DTS, Dolby on some boxes) goes through the app's own decoder.
+        .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON)
+        .setEnableDecoderFallback(true)
+    return ExoPlayer.Builder(context, renderers)
+        .setMediaSourceFactory(DefaultMediaSourceFactory(DefaultDataSource.Factory(context, http)))
+        .setLoadControl(DefaultLoadControl.Builder().setBufferDurationsMs(15_000, 50_000, 2_500, 5_000).build())
+        .setSeekBackIncrementMs(10_000)
+        .setSeekForwardIncrementMs(10_000)
+        .setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(), true)
+        .build().apply {
+            trackSelectionParameters = trackSelectionParameters.buildUpon()
+                .setPreferredAudioLanguage(java.util.Locale.getDefault().language)
+                .setPreferredTextLanguage(java.util.Locale.getDefault().language)
+                .build()
+        }
+}
+
+private fun mediaItem(url: String, key: String): MediaItem = MediaItem.Builder().setUri(url).setMediaId(key).apply {
+    if (url.substringBefore('?').lowercase().endsWith(".m3u8")) setMimeType(MimeTypes.APPLICATION_M3U8)
+}.build()
+
+/** One choice in the audio or subtitles menu. */
+private class TrackChoice(val label: String, val selected: Boolean, val pick: () -> Unit)
+
+@OptIn(UnstableApi::class)
+private fun choices(player: ExoPlayer, type: Int): List<TrackChoice> {
+    val out = ArrayList<TrackChoice>()
+    val textOff = type == C.TRACK_TYPE_TEXT && player.trackSelectionParameters.disabledTrackTypes.contains(C.TRACK_TYPE_TEXT)
+    var anySelected = false
+    player.currentTracks.groups.filter { it.type == type }.forEach { group ->
+        for (i in 0 until group.length) {
+            if (!group.isTrackSupported(i)) continue
+            val f = group.getTrackFormat(i)
+            val language = f.language?.takeIf { it.isNotEmpty() && it != "und" }?.let {
+                java.util.Locale.forLanguageTag(it).displayLanguage.ifEmpty { it }
+            }
+            val extra = when {
+                type == C.TRACK_TYPE_AUDIO && f.channelCount >= 6 -> "5.1"
+                type == C.TRACK_TYPE_AUDIO && f.channelCount == 2 -> "Stereo"
+                else -> null
+            }
+            val label = listOfNotNull(language ?: f.label ?: "Track ${out.size + 1}", f.label?.takeIf { language != null && it != language }, extra)
+                .distinct().joinToString(" · ")
+            val selected = group.isTrackSelected(i) && !textOff
+            anySelected = anySelected || selected
+            out.add(TrackChoice(label, selected) {
+                player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
+                    .setTrackTypeDisabled(type, false)
+                    .setOverrideForType(TrackSelectionOverride(group.mediaTrackGroup, i))
+                    .build()
+            })
+        }
+    }
+    if (type == C.TRACK_TYPE_TEXT && out.isNotEmpty()) out.add(0, TrackChoice("Off", !anySelected) {
+        player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
+            .clearOverridesOfType(C.TRACK_TYPE_TEXT).setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true).build()
+    })
+    return out
+}
+
+@OptIn(UnstableApi::class)
+@kotlin.OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
+@Composable
+fun VodPlayerScreen(model: AppModel, play: VodPlay) {
+    val context = LocalContext.current
+    val vod = model.vod
+    val tv = Device.tv
+    val player = remember(play) { buildPlayer(context) }
+    // The episode on screen (it moves on by itself at the end of each one).
+    var episode by remember(play) { mutableStateOf(play.episode) }
+    var position by remember(play) { mutableLongStateOf(play.startAt) }
+    var duration by remember(play) { mutableLongStateOf(0L) }
+    var buffered by remember(play) { mutableLongStateOf(0L) }
+    var playing by remember(play) { mutableStateOf(false) }
+    var loading by remember(play) { mutableStateOf(true) }
+    var failed by remember(play) { mutableStateOf<String?>(null) }
+    var controls by remember(play) { mutableStateOf(true) }
+    var touched by remember(play) { mutableLongStateOf(0L) }
+    var menu by remember(play) { mutableStateOf<Int?>(null) }   // C.TRACK_TYPE_AUDIO or C.TRACK_TYPE_TEXT
+    var tracksVersion by remember(play) { mutableIntStateOf(0) }
+    var hasNext by remember(play) { mutableStateOf(play.next.isNotEmpty()) }
+    val root = remember { FocusRequester() }
+    val bar = remember { FocusRequester() }
+    val firstChoice = remember { FocusRequester() }
+
+    fun episodeFor(key: String?): VodEpisode? =
+        if (key == play.episode?.key) play.episode else play.next.firstOrNull { it.first.key == key }?.first
+
+    fun save(ep: VodEpisode? = episode, at: Long = player.currentPosition) {
+        val d = player.duration
+        if (d > 0 && d != C.TIME_UNSET) vod.progress.save(play, ep, at, d)
+    }
+
+    fun close() {
+        save()
+        vod.playing = null
+    }
+
+    DisposableEffect(player) {
+        var retried = false
+        player.setMediaItems(listOf(mediaItem(play.url, play.key)) + play.next.map { (e, u) -> mediaItem(u, e.key) }, 0, play.startAt)
+        player.prepare()
+        player.playWhenReady = true
+        val listener = object : Player.Listener {
+            override fun onPlaybackStateChanged(state: Int) {
+                loading = state == Player.STATE_BUFFERING || state == Player.STATE_IDLE
+                if (state == Player.STATE_READY) failed = null
+                if (state == Player.STATE_ENDED) {
+                    // The film (or the show's last episode) is over: saved as watched, back to its page.
+                    val d = player.duration
+                    if (d > 0) vod.progress.save(play, episode, d, d)
+                    vod.playing = null
+                }
+            }
+            override fun onIsPlayingChanged(isPlaying: Boolean) { playing = isPlaying }
+            override fun onTracksChanged(tracks: Tracks) { tracksVersion++ }
+            override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+                // The last episode ended and the next one started: the last is saved as watched.
+                if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO) episode?.let { prev ->
+                    val d = maxOf(duration, 1L)
+                    vod.progress.save(play, prev, d, d)
+                }
+                episode = episodeFor(mediaItem?.mediaId)
+                episode?.let { ConnLog.add("Next episode ${it.id}") }
+                hasNext = player.hasNextMediaItem()
+                retried = false
+            }
+            override fun onPlayerError(error: PlaybackException) {
+                ConnLog.add("Movie error: ${error.errorCodeName}")
+                // A dropped connection part way through: open it again once, where it was.
+                if (!retried && player.currentPosition > 0) {
+                    retried = true
+                    val at = player.currentPosition
+                    player.prepare()
+                    player.seekTo(at)
+                    player.playWhenReady = true
+                    return
+                }
+                failed = when (error.errorCode) {
+                    PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED, PlaybackException.ERROR_CODE_DECODER_INIT_FAILED,
+                    PlaybackException.ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED ->
+                        "This device can't play this file's format."
+                    PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS, PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND ->
+                        "The provider didn't send this video. It may be gone, or all your connections may be in use."
+                    else -> "This video couldn't play (${error.errorCodeName.removePrefix("ERROR_CODE_").lowercase().replace('_', ' ')})."
+                }
+            }
+        }
+        player.addListener(listener)
+        VodNow.pauseAndSave = { player.pause(); save() }
+        onDispose {
+            VodNow.pauseAndSave = null
+            vod.refocus = true
+            player.removeListener(listener)
+            ConnLog.add("Closed movie player")
+            player.release()
+        }
+    }
+
+    // Where it is, twice a second; saved every 10 seconds.
+    LaunchedEffect(player) {
+        var ticks = 0
+        while (true) {
+            position = player.currentPosition
+            duration = player.duration.takeIf { it > 0 && it != C.TIME_UNSET } ?: 0L
+            buffered = player.bufferedPosition
+            if (++ticks % 20 == 0 && player.isPlaying) save()
+            delay(500)
+        }
+    }
+    // The controls fade after 5 seconds while it plays (not while a menu is open).
+    LaunchedEffect(controls, touched, playing, menu) {
+        if (controls && playing && menu == null) { delay(5000); controls = false }
+    }
+    LaunchedEffect(controls, menu) {
+        delay(50)
+        if (!tv) return@LaunchedEffect
+        runCatching {
+            when {
+                menu != null -> firstChoice.requestFocus()
+                controls -> bar.requestFocus()
+                else -> root.requestFocus()
+            }
+        }
+    }
+    // Phones play sideways (tablets turn as they like), without the status and navigation bars.
+    val activity = context as? android.app.Activity
+    val tablet = !tv && isTablet()
+    val view = androidx.compose.ui.platform.LocalView.current
+    DisposableEffect(Unit) {
+        if (!tv && !tablet) activity?.requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+        val bars = if (tv) null else activity?.window?.let { androidx.core.view.WindowCompat.getInsetsController(it, view) }
+        bars?.systemBarsBehavior = androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        bars?.hide(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+        onDispose {
+            bars?.show(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+            if (!tv && !tablet) activity?.requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+        }
+    }
+
+    BackHandler {
+        when {
+            menu != null -> menu = null
+            tv && controls && failed == null -> controls = false
+            else -> close()
+        }
+    }
+
+    fun show() { controls = true; touched = System.currentTimeMillis() }
+    fun seekBy(ms: Long) {
+        val d = player.duration.takeIf { it > 0 && it != C.TIME_UNSET } ?: Long.MAX_VALUE
+        player.seekTo((player.currentPosition + ms).coerceIn(0L, maxOf(0L, d - 1000)))
+        position = player.currentPosition
+        show()
+    }
+    fun togglePause() { if (player.isPlaying) player.pause() else { if (player.playbackState == Player.STATE_ENDED) player.seekTo(0); player.play() }; show() }
+
+    Box(Modifier.fillMaxSize().background(Color.Black)
+        // Focus stays inside the player (the pages under it can't be reached with the remote).
+        .focusProperties { exit = { FocusRequester.Cancel } }
+        .focusGroup()
+        .focusRequester(root)
+        .onPreviewKeyEvent { e ->
+            if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+            val k = e.nativeKeyEvent
+            touched = System.currentTimeMillis()
+            when (k.keyCode) {
+                KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_MEDIA_PLAY, KeyEvent.KEYCODE_MEDIA_PAUSE -> { togglePause(); true }
+                KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> { seekBy(30_000); true }
+                KeyEvent.KEYCODE_MEDIA_REWIND -> { seekBy(-30_000); true }
+                KeyEvent.KEYCODE_MEDIA_NEXT -> { if (player.hasNextMediaItem()) player.seekToNextMediaItem(); true }
+                else -> {
+                    // Controls hidden: Left/Right seek straight away, select pauses, Up/Down show the controls.
+                    if (controls || menu != null || failed != null) return@onPreviewKeyEvent false
+                    when (k.keyCode) {
+                        KeyEvent.KEYCODE_DPAD_LEFT -> { seekBy(-10_000); true }
+                        KeyEvent.KEYCODE_DPAD_RIGHT -> { seekBy(10_000); true }
+                        KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> { togglePause(); true }
+                        KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN -> { show(); true }
+                        else -> false
+                    }
+                }
+            }
+        }
+        .focusable()
+        // A tap (phones) shows or hides the controls; not a clickable, which would be one more stop for the remote.
+        .pointerInput(Unit) { detectTapGestures { if (controls) controls = false else show() } }) {
+        AndroidView(factory = { c ->
+            PlayerView(c).apply {
+                useController = false
+                keepScreenOn = true
+                resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
+                setShutterBackgroundColor(android.graphics.Color.BLACK)
+                isFocusable = false
+                this.player = player
+            }
+        }, update = { it.player = player }, modifier = Modifier.fillMaxSize())
+
+        if (loading && failed == null) Box(Modifier.align(Alignment.Center)) { Spinner(44.dp) }
+
+        val ep = episode
+        val subtitle = ep?.let { "${it.label} · ${it.title}" }
+        if (controls || failed != null) {
+            // Title at the top, controls at the bottom, over a shade.
+            Box(Modifier.fillMaxWidth().align(Alignment.TopStart).background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.75f), Color.Transparent)))
+                .padding(horizontal = if (tv) 48.dp else 20.dp, vertical = if (tv) 28.dp else 14.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    if (!tv) RoundButton(Icons.Filled.ArrowBack, "Close", fill = Color.White.copy(alpha = 0.2f)) { close() }
+                    Column {
+                        Label(play.title, size = if (tv) 24.sp else 17.sp, weight = FontWeight.Bold)
+                        if (subtitle != null) Label(subtitle, size = if (tv) 16.sp else 13.sp, color = Theme.soft)
+                    }
+                }
+            }
+        }
+        failed?.let { message ->
+            Column(Modifier.align(Alignment.Center).padding(32.dp).clip(RoundedCornerShape(14.dp)).background(Theme.card).padding(24.dp).widthIn(max = 480.dp),
+                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                Label(message, size = 16.sp, maxLines = 4, align = androidx.compose.ui.text.style.TextAlign.Center)
+                val closeButton = remember { FocusRequester() }
+                LaunchedEffect(Unit) { delay(50); runCatching { closeButton.requestFocus() } }
+                TvButton(onClick = { close() }, background = Theme.raised, modifier = Modifier.focusRequester(closeButton)) { focused ->
+                    Label("Close", size = 15.sp, weight = FontWeight.SemiBold, color = if (focused) Theme.bg else Theme.text,
+                        modifier = Modifier.padding(horizontal = 22.dp, vertical = 10.dp))
+                }
+            }
+        }
+        if (controls && failed == null) {
+            Column(Modifier.fillMaxWidth().align(Alignment.BottomStart)
+                .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.85f))))
+                .padding(horizontal = if (tv) 48.dp else 20.dp).padding(top = 40.dp, bottom = if (tv) 32.dp else 16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                SeekBar(position, buffered, duration, tv, bar, onSeekBy = { seekBy(it) }, onSeekTo = { player.seekTo(it); position = it; show() },
+                    onSelect = { togglePause() })
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Label(vodClock(position), size = 14.sp, color = Theme.soft)
+                    Label(if (duration > 0) "/ ${vodClock(duration)}" else "", size = 14.sp, color = Theme.muted)
+                    if (duration > 0) Label("Ends at ${clockTime(System.currentTimeMillis() + duration - position)}", size = 13.sp, color = Theme.muted)
+                    Spacer(Modifier.weight(1f))
+                    ControlButton(Icons.Filled.Replay10, "Back 10 seconds") { seekBy(-10_000) }
+                    ControlButton(if (playing) Icons.Filled.Pause else Icons.Filled.PlayArrow, if (playing) "Pause" else "Play") { togglePause() }
+                    ControlButton(Icons.Filled.Forward10, "Forward 10 seconds") { seekBy(10_000) }
+                    val audio = remember(tracksVersion) { choices(player, C.TRACK_TYPE_AUDIO) }
+                    val text = remember(tracksVersion) { choices(player, C.TRACK_TYPE_TEXT) }
+                    if (audio.size > 1) ControlButton(Icons.Filled.Audiotrack, "Audio") { menu = C.TRACK_TYPE_AUDIO; show() }
+                    if (text.isNotEmpty()) ControlButton(Icons.Filled.Subtitles, "Subtitles") { menu = C.TRACK_TYPE_TEXT; show() }
+                    if (hasNext) ControlButton(Icons.Filled.SkipNext, "Next episode") {
+                        episode?.let { prev -> val d = maxOf(duration, 1L); vod.progress.save(play, prev, d, d) }
+                        player.seekToNextMediaItem(); show()
+                    }
+                }
+            }
+        }
+        menu?.let { type ->
+            val list = remember(tracksVersion, type) { choices(player, type) }
+            Column(Modifier.align(Alignment.CenterEnd).padding(if (tv) 48.dp else 16.dp).width(if (tv) 320.dp else 260.dp)
+                .clip(RoundedCornerShape(14.dp)).background(Theme.card.copy(alpha = 0.96f)).padding(10.dp)
+                .heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Label(if (type == C.TRACK_TYPE_AUDIO) "AUDIO" else "SUBTITLES", size = 12.sp, weight = FontWeight.SemiBold, color = Theme.muted,
+                    modifier = Modifier.padding(start = 10.dp, top = 4.dp, bottom = 4.dp))
+                list.forEachIndexed { i, choice ->
+                    TvButton(onClick = { choice.pick(); menu = null; show() }, selected = choice.selected,
+                        modifier = Modifier.fillMaxWidth().then(if (i == 0) Modifier.focusRequester(firstChoice) else Modifier)) { focused ->
+                        Row(Modifier.padding(horizontal = 10.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Label(choice.label, size = 15.sp, color = if (focused) Theme.bg else Theme.text, modifier = Modifier.weight(1f))
+                            if (choice.selected) Icon(Icons.Filled.Check, null, tint = if (focused) Theme.bg else Theme.accent, modifier = Modifier.size(18.dp))
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ControlButton(icon: ImageVector, description: String, onClick: () -> Unit) {
+    TvButton(onClick = onClick, shape = RoundedCornerShape(24.dp), background = Color.White.copy(alpha = 0.14f)) { focused ->
+        Box(Modifier.size(44.dp), contentAlignment = Alignment.Center) {
+            Icon(icon, description, tint = if (focused) Theme.bg else Color.White, modifier = Modifier.size(24.dp))
+        }
+    }
+}
+
+/**
+ * Where the film is. TVs: focus it and press Left/Right to go back or forward 10 seconds (30 while held), select to
+ * pause. Phones: drag it.
+ */
+@Composable
+private fun SeekBar(position: Long, buffered: Long, duration: Long, tv: Boolean, focus: FocusRequester,
+                    onSeekBy: (Long) -> Unit, onSeekTo: (Long) -> Unit, onSelect: () -> Unit) {
+    val fraction = if (duration > 0) (position.toFloat() / duration).coerceIn(0f, 1f) else 0f
+    val loaded = if (duration > 0) (buffered.toFloat() / duration).coerceIn(0f, 1f) else 0f
+    if (!tv) {
+        var dragging by remember { mutableStateOf<Float?>(null) }
+        androidx.compose.material3.Slider(
+            value = dragging ?: fraction,
+            onValueChange = { dragging = it },
+            onValueChangeFinished = { dragging?.let { onSeekTo((it * duration).toLong()) }; dragging = null },
+            enabled = duration > 0,
+            colors = androidx.compose.material3.SliderDefaults.colors(thumbColor = Theme.accent, activeTrackColor = Theme.accent,
+                inactiveTrackColor = Color.White.copy(alpha = 0.25f)),
+            modifier = Modifier.fillMaxWidth().height(28.dp))
+        return
+    }
+    var focused by remember { mutableStateOf(false) }
+    Box(Modifier.fillMaxWidth().height(22.dp).focusRequester(focus).onFocusChanged { focused = it.isFocused }
+        .onKeyEvent { e ->
+            if (e.type != KeyEventType.KeyDown) return@onKeyEvent false
+            val k = e.nativeKeyEvent
+            when (k.keyCode) {
+                KeyEvent.KEYCODE_DPAD_LEFT -> { onSeekBy(if (k.repeatCount > 2) -30_000 else -10_000); true }
+                KeyEvent.KEYCODE_DPAD_RIGHT -> { onSeekBy(if (k.repeatCount > 2) 30_000 else 10_000); true }
+                KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> { onSelect(); true }
+                else -> false
+            }
+        }.focusable(), contentAlignment = Alignment.CenterStart) {
+        val h = if (focused) 8.dp else 5.dp
+        Box(Modifier.fillMaxWidth().height(h).clip(RoundedCornerShape(4.dp)).background(Color.White.copy(alpha = 0.2f)))
+        Box(Modifier.fillMaxWidth(loaded).height(h).clip(RoundedCornerShape(4.dp)).background(Color.White.copy(alpha = 0.35f)))
+        Box(Modifier.fillMaxWidth(fraction).height(h).clip(RoundedCornerShape(4.dp)).background(Theme.accent))
+        if (focused) BoxWithConstraints(Modifier.fillMaxWidth()) {
+            Box(Modifier.offset(x = (maxWidth - 18.dp) * fraction).size(18.dp).clip(RoundedCornerShape(9.dp)).background(Color.White))
+        }
+    }
+}

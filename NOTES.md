@@ -34,6 +34,26 @@ Read this at the start of a session. Keep it short and current.
 - Scores still come from ESPN directly during closed testing; plan: move them behind our own small server and switch
   that to a licensed API before production. Full plan: claude.ai project doc `claude/gridlinetv-plan.md`.
 
+## 3.1 Movies & Shows (Android only so far, Sunny 2026-12-05)
+- Plan doc: https://claude.ai/artifact/U7swiM2AyXEtr2ETNuAtdA (Apple port = phase 3, sports replays = phase 4, not built).
+- `Vod.kt`: models (`VodCategory`, `VodItem`, `VodDetails`, `VodEpisode`, `VodPlay`), `VodStore` (one per AppModel as
+  `model.vod`, follows `credentials` via snapshotFlow), `VodProgress` (prefs "vod": `spots.<owner>` positions,
+  `recent.<owner>` Continue watching; finished at 92% or <3 min left). Xtream calls go through
+  `XtreamClient.vodDownload` to cacheDir/vod/<owner>/<name>.json, reused for a day, one request at a time (Mutex);
+  lists parsed with JsonReader. Categories when the tab opens, a category's list when it's shown, details on a page,
+  `get_vod_streams`/`get_series` with no category only for search. `check()` after each channel load decides
+  `available` (pref `has.<owner>`, so the tab shows at once next launch). M3U: `M3U.parse` keeps non-live entries as
+  `VodEntry` (max 120k, memory only, `M3U.lastVod`); `m3uReady` sorts them (`Show S01 E02` regex or /series/ = episode).
+  Demo login: `DemoVod` (3 open films + a 3-episode show).
+- `VodScreens.kt`: TV `MoviesScreen` (left panel: Continue watching, Search, MOVIES, SERIES categories; posters
+  right; page replaces the grid; Back: page → poster → left panel), phone/tablet `PhoneMovies` (category list →
+  grid → page). `Tab.MOVIES` shows only while `model.vodTab` (available && Settings › Movies & Shows › Show).
+- `VodPlayer.kt`: its own ExoPlayer per film (PlayerView without its controller, our Compose controls), released on
+  close. `VodStore.beforePlay` stops multiview, full screen and the pinned stream first. Episodes = playlist (next
+  plays by itself). Error: one reopen at the same spot, then a message. No casting, no PiP for films yet.
+  MainActivity.onStop → `VodNow.pauseAndSave`. Logs name films/episodes by id only.
+- Not yet confirmed on devices. Possible next: hide single categories (hold), cast mp4 films, Apple apps, replays.
+
 ## 2.98 Smooth exit from multiview (all apps, Sunny)
 - Leaving with tile 2 (its sound, or Remove tile on tile 1) used to close tile 2 and reopen its stream on the main
   player (sound gap + reconnect). Now `Multiview.handOver` / Android `AppModel.handOver`: close tile 1, wait 1 s, open
@@ -62,7 +82,7 @@ Read this at the start of a session. Keep it short and current.
   connection count/expiry are hidden and multiview doesn't check free connections. iPhone (AVPlayer) tries a ".ts"
   address as ".m3u8". Logs name M3U streams by channel id (`M3U.note/channelID`), never by address.
 - Phone setup page (TV/Mac QR) has Xtream / M3U tabs (kind=m3u, playlist, guide).
-- No catch-up/VOD anywhere in the app, so nothing lost there; M3U can't give connection counts or expiry.
+- No catch-up anywhere in the app; M3U can't give connection counts or expiry. (3.1: its films and episodes now feed Movies & Shows on Android.)
 
 ## 2.95 Settings › Tips (all apps, Sunny)
 - A Tips section (before Changelog) lists the shortcuts that aren't obvious, per device: `Shared/Tips.swift`

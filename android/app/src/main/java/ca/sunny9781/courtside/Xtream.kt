@@ -19,7 +19,10 @@ import java.util.zip.GZIPInputStream
 
 class XtreamException(message: String) : Exception(message)
 
-/** Talks to the provider (Xtream Codes). Live TV only. Stream addresses contain the login, so never log them. */
+/**
+ * Talks to the provider (Xtream Codes): live TV, and since 3.1 its movies and series (Vod.kt). Stream addresses
+ * contain the login, so never log them.
+ */
 class XtreamClient(private val creds: Credentials) {
 
     private val base: String
@@ -83,6 +86,7 @@ class XtreamClient(private val creds: Credentials) {
         if (creds.isM3U) {
             val list = M3U.download(creds.server)
             M3U.rememberGuide(list.guide, creds)
+            M3U.rememberVod(creds.server, list.vod)
             return@coroutineScope list.categories to list.channels
         }
         // One after the other, never both at once: some providers count each open request as a connection.
@@ -193,6 +197,37 @@ class XtreamClient(private val creds: Credentials) {
             conn.disconnect()
         }
     }
+
+    /**
+     * 3.1: one of the movie and series calls (get_vod_categories, get_vod_streams, get_vod_info, get_series_categories,
+     * get_series, get_series_info), saved straight to [to] as it arrives (lists can be tens of megabytes).
+     * `extra` is "&category_id=12" and the like. The address holds the login: never logged.
+     */
+    suspend fun vodDownload(action: String, extra: String, to: java.io.File, label: String) = withContext(Dispatchers.IO) {
+        ConnLog.add("Downloading $label")
+        val conn = (URL(apiUrl(action) + extra).openConnection() as HttpURLConnection).apply {
+            connectTimeout = 20_000
+            readTimeout = 120_000
+            setRequestProperty("User-Agent", BuildConfig.APP_NAME)
+        }
+        try {
+            if (conn.responseCode != 200) throw XtreamException("The server refused the request.")
+            val tmp = java.io.File(to.parentFile, to.name + ".tmp")
+            conn.inputStream.use { input -> tmp.outputStream().use { input.copyTo(it, 64 * 1024) } }
+            if (!tmp.renameTo(to)) { tmp.copyTo(to, overwrite = true); tmp.delete() }
+            ConnLog.add("Finished $label")
+        } finally {
+            conn.disconnect()
+        }
+    }
+
+    /** 3.1: a movie's address (`ext` is the file's own type, mp4 or mkv usually). Contains the login: never log it. */
+    fun movieUrl(id: Int, ext: String?): String =
+        "$base/movie/${enc(creds.username)}/${enc(creds.password)}/$id.${ext?.ifEmpty { null } ?: "mp4"}"
+
+    /** 3.1: a series episode's address. Contains the login: never log it. */
+    fun episodeUrl(id: Int, ext: String?): String =
+        "$base/series/${enc(creds.username)}/${enc(creds.password)}/$id.${ext?.ifEmpty { null } ?: "mp4"}"
 
     fun streamUrl(channel: Channel, hls: Boolean): String =
         // M3U (2.96): the playlist's own address, whatever `hls` says (a TS → HLS fallback just opens it again).

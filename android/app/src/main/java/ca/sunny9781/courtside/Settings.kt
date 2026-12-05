@@ -109,6 +109,10 @@ class Settings(context: Context) {
             p.edit().putBoolean("tsFirst", true).apply()
         }
     }
+    /** 3.1: the Movies & Shows tab (only shown when the account has movies or series at all). */
+    var vodTab by Flag("vodTab", true)
+    /** 3.1: adult movie and series categories are left out of Movies & Shows (and its search). */
+    var vodHideAdult by Flag("vodHideAdult", true)
     var hideSD by Flag("hideSD", true)
     var showForeign by Flag("showForeign", false)
     /** Old switch for adult categories; now only read once, to carry over someone who had turned them on. */

@@ -29,6 +29,8 @@ private enum class Section(val title: String, val icon: ImageVector) {
     GENERAL("General", Icons.Filled.Tune),
     /** Lite mode's options, one switch each (only on less powerful TVs, not the Shield). */
     LITE("Lite mode", Icons.Filled.Speed),
+    /** Movies & Shows (3.1): only when the account has films or series. */
+    MOVIES("Movies & Shows", Icons.Filled.Movie),
     /** Hidden sports, categories, groups and channels (hold the select button on one to hide it). */
     HIDDEN("Hidden", Icons.Filled.VisibilityOff),
     /** Shortcuts that aren't obvious (hold Back, scrubbing the EPG…). */
@@ -51,7 +53,7 @@ fun SettingsScreen(model: AppModel) {
         Column(Modifier.width(Theme.playerWidth).padding(bottom = topInset(model)).padding(vertical = 8.dp)
             .leftPanel(model).onFocusChanged { model.sideFocused = it.hasFocus }.enterAt { side[section] },
             verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            for (item in Section.entries.filter { (it != Section.LITE || model.settings.slowDevice) && (!BuildConfig.PLAY || it != Section.CHANGELOG) }) {
+            for (item in Section.entries.filter { (it != Section.LITE || model.settings.slowDevice) && (it != Section.MOVIES || model.vod.available) && (!BuildConfig.PLAY || it != Section.CHANGELOG) }) {
                 TvButton(onClick = { model.settingsSection = item.name }, selected = section == item,
                     onFocus = { model.settingsSection = item.name },
                     modifier = Modifier.fillMaxWidth().tracked(side, item)) { focused ->
@@ -81,6 +83,7 @@ fun SettingsScreen(model: AppModel) {
                     LastCrash()
                 }
                 Section.LITE -> LiteSection(model)
+                Section.MOVIES -> MoviesSection(model)
                 Section.HIDDEN -> Hidden(model)
                 Section.TIPS -> TipsSection()
                 Section.CHANGELOG -> Changelog(model)
@@ -166,6 +169,21 @@ private fun PlaybackSection(model: AppModel) {
 }
 
 /** What used a connection to the provider, newest first: to see what caused 2/2 when only one thing plays. */
+/** Movies & Shows (3.1): the tab itself, adult categories, Continue watching and the saved lists. */
+@Composable
+private fun MoviesSection(model: AppModel) {
+    val s = model.settings
+    Toggle("Show Movies & Shows", "Your provider's films and series, in a tab of their own beside the EPG.", s.vodTab) { s.vodTab = it }
+    Toggle("Hide adult categories", "Leaves adult movie and series categories out of the lists and search.", s.vodHideAdult) {
+        s.vodHideAdult = it; model.vod.hideAdultChanged()
+    }
+    var cleared by remember { mutableStateOf(false) }
+    Action(if (cleared) "Cleared" else "Clear Continue watching", "Forgets where you stopped in every film and episode on this device.") {
+        model.vod.progress.clear(); cleared = true
+    }
+    Action("Refresh the movie and series lists", "They're kept for a day; this downloads them again now.") { model.vod.clearCache() }
+}
+
 @Composable
 private fun ConnectionLog() {
     var open by remember { mutableStateOf(false) }

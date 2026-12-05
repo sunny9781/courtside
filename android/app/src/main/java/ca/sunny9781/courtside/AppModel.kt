@@ -18,7 +18,10 @@ import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-enum class Tab(val title: String) { HOME("Home"), EPG("EPG"), SETTINGS("Settings") }
+/** `short`: the phone tab bar's label. MOVIES (3.1) only shows when the account has films or series. */
+enum class Tab(val title: String, val short: String = title) {
+    HOME("Home"), EPG("EPG"), MOVIES("Movies & Shows", "Movies"), SETTINGS("Settings")
+}
 
 /** Home's left column: Live Now, or one sport (optionally narrowed to one league). */
 sealed class HomeSelection {
@@ -44,6 +47,21 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     /** Signed in with the built-in demo login (Demo.kt). */
     val isDemo: Boolean get() = credentials?.let(Demo::on) == true
     init { Demo.active = isDemo; M3U.init(app) }
+    /** Movies & Shows (3.1): the provider's films and series, and the movie player's state. */
+    val vod = VodStore(app, viewModelScope, settings).also { v ->
+        // A film uses the connection: the live stream (and multiview) stop first.
+        v.beforePlay = {
+            stopMultiview()
+            if (nowPlaying != null) { nowPlaying = null }
+            stopPinned()
+        }
+    }
+    /** The Movies & Shows tab is in the rail / tab bar. */
+    val vodTab: Boolean get() = vod.available && settings.vodTab
+    init {
+        // Movies & Shows follows the account that's on (switching, signing in or out).
+        viewModelScope.launch { androidx.compose.runtime.snapshotFlow { credentials }.collect { vod.setAccount(it) } }
+    }
     var account by mutableStateOf<AccountInfo?>(null)
         private set
     var categories by mutableStateOf<List<ChannelCategory>>(emptyList())
@@ -586,6 +604,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                     updatedAt = saved.savedAt
                     loading = false
                     if (creds.isM3U) account = AccountInfo.m3u else launch { runCatching { account = client.login() } }
+                    vod.check()
                     val g = savedGuide.await()
                     if (g.isNotEmpty()) { guide = g; matchGuideSports() }
                     loadScores()    // matches today's games with the guide already in place
@@ -625,6 +644,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 withContext(Dispatchers.IO) { Cache.saveLive(context, owner, cats, chans) }
                 loading = false
                 ConnLog.add(if (changed) "Channel list changed: ${chans.size} channels" else "Channel list unchanged")
+                vod.check()
                 if (force || guideDue()) startGuide(client)
                 // New channels (an event channel added today) are matched straight away, without waiting for the guide.
                 else if (changed) rematch(timed = true)

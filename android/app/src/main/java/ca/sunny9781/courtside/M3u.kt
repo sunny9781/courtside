@@ -12,14 +12,28 @@ import java.util.zip.GZIPInputStream
 /**
  * M3U playlists (2.96): the other common way IPTV providers hand out their channels, an alternative to the Xtream
  * Codes login. Reads #EXTM3U / #EXTINF lines (tvg-id, tvg-name, tvg-logo, tvg-chno, group-title, #EXTGRP) and keeps
- * live channels only: films and series entries (/movie/, /series/, .mp4, .mkv…) are skipped, like the Xtream login.
+ * live channels as channels. 3.1: films and series entries (/movie/, /series/, .mp4, .mkv…) are kept apart in `vod`
+ * for Movies & Shows (Vod.kt).
  * Same rules as the Apple apps (Shared/XtreamClient.swift `M3U`), so channel ids match on every device.
  * Playlist and guide addresses usually contain the provider's login: never log or share them.
  */
 object M3U {
     const val KIND = "m3u"
 
-    class Playlist(val categories: List<ChannelCategory>, val channels: List<Channel>, val guide: String?)
+    class Playlist(val categories: List<ChannelCategory>, val channels: List<Channel>, val guide: String?,
+                   val vod: List<VodEntry> = emptyList())
+
+    /** 3.1: a film or series episode in the playlist. `url` contains the provider's login: never log it. */
+    class VodEntry(val name: String, val group: String, val logo: String?, val url: String)
+
+    /** At most this many films and episodes are kept from one playlist (memory on 2 GB TVs). */
+    private const val MAX_VOD = 120_000
+
+    /** 3.1: the films and episodes from the last download of each playlist (keyed by its address), in memory only. */
+    @Volatile var lastVod: Pair<String, List<VodEntry>>? = null
+        private set
+
+    fun rememberVod(address: String, list: List<VodEntry>) { lastVod = address to list }
 
     private var app: Context? = null
 
@@ -67,6 +81,7 @@ object M3U {
         val categories = mutableListOf<ChannelCategory>()
         val categorySeen = HashSet<String>()
         val channels = ArrayList<Channel>()
+        val vod = ArrayList<VodEntry>()
         val usedIds = HashSet<Int>()
         var guide: String? = null
         var info: Map<String, String> = emptyMap()
@@ -95,7 +110,11 @@ object M3U {
                 continue
             } else if (pending) {
                 pending = false
-                if (!isLive(line)) continue
+                if (!isLive(line)) {
+                    if (vod.size < MAX_VOD) vod.add(VodEntry(name.ifEmpty { info["tvg-name"] ?: "" }, group.ifEmpty { "Other" },
+                        info["tvg-logo"]?.takeIf { it.lowercase().startsWith("http") }, line))
+                    continue
+                }
                 position++
                 val title = if (name.isEmpty()) (info["tvg-name"] ?: "Channel $position") else name
                 val cat = group.ifEmpty { "Other" }
@@ -109,7 +128,7 @@ object M3U {
             }
         }
         if (!sawEntry) return null
-        return Playlist(categories, channels, guide)
+        return Playlist(categories, channels, guide, vod)
     }
 
     /** key="value" pairs of an #EXTINF or #EXTM3U line (keys lowercased). */
@@ -146,7 +165,7 @@ object M3U {
         return line.substring(cut + 1).trim()
     }
 
-    /** Live channels only (the app has no films or series). */
+    /** Live channels (films and series go to Movies & Shows, 3.1). */
     fun isLive(address: String): Boolean {
         val lower = address.lowercase()
         if (lower.contains("/movie/") || lower.contains("/series/")) return false
