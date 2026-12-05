@@ -36,6 +36,8 @@ struct IOSMultiviewView: View {
         .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
         .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
         .statusBarHidden()
+        // Messages (another tile already plays that stream...) show over multiview too.
+        .overlay(alignment: .bottom) { IOSNotice().padding(.bottom, 40) }
     }
 
     private var header: some View {

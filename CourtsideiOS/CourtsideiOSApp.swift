@@ -155,21 +155,7 @@ struct IOSShell: View {
                 IOSPlayback.shared.stop()
             }
         }
-        .overlay(alignment: .bottom) {
-            if let message = model.notice {
-                Text(message)
-                    .font(.subheadline.weight(.medium))
-                    .foregroundStyle(Theme.text)
-                    .padding(.horizontal, 18)
-                    .padding(.vertical, 12)
-                    .background(Capsule().fill(Theme.raised))
-                    .padding(.bottom, 70)
-                    .task {
-                        try? await Task.sleep(for: .seconds(4))
-                        model.notice = nil
-                    }
-            }
-        }
+        .overlay(alignment: .bottom) { IOSNotice().padding(.bottom, 70) }
     }
 
     private func stopEverything() {
@@ -234,5 +220,30 @@ final class IOSAppDelegate: NSObject, UIApplicationDelegate {
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         MainActor.assumeIsolated { CastManager.setUp() }
         return true
+    }
+}
+
+/// A short message along the bottom (3.2, Sunny: easier to see): dark text on the orange accent, with a shadow so it
+/// stands out over cards and video. Goes after 4 seconds (a new message starts the 4 seconds again).
+struct IOSNotice: View {
+    @EnvironmentObject var model: AppModel
+
+    var body: some View {
+        if let message = model.notice {
+            Label(message, systemImage: "exclamationmark.circle.fill")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Theme.onAccent)
+                .multilineTextAlignment(.leading)
+                .padding(.horizontal, 18)
+                .padding(.vertical, 12)
+                .background(Capsule().fill(Theme.accent))
+                .shadow(color: .black.opacity(0.6), radius: 12, y: 4)
+                .padding(.horizontal, 16)
+                .task(id: message) {
+                    try? await Task.sleep(for: .seconds(4))
+                    guard !Task.isCancelled, model.notice == message else { return }
+                    model.notice = nil
+                }
+        }
     }
 }
