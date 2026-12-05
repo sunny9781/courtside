@@ -7,6 +7,7 @@ struct IOSSettingsView: View {
     @AppStorage(Prefs.hideSD) private var hideSD = true
     @AppStorage(Prefs.guidePreview) private var guidePreview = true
     @AppStorage(Prefs.bufferMs) private var bufferMs = 2000
+    @AppStorage(Prefs.multiview) private var multiview = true
     @AppStorage(Prefs.hiddenSports) private var hiddenSports = ""
     @AppStorage(Prefs.hiddenLeagues) private var hiddenLeagues = ""
     @AppStorage(Prefs.favoriteSports) private var favoriteSports = ""
@@ -102,6 +103,7 @@ struct IOSSettingsView: View {
                 Section {
                     Toggle("Switch to the next stream when one stalls", isOn: $autoSwitch)
                     Toggle("Playback stats on screen", isOn: $statsOverlay)
+                    Toggle("Watch alongside (multiview)", isOn: $multiview)
                     if UserDefaults.standard.bool(forKey: CastManager.disabledKey) {
                         Button("Turn Chromecast back on") {
                             CastManager.enableAgain()
@@ -120,7 +122,7 @@ struct IOSSettingsView: View {
                 } header: {
                     Text("Playback")
                 } footer: {
-                    Text("USA and Canada streams are tried first when switching. More buffer means fewer stalls but a longer delay behind live.")
+                    Text("USA and Canada streams are tried first when switching. More buffer means fewer stalls but a longer delay behind live. Watch alongside: press and hold a stream, a live game or an EPG channel while something plays, for two streams one under the other.")
                 }
 
                 }

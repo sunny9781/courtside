@@ -247,6 +247,7 @@ struct IOSEPGView: View {
                 IOSChannelRow(channel: channel, playing: channel.id == playing?.id)
             }
             .buttonStyle(.plain)
+            .contextMenu { IOSWatchAlongsideButton(channel: channel) }
             heart(model.isFavorite(channel: channel.id)) { model.toggleFavorite(channel: channel.id) }
         }
         .overlay(alignment: .bottom) { Divider().overlay(Theme.raised).padding(.leading, 62) }

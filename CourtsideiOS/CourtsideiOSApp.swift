@@ -81,6 +81,7 @@ struct IOSShell: View {
     @EnvironmentObject var model: AppModel
     @EnvironmentObject var nav: IOSNav
     @ObservedObject private var playback = IOSPlayback.shared
+    @ObservedObject private var multiview = Multiview.shared
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.horizontalSizeClass) private var sizeClass
 
@@ -89,11 +90,20 @@ struct IOSShell: View {
             // The pinned player: only while something is playing, in the same spot on every tab. On iPhone it's
             // above the tabs; on iPad it sits inside each tab's content (see pinnedPlayerSlot), so it doesn't push
             // the sidebar down.
-            if sizeClass != .regular, let item = model.pinned, model.nowPlaying == nil {
+            if sizeClass != .regular, let item = model.pinned, model.nowPlaying == nil, !multiview.active {
                 IOSPinnedPlayer(item: item)   // no score: the broadcast already shows it
                     .transition(.move(edge: .top).combined(with: .opacity))
             }
             tabs
+                // Multiview (2.97): two streams one under the other, over the whole app. The player at the top is
+                // hidden meanwhile (the video can only be in one place).
+                .fullScreenCover(isPresented: Binding(
+                    get: { multiview.active },
+                    set: { if !$0 { multiview.leave(model: model) } }
+                )) {
+                    IOSMultiviewView()
+                        .environmentObject(model)
+                }
         }
         .background(Theme.bg)
         .animation(.easeOut(duration: 0.25), value: model.pinned == nil)
@@ -108,6 +118,8 @@ struct IOSShell: View {
                     playback.play(item.channel, model: model, bufferMs: buffer)
                 }
             case .background:
+                // Multiview closes its second stream; the first carries on as the normal one (Picture in Picture).
+                multiview.end(model: model)
                 // Leaving the app stops the sound unless it went into Picture in Picture (which starts on its own
                 // as you swipe up). Checked a moment later so Picture in Picture has time to start.
                 Task {
@@ -135,6 +147,7 @@ struct IOSShell: View {
             // Picture in Picture: "back to app" returns to the app with the stream still playing. Closing the floating
             // window stops the stream (so nothing plays in the background) but keeps your place: opening the app
             // again carries on in the player at the top.
+            Multiview.shared.mainPlayer = IOSPlayback.shared
             playback.av.onRepeatedFreezing = { [weak model] in model?.skipFrozenStream() }
             playback.av.onPiPRestore = {}
             playback.av.onPiPClosed = {
@@ -196,12 +209,14 @@ private extension View {
 private struct PinnedPlayerSlot: ViewModifier {
     @EnvironmentObject var model: AppModel
     @EnvironmentObject var nav: IOSNav
+    @ObservedObject private var multiview = Multiview.shared
     @Environment(\.horizontalSizeClass) private var sizeClass
     let tab: IOSTab
 
     func body(content: Content) -> some View {
         content.safeAreaInset(edge: .top, spacing: 0) {
-            if sizeClass == .regular, nav.tab == tab, let item = model.pinned, model.nowPlaying == nil {
+            if sizeClass == .regular, nav.tab == tab, let item = model.pinned, model.nowPlaying == nil,
+               !multiview.active {
                 IOSPinnedPlayer(item: item)   // no score: the broadcast already shows it
                     .transition(.opacity)
             }

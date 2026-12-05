@@ -33,7 +33,7 @@ enum Prefs {
     static let hiddenCategories = "hiddenCategories"     // hidden: category or group ids, newline-separated
     static let refreshHours = "refreshHours"     // how long saved channels and guide are reused
     static let guideGrouped = "guideGroupedOn"   // renamed so grouping starts switched on
-    static let multiview = "multiview"           // Apple TV: "Watch alongside" (two streams side by side); default on
+    static let multiview = "multiview"           // Apple TV, Mac, iPhone: "Watch alongside" (two streams side by side); default on
     static let multiviewSelect = "multiviewSelect" // Apple TV multiview, Select on a tile: "big" (make big + sound) | "sound"
 
     static func register() {
