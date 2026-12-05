@@ -133,7 +133,7 @@ private fun choices(player: ExoPlayer, type: Int): List<TrackChoice> {
     return out
 }
 
-@OptIn(UnstableApi::class)
+@OptIn(UnstableApi::class, androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
 fun VodPlayerScreen(model: AppModel, play: VodPlay) {
     val context = LocalContext.current
