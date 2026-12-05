@@ -95,7 +95,9 @@ class MainActivity : ComponentActivity() {
                     // LOW_MEMORY. Same thing, same rule: only worth reporting if it happened on screen.
                     android.app.ApplicationExitInfo.REASON_SIGNALED ->
                         if (onScreen || last.status != 9) "Android stopped it (signal ${last.status})" else null
-                    android.app.ApplicationExitInfo.REASON_EXCESSIVE_RESOURCE_USAGE -> "Android closed it: too much CPU or memory"
+                    // 3.0: some TVs and phones close idle background apps this way instead (same thing, not a crash).
+                    android.app.ApplicationExitInfo.REASON_EXCESSIVE_RESOURCE_USAGE ->
+                        if (onScreen) "Android closed it: too much CPU or memory" else null
                     android.app.ApplicationExitInfo.REASON_INITIALIZATION_FAILURE -> "It failed to start"
                     else -> null // Closed normally (Back, Home, swiped away, updated): nothing to report.
                 }
