@@ -74,6 +74,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.24", date: "2026-12-06", time: "16:40", title: "Top Shelf follows your sports", changes: [
+            Change(text: "Top Shelf: shows your favourite sports' games when one of them is live. If none is, it shows the first sport in your order that has a live game. With nothing live anywhere, it shows a card for each sport (favourites starred) that opens that sport on Home. Hidden sports and leagues stay out. Open Courtside once after updating so the Top Shelf learns your favourites.", apps: tv),
+        ]),
         Release(version: "3.23", date: "2026-12-06", time: "16:21", title: "Connection check back for multiview", changes: [
             Change(text: "Watch alongside checks again that a connection is free before opening the second stream, as it did before 3.19. Only the iPhone skips that check, because the provider's count can be wrong there.", apps: macTV),
         ]),
