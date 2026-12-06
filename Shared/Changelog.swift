@@ -74,8 +74,12 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
-        Release(version: "3.27", date: "2026-12-06", time: "16:55", title: "EPG remembers the channel you flipped to", changes: [
+        Release(version: "3.28", date: "2026-12-06", time: "17:03", title: "EPG remembers the channel you flipped to", changes: [
             Change(text: "EPG: after flipping channels with up/down in full screen, Back now lands on the channel you were just watching, even when it's far down the list, instead of the one you first opened.", apps: tvAndroid),
+        ]),
+        Release(version: "3.27", date: "2026-12-06", time: "16:55", title: "Shorter category names", changes: [
+            Change(text: "Movies and TV Shows drop the word the tab already says from category names, with the dashes around it: \"Series-Action\" shows as Action, \"Kurdish Movies\" as Kurdish, \"Movies - Brazil\" as Brazil. Folders still sort by the full names, and the A–Z order follows the shorter ones.", apps: android),
+            Change(text: "TV Shows: \"Server 1 NEW\" goes in the Server folder with Server 1, 2 and 3. \"Netherland Series\" goes under Countries › Netherlands, \"Ramadan Series\" under Countries › Arabic, and \"Series-News\" under Genres.", apps: android),
         ]),
         Release(version: "3.26", date: "2026-12-06", time: "16:50", title: "One switch for adult content", changes: [
             Change(text: "Settings › Hidden › Hide adult content: one switch that hides or shows every adult category and channel in the EPG, game streams and search. It's on to start with. Adult categories that had been put in Hidden automatically go back out of that list, since the switch covers them now.", apps: all),
