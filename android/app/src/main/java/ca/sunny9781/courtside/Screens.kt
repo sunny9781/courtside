@@ -629,6 +629,9 @@ fun FullScreenPlayer(model: AppModel, item: NowPlaying) {
     val recents = model.recentStreams(item, limit = 10)
     // What's picked in the strip: -2 = Reconnect, -1 = the bin, 0… = a recent stream.
     var recentIndex by remember { mutableIntStateOf(0) }
+    // 3.16: OK on a recent stream acts when it's let go (a press switches to it); held, it watches it alongside.
+    var centrePending by remember { mutableStateOf(false) }
+    var centreHeld by remember { mutableStateOf(false) }
     val stripItems = listOf(-2) + (if (recents.isEmpty()) emptyList() else listOf(-1) + recents.indices)
     val picked = recentIndex.takeIf { it in stripItems } ?: stripItems.getOrElse(2) { -2 }
     // Back hides the information first, then closes full screen.
@@ -689,7 +692,29 @@ fun FullScreenPlayer(model: AppModel, item: NowPlaying) {
     Box(
         Modifier.fillMaxSize().focusRequester(focus).focusable()
             .onKeyEvent { e ->
+                val centreKey = e.key.nativeKeyCode in listOf(KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER)
+                if (e.type == KeyEventType.KeyUp && centreKey && centrePending) {
+                    centrePending = false
+                    if (!centreHeld && showDetails) {
+                        showDetails = false
+                        recents.getOrNull(picked)?.let { model.play(it.channel, it.gameTitle, it.lineup) }
+                    }
+                    centreHeld = false
+                    return@onKeyEvent true
+                }
                 if (e.type != KeyEventType.KeyDown) return@onKeyEvent false
+                if (centreKey && (centrePending || showDetails && picked >= 0)) {
+                    if (e.nativeKeyEvent.repeatCount == 0) {
+                        centrePending = true
+                        centreHeld = false
+                    } else if (centrePending && !centreHeld) {
+                        centreHeld = true
+                        showDetails = false
+                        recents.getOrNull(picked)?.let { model.alongsideFromHistory(it) }
+                    }
+                    detailsTick++; poke++
+                    return@onKeyEvent true
+                }
                 when (e.key.nativeKeyCode) {
                     KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_CHANNEL_UP -> { model.step(-1); poke++; true }
                     KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_CHANNEL_DOWN -> { model.step(1); poke++; true }
@@ -764,7 +789,8 @@ fun FullScreenPlayer(model: AppModel, item: NowPlaying) {
                 Label(when (picked) {
                     -2 -> "RECONNECT TO THIS STREAM · OK"
                     -1 -> "CLEAR RECENT STREAMS · OK"
-                    else -> "RECENTLY WATCHED · OK TO SWITCH"
+                    else -> if (model.settings.multiview) "RECENTLY WATCHED · OK TO SWITCH · HOLD OK TO WATCH ALONGSIDE"
+                            else "RECENTLY WATCHED · OK TO SWITCH"
                 }, size = 9.sp, weight = FontWeight.Bold, color = Theme.muted)
                 // 2.66: 4 cards fit across; up to 10 scroll into view as left/right moves along.
                 val stripState = rememberLazyListState()
