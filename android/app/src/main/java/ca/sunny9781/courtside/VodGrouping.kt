@@ -39,7 +39,7 @@ object VodGrouping {
     private val folderOrder = listOf(GENRES, COUNTRIES, SERVICES, QUALITY)
 
     private val nonWord = Regex("[^\\p{L}\\p{N}+]+")
-    private fun words(text: String) = text.lowercase().split(nonWord).filter { it.isNotEmpty() }
+    private fun words(text: String) = text.lowercase().split(nonWord).map { it.trimEnd('+') }.filter { it.isNotEmpty() }
 
     private val newPhrases = listOf("new release", "new releases", "latest", "recently added", "just added", "new arrivals",
         "new movies", "new films", "new series", "new shows", "new episodes", "nouveautés", "nouveautes", "estrenos",
@@ -125,16 +125,59 @@ object VodGrouping {
      */
     fun place(name: String): Pair<String, String>? {
         val country = Categories.country(name)
+        val w = words(name)
         // A language word wins over the general reading ("Punjabi Movies" is India, "Latino" stays Latino).
-        words(name).firstNotNullOfOrNull { languages[it] }?.let { c -> return c to (country?.rest ?: name) }
+        w.firstNotNullOfOrNull { languages[it] }?.let { c -> return canonical(c) to (country?.rest ?: name) }
         country?.let { return it.name to it.rest }
         codeDash.find(name.trim())?.let { m -> code(m.groupValues[1])?.let { return it.name to m.groupValues[2].trim() } }
         dashCode.find(name.trim())?.let { m -> code(m.groupValues[2])?.let { return it.name to m.groupValues[1].trim() } }
-        for (part in name.split(" - ", " – ", " — ", "(", ")", "[", "]", "|").map { it.trim() }.filter { it.length >= 4 }.reversed()) {
-            Categories.country(part)?.let { return it.name to name }
+        // 3.13: any country or language the phone itself knows by name, anywhere in the name ("Movies India",
+        // "Jordan Series", "South Korea Drama"): longest phrases first.
+        for (n in 3 downTo 1) for (i in 0..w.size - n) {
+            world[w.subList(i, i + n).joinToString(" ")]?.let { return it to name }
         }
         return null
     }
+
+    /** One spelling per country, the EPG's where it has one ("United States" → USA). */
+    private fun canonical(n: String): String =
+        Categories.country(n)?.name ?: n.substringAfterLast(' ').takeIf { it != n }?.let { Categories.country(it)?.name } ?: n
+
+    /**
+     * 3.13: every country and language name Android knows (in English, from its own locale data, so nothing listed
+     * here by hand), lowercase → folder. A language goes under the country that's its home ("spanish" → Spain,
+     * "turkish" → Turkey) when the locale data says so, else under its own name ("Arabic").
+     */
+    private val world: Map<String, String> by lazy {
+        val m = HashMap<String, String>()
+        val en = java.util.Locale.ENGLISH
+        fun clean(n: String) = n.substringBefore(" (").substringBefore(" SAR").trim()
+        for (cc in java.util.Locale.getISOCountries()) {
+            val n = clean(java.util.Locale("", cc).getDisplayCountry(en))
+            if (n.length >= 4 && !n.equals(cc, true)) m[words(n).joinToString(" ")] = canonical(n)
+        }
+        val countriesOf = java.util.Locale.getAvailableLocales().filter { it.country.length == 2 }
+            .groupBy({ it.language }, { it.country }).mapValues { it.value.distinct() }
+        for (lc in java.util.Locale.getISOLanguages()) {
+            val ln = clean(java.util.Locale(lc).getDisplayLanguage(en))
+            if (ln.length < 4 || ln.equals(lc, true)) continue
+            val key = words(ln).joinToString(" ")
+            if (key in m || key in notPlaces) continue
+            val cs = countriesOf[lc].orEmpty()
+            val home = when {
+                lc.uppercase() in cs -> java.util.Locale("", lc.uppercase()).getDisplayCountry(en)
+                cs.size == 1 -> java.util.Locale("", cs[0]).getDisplayCountry(en)
+                else -> ln
+            }
+            m[key] = canonical(clean(home))
+        }
+        notPlaces.forEach { m.remove(it) }
+        m
+    }
+
+    /** Country or language names that are mostly something else in a category name. */
+    private val notPlaces = setOf("georgia", "jersey", "chad", "guinea", "niger", "sign",
+        "english", "interlingua", "interlingue", "volapük", "esperanto", "latin", "romansh", "sango", "manx")
 
     private fun isQuality(text: String): Boolean {
         val w = words(text)
@@ -144,8 +187,10 @@ object VodGrouping {
     fun build(kind: VodKind, cats: List<VodCategory>, favourites: Set<String>): Result {
         val places = cats.associate { it.key to place(it.name) }
         // The provider's main language or country: on more than half the categories. Those stay out of Countries.
+        // (Only an English-speaking one: a provider that's mostly Spanish still gets a Spain folder.)
         val main = places.values.filterNotNull().groupingBy { it.first }.eachCount()
             .maxByOrNull { it.value }?.takeIf { it.value * 2 > cats.size }?.key
+            ?.takeIf { it in setOf("USA", "UK", "Canada", "Australia", "Ireland", "New Zealand", "English") }
 
         val top = ArrayList<VodCategory>()
         val buckets = LinkedHashMap<String, MutableList<VodCategory>>()
