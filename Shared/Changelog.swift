@@ -74,6 +74,11 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.7", date: "2026-12-06", time: "12:35", title: "Channels sorted for any provider", changes: [
+            Change(text: "EPG folders now work out each category's country the same way for any provider: two- and three-letter codes (BIH, ARG, GER…), country names, flags and codes without a separator (USA NBA). Countries like Bosnia and Argentina go under Country › Foreign, and USA gets its own Country folder.", apps: android),
+            Change(text: "Sports is tidier: PPV has its own folder (and is never under Country), other countries' sports sit together under Sports › International, and sports categories in Spanish, Portuguese and other languages are recognised.", apps: android),
+            Change(text: "Settings › Account shows each saved account in its own panel: the one that's on with its details, Edit and Sign out, and each other one with Switch to this account and Remove.", apps: android),
+        ]),
         Release(version: "3.6", date: "2026-12-06", time: "12:30", title: "Faster movies, a TV Shows tab", changes: [
             Change(text: "Movie categories open much faster: only the category you stop on is asked for (not every one you scroll past), and the whole list downloads once in the background, after which every category and search are instant. It's kept for a day.", apps: android),
             Change(text: "TV shows have their own tab (TV Shows) next to Movies, with their own categories, search and Continue watching. Each tab only shows when your provider has them.", apps: android),

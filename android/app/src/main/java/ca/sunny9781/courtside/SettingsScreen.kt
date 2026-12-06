@@ -1,6 +1,8 @@
 package ca.sunny9781.courtside
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -101,50 +103,60 @@ private fun Account(model: AppModel) {
     LaunchedEffect(Unit) { model.refreshAccount() }
     val a = model.account
     val creds = model.credentials
-    if (creds?.isM3U == true) {
-        // M3U playlists (2.96): the host only, never the whole address (it usually holds the login).
-        Info("Type", "M3U playlist")
-        Info("Playlist", creds.host)
-        Info("Guide address", if (creds.guide != null) "Set" else if (M3U.rememberedGuide(creds) != null) "From the playlist" else "None")
-        Info("Status", a?.status ?: "–")
-        model.guideStatus?.let { Label(it, size = 12.sp, color = Theme.losing, maxLines = 3, modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)) }
-        Label("M3U playlists don't report connections or an expiry date.", size = 12.sp, color = Theme.muted, maxLines = 2,
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))
-    } else {
-        Info("Username", creds?.username ?: "")
-        Info("Status", a?.status ?: "–")
-        Info("Expires", a?.expires?.let { DateFormat.getDateInstance(DateFormat.LONG).format(Date(it * 1000)) } ?: "No expiry date")
-        Info("Connections", a?.maxConnections?.let { "${a.activeConnections ?: 0} of $it in use" } ?: "–")
+    // 3.6: each saved account in its own panel. The one that's on comes first with its details, Edit and Sign out;
+    // the others (only one is on at a time, 2.91) with Switch and Remove.
+    if (creds != null) AccountPanel(creds, on = true) {
+        if (creds.isM3U) {
+            // M3U playlists (2.96): the host only, never the whole address (it usually holds the login).
+            Info("Guide address", if (creds.guide != null) "Set" else if (M3U.rememberedGuide(creds) != null) "From the playlist" else "None")
+            Info("Status", a?.status ?: "–")
+            model.guideStatus?.let { Label(it, size = 12.sp, color = Theme.losing, maxLines = 3, modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)) }
+            Label("M3U playlists don't report connections or an expiry date.", size = 12.sp, color = Theme.muted, maxLines = 2,
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))
+        } else {
+            Info("Status", a?.status ?: "–")
+            Info("Expires", a?.expires?.let { DateFormat.getDateInstance(DateFormat.LONG).format(Date(it * 1000)) } ?: "No expiry date")
+            Info("Connections", a?.maxConnections?.let { "${a.activeConnections ?: 0} of $it in use" } ?: "–")
+        }
+        Action("Edit account", if (creds.isM3U) "Change the playlist or guide address." else "Change the server, username or password.") { model.editingAccount = true }
+        var confirm by remember { mutableStateOf(false) }
+        Action(if (confirm) "Click again to sign out" else "Sign out",
+            if (confirm) "Press Back or move away to cancel."
+            else if (model.accounts.size > 1) "Removes this account; your next saved account switches on." else null,
+            destructive = true, modifier = Modifier.onFocusChanged { if (!it.isFocused) confirm = false }) {
+            if (confirm) model.signOut() else confirm = true
+        }
     }
-    Spacer(Modifier.height(10.dp))
-    // Saved accounts (2.91): only one is on at a time. Turning one on switches the other off.
-    if (model.accounts.size > 1) {
-        Label("ACCOUNTS", size = 11.sp, weight = FontWeight.SemiBold, color = Theme.muted,
-            modifier = Modifier.padding(start = 10.dp, top = 4.dp, bottom = 2.dp))
-        model.accounts.forEach { acct ->
-            val on = acct.sameAccount(model.credentials)
+    model.accounts.filter { !it.sameAccount(creds) }.forEach { acct ->
+        AccountPanel(acct, on = false) {
+            Action("Switch to this account", "Turns this account on and the one above off. Channels and the guide load again.") {
+                model.switchAccount(acct)
+            }
             var removing by remember(acct) { mutableStateOf(false) }
-            // M3U playlists (2.96) show as "M3U · example.com", with no username.
-            val where = if (acct.isM3U) "" else "${acct.host} · "
-            Action(acct.title, if (removing) "Click again to remove this account. Move away to cancel."
-                else if (on) "${where}On" else "${where}Click to switch to this account. Hold to remove.",
-                value = if (on) "On" else "Off", destructive = removing,
-                modifier = Modifier.onFocusChanged { if (!it.isFocused) removing = false },
-                onLongClick = if (on) null else ({ removing = true })) {
-                when {
-                    removing -> model.removeAccount(acct)
-                    !on -> model.switchAccount(acct)
-                }
+            Action(if (removing) "Click again to remove" else "Remove", if (removing) "Move away to cancel." else null,
+                destructive = true, modifier = Modifier.onFocusChanged { if (!it.isFocused) removing = false }) {
+                if (removing) model.removeAccount(acct) else removing = true
             }
         }
-        Spacer(Modifier.height(10.dp))
     }
     Action("Add account", "Save another Xtream Codes login or M3U playlist. Only one account is on at a time.") { model.addingAccount = true }
-    Action("Edit account", if (creds?.isM3U == true) "Change the playlist or guide address." else "Change the server, username or password.") { model.editingAccount = true }
-    var confirm by remember { mutableStateOf(false) }
-    Action(if (confirm) "Click again to sign out" else "Sign out", if (confirm) "Press Back or move away to cancel." else null,
-        destructive = true, modifier = Modifier.onFocusChanged { if (!it.isFocused) confirm = false }) {
-        if (confirm) model.signOut() else confirm = true
+}
+
+/** One saved account's panel (3.6): its name, type and server, On/Off, then whatever goes with it. */
+@Composable
+private fun AccountPanel(acct: Credentials, on: Boolean, content: @Composable ColumnScope.() -> Unit) {
+    val shape = RoundedCornerShape(12.dp)
+    Column(Modifier.fillMaxWidth().padding(bottom = 6.dp).clip(shape).background(Theme.card)
+        .border(1.dp, if (on) Theme.accent.copy(alpha = 0.55f) else Theme.border, shape).padding(6.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Label(acct.title, size = 16.sp, weight = FontWeight.Bold, color = Theme.text)
+                Label(if (acct.isM3U) "M3U playlist · ${acct.host}" else "Xtream Codes · ${acct.host}", size = 11.sp, color = Theme.muted)
+            }
+            Label(if (on) "On" else "Off", size = 13.sp, weight = FontWeight.Bold, color = if (on) Theme.accent else Theme.muted)
+        }
+        content()
     }
 }
 

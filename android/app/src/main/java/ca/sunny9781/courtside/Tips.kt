@@ -53,7 +53,7 @@ object Tips {
         )),
         Group("Getting around", listOf(
             tip("Back", "Steps out one level at a time: the page, its menu on the left, the Home / EPG / Settings icons, Home, then out of the app."),
-            tip("Settings › Account", "Select a saved account to switch to it (the other goes off). Hold select on one that's off to remove it."),
+            tip("Settings › Account", "Each saved account has its own panel: Switch to this account turns it on (the other goes off); Remove deletes one that's off."),
         )),
     )
 
@@ -86,7 +86,7 @@ object Tips {
             tip("Volume buttons", "While casting, they change the TV's volume."),
         )),
         Group("Settings", listOf(
-            tip("Settings › Account", "Tap a saved account to switch to it (the other goes off). Press and hold one that's off to remove it."),
+            tip("Settings › Account", "Each saved account has its own panel: Switch to this account turns it on (the other goes off); Remove deletes one that's off."),
         )),
     )
 }

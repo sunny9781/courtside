@@ -3,7 +3,6 @@ package ca.sunny9781.courtside
 import androidx.compose.foundation.background
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -129,7 +128,8 @@ private fun AccountSection(model: AppModel) {
     val creds = model.credentials
     val m3u = creds?.isM3U == true
     // M3U playlists (2.96): the host only, never the whole address (it usually holds the login).
-    Group("Account", footer = if (m3u) listOfNotNull(model.guideStatus, "M3U playlists don't report connections or an expiry date.").joinToString("\n\n") else null) {
+    // 3.6: each saved account in its own panel, the one that's on first (named, with its server).
+    Group(creds?.let { "${it.title} · on" } ?: "Account", footer = if (m3u) listOfNotNull(model.guideStatus, "M3U playlists don't report connections or an expiry date.").joinToString("\n\n") else null) {
         if (creds != null && m3u) {
             Line("Type", "M3U playlist")
             Divider()
@@ -149,30 +149,23 @@ private fun AccountSection(model: AppModel) {
             Line("Connections", a?.maxConnections?.let { "${a.activeConnections ?: 0} of $it in use" } ?: "–")
             Divider()
         }
-        Line("Add account", color = Theme.accent, onClick = { model.addingAccount = true })
-        Divider()
         Line("Edit account", color = Theme.accent, onClick = { model.editingAccount = true })
         Divider()
         Line("Sign out", color = Theme.losing, onClick = { confirm = true })
     }
     // Saved accounts (2.91): only one is on at a time; switching one on turns the other off. Hold to remove.
     var removing by remember { mutableStateOf<Credentials?>(null) }
-    if (model.accounts.size > 1) Group("Accounts", footer = "Only one account is on at a time. Hold an account that's off to remove it.") {
-        model.accounts.forEachIndexed { i, acct ->
-            if (i > 0) Divider()
-            val on = acct.sameAccount(model.credentials)
-            Row(Modifier.fillMaxWidth().heightIn(min = 52.dp)
-                .combinedClickable(onLongClick = { if (!on) removing = acct }, onClick = { if (!on) model.switchAccount(acct) })
-                .padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Column(Modifier.weight(1f)) {
-                    // M3U playlists (2.96) show as "M3U · example.com", with no username.
-                    Label(acct.title, size = 15.sp, maxLines = 1)
-                    if (!acct.isM3U) Label(acct.host, size = 12.sp, color = Theme.muted, maxLines = 1)
-                }
-                TouchSwitch(on) { if (it && !on) model.switchAccount(acct) }
-            }
+    model.accounts.filter { !it.sameAccount(model.credentials) }.forEach { acct ->
+        Group(acct.title, footer = null) {
+            Line(if (acct.isM3U) "M3U playlist" else "Xtream Codes", acct.host)
+            Divider()
+            Line("Switch to this account", color = Theme.accent, onClick = { model.switchAccount(acct) })
+            Divider()
+            Line("Remove", color = Theme.losing, onClick = { removing = acct })
         }
+    }
+    Group(null, footer = "Only one account is on at a time.") {
+        Line("Add account", color = Theme.accent, onClick = { model.addingAccount = true })
     }
     removing?.let { acct -> androidx.compose.material3.AlertDialog(
         onDismissRequest = { removing = null },

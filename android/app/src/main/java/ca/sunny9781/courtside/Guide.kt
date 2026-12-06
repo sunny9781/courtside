@@ -18,6 +18,9 @@ object CategoryGrouping {
     const val ALL_DAY = "24/7"
     const val NODE = "__node:"
     const val SERVICES = "Streaming services"
+    const val PPV = "PPV"
+    /** Sports from other countries (Sports › International › Argentina), so Sports itself stays leagues and your countries. */
+    const val INTERNATIONAL = "International"
 
     fun build(categories: List<ChannelCategory>): List<Node> {
         val final = HashMap<String, List<List<String>>>()
@@ -26,18 +29,20 @@ object CategoryGrouping {
         for (cat in categories) {
             val name = cat.name
             val prefix = Categories.split(name).first
-            val foreign = Categories.foreignCountry(name)
+            // 3.6: one reading of the country for every provider (codes, names, flags; see Categories.country).
+            // PPV is never a country: it sits in Sports › PPV only.
+            val ppv = Categories.isPPV(name)
+            val country = if (ppv || Categories.isAllDay(name)) null else Categories.country(name)
             val paths = mutableListOf<List<String>>()
             if (Categories.isAllDay(name)) paths.add(listOf(ALL_DAY))
-            if (foreign != null) paths.add(listOf(COUNTRY, FOREIGN, foreign))
-            if (Categories.isUHD(name)) paths.add(listOf(SPORTS, "4K")) else if (isSports(name)) paths.add(sportsPath(name))
+            if (country != null && !country.own) paths.add(listOf(COUNTRY, FOREIGN, country.name))
+            if (Categories.isUHD(name)) paths.add(listOf(SPORTS, "4K"))
+            else if (ppv) paths.add(listOf(SPORTS, PPV))
+            else if (isSports(name)) paths.add(sportsPath(name, country))
             if (isMovies(name)) paths.add(listOf(MOVIES))
             final[cat.id] = paths
-            if (prefix != null && foreign == null && !Categories.isAllDay(name)) {
-                val own = ownCountry(prefix)
-                if (own != null) candidate[cat.id] = listOf(COUNTRY, own)
-                else if (paths.isEmpty()) candidate[cat.id] = listOf(prefix)
-            }
+            if (country?.own == true) candidate[cat.id] = listOf(COUNTRY, country.name)
+            else if (country == null && prefix != null && !ppv && !Categories.isAllDay(name) && paths.isEmpty()) candidate[cat.id] = listOf(prefix)
             candidate[cat.id]?.let { val k = it.joinToString("/"); counts[k] = (counts[k] ?: 0) + 1 }
         }
         val items = mutableListOf<Pair<ChannelCategory, List<String>>>()
@@ -82,12 +87,12 @@ object CategoryGrouping {
         }
     }
 
-    /** Full name, except the prefix is dropped when the group is already that prefix ("CA | Entertainment" under CA). */
+    /** Full name, except the prefix is dropped when the group already says it ("CA | Entertainment" under Canada). */
     private fun leaf(cat: ChannelCategory, group: String?): Node {
         val (prefix, rest) = Categories.split(cat.name)
         val p = prefix?.lowercase()
-        val sameCountry = group != null && prefix?.let { countryName(it) } == group
-        val short = group != null && (p == group.lowercase() || sameCountry || (p?.contains("sport") == true))
+        if (group != null) Categories.country(cat.name)?.let { if (it.name == group) return Node(cat.id, it.rest, emptyList(), listOf(cat)) }
+        val short = group != null && (p == group.lowercase() || (p?.contains("sport") == true))
         return Node(cat.id, if (short) rest else cat.name, emptyList(), listOf(cat))
     }
 
@@ -105,28 +110,27 @@ object CategoryGrouping {
 
     fun isMovies(name: String) = words(name).any { it in movieWords } || name.lowercase().contains("box office")
 
-    private fun sportsPath(name: String): List<String> {
+    /**
+     * Sports from other countries under International › that country; then by league; then your own countries
+     * (USA, UK, Canada…); then a provider prefix; else under Streaming services.
+     */
+    private fun sportsPath(name: String, country: Categories.Country?): List<String> {
+        if (country != null && !country.own) return listOf(SPORTS, INTERNATIONAL, country.name)
         league(name)?.let { return listOf(SPORTS, it) }
+        if (country != null) return listOf(SPORTS, country.name)
         val prefix = Categories.split(name).first
         if (prefix != null && !prefix.lowercase().contains("sport")) return listOf(SPORTS, prefix.uppercase())
         return listOf(SPORTS, SERVICES, serviceKey(name))
     }
 
-    private val ownCountries = mapOf(
-        "us" to "USA", "usa" to "USA", "uk" to "UK", "gb" to "UK", "england" to "UK", "ca" to "Canada", "can" to "Canada",
-        "canada" to "Canada", "au" to "Australia", "aus" to "Australia", "australia" to "Australia", "nz" to "New Zealand",
-        "ie" to "Ireland", "ireland" to "Ireland", "car" to "Caribbean", "carib" to "Caribbean", "caribbean" to "Caribbean"
-    )
-
-    fun ownCountry(prefix: String) = ownCountries[prefix.lowercase()]
-
-    fun countryName(prefix: String) = ownCountry(prefix) ?: Categories.foreignCountry("$prefix | x")
-
     private val sportWords = setOf(
         "sport", "sports", "nba", "wnba", "nfl", "nhl", "mlb", "ncaa", "ncaaf", "ncaab", "mls", "epl", "soccer",
         "ppv", "ufc", "boxing", "wwe", "wrestling", "mma", "f1", "nascar", "indycar", "motogp", "golf", "tennis",
         "cricket", "rugby", "dazn", "espn", "tsn", "sportsnet", "bein", "redzone", "fanduel", "flosports", "uefa",
-        "laliga", "bundesliga", "ligue", "olympics", "efl", "fifa", "ahl", "chl", "hockey", "basketball", "baseball"
+        "laliga", "bundesliga", "ligue", "olympics", "efl", "fifa", "ahl", "chl", "hockey", "basketball", "baseball",
+        // Other languages (3.6): deportes, esportes, spor, calcio, fudbal…
+        "deportes", "deporte", "deportivo", "esporte", "esportes", "spor", "sporty", "calcio", "futbol", "futebol",
+        "fudbal", "nogomet", "football"
     )
     private val sportPhrases = listOf("league pass", "sunday ticket", "center ice", "premier league", "sky sports",
         "tnt sports", "champions league", "serie a", "red zone", "mlb tv")
@@ -145,9 +149,10 @@ object CategoryGrouping {
         LeagueWords("Hockey", setOf("nhl", "ahl", "chl", "ohl", "whl", "qmjhl", "khl", "hockey"), listOf("center ice")),
         LeagueWords("MLB", setOf("mlb"), listOf("mlb tv")),
         LeagueWords("NCAA", setOf("ncaa", "ncaaf", "ncaab", "college"), listOf("big ten", "sec network", "acc network", "pac-12", "pac 12")),
-        LeagueWords("Soccer", setOf("soccer", "epl", "efl", "mls", "laliga", "bundesliga", "ligue", "uefa", "futbol", "fifa", "concacaf"),
+        LeagueWords("Soccer", setOf("soccer", "epl", "efl", "mls", "laliga", "bundesliga", "ligue", "uefa", "futbol", "fifa", "concacaf",
+            "futebol", "calcio", "fudbal", "nogomet"),
             listOf("premier league", "champions league", "serie a")),
-        LeagueWords("Fighting", setOf("ufc", "boxing", "ppv", "wwe", "wrestling", "mma"), emptyList()),
+        LeagueWords("Fighting", setOf("ufc", "boxing", "wwe", "wrestling", "mma"), emptyList()),
         LeagueWords("Motorsport", setOf("f1", "nascar", "indycar", "motogp", "formula"), emptyList()),
         LeagueWords("Golf", setOf("golf"), emptyList()),
         LeagueWords("Tennis", setOf("tennis"), emptyList()),

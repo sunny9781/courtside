@@ -1,17 +1,19 @@
 package ca.sunny9781.courtside
 
-/** Category name helpers (from the Apple apps' CategoryGrouping). */
+/** Category name helpers (3.6: ahead of the Apple apps' CategoryGrouping, which still has the older country reading). */
 object Categories {
+    /** Characters that end a category's prefix: "UK | Sports", "ARG: Deportes", "US ┃ NBA", "BIH » Sport". "|" wins over ":". */
+    private val separators = listOf("|", "｜", "┃", "│", "▎", "▏", ":", "»", "➾", "➔", "→", "•", "★", "✪", "◉")
+    private val trimChars: (Char) -> Boolean = { it.isWhitespace() || it.toString() in separators || it == '-' || it == '–' }
+
     fun split(raw: String): Pair<String?, String> {
-        val name = raw.trim { it == '|' || it == ':' || it.isWhitespace() }
-        for (sep in listOf("|", ":")) {
+        val name = raw.trim { it.isWhitespace() || it.toString() in separators }
+        for (sep in separators) {
             val i = name.indexOf(sep)
             if (i >= 0) {
                 val head = name.substring(0, i).trim()
-                val tail = name.substring(i + 1).trim()
-                if (head.isNotEmpty() && head.length <= 24) {
-                    return head to (if (tail.isEmpty()) name else tail.trim { it == '|' || it == ':' || it == ' ' })
-                }
+                val tail = name.substring(i + sep.length).trim(trimChars)
+                if (head.isNotEmpty() && head.length <= 24) return head to tail.ifEmpty { name }
             }
         }
         return null to name
@@ -29,60 +31,251 @@ object Categories {
         return w.any { it in setOf("4k", "uhd", "2160p", "2160") } || name.contains("ᵁᴴᴰ") || name.contains("⁴ᴷ")
     }
 
-    private val english = setOf("us", "usa", "uk", "gb", "ca", "can", "canada", "au", "aus", "nz", "ie", "en", "eng", "english")
+    /** Pay-per-view and event categories: Sports › PPV, never a country. */
+    fun isPPV(name: String): Boolean {
+        val lower = name.lowercase()
+        return "ppv" in words(name) || lower.contains("pay per view") || lower.contains("pay-per-view")
+    }
 
-    private val codes = mapOf(
-        "br" to "Brazil", "mx" to "Mexico", "es" to "Spain", "pt" to "Portugal", "fr" to "France", "de" to "Germany",
-        "it" to "Italy", "nl" to "Netherlands", "be" to "Belgium", "pl" to "Poland", "tr" to "Turkey", "ar" to "Arabic",
-        "arb" to "Arabic", "in" to "India", "pk" to "Pakistan", "ph" to "Philippines", "al" to "Albania", "gr" to "Greece",
-        "ro" to "Romania", "ru" to "Russia", "ua" to "Ukraine", "se" to "Sweden", "no" to "Norway", "dk" to "Denmark",
-        "fi" to "Finland", "lat" to "Latino", "latam" to "Latino", "cr" to "Costa Rica", "co" to "Colombia", "cl" to "Chile",
-        "pe" to "Peru", "ve" to "Venezuela", "ec" to "Ecuador", "do" to "Dominican Republic", "hu" to "Hungary",
-        "cz" to "Czechia", "sk" to "Slovakia", "bg" to "Bulgaria", "rs" to "Serbia", "hr" to "Croatia", "ba" to "Bosnia",
-        "mk" to "Macedonia", "si" to "Slovenia", "ch" to "Switzerland", "at" to "Austria", "il" to "Israel", "ir" to "Iran",
-        "af" to "Afghanistan", "jp" to "Japan", "kr" to "Korea", "cn" to "China", "vn" to "Vietnam", "th" to "Thailand",
-        "my" to "Malaysia", "id" to "Indonesia", "so" to "Somalia", "et" to "Ethiopia", "ht" to "Haiti", "ku" to "Kurdish",
-        "exyu" to "Ex-Yu", "ex-yu" to "Ex-Yu", "afr" to "Africa", "pr" to "Puerto Rico", "cu" to "Cuba", "ni" to "Nicaragua",
-        "hn" to "Honduras", "gt" to "Guatemala", "sv" to "El Salvador", "pa" to "Panama", "uy" to "Uruguay",
-        "py" to "Paraguay", "bo" to "Bolivia"
-    )
+    // MARK: Countries
 
-    private val countries = listOf(
-        "brazil", "brasil", "costa rica", "mexico", "spain", "espana", "portugal", "france", "germany", "deutschland",
-        "italy", "italia", "netherlands", "holland", "belgium", "poland", "turkey", "turkiye", "arabic", "arab",
-        "india", "indian", "hindi", "punjabi", "tamil", "telugu", "urdu", "pakistan", "bangla", "bangladesh",
-        "philippines", "filipino", "albania", "greece", "greek", "romania", "russia", "russian", "ukraine",
-        "sweden", "norway", "denmark", "finland", "nordic", "scandinavia", "latino", "latin", "latam", "spanish",
-        "portuguese", "french", "german", "italian", "argentina", "colombia", "chile", "peru", "venezuela",
-        "ecuador", "dominican", "honduras", "guatemala", "el salvador", "panama", "uruguay", "paraguay", "bolivia",
-        "hungary", "czech", "slovakia", "bulgaria", "serbia", "croatia", "bosnia", "macedonia", "slovenia",
-        "balkan", "ex-yu", "exyu", "switzerland", "austria", "israel", "iran", "persian", "farsi", "afghan",
-        "kurdish", "japan", "korea", "china", "chinese", "vietnam", "thai", "thailand", "malaysia", "indonesia",
-        "somali", "ethiopia", "haiti", "africa", "nigeria", "ghana", "kenya", "armenia", "georgia", "azerbaijan",
-        "lithuania", "latvia", "estonia", "malta", "cyprus", "quebec", "francais", "puerto rico", "cuba",
-        "nicaragua", "mexican", "brazilian", "caribe"
-    )
+    /**
+     * The country (or language) a category is for, worked out the same way for every provider: a prefix before a
+     * separator ("BIH | Sport", "ARG: Deportes", "USA SPORTS | ESPN"), a code in brackets ("[US] ESPN"), a leading
+     * code with no separator ("USA NBA", "ARG - TyC"), a flag (🇦🇷), or a name that starts with a country ("Brazil Globo").
+     * Two- and three-letter ISO codes and the usual sports codes (GER, NED, SUI…) all work. [rest] is the name without it.
+     */
+    data class Country(val name: String, val own: Boolean, val rest: String)
 
-    private fun display(c: String): String = mapOf(
-        "brasil" to "Brazil", "espana" to "Spain", "deutschland" to "Germany", "italia" to "Italy",
-        "holland" to "Netherlands", "turkiye" to "Turkey", "arab" to "Arabic", "latin" to "Latino",
-        "latam" to "Latino", "exyu" to "Ex-Yu", "ex-yu" to "Ex-Yu", "francais" to "French"
-    )[c] ?: c.split(" ").joinToString(" ") { w -> w.replaceFirstChar { it.uppercase() } }
+    private class Entry(val name: String, val own: Boolean)
 
-    /** The country or language of a foreign category ("BR |", "Brazil |", "Latino …"). */
-    fun foreignCountry(name: String): String? {
-        val (prefix, _) = split(name)
-        val probe = (prefix ?: name).lowercase().trim()
-        if (prefix != null) {
-            val p = prefix.lowercase()
-            if (p in english) return null
-            codes[p]?.let { return it }
-            countries.firstOrNull { p == it || p.startsWith("$it ") }?.let { return display(it) }
-            return null
+    /** Display name (* = English-speaking, kept under Country instead of Country › Foreign) = codes and names. */
+    private const val TABLE = """
+USA*=us,usa,united states
+UK*=uk,gb,gbr,england,united kingdom,britain,great britain,scotland,wales
+Canada*=ca,can,canada
+Australia*=au,aus,australia
+New Zealand*=nz,nzl,new zealand
+Ireland*=ie,irl,ireland
+Caribbean*=car,carib,caribbean
+Arabic=ar,arb,arab,arabic,arabia
+Latino=lat,latam,latino,latin,latina
+Ex-Yu=exyu,ex-yu
+Balkan=balkan
+Africa=afr,africa,african
+Brazil=br,bra,brazil,brasil,brazilian
+Mexico=mx,mex,mexico,mexican
+Argentina=arg,argentina
+Spain=es,esp,spain,espana
+Portugal=pt,prt,por,portugal
+France=fr,fra,france
+Germany=de,deu,ger,germany,deutschland
+Italy=it,ita,italy,italia
+Netherlands=nl,nld,ned,netherlands,holland
+Belgium=be,bel,belgium
+Luxembourg=lu,lux,luxembourg
+Switzerland=ch,che,sui,switzerland,swiss
+Austria=at,aut,austria
+Poland=pl,pol,poland,polska
+Czechia=cz,cze,czech,czechia
+Slovakia=sk,svk,slovakia
+Hungary=hu,hun,hungary
+Romania=ro,rou,rom,romania
+Bulgaria=bg,bgr,bul,bulgaria
+Serbia=rs,srb,serbia
+Croatia=hr,hrv,cro,croatia
+Bosnia=ba,bih,bosnia
+Montenegro=mne,montenegro
+Macedonia=mk,mkd,macedonia
+Slovenia=si,svn,slo,slovenia
+Albania=al,alb,albania
+Kosovo=xk,kos,kosovo
+Greece=gr,grc,gre,greece,greek
+Cyprus=cy,cyp,cyprus
+Malta=mt,mlt,malta
+Turkey=tr,tur,turkey,turkiye
+Russia=ru,rus,russia
+Ukraine=ua,ukr,ukraine
+Belarus=by,blr,belarus
+Lithuania=lt,ltu,lithuania
+Latvia=lv,lva,latvia
+Estonia=ee,est,estonia
+Finland=fi,fin,finland
+Sweden=se,swe,sweden
+Norway=no,nor,norway
+Denmark=dk,dnk,den,denmark
+Iceland=is,isl,iceland
+Nordic=nordic,scandinavia
+Georgia=ge
+Armenia=arm,armenia
+Azerbaijan=az,aze,azerbaijan
+Kazakhstan=kz,kaz,kazakhstan
+Uzbekistan=uz,uzb,uzbekistan
+Israel=il,isr,israel
+Iran=ir,irn,iran,persian,farsi
+Iraq=iq,irq,iraq
+Syria=sy,syr,syria
+Lebanon=lb,lbn,lebanon
+Jordan=jo,jor
+Saudi Arabia=sa,sau,ksa,saudi
+UAE=ae,uae,emirates
+Qatar=qa,qat,qatar
+Kuwait=kw,kwt,kuwait
+Bahrain=bh,bhr,bahrain
+Oman=om,omn,oman
+Yemen=ye,yem,yemen
+Egypt=eg,egy,egypt
+Morocco=ma,mar,morocco,maroc
+Algeria=dz,dza,alg,algeria
+Tunisia=tn,tun,tunisia
+Libya=ly,lby,libya
+Nigeria=ng,nga,nigeria
+Ghana=gh,gha,ghana
+Kenya=ke,ken,kenya
+Ethiopia=et,eth,ethiopia
+Somalia=so,som,somalia,somali
+South Africa=za,zaf,rsa,south africa
+India=in,ind,india,indian,hindi,punjabi,tamil,telugu
+Pakistan=pk,pak,pakistan,urdu
+Bangladesh=bd,bgd,bangladesh,bangla
+Sri Lanka=lk,lka,sri lanka
+Nepal=np,npl,nepal
+Afghanistan=af,afg,afghanistan,afghan
+Kurdish=ku,kurdish
+Philippines=ph,phl,phi,philippines,filipino
+Indonesia=id,idn,indonesia
+Malaysia=my,mys,malaysia
+Singapore=sg,sgp,singapore
+Thailand=th,tha,thailand,thai
+Vietnam=vn,vnm,vietnam
+Cambodia=kh,khm,cambodia
+China=cn,chn,china,chinese
+Hong Kong=hk,hkg,hong kong
+Taiwan=tw,twn,taiwan
+Japan=jp,jpn,japan
+Korea=kr,kor,korea
+Puerto Rico=pr,pri,puerto rico
+Dominican Republic=do,dom,dominican
+Haiti=ht,hti,haiti
+Cuba=cu,cub,cuba
+Jamaica=jm,jam,jamaica
+Trinidad=tt,tto,trinidad
+Costa Rica=cr,cri,costa rica
+Panama=pa,pan,panama
+Nicaragua=ni,nic,nicaragua
+Honduras=hn,hnd,honduras
+El Salvador=sv,slv,el salvador
+Guatemala=gt,gtm,guatemala
+Colombia=co,col,colombia
+Venezuela=ve,ven,venezuela
+Ecuador=ec,ecu,ecuador
+Peru=pe,per,peru
+Bolivia=bo,bol,bolivia
+Chile=cl,chile
+Uruguay=uy,ury,uru,uruguay
+Paraguay=py,pry,par,paraguay
+Quebec=quebec
+Russian=russian
+Spanish=spanish
+Portuguese=portuguese
+French=french,francais
+German=german
+Italian=italian
+"""
+
+    private val lookup: Map<String, Entry> = HashMap<String, Entry>().also { map ->
+        for (line in TABLE.lines()) {
+            val eq = line.indexOf('=')
+            if (eq <= 0) continue
+            val own = line[eq - 1] == '*'
+            val entry = Entry(line.substring(0, if (own) eq - 1 else eq), own)
+            for (token in line.substring(eq + 1).split(",")) map[token.trim()] = entry
         }
-        countries.firstOrNull { probe.startsWith("$it ") || probe == it }?.let { return display(it) }
+    }
+
+    /** Country names (not codes), longest first, for "Brazil Globo" and "Costa Rica | …". */
+    private val names: List<String> = lookup.keys.filter { it.length >= 4 && it != "arab" }.sortedByDescending { it.length }
+
+    /** Three-letter codes that are also common words or team/time abbreviations: only taken before a separator. */
+    private val bareExceptions = setOf("and", "are", "per", "col", "dom", "mar", "pan", "jam", "cub", "den", "par", "rom",
+        "est", "arm", "ind", "ken", "can")
+
+    private fun entry(token: String): Entry? = lookup[token.lowercase().trim { !it.isLetterOrDigit() && it != '-' }]
+
+    /** A whole phrase: "BIH", "Costa Rica", "USA SPORTS" (first word), "SPORTS ARG" (last word). */
+    private fun phrase(text: String): Entry? {
+        val t = text.trim().trim { !it.isLetterOrDigit() }
+        entry(t)?.let { return it }
+        val lower = t.lowercase()
+        names.firstOrNull { lower.startsWith("$it ") }?.let { return lookup[it] }
+        val parts = t.split(' ').filter { it.isNotEmpty() }
+        if (parts.size > 1) {
+            for (w in listOf(parts.first(), parts.last())) {
+                // A short code inside a longer prefix only counts in capitals ("US NBA", not "In Play").
+                if (w.length <= 3 && w != w.uppercase()) continue
+                entry(w)?.let { return it }
+            }
+        }
         return null
     }
+
+    private fun flag(name: String): Pair<String, Int>? {
+        val cps = name.codePoints().toArray()
+        for (i in 0 until cps.size - 1) {
+            val a = cps[i] - 0x1F1E6; val b = cps[i + 1] - 0x1F1E6
+            if (a in 0..25 && b in 0..25) {
+                val code = "${'a' + a}${'a' + b}"
+                return code to name.offsetByCodePoints(0, i)
+            }
+        }
+        return null
+    }
+
+    fun country(raw: String): Country? {
+        val name = raw.trim()
+        if (name.isEmpty()) return null
+        // A flag anywhere: 🇦🇷 ARG | TyC → Argentina.
+        flag(name)?.let { (code, at) ->
+            val e = lookup[if (code == "gb") "uk" else code] ?: return@let
+            val without = (name.substring(0, at) + name.substring(name.offsetByCodePoints(at, 2))).trim(trimChars)
+            val rest = country(without)?.takeIf { it.name == e.name }?.rest ?: without
+            return Country(e.name, e.own, rest.ifEmpty { name })
+        }
+        val (prefix, rest) = split(name)
+        if (prefix != null) {
+            phrase(prefix)?.let { return Country(it.name, it.own, rest) }
+            // "SPORTS | ARG": a plain prefix and just a country after it.
+            entry(rest)?.let { return Country(it.name, it.own, prefix) }
+            return null
+        }
+        // "[US] ESPN", "(ARG) TyC"
+        if (name.first() == '[' || name.first() == '(') {
+            val close = name.indexOfFirst { it == ']' || it == ')' }
+            if (close > 1) entry(name.substring(1, close))?.let { e ->
+                return Country(e.name, e.own, name.substring(close + 1).trim(trimChars).ifEmpty { name })
+            }
+        }
+        // "USA NBA", "ARG - TyC": a leading code in capitals.
+        val first = name.takeWhile { it.isLetter() }
+        if (first.length in 2..3 && first == first.uppercase() && first.length < name.length) {
+            val lower = first.lowercase()
+            val e = lookup[lower]
+            val ok = e != null && (first.length == 3 && lower !in bareExceptions || e.own && lower != "can")
+            if (ok && !name[first.length].isLetterOrDigit()) {
+                return Country(e!!.name, e.own, name.substring(first.length).trim(trimChars).ifEmpty { name })
+            }
+        }
+        // "Brazil Globo", "Costa Rica"
+        val lower = name.lowercase()
+        names.firstOrNull { lower == it || lower.startsWith("$it ") }?.let {
+            val e = lookup[it]!!
+            return Country(e.name, e.own, name.substring(it.length).trim(trimChars).ifEmpty { name })
+        }
+        return null
+    }
+
+    /** The country or language of a foreign category ("BR |", "BIH |", "Brazil |", "Latino …"), not US/UK/Canada… */
+    fun foreignCountry(name: String): String? = country(name)?.takeIf { !it.own }?.name
 }
 
 /** Ties games to channels: the channel name has both teams, the guide shows the game, or it's an official broadcaster. */
