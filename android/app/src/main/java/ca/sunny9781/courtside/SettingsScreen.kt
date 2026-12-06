@@ -166,7 +166,7 @@ private fun PlaybackSection(model: AppModel) {
     Toggle("Switch to the next stream when one stalls", "USA and Canada streams are tried first.", s.autoSwitch) { s.autoSwitch = it }
     Toggle("Match frame rate", "Switches your TV to each stream's frame rate (50 or 60 fps) in full screen, for smoother motion.",
         s.matchFrameRate) { s.matchFrameRate = it }
-    Toggle("Multiview", "Hold select on a stream or a score card and choose Watch alongside to watch two at once. Needs a second free connection.",
+    Toggle("Multiview", "Hold select on a stream or a score card and choose Watch alongside to watch two at once, then Add stream for up to four. Each needs a free connection.",
         s.multiview) { s.multiview = it }
     if (s.multiview) Action("Select in multiview", "What pressing select on a tile does. Either way, only one tile plays sound.",
         value = if (s.multiviewMakeBig) "Make big" else "Move sound only") { s.multiviewMakeBig = !s.multiviewMakeBig }

@@ -43,10 +43,10 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     val settings = Settings(app)
     val whatsNew = WhatsNew.load(app)
     /**
-     * Multiview's second tile (2.30): its own ExoPlayer and video view, created only while it plays. Tile 1 is the
-     * stream that was already playing, in Playback (same player, same connection).
+     * Multiview's own players (2.30; three since 3.9, slots 1–3): each its own ExoPlayer and video view, created only
+     * while it plays. Slot 0 is the stream that was already playing, in Playback (same player, same connection).
      */
-    val tile2 = TilePlayer(app, "tile 2")
+    val tilePlayers = List(3) { TilePlayer(app, "player ${it + 2}") }
 
     var credentials by mutableStateOf(Prefs.loadCredentials(app))
         private set
@@ -148,7 +148,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     private var refreshJob: kotlinx.coroutines.Job? = null
 
     /** A stream is open (or about to be). Downloads wait until it's closed, so only one connection is ever in use. */
-    private val streamOpen get() = Playback.currentUrl != null || Cast.hasMedia || tile2.isOpen
+    private val streamOpen get() = Playback.currentUrl != null || Cast.hasMedia || tilePlayers.any { it.isOpen }
 
     /** 2.49 (Sunny): downloads no longer wait for the stream to stop (kept so callers don't change). */
     @Suppress("RedundantSuspendModifier")
@@ -1157,45 +1157,83 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         notice = "${current.channel.name} kept freezing, so this is the next stream"
     }
 
-    // MARK: Multiview (2.30, Android TV)
+    // MARK: Multiview (2.30, Android TV; up to four tiles since 3.9)
 
-    /** A multiview tile: what it plays, and the game it's for (null for a channel with no game). */
-    class Tile(val item: NowPlaying, val gameId: String?)
+    /**
+     * A multiview tile: what it plays, the game it's for (null for a channel with no game), and its player: slot 0 =
+     * Playback (the app's own), 1–3 = `tilePlayers`. A tile keeps its slot while others come and go.
+     */
+    class Tile(val item: NowPlaying, val gameId: String?, val slot: Int = 0)
 
     var multiview by mutableStateOf(false)
         private set
     var tiles by mutableStateOf<List<Tile>>(emptyList())
         private set
-    /** The tile you hear; the other is muted. */
+    /** The tile you hear; the others are muted. */
     var soundTile by mutableStateOf(0)
         private set
-    /** The big tile (layout `big`), or null for two the same size side by side (`equal`). */
+    /** The big tile (layout `big`), or null for all the same size (`equal`). */
     var bigTile by mutableStateOf<Int?>(null)
         private set
-    /** Where tile 1's video sits on screen (the shell draws the one main video view there). */
+    /** Where slot 0's video sits on screen (the shell draws the one main video view there); null when no tile uses it. */
     var tileBounds by mutableStateOf<androidx.compose.ui.geometry.Rect?>(null)
+    /** Checking with the provider before a tile is added (3.9). */
+    var addingTile by mutableStateOf(false)
+        private set
     private var multiviewChecking = false
     /** Streams you picked by hand for a game: they come first for that game for the rest of the session. */
     private val pickedForGame = HashMap<String, Int>()
-    private val tileFallback = arrayOfNulls<Job>(2)
+    private val tileFallback = arrayOfNulls<Job>(MAX_TILES)
     /**
-     * Leaving with tile 2's stream (2.98): its video fills the screen while the main player opens the same stream
-     * underneath, muted, and takes over once it shows a picture (no gap in the sound or the picture).
+     * Leaving with a tile on multiview's own player (2.98): its video fills the screen while the main player opens
+     * the same stream underneath, muted, and takes over once it shows a picture (no gap in the sound or the picture).
      */
     var handingOver by mutableStateOf(false)
         private set
     private var handover: Job? = null
 
+    private fun slotPlaying(slot: Int) = if (slot == 0) Playback.currentUrl != null else tilePlayers[slot - 1].isOpen
+    private fun slotPicture(slot: Int) = if (slot == 0) Playback.hasPicture else tilePlayers[slot - 1].hasPicture
+    fun slotStatus(slot: Int) = if (slot == 0) Playback.status else tilePlayers[slot - 1].status
+    fun slotResolution(slot: Int) = if (slot == 0) Playback.resolution else tilePlayers[slot - 1].resolution
+    private fun slotVolume(slot: Int, v: Float) { if (slot == 0) Playback.player.volume = v else tilePlayers[slot - 1].setVolume(v) }
+    private fun slotStop(slot: Int) { if (slot == 0) Playback.stop() else tilePlayers[slot - 1].close() }
+    private fun muteAllBut(index: Int) = tiles.forEachIndexed { j, t -> slotVolume(t.slot, if (j == index) 1f else 0f) }
+    private fun clearTiles() {
+        multiview = false
+        tiles = emptyList()
+        bigTile = null
+        soundTile = 0
+        tileBounds = null
+        Playback.player.volume = 1f
+        tilePlayers.forEach { it.setVolume(1f) }
+    }
+
     /** "Watch alongside" is offered: a stream plays, multiview is on in Settings, and this is a TV. */
     val canWatchAlongside: Boolean
         get() = Device.tv && settings.multiview && !multiview && !Cast.connected && (pinned != null || nowPlaying != null)
 
+    /** How many tiles this account and device can show: four, fewer on a plan with fewer connections, two on Lite devices. */
+    val tileCapacity: Int get() {
+        val max = account?.maxConnections?.takeIf { it > 0 && credentials?.isM3U != true } ?: MAX_TILES
+        return minOf(if (settings.slowDevice) 2 else MAX_TILES, max)
+    }
+
+    /** Why Add stream is greyed out, or null when it isn't. */
+    val addTileBlocked: String? get() = when {
+        !multiview -> null
+        tiles.size >= MAX_TILES -> "Multiview shows up to $MAX_TILES streams"
+        settings.slowDevice && tiles.size >= 2 -> "This device plays two streams at most"
+        tiles.size >= tileCapacity -> "Your plan allows $tileCapacity connections"
+        else -> null
+    }
+
     /**
-     * A game's streams for multiview, best first: no 4K, no local stations or guesses, nothing the other tile plays;
+     * A game's streams for multiview, best first: no 4K, no local stations or guesses, nothing another tile plays;
      * then reliability (green, amber, no rating, red), quality (1080p, 720p, SD), favourites, English before Foreign,
      * and the game screen's order. A stream you picked by hand for this game comes first.
      */
-    fun multiviewCandidates(gameId: String, avoid: Int?): List<StreamMatch> {
+    fun multiviewCandidates(gameId: String, avoid: Set<Int>): List<StreamMatch> {
         val game = game(gameId) ?: return emptyList()
         val all = streams(gameId).let { l -> if (settings.hideSD) l.filter { it.quality != "SD" } else l }
         val listing = StreamSections.build(all, game.league, measured = measuredQuality, fps = measuredFrameRate,
@@ -1211,7 +1249,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         // Lite devices (Chromecast, Google TV sets) struggle to decode two 1080p streams: 720p first, then SD, then 1080p.
         fun light(rank: Int) = if (!settings.slowDevice) rank else when (rank) { 2 -> 3; 1 -> 2; 3 -> 1; else -> rank }
         return ordered.withIndex()
-            .filter { (_, m) -> !isUhd(m) && !m.hidden && m.channel.id != avoid }
+            .filter { (_, m) -> !isUhd(m) && !m.hidden && m.channel.id !in avoid }
             .sortedWith(compareBy<IndexedValue<StreamMatch>> { if (it.value.channel.id == picked) 0 else 1 }
                 .thenBy { rel(it.value) }
                 .thenByDescending { light(StreamSections.qualityRank(it.value, measuredQuality)) }
@@ -1231,6 +1269,24 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             .distinctBy { it.channel.id }.filter { !isUhd(it) }
     }
 
+    /** Channels to browse in multiview (3.9): the guide's categories, favourites first, hidden ones left out. */
+    fun multiviewCategories(): List<Pair<ChannelCategory, List<Channel>>> {
+        val hiddenCh = hiddenChannelIds.toSet()
+        val hiddenCat = hiddenCategoryIds.toSet()
+        val list = categories.filter { it.id !in hiddenCat }.mapNotNull { c ->
+            val chs = channelsByCategory[c.id].orEmpty().filter { it.id !in hiddenCh }
+            if (chs.isEmpty()) null else c to chs
+        }
+        val favs = favoriteCategoryIds.toSet()
+        return list.filter { it.first.id in favs } + list.filter { it.first.id !in favs }
+    }
+
+    /** Your favourite channels, for the top of multiview's channel browser. */
+    fun multiviewFavouriteChannels(): List<Channel> {
+        val byId = channels.associateBy { it.id }
+        return favoriteChannelIds.mapNotNull { byId[it] }
+    }
+
     private fun isUhd(m: StreamMatch) = m.is4K || m.quality == "4K" || measuredQuality[m.channel.id] == "4K" ||
         Categories.isUHD(m.channel.name) || Categories.isUHD(m.channel.categoryName)
 
@@ -1243,50 +1299,62 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             .firstOrNull()?.id
     }
 
-    /**
-     * Hold select › Watch alongside: multiview with the stream playing now as tile 1 and this game's stream as tile 2
-     * (`pick`, or the best one for it). The provider's count is checked first: there must be a free connection.
-     */
+    private fun channelMatch(ch: Channel) = StreamMatch(ch, "EPG", 0, "", 0, false, false, false, null)
+
     /** Hold select on an EPG channel (2.41): this channel beside the stream playing (no game). */
     fun watchChannelAlongside(ch: Channel) {
         if (!canWatchAlongside) { notice = "Start a stream first, then hold a channel to watch it alongside"; return }
         if (ch.id == pinned?.channel?.id) { notice = "${ch.name} is already playing"; return }
-        watchAlongside(null, StreamMatch(ch, "EPG", 0, "", 0, false, false, false, null))
+        watchAlongside(null, channelMatch(ch))
     }
 
+    /**
+     * Asks the provider whether `ours` + 1 connections fit (ours are already counted as in use). M3U playlists (2.96)
+     * don't report connections: true, and the provider decides.
+     */
+    private suspend fun connectionFree(ours: Int): Boolean {
+        val creds = credentials ?: return false
+        if (creds.isM3U) return true
+        val info = runCatching { XtreamClient(creds).login() }.getOrNull()
+        if (info != null) account = info
+        val max = info?.maxConnections ?: 0
+        val active = info?.activeConnections ?: max
+        ConnLog.add("Multiview: provider says $active/$max in use")
+        if (max <= ours) {
+            notice = if (ours <= 1) "No free connection for multiview" else "Your plan allows $max connections, and multiview is using them all"
+            return false
+        }
+        if (max - active < 1) { notice = "No free connection for multiview ($active of $max in use)"; return false }
+        return true
+    }
+
+    /**
+     * Hold select › Watch alongside: multiview with the stream playing now as tile 1 and this game's stream as tile 2
+     * (`pick`, or the best one for it). The provider's count is checked first: there must be a free connection.
+     */
     fun watchAlongside(gameId: String?, pick: StreamMatch? = null) {
         if (multiview || multiviewChecking || nowPlaying == null && pinned == null) return
-        val creds = credentials ?: return
         multiviewChecking = true
         viewModelScope.launch {
             try {
-                // M3U playlists (2.96) don't report connections: multiview is up to you there.
-                if (!creds.isM3U) {
-                    val info = runCatching { XtreamClient(creds).login() }.getOrNull()
-                    if (info != null) account = info
-                    val max = info?.maxConnections ?: 0
-                    val active = info?.activeConnections ?: max
-                    ConnLog.add("Multiview: provider says $active/$max in use")
-                    // Our own stream is already counted in active.
-                    if (max < 2 || max - active < 1) { notice = "No free connection for multiview"; return@launch }
-                }
+                if (!connectionFree(1)) return@launch
                 val first = nowPlaying ?: pinned ?: return@launch
-                val candidates = if (pick != null) listOf(pick) else multiviewCandidates(gameId ?: return@launch, avoid = first.channel.id)
+                val candidates = if (pick != null) listOf(pick) else multiviewCandidates(gameId ?: return@launch, avoid = setOf(first.channel.id))
                 val second = candidates.firstOrNull() ?: run { notice = "No other stream for this game"; return@launch }
                 if (nowPlaying != null) { lastPlayedChannelId = first.channel.id; nowPlaying = null }
                 pinned = first
-                tiles = listOf(Tile(first, gameIdFor(first)), Tile(NowPlaying(second.channel, null, emptyList()), gameId))
+                tiles = listOf(Tile(first, gameIdFor(first), 0), Tile(NowPlaying(second.channel, null, emptyList()), gameId, 1))
                 soundTile = 0
                 bigTile = null
                 multiview = true
                 Playback.player.volume = 1f
-                tile2.setVolume(0f)
+                tilePlayers[0].setVolume(0f)
                 setTile(1, second, gameId, auto = pick == null, rest = candidates.drop(1))
                 // Lite devices: a 1080p tile 1 moves to a 720p stream of the same game, if there is one (closed first).
                 if (settings.slowDevice) gameIdFor(first)?.let { g ->
                     val current = streams(g).firstOrNull { it.channel.id == first.channel.id } ?: return@let
                     if (StreamSections.qualityRank(current, measuredQuality) < 3) return@let
-                    val lighter = multiviewCandidates(g, avoid = second.channel.id)
+                    val lighter = multiviewCandidates(g, avoid = setOf(second.channel.id))
                         .firstOrNull { StreamSections.qualityRank(it, measuredQuality) == 2 } ?: return@let
                     ConnLog.add("Multiview: tile 1 to a 720p stream (${lighter.channel.name}) on this device")
                     Playback.stop()
@@ -1299,118 +1367,187 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /**
+     * Add stream (3.9, Sunny): `pick` (a channel picked by hand) or the best stream for `gameId` joins as a new tile,
+     * on a free player, once the provider says one more connection is free. Nothing else closes.
+     */
+    fun addTile(gameId: String?, pick: StreamMatch? = null) {
+        if (!multiview || handingOver || addingTile) return
+        addTileBlocked?.let { notice = it; return }
+        val playing = tiles.map { it.item.channel.id }.toSet()
+        if (pick != null && pick.channel.id in playing) { notice = "${pick.channel.name} is already playing"; return }
+        val count = tiles.size
+        addingTile = true
+        viewModelScope.launch {
+            try {
+                if (!connectionFree(count)) return@launch
+                if (!multiview || handingOver || tiles.size != count || count >= tileCapacity) return@launch
+                val avoid = tiles.map { it.item.channel.id }.toSet()
+                val candidates = if (pick != null) listOf(pick) else multiviewCandidates(gameId ?: return@launch, avoid)
+                val m = candidates.firstOrNull() ?: run { notice = "No other stream for this game"; return@launch }
+                val used = tiles.map { it.slot }.toSet()
+                val slot = (0 until MAX_TILES).firstOrNull { it !in used } ?: return@launch
+                tiles = tiles + Tile(NowPlaying(m.channel, null, emptyList()), gameId, slot)
+                ConnLog.add("Multiview: added tile ${tiles.size}")
+                // A player closed a moment ago (a removed tile): a second for the provider to see it gone.
+                if (slotPlaying(slot)) { slotStop(slot); delay(1000) }
+                slotVolume(slot, if (tiles.size - 1 == soundTile) 1f else 0f)
+                if (multiview && tiles.any { it.slot == slot }) setTile(tiles.indexOfFirst { it.slot == slot }, m, gameId,
+                    auto = pick == null, rest = candidates.drop(1))
+            } finally {
+                addingTile = false
+            }
+        }
+    }
+
+    /** From a browse panel: a new tile (`target` null) or tile `target` replaced, with a game's best stream or a channel. */
+    fun placeTile(target: Int?, gameId: String?, channel: Channel?) {
+        val pick = channel?.let { channelMatch(it) }
+        when {
+            target == null -> addTile(gameId, pick)
+            pick != null -> replaceTile(target, pick, gameId)
+            gameId != null -> swapTileToGame(target, gameId)
+        }
+    }
+
     private fun lineupFor(gameId: String?, channel: Channel): List<Channel> =
         gameId?.let { g -> tileStreams(g).map { it.channel } }?.takeIf { l -> l.any { it.id == channel.id } } ?: listOf(channel)
 
     /**
-     * Puts a stream in a tile: the old one is closed first, then the new one opened (never more than two at once).
-     * `auto`: picked by the app, so if it shows no picture within 7 s (or fails first) the next of `rest` is tried, once.
+     * Puts a stream in a tile, on its player: the old one is closed first, then the new one opened (never more streams
+     * than tiles). `auto`: picked by the app, so if it shows no picture within 7 s (or fails first) the next of
+     * `rest` is tried, once.
      */
     private fun setTile(i: Int, m: StreamMatch, gameId: String?, auto: Boolean, rest: List<StreamMatch>) {
         val creds = credentials ?: return
+        val slot = tiles.getOrNull(i)?.slot ?: return
         val game = gameId?.let { g -> game(g) }
         val item = NowPlaying(m.channel, game?.title, lineupFor(gameId, m.channel))
-        tiles = tiles.mapIndexed { j, t -> if (j == i) Tile(item, gameId) else t }
+        tiles = tiles.mapIndexed { j, t -> if (j == i) Tile(item, gameId, slot) else t }
         recent.add(m.channel.id)
-        tileFallback[i]?.cancel()
+        tileFallback[slot]?.cancel()
         pauseDownloads()
-        if (i == 0) {
+        if (slot == 0) {
             pinned = item
             noteWatching(item)
-            // TS only in multiview: the HLS fallback could overlap with the other tile's connection.
+            // TS only in multiview: the HLS fallback could overlap with another tile's connection.
             Playback.play(XtreamClient(creds).streamUrl(m.channel, hls = false), null)
         } else {
-            tile2.open(XtreamClient(creds).streamUrl(m.channel, hls = false), m.channel.name)
+            tilePlayers[slot - 1].open(XtreamClient(creds).streamUrl(m.channel, hls = false), m.channel.name)
         }
         checkAccountSoon()
         val next = rest.firstOrNull() ?: return
         if (!auto) return
-        tileFallback[i] = viewModelScope.launch {
+        tileFallback[slot] = viewModelScope.launch {
             val started = System.currentTimeMillis()
             while (true) {
                 delay(500)
-                val picture = if (i == 0) Playback.hasPicture else tile2.hasPicture
-                if (picture) return@launch
-                val failed = (if (i == 0) Playback.status else tile2.status) == Playback.Status.FAILED
+                if (slotPicture(slot)) return@launch
+                val failed = slotStatus(slot) == Playback.Status.FAILED
                 if (failed || System.currentTimeMillis() - started >= 7000) break
             }
             if (!multiview) return@launch
-            ConnLog.add("Multiview: no picture on tile ${i + 1}, trying the next stream")
-            if (i == 0) Playback.stop() else tile2.close()
+            val index = tiles.indexOfFirst { it.slot == slot }
+            if (index < 0) return@launch
+            ConnLog.add("Multiview: no picture on tile ${index + 1}, trying the next stream")
+            slotStop(slot)
             delay(1000)
-            if (multiview) setTile(i, next, gameId, auto = false, rest = emptyList())
+            val now = tiles.indexOfFirst { it.slot == slot }
+            if (multiview && now >= 0) setTile(now, next, gameId, auto = false, rest = emptyList())
         }
     }
 
-    /** Streams list in a tile's panel: the stream you picked, which then comes first for this game this session. */
-    fun swapTile(i: Int, m: StreamMatch, gameId: String) {
-        if (!multiview || tiles.getOrNull(i)?.item?.channel?.id == m.channel.id) return
-        if (tiles.getOrNull(1 - i)?.item?.channel?.id == m.channel.id) { notice = "The other tile is playing that stream"; return }
-        pickedForGame[gameId] = m.channel.id
+    /** A channel or stream picked by hand for tile `i` (it then comes first for that game this session). */
+    private fun replaceTile(i: Int, m: StreamMatch, gameId: String?) {
+        if (!multiview || handingOver || tiles.getOrNull(i)?.item?.channel?.id == m.channel.id) return
+        if (tiles.withIndex().any { (j, t) -> j != i && t.item.channel.id == m.channel.id }) {
+            notice = "Another tile is playing ${m.channel.name}"; return
+        }
+        if (gameId != null) pickedForGame[gameId] = m.channel.id
         setTile(i, m, gameId, auto = false, rest = emptyList())
     }
 
+    /** Streams list in a tile's panel: the stream you picked, which then comes first for this game this session. */
+    fun swapTile(i: Int, m: StreamMatch, gameId: String) = replaceTile(i, m, gameId)
+
     /** Pick another game… in a tile's panel: its best stream (with the same one-time fallback). */
     fun swapTileToGame(i: Int, gameId: String) {
-        if (!multiview) return
-        val candidates = multiviewCandidates(gameId, avoid = tiles.getOrNull(1 - i)?.item?.channel?.id)
+        if (!multiview || handingOver) return
+        val avoid = tiles.withIndex().filter { it.index != i }.map { it.value.item.channel.id }.toSet()
+        val candidates = multiviewCandidates(gameId, avoid)
         val first = candidates.firstOrNull() ?: run { notice = "No stream found for that game"; return }
         setTile(i, first, gameId, auto = true, rest = candidates.drop(1))
     }
 
     /** Select on a tile: the sound moves there; with "Make big", it also becomes the big tile (again: back to equal). */
     fun tileSelected(i: Int) {
+        if (i !in tiles.indices) return
         if (settings.multiviewMakeBig) bigTile = if (soundTile == i && bigTile == i) null else i
         soundTile = i
-        Playback.player.volume = if (i == 0) 1f else 0f
-        tile2.setVolume(if (i == 1) 1f else 0f)
+        muteAllBut(i)
     }
 
     /**
-     * Back (or Remove tile on the other one): the tile `keep` carries on as the normal single stream in full screen,
-     * and the other tile's stream is stopped. Tile 2 kept: its stream is closed and reopened in the main player
-     * (closing first, so it never counts as more than two).
+     * Remove tile (3.9): with three or four, only that tile's stream stops and the rest play on; with two, the other
+     * carries on as the normal single stream (like Back on it).
+     */
+    fun removeTile(i: Int) {
+        if (!multiview || handingOver || i !in tiles.indices) return
+        if (tiles.size <= 2) { leaveMultiview(keep = if (i == 0) 1 else 0); return }
+        val removed = tiles[i]
+        tileFallback[removed.slot]?.cancel()
+        slotStop(removed.slot)
+        tiles = tiles.filterIndexed { j, _ -> j != i }
+        ConnLog.add("Multiview: removed tile ${i + 1}")
+        bigTile = bigTile?.let { b -> if (b == i) null else if (b > i) b - 1 else b }
+        soundTile = if (soundTile == i) 0 else if (soundTile > i) soundTile - 1 else soundTile
+        muteAllBut(soundTile)
+        if (removed.slot == 0) tileBounds = null
+        checkAccountSoon()
+    }
+
+    /**
+     * Back (or Remove tile with two): the tile `keep` carries on as the normal single stream in full screen, and the
+     * others' streams stop. A tile on multiview's own player is handed over to the main player (2.98).
      */
     fun leaveMultiview(keep: Int = soundTile) {
         if (!multiview || handingOver) return
-        val kept = tiles.getOrNull(keep)?.item
+        val kept = tiles.getOrNull(keep)
         tileFallback.forEach { it?.cancel() }
-        if (keep != 0 && kept != null && tile2.isOpen && !Cast.connected) { handOver(kept); return }
-        multiview = false
-        tiles = emptyList()
-        bigTile = null
-        soundTile = 0
-        tileBounds = null
-        Playback.player.volume = 1f
-        tile2.close()
-        val item = kept ?: pinned ?: return
-        if (keep != 0) Playback.stop()
+        if (kept != null && kept.slot != 0 && tilePlayers[kept.slot - 1].isOpen && !Cast.connected) { handOver(kept); return }
+        val keptSlot = kept?.slot ?: 0
+        clearTiles()
+        tilePlayers.forEach { it.close() }
+        val item = kept?.item ?: pinned ?: return
+        if (keptSlot != 0) Playback.stop()
         pinned = item
         play(item.channel, item.gameTitle, item.lineup, from = "strip")
         checkAccountSoon()
     }
 
     /**
-     * Tile 2 kept (2.98, Sunny): it carries on, with its sound, full screen, while tile 1's stream closes (so the
-     * provider never counts more than the two multiview already had) and the main player opens tile 2's stream a
-     * second later, muted, underneath. Once that shows a picture (half a second more so it's moving; at most 12 s),
-     * tile 2 closes and the main player carries on full screen. Before, tile 2 was closed first and its stream
-     * reopened, so the sound dropped and the picture reconnected.
+     * A tile on multiview's own player kept (2.98, Sunny): it carries on, with its sound, full screen, while the other
+     * streams close (so the provider never counts more than multiview already had) and the main player opens its
+     * stream a second later, muted, underneath. Once that shows a picture (half a second more so it's moving; at most
+     * 12 s), the tile closes and the main player carries on full screen.
      */
-    private fun handOver(item: NowPlaying) {
+    private fun handOver(tile: Tile) {
         val creds = credentials ?: return
+        val item = tile.item
+        val player = tilePlayers[tile.slot - 1]
         handingOver = true
         bigTile = null
-        soundTile = 1
-        tile2.setVolume(1f)
+        soundTile = tiles.indexOf(tile).coerceAtLeast(0)
+        player.setVolume(1f)
         Playback.player.volume = 0f
         Playback.stop()
+        tilePlayers.forEach { if (it !== player) it.close() }
         handover = viewModelScope.launch {
             delay(1000)
             if (!multiview) return@launch
             pinned = item
             noteWatching(item)
-            ConnLog.add("Multiview: opening ${item.channel.name} on the main player before closing tile 2")
+            ConnLog.add("Multiview: opening ${item.channel.name} on the main player before closing its tile")
             Playback.play(XtreamClient(creds).streamUrl(item.channel, hls = false), null)
             val started = System.currentTimeMillis()
             var pictureAt = 0L
@@ -1424,14 +1561,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             }
             if (!multiview) return@launch
             if (pictureAt == 0L) ConnLog.add("Multiview: no picture on the main player yet; handing over anyway")
-            multiview = false
             handingOver = false
-            tiles = emptyList()
-            bigTile = null
-            soundTile = 0
-            tileBounds = null
-            Playback.player.volume = 1f
-            tile2.close()
+            clearTiles()
+            player.close()
             // Full screen on the stream the main player already has (no restart, even with "prefer HLS" on).
             recent.add(item.channel.id)
             fullScreenFrom = "strip"
@@ -1440,18 +1572,18 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** Leaving the app or signing out: tile 2 stops (the main player is stopped by the caller). */
+    /** Leaving the app or signing out: multiview's own players stop (the main player is stopped by the caller). */
     fun stopMultiview() {
         handover?.cancel()
         handover = null
         handingOver = false
         tileFallback.forEach { it?.cancel() }
-        tile2.close()
-        multiview = false
-        tiles = emptyList()
-        bigTile = null
-        soundTile = 0
-        tileBounds = null
-        Playback.player.volume = 1f
+        tilePlayers.forEach { it.close() }
+        clearTiles()
+    }
+
+    companion object {
+        /** Most multiview tiles at once (3.9, Sunny). */
+        const val MAX_TILES = 4
     }
 }
