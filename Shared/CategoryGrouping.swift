@@ -27,9 +27,6 @@ enum CategoryGrouping {
     static let allDayGroup = "24/7"
     static let nodePrefix = "__node:"
     static let servicesGroup = "Streaming services"
-    static let ppvGroup = "PPV"
-    /// Sports from other countries (Sports › International › Argentina), so Sports itself stays leagues and your countries.
-    static let internationalGroup = "International"
 
     // MARK: Building
 
@@ -42,30 +39,26 @@ enum CategoryGrouping {
         for cat in categories {
             let name = cat.name
             let prefix = split(name).prefix
-            // 3.6: one reading of the country for every provider (codes, names, flags; see `country`).
-            // PPV is never a country: it sits in Sports › PPV only.
-            let ppv = isPPV(name)
-            let place = (ppv || isAllDay(name)) ? nil : country(name)
             var paths: [[String]] = []
             if isAllDay(name) { paths.append([allDayGroup]) }
-            if let place, !place.own {
+            if let country = foreignCountry(name) {
                 // Always kept, even a country with one category (it then sits directly under Foreign).
-                paths.append([countryGroup, foreignGroup, place.name])
+                paths.append([countryGroup, foreignGroup, country])
             }
             if isUHD(name) {
                 paths.append([sportsGroup, "4K"])
-            } else if ppv {
-                paths.append([sportsGroup, ppvGroup])
             } else if isSports(name) {
-                paths.append(sportsPath(name, place))
+                paths.append(sportsPath(name))
             }
             if isMovies(name) { paths.append([moviesGroup]) }
             final[cat.id] = paths
-            // Your own country ("UK | Sports" is also under Country › UK) or a shared prefix (a provider's brand).
-            if let place, place.own {
-                candidate[cat.id] = [countryGroup, place.name]
-            } else if place == nil, let prefix, !ppv, !isAllDay(name), paths.isEmpty {
-                candidate[cat.id] = [prefix]
+            // Its own country ("UK | Sports" is also under Country › UK) or a shared prefix (a provider's brand).
+            if let prefix, foreignCountry(name) == nil, !isAllDay(name) {
+                if let own = ownCountry(prefix) {
+                    candidate[cat.id] = [countryGroup, own]
+                } else if paths.isEmpty {
+                    candidate[cat.id] = [prefix]
+                }
             }
             if let c = candidate[cat.id] { counts[c.joined(separator: "/"), default: 0] += 1 }
         }
@@ -139,12 +132,10 @@ enum CategoryGrouping {
     /// Full category name, except the prefix is dropped when the group is already that prefix
     /// ("CA | Entertainment" shows as "Entertainment" under CA, but "IE | Sports" stays whole under Sports).
     private static func leaf(_ cat: ChannelCategory, group: String?) -> Node {
-        if let group, let place = country(cat.name), place.name == group {
-            return Node(id: cat.id, name: place.rest, children: [], categories: [cat])
-        }
         let parts = split(cat.name)
         let prefix = parts.prefix?.lowercased()
-        let short = group != nil && (prefix == group?.lowercased() || (prefix?.contains("sport") ?? false))
+        let sameCountry = parts.prefix.flatMap { countryName($0) } == group
+        let short = group != nil && (prefix == group?.lowercased() || sameCountry || (prefix?.contains("sport") ?? false))
         return Node(id: cat.id, name: short ? parts.rest : cat.name, children: [], categories: [cat])
     }
 
@@ -158,20 +149,15 @@ enum CategoryGrouping {
 
     // MARK: Reading names
 
-    /// Characters that end a category's prefix: "UK | Sports", "ARG: Deportes", "US ┃ NBA", "BIH » Sport". "|" wins over ":".
-    private static let separators = ["|", "｜", "┃", "│", "▎", "▏", ":", "»", "➾", "➔", "→", "•", "★", "✪", "◉"]
-    private static let separatorSet = CharacterSet(charactersIn: separators.joined())
-    private static let restTrim = separatorSet.union(.whitespacesAndNewlines).union(CharacterSet(charactersIn: "-–"))
-
-    /// "UK | Sky Sports" → ("UK", "Sky Sports"). Also splits on ":" and the other separators above.
+    /// "UK | Sky Sports" → ("UK", "Sky Sports"). Also splits on ":".
     static func split(_ raw: String) -> (prefix: String?, rest: String) {
-        let name = raw.trimmingCharacters(in: separatorSet.union(.whitespacesAndNewlines))
-        for separator in separators {
+        let name = raw.trimmingCharacters(in: CharacterSet(charactersIn: "|: ").union(.whitespaces))
+        for separator in ["|", ":"] {
             if let range = name.range(of: separator) {
                 let head = name[..<range.lowerBound].trimmingCharacters(in: .whitespaces)
-                let tail = name[range.upperBound...].trimmingCharacters(in: restTrim)
+                let tail = name[range.upperBound...].trimmingCharacters(in: .whitespaces)
                 if !head.isEmpty && head.count <= 24 {
-                    return (head, tail.isEmpty ? name : tail)
+                    return (head, tail.isEmpty ? name : tail.trimmingCharacters(in: CharacterSet(charactersIn: "|: ")))
                 }
             }
         }
@@ -182,14 +168,27 @@ enum CategoryGrouping {
         text.lowercased().split(whereSeparator: { !$0.isLetter && !$0.isNumber }).map(String.init)
     }
 
-    /// Sports from other countries under International › that country; then by league; then your own countries
-    /// (USA, UK, Canada…); then a provider prefix; else under Streaming services.
-    private static func sportsPath(_ name: String, _ place: Place?) -> [String] {
-        if let place, !place.own { return [sportsGroup, internationalGroup, place.name] }
+    /// Sports by league, else by country prefix (US, UK, CA…), else under Streaming services.
+    private static func sportsPath(_ name: String) -> [String] {
         if let league = league(name) { return [sportsGroup, league] }
-        if let place { return [sportsGroup, place.name] }
         if let prefix = split(name).prefix, !prefix.lowercased().contains("sport") { return [sportsGroup, prefix.uppercased()] }
         return [sportsGroup, servicesGroup, serviceKey(name)]
+    }
+
+    private static let ownCountries: [String: String] = [
+        "us": "USA", "usa": "USA", "uk": "UK", "gb": "UK", "england": "UK", "ca": "Canada", "can": "Canada",
+        "canada": "Canada", "au": "Australia", "aus": "Australia", "australia": "Australia", "nz": "New Zealand",
+        "ie": "Ireland", "ireland": "Ireland", "car": "Caribbean", "carib": "Caribbean", "caribbean": "Caribbean"
+    ]
+
+    /// English-speaking countries from a prefix like "US" or "CA". Foreign ones come from foreignCountry.
+    static func ownCountry(_ prefix: String) -> String? {
+        ownCountries[prefix.lowercased()]
+    }
+
+    /// The country a prefix stands for, English-speaking or not.
+    static func countryName(_ prefix: String) -> String? {
+        ownCountry(prefix) ?? foreignCountry(prefix + " | x")
     }
 
     static func isAllDay(_ name: String) -> Bool {
@@ -202,269 +201,64 @@ enum CategoryGrouping {
         return !w.isDisjoint(with: ["4k", "uhd", "2160p", "2160"]) || name.contains("ᵁᴴᴰ") || name.contains("⁴ᴷ")
     }
 
-    /// Pay-per-view and event categories: Sports › PPV, never a country.
-    static func isPPV(_ name: String) -> Bool {
-        let lower = name.lowercased()
-        return words(name).contains("ppv") || lower.contains("pay per view") || lower.contains("pay-per-view")
-    }
+    // MARK: Foreign
 
-    // MARK: Countries
+    /// Prefixes treated as your own, English-language groups.
+    private static let english: Set<String> = ["us", "usa", "uk", "gb", "ca", "can", "canada", "au", "aus", "nz", "ie", "en", "eng", "english"]
 
-    /// The country (or language) a category is for, worked out the same way for every provider: a prefix before a
-    /// separator ("BIH | Sport", "ARG: Deportes", "USA SPORTS | ESPN"), a code in brackets ("[US] ESPN"), a leading
-    /// code with no separator ("USA NBA", "ARG - TyC"), a flag (🇦🇷), or a name that starts with a country ("Brazil Globo").
-    /// Two- and three-letter ISO codes and the usual sports codes (GER, NED, SUI…) all work. `rest` is the name without it.
-    struct Place: Equatable {
-        let name: String
-        /// English-speaking (USA, UK, Canada…): under Country, not Country › Foreign.
-        let own: Bool
-        let rest: String
-    }
+    private static let codes: [String: String] = [
+        "br": "Brazil", "mx": "Mexico", "es": "Spain", "pt": "Portugal", "fr": "France", "de": "Germany", "it": "Italy",
+        "nl": "Netherlands", "be": "Belgium", "pl": "Poland", "tr": "Turkey", "ar": "Arabic", "arb": "Arabic",
+        "in": "India", "pk": "Pakistan", "ph": "Philippines", "al": "Albania", "gr": "Greece", "ro": "Romania",
+        "ru": "Russia", "ua": "Ukraine", "se": "Sweden", "no": "Norway", "dk": "Denmark", "fi": "Finland",
+        "lat": "Latino", "latam": "Latino", "cr": "Costa Rica", "co": "Colombia", "cl": "Chile", "pe": "Peru",
+        "ve": "Venezuela", "ec": "Ecuador", "do": "Dominican Republic", "hu": "Hungary", "cz": "Czechia",
+        "sk": "Slovakia", "bg": "Bulgaria", "rs": "Serbia", "hr": "Croatia", "ba": "Bosnia", "mk": "Macedonia",
+        "si": "Slovenia", "ch": "Switzerland", "at": "Austria", "il": "Israel", "ir": "Iran", "af": "Afghanistan",
+        "jp": "Japan", "kr": "Korea", "cn": "China", "vn": "Vietnam", "th": "Thailand", "my": "Malaysia",
+        "id": "Indonesia", "so": "Somalia", "et": "Ethiopia", "ht": "Haiti", "ku": "Kurdish", "exyu": "Ex-Yu",
+        "ex-yu": "Ex-Yu", "afr": "Africa", "pr": "Puerto Rico", "cu": "Cuba", "ni": "Nicaragua", "hn": "Honduras",
+        "gt": "Guatemala", "sv": "El Salvador", "pa": "Panama", "uy": "Uruguay", "py": "Paraguay", "bo": "Bolivia"
+    ]
 
-    private struct Entry { let name: String; let own: Bool }
+    private static let countries: [String] = [
+        "brazil", "brasil", "costa rica", "mexico", "spain", "espana", "portugal", "france", "germany", "deutschland",
+        "italy", "italia", "netherlands", "holland", "belgium", "poland", "turkey", "turkiye", "arabic", "arab",
+        "india", "indian", "hindi", "punjabi", "tamil", "telugu", "urdu", "pakistan", "bangla", "bangladesh",
+        "philippines", "filipino", "albania", "greece", "greek", "romania", "russia", "russian", "ukraine",
+        "sweden", "norway", "denmark", "finland", "nordic", "scandinavia", "latino", "latin", "latam", "spanish",
+        "portuguese", "french", "german", "italian", "argentina", "colombia", "chile", "peru", "venezuela",
+        "ecuador", "dominican", "honduras", "guatemala", "el salvador", "panama", "uruguay", "paraguay", "bolivia",
+        "hungary", "czech", "slovakia", "bulgaria", "serbia", "croatia", "bosnia", "macedonia", "slovenia",
+        "balkan", "ex-yu", "exyu", "switzerland", "austria", "israel", "iran", "persian", "farsi", "afghan",
+        "kurdish", "japan", "korea", "china", "chinese", "vietnam", "thai", "thailand", "malaysia", "indonesia",
+        "somali", "ethiopia", "haiti", "africa", "nigeria", "ghana", "kenya", "armenia", "georgia", "azerbaijan",
+        "lithuania", "latvia", "estonia", "malta", "cyprus", "quebec", "francais", "puerto rico", "cuba",
+        "nicaragua", "venezuela", "mexican", "brazilian", "caribe"
+    ]
 
-    /// Display name (* = English-speaking) = codes and names. The same table as Android's Categories.
-    private static let table = """
-USA*=us,usa,united states
-UK*=uk,gb,gbr,england,united kingdom,britain,great britain,scotland,wales
-Canada*=ca,can,canada
-Australia*=au,aus,australia
-New Zealand*=nz,nzl,new zealand
-Ireland*=ie,irl,ireland
-Caribbean*=car,carib,caribbean
-Arabic=ar,arb,arab,arabic,arabia
-Latino=lat,latam,latino,latin,latina
-Ex-Yu=exyu,ex-yu
-Balkan=balkan
-Africa=afr,africa,african
-Brazil=br,bra,brazil,brasil,brazilian
-Mexico=mx,mex,mexico,mexican
-Argentina=arg,argentina
-Spain=es,esp,spain,espana
-Portugal=pt,prt,por,portugal
-France=fr,fra,france
-Germany=de,deu,ger,germany,deutschland
-Italy=it,ita,italy,italia
-Netherlands=nl,nld,ned,netherlands,holland
-Belgium=be,bel,belgium
-Luxembourg=lu,lux,luxembourg
-Switzerland=ch,che,sui,switzerland,swiss
-Austria=at,aut,austria
-Poland=pl,pol,poland,polska
-Czechia=cz,cze,czech,czechia
-Slovakia=sk,svk,slovakia
-Hungary=hu,hun,hungary
-Romania=ro,rou,rom,romania
-Bulgaria=bg,bgr,bul,bulgaria
-Serbia=rs,srb,serbia
-Croatia=hr,hrv,cro,croatia
-Bosnia=ba,bih,bosnia
-Montenegro=mne,montenegro
-Macedonia=mk,mkd,macedonia
-Slovenia=si,svn,slo,slovenia
-Albania=al,alb,albania
-Kosovo=xk,kos,kosovo
-Greece=gr,grc,gre,greece,greek
-Cyprus=cy,cyp,cyprus
-Malta=mt,mlt,malta
-Turkey=tr,tur,turkey,turkiye
-Russia=ru,rus,russia
-Ukraine=ua,ukr,ukraine
-Belarus=by,blr,belarus
-Lithuania=lt,ltu,lithuania
-Latvia=lv,lva,latvia
-Estonia=ee,est,estonia
-Finland=fi,fin,finland
-Sweden=se,swe,sweden
-Norway=no,nor,norway
-Denmark=dk,dnk,den,denmark
-Iceland=is,isl,iceland
-Nordic=nordic,scandinavia
-Georgia=ge
-Armenia=arm,armenia
-Azerbaijan=az,aze,azerbaijan
-Kazakhstan=kz,kaz,kazakhstan
-Uzbekistan=uz,uzb,uzbekistan
-Israel=il,isr,israel
-Iran=ir,irn,iran,persian,farsi
-Iraq=iq,irq,iraq
-Syria=sy,syr,syria
-Lebanon=lb,lbn,lebanon
-Jordan=jo,jor
-Saudi Arabia=sa,sau,ksa,saudi
-UAE=ae,uae,emirates
-Qatar=qa,qat,qatar
-Kuwait=kw,kwt,kuwait
-Bahrain=bh,bhr,bahrain
-Oman=om,omn,oman
-Yemen=ye,yem,yemen
-Egypt=eg,egy,egypt
-Morocco=ma,mar,morocco,maroc
-Algeria=dz,dza,alg,algeria
-Tunisia=tn,tun,tunisia
-Libya=ly,lby,libya
-Nigeria=ng,nga,nigeria
-Ghana=gh,gha,ghana
-Kenya=ke,ken,kenya
-Ethiopia=et,eth,ethiopia
-Somalia=so,som,somalia,somali
-South Africa=za,zaf,rsa,south africa
-India=in,ind,india,indian,hindi,punjabi,tamil,telugu
-Pakistan=pk,pak,pakistan,urdu
-Bangladesh=bd,bgd,bangladesh,bangla
-Sri Lanka=lk,lka,sri lanka
-Nepal=np,npl,nepal
-Afghanistan=af,afg,afghanistan,afghan
-Kurdish=ku,kurdish
-Philippines=ph,phl,phi,philippines,filipino
-Indonesia=id,idn,indonesia
-Malaysia=my,mys,malaysia
-Singapore=sg,sgp,singapore
-Thailand=th,tha,thailand,thai
-Vietnam=vn,vnm,vietnam
-Cambodia=kh,khm,cambodia
-China=cn,chn,china,chinese
-Hong Kong=hk,hkg,hong kong
-Taiwan=tw,twn,taiwan
-Japan=jp,jpn,japan
-Korea=kr,kor,korea
-Puerto Rico=pr,pri,puerto rico
-Dominican Republic=do,dom,dominican
-Haiti=ht,hti,haiti
-Cuba=cu,cub,cuba
-Jamaica=jm,jam,jamaica
-Trinidad=tt,tto,trinidad
-Costa Rica=cr,cri,costa rica
-Panama=pa,pan,panama
-Nicaragua=ni,nic,nicaragua
-Honduras=hn,hnd,honduras
-El Salvador=sv,slv,el salvador
-Guatemala=gt,gtm,guatemala
-Colombia=co,col,colombia
-Venezuela=ve,ven,venezuela
-Ecuador=ec,ecu,ecuador
-Peru=pe,per,peru
-Bolivia=bo,bol,bolivia
-Chile=cl,chile
-Uruguay=uy,ury,uru,uruguay
-Paraguay=py,pry,par,paraguay
-Quebec=quebec
-Russian=russian
-Spanish=spanish
-Portuguese=portuguese
-French=french,francais
-German=german
-Italian=italian
-"""
-
-    private static let lookup: [String: Entry] = {
-        var map: [String: Entry] = [:]
-        for line in table.split(separator: "\n") {
-            guard let eq = line.firstIndex(of: "=") else { continue }
-            var display = String(line[..<eq])
-            let own = display.hasSuffix("*")
-            if own { display.removeLast() }
-            for token in line[line.index(after: eq)...].split(separator: ",") {
-                map[token.trimmingCharacters(in: .whitespaces)] = Entry(name: display, own: own)
-            }
-        }
-        return map
-    }()
-
-    /// Country names (not codes), longest first, for "Brazil Globo" and "Costa Rica | …".
-    private static let names: [String] = lookup.keys.filter { $0.count >= 4 && $0 != "arab" }.sorted { $0.count > $1.count }
-
-    /// Three-letter codes that are also common words or team/time abbreviations: only taken before a separator.
-    private static let bareExceptions: Set<String> = ["and", "are", "per", "col", "dom", "mar", "pan", "jam", "cub", "den",
-                                                      "par", "rom", "est", "arm", "ind", "ken", "can"]
-
-    private static let tokenTrim = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-")).inverted
-
-    private static func entry(_ token: String) -> Entry? {
-        lookup[token.lowercased().trimmingCharacters(in: tokenTrim)]
-    }
-
-    /// A whole phrase: "BIH", "Costa Rica", "USA SPORTS" (first word), "SPORTS ARG" (last word).
-    private static func phrase(_ text: String) -> Entry? {
-        let t = text.trimmingCharacters(in: CharacterSet.alphanumerics.inverted)
-        if let e = entry(t) { return e }
-        let lower = t.lowercased()
-        if let n = names.first(where: { lower.hasPrefix($0 + " ") }) { return lookup[n] }
-        let parts = t.split(separator: " ").map(String.init)
-        if parts.count > 1 {
-            for w in [parts[0], parts[parts.count - 1]] {
-                // A short code inside a longer prefix only counts in capitals ("US NBA", not "In Play").
-                if w.count <= 3 && w != w.uppercased() { continue }
-                if let e = entry(w) { return e }
-            }
-        }
-        return nil
-    }
-
-    /// The first flag in the name, as a two-letter code, and the name without it.
-    private static func flag(_ name: String) -> (code: String, without: String)? {
-        let scalars = Array(name.unicodeScalars)
-        guard scalars.count > 1 else { return nil }
-        for i in 0..<(scalars.count - 1) {
-            let a = Int(scalars[i].value) - 0x1F1E6, b = Int(scalars[i + 1].value) - 0x1F1E6
-            if (0...25).contains(a) && (0...25).contains(b) {
-                let code = String([Character(UnicodeScalar(UInt8(97 + a))), Character(UnicodeScalar(UInt8(97 + b)))])
-                var rest = String.UnicodeScalarView()
-                rest.append(contentsOf: scalars[..<i])
-                rest.append(contentsOf: scalars[(i + 2)...])
-                return (code, String(rest).trimmingCharacters(in: restTrim))
-            }
-        }
-        return nil
-    }
-
-    static func country(_ raw: String) -> Place? {
-        let name = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !name.isEmpty else { return nil }
-        // A flag anywhere: 🇦🇷 ARG | TyC → Argentina.
-        if let f = flag(name), let e = lookup[f.code == "gb" ? "uk" : f.code] {
-            let inner = country(f.without)
-            let rest = inner?.name == e.name ? inner!.rest : f.without
-            return Place(name: e.name, own: e.own, rest: rest.isEmpty ? name : rest)
-        }
-        let (prefix, rest) = split(name)
+    /// The country or language for foreign categories: from a prefix like "BR |" or "Brazil |",
+    /// or a name that starts with a country.
+    static func foreignCountry(_ name: String) -> String? {
+        let (prefix, _) = split(name)
+        let probe = (prefix ?? name).lowercased().trimmingCharacters(in: .whitespaces)
         if let prefix {
-            if let e = phrase(prefix) { return Place(name: e.name, own: e.own, rest: rest) }
-            // "SPORTS | ARG": a plain prefix and just a country after it.
-            if let e = entry(rest) { return Place(name: e.name, own: e.own, rest: prefix) }
+            let p = prefix.lowercased()
+            // "CA | French" or "US | Latino" belong to that country, not to Foreign.
+            if english.contains(p) { return nil }
+            if let n = codes[p] { return n }
+            if let c = countries.first(where: { p == $0 || p.hasPrefix($0 + " ") }) { return display(c) }
             return nil
         }
-        // "[US] ESPN", "(ARG) TyC"
-        if name.hasPrefix("[") || name.hasPrefix("("), let close = name.firstIndex(where: { $0 == "]" || $0 == ")" }),
-           name.distance(from: name.startIndex, to: close) > 1,
-           let e = entry(String(name[name.index(after: name.startIndex)..<close])) {
-            let after = name[name.index(after: close)...].trimmingCharacters(in: restTrim)
-            return Place(name: e.name, own: e.own, rest: after.isEmpty ? name : after)
-        }
-        // "USA NBA", "ARG - TyC": a leading code in capitals.
-        let first = String(name.prefix(while: { $0.isLetter }))
-        if (2...3).contains(first.count), first == first.uppercased(), first.count < name.count {
-            let lower = first.lowercased()
-            let next = name[name.index(name.startIndex, offsetBy: first.count)]
-            if let e = lookup[lower], !next.isLetter, !next.isNumber,
-               (first.count == 3 && !bareExceptions.contains(lower)) || (e.own && lower != "can") {
-                let after = name.dropFirst(first.count).trimmingCharacters(in: restTrim)
-                return Place(name: e.name, own: e.own, rest: after.isEmpty ? name : after)
-            }
-        }
-        // "Brazil Globo", "Costa Rica"
-        let lower = name.lowercased()
-        if let n = names.first(where: { lower == $0 || lower.hasPrefix($0 + " ") }), let e = lookup[n] {
-            let after = name.dropFirst(n.count).trimmingCharacters(in: restTrim)
-            return Place(name: e.name, own: e.own, rest: after.isEmpty ? name : after)
-        }
+        if let c = countries.first(where: { probe.hasPrefix($0 + " ") || probe == $0 }) { return display(c) }
         return nil
     }
 
-    /// The country or language of a foreign category ("BR |", "BIH |", "Brazil |", "Latino …"), not US/UK/Canada….
-    static func foreignCountry(_ name: String) -> String? {
-        guard let place = country(name), !place.own else { return nil }
-        return place.name
+    private static func display(_ country: String) -> String {
+        let aliases = ["brasil": "Brazil", "espana": "Spain", "deutschland": "Germany", "italia": "Italy",
+                       "holland": "Netherlands", "turkiye": "Turkey", "arab": "Arabic", "latin": "Latino",
+                       "latam": "Latino", "exyu": "Ex-Yu", "ex-yu": "Ex-Yu", "francais": "French"]
+        return aliases[country] ?? country.capitalized
     }
 
     // MARK: Sports
@@ -473,10 +267,7 @@ Italian=italian
         "sport", "sports", "nba", "wnba", "nfl", "nhl", "mlb", "ncaa", "ncaaf", "ncaab", "mls", "epl", "soccer",
         "ppv", "ufc", "boxing", "wwe", "wrestling", "mma", "f1", "nascar", "indycar", "motogp", "golf", "tennis",
         "cricket", "rugby", "dazn", "espn", "tsn", "sportsnet", "bein", "redzone", "fanduel", "flosports", "uefa",
-        "laliga", "bundesliga", "ligue", "olympics", "efl", "fifa", "ahl", "chl", "hockey", "basketball", "baseball",
-        // Other languages (3.6): deportes, esportes, spor, calcio, fudbal…
-        "deportes", "deporte", "deportivo", "esporte", "esportes", "spor", "sporty", "calcio", "futbol", "futebol",
-        "fudbal", "nogomet", "football"
+        "laliga", "bundesliga", "ligue", "olympics", "efl", "fifa", "ahl", "chl", "hockey", "basketball", "baseball"
     ]
 
     private static let sportPhrases = ["league pass", "sunday ticket", "center ice", "premier league", "sky sports",
@@ -494,10 +285,9 @@ Italian=italian
         ("Hockey", ["nhl", "ahl", "chl", "ohl", "whl", "qmjhl", "khl", "hockey"], ["center ice"]),
         ("MLB", ["mlb"], ["mlb tv"]),
         ("NCAA", ["ncaa", "ncaaf", "ncaab", "college"], ["big ten", "sec network", "acc network", "pac-12", "pac 12"]),
-        ("Soccer", ["soccer", "epl", "efl", "mls", "laliga", "bundesliga", "ligue", "uefa", "futbol", "fifa", "concacaf",
-                    "futebol", "calcio", "fudbal", "nogomet"],
+        ("Soccer", ["soccer", "epl", "efl", "mls", "laliga", "bundesliga", "ligue", "uefa", "futbol", "fifa", "concacaf"],
          ["premier league", "champions league", "serie a"]),
-        ("Fighting", ["ufc", "boxing", "wwe", "wrestling", "mma"], []),
+        ("Fighting", ["ufc", "boxing", "ppv", "wwe", "wrestling", "mma"], []),
         ("Motorsport", ["f1", "nascar", "indycar", "motogp", "formula"], []),
         ("Golf", ["golf"], []),
         ("Tennis", ["tennis"], []),

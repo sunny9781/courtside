@@ -1,6 +1,6 @@
 package ca.sunny9781.courtside
 
-/** Category name helpers (the same as the Apple apps' CategoryGrouping). */
+/** Category name helpers (3.6: ahead of the Apple apps' CategoryGrouping, which still has the older country reading). */
 object Categories {
     /** Characters that end a category's prefix: "UK | Sports", "ARG: Deportes", "US ┃ NBA", "BIH » Sport". "|" wins over ":". */
     private val separators = listOf("|", "｜", "┃", "│", "▎", "▏", ":", "»", "➾", "➔", "→", "•", "★", "✪", "◉")
