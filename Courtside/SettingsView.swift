@@ -4,6 +4,7 @@ struct SettingsView: View {
     @EnvironmentObject var model: AppModel
     @AppStorage(Prefs.bufferMs) private var bufferMs = 2000
     @AppStorage(Prefs.hideSD) private var hideSD = true
+    @AppStorage(Prefs.hideAdultContent) private var hideAdultContent = true
     @AppStorage(Prefs.guideHours) private var guideHours = 6
     @AppStorage(Prefs.refreshHours) private var refreshHours = 6
     @AppStorage(Prefs.autoSwitch) private var autoSwitch = false
@@ -177,16 +178,18 @@ struct SettingsView: View {
                 }
             }
 
-            // Categories and channels hidden in the EPG (categories with "adult" in the name start out here).
+            panel("Adult content") {
+                setting("Hide adult content", "Leaves adult categories and channels out of the EPG, game streams and search. Turn off to show them.") {
+                    Toggle("", isOn: adultBinding).toggleStyle(.switch).tint(Theme.accent)
+                }
+            }
+
+            // Categories and channels hidden in the EPG.
             panel("Categories and channels") {
                 let cats = model.hiddenCategoryNames
                 let chans = model.hiddenChannelNames
                 if cats.isEmpty && chans.isEmpty {
                     Text("Nothing hidden. Right-click a category or channel in the EPG to hide it.")
-                        .font(.system(size: 12))
-                        .foregroundStyle(Theme.muted)
-                } else {
-                    Text("Categories with \"adult\" in the name start out here. Show one to bring it back.")
                         .font(.system(size: 12))
                         .foregroundStyle(Theme.muted)
                 }
@@ -429,6 +432,11 @@ struct SettingsView: View {
             Spacer()
             Button("Show", action: show).buttonStyle(GhostButtonStyle())
         }
+    }
+
+    /// 3.25: Settings › Hidden › Hide adult content; the lists are filtered again when it changes.
+    private var adultBinding: Binding<Bool> {
+        Binding(get: { hideAdultContent }, set: { hideAdultContent = $0; model.adultContentChanged() })
     }
 
     private func panel<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {

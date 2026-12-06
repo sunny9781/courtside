@@ -587,7 +587,7 @@ final class AppModel: ObservableObject {
         }
     }
 
-    /// Everything from the provider, before Settings filters (adult categories) are applied.
+    /// Everything from the provider, before Settings filters (Hidden, adult content) are applied.
     private var rawCategories: [ChannelCategory] = []
     private var rawChannels: [Channel] = []
 
@@ -597,32 +597,40 @@ final class AppModel: ObservableObject {
         await applyFilters()
     }
 
+    /// 3.25: a category or channel whose name looks adult. Keep the words in step with Android's Adult.kt.
     static func isAdult(_ name: String) -> Bool {
-        name.range(of: "adult", options: .caseInsensitive) != nil
+        // "Adult Swim" is cartoons.
+        let n = name.lowercased().replacingOccurrences(of: "adult swim", with: "")
+        return ["adult", "xxx", "18+", "porn", "erotic"].contains { n.contains($0) }
     }
 
-    /// A category with "adult" in its name goes into Settings › Hidden the first time it's seen, like one you hid
-    /// yourself: showing it again there sticks. (Someone who had the old "Adult categories" switch on keeps them.)
-    private func hideNewAdultCategories() {
+    /// Before 3.25, adult categories were put in Settings › Hidden the first time they were seen. The Adult content
+    /// switch does that job now, so those go back out of Hidden once (ones you hid yourself stay).
+    private func releaseAutoHiddenAdult() {
         let d = UserDefaults.standard
-        let handled = Set((d.string(forKey: Prefs.adultHandled) ?? "").split(separator: "\n").map(String.init))
-        let fresh = rawCategories.filter { Self.isAdult($0.name) && !handled.contains($0.id) }.map(\.id)
-        guard !fresh.isEmpty else { return }
-        if d.bool(forKey: Prefs.hideAdult) {
-            for id in fresh where !hiddenCategoryIDs.contains(id) { hiddenCategoryIDs.append(id) }
-            d.set(hiddenCategoryIDs.joined(separator: "\n"), forKey: Prefs.hiddenCategories)
-        }
-        d.set((Array(handled) + fresh).joined(separator: "\n"), forKey: Prefs.adultHandled)
+        let auto = Set((d.string(forKey: Prefs.adultHandled) ?? "").split(separator: "\n").map(String.init))
+        guard !auto.isEmpty else { return }
+        hiddenCategoryIDs.removeAll { auto.contains($0) }
+        d.set(hiddenCategoryIDs.joined(separator: "\n"), forKey: Prefs.hiddenCategories)
+        d.removeObject(forKey: Prefs.adultHandled)
     }
 
-    /// Hides what's in Settings › Hidden everywhere (EPG, game streams). Called again when that changes.
+    /// Settings › Hidden › Hide adult content changed (the views write the setting through @AppStorage).
+    func adultContentChanged() {
+        Task { await applyFilters(); await rematch() }
+    }
+
+    /// Hides what's in Settings › Hidden, and adult content while that switch is on, everywhere (EPG, game streams). Called again when that changes.
     func applyFilters() async {
-        hideNewAdultCategories()
+        releaseAutoHiddenAdult()
         let hiddenCats = Set(hiddenCategoryIDs)
         let hiddenChans = Set(hiddenChannelIDs)
-        let cats = rawCategories.filter { !hiddenCats.contains($0.id) }
+        let noAdult = UserDefaults.standard.bool(forKey: Prefs.hideAdultContent)
+        let cats = rawCategories.filter { !hiddenCats.contains($0.id) && !(noAdult && Self.isAdult($0.name)) }
         let kept = Set(cats.map(\.id))
-        let list = rawChannels.filter { kept.contains($0.categoryID) && !hiddenChans.contains($0.id) }
+        let list = rawChannels.filter {
+            kept.contains($0.categoryID) && !hiddenChans.contains($0.id) && !(noAdult && Self.isAdult($0.name))
+        }
         // Hidden groups ("__node:" ids) leave the tree; their categories stay wherever else they're listed.
         func prune(_ nodes: [CategoryGrouping.Node]) -> [CategoryGrouping.Node] {
             nodes.filter { !hiddenCats.contains($0.id) }.map {

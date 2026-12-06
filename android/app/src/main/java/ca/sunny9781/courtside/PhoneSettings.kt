@@ -295,14 +295,12 @@ private fun GeneralSection(model: AppModel) {
     }
 }
 
-/** Movies & Shows (3.1): the tab itself, adult categories, Continue watching and the saved lists. */
+/** Movies & Shows (3.1): the tab itself, Continue watching and the saved lists. */
 @Composable
 private fun MoviesSection(model: AppModel) {
     val s = model.settings
     Group("Movies & Shows", footer = "Where you stopped in each film and episode stays on this device. The lists are kept for a day.") {
         Toggle("Show the Movies and TV Shows tabs", s.vodTab) { s.vodTab = it }
-        Divider()
-        Toggle("Hide adult categories", s.vodHideAdult) { s.vodHideAdult = it; model.vod.hideAdultChanged() }
         Divider()
         var cleared by remember { mutableStateOf(false) }
         Line(if (cleared) "Cleared" else "Clear Continue watching", color = Theme.accent, onClick = { model.vod.progress.clear(); cleared = true })
@@ -347,9 +345,12 @@ private fun HiddenSection(model: AppModel) {
             }
         }
     }
+    Group("Adult content", footer = "On: adult categories and channels stay out of the EPG, game streams, search, Movies and TV Shows.") {
+        Toggle("Hide adult content", s.hideAdultContent) { model.setAdultHidden(it) }
+    }
     val cats = model.hiddenCategoryNames()
     val chans = model.hiddenChannelNames()
-    Group("Categories and channels", footer = "Categories with \"adult\" in the name start out here. Tap one to show it again.") {
+    Group("Categories and channels", footer = "Tap one to show it again.") {
         if (cats.isEmpty() && chans.isEmpty()) Line("Nothing hidden.", color = Theme.muted)
         var first = true
         for ((id, name) in cats) {

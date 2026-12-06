@@ -5,6 +5,7 @@ struct IOSSettingsView: View {
     @AppStorage(Prefs.autoSwitch) private var autoSwitch = false
     @AppStorage(Prefs.statsOverlay) private var statsOverlay = false
     @AppStorage(Prefs.hideSD) private var hideSD = true
+    @AppStorage(Prefs.hideAdultContent) private var hideAdultContent = true
     @AppStorage(Prefs.guidePreview) private var guidePreview = true
     @AppStorage(Prefs.bufferMs) private var bufferMs = 2000
     @AppStorage(Prefs.multiview) private var multiview = true
@@ -38,6 +39,11 @@ struct IOSSettingsView: View {
             case .changelog: return "sparkles"
             }
         }
+    }
+
+    /// 3.25: Settings › Hidden › Hide adult content; the lists are filtered again when it changes.
+    private var adultBinding: Binding<Bool> {
+        Binding(get: { hideAdultContent }, set: { hideAdultContent = $0; model.adultContentChanged() })
     }
 
     var body: some View {
@@ -147,7 +153,15 @@ struct IOSSettingsView: View {
                 }
 
                 if section == .hidden {
-                // Categories and channels hidden in the EPG (categories with "adult" in the name start out here).
+                Section {
+                    Toggle("Hide adult content", isOn: adultBinding)
+                } header: {
+                    Text("Adult content")
+                } footer: {
+                    Text("On: adult categories and channels stay out of the EPG, game streams and search.")
+                }
+
+                // Categories and channels hidden in the EPG.
                 Section {
                     let cats = model.hiddenCategoryNames
                     let chans = model.hiddenChannelNames
@@ -167,7 +181,7 @@ struct IOSSettingsView: View {
                 } header: {
                     Text("Categories and channels")
                 } footer: {
-                    Text("Categories with \"adult\" in the name start out here. Tap one to show it again.")
+                    Text("Tap one to show it again.")
                 }
 
                 }
