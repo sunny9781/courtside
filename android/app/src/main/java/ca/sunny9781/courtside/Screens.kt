@@ -476,7 +476,9 @@ fun NavRail(model: AppModel) {
                 val idle = Updater.downloading == null && !busy && ready == null && available == null && !Updater.checking
                 // 2.66: up to date, the version number (pressing it still checks); an update out, the download icon.
                 if (idle) Label(BuildConfig.VERSION_NAME, size = 10.sp, weight = FontWeight.SemiBold, color = color, maxLines = 1)
+                // 3.13: downloaded by itself → orange with the install icon: one press opens Android's installer.
                 else Icon(if (Updater.downloading != null || busy || Updater.checking) Icons.Filled.HourglassTop
+                    else if (ready != null) Icons.Filled.SystemUpdateAlt
                     else Icons.Filled.Download, null, tint = color, modifier = Modifier.size(16.dp))
             }
         }

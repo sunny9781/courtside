@@ -74,6 +74,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.13", date: "2026-12-06", time: "14:43", title: "Updates download by themselves", changes: [
+            Change(text: "On TV, a new version downloads by itself again, and the update button at the bottom of the side menu turns orange with an install icon once it's ready: one press opens Android's install screen. It never downloads while a stream or film is playing; it waits until you stop watching.", apps: android),
+        ]),
         Release(version: "3.12", date: "2026-12-06", time: "14:29", title: "Movie categories by country", changes: [
             Change(text: "Movies and TV Shows: Countries is now a folder of countries, each with its own categories (India › Hindi, Punjabi, Tamil…). Categories are placed by their language or country wherever it is in the name (\"Movies - Kannada\", \"TR - Diziler\", \"Series - KR\", \"Movies - Brazil\"), for movies and shows alike.", apps: android),
             Change(text: "Holding select on a category (press and hold on a phone) opens the same menu as in the EPG: Add to or Remove from Favourites, and Hide. Holding a folder can hide all of it. Hidden categories come back from Settings › Hidden.", apps: android),

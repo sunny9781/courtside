@@ -256,7 +256,9 @@ Sports IPTV app for Xtream Codes providers. Repo `sunny9781/courtside` (public).
   into view (`showHeading`). Rail Right/click emits focusMoves "side" (page focuses its selected left-menu item), with
   `model.leftPanel` as fallback. Left menus and the corner player have no start margin: they line up with the
   now-playing bar's divider. TV updates (2.20): background check only finds (`Updater.availableVersion`, phones still
-  auto-download); rail button: Download update vX → Downloading → Install update vX.
+  auto-download); rail button: Download update vX → Downloading → Install update vX. 3.13 (Sunny): TVs auto-download
+  again, but only while nothing plays (`AppModel.quietForUpdate`: no stream, multiview or film; found while watching →
+  waits, then downloads); ready = orange rail button with SystemUpdateAlt icon, one press → Android's installer.
 - Player in the bottom-left corner; left panels (sports, EPG categories, game stream categories, settings sections)
   sit on top of it; a one-line now-playing bar runs along the very bottom; pages on the right scroll under the bar.
 - Home: sports sidebar (groups: live scores / channel sports / nothing today) + score cards (1.95, both TVs; replaced

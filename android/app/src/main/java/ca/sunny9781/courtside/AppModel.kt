@@ -414,14 +414,25 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         Playback.init(app)
         Playback.onRepeatedFreezing = { skipFrozenStream() }
         if (credentials != null) refresh()
-        // Checks for a new version now and every 30 minutes, so "Install update" appears on its own.
+        // Checks for a new version now and every 30 minutes and downloads it, so "Install update" appears on its own.
+        // 3.13: TVs download by themselves again (2.20 had them only look), but never while a stream or film plays,
+        // so a slower TV's stream isn't held up: the download waits until you stop watching.
         viewModelScope.launch {
             while (true) {
-                Updater.check(app, download = !Device.tv)
+                Updater.check(app, download = !Device.tv || quietForUpdate)
+                if (Updater.availableVersion != null) {
+                    // Found while watching (or the download failed): fetch it as soon as nothing plays.
+                    kotlinx.coroutines.delay(60_000L)
+                    while (!quietForUpdate) kotlinx.coroutines.delay(30_000L)
+                    continue
+                }
                 kotlinx.coroutines.delay(30 * 60_000L)
             }
         }
     }
+
+    /** Nothing playing (no stream, multiview or film), so an update can download without slowing a stream. */
+    private val quietForUpdate: Boolean get() = nowPlaying == null && !multiview && VodNow.pauseAndSave == null
 
     private var accountJob: kotlinx.coroutines.Job? = null
 
