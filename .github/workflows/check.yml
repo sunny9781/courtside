@@ -66,3 +66,19 @@ jobs:
             test -d build/Build/Products/Debug-appletvos/CourtsideTV.app/PlugIns/CourtsideTopShelf.appex
             echo "Top Shelf add-on is inside the Apple TV app."
           fi
+
+      - name: Top Shelf add-on details
+        if: steps.skip.outputs.run == 'yes' && matrix.app == 'tv'
+        run: |
+          xcodebuild -project Courtside.xcodeproj -scheme CourtsideTV -configuration Release \
+            -destination 'generic/platform=tvOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build > rel.log 2>&1 || tail -30 rel.log
+          for cfg in Debug Release; do
+            X=build/Build/Products/$cfg-appletvos/CourtsideTV.app/PlugIns/CourtsideTopShelf.appex
+            echo "===== $cfg"; ls -la "$X"
+            plutil -p "$X/Info.plist"
+            B="$X/CourtsideTopShelf"
+            otool -l "$B" | grep -A3 -E "LC_MAIN|LC_BUILD_VERSION" || true
+            otool -L "$B"
+            nm -m "$B" | grep -iE "ContentProvider|NSExtensionMain| _main" | head -20
+            otool -oV "$B" | grep -iE "name 0x|_TtC" | head -20
+          done
