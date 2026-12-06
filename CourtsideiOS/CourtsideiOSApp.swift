@@ -173,7 +173,7 @@ struct IOSShell: View {
             IOSEPGView()
                 .refreshStrip()
                 .pinnedPlayerSlot(.epg)
-                .tabItem { Label("EPG", systemImage: "tv") }
+                .tabItem { Label("EPG", systemImage: "list.bullet.rectangle") }
                 .tag(IOSTab.epg)
             IOSSettingsView()
                 .refreshStrip()

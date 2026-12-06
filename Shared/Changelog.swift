@@ -74,6 +74,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.25", date: "2026-12-06", time: "16:45", title: "A guide icon for the EPG tab", changes: [
+            Change(text: "The EPG tab's icon is now a list, like a TV guide, instead of a television.", apps: everywhere),
+        ]),
         Release(version: "3.24", date: "2026-12-06", time: "16:40", title: "Top Shelf follows your sports", changes: [
             Change(text: "Top Shelf: shows your favourite sports' games when one of them is live. If none is, it shows the first sport in your order that has a live game. With nothing live anywhere, it shows a card for each sport (favourites starred) that opens that sport on Home. Hidden sports and leagues stay out. Open Courtside once after updating so the Top Shelf learns your favourites.", apps: tv),
         ]),
