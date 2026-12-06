@@ -78,6 +78,8 @@ Read this at the start of a session. Keep it short and current.
   isn't foldered) / Streaming services / 4K & 3D (2+ members), then the rest by `NaturalOrder`. `vod.openFolders`.
   Favourites on top (hold select / long press; prefs `fav.<owner>` set of category keys; unset = the New releases
   categories, `VodGrouping.isNewReleases`).
+- 3.9: `VodGrouping.place` finds the language/country anywhere in the name: its own language word list first
+  ("Movies - Kannada"), then `Categories.country` (prefix), then a country after a dash.
 
 ## 2.98 Smooth exit from multiview (all apps, Sunny)
 - Leaving with tile 2 (its sound, or Remove tile on tile 1) used to close tile 2 and reopen its stream on the main

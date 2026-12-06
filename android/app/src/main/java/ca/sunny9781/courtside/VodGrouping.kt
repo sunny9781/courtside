@@ -75,15 +75,50 @@ object VodGrouping {
             text.lowercase().contains("nat geo") || text.lowercase().contains("apple tv") || text.lowercase().contains("prime video")
     }
 
+    /** Languages as film categories name them, anywhere in the name ("Movies - Kannada", "Tamil Dubbed"). */
+    private val languages: Map<String, String> = """
+        Kannada=kannada;Malayalam=malayalam;Marathi=marathi;Bengali=bengali,bangla;Gujarati=gujarati;Urdu=urdu;
+        Odia=odia,oriya;Punjabi=punjabi;Tamil=tamil;Telugu=telugu;Hindi=hindi;Bhojpuri=bhojpuri;Nepali=nepali;
+        Sinhala=sinhala,sinhalese;Pashto=pashto;Persian=persian,farsi;Kurdish=kurdish;Arabic=arabic,arab;
+        Turkish=turkish,turkce;Armenian=armenian;Hebrew=hebrew;Greek=greek;Albanian=albanian,shqip;
+        Russian=russian;Ukrainian=ukrainian;Polish=polish;Czech=czech;Hungarian=hungarian;Romanian=romanian;
+        Bulgarian=bulgarian;Serbian=serbian;Croatian=croatian;Bosnian=bosnian;Slovenian=slovenian;Macedonian=macedonian;
+        German=german,deutsch;French=french,francais,français;Italian=italian,italiano;Spanish=spanish,espanol,español,castellano;
+        Latino=latino,latina,latam;Portuguese=portuguese,portugues,português;Brazilian=brazilian;Dutch=dutch,nederlands;
+        Swedish=swedish;Norwegian=norwegian;Danish=danish;Finnish=finnish;Icelandic=icelandic;
+        Korean=korean,kdrama;Japanese=japanese;Chinese=chinese,mandarin;Cantonese=cantonese;Thai=thai;
+        Vietnamese=vietnamese;Filipino=filipino,tagalog,pinoy;Indonesian=indonesian;Malay=malay;
+        Somali=somali;Amharic=amharic;Swahili=swahili;Afrikaans=afrikaans;African=african;Caribbean=caribbean;
+        English=english
+    """.trimIndent().replace("\n", "").split(';').filter { it.contains('=') }.flatMap { e ->
+        val (name, tokens) = e.split('=', limit = 2)
+        tokens.split(',').map { it.trim() to name.trim() }
+    }.toMap()
+
+    /**
+     * 3.8.1: the country or language a category is for, wherever it is in the name: a prefix ("ARG | Acción",
+     * "[FR] Films"), a language word ("Movies - Kannada"), or a country after a dash ("Movies - Brazil").
+     */
+    fun place(name: String): Pair<String, String>? {
+        val country = Categories.country(name)
+        // A language word wins over a country ("Punjabi Movies" is Punjabi, not India).
+        words(name).firstNotNullOfOrNull { languages[it] }?.let { lang -> return lang to (country?.rest ?: name) }
+        country?.let { return it.name to it.rest }
+        for (part in name.split(" - ", " – ", " — ", "(", ")", "[", "]").map { it.trim() }.filter { it.length >= 4 }.reversed()) {
+            Categories.country(part)?.let { return it.name to name }
+        }
+        return null
+    }
+
     private fun isQuality(text: String): Boolean {
         val w = words(text)
         return Categories.isUHD(text) || "3d" in w || "hdr" in w || "dolby" in w
     }
 
     fun build(kind: VodKind, cats: List<VodCategory>, favourites: Set<String>): Result {
-        val countries = cats.associate { it.key to Categories.country(it.name) }
+        val countries = cats.associate { it.key to place(it.name) }
         // The provider's main language or country: on more than half the categories.
-        val main = countries.values.filterNotNull().groupingBy { it.name }.eachCount()
+        val main = countries.values.filterNotNull().groupingBy { it.first }.eachCount()
             .maxByOrNull { it.value }?.takeIf { it.value * 2 > cats.size }?.key
 
         val top = ArrayList<VodCategory>()
@@ -92,9 +127,9 @@ object VodGrouping {
         for (cat in cats) {
             if (cat.key in favourites) { top.add(cat); continue }
             val country = countries[cat.key]
-            val rest = if (country != null) country.rest else Categories.split(cat.name).second
+            val rest = if (country != null) country.second else Categories.split(cat.name).second
             val folder = when {
-                country != null && country.name != main -> COUNTRIES
+                country != null && country.first != main -> COUNTRIES
                 isQuality(cat.name) -> QUALITY
                 isService(rest) -> SERVICES
                 isGenre(rest) -> GENRES
@@ -108,7 +143,7 @@ object VodGrouping {
             val members = buckets[name] ?: continue
             if (members.size < 2) { loose.addAll(members); continue }
             // Countries: by country, then the rest of the name ("ARG | Acción" next to "ARG | Comedia").
-            val order = if (name == COUNTRIES) compareBy<VodCategory> { countries[it.key]?.name?.lowercase() ?: "" }.then(byName) else byName
+            val order = if (name == COUNTRIES) compareBy<VodCategory> { countries[it.key]?.first?.lowercase() ?: "" }.then(byName) else byName
             folders.add(Row.Folder(kind, name, members.sortedWith(order)))
         }
         // Favourites: New releases first, then A–Z.
