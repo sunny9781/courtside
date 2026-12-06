@@ -129,6 +129,11 @@ Read this at the start of a session. Keep it short and current.
   out of Countries. Test harness idea: compile Categories (Matcher.kt top) + VodGrouping with kotlinc and dump.
   Then leftover categories get name-based folders: same name but a number (`numberStem`, 2+) and same first word
   (`firstWord`, 3+, not generic words). `settings.vodGrouped` = Auto-Group switch (off: `VodGrouping.flat`).
+- 3.22: `assets/sorting.json` (~19 KB), built by `python3 android/sorting_dictionary.py` from lists Claude wrote (Sunny: no
+  outside AI, no keys, no server, nothing big on the device). `SortingDictionary` (1–3 word phrases, accents removed):
+  places → country folder, genres, sports, services, quality, generic. Checked first, old rules stay as the backup.
+  Order: Sports, Countries, 4K & 3D, Services, Genres. Hold menu › Move to folder (`vod.moved`, prefs `moved.<owner>`).
+  To fix a wrong folder: add the word to the script, rerun it, ship. EPG grouping doesn't use it (yet).
 
 ## 2.98 Smooth exit from multiview (all apps, Sunny)
 - Leaving with tile 2 (its sound, or Remove tile on tile 1) used to close tile 2 and reopen its stream on the main

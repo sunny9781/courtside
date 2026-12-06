@@ -74,6 +74,10 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.22", date: "2026-12-06", time: "16:14", title: "A sorting dictionary for movie categories", changes: [
+            Change(text: "Movies and TV Shows sort their categories with a built-in dictionary (19 KB) of countries, languages and their spellings, film industries (Bollywood, Nollywood…), genres in many languages (Acción, Kung-Fu, Anime…), sports, leagues and fight brands (WWE, UFC, boxing…) and streaming services. Sports now come before countries, so \"Indian Cricket\" is in Sports.", apps: android),
+            Change(text: "Hold select on a category › Move to folder: put it in Genres, Sports, Streaming services, 4K & 3D, a country, or no folder. It's remembered for that provider; Sort automatically undoes it.", apps: android),
+        ]),
         Release(version: "3.21", date: "2026-12-06", time: "16:10", title: "Sign in with a MAC portal", changes: [
             Change(text: "A third way to sign in, beside Xtream Codes and M3U: MAC portal (the Stalker / Ministra portals that MAG-style boxes use). Enter the portal address and the box's MAC address, on the TV, the phone or the phone setup page. Channels, the portal's own guide and Home work as usual; each channel asks the portal for a fresh stream link as it opens.", apps: android),
             Change(text: "MAC portals don't report connections (most allow one stream at a time), and their films and series aren't read yet. Some portals only accept real MAG boxes.", apps: android),
