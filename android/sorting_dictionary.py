@@ -41,7 +41,7 @@ PLACES = {
  "Afghanistan": "afghanistan,afghan,afghani,pashto,pushto,dari",
  "Iran": "iran,iranian,persian,farsi,parsi",
  "Kurdish": "kurdish,kurdistan,kurdi,kurmanji,sorani",
- "Arabic": "arabic,arab,arabia,arabe,arabi,khaleeji,middle east,levantine,maghreb,maghrebi,arabic dubbed",
+ "Arabic": "arabic,arab,arabia,arabe,arabi,khaleeji,middle east,levantine,maghreb,maghrebi,arabic dubbed,ramadan,ramadan series,ramadhan,musalsalat",
  "Saudi Arabia": "saudi,saudi arabia,ksa",
  "Egypt": "egypt,egyptian,masri,misr",
  "Lebanon": "lebanon,lebanese",
@@ -91,7 +91,7 @@ PLACES = {
  "Switzerland": "switzerland,swiss,schweiz,suisse,svizzera",
  "France": "france,french,francais,francaise,vf,vostfr,films francais",
  "Belgium": "belgium,belgian,belgique,belgie,flemish,vlaams",
- "Netherlands": "netherlands,dutch,nederlands,nederland,holland,nl films",
+ "Netherlands": "netherlands,netherland,dutch,nederlands,nederland,holland,nl films",
  "Italy": "italy,italian,italiano,italiana,italia,film italiani",
  "Spain": "spain,spanish,espana,espanol,espanola,castellano,castilian,catalan,catala,euskera,basque,galician,galego",
  "Latino": "latino,latina,latin american,latinoamerica,latam,hispanic,spanish latino,espanol latino,doblaje latino",
@@ -152,6 +152,7 @@ PLACES = {
 # Genres: words and phrases in many languages (English, Spanish, Portuguese, French, Italian, German, Dutch, Turkish,
 # Arabic in Latin letters, Polish, Russian in Latin letters, Hindi in Latin letters).
 GENRES = """
+news,noticias,nachrichten,actualites,
 action,action adventure,actions,accion,acao,azione,aksiyon,akcja,boevik,boeviki,aksi,
 adventure,adventures,aventura,aventuras,aventure,avventura,abenteuer,macera,przygodowy,
 animation,animated,animations,animacion,animacao,animazione,animiert,animasyon,animacja,cartoon,cartoons,dibujos,

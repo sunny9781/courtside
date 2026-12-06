@@ -74,14 +74,14 @@ private fun categoryEntries(g: VodGrouping.Result, open: Set<String>): List<Side
 private fun holdPrompt(model: AppModel, cat: VodCategory, open: (HoldPrompt) -> Unit = {}): HoldPrompt {
     val vod = model.vod
     val fav = vod.isFavourite(cat)
-    return HoldPrompt(cat.name, listOf(
+    return HoldPrompt(cat.label, listOf(
         HoldOption(if (fav) "Remove from Favourites" else "Add to Favourites", if (fav) Icons.Filled.HeartBroken else Icons.Filled.Favorite) {
             vod.toggleFavourite(cat)
         },
         HoldOption("Move to folder…", Icons.Filled.DriveFileMove) { open(movePrompt(model, cat)) },
         HoldOption("Hide", Icons.Filled.VisibilityOff) {
             vod.setHidden(listOf(cat), true)
-            model.notice = "${cat.name} is hidden. Settings › Hidden brings it back."
+            model.notice = "${cat.label} is hidden. Settings › Hidden brings it back."
         }))
 }
 
@@ -96,17 +96,17 @@ private fun movePrompt(model: AppModel, cat: VodCategory): HoldPrompt {
     } ?: emptyList()
     fun go(to: String?, label: String) = HoldOption(label, Icons.Filled.Folder) {
         vod.move(cat, to)
-        model.notice = if (to == null) "${cat.name} is sorted automatically again." else "${cat.name} moved to ${label}."
+        model.notice = if (to == null) "${cat.label} is sorted automatically again." else "${cat.label} moved to ${label}."
     }
     val options = buildList {
         VodGrouping.moveTargets.forEach { add(go(it, it)) }
         countries.forEach { add(go("${VodGrouping.COUNTRIES}/$it", "${VodGrouping.COUNTRIES} › $it")) }
         add(go("", "No folder"))
         if (cat.key in vod.moved) add(HoldOption("Sort automatically", Icons.Filled.AutoAwesome) {
-            vod.move(cat, null); model.notice = "${cat.name} is sorted automatically again."
+            vod.move(cat, null); model.notice = "${cat.label} is sorted automatically again."
         })
     }
-    return HoldPrompt("Move ${cat.name} to", options)
+    return HoldPrompt("Move ${cat.label} to", options)
 }
 
 private fun holdPrompt(model: AppModel, folder: VodGrouping.Row.Folder): HoldPrompt {
@@ -214,7 +214,7 @@ fun MoviesScreen(model: AppModel, kind: VodKind) {
                 val title = when (entry) {
                     is SideEntry.Continue -> "Continue watching"
                     is SideEntry.Search -> "Search"
-                    is SideEntry.Category -> entry.cat.name
+                    is SideEntry.Category -> entry.cat.label
                     else -> ""
                 }
                 val icon = when (entry) {
@@ -528,7 +528,7 @@ fun PhoneMovies(model: AppModel, kind: VodKind) {
             }
             selected != null -> {
                 val cat = vod.category(selected)
-                PhoneHeader(cat?.name ?: "") { vod.selected = null }
+                PhoneHeader(cat?.label ?: "") { vod.selected = null }
                 Box(Modifier.weight(1f)) { CategoryPosters(model, cat, tv = false) }
             }
             else -> PhoneMoviesHome(model, kind)
@@ -609,7 +609,7 @@ private fun PhoneMoviesHome(model: AppModel, kind: VodKind) {
                         .combinedClickable(onLongClick = { prompt = holdPrompt(model, row.cat) { next -> prompt = next } }) { vod.selected = row.cat.key }
                         .padding(horizontal = 14.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Label(row.cat.name, size = 15.sp, modifier = Modifier.weight(1f))
+                        Label(row.cat.label, size = 15.sp, modifier = Modifier.weight(1f))
                         if (vod.isFavourite(row.cat)) Icon(Icons.Filled.Favorite, "Favourite", tint = Theme.accent, modifier = Modifier.size(16.dp))
                         Icon(Icons.Filled.ChevronRight, null, tint = Theme.muted, modifier = Modifier.size(20.dp))
                     }
