@@ -173,7 +173,7 @@ struct TopBar: View {
                 TopTab(title: "Settings", symbol: "slider.horizontal.3", selected: route == .settings) { go(.settings) }
             }
 
-            // Left (after the window buttons): back, connections in use, and "EPG 9:10 PM ⟳" (refresh).
+            // Left (after the window buttons): back, connections in use, and "EPG ⟳" (refresh).
             HStack(spacing: 10) {
                 Spacer().frame(width: 78)
                 if let onBack {
@@ -409,7 +409,7 @@ struct EPGProgress: View {
     }
 }
 
-/// "EPG 9:10 PM ⟳": when the channels and guide were last downloaded; click to download them again now.
+/// "EPG ⟳": click to download the channels and guide again now. 3.28: no time (Settings › Updates has it).
 struct EPGRefreshButton: View {
     let date: Date
     let action: () -> Void
@@ -418,9 +418,7 @@ struct EPGRefreshButton: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 6) {
-                Text("EPG " + (Calendar.current.isDateInToday(date)
-                               ? date.formatted(date: .omitted, time: .shortened)
-                               : date.formatted(.dateTime.month(.abbreviated).day().hour().minute())))
+                Text("EPG")
                     .font(.system(size: 12, weight: .medium))
                 Image(systemName: "arrow.clockwise")
                     .font(.system(size: 11, weight: .semibold))
