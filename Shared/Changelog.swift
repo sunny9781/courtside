@@ -74,11 +74,14 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
-        Release(version: "3.14", date: "2026-12-06", time: "14:53", title: "Smarter movie folders, Auto-Group", changes: [
+        Release(version: "3.15", date: "2026-12-06", time: "15:03", title: "Smarter movie folders, Auto-Group", changes: [
             Change(text: "Movies and TV Shows: a category goes in Countries whenever its name mentions any country or language, anywhere (\"Movies India\", \"Movies Spanish\", \"Jordan Series\", \"South Korea Drama\"). The names come from the device's own list of every country and language, so no provider needs its own rules.", apps: android),
             Change(text: "Countries now always includes a provider's Spanish, Arabic or other non-English categories, even when most of the provider is in that language. Names like \"Disney+ Movies\" now land in Streaming services.", apps: android),
             Change(text: "Categories that share a name get a folder of their own, worked out from the names: \"Server 1\", \"Server 2\", \"Server 3\" → Server; three or more starting with the same word (\"Marvel Heroes\", \"Marvel Collection\"…) → Marvel.", apps: android),
             Change(text: "An Auto-Group switch at the top of Movies and TV Shows, like the EPG's: off lists every category A–Z (favourites still first).", apps: android),
+        ]),
+        Release(version: "3.14", date: "2026-12-06", time: "15:00", title: "Bigger multiview tiles", changes: [
+            Change(text: "Multiview uses nearly the whole screen: no title bar or key hints, and only a thin gap between streams. Each tile shows its channel and quality on the video, and Add stream is a small button at the bottom (with three tiles, the empty fourth spot).", apps: android),
         ]),
         Release(version: "3.13", date: "2026-12-06", time: "14:43", title: "Updates download by themselves", changes: [
             Change(text: "On TV, a new version downloads by itself again, and the update button at the bottom of the side menu turns orange with an install icon once it's ready: one press opens Android's install screen. It never downloads while a stream or film is playing; it waits until you stop watching.", apps: android),

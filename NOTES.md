@@ -53,6 +53,8 @@ Read this at the start of a session. Keep it short and current.
   hands over any slot ≠ 0 (2.98). Layout `tileFrames` in Multiview.kt: 2 side by side, 3–4 in 2×2 (empty 4th cell
   says "Add stream below"), big = one big + column. Add stream pill under the tiles; `TilePanel` = tile options or
   browser (live games, favourite channels, categories → channels); Back goes up a level.
+- 3.14 (Sunny: maximize space): no header/hints, 4 dp padding and gaps, caption on the video (bottom-left chip),
+  focus outline drawn over the video; Add stream = floating pill at the bottom, or the empty 4th cell with 3 tiles.
 - Apple version (shared Multiview slots, TV panel browser, Mac/iOS menus) was written and set aside as a patch:
   project files `multiview-4/apple-multiview-4.patch` (made against 3.8-era main; `git apply -3`).
 
@@ -105,7 +107,7 @@ Read this at the start of a session. Keep it short and current.
   after a dash. Countries › country (2+ categories) › categories (`Row.Folder` nests; `foldersOf`). Hold menu
   (`holdPrompt`, the EPG's `HoldMenu`): Favourites / Hide; folder: hide all. Hidden per account: prefs
   `hidden.<owner>` (key → name), filtered in `categoriesOf`, listed in Settings › Hidden.
-- 3.14: `VodGrouping.world`: every country/language name from `java.util.Locale` (English), language → home country
+- 3.15: `VodGrouping.world`: every country/language name from `java.util.Locale` (English), language → home country
   from the locale data, matched as 1–3 word phrases anywhere in the name. Only English-speaking "main" places stay
   out of Countries. Test harness idea: compile Categories (Matcher.kt top) + VodGrouping with kotlinc and dump.
   Then leftover categories get name-based folders: same name but a number (`numberStem`, 2+) and same first word
