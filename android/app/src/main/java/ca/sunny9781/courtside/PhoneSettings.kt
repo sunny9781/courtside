@@ -350,6 +350,14 @@ private fun HiddenSection(model: AppModel) {
             Line(name, "Show", valueColor = Theme.accent, onClick = { model.setChannelHidden(id, false) })
         }
     }
+    // 3.10: Movies and TV Shows categories hidden with press and hold.
+    val vodCats = model.vod.hidden.entries.sortedBy { it.value.lowercase() }
+    if (vodCats.isNotEmpty()) Group("Movie and TV show categories", footer = "Tap one to show it again.") {
+        vodCats.forEachIndexed { i, (key, name) ->
+            if (i > 0) Divider()
+            Line(name, "Show", valueColor = Theme.accent, onClick = { model.vod.unhide(key) })
+        }
+    }
 }
 
 /** Shortcuts and gestures that aren't obvious, by screen. */

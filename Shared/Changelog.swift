@@ -74,8 +74,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
-        Release(version: "@@NEXT@@", date: "2026-12-06", time: "13:40", title: "Languages in their folder", changes: [
-            Change(text: "Movies and TV Shows: categories named with their language at the end or in the middle (\"Movies - Kannada\", \"Movies - Punjabi\", \"Tamil Dubbed\") now go in Countries & languages too, sorted by language.", apps: android),
+        Release(version: "@@NEXT@@", date: "2026-12-06", time: "@@TIME@@", title: "Movie categories by country", changes: [
+            Change(text: "Movies and TV Shows: Countries is now a folder of countries, each with its own categories (India › Hindi, Punjabi, Tamil…). Categories are placed by their language or country wherever it is in the name (\"Movies - Kannada\", \"TR - Diziler\", \"Series - KR\", \"Movies - Brazil\"), for movies and shows alike.", apps: android),
+            Change(text: "Holding select on a category (press and hold on a phone) opens the same menu as in the EPG: Add to or Remove from Favourites, and Hide. Holding a folder can hide all of it. Hidden categories come back from Settings › Hidden.", apps: android),
         ]),
         Release(version: "3.9", date: "2026-12-06", time: "13:25", title: "Instant EPG", changes: [
             Change(text: "Switching to the EPG from Home (or any tab) is now instant: the guide is built once, a few seconds after the channels load, and kept ready instead of being rebuilt every time you open it.", apps: android),

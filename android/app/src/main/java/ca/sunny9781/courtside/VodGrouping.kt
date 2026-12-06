@@ -5,26 +5,35 @@ package ca.sunny9781.courtside
  * alone, so it works the same for any provider:
  * - Favourites first (hold select / press and hold to add or remove one). Until you change them, the New releases
  *   categories ("New Releases", "Latest", "Recently Added"…) are the favourites.
- * - Folders of like categories: Genres, Countries & languages, Streaming services, 4K & 3D (a folder only when at
- *   least two categories fall in it; a lone one stays loose).
+ * - Folders of like categories: Genres, Countries (› each country › its categories: India › "Movies - Punjabi",
+ *   "Hindi Movies"…; 3.10), Streaming services, 4K & 3D (a folder only when at least two categories fall in it; a
+ *   lone one stays loose, a country with one category sits straight in Countries).
  * - Everything else after the folders, A–Z (numbers in order: "2" before "10").
  * A country or language that labels most of the categories ("EN | Action", "EN | Comedy"…) is the provider's main
  * one: those aren't put in Countries but sorted by the rest of their name (EN | Action → Genres).
  */
 object VodGrouping {
     sealed class Row(val key: String) {
-        class Folder(val kind: VodKind, val name: String, val cats: List<VodCategory>) : Row("folder:${kind.name}:$name")
+        /** A folder: its rows (sub-folders or categories) and every category under it. */
+        class Folder(key: String, val name: String, val rows: List<Row>) : Row(key) {
+            val cats: List<VodCategory> = rows.flatMap { if (it is Folder) it.cats else listOf((it as Cat).cat) }
+        }
         class Cat(val cat: VodCategory) : Row(cat.key)
     }
 
     class Result(val top: List<VodCategory>, val rows: List<Row>) {
-        /** The folder a category sits in (to open it when that category is selected). */
-        fun folderOf(catKey: String?): Row.Folder? =
-            rows.firstOrNull { it is Row.Folder && it.cats.any { c -> c.key == catKey } } as Row.Folder?
+        /** The folders a category sits in, outermost first (to open them when that category is selected). */
+        fun foldersOf(catKey: String?): List<Row.Folder> {
+            fun walk(rows: List<Row>): List<Row.Folder>? {
+                for (r in rows) if (r is Row.Folder && r.cats.any { it.key == catKey }) return listOf(r) + (walk(r.rows) ?: emptyList())
+                return null
+            }
+            return walk(rows) ?: emptyList()
+        }
     }
 
     const val GENRES = "Genres"
-    const val COUNTRIES = "Countries & languages"
+    const val COUNTRIES = "Countries"
     const val SERVICES = "Streaming services"
     const val QUALITY = "4K & 3D"
     private val folderOrder = listOf(GENRES, COUNTRIES, SERVICES, QUALITY)
@@ -75,36 +84,53 @@ object VodGrouping {
             text.lowercase().contains("nat geo") || text.lowercase().contains("apple tv") || text.lowercase().contains("prime video")
     }
 
-    /** Languages as film categories name them, anywhere in the name ("Movies - Kannada", "Tamil Dubbed"). */
+    /**
+     * Language words as film and show categories use them, anywhere in the name ("Movies - Kannada", "Tamil Dubbed"),
+     * and the country folder each goes in (India › Punjabi, Hindi…). Languages with no one country keep their own name.
+     */
     private val languages: Map<String, String> = """
-        Kannada=kannada;Malayalam=malayalam;Marathi=marathi;Bengali=bengali,bangla;Gujarati=gujarati;Urdu=urdu;
-        Odia=odia,oriya;Punjabi=punjabi;Tamil=tamil;Telugu=telugu;Hindi=hindi;Bhojpuri=bhojpuri;Nepali=nepali;
-        Sinhala=sinhala,sinhalese;Pashto=pashto;Persian=persian,farsi;Kurdish=kurdish;Arabic=arabic,arab;
-        Turkish=turkish,turkce;Armenian=armenian;Hebrew=hebrew;Greek=greek;Albanian=albanian,shqip;
-        Russian=russian;Ukrainian=ukrainian;Polish=polish;Czech=czech;Hungarian=hungarian;Romanian=romanian;
-        Bulgarian=bulgarian;Serbian=serbian;Croatian=croatian;Bosnian=bosnian;Slovenian=slovenian;Macedonian=macedonian;
-        German=german,deutsch;French=french,francais,français;Italian=italian,italiano;Spanish=spanish,espanol,español,castellano;
-        Latino=latino,latina,latam;Portuguese=portuguese,portugues,português;Brazilian=brazilian;Dutch=dutch,nederlands;
-        Swedish=swedish;Norwegian=norwegian;Danish=danish;Finnish=finnish;Icelandic=icelandic;
-        Korean=korean,kdrama;Japanese=japanese;Chinese=chinese,mandarin;Cantonese=cantonese;Thai=thai;
-        Vietnamese=vietnamese;Filipino=filipino,tagalog,pinoy;Indonesian=indonesian;Malay=malay;
-        Somali=somali;Amharic=amharic;Swahili=swahili;Afrikaans=afrikaans;African=african;Caribbean=caribbean;
-        English=english
+        India=kannada,malayalam,marathi,gujarati,odia,oriya,punjabi,tamil,telugu,hindi,bhojpuri,bollywood,tollywood,kollywood,desi;
+        Bangladesh=bengali,bangla;Pakistan=urdu,pakistani;Nepal=nepali;Sri Lanka=sinhala,sinhalese;Afghanistan=pashto,dari,afghan;
+        Iran=persian,farsi,iranian;Kurdish=kurdish;Arabic=arabic,arab,khaleeji;Turkey=turkish,turkce,türkçe,dizi,diziler;
+        Armenia=armenian;Israel=hebrew,israeli;Greece=greek;Albania=albanian,shqip;Russia=russian;Ukraine=ukrainian;
+        Poland=polish,polski;Czechia=czech;Hungary=hungarian;Romania=romanian;Bulgaria=bulgarian;Serbia=serbian;
+        Croatia=croatian;Bosnia=bosnian;Slovenia=slovenian;Macedonia=macedonian;Balkan=balkan,yugoslav,exyu;
+        Germany=german,deutsch,deutsche;France=french,francais,français;Italy=italian,italiano,italiani;
+        Spain=spanish,espanol,español,castellano;Latino=latino,latina,latam;Mexico=mexican;
+        Portugal=portuguese,portugues,português;Brazil=brazilian,brasileiro,brasil;Netherlands=dutch,nederlands;
+        Sweden=swedish,svenska;Norway=norwegian,norsk;Denmark=danish,dansk;Finland=finnish,suomi;Iceland=icelandic;
+        Nordic=nordic,scandinavian;Korea=korean,kdrama;Japan=japanese,anime;China=chinese,mandarin,cdrama;
+        Hong Kong=cantonese;Taiwan=taiwanese;Thailand=thai;Vietnam=vietnamese;Philippines=filipino,tagalog,pinoy;
+        Indonesia=indonesian;Malaysia=malay;Somalia=somali;Ethiopia=amharic;Kenya=swahili;South Africa=afrikaans;
+        Africa=african,nollywood,nigerian,ghanaian;Caribbean=caribbean;English=english
     """.trimIndent().replace("\n", "").split(';').filter { it.contains('=') }.flatMap { e ->
         val (name, tokens) = e.split('=', limit = 2)
         tokens.split(',').map { it.trim() to name.trim() }
     }.toMap()
 
+    /** Short capitals that look like country codes but aren't, in "XX - …". */
+    private val notCodes = setOf("TV", "HD", "SD", "FHD", "UHD", "VOD", "NEW", "TOP", "ALL", "KID", "DOC", "PPV", "BOX",
+        "MIX", "OLD", "HOT", "BEST", "VIP", "AZ", "XXX", "MP4", "MKV")
+    private val codeDash = Regex("""^\[?([A-Z]{2,3})\]?\s*[-–—]\s*(.+)$""")
+    private val dashCode = Regex("""^(.+?)\s*[-–—(\[]\s*([A-Z]{2,3})[)\]]?\s*$""")
+
+    /** A two- or three-letter code as a country ("TR" → Turkey), checked the way EPG categories are. */
+    private fun code(c: String): Categories.Country? =
+        if (c in notCodes) null else Categories.country("$c | x")?.takeIf { it.rest == "x" }
+
     /**
-     * 3.8.1: the country or language a category is for, wherever it is in the name: a prefix ("ARG | Acción",
-     * "[FR] Films"), a language word ("Movies - Kannada"), or a country after a dash ("Movies - Brazil").
+     * The country (or language) a category is for, wherever it is in the name, and the name without it: a language
+     * word ("Movies - Kannada" → India), a prefix ("ARG | Acción", "[FR] Films"), a code before or after a dash
+     * ("TR - Diziler", "Series - KR"), or a country after a dash ("Movies - Brazil").
      */
     fun place(name: String): Pair<String, String>? {
         val country = Categories.country(name)
-        // A language word wins over a country ("Punjabi Movies" is Punjabi, not India).
-        words(name).firstNotNullOfOrNull { languages[it] }?.let { lang -> return lang to (country?.rest ?: name) }
+        // A language word wins over the general reading ("Punjabi Movies" is India, "Latino" stays Latino).
+        words(name).firstNotNullOfOrNull { languages[it] }?.let { c -> return c to (country?.rest ?: name) }
         country?.let { return it.name to it.rest }
-        for (part in name.split(" - ", " – ", " — ", "(", ")", "[", "]").map { it.trim() }.filter { it.length >= 4 }.reversed()) {
+        codeDash.find(name.trim())?.let { m -> code(m.groupValues[1])?.let { return it.name to m.groupValues[2].trim() } }
+        dashCode.find(name.trim())?.let { m -> code(m.groupValues[2])?.let { return it.name to m.groupValues[1].trim() } }
+        for (part in name.split(" - ", " – ", " — ", "(", ")", "[", "]", "|").map { it.trim() }.filter { it.length >= 4 }.reversed()) {
             Categories.country(part)?.let { return it.name to name }
         }
         return null
@@ -116,9 +142,9 @@ object VodGrouping {
     }
 
     fun build(kind: VodKind, cats: List<VodCategory>, favourites: Set<String>): Result {
-        val countries = cats.associate { it.key to place(it.name) }
-        // The provider's main language or country: on more than half the categories.
-        val main = countries.values.filterNotNull().groupingBy { it.first }.eachCount()
+        val places = cats.associate { it.key to place(it.name) }
+        // The provider's main language or country: on more than half the categories. Those stay out of Countries.
+        val main = places.values.filterNotNull().groupingBy { it.first }.eachCount()
             .maxByOrNull { it.value }?.takeIf { it.value * 2 > cats.size }?.key
 
         val top = ArrayList<VodCategory>()
@@ -126,10 +152,10 @@ object VodGrouping {
         val loose = ArrayList<VodCategory>()
         for (cat in cats) {
             if (cat.key in favourites) { top.add(cat); continue }
-            val country = countries[cat.key]
-            val rest = if (country != null) country.second else Categories.split(cat.name).second
+            val place = places[cat.key]
+            val rest = place?.second ?: Categories.split(cat.name).second
             val folder = when {
-                country != null && country.first != main -> COUNTRIES
+                place != null && place.first != main -> COUNTRIES
                 isQuality(cat.name) -> QUALITY
                 isService(rest) -> SERVICES
                 isGenre(rest) -> GENRES
@@ -138,13 +164,21 @@ object VodGrouping {
             if (folder == null) loose.add(cat) else buckets.getOrPut(folder) { mutableListOf() }.add(cat)
         }
         val byName = Comparator<VodCategory> { a, b -> NaturalOrder.compare(a.name.lowercase(), b.name.lowercase()) }
+        val prefix = "folder:${kind.name}:"
         val folders = ArrayList<Row>()
         for (name in folderOrder) {
             val members = buckets[name] ?: continue
             if (members.size < 2) { loose.addAll(members); continue }
-            // Countries: by country, then the rest of the name ("ARG | Acción" next to "ARG | Comedia").
-            val order = if (name == COUNTRIES) compareBy<VodCategory> { countries[it.key]?.first?.lowercase() ?: "" }.then(byName) else byName
-            folders.add(Row.Folder(kind, name, members.sortedWith(order)))
+            val rows: List<Row> = if (name == COUNTRIES) {
+                // Countries › each country › its categories; a country with just one category sits here directly.
+                members.groupBy { places[it.key]!!.first }.entries
+                    .sortedWith { a, b -> NaturalOrder.compare(a.key.lowercase(), b.key.lowercase()) }
+                    .map { (country, list) ->
+                        if (list.size == 1) Row.Cat(list[0])
+                        else Row.Folder("$prefix$name/$country", country, list.sortedWith(byName).map { Row.Cat(it) })
+                    }
+            } else members.sortedWith(byName).map { Row.Cat(it) }
+            folders.add(Row.Folder(prefix + name, name, rows))
         }
         // Favourites: New releases first, then A–Z.
         return Result(top.sortedWith(compareBy<VodCategory> { !isNewReleases(it.name) }.then(byName)), folders + loose.sortedWith(byName).map { Row.Cat(it) })
