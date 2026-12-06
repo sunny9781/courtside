@@ -171,6 +171,8 @@ private fun AccountPanel(acct: Credentials, on: Boolean, content: @Composable Co
 @Composable
 private fun PlaybackSection(model: AppModel) {
     val s = model.settings
+    Toggle("Full screen when you pick a channel", "With nothing playing, a channel you pick opens full screen. While the corner player plays, a new pick replaces it there; pick it again for full screen.",
+        s.fullScreenOnPick) { s.fullScreenOnPick = it }
     Toggle("Switch to the next stream when one stalls", "USA and Canada streams are tried first.", s.autoSwitch) { s.autoSwitch = it }
     Toggle("Match frame rate", "Switches your TV to each stream's frame rate (50 or 60 fps) in full screen, for smoother motion.",
         s.matchFrameRate) { s.matchFrameRate = it }

@@ -16,7 +16,7 @@ object Tips {
             tip("Hold Back", "The player in the corner goes full screen, from any screen. Clicking the video does too."),
             tip("Press Play/Pause", "Stops the player in the corner and frees the connection. In full screen it pauses instead."),
             tip("Hold select on the video", "Stops it too, for remotes without Play/Pause (like the Chromecast's)."),
-            tip("Pick a stream while one plays", "With the corner player already open, a stream or channel you pick opens straight in full screen."),
+            tip("Pick a stream while one plays", "With the corner player open, a stream or channel you pick replaces it in the corner; pick it again for full screen. With nothing playing, it opens full screen (Settings › Playback)."),
         )),
         Group("Full screen", listOf(
             tip("Up / Down", "The previous or next stream for the same game (or the next channel in the list). Channel up/down too."),
@@ -63,7 +63,7 @@ object Tips {
     /** Android phones and tablets (tablets don't go full screen by turning sideways). */
     fun phone(tablet: Boolean): List<Group> = listOf(
         Group("Player at the top", listOfNotNull(
-            tip("Tap a stream again", "A stream or channel you tap plays at the top; tap it again for full screen."),
+            tip("Tap a stream again", "While the player at the top plays, a stream or channel you tap replaces it there; tap it again for full screen. With nothing playing, it opens full screen (Settings › Playback)."),
             tip("Double-tap the video", "Full screen."),
             if (tablet) null else tip("Turn the phone sideways", "On a game whose stream is playing: full screen. Turn it back upright to leave."),
             tip("Tap the video", "Shows the quality and the buttons."),

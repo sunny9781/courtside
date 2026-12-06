@@ -294,13 +294,9 @@ struct IOSEPGView: View {
         .accessibilityLabel(on ? "Remove from favourites" : "Add to favourites")
     }
 
-    /// Tap once to play it in the pinned player at the top, tap again for full screen.
+    /// Tap the one playing at the top for full screen; another replaces it; with nothing playing, see `AppModel.pick`.
     private func tap(_ channel: Channel, lineup: [Channel]) {
-        if channel.id == playing?.id {
-            model.play(channel, gameTitle: model.pinned?.gameTitle, lineup: model.pinned?.lineup ?? lineup)
-        } else {
-            model.pin(channel, lineup: lineup.isEmpty ? [channel] : lineup)
-        }
+        model.pick(channel, lineup: lineup.isEmpty ? [channel] : lineup)
     }
 }
 
