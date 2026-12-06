@@ -34,6 +34,14 @@ Read this at the start of a session. Keep it short and current.
 - Scores still come from ESPN directly during closed testing; plan: move them behind our own small server and switch
   that to a licensed API before production. Full plan: claude.ai project doc `claude/gridlinetv-plan.md`.
 
+## 3.10 Simpler Home (Sunny, 2026-12-06)
+- Home tab icon: a court (Apple `sportscourt.fill`, Android `CourtIcon.kt` drawn to match) instead of a house.
+- TVs: the league side menu is gone (Android `LeagueList`/`LeagueRow`, Apple TV `TVLeagueList`, the folded sports strip).
+  A sport shows every league one under the other; headings are centred (logo + name) with a faint line each side.
+  Hide a league: hold a score card ("Hide NBA"). Top Shelf links now select the game's sport, not its league.
+- Loading: Android TV's Home focus key for Live Now is the top sport (`sideKey`), so focus no longer starts on the
+  bottom sport; Apple TV moves focus with `followTopSport`. Phones and the Mac keep their league chips.
+
 ## 3.7 Categories for any provider, account panels (Sunny, 2026-12-06)
 - A second provider (BIH/ARG 3-letter prefixes, PPV, USA without its own folder) broke the grouping. Now one
   reading of a category's country (Android only so far; Sunny: skip Apple for now): Android `Categories.country` → (name, own, rest)
