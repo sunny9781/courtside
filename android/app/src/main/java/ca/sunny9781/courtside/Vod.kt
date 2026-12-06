@@ -384,6 +384,7 @@ class VodStore(private val context: Context, private val scope: CoroutineScope, 
     fun groupedOf(k: VodKind): VodGrouping.Result {
         val cats = categoriesOf(k)
         val favs = favourites()
+        if (!settings.vodGrouped) return VodGrouping.flat(cats, favs)
         grouped[k]?.takeIf { it.first === cats && it.second == favs }?.let { return it.third }
         return VodGrouping.build(k, cats, favs).also { grouped[k] = Triple(cats, favs, it) }
     }
