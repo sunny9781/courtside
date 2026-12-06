@@ -74,8 +74,11 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
-        Release(version: "3.10", date: "2026-12-06", time: "13:45", title: "New Home icon", changes: [
+        Release(version: "3.10", date: "2026-12-06", time: "13:55", title: "Simpler Home", changes: [
             Change(text: "The Home tab's icon is now a court instead of a house, so it reads as games and scores.", apps: [.tv, .ios, .android]),
+            Change(text: "On TV, Home no longer has a league menu beside the sports (NBA, NCAA…): a sport shows all its leagues one under the other, each set apart by a faint line with its logo and name in the middle.", apps: tvAndroid),
+            Change(text: "To hide a league, hold select on one of its score cards (Settings › Hidden brings it back).", apps: tvAndroid),
+            Change(text: "While Home is loading, the highlight starts on the top sport instead of the bottom one.", apps: tvAndroid),
         ]),
         Release(version: "3.9", date: "2026-12-06", time: "13:25", title: "Instant EPG", changes: [
             Change(text: "Switching to the EPG from Home (or any tab) is now instant: the guide is built once, a few seconds after the channels load, and kept ready instead of being rebuilt every time you open it.", apps: android),

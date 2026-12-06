@@ -883,39 +883,15 @@ fun HomeScreen(model: AppModel) {
         }
     }
 
-    // 2.4: a sport with several leagues lists them beside it. Right from the sport moves into its leagues, and the
-    // sports fold to a strip of icons to make room; going back onto the sports opens them out again.
-    val leagueTargets = remember { FocusTargets() }
-    var folded by remember { mutableStateOf(false) }
-    var leaguesFocused by remember { mutableStateOf(false) }
-    val scope = rememberCoroutineScope()
-    fun leagueKey() = when (val h = model.homeSelection) {
-        is HomeSelection.OfLeague -> "lg:${h.leagueId}"
-        is HomeSelection.Finished -> "lg:finished"
-        else -> "lg:all"
-    }
-    fun hasLeagues(sel: HomeSelection): Boolean {
-        val sp = selectedSport(sel) ?: return false
-        // 2.45: a one-league sport gets the list too when it has finished games (for the Finished entry).
-        return sp !in model.home.channelSports &&
-            (model.leagues(sp).size > 1 || model.games(sp).any { it.state == GameState.FINISHED })
-    }
-    val canFold = hasLeagues(model.homeSelection)
-    LaunchedEffect(canFold) { if (!canFold) folded = false }
-    fun openLeagues(): Boolean {
-        if (!hasLeagues(model.homeSelection)) return false
-        folded = true
-        scope.launch { repeat(10) { delay(30); if (leagueTargets.focus(leagueKey())) return@launch } }
-        return true
-    }
-    // Back from the games: the selected league (when the leagues are out), otherwise the selected sport.
+    // 3.10 (Sunny): while Home was still loading, focus could land on the bottom sport (Live Now has no row, so
+    // the list fell back to the nearest one) and then jump to the top once the games came in. Live Now now stands
+    // for the top sport here too, so the highlight starts at the top and stays there.
+    fun sideKey(): String = sidebarKey(model.homeSelection).ifEmpty { sports.firstOrNull()?.name ?: "" }
+    // 3.10 (Sunny): no league menu beside the sports any more; a sport shows all its leagues, one under the other.
+    // Back from the games: the selected sport.
     LaunchedEffect(Unit) {
-        model.focusMoves.collect {
-            if (it == "side") { if (folded && leagueTargets.focus(leagueKey())) Unit else side.focus(sidebarKey(model.homeSelection)) }
-        }
+        model.focusMoves.collect { if (it == "side") side.focus(sideKey()) }
     }
-    // Back from a league: its sport (the sports open out again).
-    BackHandler(enabled = folded && leaguesFocused && model.nowPlaying == null) { side.focus(sidebarKey(model.homeSelection)) }
     // Back from a game: focus goes to its card.
     LaunchedEffect(Unit) {
         val id = model.returnToGame ?: return@LaunchedEffect
@@ -929,21 +905,12 @@ fun HomeScreen(model: AppModel) {
     // The sports (and leagues) on top of the player (the same width, both starting at the left end of the now-playing
     // bar), the games to the right, down to the bottom of the screen beside the player.
     Row(Modifier.fillMaxSize().padding(end = Theme.margin)
-        .enterAt { firstGame?.let { "game:$it" }?.takeIf { it in pane.live }?.let { pane[it] } ?: side[sidebarKey(model.homeSelection)] }) {
+        .enterAt { firstGame?.let { "game:$it" }?.takeIf { it in pane.live }?.let { pane[it] } ?: side[sideKey()] }) {
         Row(Modifier.width(Theme.playerWidth).padding(bottom = topInset(model)).leftPanel(model)
             .onFocusChanged { model.sideFocused = it.hasFocus }
-            .enterAt { if (folded) leagueTargets[leagueKey()] else side[sidebarKey(model.homeSelection)] }) {
-            SportList(model, side, compact = folded, onRight = { openLeagues() },
-                modifier = (if (folded) Modifier.width(48.dp) else Modifier.weight(1f))
-                    .onFocusChanged { if (it.hasFocus) folded = false }
-                    .enterAt { side[sidebarKey(model.homeSelection)] })
-            val sport = selectedSport(model.homeSelection)
-            if (folded && sport != null) {
-                Box(Modifier.padding(vertical = 8.dp).width(1.dp).fillMaxHeight().background(Theme.border))
-                Spacer(Modifier.width(6.dp))
-                LeagueList(model, sport, leagueTargets, Modifier.weight(1f).onFocusChanged { leaguesFocused = it.hasFocus }
-                    .enterAt { leagueTargets[leagueKey()] })
-            }
+            .enterAt { side[sideKey()] }) {
+            SportList(model, side, compact = false,
+                modifier = Modifier.weight(1f).enterAt { side[sideKey()] })
         }
         Spacer(Modifier.width(16.dp))
         GamesPane(model, pane, onOpen = { lastGame = it; model.openGameId = it }, onFocusGame = { lastGame = it },
@@ -1152,6 +1119,15 @@ private fun GamesPane(model: AppModel, targets: FocusTargets, onOpen: (String) -
     var prompt by remember { mutableStateOf<HoldPrompt?>(null) }
     prompt?.let { p -> HoldMenu(p) { prompt = null } }
     val alongside = model.canWatchAlongside
+    // Hold select on a card: Watch alongside (while a stream plays), and Hide this league (3.10: it was on the league
+    // menu, which is gone; Settings › Hidden brings it back).
+    fun cardHold(game: Game, canAlongside: Boolean) = HoldPrompt(game.title, listOfNotNull(
+        if (canAlongside) HoldOption("Watch alongside", Icons.Filled.ViewColumn) { model.watchAlongside(game.id) } else null,
+        HoldOption("Hide ${game.league.label}", Icons.Filled.VisibilityOff) {
+            if (model.homeSelection == HomeSelection.OfLeague(game.league.id)) model.homeSelection = HomeSelection.OfSport(game.league.sport)
+            model.setLeagueHidden(game.league.id, true)
+            model.notice = "${game.league.label} is hidden. Settings › Hidden brings it back."
+        }))
     // An EPG-like list, like the channel sports: a row per game (status, the teams and scores), under a heading per
     // league. It runs to the bottom of the screen, under the now-playing bar.
     BehindPlayerBar(model) {
@@ -1182,10 +1158,7 @@ private fun GamesPane(model: AppModel, targets: FocusTargets, onOpen: (String) -
                     GameCard(game, main.size, main.any { it.is4K },
                         modifier = Modifier.weight(1f).tracked(targets, "game:${game.id}")
                             .then(if (i == row.size - 1) toEpg else Modifier),
-                        onHold = if (alongside && main.isNotEmpty() && game.state != GameState.FINISHED) {
-                            { prompt = HoldPrompt(game.title, listOf(
-                                HoldOption("Watch alongside", Icons.Filled.ViewColumn) { model.watchAlongside(game.id) })) }
-                        } else null,
+                        onHold = { prompt = cardHold(game, alongside && main.isNotEmpty() && game.state != GameState.FINISHED) },
                         onFocus = {
                             onFocusGame(game.id)
                             if (firstRow && (headed || first)) showHeading("$prefix:${row.first().id}", headed, first)
@@ -1248,11 +1221,14 @@ private fun GamesPane(model: AppModel, targets: FocusTargets, onOpen: (String) -
                 }
             }
         } else for (section in pack) {
+            // 3.10 (Sunny): the league's logo and name in the middle, with a faint line out to each side.
             if (section.title.isNotEmpty() && open.size > 1) item(key = "h:${section.id}", contentType = "heading") {
-                Row(Modifier.padding(start = 10.dp, top = 10.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, top = if (section == open.first()) 2.dp else 10.dp, bottom = 3.dp),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                    Box(Modifier.weight(1f).height(1.dp).background(Theme.border))
                     if (section.league != null) LeagueLogo(model, section.league, 15.dp)
                     Label(section.title.uppercase(), size = 10.sp, weight = FontWeight.Bold, color = Theme.muted)
+                    Box(Modifier.weight(1f).height(1.dp).background(Theme.border))
                 }
             }
             // Same content type: switching sports reuses the rows already built (new text, same row) instead of
@@ -1419,62 +1395,6 @@ private fun SportChannels(model: AppModel, sport: Sport, targets: FocusTargets, 
             }
         }
     }
-    }
-}
-
-/**
- * A sport's leagues beside its icon: "All" first, then the most popular league first (`Sport.leagues` order), so
- * the list never moves. Moving through it shows a league's games once you stop; clicking, or right, is instant.
- */
-@Composable
-private fun LeagueList(model: AppModel, sport: Sport, targets: FocusTargets, modifier: Modifier) {
-    val selection = model.homeSelection
-    val settle = rememberSettle()
-    // Hold select on a league (2.43): Hide (Settings › Hidden brings it back).
-    var prompt by remember { mutableStateOf<HoldPrompt?>(null) }
-    prompt?.let { p -> HoldMenu(p) { prompt = null } }
-    fun choose(s: HomeSelection, now: Boolean) {
-        val apply = { if (model.homeSelection != s) model.homeSelection = s }
-        if (now) settle.now(apply) else settle.later(apply)
-    }
-    Column(modifier.fillMaxHeight().flushOn(settle, androidx.compose.ui.focus.FocusDirection.Right)
-        .verticalScroll(rememberScrollState()).padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-        Label(sport.title.uppercase(), size = 10.sp, weight = FontWeight.Bold, color = Theme.muted,
-            modifier = Modifier.padding(start = 10.dp, top = 2.dp, bottom = 4.dp))
-        // Counts leave out finished games (2.45): they're under Finished, at the end.
-        val all = model.games(sport).filter { it.state != GameState.FINISHED }
-        LeagueRow(targets, "lg:all", null, "All", all.count { it.state == GameState.LIVE }, all.size,
-            selection == HomeSelection.OfSport(sport), model, onFocus = { choose(HomeSelection.OfSport(sport), false) }) {
-            choose(HomeSelection.OfSport(sport), true)
-        }
-        for (league in model.leagues(sport)) {
-            val g = model.gamesIn(league.id).filter { it.state != GameState.FINISHED }
-            val s = HomeSelection.OfLeague(league.id)
-            LeagueRow(targets, "lg:${league.id}", league, league.label, g.count { it.state == GameState.LIVE }, g.size,
-                selection == s, model, dimmed = g.isEmpty(), onFocus = { choose(s, false) },
-                onHold = { prompt = HoldPrompt(league.label, listOf(HoldOption("Hide", Icons.Filled.VisibilityOff) {
-                    if (model.homeSelection == s) model.homeSelection = HomeSelection.OfSport(sport)
-                    model.setLeagueHidden(league.id, true)
-                    model.notice = "${league.label} is hidden. Settings › Hidden brings it back."
-                })) }) { choose(s, true) }
-        }
-    }
-}
-
-@Composable
-private fun LeagueRow(targets: FocusTargets, key: String, league: League?, name: String, live: Int, total: Int, selected: Boolean,
-                      model: AppModel, dimmed: Boolean = false, onFocus: () -> Unit, onHold: (() -> Unit)? = null,
-                      select: () -> Unit) {
-    TvButton(onClick = select, selected = selected, onFocus = onFocus, onLongClick = onHold,
-        modifier = Modifier.fillMaxWidth().tracked(targets, key).alpha(if (dimmed) 0.5f else 1f)) { focused ->
-        val color = if (focused) Theme.bg else Theme.text
-        Row(Modifier.padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (league != null && !Perf.noLogos) LeagueLogo(model, league, 15.dp)
-            Label(name, size = 14.sp, weight = FontWeight.SemiBold, color = color, modifier = Modifier.weight(1f))
-            if (live > 0) Badge("$live", fill = Theme.accent, color = Theme.onAccent)
-            else if (total > 0) Label("$total", size = 11.sp, color = color.copy(alpha = 0.6f))
-        }
     }
 }
 
