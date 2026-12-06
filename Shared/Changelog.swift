@@ -74,6 +74,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.9", date: "2026-12-06", time: "13:25", title: "Instant EPG", changes: [
+            Change(text: "Switching to the EPG from Home (or any tab) is now instant: the guide is built once, a few seconds after the channels load, and kept ready instead of being rebuilt every time you open it.", apps: android),
+        ]),
         Release(version: "3.8", date: "2026-12-06", time: "13:20", title: "Tidier movie categories", changes: [
             Change(text: "Movies and TV Shows: like categories are grouped into folders (Genres, Countries & languages, Streaming services, 4K & 3D); select a folder to open it. The rest are sorted by name.", apps: android),
             Change(text: "Favourite categories stay at the top: hold select on one (press and hold on a phone) to add or remove it. New releases are favourites to start with.", apps: android),
