@@ -74,9 +74,13 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
-        Release(version: "3.26", date: "2026-12-06", time: "16:47", title: "Playback stats in one clear panel", changes: [
+        Release(version: "3.27", date: "2026-12-06", time: "16:57", title: "Playback stats in one clear panel", changes: [
             Change(text: "Playback stats on screen (Settings › Playback) are bigger and bolder, in their own darker panel at the top right with a thin edge, so the incoming Mb/s is easy to read like on Apple TV.", apps: android),
             Change(text: "The grey decoder and sound line at the bottom left of full screen is gone: the decoder, screen Hz, sound and sound gaps are now in the stats panel, which only shows with Playback stats on screen turned on.", apps: android),
+        ]),
+        Release(version: "3.26", date: "2026-12-06", time: "16:50", title: "One switch for adult content", changes: [
+            Change(text: "Settings › Hidden › Hide adult content: one switch that hides or shows every adult category and channel in the EPG, game streams and search. It's on to start with. Adult categories that had been put in Hidden automatically go back out of that list, since the switch covers them now.", apps: all),
+            Change(text: "Settings › Hidden › Hide adult content: one switch that hides or shows every adult category and channel in the EPG, game streams and search, and adult movie and series categories in Movies and TV Shows (it replaces the switch that was in Movies & Shows). Adult categories that had been put in Hidden automatically go back out of that list, since the switch covers them now.", apps: android),
         ]),
         Release(version: "3.25", date: "2026-12-06", time: "16:45", title: "A guide icon for the EPG tab", changes: [
             Change(text: "The EPG tab's icon is now a list, like a TV guide, instead of a television.", apps: everywhere),

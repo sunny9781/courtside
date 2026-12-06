@@ -11,6 +11,7 @@ struct TVSettingsView: View {
     @AppStorage(Prefs.hdrPlayerForAll) private var hdrPlayerForAll = true
     @AppStorage(Prefs.guideGrouped) private var grouped = true
     @AppStorage(Prefs.hideSD) private var hideSD = true
+    @AppStorage(Prefs.hideAdultContent) private var hideAdultContent = true
     @AppStorage(Prefs.bufferMs) private var bufferMs = 2000
     @AppStorage(Prefs.hiddenSports) private var hiddenSports = ""
     @AppStorage(Prefs.hiddenLeagues) private var hiddenLeagues = ""
@@ -174,6 +175,8 @@ struct TVSettingsView: View {
             let leagues = League.all.filter { League.hidden(hiddenLeagues).contains($0.id) && !sports.contains($0.sport) }
             let cats = model.hiddenCategoryNames
             let chans = model.hiddenChannelNames
+            toggle("Hide adult content", detail: "Leaves adult categories and channels out of the EPG, game streams and search. Turn off to show them.", adultBinding)
+                .padding(.bottom, 14)
             if sports.isEmpty && leagues.isEmpty && cats.isEmpty && chans.isEmpty {
                 Text("Nothing is hidden. Hold the select button on a sport or league on Home, or a category or channel in the EPG, and choose Hide.")
                     .font(.system(size: 22))
@@ -330,6 +333,11 @@ struct TVSettingsView: View {
         .font(.system(size: 26))
         .padding(.horizontal, 22)
         .frame(minHeight: 72)
+    }
+
+    /// 3.26: Settings › Hidden › Hide adult content; the lists are filtered again when it changes.
+    private var adultBinding: Binding<Bool> {
+        Binding(get: { hideAdultContent }, set: { hideAdultContent = $0; model.adultContentChanged() })
     }
 
     private func toggle(_ title: String, detail: String?, _ value: Binding<Bool>) -> some View {
