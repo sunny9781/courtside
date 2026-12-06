@@ -74,6 +74,10 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.16", date: "2026-12-06", time: "15:35", title: "Multiview streams in your history", changes: [
+            Change(text: "Every stream you watch in multiview goes into your recently watched list (full screen, centre button), so you can flip back to any of them after leaving multiview.", apps: android),
+            Change(text: "Hold the centre button on a recently watched stream to watch it alongside the one playing. In multiview, Add stream and Replace with list your recently watched streams first.", apps: android),
+        ]),
         Release(version: "3.15", date: "2026-12-06", time: "15:03", title: "Smarter movie folders, Auto-Group", changes: [
             Change(text: "Movies and TV Shows: a category goes in Countries whenever its name mentions any country or language, anywhere (\"Movies India\", \"Movies Spanish\", \"Jordan Series\", \"South Korea Drama\"). The names come from the device's own list of every country and language, so no provider needs its own rules.", apps: android),
             Change(text: "Countries now always includes a provider's Spanish, Arabic or other non-English categories, even when most of the provider is in that language. Names like \"Disney+ Movies\" now land in Streaming services.", apps: android),

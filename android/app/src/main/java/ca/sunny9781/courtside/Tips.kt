@@ -22,6 +22,7 @@ object Tips {
             tip("Up / Down", "The previous or next stream for the same game (or the next channel in the list). Channel up/down too."),
             tip("Left or Right", "Flips back to the stream you watched just before. Press again to flip back."),
             tip("Centre button", "Shows your recent streams. Left and right pick one, the centre button plays it. Left of them: Reconnect (for a stuck stream) and a bin that clears the list."),
+            tip("Hold the centre button on a recent stream", "Watches it alongside the one playing (multiview). Streams you had in multiview are in the recent list too."),
             tip("Back", "Hides the recent streams first, then goes back to the corner player without reconnecting."),
         )),
         Group("Home", listOf(
@@ -44,7 +45,7 @@ object Tips {
         Group("Multiview", listOf(
             tip("Select on a tile", "Gives it the sound (and makes it big, if Settings › Playback › Multiview says so)."),
             tip("Hold select on a tile", "Another stream of its game, replace it with any live game or channel, add another tile, or remove it."),
-            tip("Add stream (bottom of the screen)", "Browse live games and channels; your pick joins as a new tile (up to 4)."),
+            tip("Add stream (bottom of the screen)", "Browse recently watched streams, live games and channels; your pick joins as a new tile (up to 4)."),
             tip("Back", "Leaves multiview; the game with the sound keeps playing."),
         )),
         Group("Movies & Shows", listOf(
