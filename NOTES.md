@@ -142,6 +142,8 @@ Read this at the start of a session. Keep it short and current.
   places → country folder, genres, sports, services, quality, generic. Checked first, old rules stay as the backup.
   Order: Sports, Countries, 4K & 3D, Services, Genres. Hold menu › Move to folder (`vod.moved`, prefs `moved.<owner>`).
   To fix a wrong folder: add the word to the script, rerun it, ship. EPG grouping doesn't use it (yet).
+- 3.27: `VodCategory.label` (`vodLabel`) drops Movies/Series words and leftover dashes for display and A–Z; folders
+  still read the full name. `numberStem` uses the words before the first number ("Server 1 NEW" → server).
 
 ## 2.98 Smooth exit from multiview (all apps, Sunny)
 - Leaving with tile 2 (its sound, or Remove tile on tile 1) used to close tile 2 and reopen its stream on the main
