@@ -74,6 +74,10 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.26", date: "2026-12-06", time: "16:47", title: "Playback stats in one clear panel", changes: [
+            Change(text: "Playback stats on screen (Settings › Playback) are bigger and bolder, in their own darker panel at the top right with a thin edge, so the incoming Mb/s is easy to read like on Apple TV.", apps: android),
+            Change(text: "The grey decoder and sound line at the bottom left of full screen is gone: the decoder, screen Hz, sound and sound gaps are now in the stats panel, which only shows with Playback stats on screen turned on.", apps: android),
+        ]),
         Release(version: "3.25", date: "2026-12-06", time: "16:45", title: "A guide icon for the EPG tab", changes: [
             Change(text: "The EPG tab's icon is now a list, like a TV guide, instead of a television.", apps: everywhere),
         ]),

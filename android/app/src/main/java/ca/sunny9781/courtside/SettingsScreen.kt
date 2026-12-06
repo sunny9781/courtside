@@ -180,7 +180,7 @@ private fun PlaybackSection(model: AppModel) {
         value = if (s.multiviewMakeBig) "Make big" else "Move sound only") { s.multiviewMakeBig = !s.multiviewMakeBig }
     Action("Stream format", "Which version of each stream to open first. If it shows no picture within 8 seconds, the other one is tried.",
         value = if (s.preferHls) "HLS first" else "TS first") { s.preferHls = !s.preferHls }
-    Toggle("Playback stats on screen", "Full screen's information (the centre button) also shows how fast the stream is arriving, how much is buffered, stalls and dropped frames. " +
+    Toggle("Playback stats on screen", "Full screen's information (the centre button) also shows, in a panel at the top right, how fast the stream is arriving, how much is buffered, stalls, dropped frames, the decoder and sound gaps. " +
         "If the speed falls and the buffer runs out when it stalls, it's the connection; if the speed holds, it's the stream or the box.",
         s.statsOverlay) { s.statsOverlay = it }
     Action("Buffer", "More buffer means fewer stalls but a longer delay behind live. Takes effect the next time the app opens.",
