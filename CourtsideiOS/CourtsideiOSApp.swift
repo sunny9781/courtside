@@ -168,7 +168,7 @@ struct IOSShell: View {
         TabView(selection: $nav.tab) {
             IOSHomeView()
                 .refreshStrip()
-                .tabItem { Label("Home", systemImage: "sportscourt.fill") }
+                .tabItem { Label("Home", systemImage: "house.fill") }
                 .tag(IOSTab.home)
             IOSEPGView()
                 .refreshStrip()

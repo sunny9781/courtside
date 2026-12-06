@@ -113,7 +113,7 @@ struct TVRootView: View {
             guard !gameID.isEmpty, gameID != "/" else { return }
             let leagueID = String(gameID.prefix { $0 != "-" })
             nav.tab = .home
-            if let league = League.all.first(where: { $0.id == leagueID }) { nav.homeSelection = .sport(league.sport) }
+            if League.all.contains(where: { $0.id == leagueID }) { nav.homeSelection = .league(leagueID) }
             nav.homePath = [gameID]
         }
         // New scores: ask the Home screen to redraw the Top Shelf cards (at most once a minute).
@@ -329,7 +329,7 @@ struct TVRail: View {
 
     private func symbol(_ tab: TVTab) -> String {
         switch tab {
-        case .home: return "sportscourt.fill"
+        case .home: return "house.fill"
         case .epg: return "tv"
         case .settings: return "slider.horizontal.3"
         }

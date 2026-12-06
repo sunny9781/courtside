@@ -11,7 +11,36 @@ struct TVHomeView: View {
     /// The games on the right (pressing down from the tabs lands on the first one).
     @FocusState private var gameFocus: String?
     @State private var firstGame: String?
-    // 3.10 (Sunny): no league menu beside the sports any more; a sport shows all its leagues, one under the other.
+    /// 2.24 (like Android TV): a sport with several leagues lists them beside it. Right from the sport moves into its
+    /// leagues and the sports fold to icons; going back onto the sports opens them out again.
+    @State private var folded = false
+    @FocusState private var leagueFocus: TVNav.HomeSelection?
+
+    /// The sport whose leagues can open beside it (more than one league, and not a channel sport).
+    private var leagueSport: Sport? {
+        guard let sport = nav.homeSelection.sport, hasLeagueList(sport, model: model) else { return nil }
+        return sport
+    }
+
+    /// The league row to land on: the selected league, or All.
+    private var leagueTarget: TVNav.HomeSelection? {
+        guard let sport = leagueSport else { return nil }
+        switch nav.homeSelection {
+        case .league, .finished: return nav.homeSelection
+        default: return .sport(sport)
+        }
+    }
+
+    private func focusLeagues() {
+        folded = true
+        Task { @MainActor in
+            for _ in 0..<6 {
+                try? await Task.sleep(for: .milliseconds(50))
+                if leagueFocus != nil { return }
+                leagueFocus = leagueTarget
+            }
+        }
+    }
 
     /// The row to land on when coming down from the tabs: the selected sport (or Live Now).
     private var sidebarTarget: TVNav.HomeSelection {
@@ -30,10 +59,21 @@ struct TVHomeView: View {
             // The games line up with the text beside the player's video (the games pane pads itself by 24).
             // The left column stays lined up with the player above it (it no longer shrinks), so moving across is smooth.
             HStack(alignment: .top, spacing: TVLayout.playerGap - 24) {
-                TVSportList(focused: $sidebarFocus)
-                    .focusSection()
-                    // Coming back from the games lands on the sport you left, not the row beside it.
-                    .defaultFocus($sidebarFocus, sidebarTarget, priority: .userInitiated)
+                HStack(alignment: .top, spacing: 0) {
+                    // Clicking a sport that has several leagues opens them beside it (moving never does).
+                    TVSportList(focused: $sidebarFocus, compact: folded, openLeagues: { focusLeagues() })
+                        .frame(width: folded ? 100 : TVLayout.sidebar)
+                        .focusSection()
+                        // Coming back from the games lands on the sport you left, not the row beside it.
+                        .defaultFocus($sidebarFocus, sidebarTarget, priority: .userInitiated)
+                    if folded, let sport = leagueSport {
+                        Rectangle().fill(Theme.raised).frame(width: 2).padding(.vertical, 20)
+                        TVLeagueList(sport: sport, focused: $leagueFocus)
+                            .frame(maxWidth: .infinity)
+                            .focusSection()
+                            .defaultFocus($leagueFocus, leagueTarget, priority: .userInitiated)
+                    }
+                }
                 .frame(width: TVLayout.sidebar, alignment: .leading)
                 // On top of the player in the bottom-left corner.
                 .padding(.bottom, model.pinned != nil ? TVLayout.playerInset : TVLayout.margin)
@@ -48,15 +88,23 @@ struct TVHomeView: View {
             // The navigation container adds wide side margins of its own; use the full width instead.
             .ignoresSafeArea(.container, edges: .horizontal)
             .onChange(of: sidebarFocus) {
-                nav.sideFocused = sidebarFocus != nil
-                if sidebarFocus != nil { inPane = false }
+                nav.sideFocused = sidebarFocus != nil || leagueFocus != nil
+                if sidebarFocus != nil { inPane = false; folded = false }
             }
-            // Back from the games (or the rail): the sport you're on.
+            .onChange(of: leagueFocus) {
+                nav.sideFocused = sidebarFocus != nil || leagueFocus != nil
+                nav.leaguesFocused = leagueFocus != nil
+                if leagueFocus != nil { inPane = false }
+            }
+            .onChange(of: leagueSport) { if leagueSport == nil { folded = false } }
+            // Back from the games (or the rail): to the league you're in when they're out, otherwise the sport.
             .onChange(of: nav.sideRequest) {
                 guard nav.homePath.isEmpty else { return }
-                sidebarFocus = sidebarTarget
+                if folded, let leagueTarget { leagueFocus = leagueTarget } else { sidebarFocus = sidebarTarget }
             }
-            .onDisappear { nav.sideFocused = false }
+            // Back from a league: its sport (the sports open out again).
+            .onChange(of: nav.sportRequest) { if nav.homePath.isEmpty { sidebarFocus = sidebarTarget } }
+            .onDisappear { nav.sideFocused = false; nav.leaguesFocused = false }
             .onPreferenceChange(TVFirstGameKey.self) { firstGame = $0 }
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: String.self) { gameID in
@@ -85,6 +133,9 @@ struct TVSportList: View {
     @State private var waitingSelection: TVNav.HomeSelection?
     /// Just icons and counts (while you're on the games), to leave more room for them.
     var compact = false
+    /// Clicking a sport with several leagues: open its leagues beside it (2.39: no longer on moving, since an
+    /// invisible strip that opened them was picked up by pressing up on the top sport).
+    var openLeagues: (() -> Void)? = nil
 
     private var sports: [Sport] {
         _ = (sportOrder, hiddenSports, favoriteSports)
@@ -103,7 +154,7 @@ struct TVSportList: View {
                 // (No Live Now row: each sport already shows its live games.)
                 ForEach(Array(groups.enumerated()), id: \.offset) { index, group in
                     if index > 0 {
-                        Rectangle().fill(Theme.border).frame(height: 2).padding(.horizontal, 16).padding(.vertical, 8)
+                        Rectangle().fill(Theme.raised).frame(height: 2).padding(.horizontal, 16).padding(.vertical, 8)
                     }
                     ForEach(group) { sport in
                         let games = model.games(for: sport)
@@ -190,8 +241,6 @@ struct TVSportList: View {
               let first = sports.first, first != auto else { return }
         nav.homeSelection = .sport(first)
         autoSport = first
-        // 3.10: the highlight goes with it when you're on the sports (it used to stay on the row it started on).
-        if focused.wrappedValue != nil { focused.wrappedValue = .sport(first) }
     }
 
     private func row(_ selection: TVNav.HomeSelection, symbol: String, name: String, live: Int, total: Int, detail: String,
@@ -200,6 +249,9 @@ struct TVSportList: View {
             pendingSelection?.cancel()
             waitingSelection = nil
             nav.homeSelection = selection
+            if case .sport(let sport) = selection, hasLeagueList(sport, model: model) {
+                openLeagues?()
+            }
         } label: {
             HStack(spacing: 18) {
                 Image(systemName: symbol)
@@ -238,6 +290,75 @@ struct TVSportList: View {
     private func isSelected(_ selection: TVNav.HomeSelection) -> Bool {
         if case .sport(let s) = selection { return openSport == s }
         return nav.homeSelection == selection
+    }
+}
+
+// MARK: Leagues beside the sports
+
+/// A sport's leagues beside its (folded) icon: All first, then the most popular league first, so the list never
+/// moves. Moving onto a league shows its games straight away; right goes into them.
+struct TVLeagueList: View {
+    @EnvironmentObject var model: AppModel
+    @EnvironmentObject var nav: TVNav
+    let sport: Sport
+    var focused: FocusState<TVNav.HomeSelection?>.Binding
+    @AppStorage(Prefs.hiddenLeagues) private var hiddenLeagues = ""
+
+    var body: some View {
+        ScrollView(.vertical) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(sport.rawValue.uppercased())
+                    .font(.system(size: 19, weight: .bold))
+                    .foregroundStyle(Theme.muted)
+                    .padding(.leading, 22)
+                    .padding(.bottom, 4)
+                // Counts leave out finished games (2.45); the games themselves are listed, finished ones last (2.62).
+                let all = model.games(for: sport).filter { $0.state != .finished }
+                row(.sport(sport), league: nil, name: "All", games: all)
+                ForEach(model.leagues(for: sport)) { league in
+                    row(.league(league.id), league: league, name: league.name,
+                        games: model.games.filter { $0.league.id == league.id && $0.state != .finished })
+                        // Hold select (2.43): hide the league (Settings › Hidden brings it back).
+                        .contextMenu {
+                            Button("Hide", systemImage: "eye.slash") {
+                                if nav.homeSelection == .league(league.id) { nav.homeSelection = .sport(sport) }
+                                var set = League.hidden(hiddenLeagues)
+                                set.insert(league.id)
+                                hiddenLeagues = League.all.filter { set.contains($0.id) }.map(\.id).joined(separator: ",")
+                                model.sportsChanged()
+                                model.notice = "\(league.name) is hidden. Settings › Hidden brings it back."
+                            }
+                        }
+                }
+            }
+            .padding(.vertical, 20)
+            .padding(.leading, 8)
+        }
+        .ignoresSafeArea(.container, edges: .horizontal)
+        .onChange(of: focused.wrappedValue) {
+            if let f = focused.wrappedValue, f != nav.homeSelection { nav.homeSelection = f }
+        }
+    }
+
+    private func row(_ selection: TVNav.HomeSelection, league: League?, name: String, games: [Game]) -> some View {
+        let live = games.filter { $0.state == .live }.count
+        return Button {
+            nav.homeSelection = selection
+        } label: {
+            HStack(spacing: 14) {
+                if let league { TVLeagueLogo(league: league, size: 30) }
+                Text(name).font(.system(size: 26, weight: .semibold)).lineLimit(1)
+                Spacer(minLength: 6)
+                if live > 0 {
+                    TVBadge(text: "\(live)", fill: Theme.accent, color: Theme.onAccent)
+                } else if !games.isEmpty {
+                    Text("\(games.count)").font(.system(size: 21)).opacity(0.6)
+                }
+            }
+        }
+        .buttonStyle(TVRowButtonStyle(selected: nav.homeSelection == selection))
+        .focused(focused, equals: selection)
+        .opacity(games.isEmpty ? 0.5 : 1)
     }
 }
 
@@ -379,28 +500,16 @@ struct TVGamesPane: View {
                     TVMultiview.shared.watchAlongside(nil, game: game, model: model)
                 }
             }
-            // 3.10: hiding a league moved here from the league menu (Settings › Hidden brings it back).
-            Button("Hide \(game.league.name)", systemImage: "eye.slash") {
-                if nav.homeSelection == .league(game.league.id) { nav.homeSelection = .sport(game.league.sport) }
-                hideLeague(game.league, model: model)
-            }
         }
     }
 
-    /// 3.10 (Sunny): the league's logo and name in the middle, with a faint line out to each side, so each league
-    /// is set apart without a menu.
     private func sectionHeading(_ section: PaneSection) -> some View {
-        HStack(spacing: 18) {
-            Rectangle().fill(Theme.border).frame(height: 2)
-            HStack(spacing: 12) {
-                if let league = section.league { TVLeagueLogo(league: league, size: 30) }
-                Text(section.title.uppercased())
-                    .font(.system(size: 19, weight: .bold))
-                    .foregroundStyle(Theme.muted)
-                    .lineLimit(1)
-            }
-            .fixedSize()
-            Rectangle().fill(Theme.border).frame(height: 2)
+        HStack(spacing: 12) {
+            if let league = section.league { TVLeagueLogo(league: league, size: 30) }
+            Text(section.title.uppercased())
+                .font(.system(size: 19, weight: .bold))
+                .foregroundStyle(Theme.muted)
+                .lineLimit(1)
         }
     }
 
@@ -454,9 +563,8 @@ struct TVGamesPane: View {
                     } else if let section = pack.first {
                         if !section.title.isEmpty && open.count > 1 {
                             sectionHeading(section)
-                                .padding(.horizontal, 16)
-                                .padding(.top, section.id == open.first?.id ? 4 : 18)
-                                .padding(.bottom, 6)
+                                .padding(.leading, 22)
+                                .padding(.top, 16)
                         }
                         gameGrid(section.games)
                     }
@@ -806,4 +914,9 @@ struct TVCardButtonStyle: ButtonStyle {
                 .animation(.easeOut(duration: 0.15), value: focused)
         }
     }
+}
+
+/// A sport gets the league list beside it when it has several leagues; not channel sports.
+@MainActor func hasLeagueList(_ sport: Sport, model: AppModel) -> Bool {
+    !isChannelSport(sport, model: model) && model.leagues(for: sport).count > 1
 }
