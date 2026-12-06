@@ -356,11 +356,9 @@ private fun Fold(title: String, open: Boolean, color: Color = Theme.muted, onCli
     }
 }
 
-/** Tap once to play in the player at the top; tap the one that's playing for full screen. */
-fun tapChannel(model: AppModel, channel: Channel, lineup: List<Channel>, gameTitle: String? = null) {
-    if (model.pinned?.channel?.id == channel.id) model.play(channel, model.pinned?.gameTitle ?: gameTitle, model.pinned?.lineup ?: lineup, from = "home")
-    else model.pin(channel, gameTitle, lineup.ifEmpty { listOf(channel) })
-}
+/** Tap the one that's playing for full screen; another replaces it at the top; with nothing playing, see `AppModel.pick`. */
+fun tapChannel(model: AppModel, channel: Channel, lineup: List<Channel>, gameTitle: String? = null) =
+    model.pick(channel, gameTitle, lineup.ifEmpty { listOf(channel) }, from = "home")
 
 /** A sport with channels instead of scores (pickleball): its channels under a heading per category. */
 @Composable
@@ -519,8 +517,7 @@ fun PhoneGame(model: AppModel, gameId: String) {
         }
     }
     fun tap(m: StreamMatch) {
-        if (previewId == m.channel.id) model.play(m.channel, game.title, lineup, from = "game")
-        else model.pin(m.channel, game.title, lineup)
+        model.pick(m.channel, game.title, lineup, from = "game")
     }
 
     fun LazyListScope.section(sec: StreamSections.Section, header: Boolean = true) {

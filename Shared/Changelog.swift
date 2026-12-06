@@ -74,6 +74,10 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.29", date: "2026-12-06", time: "16:58", title: "Full screen when you pick a channel", changes: [
+            Change(text: "With nothing playing, a channel or stream you pick now opens straight in full screen. Turn it off in Settings › Playback › Full screen when you pick a channel to start in the mini player instead.", apps: [.tv, .ios, .android]),
+            Change(text: "While the mini player plays, a new channel or stream you pick replaces it there instead of going full screen. Pick the one that's playing again for full screen.", apps: tvAndroid),
+        ], titleApps: [.tv, .ios, .android]),
         Release(version: "3.27", date: "2026-12-06", time: "16:55", title: "Shorter category names", changes: [
             Change(text: "Movies and TV Shows drop the word the tab already says from category names, with the dashes around it: \"Series-Action\" shows as Action, \"Kurdish Movies\" as Kurdish, \"Movies - Brazil\" as Brazil. Folders still sort by the full names, and the A–Z order follows the shorter ones.", apps: android),
             Change(text: "TV Shows: \"Server 1 NEW\" goes in the Server folder with Server 1, 2 and 3. \"Netherland Series\" goes under Countries › Netherlands, \"Ramadan Series\" under Countries › Arabic, and \"Series-News\" under Genres.", apps: android),

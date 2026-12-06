@@ -784,8 +784,7 @@ struct TVSportChannels: View {
                         .padding(.top, 14)
                     ForEach(groups[category] ?? []) { channel in
                         Button {
-                            // 2.68: with the corner player open, a channel you pick goes full screen.
-                            if model.pinned != nil { model.play(channel, lineup: list) } else { model.pin(channel, lineup: list) }
+                            model.pick(channel, lineup: list)
                         } label: {
                             TVChannelRow(channel: channel, playing: channel.id == playing, nameWidth: nameWidth, showNext: false)
                         }
