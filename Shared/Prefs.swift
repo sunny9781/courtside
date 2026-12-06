@@ -28,6 +28,7 @@ enum Prefs {
     static let showForeignStreams = "showForeignStreams" // game screens: list foreign-language streams too
     static let pinnedCollapsed = "pinnedCollapsed"     // pinned player showing just its buttons (sound keeps playing)
     static let autoSwitch = "autoSwitch"         // switch to the next stream when one stalls
+    static let fullScreenOnPick = "fullScreenOnPick" // 3.29 Apple TV, iPhone: a channel picked with nothing playing opens full screen; default on
     static let favoriteChannels = "favoriteChannels"     // EPG: channel ids, comma-separated, in the order added
     static let favoriteCategories = "favoriteCategories" // EPG: category or group ids, newline-separated, in order
     static let hiddenChannels = "hiddenChannels"         // hidden from the EPG and game screens: channel ids, comma-separated
@@ -49,6 +50,7 @@ enum Prefs {
             guidePreview: true,
             refreshHours: 6,
             autoSwitch: false,
+            fullScreenOnPick: true,
             matchFrameRate: true,
             hideAdult: true,
             guideGrouped: true,

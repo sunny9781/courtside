@@ -3,6 +3,7 @@ import SwiftUI
 struct IOSSettingsView: View {
     @EnvironmentObject var model: AppModel
     @AppStorage(Prefs.autoSwitch) private var autoSwitch = false
+    @AppStorage(Prefs.fullScreenOnPick) private var fullScreenOnPick = true
     @AppStorage(Prefs.statsOverlay) private var statsOverlay = false
     @AppStorage(Prefs.hideSD) private var hideSD = true
     @AppStorage(Prefs.hideAdultContent) private var hideAdultContent = true
@@ -107,6 +108,7 @@ struct IOSSettingsView: View {
 
                 if section == .playback {
                 Section {
+                    Toggle("Full screen when you pick a channel", isOn: $fullScreenOnPick)
                     Toggle("Switch to the next stream when one stalls", isOn: $autoSwitch)
                     Toggle("Playback stats on screen", isOn: $statsOverlay)
                     Toggle("Watch alongside (multiview)", isOn: $multiview)

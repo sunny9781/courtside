@@ -440,15 +440,10 @@ struct TVLiveView: View {
         }
     }
 
-    /// A channel in the guide: the first click previews it in the corner, a second click goes full screen.
+    /// A channel in the guide: see `AppModel.pick` (full screen, or the corner player while it plays).
     private func guideButton(_ channel: Channel, lineup: [Channel], start: Date, now: Date) -> some View {
         Button {
-            // 2.68: with the corner player already open, a channel you pick goes full screen.
-            if model.pinned != nil {
-                model.play(channel, lineup: lineup)
-            } else {
-                model.pin(channel, lineup: lineup)
-            }
+            model.pick(channel, lineup: lineup)
         } label: {
             TVGuideRow(channel: channel, playing: channel.id == playingChannel?.id, start: start, now: now)
         }
@@ -568,11 +563,7 @@ struct TVGuideChannels: View, Equatable {
                     TVGuideHeader(title: title, start: start, now: now, scrubbed: shift > 0)
                     ForEach(channels) { channel in
                         Button {
-                            if model.pinned != nil {
-                                model.play(channel, lineup: channels)
-                            } else {
-                                model.pin(channel, lineup: channels)
-                            }
+                            model.pick(channel, lineup: channels)
                         } label: {
                             TVGuideRow(channel: channel, playing: channel.id == playingID, start: start, now: now)
                         }

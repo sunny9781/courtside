@@ -5,6 +5,7 @@ struct TVSettingsView: View {
     @EnvironmentObject var model: AppModel
     @EnvironmentObject var nav: TVNav
     @AppStorage(Prefs.autoSwitch) private var autoSwitch = false
+    @AppStorage(Prefs.fullScreenOnPick) private var fullScreenOnPick = true
     @AppStorage(Prefs.matchFrameRate) private var matchFrameRate = true
     @AppStorage(Prefs.statsOverlay) private var statsOverlay = false
     @AppStorage(Prefs.hdrPlayerFor4K) private var hdrPlayerFor4K = true
@@ -215,6 +216,9 @@ struct TVSettingsView: View {
             }
 
         case .playback:
+            toggle("Full screen when you pick a channel",
+                   detail: "With nothing playing, a channel you pick opens full screen. While the corner player plays, a new pick replaces it there; pick it again for full screen.",
+                   $fullScreenOnPick)
             toggle("Switch to the next stream when one stalls", detail: "USA and Canada streams are tried first.", $autoSwitch)
             toggle("Match frame rate",
                    detail: !DisplayMatcher.available

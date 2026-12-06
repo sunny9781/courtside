@@ -1423,8 +1423,7 @@ private fun SportChannels(model: AppModel, sport: Sport, targets: FocusTargets, 
                 val k = "ch:${ch.id}"
                 ChannelRow(model, ch, ch.id == playing, Modifier.tracked(targets, k), nameWidth = nameWidth, showNext = false,
                     onFocus = { last = k }) {
-                    // 2.68: with the corner player open, a channel you pick goes full screen.
-                    if (model.pinned != null) model.play(ch, null, lineup, from = "home") else model.pin(ch, null, lineup)
+                    model.pick(ch, null, lineup, from = "home")
                 }
             }
         }
@@ -1538,9 +1537,7 @@ fun GameScreen(model: AppModel, gameId: String) {
     AfterFullScreen(model, "game") { rows.focus("s:${model.lastPlayedChannelId}") }
 
     fun select(m: StreamMatch) {
-        // 2.68: with the corner player open, a stream you pick goes full screen (it used to swap the corner's).
-        if (model.pinned != null) model.play(m.channel, game.title, lineup, from = "game")
-        else model.pin(m.channel, game.title, lineup)
+        model.pick(m.channel, game.title, lineup, from = "game")
     }
     // Hold select on a stream (2.30): Watch alongside, while another stream plays (multiview with exactly this one).
     var prompt by remember { mutableStateOf<HoldPrompt?>(null) }
