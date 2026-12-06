@@ -330,12 +330,7 @@ class VodStore(private val context: Context, private val scope: CoroutineScope, 
         loadCategories()
     }
 
-    private fun isAdult(name: String): Boolean {
-        val n = name.lowercase()
-        return listOf("adult", "xxx", "18+", "porn", "erotic").any { n.contains(it) }
-    }
-
-    private fun shown(list: List<VodCategory>) = if (settings.vodHideAdult) list.filterNot { isAdult(it.name) } else list
+    private fun shown(list: List<VodCategory>) = if (settings.hideAdultContent) list.filterNot { Adult.matches(it.name) } else list
 
     /** Category ids that are shown (for search, which looks through everything). */
     private fun shownIds(kind: VodKind): Set<String> =
