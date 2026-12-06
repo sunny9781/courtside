@@ -188,7 +188,7 @@ object VodGrouping {
         return SortingDictionary.isQuality(text) || Categories.isUHD(text) || "3d" in w || "hdr" in w || "dolby" in w
     }
 
-    private val byName = Comparator<VodCategory> { a, b -> NaturalOrder.compare(a.name.lowercase(), b.name.lowercase()) }
+    private val byName = Comparator<VodCategory> { a, b -> NaturalOrder.compare(a.label.lowercase(), b.label.lowercase()) }
 
     /** Auto-Group off: favourites, then every category A–Z. */
     fun flat(cats: List<VodCategory>, favourites: Set<String>): Result {
@@ -265,12 +265,12 @@ object VodGrouping {
         val auto = ArrayList<Row.Folder>()
         var rest: List<VodCategory> = loose
         for (pass in 0..1) {
-            val groups = rest.groupBy { if (pass == 0) numberStem(it.name) else firstWord(it.name) }
+            val groups = rest.groupBy { if (pass == 0) numberStem(it.label) else firstWord(it.label) }
             val keep = ArrayList<VodCategory>()
             for ((stem, list) in groups) {
                 val min = if (pass == 0) 2 else 3
                 if (stem == null || list.size < min) { keep.addAll(list); continue }
-                val title = displayStem(list.first().name, pass == 0)
+                val title = displayStem(list.first().label, pass == 0)
                 auto.add(Row.Folder("${prefix}auto/$stem", title, list.sortedWith(byName).map { Row.Cat(it) }))
             }
             rest = keep
@@ -282,7 +282,7 @@ object VodGrouping {
             alphabetical(folders + autoSorted + (rest + unfoldered).map { Row.Cat(it) }))
     }
 
-    private fun label(r: Row) = when (r) { is Row.Folder -> r.name; is Row.Cat -> r.cat.name }
+    private fun label(r: Row) = when (r) { is Row.Folder -> r.name; is Row.Cat -> r.cat.label }
 
     private fun alphabetical(rows: List<Row>): List<Row> =
         rows.sortedWith { a, b -> NaturalOrder.compare(label(a).lowercase(), label(b).lowercase()) }

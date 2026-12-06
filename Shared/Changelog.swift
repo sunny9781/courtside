@@ -74,6 +74,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.24", date: "2026-12-06", time: "16:33", title: "Shorter category names", changes: [
+            Change(text: "Movies and TV Shows drop the word the tab already says from category names, with the dashes around it: \"Series-Action\" shows as Action, \"Kurdish Movies\" as Kurdish, \"Movies - Brazil\" as Brazil. Folders still sort by the full names, and the A–Z order follows the shorter ones.", apps: android),
+        ]),
         Release(version: "3.23", date: "2026-12-06", time: "16:21", title: "Connection check back for multiview", changes: [
             Change(text: "Watch alongside checks again that a connection is free before opening the second stream, as it did before 3.19. Only the iPhone skips that check, because the provider's count can be wrong there.", apps: macTV),
         ]),

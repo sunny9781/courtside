@@ -29,6 +29,21 @@ enum class VodKind { MOVIE, SERIES }
 
 data class VodCategory(val id: String, val name: String, val kind: VodKind) {
     val key: String get() = kind.name + ":" + id
+    /** 3.23 (Sunny): the name as shown, without "Movies" / "Series" (the tab already says it): "Kurdish Movies" → Kurdish. */
+    val label: String by lazy(LazyThreadSafetyMode.PUBLICATION) { vodLabel(name, kind) }
+}
+
+private val movieWords = Regex("""(?i)(?<![\p{L}\p{N}])(movies?|films?|filmes?|pel[ií]culas?|vod)(?![\p{L}\p{N}])""")
+private val seriesWords = Regex("""(?i)(?<![\p{L}\p{N}])(tv[\s-]*series|tv[\s-]*shows|s[eé]ries?|shows)(?![\p{L}\p{N}])""")
+private val leftovers = Regex("""^[\s\-–—|:•·,/]+|[\s\-–—|:•·,/]+$""")
+
+/** A category's name without the tab's own word, and without the dashes or bars left around it; never empty. */
+fun vodLabel(name: String, kind: VodKind): String {
+    val cut = name.replace(if (kind == VodKind.MOVIE) movieWords else seriesWords, " ")
+        .replace(Regex("""\(\s*\)|\[\s*]"""), " ")
+        .replace(Regex("""\s*([\-–—|:])\s*([\-–—|:]\s*)+"""), " $1 ")
+        .replace(leftovers, "").replace(Regex("""\s+"""), " ").trim()
+    return if (cut.length < 2 || cut.none(Char::isLetterOrDigit)) name else cut
 }
 
 /** A film or a show, as listed in a category. `url`: an M3U film's own address (contains the login). */
@@ -370,7 +385,7 @@ class VodStore(private val context: Context, private val scope: CoroutineScope, 
     private var hiddenKeys: Set<String> = emptySet()
 
     fun setHidden(cats: List<VodCategory>, hide: Boolean) {
-        val now = if (hide) hidden + cats.associate { it.key to it.name } else hidden - cats.map { it.key }.toSet()
+        val now = if (hide) hidden + cats.associate { it.key to it.label } else hidden - cats.map { it.key }.toSet()
         applyHidden(now)
         if (hide && selected in cats.map { it.key }) selected = null
         prefs.edit().putString("hidden.$ownerKey", JSONObject(now as Map<*, *>).toString()).apply()
