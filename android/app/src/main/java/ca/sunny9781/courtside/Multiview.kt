@@ -583,6 +583,19 @@ private fun TilePanel(model: AppModel, panel: MvPanel, open: (MvPanel) -> Unit, 
                     }
                 }
             } else {
+                // 3.15: streams watched before (multiview's included), most recent first.
+                val history = model.historyForMultiview()
+                if (history.isNotEmpty()) heading("rh", "Recently watched")
+                for (r in history) {
+                    val mod = firstMod()
+                    item(key = "r:${r.channel.id}") {
+                        PanelRow(mod, r.gameTitle ?: r.channel.name, if (r.gameTitle != null) r.channel.name else null,
+                            dot = r.channel.id) {
+                            close()
+                            model.alongsideFromHistory(r, target)
+                        }
+                    }
+                }
                 for (sport in model.home.scoreSports) {
                     val live = model.games(sport).filter { it.state == GameState.LIVE && !it.isChannel }
                     if (live.isEmpty()) continue

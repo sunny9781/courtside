@@ -1059,9 +1059,19 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         if (previous != null && now - watchingSince >= 5000) {
             watched.removeAll { it.channel.id == previous.channel.id }
             watched.add(0, previous)
-            while (watched.size > 8) watched.removeAt(watched.size - 1)
+            while (watched.size > HISTORY_SIZE) watched.removeAt(watched.size - 1)
         }
         watchingSince = now
+    }
+
+    /**
+     * Multiview (3.15, Sunny): every stream that plays in a tile goes into the history straight away, so after
+     * leaving multiview each one can be flipped back to or added to multiview again.
+     */
+    private fun noteInHistory(item: NowPlaying) {
+        watched.removeAll { it.channel.id == item.channel.id }
+        watched.add(0, item)
+        while (watched.size > HISTORY_SIZE) watched.removeAt(watched.size - 1)
     }
 
     fun clearWatched() { watched.clear() }
@@ -1354,6 +1364,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 val second = candidates.firstOrNull() ?: run { notice = "No other stream for this game"; return@launch }
                 if (nowPlaying != null) { lastPlayedChannelId = first.channel.id; nowPlaying = null }
                 pinned = first
+                noteInHistory(first)
                 tiles = listOf(Tile(first, gameIdFor(first), 0), Tile(NowPlaying(second.channel, null, emptyList()), gameId, 1))
                 soundTile = 0
                 bigTile = null
@@ -1411,6 +1422,25 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /**
+     * A stream from the history (3.15): beside the one playing (Watch alongside), or as a new tile while multiview is
+     * open. Its game, when it still lists that channel, comes along (score on the tile, its other streams).
+     */
+    fun alongsideFromHistory(item: NowPlaying, target: Int? = null) {
+        val gameId = gameIdFor(item)
+        if (multiview) { placeTile(target, gameId, item.channel); return }
+        val pick = channelMatch(item.channel)
+        if (!canWatchAlongside) { notice = "Multiview is off in Settings › Playback"; return }
+        if (item.channel.id == (nowPlaying ?: pinned)?.channel?.id) { notice = "${item.channel.name} is already playing"; return }
+        watchAlongside(gameId, pick)
+    }
+
+    /** The history, minus what multiview is playing (for its browser panel). */
+    fun historyForMultiview(): List<NowPlaying> {
+        val playing = tiles.map { it.item.channel.id }.toSet()
+        return watched.filter { it.channel.id !in playing }
+    }
+
     /** From a browse panel: a new tile (`target` null) or tile `target` replaced, with a game's best stream or a channel. */
     fun placeTile(target: Int?, gameId: String?, channel: Channel?) {
         val pick = channel?.let { channelMatch(it) }
@@ -1436,6 +1466,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         val item = NowPlaying(m.channel, game?.title, lineupFor(gameId, m.channel))
         tiles = tiles.mapIndexed { j, t -> if (j == i) Tile(item, gameId, slot) else t }
         recent.add(m.channel.id)
+        noteInHistory(item)
         tileFallback[slot]?.cancel()
         pauseDownloads()
         if (slot == 0) {
@@ -1596,5 +1627,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     companion object {
         /** Most multiview tiles at once (3.9, Sunny). */
         const val MAX_TILES = 4
+        /** Streams kept in the history (full screen's recently watched strip). */
+        const val HISTORY_SIZE = 12
     }
 }

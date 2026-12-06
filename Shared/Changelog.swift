@@ -74,6 +74,10 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.15", date: "2026-12-06", time: "15:20", title: "Multiview streams in your history", changes: [
+            Change(text: "Every stream you watch in multiview goes into your recently watched list (full screen, centre button), so you can flip back to any of them after leaving multiview.", apps: android),
+            Change(text: "Hold the centre button on a recently watched stream to watch it alongside the one playing. In multiview, Add stream and Replace with list your recently watched streams first.", apps: android),
+        ]),
         Release(version: "3.14", date: "2026-12-06", time: "15:00", title: "Bigger multiview tiles", changes: [
             Change(text: "Multiview uses nearly the whole screen: no title bar or key hints, and only a thin gap between streams. Each tile shows its channel and quality on the video, and Add stream is a small button at the bottom (with three tiles, the empty fourth spot).", apps: android),
         ]),
