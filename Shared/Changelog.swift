@@ -74,6 +74,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.4", date: "2026-12-06", time: "11:03", title: "Tips in panels", changes: [
+            Change(text: "On the TV, Settings › Tips is grouped into a panel for each screen, like the Mac, with what to press on the left and what it does beside it, instead of one long list.", apps: tvAndroid),
+        ]),
         Release(version: "3.3", date: "2026-12-05", time: "15:18", title: "Tidier iPhone screens, steadier multiview", changes: [
             Change(text: "Watch alongside no longer gives up when the provider still counts a stream you just left: it asks again every few seconds for up to 45 seconds before saying no connection is free.", apps: all),
             Change(text: "Game screens list the streams straight away, without the score at the top (Home's cards already show it).", apps: ios),

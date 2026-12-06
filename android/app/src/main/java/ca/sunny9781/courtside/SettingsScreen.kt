@@ -1,5 +1,6 @@
 package ca.sunny9781.courtside
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -9,6 +10,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -255,13 +257,25 @@ private fun Changelog(model: AppModel) {
     }
 }
 
-/** Shortcuts that aren't obvious, by screen. Rows take focus (they do nothing) so the remote can scroll through them. */
+/** Shortcuts that aren't obvious, one panel per screen (like the Mac): what to press on the left, what it does beside
+ *  it. Rows take focus (they do nothing) so the remote can scroll through them. */
 @Composable
 private fun TipsSection() {
     for (group in Tips.tv) {
-        Label(group.title.uppercase(), size = 10.sp, weight = FontWeight.Bold, color = Theme.muted,
-            modifier = Modifier.padding(start = 10.dp, top = 8.dp))
-        for (tip in group.tips) Action(tip.how, tip.what) {}
+        Column(Modifier.fillMaxWidth().padding(bottom = 8.dp)
+            .clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
+            .background(Theme.card).padding(6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Label(group.title, size = 15.sp, weight = FontWeight.Bold, color = Theme.text,
+                modifier = Modifier.padding(start = 10.dp, top = 4.dp, bottom = 4.dp))
+            for (tip in group.tips) TvButton(onClick = {}, modifier = Modifier.fillMaxWidth()) { focused ->
+                Row(Modifier.padding(horizontal = 10.dp, vertical = 7.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                    Label(tip.how, size = 13.sp, weight = FontWeight.SemiBold, color = if (focused) Theme.bg else Theme.text,
+                        maxLines = 3, modifier = Modifier.width(170.dp))
+                    Label(tip.what, size = 11.sp, color = if (focused) Theme.bg.copy(alpha = 0.8f) else Theme.soft,
+                        maxLines = 5, modifier = Modifier.weight(1f))
+                }
+            }
+        }
     }
 }
 
