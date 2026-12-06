@@ -65,4 +65,9 @@ jobs:
           if [ "${{ matrix.app }}" = tv ]; then
             test -d build/Build/Products/Debug-appletvos/CourtsideTV.app/PlugIns/CourtsideTopShelf.appex
             echo "Top Shelf add-on is inside the Apple TV app."
+            # 3.5: the add-on must be a plain app-extension target (starts through NSExtensionMain). The old
+            # tv-app-extension type linked TVExtensionMain, and the Apple TV ended the add-on at once (exit code 3).
+            if grep -q "tv-app-extension" Courtside.xcodeproj/project.pbxproj; then
+              echo "::error::CourtsideTopShelf must stay com.apple.product-type.app-extension"; exit 1
+            fi
           fi

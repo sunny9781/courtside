@@ -126,6 +126,10 @@ Read this at the start of a session. Keep it short and current.
   (plain text, never hashValue). NSExtensionPrincipalClass moved first in the NSExtension dict (forum report: otherwise
   the extension can end at once). If it still shows the plain picture: restart the Apple TV once (clears HeadBoard's
   cache), then check Console for "CourtsideShelf".
+- 3.5 real cause (Console, 2026-12-06): the add-on process started and exited with code 3 ("termination reported by
+  launchd (0, 0, 768)") ~6 ms later, before any CourtsideShelf log; HeadBoard: "Failed to acquire assertion…must have
+  pid", then "unchanged". The target was `com.apple.product-type.tv-app-extension`, linked with `-e _TVExtensionMain`.
+  Now `com.apple.product-type.app-extension` (`-e _NSExtensionMain`); check.yml fails if tv-app-extension comes back.
 
 ## 2.9 (2026-11-20, broken Mac 2.5)
 - Mac 2.5 (mac-115) was published without Contents/MacOS/Courtside: a Changelog.swift typo failed the build, and

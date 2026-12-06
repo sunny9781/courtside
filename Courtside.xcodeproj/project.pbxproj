@@ -239,7 +239,7 @@
 			name = CourtsideTopShelf;
 			productName = CourtsideTopShelf;
 			productReference = C0A600000000000000000001 /* CourtsideTopShelf.appex */;
-			productType = "com.apple.product-type.tv-app-extension";
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 

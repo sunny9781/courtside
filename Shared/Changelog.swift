@@ -74,6 +74,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.5", date: "2026-12-06", time: "11:45", title: "Top Shelf starts", changes: [
+            Change(text: "Top Shelf: the add-on that fills it with today's games was being closed by the Apple TV the moment it started, so only the plain Courtside picture ever showed. It's now built the standard way and should start properly.", apps: tv),
+        ]),
         Release(version: "3.4", date: "2026-12-06", time: "11:03", title: "Tips in panels", changes: [
             Change(text: "On the TV, Settings › Tips is grouped into a panel for each screen, like the Mac, with what to press on the left and what it does beside it, instead of one long list.", apps: tvAndroid),
         ]),
