@@ -169,7 +169,7 @@ struct TopBar: View {
             // Tabs in the middle of the bar.
             HStack(spacing: 10) {
                 TopTab(title: "Home", symbol: nil, selected: onHome) { go(.home) }
-                TopTab(title: "EPG", symbol: "tv", selected: route == .guide) { go(.guide) }
+                TopTab(title: "EPG", symbol: "list.bullet.rectangle", selected: route == .guide) { go(.guide) }
                 TopTab(title: "Settings", symbol: "slider.horizontal.3", selected: route == .settings) { go(.settings) }
             }
 
