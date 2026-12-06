@@ -74,8 +74,12 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
-        Release(version: "3.26", date: "2026-12-06", time: "16:47", title: "EPG remembers the channel you flipped to", changes: [
+        Release(version: "3.27", date: "2026-12-06", time: "16:55", title: "EPG remembers the channel you flipped to", changes: [
             Change(text: "EPG: after flipping channels with up/down in full screen, Back now lands on the channel you were just watching, even when it's far down the list, instead of the one you first opened.", apps: tvAndroid),
+        ]),
+        Release(version: "3.26", date: "2026-12-06", time: "16:50", title: "One switch for adult content", changes: [
+            Change(text: "Settings › Hidden › Hide adult content: one switch that hides or shows every adult category and channel in the EPG, game streams and search. It's on to start with. Adult categories that had been put in Hidden automatically go back out of that list, since the switch covers them now.", apps: all),
+            Change(text: "Settings › Hidden › Hide adult content: one switch that hides or shows every adult category and channel in the EPG, game streams and search, and adult movie and series categories in Movies and TV Shows (it replaces the switch that was in Movies & Shows). Adult categories that had been put in Hidden automatically go back out of that list, since the switch covers them now.", apps: android),
         ]),
         Release(version: "3.25", date: "2026-12-06", time: "16:45", title: "A guide icon for the EPG tab", changes: [
             Change(text: "The EPG tab's icon is now a list, like a TV guide, instead of a television.", apps: everywhere),

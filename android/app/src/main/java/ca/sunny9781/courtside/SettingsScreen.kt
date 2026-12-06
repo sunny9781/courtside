@@ -191,14 +191,11 @@ private fun PlaybackSection(model: AppModel) {
 }
 
 /** What used a connection to the provider, newest first: to see what caused 2/2 when only one thing plays. */
-/** Movies & Shows (3.1): the tab itself, adult categories, Continue watching and the saved lists. */
+/** Movies & Shows (3.1): the tab itself, Continue watching and the saved lists. */
 @Composable
 private fun MoviesSection(model: AppModel) {
     val s = model.settings
     Toggle("Show Movies & Shows", "Your provider's films and series, in two tabs of their own (Movies, TV Shows) beside the EPG.", s.vodTab) { s.vodTab = it }
-    Toggle("Hide adult categories", "Leaves adult movie and series categories out of the lists and search.", s.vodHideAdult) {
-        s.vodHideAdult = it; model.vod.hideAdultChanged()
-    }
     var cleared by remember { mutableStateOf(false) }
     Action(if (cleared) "Cleared" else "Clear Continue watching", "Forgets where you stopped in every film and episode on this device.") {
         model.vod.progress.clear(); cleared = true
@@ -318,12 +315,14 @@ private fun Hidden(model: AppModel) {
     val cats = model.hiddenCategoryNames()
     val chans = model.hiddenChannelNames()
     val vodCats = model.vod.hidden.entries.sortedBy { it.value.lowercase() }
+    Toggle("Hide adult content", "Leaves adult categories and channels out of the EPG, game streams, search, Movies and TV Shows. Turn off to show them.",
+        s.hideAdultContent) { model.setAdultHidden(it) }
     if (sports.isEmpty() && leagues.isEmpty() && cats.isEmpty() && chans.isEmpty() && vodCats.isEmpty()) {
         Label("Nothing is hidden. Hold the select button on a sport or league on Home, or a category or channel in the EPG, and choose Hide.",
             size = 13.sp, color = Theme.muted, maxLines = 3, modifier = Modifier.padding(10.dp))
         return
     }
-    Label("Click one to show it again. A hidden sport is switched off: no scores are fetched and nothing is matched for it. Categories with \"adult\" in the name start out here.", size = 11.sp, maxLines = 3, color = Theme.muted, modifier = Modifier.padding(horizontal = 10.dp))
+    Label("Click one to show it again. A hidden sport is switched off: no scores are fetched and nothing is matched for it.", size = 11.sp, maxLines = 3, color = Theme.muted, modifier = Modifier.padding(horizontal = 10.dp))
     if (sports.isNotEmpty() || leagues.isNotEmpty()) {
         Label("SPORTS", size = 10.sp, weight = FontWeight.Bold, color = Theme.muted, modifier = Modifier.padding(start = 10.dp, top = 8.dp))
         for (sport in sports) Action(sport.title, null, value = "Show") { model.setSportHidden(sport, false) }

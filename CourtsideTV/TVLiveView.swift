@@ -656,7 +656,7 @@ struct TVGuideChannels: View, Equatable {
                 }
             }
             // Back from full screen: focus goes back to the channel you were watching, the one you flipped to with
-            // up/down included (3.26: scrolled into view first, since a row far down the list isn't built yet).
+            // up/down included (3.27: scrolled into view first, since a row far down the list isn't built yet).
             .onChange(of: model.nowPlaying == nil) {
                 guard model.nowPlaying == nil, let id = model.lastPlayedChannelID, channels.contains(where: { $0.id == id }) else { return }
                 Task { @MainActor in
