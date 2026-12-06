@@ -71,7 +71,7 @@ jobs:
         if: steps.skip.outputs.run == 'yes' && matrix.app == 'tv'
         run: |
           xcodebuild -project Courtside.xcodeproj -scheme CourtsideTV -configuration Release \
-            -destination 'generic/platform=tvOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build > rel.log 2>&1 || tail -30 rel.log
+            -destination 'generic/platform=tvOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build > rel.log 2>&1; grep -o -- "-e _[A-Za-z]*" rel.log | sort -u || tail -30 rel.log
           for cfg in Debug Release; do
             X=build/Build/Products/$cfg-appletvos/CourtsideTV.app/PlugIns/CourtsideTopShelf.appex
             echo "===== $cfg"; ls -la "$X"
@@ -79,6 +79,15 @@ jobs:
             B="$X/CourtsideTopShelf"
             otool -l "$B" | grep -A3 -E "LC_MAIN|LC_BUILD_VERSION" || true
             otool -L "$B"
-            nm -m "$B" | grep -iE "ContentProvider|NSExtensionMain| _main" | head -20
-            otool -oV "$B" | grep -iE "name 0x|_TtC" | head -20
+            echo "-- entry / extension symbols"; nm -m "$B" | grep -E "NSExtension|_main$|_main |EXExtension|ExtensionFoundation" || true
+            nm -n "$B" | grep -v " U " | awk '{print $1, $3}' > syms.txt
+            ENTRY=$(otool -l "$B" | awk '/LC_MAIN/{f=1} f&&/entryoff/{print $2; exit}')
+            python3 -c "
+          import sys
+          e=0x100000000+int(sys.argv[1]); best=None
+          for l in open('syms.txt'):
+              a,n=l.split()[0],l.split()[-1]
+              if int(a,16)<=e: best=(a,n)
+          print('entry', hex(e), 'in', best)" "$ENTRY"
+            grep -E "Ld .*CourtsideTopShelf" -A2 rel.log build.log 2>/dev/null | head -5 || true
           done
