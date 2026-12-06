@@ -38,7 +38,11 @@ import kotlinx.coroutines.delay
  * through the category.
  */
 @Composable
-fun EpgScreen(model: AppModel) {
+fun EpgScreen(model: AppModel, shown: Boolean = true) {
+    // 3.9: the page stays composed after you first open it (and a moment after the channels load), hidden while
+    // another tab is on screen, so switching to the EPG is instant like the Apple TV app. Hidden, it takes no keys,
+    // no Back and no focus.
+    val shownNow by rememberUpdatedState(shown)
     val s = model.settings
     if (model.channels.isEmpty()) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -211,6 +215,12 @@ fun EpgScreen(model: AppModel) {
     // first thing on screen (the EPG time at the top) for a moment. An invisible spot in the category column holds it
     // instead until the new rows are there.
     val holder = remember { androidx.compose.ui.focus.FocusRequester() }
+    val sideHad = remember { BooleanArray(1) }
+    // Shown again (kept from before): nothing on this page has focus yet, as when it was first composed.
+    LaunchedEffect(shown) { if (shown && !sideHad[0]) model.sideFocused = false }
+    // Hidden while something on it still had focus (another tab opened without going through the rail): the rail.
+    val pageHad = remember { BooleanArray(1) }
+    LaunchedEffect(shown) { if (!shown && pageHad[0]) model.focusMoves.tryEmit("tabs") }
     val holding = remember { BooleanArray(1) }
     var focusAfterMove by remember { mutableStateOf<String?>(null) }
     // Moving through the categories shows a category's channels once you stop on it, so passing several doesn't
@@ -249,14 +259,14 @@ fun EpgScreen(model: AppModel) {
         holding[0] = false
     }
     // Back in the categories: out of the group you're in. From the channels, Back goes to the categories first.
-    BackHandler(enabled = model.guidePath.isNotEmpty() && model.nowPlaying == null && model.sideFocused) { up() }
+    BackHandler(enabled = shown && model.guidePath.isNotEmpty() && model.nowPlaying == null && model.sideFocused) { up() }
     // Back on a scrubbed guide: back to now first, staying on the channel.
-    BackHandler(enabled = shift > 0 && model.nowPlaying == null && !model.sideFocused) { shift = 0 }
+    BackHandler(enabled = shown && shift > 0 && model.nowPlaying == null && !model.sideFocused) { shift = 0 }
     // A typed filter goes first (composed after the one above, so it wins): Back clears it, then works as before.
-    BackHandler(enabled = search.isNotEmpty() && model.nowPlaying == null && model.sideFocused) { clearFilter() }
+    BackHandler(enabled = shown && search.isNotEmpty() && model.nowPlaying == null && model.sideFocused) { clearFilter() }
     val sideTarget by rememberUpdatedState(listOf("cat:$categoryTarget", "cat:${level.firstOrNull()?.let { key(it) }}"))
     LaunchedEffect(Unit) {
-        model.focusMoves.collect { m -> if (m == "side") sideTarget.firstOrNull { cats.focus(it) } }
+        model.focusMoves.collect { m -> if (m == "side" && shownNow) sideTarget.firstOrNull { cats.focus(it) } }
     }
 
     // Back from full screen: focus goes back to the channel you were watching (the one you flipped to, if it's in
@@ -284,15 +294,18 @@ fun EpgScreen(model: AppModel) {
         if (playing != null) model.play(ch, null, lineup, from = "epg") else model.pin(ch, null, lineup)
     }
 
-    Row(Modifier.fillMaxSize().padding(end = Theme.margin)
+    Row(Modifier.fillMaxSize().padding(end = Theme.margin).onFocusChanged { pageHad[0] = it.hasFocus }
         .enterAt { if (justBack()) rows[returnRow()] else cats["cat:$categoryTarget"] },
         horizontalArrangement = Arrangement.spacedBy(18.dp)) {
         Box(Modifier.width(CATEGORY_WIDTH).fillMaxHeight()) {
         // Holds focus while the rows change (see go()); it can't be reached with the remote.
         Box(Modifier.size(1.dp).focusRequester(holder).focusProperties { canFocus = holding[0] }
             .focusable())
-        LazyColumn(Modifier.width(CATEGORY_WIDTH).fillMaxHeight().padding(bottom = topInset(model)).leftPanel(model)
-            .onFocusChanged { model.sideFocused = it.hasFocus }
+        LazyColumn(Modifier.width(CATEGORY_WIDTH).fillMaxHeight().padding(bottom = topInset(model)).then(if (shown) Modifier.leftPanel(model) else Modifier)
+            .onFocusChanged {
+                // Joining the screen hidden (kept for later) mustn't clear the flag for the page that's showing.
+                if (shownNow || it.hasFocus || sideHad[0]) { model.sideFocused = it.hasFocus; sideHad[0] = it.hasFocus }
+            }
             .flushOn(settle, androidx.compose.ui.focus.FocusDirection.Right).enterAt { if (justBack()) rows[returnRow()] else cats["cat:$categoryTarget"] },
             verticalArrangement = Arrangement.spacedBy(3.dp), contentPadding = PaddingValues(vertical = 8.dp)) {
             // One search for categories and channels; results show on the right.
