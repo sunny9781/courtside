@@ -74,6 +74,12 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.6", date: "2026-12-06", time: "12:30", title: "Faster movies, a TV Shows tab", changes: [
+            Change(text: "Movie categories open much faster: only the category you stop on is asked for (not every one you scroll past), and the whole list downloads once in the background, after which every category and search are instant. It's kept for a day.", apps: android),
+            Change(text: "TV shows have their own tab (TV Shows) next to Movies, with their own categories, search and Continue watching. Each tab only shows when your provider has them.", apps: android),
+            Change(text: "Movies and shows in each category are sorted newest release first (then the most recently added).", apps: android),
+            Change(text: "While a film or episode plays, the controls show its picture and sound: resolution, HDR, frame rate, video format and audio (Stereo, 5.1 Dolby, AAC…).", apps: android),
+        ]),
         Release(version: "3.5", date: "2026-12-06", time: "11:45", title: "Top Shelf starts", changes: [
             Change(text: "Top Shelf: the add-on that fills it with today's games was being closed by the Apple TV the moment it started, so only the plain Courtside picture ever showed. It's now built the standard way and should start properly.", apps: tv),
         ]),

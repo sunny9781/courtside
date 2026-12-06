@@ -121,8 +121,8 @@ private fun PhoneShell(model: AppModel) {
             model.tab == Tab.HOME && model.openGameId != null -> model.closeGame()
             model.tab == Tab.EPG && PhoneUi.epgPath.isNotEmpty() -> PhoneUi.epgPath = PhoneUi.epgPath.dropLast(1)
             // Movies & Shows (3.1): a page → its list; a list → the categories.
-            model.tab == Tab.MOVIES && model.vod.detail != null -> model.vod.closeDetail()
-            model.tab == Tab.MOVIES && model.vod.selected != null -> model.vod.selected = null
+            model.tab.vodKind != null && model.vod.detail != null -> model.vod.closeDetail()
+            model.tab.vodKind != null && model.vod.selected != null -> model.vod.selected = null
             else -> model.tab = Tab.HOME
         }
     }
@@ -135,7 +135,7 @@ private fun PhoneShell(model: AppModel) {
         }
     }
     LaunchedEffect(full) { if (!full) PhoneUi.fullByRotation = false }
-    LaunchedEffect(model.vodTab) { if (!model.vodTab && model.tab == Tab.MOVIES) model.tab = Tab.HOME }
+    LaunchedEffect(model.vodTab, model.vod.hasMovies, model.vod.hasShows) { if (!model.showsTab(model.tab)) model.tab = Tab.HOME }
     // Full screen on a phone plays sideways (2.74), even with auto-rotate off. Full screen that came from turning the
     // phone sideways is left free, so turning it back upright still closes it. Tablets turn as they like.
     val activity = androidx.compose.ui.platform.LocalContext.current as? android.app.Activity
@@ -162,7 +162,7 @@ private fun PhoneShell(model: AppModel) {
                         }
                     }
                     Tab.EPG -> Column(Modifier.fillMaxSize()) { if (tablet) PinnedSlot(model); Box(Modifier.weight(1f)) { PhoneEpg(model) } }
-                    Tab.MOVIES -> Column(Modifier.fillMaxSize()) { if (tablet) PinnedSlot(model); Box(Modifier.weight(1f)) { PhoneMovies(model) } }
+                    Tab.MOVIES, Tab.SHOWS -> Column(Modifier.fillMaxSize()) { if (tablet) PinnedSlot(model); Box(Modifier.weight(1f)) { PhoneMovies(model, model.tab.vodKind ?: VodKind.MOVIE) } }
                     Tab.SETTINGS -> Column(Modifier.fillMaxSize()) { if (tablet) PinnedSlot(model); Box(Modifier.weight(1f)) { PhoneSettings(model) } }
                 }
                 // Channels or the guide refreshing: a bar along the bottom, just above the tabs (2.94).
@@ -212,14 +212,15 @@ private fun TabBar(model: AppModel) {
         Box(Modifier.fillMaxWidth().height(1.dp).background(Theme.border))
         Row(Modifier.fillMaxWidth().height(56.dp)) {
             val tabs = listOfNotNull(Tab.HOME to Icons.Filled.Home, Tab.EPG to Icons.Filled.Tv,
-                if (model.vodTab) Tab.MOVIES to Icons.Filled.Movie else null, Tab.SETTINGS to Icons.Filled.Tune)
+                Tab.MOVIES to Icons.Filled.Movie, Tab.SHOWS to Icons.Filled.VideoLibrary, Tab.SETTINGS to Icons.Filled.Tune)
+                .filter { model.showsTab(it.first) }
             for ((tab, icon) in tabs) {
                 val on = model.tab == tab
                 Column(Modifier.weight(1f).fillMaxHeight().clickable(remember { MutableInteractionSource() }, null) {
                     // Tapping Home again while in a game goes back to the games.
                     if (on && tab == Tab.HOME && model.openGameId != null) model.closeGame()
                     else if (on && tab == Tab.EPG) PhoneUi.epgPath = emptyList()
-                    else if (on && tab == Tab.MOVIES) { model.vod.detail = null; model.vod.selected = null }
+                    else if (on && tab.vodKind != null) { model.vod.detail = null; model.vod.selected = null }
                     model.tab = tab
                 }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                     Icon(icon, tab.title, tint = if (on) Theme.accent else Theme.muted, modifier = Modifier.size(24.dp))

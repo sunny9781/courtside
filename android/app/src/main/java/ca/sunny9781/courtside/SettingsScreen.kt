@@ -175,7 +175,7 @@ private fun PlaybackSection(model: AppModel) {
 @Composable
 private fun MoviesSection(model: AppModel) {
     val s = model.settings
-    Toggle("Show Movies & Shows", "Your provider's films and series, in a tab of their own beside the EPG.", s.vodTab) { s.vodTab = it }
+    Toggle("Show Movies & Shows", "Your provider's films and series, in two tabs of their own (Movies, TV Shows) beside the EPG.", s.vodTab) { s.vodTab = it }
     Toggle("Hide adult categories", "Leaves adult movie and series categories out of the lists and search.", s.vodHideAdult) {
         s.vodHideAdult = it; model.vod.hideAdultChanged()
     }
