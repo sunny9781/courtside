@@ -74,9 +74,15 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
-        Release(version: "3.11", date: "2026-12-06", time: "14:29", title: "Movie categories by country", changes: [
+        Release(version: "3.12", date: "2026-12-06", time: "14:29", title: "Movie categories by country", changes: [
             Change(text: "Movies and TV Shows: Countries is now a folder of countries, each with its own categories (India › Hindi, Punjabi, Tamil…). Categories are placed by their language or country wherever it is in the name (\"Movies - Kannada\", \"TR - Diziler\", \"Series - KR\", \"Movies - Brazil\"), for movies and shows alike.", apps: android),
             Change(text: "Holding select on a category (press and hold on a phone) opens the same menu as in the EPG: Add to or Remove from Favourites, and Hide. Holding a folder can hide all of it. Hidden categories come back from Settings › Hidden.", apps: android),
+        ]),
+        Release(version: "3.11", date: "2026-12-06", time: "14:25", title: "Simpler Home", changes: [
+            Change(text: "The Home tab's icon is now a court instead of a house, so it reads as games and scores.", apps: android),
+            Change(text: "On TV, Home no longer has a league menu beside the sports (NBA, NCAA…): a sport shows all its leagues one under the other, each set apart by a faint line with its logo and name in the middle.", apps: android),
+            Change(text: "To hide a league, hold select on one of its score cards (Settings › Hidden brings it back).", apps: android),
+            Change(text: "While Home is loading, the highlight starts on the top sport instead of the bottom one.", apps: android),
         ]),
         Release(version: "3.10", date: "2026-12-06", time: "13:45", title: "Multiview: up to 4 streams", changes: [
             Change(text: "Multiview holds up to four streams: two side by side, three or four in a 2×2 grid. Add stream, under the tiles, opens a panel of live games, favourite channels and every channel category; your pick joins as a new tile and nothing else closes. Your plan's connection limit still applies (two at most on Lite devices).", apps: android),
