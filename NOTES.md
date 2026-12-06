@@ -34,6 +34,14 @@ Read this at the start of a session. Keep it short and current.
 - Scores still come from ESPN directly during closed testing; plan: move them behind our own small server and switch
   that to a licensed API before production. Full plan: claude.ai project doc `claude/gridlinetv-plan.md`.
 
+## 3.26 Adult content switch (all apps, Sunny 2026-12-06)
+- Settings › Hidden › Hide adult content (default on): `applyFilters` drops live categories and channels whose name
+  matches `Adult.matches` (Android Adult.kt) / `AppModel.isAdult` (Swift); same word list (adult, xxx, 18+, porn,
+  erotic; "adult swim" excepted), keep them in step. Android's Movies & Shows uses the same switch
+  (`settings.hideAdultContent`, replaces `vodHideAdult`; `AppModel.setAdultHidden`). Apple: `Prefs.hideAdultContent`,
+  views write it via @AppStorage + `model.adultContentChanged()`.
+- The old auto-hide (adult categories put in Hidden once, `adultHandled`) is gone; those ids leave Hidden once.
+
 ## 3.21 MAC portal login (Android only, Sunny 2026-12-06: "try it, remove it if it doesn't work")
 - Stalker / Ministra portals (MAG boxes): portal address + MAC. All in `Stalker.kt`; account = `Credentials` kind
   "stalker", server = portal, username = MAC (normalised 00:1A:79:…), password "". `noConnectionCount` = M3U or portal.
@@ -134,7 +142,7 @@ Read this at the start of a session. Keep it short and current.
   places → country folder, genres, sports, services, quality, generic. Checked first, old rules stay as the backup.
   Order: Sports, Countries, 4K & 3D, Services, Genres. Hold menu › Move to folder (`vod.moved`, prefs `moved.<owner>`).
   To fix a wrong folder: add the word to the script, rerun it, ship. EPG grouping doesn't use it (yet).
-- 3.26: `VodCategory.label` (`vodLabel`) drops Movies/Series words and leftover dashes for display and A–Z; folders
+- 3.27: `VodCategory.label` (`vodLabel`) drops Movies/Series words and leftover dashes for display and A–Z; folders
   still read the full name. `numberStem` uses the words before the first number ("Server 1 NEW" → server).
 
 ## 2.98 Smooth exit from multiview (all apps, Sunny)
