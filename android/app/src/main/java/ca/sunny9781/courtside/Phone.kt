@@ -211,7 +211,7 @@ private fun TabBar(model: AppModel) {
     Column(Modifier.fillMaxWidth().background(Theme.sidebar)) {
         Box(Modifier.fillMaxWidth().height(1.dp).background(Theme.border))
         Row(Modifier.fillMaxWidth().height(56.dp)) {
-            val tabs = listOfNotNull(Tab.HOME to Icons.Filled.Home, Tab.EPG to Icons.Filled.Tv,
+            val tabs = listOfNotNull(Tab.HOME to CourtIcon, Tab.EPG to Icons.Filled.Tv,
                 Tab.MOVIES to Icons.Filled.Movie, Tab.SHOWS to Icons.Filled.VideoLibrary, Tab.SETTINGS to Icons.Filled.Tune)
                 .filter { model.showsTab(it.first) }
             for ((tab, icon) in tabs) {

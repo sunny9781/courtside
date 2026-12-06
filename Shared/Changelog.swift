@@ -74,6 +74,12 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.11", date: "2026-12-06", time: "14:25", title: "Simpler Home", changes: [
+            Change(text: "The Home tab's icon is now a court instead of a house, so it reads as games and scores.", apps: android),
+            Change(text: "On TV, Home no longer has a league menu beside the sports (NBA, NCAA…): a sport shows all its leagues one under the other, each set apart by a faint line with its logo and name in the middle.", apps: android),
+            Change(text: "To hide a league, hold select on one of its score cards (Settings › Hidden brings it back).", apps: android),
+            Change(text: "While Home is loading, the highlight starts on the top sport instead of the bottom one.", apps: android),
+        ]),
         Release(version: "3.10", date: "2026-12-06", time: "13:45", title: "Multiview: up to 4 streams", changes: [
             Change(text: "Multiview holds up to four streams: two side by side, three or four in a 2×2 grid. Add stream, under the tiles, opens a panel of live games, favourite channels and every channel category; your pick joins as a new tile and nothing else closes. Your plan's connection limit still applies (two at most on Lite devices).", apps: android),
             Change(text: "Hold select on a tile: Replace with another game or channel (the same browser), Add another stream, or Remove tile. With three or four, Remove takes out just that tile and the rest play on.", apps: android),
