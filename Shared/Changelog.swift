@@ -74,6 +74,11 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.28", date: "2026-12-06", time: "17:10", title: "No EPG time in the side panel", changes: [
+            Change(text: "The side panel no longer shows when the EPG was last refreshed; it only shows \"EPG…\" while it refreshes. Settings › Updates still has the time.", apps: tvAndroid),
+            Change(text: "The EPG refresh button at the top is just \"EPG ⟳\" now, without the time. Settings › Updates still has it.", apps: mac),
+            Change(text: "Home's refresh button says \"Refresh\" instead of the last update time.", apps: android),
+        ]),
         Release(version: "3.27", date: "2026-12-06", time: "16:55", title: "Shorter category names", changes: [
             Change(text: "Movies and TV Shows drop the word the tab already says from category names, with the dashes around it: \"Series-Action\" shows as Action, \"Kurdish Movies\" as Kurdish, \"Movies - Brazil\" as Brazil. Folders still sort by the full names, and the A–Z order follows the shorter ones.", apps: android),
             Change(text: "TV Shows: \"Server 1 NEW\" goes in the Server folder with Server 1, 2 and 3. \"Netherland Series\" goes under Countries › Netherlands, \"Ramadan Series\" under Countries › Arabic, and \"Series-News\" under Genres.", apps: android),

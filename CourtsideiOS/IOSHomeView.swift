@@ -297,30 +297,6 @@ struct IOSGamesList: View {
         autoSport = sport
     }
 
-    /// When channels were last downloaded (tap to refresh), on the right.
-    private var statusRow: some View {
-        HStack {
-            Spacer()
-            if model.downloadingChannels {
-                HStack(spacing: 6) {
-                    ProgressView().controlSize(.small)
-                    Text("Downloading channels…")
-                }
-                .font(.caption)
-                .foregroundStyle(Theme.muted)
-            } else if let saved = model.savedAt {
-                Button {
-                    Task { await model.refresh(force: true) }
-                } label: {
-                    Label("Updated \(saved.formatted(date: .omitted, time: .shortened))", systemImage: "arrow.clockwise")
-                        .font(.caption)
-                        .foregroundStyle(Theme.muted)
-                }
-            }
-        }
-        .padding(.horizontal)
-    }
-
     // MARK: iPhone: controls at the bottom, laid out for the right thumb
 
     @State private var barWidth: CGFloat = 390
