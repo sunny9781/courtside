@@ -147,7 +147,7 @@ Read this at the start of a session. Keep it short and current.
 ## 3.3 (Sunny)
 - iPhone/iPad: no Finished chip (finished games back in their league sections, sorted last); no score card on the game
   screen. TVs/Mac/Android keep the 2.45 Finished entry.
-- Watch alongside (all Apple apps): 3.19 (Sunny) ignores the provider's in-use count (it said 2 of 2 with one
+- Watch alongside: 3.19 ignored the in-use count on all Apple apps; 3.23 keeps that on iPhone only (it said 2 of 2 with one
   stream on iPhone); only max >= 2 is required, the count is just logged. iPhone: refresh bar only, no text (3.19).
 
 ## 2.97 iPhone multiview (Sunny)
