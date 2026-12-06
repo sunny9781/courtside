@@ -53,6 +53,13 @@ Read this at the start of a session. Keep it short and current.
   plays by itself). Error: one reopen at the same spot, then a message. No casting, no PiP for films yet.
   MainActivity.onStop → `VodNow.pauseAndSave`. Logs name films/episodes by id only.
 - Not yet confirmed on devices. Possible next: hide single categories (hold), cast mp4 films, Apple apps, replays.
+- 3.6 (Sunny, testing a second provider): two tabs, `Tab.MOVIES` / `Tab.SHOWS` (`Tab.vodKind`, `model.showsTab`,
+  prefs `kinds.<owner>` = "m"/"s"); `vod.show(kind)` resets selected/detail/query when switching. Speed: `load(cat)`
+  sets `wanted`, and a queued category request is dropped when its turn comes if you've moved on (`fetch(skip)`).
+  `loadEverything(kind)` starts when a tab opens (after categories) in its own lane (`bigLane`, so at most 2 API
+  requests at once), fills every category's list and search. Lists sorted by `vodByRelease` (releaseDate/year,
+  else year at the end of the name, then `added`). Movie player: chips under the title from `mediaInfo` (resolution
+  by width or height, HDR, fps, codec, `Playback.soundLabel` + plain audio codec).
 
 ## 2.98 Smooth exit from multiview (all apps, Sunny)
 - Leaving with tile 2 (its sound, or Remove tile on tile 1) used to close tile 2 and reopen its stream on the main
