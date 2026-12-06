@@ -426,7 +426,7 @@ fun NavRail(model: AppModel) {
                 modifier = Modifier.fillMaxWidth().tracked(tabs, tab)) { focused ->
                 val color = if (focused) Theme.bg else if (model.tab == tab) Theme.accent else Theme.muted
                 Box(Modifier.fillMaxWidth().height(40.dp), contentAlignment = Alignment.Center) {
-                    Icon(when (tab) { Tab.HOME -> Icons.Filled.Home; Tab.EPG -> Icons.Filled.Tv; Tab.MOVIES -> Icons.Filled.Movie; Tab.SHOWS -> Icons.Filled.VideoLibrary; Tab.SETTINGS -> Icons.Filled.Tune },
+                    Icon(when (tab) { Tab.HOME -> CourtIcon; Tab.EPG -> Icons.Filled.Tv; Tab.MOVIES -> Icons.Filled.Movie; Tab.SHOWS -> Icons.Filled.VideoLibrary; Tab.SETTINGS -> Icons.Filled.Tune },
                         tab.title, tint = color, modifier = Modifier.size(20.dp))
                 }
             }

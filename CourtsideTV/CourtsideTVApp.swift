@@ -329,7 +329,7 @@ struct TVRail: View {
 
     private func symbol(_ tab: TVTab) -> String {
         switch tab {
-        case .home: return "house.fill"
+        case .home: return "sportscourt.fill"
         case .epg: return "tv"
         case .settings: return "slider.horizontal.3"
         }
