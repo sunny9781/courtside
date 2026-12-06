@@ -100,6 +100,11 @@ Read this at the start of a session. Keep it short and current.
   isn't foldered) / Streaming services / 4K & 3D (2+ members), then the rest by `NaturalOrder`. `vod.openFolders`.
   Favourites on top (hold select / long press; prefs `fav.<owner>` set of category keys; unset = the New releases
   categories, `VodGrouping.isNewReleases`).
+- 3.12: `VodGrouping.place` finds the country anywhere in the name: language words → country first ("Movies -
+  Kannada" → India; table in VodGrouping), then `Categories.country` (prefix), "XX - …" / "… - XX" codes, a country
+  after a dash. Countries › country (2+ categories) › categories (`Row.Folder` nests; `foldersOf`). Hold menu
+  (`holdPrompt`, the EPG's `HoldMenu`): Favourites / Hide; folder: hide all. Hidden per account: prefs
+  `hidden.<owner>` (key → name), filtered in `categoriesOf`, listed in Settings › Hidden.
 
 ## 2.98 Smooth exit from multiview (all apps, Sunny)
 - Leaving with tile 2 (its sound, or Remove tile on tile 1) used to close tile 2 and reopen its stream on the main

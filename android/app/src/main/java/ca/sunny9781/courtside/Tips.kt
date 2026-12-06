@@ -48,7 +48,7 @@ object Tips {
             tip("Back", "Leaves multiview; the game with the sound keeps playing."),
         )),
         Group("Movies & Shows", listOf(
-            tip("Hold select on a category", "Makes it a favourite (or not): favourites stay at the top. New releases start as one."),
+            tip("Hold select on a category", "Add to Favourites (they stay at the top; New releases starts as one) or Hide. On a folder: hide all of it."),
             tip("Left / Right while a film plays", "Back or forward 10 seconds; hold for 30. Select pauses."),
             tip("Up or Down while a film plays", "Shows the controls: picture and sound (resolution, HDR, 5.1…), audio language, subtitles and the next episode."),
             tip("Back while a film plays", "Hides the controls first, then closes the film. It carries on from there next time (Continue watching)."),
@@ -81,7 +81,7 @@ object Tips {
             tip("Drag the timeline sideways", "Scrubs through the schedule; Now brings it back."),
         )),
         Group("Movies & Shows", listOf(
-            tip("Press and hold a category", "Makes it a favourite (or not): favourites stay at the top. New releases start as one."),
+            tip("Press and hold a category", "Add to Favourites (they stay at the top; New releases starts as one) or Hide. On a folder: hide all of it."),
             tip("Tap a film while it plays", "Shows the controls: drag the bar to move through it, audio language and subtitles on the right."),
             tip("Continue watching", "Films and episodes carry on from where you stopped, from the top of the Movies or TV Shows tab."),
         )),

@@ -305,6 +305,10 @@ class VodStore(private val context: Context, private val scope: CoroutineScope, 
         hasMovies = kinds?.contains('m') ?: true
         hasShows = kinds?.contains('s') ?: true
         favouriteKeys = prefs.getStringSet("fav.$ownerKey", null)?.toSet()
+        applyHidden(runCatching {
+            val o = JSONObject(prefs.getString("hidden.$ownerKey", "{}") ?: "{}")
+            o.keys().asSequence().associateWith { o.optString(it) }
+        }.getOrDefault(emptyMap()))
         movieCategories = emptyList(); seriesCategories = emptyList(); categoriesLoaded = false; categoriesLoading = false
         lists = emptyMap(); listLoading = emptySet(); details = emptyMap(); detail = null; detailError = null
         selected = null; query = ""; everything = emptyMap(); everythingLoading = emptySet(); error = null; playing = null; wanted = null
@@ -346,7 +350,35 @@ class VodStore(private val context: Context, private val scope: CoroutineScope, 
         loadCategories()
     }
 
-    fun categoriesOf(k: VodKind) = if (k == VodKind.MOVIE) movieCategories else seriesCategories
+    /** A tab's categories, without the ones you've hidden (3.10). */
+    fun categoriesOf(k: VodKind): List<VodCategory> {
+        val all = if (k == VodKind.MOVIE) movieCategories else seriesCategories
+        if (hidden.isEmpty()) return all   // (reads the state, so screens follow hiding)
+        val h = hiddenKeys
+        shownCache[k]?.takeIf { it.first === all && it.second === h }?.let { return it.third }
+        return all.filter { it.key !in h }.also { shownCache[k] = Triple(all, h, it) }
+    }
+    private val shownCache = HashMap<VodKind, Triple<List<VodCategory>, Set<String>, List<VodCategory>>>()
+
+    /** 3.10: categories hidden with the hold menu, per account (key → name, for Settings › Hidden). */
+    var hidden by mutableStateOf<Map<String, String>>(emptyMap())
+        private set
+    private var hiddenKeys: Set<String> = emptySet()
+
+    fun setHidden(cats: List<VodCategory>, hide: Boolean) {
+        val now = if (hide) hidden + cats.associate { it.key to it.name } else hidden - cats.map { it.key }.toSet()
+        applyHidden(now)
+        if (hide && selected in cats.map { it.key }) selected = null
+        prefs.edit().putString("hidden.$ownerKey", JSONObject(now as Map<*, *>).toString()).apply()
+    }
+
+    fun unhide(key: String) {
+        val now = hidden - key
+        applyHidden(now)
+        prefs.edit().putString("hidden.$ownerKey", JSONObject(now as Map<*, *>).toString()).apply()
+    }
+
+    private fun applyHidden(now: Map<String, String>) { hidden = now; hiddenKeys = now.keys.toSet() }
 
     /** 3.8: the left panel's layout for a tab: New releases first, then folders (Genres, Countries…), then A–Z. */
     fun groupedOf(k: VodKind): VodGrouping.Result {

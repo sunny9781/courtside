@@ -309,7 +309,8 @@ private fun Hidden(model: AppModel) {
     val leagues = League.all.filter { it.id in s.hiddenLeagueSet && it.sport !in s.hiddenSportSet }
     val cats = model.hiddenCategoryNames()
     val chans = model.hiddenChannelNames()
-    if (sports.isEmpty() && leagues.isEmpty() && cats.isEmpty() && chans.isEmpty()) {
+    val vodCats = model.vod.hidden.entries.sortedBy { it.value.lowercase() }
+    if (sports.isEmpty() && leagues.isEmpty() && cats.isEmpty() && chans.isEmpty() && vodCats.isEmpty()) {
         Label("Nothing is hidden. Hold the select button on a sport or league on Home, or a category or channel in the EPG, and choose Hide.",
             size = 13.sp, color = Theme.muted, maxLines = 3, modifier = Modifier.padding(10.dp))
         return
@@ -327,6 +328,11 @@ private fun Hidden(model: AppModel) {
     if (chans.isNotEmpty()) {
         Label("CHANNELS", size = 10.sp, weight = FontWeight.Bold, color = Theme.muted, modifier = Modifier.padding(start = 10.dp, top = 8.dp))
         for ((id, name) in chans) Action(name, null, value = "Show") { model.setChannelHidden(id, false) }
+    }
+    // 3.10: Movies and TV Shows categories hidden with the hold menu.
+    if (vodCats.isNotEmpty()) {
+        Label("MOVIE AND TV SHOW CATEGORIES", size = 10.sp, weight = FontWeight.Bold, color = Theme.muted, modifier = Modifier.padding(start = 10.dp, top = 8.dp))
+        for ((key, name) in vodCats) Action(name, if (key.startsWith("SERIES:")) "TV Shows" else "Movies", value = "Show") { model.vod.unhide(key) }
     }
 }
 

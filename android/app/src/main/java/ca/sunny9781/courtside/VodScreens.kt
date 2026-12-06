@@ -46,32 +46,55 @@ private sealed class SideEntry(val key: String) {
     object Search : SideEntry(VodStore.SEARCH)
     /** 3.8: a thin line between Search and the categories. */
     object Divider : SideEntry("divider")
-    class Category(val cat: VodCategory, val inFolder: Boolean = false) : SideEntry(cat.key)
-    class Folder(val folder: VodGrouping.Row.Folder, val open: Boolean) : SideEntry(folder.key)
+    /** `depth`: how many folders it's in (each indents it a little more). */
+    class Category(val cat: VodCategory, val depth: Int = 0) : SideEntry(cat.key) { val inFolder get() = depth > 0 }
+    class Folder(val folder: VodGrouping.Row.Folder, val open: Boolean, val depth: Int = 0) : SideEntry(folder.key)
 }
 
 /** The categories as the left panel lists them: New releases, folders (their categories under them when open), the rest. */
 private fun categoryEntries(g: VodGrouping.Result, open: Set<String>): List<SideEntry> = buildList {
     g.top.forEach { add(SideEntry.Category(it)) }
-    for (row in g.rows) when (row) {
-        is VodGrouping.Row.Folder -> {
-            val isOpen = row.key in open
-            add(SideEntry.Folder(row, isOpen))
-            if (isOpen) row.cats.forEach { add(SideEntry.Category(it, inFolder = true)) }
+    fun addRows(rows: List<VodGrouping.Row>, depth: Int) {
+        for (row in rows) when (row) {
+            is VodGrouping.Row.Folder -> {
+                val isOpen = row.key in open
+                add(SideEntry.Folder(row, isOpen, depth))
+                if (isOpen) addRows(row.rows, depth + 1)
+            }
+            is VodGrouping.Row.Cat -> add(SideEntry.Category(row.cat, depth))
         }
-        is VodGrouping.Row.Cat -> add(SideEntry.Category(row.cat))
     }
+    addRows(g.rows, 0)
+}
+
+/** 3.10: holding a category (or a folder) opens the same kind of menu as the EPG's: Favourites, Hide. */
+private fun holdPrompt(model: AppModel, cat: VodCategory): HoldPrompt {
+    val vod = model.vod
+    val fav = vod.isFavourite(cat)
+    return HoldPrompt(cat.name, listOf(
+        HoldOption(if (fav) "Remove from Favourites" else "Add to Favourites", if (fav) Icons.Filled.HeartBroken else Icons.Filled.Favorite) {
+            vod.toggleFavourite(cat)
+        },
+        HoldOption("Hide", Icons.Filled.VisibilityOff) {
+            vod.setHidden(listOf(cat), true)
+            model.notice = "${cat.name} is hidden. Settings › Hidden brings it back."
+        }))
+}
+
+private fun holdPrompt(model: AppModel, folder: VodGrouping.Row.Folder): HoldPrompt {
+    val vod = model.vod
+    val n = folder.cats.size
+    return HoldPrompt(folder.name, listOf(
+        HoldOption("Hide all $n categories", Icons.Filled.VisibilityOff) {
+            vod.setHidden(folder.cats, true)
+            model.notice = "${folder.name} is hidden. Settings › Hidden brings its categories back."
+        }))
 }
 
 private fun VodStore.category(key: String?): VodCategory? =
     categoriesOf(kind).firstOrNull { it.key == key }
 
 private fun VodKind.searchHint() = if (this == VodKind.MOVIE) "Search movies" else "Search TV shows"
-
-@Suppress("UNUSED_PARAMETER")
-private fun favouriteNotice(model: AppModel, cat: VodCategory, on: Boolean, tv: Boolean) {
-    model.notice = if (on) "${cat.name} is a favourite: it stays at the top." else "${cat.name} is no longer a favourite."
-}
 
 // MARK: TVs
 
@@ -80,6 +103,8 @@ fun MoviesScreen(model: AppModel, kind: VodKind) {
     val vod = model.vod
     LaunchedEffect(kind) { vod.show(kind) }
     if (vod.kind != kind) return
+    var prompt by remember { mutableStateOf<HoldPrompt?>(null) }
+    prompt?.let { p -> HoldMenu(p) { prompt = null } }
     // 3.6: the whole list in the background, once the categories are in (every category is then instant, and search).
     LaunchedEffect(kind, vod.categoriesLoaded) { if (vod.categoriesLoaded) vod.loadEverything(kind) }
     val side = remember(kind) { FocusTargets() }
@@ -100,11 +125,11 @@ fun MoviesScreen(model: AppModel, kind: VodKind) {
     // folder opens its folder.
     LaunchedEffect(grouped, hasRecent) {
         val sel = vod.selected
-        grouped.folderOf(sel)?.let { f -> if (f.key !in vod.openFolders) vod.toggleFolder(f.key) }
+        grouped.foldersOf(sel).forEach { f -> if (f.key !in vod.openFolders) vod.toggleFolder(f.key) }
         val known = sel == VodStore.SEARCH || (sel == VodStore.CONTINUE && hasRecent) || cats.any { it.key == sel }
         if (!known) {
             vod.selected = if (hasRecent) VodStore.CONTINUE else (grouped.top.firstOrNull() ?: cats.firstOrNull())?.let { c ->
-                grouped.folderOf(c.key)?.let { f -> if (f.key !in vod.openFolders) vod.toggleFolder(f.key) }
+                grouped.foldersOf(c.key).forEach { f -> if (f.key !in vod.openFolders) vod.toggleFolder(f.key) }
                 c.key
             } ?: VodStore.SEARCH
         }
@@ -136,7 +161,8 @@ fun MoviesScreen(model: AppModel, kind: VodKind) {
                 if (entry is SideEntry.Folder) {
                     // A folder: select opens or closes it; it never shows posters itself.
                     TvButton(onClick = { vod.toggleFolder(entry.key) }, onFocus = { pending = null },
-                        modifier = Modifier.fillMaxWidth().tracked(side, entry.key)) { focused ->
+                        onLongClick = { prompt = holdPrompt(model, entry.folder) },
+                        modifier = Modifier.padding(start = 18.dp * entry.depth).fillMaxWidth().tracked(side, entry.key)) { focused ->
                         val color = if (focused) Theme.bg else Theme.text
                         Row(Modifier.padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -159,13 +185,13 @@ fun MoviesScreen(model: AppModel, kind: VodKind) {
                     is SideEntry.Search -> Icons.Filled.Search
                     else -> null
                 }
-                val indent = if (entry is SideEntry.Category && entry.inFolder) 18.dp else 0.dp
+                val indent = if (entry is SideEntry.Category) 18.dp * entry.depth else 0.dp
                 val cat = (entry as? SideEntry.Category)?.cat
                 val fav = cat != null && vod.isFavourite(cat)
                 TvButton(onClick = { vod.selected = entry.key; vod.detail = null; pending = null },
                     selected = vod.selected == entry.key, onFocus = { pending = entry.key },
-                    // 3.8: hold select on a category: favourite (to the top) or not.
-                    onLongClick = cat?.let { c -> { favouriteNotice(model, c, vod.toggleFavourite(c), tv = true) } },
+                    // Hold select on a category: Add to / Remove from Favourites, Hide (3.10, like the EPG).
+                    onLongClick = cat?.let { c -> { prompt = holdPrompt(model, c) } },
                     modifier = Modifier.padding(start = indent).fillMaxWidth().tracked(side, entry.key)) { focused ->
                     val color = if (focused) Theme.bg else Theme.text
                     Row(Modifier.padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically,
@@ -173,7 +199,7 @@ fun MoviesScreen(model: AppModel, kind: VodKind) {
                         if (icon != null) Icon(icon, null, tint = color, modifier = Modifier.size(17.dp))
                         Label(title, size = if (indent > 0.dp) 13.sp else 14.sp, weight = FontWeight.SemiBold, color = color, scroll = focused,
                             modifier = Modifier.weight(1f, fill = false))
-                        if (fav) Icon(Icons.Filled.Star, "Favourite", tint = if (focused) Theme.bg else Theme.accent, modifier = Modifier.size(14.dp))
+                        if (fav) Icon(Icons.Filled.Favorite, "Favourite", tint = if (focused) Theme.bg else Theme.accent, modifier = Modifier.size(14.dp))
                     }
                 }
             }
@@ -486,6 +512,8 @@ private fun PhoneHeader(title: String, back: () -> Unit) {
 @Composable
 private fun PhoneMoviesHome(model: AppModel, kind: VodKind) {
     val vod = model.vod
+    var prompt by remember { mutableStateOf<HoldPrompt?>(null) }
+    prompt?.let { p -> HoldMenu(p) { prompt = null } }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)) {
         item {
@@ -521,7 +549,8 @@ private fun PhoneMoviesHome(model: AppModel, kind: VodKind) {
             item { Label("CATEGORIES", size = 12.sp, weight = FontWeight.SemiBold, color = Theme.muted, modifier = Modifier.padding(top = 14.dp, bottom = 2.dp)) }
             items(rows, key = { it.key }) { row ->
                 when (row) {
-                    is SideEntry.Folder -> Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Theme.card).clickable { vod.toggleFolder(row.key) }
+                    is SideEntry.Folder -> Row(Modifier.padding(start = 20.dp * row.depth).fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Theme.card)
+                        .combinedClickable(onLongClick = { prompt = holdPrompt(model, row.folder) }) { vod.toggleFolder(row.key) }
                         .padding(horizontal = 14.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         Icon(if (row.open) Icons.Filled.FolderOpen else Icons.Filled.Folder, null, tint = Theme.soft, modifier = Modifier.size(20.dp))
@@ -529,14 +558,14 @@ private fun PhoneMoviesHome(model: AppModel, kind: VodKind) {
                         Label("${row.folder.cats.size}", size = 13.sp, color = Theme.muted)
                         Icon(if (row.open) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, null, tint = Theme.muted, modifier = Modifier.size(20.dp))
                     }
-                    is SideEntry.Category -> Row(Modifier.padding(start = if (row.inFolder) 20.dp else 0.dp).fillMaxWidth().clip(RoundedCornerShape(10.dp))
+                    is SideEntry.Category -> Row(Modifier.padding(start = 20.dp * row.depth).fillMaxWidth().clip(RoundedCornerShape(10.dp))
                         .background(Theme.card)
-                        // 3.8: press and hold: favourite (to the top) or not.
-                        .combinedClickable(onLongClick = { favouriteNotice(model, row.cat, vod.toggleFavourite(row.cat), tv = false) }) { vod.selected = row.cat.key }
+                        // Press and hold: Add to / Remove from Favourites, Hide (3.10, like the EPG).
+                        .combinedClickable(onLongClick = { prompt = holdPrompt(model, row.cat) }) { vod.selected = row.cat.key }
                         .padding(horizontal = 14.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Label(row.cat.name, size = 15.sp, modifier = Modifier.weight(1f))
-                        if (vod.isFavourite(row.cat)) Icon(Icons.Filled.Star, "Favourite", tint = Theme.accent, modifier = Modifier.size(16.dp))
+                        if (vod.isFavourite(row.cat)) Icon(Icons.Filled.Favorite, "Favourite", tint = Theme.accent, modifier = Modifier.size(16.dp))
                         Icon(Icons.Filled.ChevronRight, null, tint = Theme.muted, modifier = Modifier.size(20.dp))
                     }
                     else -> Unit
