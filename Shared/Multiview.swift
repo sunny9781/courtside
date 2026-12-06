@@ -73,25 +73,11 @@ final class Multiview: ObservableObject {
                     model.notice = "Multiview needs an account with 2 connections (this one has \(max))"
                     return
                 }
-                // Providers take a while to notice a stream that closed (one you flipped past, or the iPhone's
-                // Apple-player try before VLC took over), so "2 of 2" while only one plays is usually ours. Ask again
-                // every 5 s for up to 45 s before giving up (3.3).
-                var used = model.account?.activeConnections ?? max
-                var asked = Date()
-                let started = Date()
-                while max - used < 1, Date().timeIntervalSince(started) < 45 {
-                    model.notice = "Waiting for the provider to free a connection (\(used) of \(max) in use)…"
-                    try? await Task.sleep(for: .seconds(Swift.max(0, 5 - Date().timeIntervalSince(asked))))
-                    guard model.pinned == current, model.nowPlaying == nil, !self.active else { return }
-                    await model.refreshAccount()
-                    asked = Date()
-                    used = model.account?.activeConnections ?? max
-                }
-                guard max - used >= 1 else {
-                    model.notice = "No free connection for multiview (\(used) of \(max) in use). Another device may be watching."
-                    return
-                }
-                model.notice = nil
+                // The provider's "in use" count isn't trusted (3.19, Sunny): it lags behind streams that closed, and
+                // some count the iPhone's one stream as two, so multiview waited with only one playing. Only the
+                // account's maximum decides; with 2 or more the second stream opens and the provider has the last word.
+                let used = model.account?.activeConnections.map(String.init) ?? "?"
+                ConnLog.add("Multiview: provider says \(used) of \(max) in use; opening the second stream")
             }
             guard model.pinned == current, model.nowPlaying == nil, !self.active else { return }
             let pick: Channel

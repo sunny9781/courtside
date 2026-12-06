@@ -33,10 +33,11 @@ object VodGrouping {
     }
 
     const val GENRES = "Genres"
+    const val SPORTS = "Sports"
     const val COUNTRIES = "Countries"
     const val SERVICES = "Streaming services"
     const val QUALITY = "4K & 3D"
-    private val folderOrder = listOf(GENRES, COUNTRIES, SERVICES, QUALITY)
+    private val folderOrder = listOf(GENRES, COUNTRIES, SPORTS, SERVICES, QUALITY)
 
     private val nonWord = Regex("[^\\p{L}\\p{N}+]+")
     private fun words(text: String) = text.lowercase().split(nonWord).map { it.trimEnd('+') }.filter { it.isNotEmpty() }
@@ -64,7 +65,7 @@ object VodGrouping {
         "familial", "jeunesse", "dessin", "dessins", "komödie", "krimi", "kinder", "aksiyon", "komedi", "korku", "dram",
     )
     private val genrePhrases = listOf("sci-fi", "sci fi", "science fiction", "stand-up", "stand up", "true crime",
-        "film noir", "martial arts")
+        "film noir", "martial arts", "kung fu", "kung-fu", "kungfu")
 
     private val serviceWords = setOf("netflix", "disney", "hbo", "max", "hulu", "apple", "prime", "amazon", "paramount",
         "peacock", "starz", "showtime", "crave", "britbox", "acorn", "shudder", "crunchyroll", "mubi", "discovery",
@@ -209,6 +210,8 @@ object VodGrouping {
             val rest = place?.second ?: Categories.split(cat.name).second
             val folder = when {
                 place != null && place.first != main -> COUNTRIES
+                // The EPG's own sports reading (WWE, UFC, boxing, NBA…): one Sports folder.
+                CategoryGrouping.isSports(cat.name) -> SPORTS
                 isQuality(cat.name) -> QUALITY
                 isService(rest) -> SERVICES
                 isGenre(rest) -> GENRES

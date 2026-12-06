@@ -128,8 +128,8 @@ Read this at the start of a session. Keep it short and current.
 ## 3.3 (Sunny)
 - iPhone/iPad: no Finished chip (finished games back in their league sections, sorted last); no score card on the game
   screen. TVs/Mac/Android keep the 2.45 Finished entry.
-- Watch alongside (all Apple apps): when the provider says no free connection, re-ask every 5 s for up to 45 s
-  (stale count from a stream just left, or the iPhone's AVPlayer try before VLC) before giving up.
+- Watch alongside (all Apple apps): 3.19 (Sunny) ignores the provider's in-use count (it said 2 of 2 with one
+  stream on iPhone); only max >= 2 is required, the count is just logged. iPhone: refresh bar only, no text (3.19).
 
 ## 2.97 iPhone multiview (Sunny)
 - Stacked: two tiles one under the other (`CourtsideiOS/IOSMultiview.swift`, fullScreenCover from IOSShell; the pinned
