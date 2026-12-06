@@ -2,6 +2,8 @@ package ca.sunny9781.courtside
 
 import androidx.annotation.OptIn
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -12,6 +14,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.material3.Text
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.media3.common.util.UnstableApi
@@ -99,22 +104,34 @@ object LiveStats {
     fun label(mbps: Float) = if (mbps < 0) "…" else "%.1f".format(mbps)
 }
 
-/** The readout in a corner of full screen (2.83). */
+/**
+ * The readout in a corner of full screen (2.83). 3.25 (Sunny: "hard to see" next to Apple TV's): its own panel like
+ * the Apple apps' LiveStatsBox, with bigger, bolder text, steady-width digits, a darker background and a thin edge.
+ * `scale` 1 = phone; the TV passes more.
+ */
 @Composable
-fun LiveStatsBox(modifier: Modifier = Modifier) {
+fun LiveStatsBox(modifier: Modifier = Modifier, scale: Float = 1f) {
     val amber = Theme.accent
-    Column(modifier.clip(RoundedCornerShape(10.dp)).background(Color.Black.copy(alpha = 0.7f))
-        .padding(horizontal = 12.dp, vertical = 8.dp)) {
+    val shape = RoundedCornerShape((12 * scale).dp)
+    Column(modifier.clip(shape).background(Color.Black.copy(alpha = 0.82f))
+        .border(1.dp, Color.White.copy(alpha = 0.14f), shape)
+        .padding(horizontal = (14 * scale).dp, vertical = (10 * scale).dp),
+        verticalArrangement = Arrangement.spacedBy((3 * scale).dp)) {
         val s = LiveStats
+        @Composable fun line(text: String, size: Float, color: Color = Color.White, bold: Boolean = false) =
+            Text(text, color = color, fontSize = (size * scale).sp, maxLines = 1,
+                fontWeight = if (bold) FontWeight.SemiBold else FontWeight.Medium,
+                style = TextStyle(fontFeatureSettings = "tnum"))
         val slow = s.nowMbps >= 0 && s.avgMbps > 0 && s.nowMbps < s.avgMbps * 0.6f
-        Label("Incoming ${LiveStats.label(s.nowMbps)} Mb/s", size = 12.sp, color = if (slow) amber else Theme.text)
-        Label("1 min: average ${LiveStats.label(s.avgMbps)} · lowest ${LiveStats.label(s.lowMbps)} Mb/s", size = 10.sp, color = Theme.muted)
+        line("Incoming ${LiveStats.label(s.nowMbps)} Mb/s", 15f, if (slow) amber else Color.White, bold = true)
+        line("1 min: average ${LiveStats.label(s.avgMbps)} · lowest ${LiveStats.label(s.lowMbps)} Mb/s", 12f,
+            Color.White.copy(alpha = 0.72f))
         val buffer = Playback.bufferedMs / 1000f
-        Label("Buffer ${"%.1f".format(buffer)} s", size = 12.sp,
-            color = if (Playback.status == Playback.Status.PLAYING && buffer < 1f) amber else Theme.text)
-        Label("Stalls ${s.stallCount} in 5 min" + if (s.stallSeconds > 0) " (${s.stallSeconds} s)" else "", size = 12.sp,
-            color = if (s.stallCount > 0) amber else Theme.text)
-        Label("Dropped ${Playback.droppedRecent} frames in 10 s", size = 12.sp,
-            color = if (Playback.droppedRecent > 0) amber else Theme.text)
+        line("Buffer ${"%.1f".format(buffer)} s", 14f,
+            if (Playback.status == Playback.Status.PLAYING && buffer < 1f) amber else Color.White)
+        line("Stalls ${s.stallCount} in 5 min" + if (s.stallSeconds > 0) " (${s.stallSeconds} s)" else "", 14f,
+            if (s.stallCount > 0) amber else Color.White)
+        line("Dropped ${Playback.droppedRecent} frames in 10 s", 14f,
+            if (Playback.droppedRecent > 0) amber else Color.White)
     }
 }

@@ -780,7 +780,7 @@ fun FullScreenPlayer(model: AppModel, item: NowPlaying) {
             }
         }
         // 2.83: the playback stats readout, when it's turned on in Settings › Playback.
-        if (model.settings.statsOverlay && showDetails) LiveStatsBox(Modifier.align(Alignment.TopEnd).padding(top = 30.dp, end = 30.dp))
+        if (model.settings.statsOverlay && showDetails) LiveStatsBox(Modifier.align(Alignment.TopEnd).padding(top = 30.dp, end = 30.dp), scale = 1.35f)
         flip?.let {
             Box(Modifier.align(Alignment.TopCenter).padding(top = 30.dp).clip(RoundedCornerShape(20.dp))
                 .background(Color.Black.copy(alpha = 0.75f)).padding(horizontal = 16.dp, vertical = 9.dp)) {
