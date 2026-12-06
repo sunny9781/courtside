@@ -34,6 +34,20 @@ Read this at the start of a session. Keep it short and current.
 - Scores still come from ESPN directly during closed testing; plan: move them behind our own small server and switch
   that to a licensed API before production. Full plan: claude.ai project doc `claude/gridlinetv-plan.md`.
 
+## 3.21 MAC portal login (Android only, Sunny 2026-12-06: "try it, remove it if it doesn't work")
+- Stalker / Ministra portals (MAG boxes): portal address + MAC. All in `Stalker.kt`; account = `Credentials` kind
+  "stalker", server = portal, username = MAC (normalised 00:1A:79:…), password "". `noConnectionCount` = M3U or portal.
+- Pretends to be a MAG250 (UA, X-User-Agent, mac cookie, sn/device_id from hashes of the MAC). Endpoint guessed from
+  the address: …/stalker_portal/server/load.php, else portal.php, server/load.php, stalker_portal/server/load.php.
+  Session = handshake + get_profile, reused 50 min, redone once on "Authorization failed". Channels: get_genres +
+  get_all_channels (streamed), else paged get_ordered_list. `Channel.url` = the portal's cmd; epgId "s<id>"; guide
+  from get_epg_info (portal's own, not XMLTV).
+- Streams: players get http://127.0.0.1:<port>/stalker/<id>.ts; `Stalker.Relay` calls create_link on every open and
+  302-redirects (links are one-shot/short-lived, so reconnects get a fresh one). Chromecast gets `Stalker.link` directly.
+  Assumes TS links (an HLS link would fail through the TS extractor). No VOD for portals.
+- To remove: delete Stalker.kt and the `isStalker` branches (Models, Xtream, AppModel, Vod, login screens, PhoneSetup,
+  settings). Not yet confirmed with a real portal.
+
 ## 3.11 Simpler Home (Android only, Sunny 2026-12-06; Apple skipped for now)
 - Home tab icon: a court (`CourtIcon.kt`; for Apple use SF `sportscourt.fill`) instead of a house.
 - Android TV: the league side menu is gone (`LeagueList`/`LeagueRow`, the folded sports strip). A sport shows every

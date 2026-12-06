@@ -418,13 +418,14 @@ class VodStore(private val context: Context, private val scope: CoroutineScope, 
     /** After the live channels load: does this account have films or series? (Cached for a day; M3U never downloads here.) */
     fun check() {
         val c = creds ?: return
+        if (c.isStalker) return     // 3.21: MAC portals' films aren't read (yet)
         if (c.isM3U && M3U.lastVod?.first != c.server) return
         loadCategories(allowDownload = !c.isM3U)
     }
 
     /** The film and series categories. */
     fun loadCategories(allowDownload: Boolean = true, force: Boolean = false) {
-        val c = creds ?: return
+        val c = creds?.takeUnless { it.isStalker } ?: return
         if (categoriesLoading || (categoriesLoaded && !force)) return
         val gen = generation
         categoriesLoading = true

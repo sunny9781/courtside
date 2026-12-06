@@ -74,6 +74,10 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.21", date: "2026-12-06", time: "16:10", title: "Sign in with a MAC portal", changes: [
+            Change(text: "A third way to sign in, beside Xtream Codes and M3U: MAC portal (the Stalker / Ministra portals that MAG-style boxes use). Enter the portal address and the box's MAC address, on the TV, the phone or the phone setup page. Channels, the portal's own guide and Home work as usual; each channel asks the portal for a fresh stream link as it opens.", apps: android),
+            Change(text: "MAC portals don't report connections (most allow one stream at a time), and their films and series aren't read yet. Some portals only accept real MAG boxes.", apps: android),
+        ]),
         Release(version: "3.20", date: "2026-12-06", time: "15:37", title: "Movie categories A–Z", changes: [
             Change(text: "Movies and TV Shows: folders and categories are listed together A–Z by the name you see (favourites still first), inside folders too.", apps: android),
             Change(text: "Anime categories go in Genres, not Countries › Japan.", apps: android),

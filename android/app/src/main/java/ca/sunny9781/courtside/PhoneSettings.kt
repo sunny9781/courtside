@@ -129,8 +129,19 @@ private fun AccountSection(model: AppModel) {
     val m3u = creds?.isM3U == true
     // M3U playlists (2.96): the host only, never the whole address (it usually holds the login).
     // 3.6: each saved account in its own panel, the one that's on first (named, with its server).
-    Group(creds?.let { "${it.title} · on" } ?: "Account", footer = if (m3u) listOfNotNull(model.guideStatus, "M3U playlists don't report connections or an expiry date.").joinToString("\n\n") else null) {
-        if (creds != null && m3u) {
+    Group(creds?.let { "${it.title} · on" } ?: "Account", footer = if (creds?.isStalker == true) listOfNotNull(model.guideStatus, "MAC portals don't report connections. Most allow one stream at a time.").joinToString("\n\n") else if (m3u) listOfNotNull(model.guideStatus, "M3U playlists don't report connections or an expiry date.").joinToString("\n\n") else null) {
+        if (creds != null && creds.isStalker) {
+            Line("Type", "MAC portal")
+            Divider()
+            Line("Portal", creds.host)
+            Divider()
+            Line("MAC address", Stalker.maskedMac(creds.username))
+            Divider()
+            Line("Status", a?.status ?: "–")
+            Divider()
+            Line("Expires", a?.expires?.let { DateFormat.getDateInstance(DateFormat.LONG).format(Date(it * 1000)) } ?: "Not given")
+            Divider()
+        } else if (creds != null && m3u) {
             Line("Type", "M3U playlist")
             Divider()
             Line("Playlist", creds.host)
@@ -157,7 +168,7 @@ private fun AccountSection(model: AppModel) {
     var removing by remember { mutableStateOf<Credentials?>(null) }
     model.accounts.filter { !it.sameAccount(model.credentials) }.forEach { acct ->
         Group(acct.title, footer = null) {
-            Line(if (acct.isM3U) "M3U playlist" else "Xtream Codes", acct.host)
+            Line(acct.kindName, acct.host)
             Divider()
             Line("Switch to this account", color = Theme.accent, onClick = { model.switchAccount(acct) })
             Divider()
@@ -171,7 +182,7 @@ private fun AccountSection(model: AppModel) {
         onDismissRequest = { removing = null },
         containerColor = Theme.card,
         title = { Label("Remove ${acct.title}?", size = 18.sp, weight = FontWeight.SemiBold) },
-        text = { Label(if (acct.isM3U) "This playlist is removed from this phone." else "This login (${acct.host}) is removed from this phone.", size = 14.sp, color = Theme.muted, maxLines = 3) },
+        text = { Label(if (acct.isStalker) "This MAC portal login is removed from this phone." else if (acct.isM3U) "This playlist is removed from this phone." else "This login (${acct.host}) is removed from this phone.", size = 14.sp, color = Theme.muted, maxLines = 3) },
         confirmButton = {
             Box(Modifier.clip(RoundedCornerShape(8.dp)).clickable { removing = null; model.removeAccount(acct) }.padding(12.dp)) {
                 Label("Remove", size = 15.sp, weight = FontWeight.Bold, color = Theme.losing)
