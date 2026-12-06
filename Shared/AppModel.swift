@@ -1116,6 +1116,19 @@ final class AppModel: ObservableObject {
         nowPlaying = NowPlaying(channel: channel, gameTitle: gameTitle, lineup: lineup.isEmpty ? [channel] : lineup)
     }
 
+    /// A channel or stream picked from a list (3.29, Apple TV and iPhone/iPad): the one already in the mini player goes
+    /// full screen; another one replaces the mini player's; with nothing playing it opens full screen (Settings ›
+    /// Full screen when you pick a channel) or in the mini player.
+    func pick(_ channel: Channel, gameTitle: String? = nil, lineup: [Channel] = []) {
+        if let p = pinned, p.channel.id == channel.id {
+            play(channel, gameTitle: p.gameTitle ?? gameTitle, lineup: p.lineup)
+        } else if pinned == nil && UserDefaults.standard.bool(forKey: Prefs.fullScreenOnPick) {
+            play(channel, gameTitle: gameTitle, lineup: lineup)
+        } else {
+            pin(channel, gameTitle: gameTitle, lineup: lineup)
+        }
+    }
+
     /// Plays a stream in the pinned player at the top.
     func pin(_ channel: Channel, gameTitle: String? = nil, lineup: [Channel] = []) {
         remember(channel.id)

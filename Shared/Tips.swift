@@ -31,7 +31,7 @@ enum Tips {
         Group(title: "Player in the corner", tips: [
             tip("Hold Play/Pause", "The player in the corner goes full screen, from any screen."),
             tip("Press Play/Pause", "Stops the player in the corner and frees the connection. In full screen it pauses instead."),
-            tip("Pick a stream while one plays", "With the corner player already open, a stream or channel you pick opens straight in full screen."),
+            tip("Pick a stream while one plays", "With the corner player open, a stream or channel you pick replaces it in the corner; pick it again for full screen. With nothing playing, it opens full screen (Settings › Playback)."),
         ]),
         Group(title: "Full screen", tips: [
             tip("Up / Down", "The previous or next stream for the same game (or the next channel in the list)."),
@@ -110,7 +110,7 @@ enum Tips {
 
     static let ios: [Group] = [
         Group(title: "Player at the top", tips: [
-            tip("Tap a stream again", "A stream or channel you tap plays at the top; tap it again for full screen."),
+            tip("Tap a stream again", "While the player at the top plays, a stream or channel you tap replaces it there; tap it again for full screen. With nothing playing, it opens full screen (Settings › Playback)."),
             tip("Turn the phone sideways", "On a game whose stream is playing: full screen."),
             tip("Tap the video", "Shows the quality and the buttons (fold it into a slim bar, full screen, stop)."),
             tip("Swipe up to leave the app", "The stream keeps playing in a small floating window (Picture in Picture)."),

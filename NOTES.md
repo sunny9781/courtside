@@ -42,6 +42,13 @@ Read this at the start of a session. Keep it short and current.
   views write it via @AppStorage + `model.adultContentChanged()`.
 - The old auto-hide (adult categories put in Hidden once, `adultHandled`) is gone; those ids leave Hidden once.
 
+## 3.29 Full screen on pick (Apple TV, iPhone/iPad, Android; Sunny 2026-12-06)
+- Every channel/stream pick in a list goes through `AppModel.pick` (Swift + Kotlin): the one already in the mini player →
+  full screen; another one while the mini player plays → replaces it there (undoes 2.68's "pick goes full screen" on
+  the TVs); nothing playing → full screen if `fullScreenOnPick` (default on; Settings › Playback), else mini player.
+  Lite "no corner" still always goes full screen. Mac left alone: click = mini player, double-click = full screen,
+  and the guide pins as the selection moves with the arrow keys.
+
 ## 3.21 MAC portal login (Android only, Sunny 2026-12-06: "try it, remove it if it doesn't work")
 - Stalker / Ministra portals (MAG boxes): portal address + MAC. All in `Stalker.kt`; account = `Credentials` kind
   "stalker", server = portal, username = MAC (normalised 00:1A:79:…), password "". `noConnectionCount` = M3U or portal.

@@ -173,11 +173,7 @@ struct IOSGameView: View {
     /// Tap once to play it in the pinned player at the top, tap again for full screen.
     private func tap(_ match: StreamMatch) {
         guard let game else { return }
-        if previewID == match.channel.id {
-            fullScreen()
-        } else {
-            model.pin(match.channel, gameTitle: game.title, lineup: lineup)
-        }
+        model.pick(match.channel, gameTitle: game.title, lineup: lineup)
     }
 
     private func fullScreen() {

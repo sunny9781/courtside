@@ -53,13 +53,7 @@ struct TVGameView: View {
     }
 
     private func select(_ match: StreamMatch, game: Game) {
-        let lineup = current.map(\.channel)
-        // 2.68: with the corner player already open, a stream you pick goes full screen (it used to swap the corner's).
-        if model.pinned != nil {
-            model.play(match.channel, gameTitle: game.title, lineup: lineup)
-        } else {
-            model.pin(match.channel, gameTitle: game.title, lineup: lineup)
-        }
+        model.pick(match.channel, gameTitle: game.title, lineup: current.map(\.channel))
     }
 
     var body: some View {

@@ -287,7 +287,7 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
         wasFull = full
     }
     fun justBack() = System.currentTimeMillis() - backAt < 1500 && returnRow() != null
-    // 3.29: the channel you flipped to with Up/Down may be far down the list, so not built yet (only rows on screen
+    // 3.30: the channel you flipped to with Up/Down may be far down the list, so not built yet (only rows on screen
     // are): scroll it into view first, then focus it, retrying until the row is there and has focus.
     val returnScope = rememberCoroutineScope()
     fun listIndexOf(id: Int?): Int? {
@@ -322,10 +322,7 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
     }
 
     val playing = model.pinned?.channel
-    fun click(ch: Channel, lineup: List<Channel>) {
-        // 2.68: with the corner player open, a channel you pick goes full screen (it used to swap the corner's).
-        if (playing != null) model.play(ch, null, lineup, from = "epg") else model.pin(ch, null, lineup)
-    }
+    fun click(ch: Channel, lineup: List<Channel>) = model.pick(ch, null, lineup, from = "epg")
 
     Row(Modifier.fillMaxSize().padding(end = Theme.margin).onFocusChanged { pageHad[0] = it.hasFocus }
         .enterAt { if (justBack()) rows[returnRow()] else cats["cat:$categoryTarget"] },
