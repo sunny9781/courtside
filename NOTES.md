@@ -34,6 +34,19 @@ Read this at the start of a session. Keep it short and current.
 - Scores still come from ESPN directly during closed testing; plan: move them behind our own small server and switch
   that to a licensed API before production. Full plan: claude.ai project doc `claude/gridlinetv-plan.md`.
 
+## 3.10 Multiview up to 4 tiles (Android TV only; Sunny: Apple later)
+- `AppModel.Tile(item, gameId, slot)`: slot 0 = Playback (the app's player), 1–3 = `tilePlayers` (was `tile2`). A tile
+  keeps its slot while others come and go; a new tile takes the lowest free slot (so slot 0 again after its tile was
+  removed; until then `tileBounds` is null and `pinned` still names the removed stream). `MAX_TILES` 4,
+  `tileCapacity` = min(4, provider max; 2 on slowDevice), `addTileBlocked` says why not.
+- `addTile` (checks one more free connection via `connectionFree(ours)`), `placeTile(target, gameId, channel)`
+  (null target = add), `removeTile` (3–4 tiles: only that one; 2: leave keeping the other), `leaveMultiview`
+  hands over any slot ≠ 0 (2.98). Layout `tileFrames` in Multiview.kt: 2 side by side, 3–4 in 2×2 (empty 4th cell
+  says "Add stream below"), big = one big + column. Add stream pill under the tiles; `TilePanel` = tile options or
+  browser (live games, favourite channels, categories → channels); Back goes up a level.
+- Apple version (shared Multiview slots, TV panel browser, Mac/iOS menus) was written and set aside as a patch:
+  project files `multiview-4/apple-multiview-4.patch` (made against 3.8-era main; `git apply -3`).
+
 ## 3.7 Categories for any provider, account panels (Sunny, 2026-12-06)
 - A second provider (BIH/ARG 3-letter prefixes, PPV, USA without its own folder) broke the grouping. Now one
   reading of a category's country (Android only so far; Sunny: skip Apple for now): Android `Categories.country` → (name, own, rest)
