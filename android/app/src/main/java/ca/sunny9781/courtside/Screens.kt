@@ -883,11 +883,11 @@ fun HomeScreen(model: AppModel) {
         }
     }
 
-    // 3.10 (Sunny): while Home was still loading, focus could land on the bottom sport (Live Now has no row, so
+    // 3.11 (Sunny): while Home was still loading, focus could land on the bottom sport (Live Now has no row, so
     // the list fell back to the nearest one) and then jump to the top once the games came in. Live Now now stands
     // for the top sport here too, so the highlight starts at the top and stays there.
     fun sideKey(): String = sidebarKey(model.homeSelection).ifEmpty { sports.firstOrNull()?.name ?: "" }
-    // 3.10 (Sunny): no league menu beside the sports any more; a sport shows all its leagues, one under the other.
+    // 3.11 (Sunny): no league menu beside the sports any more; a sport shows all its leagues, one under the other.
     // Back from the games: the selected sport.
     LaunchedEffect(Unit) {
         model.focusMoves.collect { if (it == "side") side.focus(sideKey()) }
@@ -1119,7 +1119,7 @@ private fun GamesPane(model: AppModel, targets: FocusTargets, onOpen: (String) -
     var prompt by remember { mutableStateOf<HoldPrompt?>(null) }
     prompt?.let { p -> HoldMenu(p) { prompt = null } }
     val alongside = model.canWatchAlongside
-    // Hold select on a card: Watch alongside (while a stream plays), and Hide this league (3.10: it was on the league
+    // Hold select on a card: Watch alongside (while a stream plays), and Hide this league (3.11: it was on the league
     // menu, which is gone; Settings › Hidden brings it back).
     fun cardHold(game: Game, canAlongside: Boolean) = HoldPrompt(game.title, listOfNotNull(
         if (canAlongside) HoldOption("Watch alongside", Icons.Filled.ViewColumn) { model.watchAlongside(game.id) } else null,
@@ -1221,7 +1221,7 @@ private fun GamesPane(model: AppModel, targets: FocusTargets, onOpen: (String) -
                 }
             }
         } else for (section in pack) {
-            // 3.10 (Sunny): the league's logo and name in the middle, with a faint line out to each side.
+            // 3.11 (Sunny): the league's logo and name in the middle, with a faint line out to each side.
             if (section.title.isNotEmpty() && open.size > 1) item(key = "h:${section.id}", contentType = "heading") {
                 Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, top = if (section == open.first()) 2.dp else 10.dp, bottom = 3.dp),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {

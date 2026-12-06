@@ -9,7 +9,7 @@ import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
 
 /**
- * The Home tab's icon (3.8): a court seen from above (outline, half-court line, centre circle, both keys), in place of
+ * The Home tab's icon (3.11): a court seen from above (outline, half-court line, centre circle, both keys), in place of
  * the house, so the tab reads as games and scores. Matches the Apple apps' "sportscourt.fill" symbol.
  */
 val CourtIcon: ImageVector by lazy {
