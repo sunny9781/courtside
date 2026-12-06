@@ -74,6 +74,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.14", date: "2026-12-06", time: "15:00", title: "Bigger multiview tiles", changes: [
+            Change(text: "Multiview uses nearly the whole screen: no title bar or key hints, and only a thin gap between streams. Each tile shows its channel and quality on the video, and Add stream is a small button at the bottom (with three tiles, the empty fourth spot).", apps: android),
+        ]),
         Release(version: "3.13", date: "2026-12-06", time: "14:43", title: "Updates download by themselves", changes: [
             Change(text: "On TV, a new version downloads by itself again, and the update button at the bottom of the side menu turns orange with an install icon once it's ready: one press opens Android's install screen. It never downloads while a stream or film is playing; it waits until you stop watching.", apps: android),
         ]),

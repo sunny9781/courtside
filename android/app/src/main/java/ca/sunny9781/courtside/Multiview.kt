@@ -285,51 +285,48 @@ fun MultiviewScreen(model: AppModel) {
                 else -> Modifier.size(0.dp)
             })
         }
-        if (!model.handingOver) Column(Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 16.dp)) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Label("Multiview", size = 20.sp, weight = FontWeight.Bold)
-                Spacer(Modifier.weight(1f))
-                val a = model.account
-                val max = a?.maxConnections
-                if (max != null) Row(Modifier.clip(RoundedCornerShape(14.dp)).background(Theme.raised)
-                    .padding(horizontal = 12.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    val active = a?.activeConnections ?: 0
-                    Icon(Icons.Filled.People, null, tint = if (active >= max) Theme.accent else Theme.muted, modifier = Modifier.size(14.dp))
-                    Label("$active of $max connections", size = 12.sp, weight = FontWeight.SemiBold,
-                        color = if (active >= max) Theme.accent else Theme.soft)
+        // 3.14 (Sunny): as much screen as possible for the streams: no title bar or key hints, a few dp around and
+        // between the tiles, each tile's channel and quality on the video itself.
+        if (!model.handingOver) BoxWithConstraints(Modifier.fillMaxSize().padding(4.dp)) {
+            val rects = tileFrames(tiles.size, model.bigTile, maxWidth, maxHeight, gap = 4.dp, caption = 0.dp)
+            tiles.forEachIndexed { i, tile ->
+                val r = rects.getOrNull(i) ?: return@forEachIndexed
+                key(tile.slot) {
+                    TileView(model, i, tile, r.w, tileFocus[i], canFocus = panel == null,
+                        modifier = Modifier.offset(r.x, r.y),
+                        onVideoBounds = { if (tile.slot == 0) model.tileBounds = it else slotBounds[tile.slot] = it },
+                        onFocus = { focused = i }, onClick = { model.tileSelected(i) },
+                        onHold = { panelWanted = i })
                 }
             }
-            BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
-                val caption = 30.dp
-                val rects = tileFrames(tiles.size, model.bigTile, maxWidth, maxHeight, gap = 16.dp, caption = caption)
-                tiles.forEachIndexed { i, tile ->
-                    val r = rects.getOrNull(i) ?: return@forEachIndexed
-                    key(tile.slot) {
-                        TileView(model, i, tile, r.w, tileFocus[i], canFocus = panel == null,
-                            modifier = Modifier.offset(r.x, r.y),
-                            onVideoBounds = { if (tile.slot == 0) model.tileBounds = it else slotBounds[tile.slot] = it },
-                            onFocus = { focused = i }, onClick = { model.tileSelected(i) },
-                            onHold = { panelWanted = i })
-                    }
-                }
-                // Three tiles: the empty fourth cell says what it's for.
-                if (tiles.size == 3 && rects.size == 4) {
-                    val r = rects[3]
-                    Box(Modifier.offset(r.x, r.y).size(r.w, r.w * 9f / 16f).border(1.dp, Theme.border, RoundedCornerShape(8.dp)),
-                        contentAlignment = Alignment.Center) {
-                        Label(if (model.addTileBlocked == null) "+  Add stream below" else "", size = 12.sp, color = Theme.muted)
-                    }
-                }
+            val blocked = model.addTileBlocked
+            val onAdd: () -> Unit = {
+                if (blocked != null) model.notice = blocked
+                else if (!model.addingTile) panel = MvPanel.Browse(null)
             }
-            Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically) {
-                val blocked = model.addTileBlocked
-                TvButton(onClick = {
-                    if (blocked != null) model.notice = blocked
-                    else if (!model.addingTile) panel = MvPanel.Browse(null)
-                }, onFocus = { focused = ADD_FOCUS }, shape = RoundedCornerShape(16.dp), background = Theme.raised,
-                    modifier = Modifier.focusRequester(addFocus).focusProperties { canFocus = panel == null }) { f ->
+            if (tiles.size == 3 && rects.size == 4) {
+                // Three tiles: the empty fourth cell is the Add stream button.
+                val r = rects[3]
+                TvButton(onClick = onAdd, onFocus = { focused = ADD_FOCUS }, shape = RoundedCornerShape(4.dp),
+                    focusedFill = Theme.raised,
+                    modifier = Modifier.offset(r.x, r.y).size(r.w, r.w * 9f / 16f).focusRequester(addFocus)
+                        .focusProperties { canFocus = panel == null }) { f ->
+                    Box(Modifier.fillMaxSize().border(if (f) 3.dp else 1.dp, if (f) Theme.accent else Theme.border,
+                        RoundedCornerShape(4.dp)), contentAlignment = Alignment.Center) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            val color = if (blocked == null) Theme.text else Theme.muted
+                            Icon(Icons.Filled.Add, null, tint = color, modifier = Modifier.size(20.dp))
+                            Label(if (model.addingTile) "Adding…" else blocked ?: "Add stream", size = 14.sp,
+                                weight = FontWeight.SemiBold, color = color)
+                        }
+                    }
+                }
+            } else if (tiles.size < AppModel.MAX_TILES) {
+                // A small pill floating at the bottom (below side-by-side tiles, or over the seam of a big layout).
+                TvButton(onClick = onAdd, onFocus = { focused = ADD_FOCUS }, shape = RoundedCornerShape(16.dp),
+                    background = Color.Black.copy(alpha = 0.7f),
+                    modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp).focusRequester(addFocus)
+                        .focusProperties { canFocus = panel == null }) { f ->
                     Row(Modifier.padding(horizontal = 14.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         val color = if (f) Theme.bg else if (blocked == null) Theme.text else Theme.muted
@@ -337,9 +334,6 @@ fun MultiviewScreen(model: AppModel) {
                         Label(if (model.addingTile) "Adding…" else "Add stream", size = 12.sp, weight = FontWeight.SemiBold, color = color)
                     }
                 }
-                Spacer(Modifier.width(16.dp))
-                Label(if (model.settings.multiviewMakeBig) "Select  make big / move sound  ·  Hold select  replace or remove  ·  Back  leave"
-                      else "Select  move sound  ·  Hold select  replace or remove  ·  Back  leave", size = 12.sp, color = Theme.muted)
             }
         }
         if (!model.handingOver) panel?.let { p ->
@@ -400,45 +394,47 @@ private val SELECT_KEYCODES = setOf(android.view.KeyEvent.KEYCODE_DPAD_CENTER, a
 private fun TileView(model: AppModel, i: Int, tile: AppModel.Tile, width: Dp, focus: FocusRequester, canFocus: Boolean,
                      modifier: Modifier, onVideoBounds: (Rect) -> Unit,
                      onFocus: () -> Unit, onClick: () -> Unit, onHold: () -> Unit) {
-    val shape = RoundedCornerShape(8.dp)
+    val shape = RoundedCornerShape(4.dp)
     val channel = tile.item.channel
     val status = model.slotStatus(tile.slot)
     val resolution = model.slotResolution(tile.slot)
     val sound = model.soundTile == i
-    Column(modifier.width(width), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        // See-through (focusedFill transparent): the tile's video is drawn underneath.
-        TvButton(onClick = onClick, onFocus = onFocus, onLongClick = onHold, focusedFill = Color.Transparent, shape = shape,
-            modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f).focusRequester(focus)
-                .focusProperties { this.canFocus = canFocus }) { focused ->
-            Box(Modifier.fillMaxSize().border(if (focused) 3.dp else 1.dp, if (focused) Theme.accent else Theme.border, shape)
-                .padding(3.dp)) {
-                // Every tile's video is drawn underneath, at these bounds: slot 0's by the shell, the others' by MultiviewScreen.
-                Box(Modifier.fillMaxSize().onGloballyPositioned { onVideoBounds(it.boundsInRoot()) })
-                val message = when (status) {
-                    Playback.Status.OPENING -> "Opening…"
-                    Playback.Status.BUFFERING -> "Buffering…"
-                    Playback.Status.FAILED -> "This stream couldn't be opened"
-                    Playback.Status.ENDED -> "The stream stopped"
-                    else -> null
-                }
-                if (message != null) Box(Modifier.align(Alignment.Center).clip(RoundedCornerShape(8.dp))
-                    .background(Color.Black.copy(alpha = 0.6f)).padding(horizontal = 10.dp, vertical = 5.dp)) {
-                    Label(message, size = 12.sp, color = Theme.soft)
-                }
-                ScoreChip(model, tile, Modifier.align(Alignment.TopStart).padding(8.dp))
-                Box(Modifier.align(Alignment.TopEnd).padding(8.dp).clip(RoundedCornerShape(8.dp))
-                    .background(Color.Black.copy(alpha = 0.7f)).padding(5.dp)) {
-                    Icon(if (sound) Icons.Filled.VolumeUp else Icons.Filled.VolumeOff, if (sound) "Sound" else "Muted",
-                        tint = if (sound) Theme.accent else Theme.muted, modifier = Modifier.size(16.dp))
-                }
+    // See-through (focusedFill transparent): the tile's video is drawn underneath, edge to edge; the focus outline and
+    // the chips are drawn over it.
+    TvButton(onClick = onClick, onFocus = onFocus, onLongClick = onHold, focusedFill = Color.Transparent, shape = shape,
+        modifier = modifier.width(width).aspectRatio(16f / 9f).focusRequester(focus)
+            .focusProperties { this.canFocus = canFocus }) { focused ->
+        Box(Modifier.fillMaxSize()) {
+            // Every tile's video is drawn underneath, at these bounds: slot 0's by the shell, the others' by MultiviewScreen.
+            Box(Modifier.fillMaxSize().onGloballyPositioned { onVideoBounds(it.boundsInRoot()) })
+            val message = when (status) {
+                Playback.Status.OPENING -> "Opening…"
+                Playback.Status.BUFFERING -> "Buffering…"
+                Playback.Status.FAILED -> "This stream couldn't be opened"
+                Playback.Status.ENDED -> "The stream stopped"
+                else -> null
             }
-        }
-        Row(Modifier.fillMaxWidth().padding(horizontal = 2.dp), verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            ReliabilityDot(channel.id, bare = true)
-            Label(channel.name, size = 12.sp, weight = FontWeight.SemiBold, color = Theme.soft, modifier = Modifier.weight(1f, fill = false))
-            val quality = resolution.ifEmpty { model.measuredQuality[channel.id] ?: "" }
-            if (quality.isNotEmpty()) Badge(quality)
+            if (message != null) Box(Modifier.align(Alignment.Center).clip(RoundedCornerShape(8.dp))
+                .background(Color.Black.copy(alpha = 0.6f)).padding(horizontal = 10.dp, vertical = 5.dp)) {
+                Label(message, size = 12.sp, color = Theme.soft)
+            }
+            ScoreChip(model, tile, Modifier.align(Alignment.TopStart).padding(6.dp))
+            Box(Modifier.align(Alignment.TopEnd).padding(6.dp).clip(RoundedCornerShape(8.dp))
+                .background(Color.Black.copy(alpha = 0.7f)).padding(4.dp)) {
+                Icon(if (sound) Icons.Filled.VolumeUp else Icons.Filled.VolumeOff, if (sound) "Sound" else "Muted",
+                    tint = if (sound) Theme.accent else Theme.muted, modifier = Modifier.size(14.dp))
+            }
+            // The channel and its quality (was a line under the tile).
+            Row(Modifier.align(Alignment.BottomStart).padding(6.dp).clip(RoundedCornerShape(8.dp))
+                .background(Color.Black.copy(alpha = 0.7f)).padding(horizontal = 8.dp, vertical = 3.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                ReliabilityDot(channel.id, bare = true)
+                Label(channel.name, size = 11.sp, weight = FontWeight.SemiBold, color = Theme.soft,
+                    modifier = Modifier.weight(1f, fill = false))
+                val quality = resolution.ifEmpty { model.measuredQuality[channel.id] ?: "" }
+                if (quality.isNotEmpty()) Badge(quality)
+            }
+            if (focused) Box(Modifier.fillMaxSize().border(3.dp, Theme.accent, shape))
         }
     }
 }
