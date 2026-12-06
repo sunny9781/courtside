@@ -73,11 +73,20 @@ final class Multiview: ObservableObject {
                     model.notice = "Multiview needs an account with 2 connections (this one has \(max))"
                     return
                 }
-                // The provider's "in use" count isn't trusted (3.19, Sunny): it lags behind streams that closed, and
-                // some count the iPhone's one stream as two, so multiview waited with only one playing. Only the
-                // account's maximum decides; with 2 or more the second stream opens and the provider has the last word.
-                let used = model.account?.activeConnections.map(String.init) ?? "?"
-                ConnLog.add("Multiview: provider says \(used) of \(max) in use; opening the second stream")
+                let used = model.account?.activeConnections
+                #if os(iOS)
+                // iPhone/iPad (3.19, 3.23, Sunny): the provider's "in use" count isn't trusted here. Apple's player
+                // (HLS) can make it count one stream as two, so it said 2 of 2 with one playing. Only the maximum
+                // decides; the second stream opens and the provider has the last word.
+                ConnLog.add("Multiview: provider says \(used.map(String.init) ?? "?") of \(max) in use; opening the second stream")
+                #else
+                // Mac and Apple TV read the count right: one connection has to be free (ours is counted already).
+                let inUse = used ?? max
+                guard max - inUse >= 1 else {
+                    model.notice = "No free connection for multiview (\(inUse) of \(max) in use)"
+                    return
+                }
+                #endif
             }
             guard model.pinned == current, model.nowPlaying == nil, !self.active else { return }
             let pick: Channel

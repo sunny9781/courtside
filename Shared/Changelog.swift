@@ -74,6 +74,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.23", date: "2026-12-06", time: "16:21", title: "Connection check back for multiview", changes: [
+            Change(text: "Watch alongside checks again that a connection is free before opening the second stream, as it did before 3.19. Only the iPhone skips that check, because the provider's count can be wrong there.", apps: macTV),
+        ]),
         Release(version: "3.22", date: "2026-12-06", time: "16:14", title: "A sorting dictionary for movie categories", changes: [
             Change(text: "Movies and TV Shows sort their categories with a built-in dictionary (19 KB) of countries, languages and their spellings, film industries (Bollywood, Nollywood…), genres in many languages (Acción, Kung-Fu, Anime…), sports, leagues and fight brands (WWE, UFC, boxing…) and streaming services. Sports now come before countries, so \"Indian Cricket\" is in Sports.", apps: android),
             Change(text: "Hold select on a category › Move to folder: put it in Genres, Sports, Streaming services, 4K & 3D, a country, or no folder. It's remembered for that provider; Sort automatically undoes it.", apps: android),
