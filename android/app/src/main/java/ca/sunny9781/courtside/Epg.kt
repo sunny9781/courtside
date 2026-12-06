@@ -287,7 +287,7 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
         wasFull = full
     }
     fun justBack() = System.currentTimeMillis() - backAt < 1500 && returnRow() != null
-    // 3.30: the channel you flipped to with Up/Down may be far down the list, so not built yet (only rows on screen
+    // 3.31: the channel you flipped to with Up/Down may be far down the list, so not built yet (only rows on screen
     // are): scroll it into view first, then focus it, retrying until the row is there and has focus.
     val returnScope = rememberCoroutineScope()
     fun listIndexOf(id: Int?): Int? {

@@ -74,8 +74,12 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
-        Release(version: "3.30", date: "2026-12-06", time: "17:20", title: "EPG remembers the channel you flipped to", changes: [
+        Release(version: "3.31", date: "2026-12-06", time: "17:24", title: "EPG remembers the channel you flipped to", changes: [
             Change(text: "EPG: after flipping channels with up/down in full screen, Back now lands on the channel you were just watching, even when it's far down the list, instead of the one you first opened.", apps: tvAndroid),
+        ]),
+        Release(version: "3.30", date: "2026-12-06", time: "17:17", title: "Playback stats in one clear panel", changes: [
+            Change(text: "Playback stats on screen (Settings › Playback) are bigger and bolder, in their own darker panel at the top right with a thin edge, so the incoming Mb/s is easy to read like on Apple TV.", apps: android),
+            Change(text: "The grey decoder and sound line at the bottom left of full screen is gone: the decoder, screen Hz, sound and sound gaps are now in the stats panel, which only shows with Playback stats on screen turned on.", apps: android),
         ]),
         Release(version: "3.29", date: "2026-12-06", time: "17:14", title: "Full screen when you pick a channel", changes: [
             Change(text: "With nothing playing, a channel or stream you pick now opens straight in full screen. Turn it off in Settings › Playback › Full screen when you pick a channel to start in the mini player instead.", apps: [.tv, .ios, .android]),
