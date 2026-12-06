@@ -499,8 +499,8 @@ fun NavRail(model: AppModel) {
 }
 
 /**
- * Connections in use ("1/2", orange at the limit) and when the EPG was downloaded ("Refreshing EPG 45%" while it
- * downloads): full lines when the rail is open, short ones under the icons when it's closed. A dot: an update is ready.
+ * Connections in use ("1/2", orange at the limit) and "EPG…" while the EPG refreshes, under the icons. 3.28: no
+ * EPG time when idle (Settings › Updates still says when it last downloaded).
  */
 @Composable
 private fun RailStatus(model: AppModel) {
@@ -512,7 +512,7 @@ private fun RailStatus(model: AppModel) {
         model.refreshWaiting -> "EPG…"
         model.loading -> "EPG…"
         model.guideLoading -> "EPG…"
-        else -> model.updatedAt?.let { clockTime(it).substringBefore(' ') }
+        else -> null
     }
     run {
         Column(Modifier.fillMaxWidth().padding(bottom = 4.dp), horizontalAlignment = Alignment.CenterHorizontally,

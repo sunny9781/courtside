@@ -320,19 +320,19 @@ private var appVersion: String {
     Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
 }
 
-/// "EPG 9:10 PM", or what the refresh is doing ("Refreshing EPG…", "EPG refreshes after this stream").
+/// What the EPG refresh is doing ("Refreshing EPG…", "EPG refreshes after this stream"), or nil when idle
+/// (3.28: the "EPG 9:10 PM" time is gone; Settings › Updates still says when it last downloaded).
 @MainActor
 func tvEPGStatus(_ model: AppModel) -> (text: String, busy: Bool)? {
     if model.refreshWaiting { return ("EPG refreshes after this stream", true) }
     if let refresh = model.refreshState { return (refresh.label, true) }
-    if let saved = model.guideUpdated ?? model.savedAt { return ("EPG \(saved.formatted(date: .omitted, time: .shortened))", false) }
     return nil
 }
 
 /// Home, EPG and Settings down the left edge, where every move starts (2.24, like Android TV): left from a page's
 /// left column opens it, right (or clicking a tab) goes back into the page on its selected item, never straight to
 /// the games. Icons only (2.38), so it never covers the player. Moving through the tabs doesn't switch the page; clicking a tab, or going right off it, does.
-/// At the bottom: connections, the EPG time, and the version button (its text pops out when focused).
+/// At the bottom: connections, "EPG…" while it refreshes, and the version button (its text pops out when focused).
 struct TVRail: View {
     @EnvironmentObject var model: AppModel
     @EnvironmentObject var nav: TVNav
@@ -437,7 +437,7 @@ struct TVRail: View {
         }
     }
 
-    /// Connections ("1/2", orange at the limit) and the EPG time, short under the icons.
+    /// Connections ("1/2", orange at the limit) and "EPG…" while the EPG refreshes, short under the icons.
     @ViewBuilder
     private var status: some View {
         let epg = tvEPGStatus(model)
@@ -453,7 +453,7 @@ struct TVRail: View {
             if let epg {
                 VStack(spacing: 4) {
                     Image(systemName: "clock").font(.system(size: 20))
-                    Text(epg.busy ? "EPG…" : String(epg.text.dropFirst(4)).components(separatedBy: " ").first ?? "")
+                    Text("EPG…")
                         .font(.system(size: 17, weight: .semibold).monospacedDigit())
                 }
                 .foregroundStyle(epg.busy ? Theme.accent : Theme.muted)
