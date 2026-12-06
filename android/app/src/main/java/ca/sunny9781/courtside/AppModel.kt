@@ -460,6 +460,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         val creds = credentials?.takeUnless { it.isM3U } ?: return
         viewModelScope.launch {
             runCatching { account = XtreamClient(creds).login() }
+            if (creds.isStalker) return@launch
             account?.let { ConnLog.add("Provider says ${it.activeConnections ?: "?"}/${it.maxConnections ?: "?"} in use") }
         }
     }
@@ -1088,7 +1089,11 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         pauseDownloads()
         if (Cast.connected) {
             Playback.stop()
-            Cast.load(XtreamClient(credentials ?: return).streamUrl(item.channel, hls = true), playerTitle(item),
+            val creds = credentials ?: return
+            // MAC portal (3.21): the Chromecast can't reach the phone's local relay, so it gets a fresh link itself.
+            if (creds.isStalker) viewModelScope.launch {
+                Stalker.link(creds, item.channel)?.let { Cast.load(it, playerTitle(item), item.channel.name, item.channel.icon) }
+            } else Cast.load(XtreamClient(creds).streamUrl(item.channel, hls = true), playerTitle(item),
                 item.channel.name, item.channel.icon)
         } else Playback.play(ts, hls)
         checkAccountSoon()
@@ -1238,7 +1243,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     /** How many tiles this account and device can show: four, fewer on a plan with fewer connections, two on Lite devices. */
     val tileCapacity: Int get() {
-        val max = account?.maxConnections?.takeIf { it > 0 && credentials?.isM3U != true } ?: MAX_TILES
+        val max = account?.maxConnections?.takeIf { it > 0 && credentials?.noConnectionCount != true } ?: MAX_TILES
         return minOf(if (settings.slowDevice) 2 else MAX_TILES, max)
     }
 
@@ -1337,7 +1342,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
      */
     private suspend fun connectionFree(ours: Int): Boolean {
         val creds = credentials ?: return false
-        if (creds.isM3U) return true
+        if (creds.noConnectionCount) return true
         val info = runCatching { XtreamClient(creds).login() }.getOrNull()
         if (info != null) account = info
         val max = info?.maxConnections ?: 0

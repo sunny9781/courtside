@@ -106,7 +106,15 @@ private fun Account(model: AppModel) {
     // 3.6: each saved account in its own panel. The one that's on comes first with its details, Edit and Sign out;
     // the others (only one is on at a time, 2.91) with Switch and Remove.
     if (creds != null) AccountPanel(creds, on = true) {
-        if (creds.isM3U) {
+        if (creds.isStalker) {
+            // MAC portal (3.21): the MAC is the password, so only its first and last parts show.
+            Info("MAC address", Stalker.maskedMac(creds.username))
+            Info("Status", a?.status ?: "–")
+            Info("Expires", a?.expires?.let { DateFormat.getDateInstance(DateFormat.LONG).format(Date(it * 1000)) } ?: "Not given")
+            model.guideStatus?.let { Label(it, size = 12.sp, color = Theme.losing, maxLines = 3, modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)) }
+            Label("MAC portals don't report connections. Most allow one stream at a time.", size = 12.sp, color = Theme.muted, maxLines = 2,
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))
+        } else if (creds.isM3U) {
             // M3U playlists (2.96): the host only, never the whole address (it usually holds the login).
             Info("Guide address", if (creds.guide != null) "Set" else if (M3U.rememberedGuide(creds) != null) "From the playlist" else "None")
             Info("Status", a?.status ?: "–")
@@ -118,7 +126,7 @@ private fun Account(model: AppModel) {
             Info("Expires", a?.expires?.let { DateFormat.getDateInstance(DateFormat.LONG).format(Date(it * 1000)) } ?: "No expiry date")
             Info("Connections", a?.maxConnections?.let { "${a.activeConnections ?: 0} of $it in use" } ?: "–")
         }
-        Action("Edit account", if (creds.isM3U) "Change the playlist or guide address." else "Change the server, username or password.") { model.editingAccount = true }
+        Action("Edit account", if (creds.isStalker) "Change the portal address or MAC address." else if (creds.isM3U) "Change the playlist or guide address." else "Change the server, username or password.") { model.editingAccount = true }
         var confirm by remember { mutableStateOf(false) }
         Action(if (confirm) "Click again to sign out" else "Sign out",
             if (confirm) "Press Back or move away to cancel."
@@ -139,7 +147,7 @@ private fun Account(model: AppModel) {
             }
         }
     }
-    Action("Add account", "Save another Xtream Codes login or M3U playlist. Only one account is on at a time.") { model.addingAccount = true }
+    Action("Add account", "Save another Xtream Codes login, M3U playlist or MAC portal. Only one account is on at a time.") { model.addingAccount = true }
 }
 
 /** One saved account's panel (3.6): its name, type and server, On/Off, then whatever goes with it. */
@@ -152,7 +160,7 @@ private fun AccountPanel(acct: Credentials, on: Boolean, content: @Composable Co
         Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Label(acct.title, size = 16.sp, weight = FontWeight.Bold, color = Theme.text)
-                Label(if (acct.isM3U) "M3U playlist · ${acct.host}" else "Xtream Codes · ${acct.host}", size = 11.sp, color = Theme.muted)
+                Label("${acct.kindName} · ${acct.host}", size = 11.sp, color = Theme.muted)
             }
             Label(if (on) "On" else "Off", size = 13.sp, weight = FontWeight.Bold, color = if (on) Theme.accent else Theme.muted)
         }

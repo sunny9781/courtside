@@ -17,15 +17,21 @@ data class Credentials(
     val guide: String? = null
 ) {
     val isM3U: Boolean get() = kind == M3U.KIND
+    /** 3.21: a MAC portal account (Stalker.kt): server = portal address, username = the box's MAC, no password. */
+    val isStalker: Boolean get() = kind == Stalker.KIND
+    /** No connection count or Xtream account calls: M3U playlists and MAC portals. */
+    val noConnectionCount: Boolean get() = isM3U || isStalker
     /** Same provider account (the password may differ). */
     fun sameAccount(other: Credentials?) = other != null && server == other.server && username == other.username
     /** "example.com" from "http://example.com:8080", for the accounts list. */
     val host: String get() = server.substringAfter("://").substringBefore("/").substringBefore("?").substringBefore("#")
         .substringAfterLast("@").substringBefore(":").ifEmpty { if (isM3U) "playlist" else server }
     /** For the accounts list: "example.com" (Xtream, with the username beside it) or "M3U · example.com". */
-    val label: String get() = if (isM3U) "M3U · $host" else host
+    val label: String get() = if (isM3U) "M3U · $host" else if (isStalker) "Portal · $host" else host
     /** The account's name in lists: the username, or "M3U · example.com" for a playlist (no username to show). */
-    val title: String get() = if (isM3U) label else username
+    val title: String get() = if (isM3U || isStalker) label else username
+    /** "Xtream Codes", "M3U playlist" or "MAC portal", for account lists. */
+    val kindName: String get() = if (isM3U) "M3U playlist" else if (isStalker) "MAC portal" else "Xtream Codes"
 
     companion object {
         /** An M3U playlist login (2.96): http:// is added when an address has no scheme. */
@@ -36,6 +42,12 @@ data class Credentials(
             }
             val g = clean(guide ?: "")
             return Credentials(clean(playlist), "m3u", "", kind = M3U.KIND, guide = g.ifEmpty { null })
+        }
+
+        /** 3.21: a MAC portal login; the MAC is written 00:1A:79:AB:CD:EF whatever way it was typed. */
+        fun stalker(portal: String, mac: String): Credentials {
+            val p = portal.trim().let { if (it.isEmpty() || it.contains("://")) it else "http://$it" }
+            return Credentials(p, Stalker.normalMac(mac) ?: mac.trim().uppercase(), "", kind = Stalker.KIND)
         }
     }
 }

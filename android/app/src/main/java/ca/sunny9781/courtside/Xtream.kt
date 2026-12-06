@@ -61,6 +61,10 @@ class XtreamClient(private val creds: Credentials) {
     /** Checks the login and returns the account details. */
     suspend fun login(): AccountInfo {
         if (Demo.on(creds)) return Demo.account
+        if (creds.isStalker) {
+            if (Stalker.normalMac(creds.username) == null) throw XtreamException("That MAC address doesn't look right. It's 12 letters and numbers, like 00:1A:79:AB:CD:EF.")
+            return Stalker.login(creds)
+        }
         if (creds.isM3U) {
             // An M3U playlist has no account details: it works if it downloads and has live channels in it.
             val list = M3U.download(creds.server)
@@ -83,6 +87,7 @@ class XtreamClient(private val creds: Credentials) {
     /** Live categories and channels (the movie and series lists are never fetched). */
     suspend fun live(): Pair<List<ChannelCategory>, List<Channel>> = coroutineScope {
         if (Demo.on(creds)) return@coroutineScope Demo.categories to Demo.channels
+        if (creds.isStalker) return@coroutineScope Stalker.live(creds)
         if (creds.isM3U) {
             val list = M3U.download(creds.server)
             M3U.rememberGuide(list.guide, creds)
@@ -162,6 +167,7 @@ class XtreamClient(private val creds: Credentials) {
     suspend fun guide(wanted: Set<String>, from: Long, to: Long, progress: (read: Long, total: Long) -> Unit = { _, _ -> }):
         Map<String, List<Programme>> = withContext(Dispatchers.IO) {
         if (Demo.on(creds)) return@withContext Demo.guide(wanted, from, to)
+        if (creds.isStalker) return@withContext Stalker.guide(creds, wanted, from, to).also { progress(1, 1) }
         val address = if (creds.isM3U) {
             // The guide address typed in the account, else the one the playlist names in its header.
             val raw = creds.guide ?: M3U.rememberedGuide(creds)
@@ -231,7 +237,8 @@ class XtreamClient(private val creds: Credentials) {
 
     fun streamUrl(channel: Channel, hls: Boolean): String =
         // M3U (2.96): the playlist's own address, whatever `hls` says (a TS → HLS fallback just opens it again).
-        if (creds.isM3U) (channel.url ?: "").also { if (it.isNotEmpty()) StreamStats.idFor[it] = channel.id }
+        if (creds.isStalker) Stalker.streamUrl(creds, channel)
+        else if (creds.isM3U) (channel.url ?: "").also { if (it.isNotEmpty()) StreamStats.idFor[it] = channel.id }
         else if (Demo.on(creds)) Demo.streamUrl(channel) else "$base/live/${enc(creds.username)}/${enc(creds.password)}/${channel.id}.${if (hls) "m3u8" else "ts"}"
 
     companion object {

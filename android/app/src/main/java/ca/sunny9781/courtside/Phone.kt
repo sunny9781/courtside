@@ -493,22 +493,28 @@ private fun PhoneFullScreen(model: AppModel, item: NowPlaying) {
 @Composable
 fun PhoneLogin(model: AppModel, editing: Credentials? = null, adding: Boolean = false, onDone: (() -> Unit)? = null) {
     // 2.96: Xtream Codes or an M3U playlist (Edit account keeps the account's type).
-    var m3u by remember { mutableStateOf(editing?.isM3U == true) }
-    var server by remember { mutableStateOf(editing?.takeUnless { it.isM3U }?.server ?: "") }
-    var username by remember { mutableStateOf(editing?.takeUnless { it.isM3U }?.username ?: "") }
-    var password by remember { mutableStateOf(editing?.takeUnless { it.isM3U }?.password ?: "") }
+    // 3.21: or a MAC portal (portal address + the box's MAC).
+    var kind by remember { mutableStateOf(editing?.kind) }
+    val m3u = kind == M3U.KIND
+    val portal = kind == Stalker.KIND
+    val xtream = editing?.takeUnless { it.noConnectionCount }
+    var server by remember { mutableStateOf(xtream?.server ?: "") }
+    var username by remember { mutableStateOf(xtream?.username ?: "") }
+    var password by remember { mutableStateOf(xtream?.password ?: "") }
+    var portalUrl by remember { mutableStateOf(editing?.takeIf { it.isStalker }?.server ?: "") }
+    var mac by remember { mutableStateOf(editing?.takeIf { it.isStalker }?.username ?: "00:1A:79:") }
     var playlist by remember { mutableStateOf(editing?.takeIf { it.isM3U }?.server ?: "") }
     var guide by remember { mutableStateOf(editing?.takeIf { it.isM3U }?.guide ?: "") }
     var working by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     if (onDone != null) BackHandler { onDone() }
-    val ready = !working && (if (m3u) playlist.isNotBlank() else server.isNotBlank() && username.isNotBlank() && password.isNotEmpty())
+    val ready = !working && (if (portal) portalUrl.isNotBlank() && Stalker.normalMac(mac) != null else if (m3u) playlist.isNotBlank() else server.isNotBlank() && username.isNotBlank() && password.isNotEmpty())
     fun submit() {
         working = true
         error = null
         scope.launch {
-            val creds = if (m3u) Credentials.m3u(playlist, guide) else Credentials(server.trim(), username.trim(), password)
+            val creds = if (portal) Credentials.stalker(portalUrl, mac) else if (m3u) Credentials.m3u(playlist, guide) else Credentials(server.trim(), username.trim(), password)
             error = when { adding -> model.addAccount(creds); editing == null -> model.signIn(creds); else -> model.updateAccount(creds) }
             working = false
             if (error == null) onDone?.invoke()
@@ -519,21 +525,25 @@ fun PhoneLogin(model: AppModel, editing: Credentials? = null, adding: Boolean = 
         Spacer(Modifier.height(40.dp))
         androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.ic_ball), null, modifier = Modifier.size(96.dp))
         Label(BuildConfig.APP_NAME, size = 32.sp, weight = FontWeight.Bold)
-        val kindName = if (m3u) "M3U playlist" else "Xtream Codes login"
-        Label(if (adding) "Add another $kindName. It's saved switched off; turn it on in Settings › Account." else if (editing == null) "Sign in with your IPTV provider's Xtream Codes login or M3U playlist." else "Change your $kindName.",
+        val kindName = if (portal) "MAC portal login" else if (m3u) "M3U playlist" else "Xtream Codes login"
+        Label(if (adding) "Add another $kindName. It's saved switched off; turn it on in Settings › Account." else if (editing == null) "Sign in with your IPTV provider's Xtream Codes login, M3U playlist or MAC portal." else "Change your $kindName.",
             size = 14.sp, color = Theme.muted, maxLines = 2, align = androidx.compose.ui.text.style.TextAlign.Center)
         Spacer(Modifier.height(4.dp))
         Column(Modifier.widthIn(max = 460.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (editing == null) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                for ((value, title) in listOf(false to "Xtream Codes", true to "M3U playlist")) {
-                    val on = m3u == value
+                for ((value, title) in listOf(null to "Xtream Codes", M3U.KIND to "M3U playlist", Stalker.KIND to "MAC portal")) {
+                    val on = kind == value
                     Box(Modifier.weight(1f).height(40.dp).clip(RoundedCornerShape(10.dp)).background(if (on) Theme.accent else Theme.card)
-                        .clickable { m3u = value; error = null }, contentAlignment = Alignment.Center) {
+                        .clickable { kind = value; error = null }, contentAlignment = Alignment.Center) {
                         Label(title, size = 14.sp, weight = FontWeight.SemiBold, color = if (on) Theme.onAccent else Theme.soft)
                     }
                 }
             }
-            if (m3u) {
+            if (portal) {
+                TouchField("Portal, for example http://example.com:8080/c/", portalUrl, { portalUrl = it }, KeyboardType.Uri)
+                TouchField("MAC address, 00:1A:79:…", mac, { mac = it.uppercase() }, onDone = { if (ready) submit() })
+                Label("Both are in the box's settings (Servers › Portals) or the provider's setup email.", size = 12.sp, color = Theme.muted, maxLines = 2)
+            } else if (m3u) {
                 TouchField("Playlist address (M3U)", playlist, { playlist = it }, KeyboardType.Uri)
                 TouchField("Guide address (XMLTV, optional)", guide, { guide = it }, KeyboardType.Uri, onDone = { if (ready) submit() })
                 Label("Leave the guide empty to use the one the playlist names, if any.", size = 12.sp, color = Theme.muted, maxLines = 2)

@@ -102,20 +102,34 @@ class PhoneSetupServer(private val onLogin: suspend (Credentials) -> String?) {
                         wrong++
                         if (wrong >= 5) { wrong = 0; pin = newPin(); onPinChange(pin) }
                     }
-                    send("200 OK", page("", "That PIN doesn't match the one on the TV.", creds.copy(password = ""), m3u = form["kind"] == M3U.KIND))
+                    send("200 OK", page("", "That PIN doesn't match the one on the TV.", creds.copy(password = ""), tab = form["kind"].orEmpty()))
+                    return
+                }
+                // 3.21: the MAC portal form sends kind=stalker with the portal address and the MAC.
+                if (form["kind"] == Stalker.KIND) {
+                    val portal = form["portal"].orEmpty().trim()
+                    val mac = form["mac"].orEmpty()
+                    if (portal.isEmpty() || Stalker.normalMac(mac) == null) {
+                        send("200 OK", page(pin, "Fill in the portal address and a MAC address like 00:1A:79:AB:CD:EF.", null, tab = Stalker.KIND))
+                        return
+                    }
+                    ConnLog.add("Phone setup: MAC portal details received")
+                    val error = runBlocking(Dispatchers.Main) { onLogin(Credentials.stalker(portal, mac)) }
+                    if (error == null) send("200 OK", done())
+                    else send("200 OK", page(pin, error, null, tab = Stalker.KIND))
                     return
                 }
                 // 2.96: the M3U form sends kind=m3u with the playlist and optional guide addresses.
                 if (form["kind"] == M3U.KIND) {
                     val playlist = form["playlist"].orEmpty().trim()
                     if (playlist.isEmpty()) {
-                        send("200 OK", page(pin, "Fill in the playlist address.", null, m3u = true))
+                        send("200 OK", page(pin, "Fill in the playlist address.", null, tab = M3U.KIND))
                         return
                     }
                     ConnLog.add("Phone setup: M3U details received")
                     val error = runBlocking(Dispatchers.Main) { onLogin(Credentials.m3u(playlist, form["guide"])) }
                     if (error == null) send("200 OK", done())
-                    else send("200 OK", page(pin, error, null, m3u = true))
+                    else send("200 OK", page(pin, error, null, tab = M3U.KIND))
                     return
                 }
                 if (creds.server.isEmpty() || creds.username.isEmpty() || creds.password.isEmpty()) {
@@ -169,12 +183,17 @@ class PhoneSetupServer(private val onLogin: suspend (Credentials) -> String?) {
           .hint{font-size:13px;color:#9AA3B2;margin:6px 0 0}
         </style>"""
 
-    /** `m3u`: the M3U playlist tab is the one showing (2.96; after an error from that form). */
-    private fun page(pinValue: String, error: String?, prefill: Credentials?, m3u: Boolean = false): String = """
+    /** `tab`: which form shows ("" Xtream, "m3u" playlist since 2.96, "stalker" MAC portal since 3.21), after an error. */
+    private fun page(pinValue: String, error: String?, prefill: Credentials?, tab: String = ""): String {
+        val m3u = tab == M3U.KIND
+        val portal = tab == Stalker.KIND
+        val xtream = !m3u && !portal
+        return """
         <!doctype html><html><head><title>${BuildConfig.APP_NAME} setup</title>$style</head><body>
         <h1>${BuildConfig.APP_NAME}</h1><p>Send your login to the TV.</p>
-        <div class="tabs"><a href="#" id="tx" class="${if (m3u) "" else "on"}" onclick="return pick(false)">Xtream Codes</a>
-          <a href="#" id="tm" class="${if (m3u) "on" else ""}" onclick="return pick(true)">M3U playlist</a></div>
+        <div class="tabs"><a href="#" id="tx" class="${if (xtream) "on" else ""}" onclick="return pick('x')">Xtream Codes</a>
+          <a href="#" id="tm" class="${if (m3u) "on" else ""}" onclick="return pick('m')">M3U playlist</a>
+          <a href="#" id="ts" class="${if (portal) "on" else ""}" onclick="return pick('s')">MAC portal</a></div>
         ${error?.let { "<div class=\"err\">${esc(it)}</div>" } ?: ""}
         <form id="fm" method="post" action="/login" style="display:${if (m3u) "block" else "none"}"
           onsubmit="this.querySelector('button').textContent='Signing in…'">
@@ -188,10 +207,22 @@ class PhoneSetupServer(private val onLogin: suspend (Credentials) -> String?) {
             value="${esc(pinValue)}" required>
           <button type="submit">Send to TV</button>
         </form>
-        <script>function pick(m){document.getElementById('fm').style.display=m?'block':'none';
-          document.getElementById('fx').style.display=m?'none':'block';
-          document.getElementById('tm').className=m?'on':'';document.getElementById('tx').className=m?'':'on';return false}</script>
-        <form id="fx" method="post" action="/login" style="display:${if (m3u) "none" else "block"}"
+        <form id="fs" method="post" action="/login" style="display:${if (portal) "block" else "none"}"
+          onsubmit="this.querySelector('button').textContent='Signing in…'">
+          <input type="hidden" name="kind" value="stalker">
+          <label>Portal address</label><input name="portal" type="text" inputmode="url" autocapitalize="off"
+            autocorrect="off" placeholder="http://example.com:8080/c/" required>
+          <label>MAC address</label><input name="mac" type="text" autocapitalize="characters" autocorrect="off"
+            placeholder="00:1A:79:AB:CD:EF" value="00:1A:79:" required>
+          <div class="hint">Both are in the box's settings (Servers › Portals) or the provider's setup email.</div>
+          <label>PIN on the TV</label><input name="pin" inputmode="numeric" pattern="[0-9]*" maxlength="4"
+            value="${esc(pinValue)}" required>
+          <button type="submit">Send to TV</button>
+        </form>
+        <script>function pick(k){var f={x:'fx',m:'fm',s:'fs'},t={x:'tx',m:'tm',s:'ts'};
+          for(var n in f){document.getElementById(f[n]).style.display=n==k?'block':'none';
+          document.getElementById(t[n]).className=n==k?'on':''}return false}</script>
+        <form id="fx" method="post" action="/login" style="display:${if (xtream) "block" else "none"}"
           onsubmit="this.querySelector('button').textContent='Signing in…'">
           <label>Server</label><input name="server" type="text" inputmode="url" autocapitalize="off" autocorrect="off"
             placeholder="http://example.com:8080" value="${esc(prefill?.server ?: "")}" required>
@@ -202,6 +233,7 @@ class PhoneSetupServer(private val onLogin: suspend (Credentials) -> String?) {
             value="${esc(pinValue)}" required>
           <button type="submit">Send to TV</button>
         </form></body></html>"""
+    }
 
     private fun done(title: String = "Signed in", detail: String = "The TV is loading your channels. You can close this page."): String = """
         <!doctype html><html><head><title>${BuildConfig.APP_NAME} setup</title>$style</head><body style="text-align:center">
