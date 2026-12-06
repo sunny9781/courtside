@@ -21,8 +21,8 @@ enum Prefs {
     static let hdrPlayerFor4K = "hdrPlayerFor4K"   // Apple TV: 4K channels play with the HDR player (KSPlayer, real HDR); default on
     static let hdrPlayerForAll = "hdrPlayerForAll" // Apple TV: every channel plays with the HDR player (2.13 test); default on
     static let hideAdult = "hideAdult"             // old "Adult categories" switch: only read once, to start hideAdultContent from it
-    static let adultHandled = "adultHandled"       // before 3.25: adult category ids put in Hidden automatically; 3.25 takes them out once
-    static let hideAdultContent = "hideAdultContent" // 3.25: Settings › Hidden › Hide adult content (all apps); default on
+    static let adultHandled = "adultHandled"       // before 3.26: adult category ids put in Hidden automatically; 3.26 takes them out once
+    static let hideAdultContent = "hideAdultContent" // 3.26: Settings › Hidden › Hide adult content (all apps); default on
     static let pinnedVideoHeight = "pinnedVideoHeight" // Mac: height of the pinned player's video (dragged)
     static let pinnedVideoScale = "pinnedVideoScale"   // iPhone/iPad: pinned player's width, as a share of the screen
     static let showForeignStreams = "showForeignStreams" // game screens: list foreign-language streams too
@@ -56,7 +56,7 @@ enum Prefs {
             multiviewSelect: "big"
         ])
         let d = UserDefaults.standard
-        // 3.25: the Adult content switch starts from the old one (on unless someone had turned adult categories on).
+        // 3.26: the Adult content switch starts from the old one (on unless someone had turned adult categories on).
         if d.object(forKey: hideAdultContent) == nil {
             d.set(d.bool(forKey: hideAdult), forKey: hideAdultContent)
         }

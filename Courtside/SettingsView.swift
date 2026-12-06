@@ -434,7 +434,7 @@ struct SettingsView: View {
         }
     }
 
-    /// 3.25: Settings › Hidden › Hide adult content; the lists are filtered again when it changes.
+    /// 3.26: Settings › Hidden › Hide adult content; the lists are filtered again when it changes.
     private var adultBinding: Binding<Bool> {
         Binding(get: { hideAdultContent }, set: { hideAdultContent = $0; model.adultContentChanged() })
     }

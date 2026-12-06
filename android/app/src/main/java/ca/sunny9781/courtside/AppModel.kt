@@ -834,7 +834,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
     /**
-     * Before 3.25, adult categories were put in Settings › Hidden the first time they were seen. The Adult content
+     * Before 3.26, adult categories were put in Settings › Hidden the first time they were seen. The Adult content
      * switch does that job now, so those go back out of Hidden once (ones you hid yourself stay).
      */
     private fun releaseAutoHiddenAdult() {

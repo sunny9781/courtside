@@ -112,13 +112,13 @@ class Settings(context: Context) {
     /** 3.1: the Movies & Shows tab (only shown when the account has movies or series at all). */
     var vodTab by Flag("vodTab", true)
     /**
-     * 3.25: Settings › Adult content, for live channels and Movies & Shows alike (`Adult`). Starts from the old
+     * 3.26: Settings › Adult content, for live channels and Movies & Shows alike (`Adult`). Starts from the old
      * switches (3.1's Movies & Shows one, the first "Adult categories" one), so a choice made there carries over.
      */
     var hideAdultContent by Flag("hideAdultContent", p.getBoolean("vodHideAdult", true) && p.getBoolean("hideAdult", true))
     var hideSD by Flag("hideSD", true)
     var showForeign by Flag("showForeign", false)
-    /** Before 3.25: adult categories put in Settings › Hidden automatically; 3.25 takes them out of there once. */
+    /** Before 3.26: adult categories put in Settings › Hidden automatically; 3.26 takes them out of there once. */
     var adultHandled by Words("adultHandled")
     var grouped by Flag("guideGrouped", true)
     /** 3.14: Movies and TV Shows folders (Genres, Countries…); off = every category A–Z, favourites still first. */

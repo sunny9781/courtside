@@ -597,14 +597,14 @@ final class AppModel: ObservableObject {
         await applyFilters()
     }
 
-    /// 3.25: a category or channel whose name looks adult. Keep the words in step with Android's Adult.kt.
+    /// 3.26: a category or channel whose name looks adult. Keep the words in step with Android's Adult.kt.
     static func isAdult(_ name: String) -> Bool {
         // "Adult Swim" is cartoons.
         let n = name.lowercased().replacingOccurrences(of: "adult swim", with: "")
         return ["adult", "xxx", "18+", "porn", "erotic"].contains { n.contains($0) }
     }
 
-    /// Before 3.25, adult categories were put in Settings › Hidden the first time they were seen. The Adult content
+    /// Before 3.26, adult categories were put in Settings › Hidden the first time they were seen. The Adult content
     /// switch does that job now, so those go back out of Hidden once (ones you hid yourself stay).
     private func releaseAutoHiddenAdult() {
         let d = UserDefaults.standard

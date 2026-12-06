@@ -34,7 +34,7 @@ Read this at the start of a session. Keep it short and current.
 - Scores still come from ESPN directly during closed testing; plan: move them behind our own small server and switch
   that to a licensed API before production. Full plan: claude.ai project doc `claude/gridlinetv-plan.md`.
 
-## 3.25 Adult content switch (all apps, Sunny 2026-12-06)
+## 3.26 Adult content switch (all apps, Sunny 2026-12-06)
 - Settings › Hidden › Hide adult content (default on): `applyFilters` drops live categories and channels whose name
   matches `Adult.matches` (Android Adult.kt) / `AppModel.isAdult` (Swift); same word list (adult, xxx, 18+, porn,
   erotic; "adult swim" excepted), keep them in step. Android's Movies & Shows uses the same switch

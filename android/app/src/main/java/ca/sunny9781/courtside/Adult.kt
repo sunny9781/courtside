@@ -1,7 +1,7 @@
 package ca.sunny9781.courtside
 
 /**
- * 3.25: Settings › Adult content. One switch for every app: when it's on (the default), live categories and
+ * 3.26: Settings › Adult content. One switch for every app: when it's on (the default), live categories and
  * channels, and movie and series categories, whose names look adult are left out everywhere (EPG, game streams,
  * search, Movies & Shows). Keep the word list in step with `AppModel.isAdult` in Shared/AppModel.swift.
  */
