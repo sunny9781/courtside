@@ -74,7 +74,7 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
-        Release(version: "3.15", date: "2026-12-06", time: "15:20", title: "Multiview streams in your history", changes: [
+        Release(version: "3.16", date: "2026-12-06", time: "15:35", title: "Multiview streams in your history", changes: [
             Change(text: "Every stream you watch in multiview goes into your recently watched list (full screen, centre button), so you can flip back to any of them after leaving multiview.", apps: android),
             Change(text: "Hold the centre button on a recently watched stream to watch it alongside the one playing. In multiview, Add stream and Replace with list your recently watched streams first.", apps: android),
         ]),

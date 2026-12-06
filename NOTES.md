@@ -55,7 +55,7 @@ Read this at the start of a session. Keep it short and current.
   browser (live games, favourite channels, categories → channels); Back goes up a level.
 - 3.14 (Sunny: maximize space): no header/hints, 4 dp padding and gaps, caption on the video (bottom-left chip),
   focus outline drawn over the video; Add stream = floating pill at the bottom, or the empty 4th cell with 3 tiles.
-- 3.15: every tile's stream goes into `watched` (`noteInHistory`, cap `HISTORY_SIZE` 12) as it opens. Full screen
+- 3.16: every tile's stream goes into `watched` (`noteInHistory`, cap `HISTORY_SIZE` 12) as it opens. Full screen
   strip: OK on a recent acts on key up; held (repeat) = `alongsideFromHistory` (watch alongside, or add a tile).
   Multiview browser lists `historyForMultiview()` first.
 - Apple version (shared Multiview slots, TV panel browser, Mac/iOS menus) was written and set aside as a patch:

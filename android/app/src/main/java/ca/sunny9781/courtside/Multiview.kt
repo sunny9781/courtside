@@ -583,7 +583,7 @@ private fun TilePanel(model: AppModel, panel: MvPanel, open: (MvPanel) -> Unit, 
                     }
                 }
             } else {
-                // 3.15: streams watched before (multiview's included), most recent first.
+                // 3.16: streams watched before (multiview's included), most recent first.
                 val history = model.historyForMultiview()
                 if (history.isNotEmpty()) heading("rh", "Recently watched")
                 for (r in history) {

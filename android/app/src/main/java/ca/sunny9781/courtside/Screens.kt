@@ -629,7 +629,7 @@ fun FullScreenPlayer(model: AppModel, item: NowPlaying) {
     val recents = model.recentStreams(item, limit = 10)
     // What's picked in the strip: -2 = Reconnect, -1 = the bin, 0… = a recent stream.
     var recentIndex by remember { mutableIntStateOf(0) }
-    // 3.15: OK on a recent stream acts when it's let go (a press switches to it); held, it watches it alongside.
+    // 3.16: OK on a recent stream acts when it's let go (a press switches to it); held, it watches it alongside.
     var centrePending by remember { mutableStateOf(false) }
     var centreHeld by remember { mutableStateOf(false) }
     val stripItems = listOf(-2) + (if (recents.isEmpty()) emptyList() else listOf(-1) + recents.indices)

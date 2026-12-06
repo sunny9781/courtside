@@ -1065,7 +1065,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
     /**
-     * Multiview (3.15, Sunny): every stream that plays in a tile goes into the history straight away, so after
+     * Multiview (3.16, Sunny): every stream that plays in a tile goes into the history straight away, so after
      * leaving multiview each one can be flipped back to or added to multiview again.
      */
     private fun noteInHistory(item: NowPlaying) {
@@ -1423,7 +1423,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
     /**
-     * A stream from the history (3.15): beside the one playing (Watch alongside), or as a new tile while multiview is
+     * A stream from the history (3.16): beside the one playing (Watch alongside), or as a new tile while multiview is
      * open. Its game, when it still lists that channel, comes along (score on the tile, its other streams).
      */
     fun alongsideFromHistory(item: NowPlaying, target: Int? = null) {
