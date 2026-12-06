@@ -39,7 +39,7 @@ import kotlinx.coroutines.delay
  */
 @Composable
 fun EpgScreen(model: AppModel, shown: Boolean = true) {
-    // 3.8: the page stays composed after you first open it (and a moment after the channels load), hidden while
+    // 3.9: the page stays composed after you first open it (and a moment after the channels load), hidden while
     // another tab is on screen, so switching to the EPG is instant like the Apple TV app. Hidden, it takes no keys,
     // no Back and no focus.
     val shownNow by rememberUpdatedState(shown)

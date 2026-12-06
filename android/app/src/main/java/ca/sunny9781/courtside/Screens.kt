@@ -272,7 +272,7 @@ fun Shell(model: AppModel) {
         current?.let { model.recordHdr(it.channel.id, Playback.hdr) }
     }
     AfterFullScreen(model, "strip") { strip.focus("video") }
-    // The EPG, kept once built (3.8). Built ahead a few seconds after the channels arrive, so even the first switch is
+    // The EPG, kept once built (3.9). Built ahead a few seconds after the channels arrive, so even the first switch is
     // instant; a new channel list (another account) starts over.
     var epgKept by remember { mutableStateOf(false) }
     LaunchedEffect(model.tab) { if (model.tab == Tab.EPG) epgKept = true }
@@ -322,7 +322,7 @@ fun Shell(model: AppModel) {
                     Tab.MOVIES, Tab.SHOWS -> MoviesScreen(model, model.tab.vodKind ?: VodKind.MOVIE)
                     Tab.SETTINGS -> SettingsScreen(model)
                 }
-                // 3.8: the EPG stays composed once opened (or a moment after the channels load), hidden under the other
+                // 3.9: the EPG stays composed once opened (or a moment after the channels load), hidden under the other
                 // tabs: building its rows each time you switched to it took up to a second. Hidden, it's measured
                 // (so it stays ready) but not placed: not drawn and out of reach of the remote.
                 if (epgKept || model.tab == Tab.EPG) {
