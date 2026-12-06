@@ -1,4 +1,5 @@
 import Foundation
+import Security
 
 /// Today's games for the Top Shelf, straight from ESPN's public scoreboard (the same feed the app uses).
 /// It doesn't touch the IPTV provider, so it never uses a connection.
@@ -43,48 +44,84 @@ enum Scores {
         let id: String
         let name: String
         let path: String
+        /// The app's Sport raw value ("Basketball").
+        let sport: String
         var soccer: Bool { path.hasPrefix("soccer/") }
     }
 
-    static let nba = [League(id: "nba", name: "NBA", path: "basketball/nba")]
-    static let nfl = [League(id: "nfl", name: "NFL", path: "football/nfl")]
-    static let soccer = [
-        League(id: "epl", name: "Premier League", path: "soccer/eng.1"),
-        League(id: "ucl", name: "Champions League", path: "soccer/uefa.champions"),
-        League(id: "mls", name: "MLS", path: "soccer/usa.1"),
-        League(id: "laliga", name: "La Liga", path: "soccer/esp.1"),
-        League(id: "seriea", name: "Serie A", path: "soccer/ita.1"),
-        League(id: "bundesliga", name: "Bundesliga", path: "soccer/ger.1"),
-        League(id: "ligue1", name: "Ligue 1", path: "soccer/fra.1"),
-    ]
-    /// Everything else with team scores, used only for games that are live.
-    static let others = [
-        League(id: "nhl", name: "NHL", path: "hockey/nhl"),
-        League(id: "ncaam", name: "NCAA Men", path: "basketball/mens-college-basketball"),
-        League(id: "ncaaw", name: "NCAA Women", path: "basketball/womens-college-basketball"),
-        League(id: "ncaaf", name: "NCAA", path: "football/college-football"),
-        League(id: "cfl", name: "CFL", path: "football/cfl"),
-        League(id: "mlb", name: "MLB", path: "baseball/mlb"),
-        League(id: "wnba", name: "WNBA", path: "basketball/wnba"),
-        League(id: "afl", name: "AFL", path: "australian-football/afl"),
-        League(id: "nll", name: "NLL", path: "lacrosse/nll"),
-        League(id: "sixnations", name: "Six Nations", path: "rugby/180659"),
-        League(id: "premrugby", name: "Premiership", path: "rugby/267979"),
-        League(id: "urc", name: "URC", path: "rugby/270557"),
-        League(id: "top14", name: "Top 14", path: "rugby/270559"),
+    /// Every league with two teams and a score (the same ids and ESPN paths as the app's League.all).
+    static let leagues = [
+        League(id: "nba", name: "NBA", path: "basketball/nba", sport: "Basketball"),
+        League(id: "wnba", name: "WNBA", path: "basketball/wnba", sport: "Basketball"),
+        League(id: "ncaam", name: "NCAA Men", path: "basketball/mens-college-basketball", sport: "Basketball"),
+        League(id: "ncaaw", name: "NCAA Women", path: "basketball/womens-college-basketball", sport: "Basketball"),
+        League(id: "nfl", name: "NFL", path: "football/nfl", sport: "Football"),
+        League(id: "ncaaf", name: "NCAA", path: "football/college-football", sport: "Football"),
+        League(id: "cfl", name: "CFL", path: "football/cfl", sport: "Football"),
+        League(id: "nhl", name: "NHL", path: "hockey/nhl", sport: "Hockey"),
+        League(id: "epl", name: "Premier League", path: "soccer/eng.1", sport: "Soccer"),
+        League(id: "ucl", name: "Champions League", path: "soccer/uefa.champions", sport: "Soccer"),
+        League(id: "mls", name: "MLS", path: "soccer/usa.1", sport: "Soccer"),
+        League(id: "laliga", name: "La Liga", path: "soccer/esp.1", sport: "Soccer"),
+        League(id: "seriea", name: "Serie A", path: "soccer/ita.1", sport: "Soccer"),
+        League(id: "bundesliga", name: "Bundesliga", path: "soccer/ger.1", sport: "Soccer"),
+        League(id: "ligue1", name: "Ligue 1", path: "soccer/fra.1", sport: "Soccer"),
+        League(id: "mlb", name: "MLB", path: "baseball/mlb", sport: "Baseball"),
+        League(id: "sixnations", name: "Six Nations", path: "rugby/180659", sport: "Rugby"),
+        League(id: "premrugby", name: "Premiership", path: "rugby/267979", sport: "Rugby"),
+        League(id: "urc", name: "URC", path: "rugby/270557", sport: "Rugby"),
+        League(id: "top14", name: "Top 14", path: "rugby/270559", sport: "Rugby"),
+        League(id: "afl", name: "AFL", path: "australian-football/afl", sport: "Aussie Rules"),
+        League(id: "nll", name: "NLL", path: "lacrosse/nll", sport: "Lacrosse"),
+        League(id: "pll", name: "PLL", path: "lacrosse/pll", sport: "Lacrosse"),
     ]
 
-    /// NBA if it has games today; otherwise NFL; otherwise soccer; otherwise any other games that are live now.
-    /// Live first, then coming up by start time, then finished.
-    static func todaysPick() async -> (title: String, games: [ShelfGame]) {
-        let nbaGames = await fetch(nba)
-        if !nbaGames.isEmpty { return ("NBA", ordered(nbaGames)) }
-        let nflGames = await fetch(nfl)
-        if !nflGames.isEmpty { return ("NFL", ordered(nflGames)) }
-        let soccerGames = await fetch(soccer)
-        if !soccerGames.isEmpty { return ("Soccer", ordered(soccerGames)) }
-        let live = await fetch(others).filter { $0.state == .live }
-        return ("Live now", ordered(live))
+    /// The app's sports in its default order (Sport.allCases), with their SF Symbols, for the sport cards.
+    static let sports: [(name: String, symbol: String)] = [
+        ("Basketball", "basketball.fill"), ("Football", "football.fill"), ("Hockey", "hockey.puck.fill"),
+        ("Soccer", "soccerball"), ("Baseball", "baseball.fill"), ("Fighting", "figure.boxing"),
+        ("Tennis", "tennis.racket"), ("Motorsport", "flag.checkered"), ("Golf", "figure.golf"),
+        ("Rugby", "figure.rugby"), ("Aussie Rules", "figure.australian.football"), ("Lacrosse", "figure.lacrosse"),
+        ("Cricket", "cricket.ball"), ("Pickleball", "figure.pickleball"),
+    ]
+
+    enum Pick {
+        case games(title: String, [ShelfGame])
+        case sports([(name: String, symbol: String, favorite: Bool)])
+    }
+
+    /// 3.19 (Sunny): your favourite sports' games when one of them is live; otherwise the live games of the first
+    /// sport (in your order) that has any; otherwise a card per sport to jump straight in.
+    static func todaysPick() async -> Pick {
+        let prefs = ShelfPrefs.load()
+        let hidden = Set(prefs.list("hiddenSports"))
+        let hiddenLeagues = Set(prefs.list("hiddenLeagues"))
+        var order = prefs.list("sportOrder").filter { name in sports.contains { $0.name == name } }
+        for s in sports where !order.contains(s.name) { order.append(s.name) }
+        order.removeAll { hidden.contains($0) }
+        let favs = Set(prefs.list("favoriteSports"))
+        shelfLog.error("CourtsideShelf: favourites \(favs.sorted().joined(separator: ","), privacy: .public) (settings \(prefs.found ? "found" : "not shared yet", privacy: .public))")
+        func leagues(_ sport: String) -> [League] { Self.leagues.filter { $0.sport == sport && !hiddenLeagues.contains($0.id) } }
+        func showing(_ games: [ShelfGame]) -> [ShelfGame] { ordered(games.filter { $0.state != .finished }) }
+
+        let favSports = order.filter { favs.contains($0) }
+        if !favSports.isEmpty {
+            let games = await fetch(favSports.flatMap(leagues))
+            if games.contains(where: { $0.state == .live }) {
+                return .games(title: favSports.count == 1 ? "Your \(favSports[0].lowercased())" : "Your sports", showing(games))
+            }
+        }
+        for sport in order where !favs.contains(sport) {
+            let list = leagues(sport)
+            guard !list.isEmpty else { continue }
+            let games = await fetch(list)
+            if games.contains(where: { $0.state == .live }) {
+                return .games(title: "Live now: \(sport)", showing(games))
+            }
+        }
+        return .sports(order.compactMap { name in
+            sports.first { $0.name == name }.map { (name, $0.symbol, favs.contains(name)) }
+        })
     }
 
     static func ordered(_ games: [ShelfGame]) -> [ShelfGame] {
@@ -180,5 +217,32 @@ enum Scores {
             if let d = f.date(from: text) { return d }
         }
         return ISO8601DateFormatter().date(from: text)
+    }
+}
+
+/// 3.19: the app's favourite sports, sport order and hidden sports/leagues, which the app (ShelfShare) keeps in a
+/// Keychain item both can read. Empty until the app has run once with 3.19.
+struct ShelfPrefs {
+    let values: [String: String]
+    var found: Bool { !values.isEmpty }
+
+    func list(_ key: String) -> [String] {
+        (values[key] ?? "").split(separator: ",").map { String($0) }.filter { !$0.isEmpty }
+    }
+
+    static func load() -> ShelfPrefs {
+        let query: [String: Any] = [kSecClass as String: kSecClassGenericPassword,
+                                    kSecAttrService as String: "ca.sunny9781.courtside.shelf",
+                                    kSecAttrAccount as String: "prefs",
+                                    kSecReturnData as String: true,
+                                    kSecMatchLimit as String: kSecMatchLimitOne]
+        var out: AnyObject?
+        let status = SecItemCopyMatching(query as CFDictionary, &out)
+        guard status == errSecSuccess, let data = out as? Data,
+              let values = try? JSONSerialization.jsonObject(with: data) as? [String: String] else {
+            shelfLog.error("CourtsideShelf: shared settings not readable (status \(status, privacy: .public))")
+            return ShelfPrefs(values: [:])
+        }
+        return ShelfPrefs(values: values)
     }
 }

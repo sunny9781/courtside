@@ -30,9 +30,18 @@ final class ContentProvider: TVTopShelfContentProvider {
     }
 
     private static func content() async -> TVTopShelfContent {
-        let pick = await Scores.todaysPick()
-        let games = Array(pick.games.prefix(10))
-        shelfLog.error("CourtsideShelf: \(pick.title, privacy: .public) has \(pick.games.count, privacy: .public) games")
+        let title: String
+        let all: [ShelfGame]
+        switch await Scores.todaysPick() {
+        case .sports(let sports):
+            shelfLog.error("CourtsideShelf: nothing live, \(sports.count, privacy: .public) sport cards")
+            return sportCards(sports)
+        case .games(let t, let g):
+            title = t
+            all = g
+        }
+        let games = Array(all.prefix(10))
+        shelfLog.error("CourtsideShelf: \(title, privacy: .public) has \(all.count, privacy: .public) games")
         guard !games.isEmpty else { return message("No scores right now") }
 
         // 3.18: tall score cards (ShelfCard) as data: addresses; the home team's logo (web address) if drawing fails.
@@ -70,11 +79,29 @@ final class ContentProvider: TVTopShelfContentProvider {
             items.append(item)
         }
         let section = TVTopShelfItemCollection(items: items)
-        switch pick.title {
-        case "Live now": section.title = "Live now"
-        case "Soccer": section.title = "Today in soccer"
-        default: section.title = "Today in the \(pick.title)"
+        section.title = title
+        return TVTopShelfSectionedContent(sections: [section])
+    }
+
+    /// Nothing live (3.19): a card per sport, in your order (favourites starred); each opens that sport on Home.
+    private static func sportCards(_ sports: [(name: String, symbol: String, favorite: Bool)]) -> TVTopShelfContent {
+        var items: [TVTopShelfSectionedItem] = []
+        for sport in sports {
+            let item = TVTopShelfSectionedItem(identifier: identifier("sport-\(sport.name)", sport.favorite ? "fav" : ""))
+            item.imageShape = .poster
+            item.title = sport.name
+            if let url = URL(string: "courtside://sport/\(sport.name.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? sport.name)") {
+                item.displayAction = TVTopShelfAction(url: url)
+                item.playAction = TVTopShelfAction(url: url)
+            }
+            if let card = autoreleasepool(invoking: { ShelfCard.sportURL(sport.name, symbol: sport.symbol, favorite: sport.favorite) }) {
+                item.setImageURL(card, for: .screenScale1x)
+                item.setImageURL(card, for: .screenScale2x)
+            }
+            items.append(item)
         }
+        let section = TVTopShelfItemCollection(items: items)
+        section.title = "Jump in"
         return TVTopShelfSectionedContent(sections: [section])
     }
 

@@ -134,6 +134,8 @@ Read this at the start of a session. Keep it short and current.
   places → country folder, genres, sports, services, quality, generic. Checked first, old rules stay as the backup.
   Order: Sports, Countries, 4K & 3D, Services, Genres. Hold menu › Move to folder (`vod.moved`, prefs `moved.<owner>`).
   To fix a wrong folder: add the word to the script, rerun it, ship. EPG grouping doesn't use it (yet).
+- 3.25: `VodCategory.label` (`vodLabel`) drops Movies/Series words and leftover dashes for display and A–Z; folders
+  still read the full name. `numberStem` uses the words before the first number ("Server 1 NEW" → server).
 
 ## 2.98 Smooth exit from multiview (all apps, Sunny)
 - Leaving with tile 2 (its sound, or Remove tile on tile 1) used to close tile 2 and reopen its stream on the main
@@ -215,6 +217,12 @@ Read this at the start of a session. Keep it short and current.
   over as `data:image/jpeg;base64,…` URLs (no App Groups on a free account; files in the add-on's own folder aren't
   readable by HeadBoard per forums, untested). Falls back to the logo URL only if drawing fails. If cards show blank,
   data: URLs aren't accepted: next try a file in tmp, else back to logos.
+- 3.24 (Sunny): favourite sports live → their games; else first sport in your order with a live game; else sport
+  cards (`courtside://sport/<Sport raw>` → Home on that sport). The app shares favoriteSports / sportOrder /
+  hiddenSports / hiddenLeagues through a Keychain item (`ShelfShare` in CourtsideTV, `ShelfPrefs` in the add-on) in
+  access group `<prefix>ca.sunny9781.courtside.shared` (CourtsideTV.entitlements lists the app's own group first so
+  the login stays where it was; `AppIdentifierPrefix` key in both Info.plists). The add-on's league list must match
+  League.all ids. Keychain sharing on the free team is untested: if signing fails, drop the entitlements.
 
 ## 2.9 (2026-11-20, broken Mac 2.5)
 - Mac 2.5 (mac-115) was published without Contents/MacOS/Courtside: a Changelog.swift typo failed the build, and

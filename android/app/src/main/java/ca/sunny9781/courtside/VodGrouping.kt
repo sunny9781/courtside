@@ -293,6 +293,9 @@ object VodGrouping {
     /** "Server 1", "SERVER-02", "Server #3" → "server"; null when the name has no number or nothing but numbers. */
     private fun numberStem(name: String): String? {
         if (!name.any(Char::isDigit)) return null
+        // 3.25: the words before the first number, so "Server 1 NEW" joins "Server 1", "Server 2".
+        val before = words(name.substring(0, digits.find(name)!!.range.first)).joinToString(" ")
+        if (before.isNotEmpty()) return before
         val stem = words(name.replace(digits, " ")).joinToString(" ")
         return stem.ifEmpty { null }
     }
@@ -306,6 +309,7 @@ object VodGrouping {
 
     /** The folder's name as the provider writes it: "Server", "Marvel". */
     private fun displayStem(name: String, numbers: Boolean): String =
-        if (numbers) name.replace(digits, " ").replace(edges, "").replace(Regex("\\s+"), " ").trim().ifEmpty { name }
+        if (numbers) (name.substring(0, digits.find(name)!!.range.first).replace(edges, "").ifEmpty { name.replace(digits, " ") })
+            .replace(edges, "").replace(Regex("\\s+"), " ").trim().ifEmpty { name }
         else name.trim().split(Regex("[^\\p{L}\\p{N}+]+")).first { it.isNotEmpty() }
 }
