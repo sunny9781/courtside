@@ -305,6 +305,10 @@ class VodStore(private val context: Context, private val scope: CoroutineScope, 
         hasMovies = kinds?.contains('m') ?: true
         hasShows = kinds?.contains('s') ?: true
         favouriteKeys = prefs.getStringSet("fav.$ownerKey", null)?.toSet()
+        moved = runCatching {
+            val o = JSONObject(prefs.getString("moved.$ownerKey", "{}") ?: "{}")
+            o.keys().asSequence().associateWith { o.optString(it) }
+        }.getOrDefault(emptyMap())
         applyHidden(runCatching {
             val o = JSONObject(prefs.getString("hidden.$ownerKey", "{}") ?: "{}")
             o.keys().asSequence().associateWith { o.optString(it) }
@@ -385,8 +389,22 @@ class VodStore(private val context: Context, private val scope: CoroutineScope, 
         val cats = categoriesOf(k)
         val favs = favourites()
         if (!settings.vodGrouped) return VodGrouping.flat(cats, favs)
-        grouped[k]?.takeIf { it.first === cats && it.second == favs }?.let { return it.third }
-        return VodGrouping.build(k, cats, favs).also { grouped[k] = Triple(cats, favs, it) }
+        SortingDictionary.load(context)
+        val mv = moved
+        grouped[k]?.takeIf { it.first === cats && it.second == favs && movedAt[k] === mv }?.let { return it.third }
+        movedAt[k] = mv
+        return VodGrouping.build(k, cats, favs, mv).also { grouped[k] = Triple(cats, favs, it) }
+    }
+    private val movedAt = HashMap<VodKind, Map<String, String>>()
+
+    /** 3.22: categories you moved with the hold menu (key → folder, "Countries/India", or "" for none), per account. */
+    var moved by mutableStateOf<Map<String, String>>(emptyMap())
+        private set
+
+    /** `to` null: back to automatic. */
+    fun move(cat: VodCategory, to: String?) {
+        moved = if (to == null) moved - cat.key else moved + (cat.key to to)
+        prefs.edit().putString("moved.$ownerKey", JSONObject(moved as Map<*, *>).toString()).apply()
     }
     private val grouped = HashMap<VodKind, Triple<List<VodCategory>, Set<String>, VodGrouping.Result>>()
 

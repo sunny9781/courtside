@@ -67,18 +67,46 @@ private fun categoryEntries(g: VodGrouping.Result, open: Set<String>): List<Side
     addRows(g.rows, 0)
 }
 
-/** 3.10: holding a category (or a folder) opens the same kind of menu as the EPG's: Favourites, Hide. */
-private fun holdPrompt(model: AppModel, cat: VodCategory): HoldPrompt {
+/**
+ * 3.10: holding a category (or a folder) opens the same kind of menu as the EPG's: Favourites, Move to folder (3.22),
+ * Hide. `open` shows a follow-up menu (the folder list) in place of this one.
+ */
+private fun holdPrompt(model: AppModel, cat: VodCategory, open: (HoldPrompt) -> Unit = {}): HoldPrompt {
     val vod = model.vod
     val fav = vod.isFavourite(cat)
     return HoldPrompt(cat.name, listOf(
         HoldOption(if (fav) "Remove from Favourites" else "Add to Favourites", if (fav) Icons.Filled.HeartBroken else Icons.Filled.Favorite) {
             vod.toggleFavourite(cat)
         },
+        HoldOption("Move to folder…", Icons.Filled.DriveFileMove) { open(movePrompt(model, cat)) },
         HoldOption("Hide", Icons.Filled.VisibilityOff) {
             vod.setHidden(listOf(cat), true)
             model.notice = "${cat.name} is hidden. Settings › Hidden brings it back."
         }))
+}
+
+/** Where a category can go: the usual folders, each country already in this tab, no folder, or back to automatic. */
+private fun movePrompt(model: AppModel, cat: VodCategory): HoldPrompt {
+    val vod = model.vod
+    val g = vod.groupedOf(vod.kind)
+    val countries = g.rows.filterIsInstance<VodGrouping.Row.Folder>().firstOrNull { it.name == VodGrouping.COUNTRIES }?.let { c ->
+        (c.rows.filterIsInstance<VodGrouping.Row.Folder>().map { it.name } +
+            c.rows.filterIsInstance<VodGrouping.Row.Cat>().mapNotNull { VodGrouping.place(it.cat.name)?.first }).distinct()
+            .sortedWith { a, b -> NaturalOrder.compare(a.lowercase(), b.lowercase()) }
+    } ?: emptyList()
+    fun go(to: String?, label: String) = HoldOption(label, Icons.Filled.Folder) {
+        vod.move(cat, to)
+        model.notice = if (to == null) "${cat.name} is sorted automatically again." else "${cat.name} moved to ${label}."
+    }
+    val options = buildList {
+        VodGrouping.moveTargets.forEach { add(go(it, it)) }
+        countries.forEach { add(go("${VodGrouping.COUNTRIES}/$it", "${VodGrouping.COUNTRIES} › $it")) }
+        add(go("", "No folder"))
+        if (cat.key in vod.moved) add(HoldOption("Sort automatically", Icons.Filled.AutoAwesome) {
+            vod.move(cat, null); model.notice = "${cat.name} is sorted automatically again."
+        })
+    }
+    return HoldPrompt("Move ${cat.name} to", options)
 }
 
 private fun holdPrompt(model: AppModel, folder: VodGrouping.Row.Folder): HoldPrompt {
@@ -104,7 +132,8 @@ fun MoviesScreen(model: AppModel, kind: VodKind) {
     LaunchedEffect(kind) { vod.show(kind) }
     if (vod.kind != kind) return
     var prompt by remember { mutableStateOf<HoldPrompt?>(null) }
-    prompt?.let { p -> HoldMenu(p) { prompt = null } }
+    // A menu can open a follow-up one (Move to folder…): closing only clears the menu that's showing.
+    prompt?.let { p -> key(p) { HoldMenu(p) { if (prompt === p) prompt = null } } }
     // 3.6: the whole list in the background, once the categories are in (every category is then instant, and search).
     LaunchedEffect(kind, vod.categoriesLoaded) { if (vod.categoriesLoaded) vod.loadEverything(kind) }
     val side = remember(kind) { FocusTargets() }
@@ -113,7 +142,8 @@ fun MoviesScreen(model: AppModel, kind: VodKind) {
     val cats = vod.categoriesOf(kind)
     val favs = vod.favourites()
     val auto = model.settings.vodGrouped
-    val grouped = remember(cats, favs, auto) { vod.groupedOf(kind) }
+    val movedMap = vod.moved
+    val grouped = remember(cats, favs, auto, movedMap) { vod.groupedOf(kind) }
     val entries = remember(grouped, hasRecent, vod.openFolders) {
         buildList {
             if (hasRecent) add(SideEntry.Continue)
@@ -198,7 +228,7 @@ fun MoviesScreen(model: AppModel, kind: VodKind) {
                 TvButton(onClick = { vod.selected = entry.key; vod.detail = null; pending = null },
                     selected = vod.selected == entry.key, onFocus = { pending = entry.key },
                     // Hold select on a category: Add to / Remove from Favourites, Hide (3.10, like the EPG).
-                    onLongClick = cat?.let { c -> { prompt = holdPrompt(model, c) } },
+                    onLongClick = cat?.let { c -> { prompt = holdPrompt(model, c) { next -> prompt = next } } },
                     modifier = Modifier.padding(start = indent).fillMaxWidth().tracked(side, entry.key)) { focused ->
                     val color = if (focused) Theme.bg else Theme.text
                     Row(Modifier.padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically,
@@ -520,7 +550,8 @@ private fun PhoneHeader(title: String, back: () -> Unit) {
 private fun PhoneMoviesHome(model: AppModel, kind: VodKind) {
     val vod = model.vod
     var prompt by remember { mutableStateOf<HoldPrompt?>(null) }
-    prompt?.let { p -> HoldMenu(p) { prompt = null } }
+    // A menu can open a follow-up one (Move to folder…): closing only clears the menu that's showing.
+    prompt?.let { p -> key(p) { HoldMenu(p) { if (prompt === p) prompt = null } } }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)) {
         item {
@@ -575,7 +606,7 @@ private fun PhoneMoviesHome(model: AppModel, kind: VodKind) {
                     is SideEntry.Category -> Row(Modifier.padding(start = 20.dp * row.depth).fillMaxWidth().clip(RoundedCornerShape(10.dp))
                         .background(Theme.card)
                         // Press and hold: Add to / Remove from Favourites, Hide (3.10, like the EPG).
-                        .combinedClickable(onLongClick = { prompt = holdPrompt(model, row.cat) }) { vod.selected = row.cat.key }
+                        .combinedClickable(onLongClick = { prompt = holdPrompt(model, row.cat) { next -> prompt = next } }) { vod.selected = row.cat.key }
                         .padding(horizontal = 14.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Label(row.cat.name, size = 15.sp, modifier = Modifier.weight(1f))

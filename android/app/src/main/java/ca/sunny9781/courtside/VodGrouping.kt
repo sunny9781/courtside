@@ -74,10 +74,11 @@ object VodGrouping {
 
     private fun isGenre(text: String): Boolean {
         val lower = text.lowercase()
-        return words(text).any { it in genreWords } || genrePhrases.any { lower.contains(it) }
+        return SortingDictionary.isGenre(text) || words(text).any { it in genreWords } || genrePhrases.any { lower.contains(it) }
     }
 
     private fun isService(text: String): Boolean {
+        if (SortingDictionary.isService(text)) return true
         val w = words(text)
         // "Max" or "Now" alone are too common as words: only as the whole name or with "+"/"tv".
         return w.any { it in serviceWords && it !in setOf("max", "now", "sky", "nat", "apple", "prime", "canal", "fx", "rtl", "amc") } ||
@@ -126,6 +127,8 @@ object VodGrouping {
      */
     fun place(name: String): Pair<String, String>? {
         val country = Categories.country(name)
+        // 3.22: the sorting dictionary first (countries, languages, demonyms, film industries in many spellings).
+        SortingDictionary.place(name)?.let { return canonical(it) to (country?.rest ?: name) }
         val w = words(name)
         // A language word wins over the general reading ("Punjabi Movies" is India, "Latino" stays Latino).
         w.firstNotNullOfOrNull { languages[it] }?.let { c -> return canonical(c) to (country?.rest ?: name) }
@@ -182,7 +185,7 @@ object VodGrouping {
 
     private fun isQuality(text: String): Boolean {
         val w = words(text)
-        return Categories.isUHD(text) || "3d" in w || "hdr" in w || "dolby" in w
+        return SortingDictionary.isQuality(text) || Categories.isUHD(text) || "3d" in w || "hdr" in w || "dolby" in w
     }
 
     private val byName = Comparator<VodCategory> { a, b -> NaturalOrder.compare(a.name.lowercase(), b.name.lowercase()) }
@@ -193,8 +196,14 @@ object VodGrouping {
         return Result(top.sortedWith(compareBy<VodCategory> { !isNewReleases(it.name) }.then(byName)), rest.sortedWith(byName).map { Row.Cat(it) })
     }
 
-    fun build(kind: VodKind, cats: List<VodCategory>, favourites: Set<String>): Result {
-        val places = cats.associate { it.key to place(it.name) }
+    /** Where "Move to folder" can put a category: a folder name, "Countries/<country>", or "" (no folder). */
+    val moveTargets = listOf(GENRES, SPORTS, SERVICES, QUALITY)
+
+    fun isSportsName(name: String) = CategoryGrouping.isSports(name) || SortingDictionary.isSports(name)
+
+    fun build(kind: VodKind, cats: List<VodCategory>, favourites: Set<String>, moved: Map<String, String> = emptyMap()): Result {
+        val places = HashMap<String, Pair<String, String>?>()
+        for (c in cats) places[c.key] = place(c.name)
         // The provider's main language or country: on more than half the categories. Those stay out of Countries.
         // (Only an English-speaking one: a provider that's mostly Spanish still gets a Spain folder.)
         val main = places.values.filterNotNull().groupingBy { it.first }.eachCount()
@@ -204,14 +213,30 @@ object VodGrouping {
         val top = ArrayList<VodCategory>()
         val buckets = LinkedHashMap<String, MutableList<VodCategory>>()
         val loose = ArrayList<VodCategory>()
+        val unfoldered = ArrayList<VodCategory>()   // moved to "no folder": never put in a folder by name either
+        val forced = HashSet<String>()              // folders holding a moved category stay even with just one
         for (cat in cats) {
             if (cat.key in favourites) { top.add(cat); continue }
+            // 3.22: Move to folder (your choice, kept per provider) beats every rule.
+            val to = moved[cat.key]
+            if (to != null) {
+                when {
+                    to.isEmpty() -> unfoldered.add(cat)
+                    to.startsWith("$COUNTRIES/") -> {
+                        places[cat.key] = to.substringAfter('/') to cat.name
+                        buckets.getOrPut(COUNTRIES) { mutableListOf() }.add(cat); forced.add(COUNTRIES)
+                    }
+                    else -> { buckets.getOrPut(to) { mutableListOf() }.add(cat); forced.add(to) }
+                }
+                continue
+            }
             val place = places[cat.key]
             val rest = place?.second ?: Categories.split(cat.name).second
             val folder = when {
+                // Sports first (the EPG's own reading and the dictionary: WWE, UFC, boxing, NBA, cricket…), so
+                // "Indian Cricket" is Sports and "Bollywood Action" is India.
+                isSportsName(cat.name) -> SPORTS
                 place != null && place.first != main -> COUNTRIES
-                // The EPG's own sports reading (WWE, UFC, boxing, NBA…): one Sports folder.
-                CategoryGrouping.isSports(cat.name) -> SPORTS
                 isQuality(cat.name) -> QUALITY
                 isService(rest) -> SERVICES
                 isGenre(rest) -> GENRES
@@ -223,7 +248,7 @@ object VodGrouping {
         val folders = ArrayList<Row>()
         for (name in folderOrder) {
             val members = buckets[name] ?: continue
-            if (members.size < 2) { loose.addAll(members); continue }
+            if (members.size < 2 && name !in forced) { loose.addAll(members); continue }
             val rows: List<Row> = if (name == COUNTRIES) {
                 // Countries › each country › its categories; a country with just one category sits here directly.
                 members.groupBy { places[it.key]!!.first }.entries
@@ -254,7 +279,7 @@ object VodGrouping {
         // Favourites: New releases first, then A–Z.
         // 3.19 (Sunny): folders and categories together, A–Z by the name you see.
         return Result(top.sortedWith(compareBy<VodCategory> { !isNewReleases(it.name) }.then(byName)),
-            alphabetical(folders + autoSorted + rest.map { Row.Cat(it) }))
+            alphabetical(folders + autoSorted + (rest + unfoldered).map { Row.Cat(it) }))
     }
 
     private fun label(r: Row) = when (r) { is Row.Folder -> r.name; is Row.Cat -> r.cat.name }
@@ -277,7 +302,7 @@ object VodGrouping {
         "tv", "shows", "show", "vod", "hd", "fhd", "uhd", "sd", "my", "our", "most", "latest", "classic", "old")
 
     private fun firstWord(name: String): String? =
-        words(name).firstOrNull()?.takeIf { it.length >= 3 && it !in generic && it.none(Char::isDigit) }
+        words(name).firstOrNull()?.takeIf { it.length >= 3 && it !in generic && it !in SortingDictionary.generic && it.none(Char::isDigit) }
 
     /** The folder's name as the provider writes it: "Server", "Marvel". */
     private fun displayStem(name: String, numbers: Boolean): String =

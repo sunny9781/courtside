@@ -2,6 +2,7 @@ package ca.sunny9781.courtside
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -502,7 +503,9 @@ internal fun HoldMenu(p: HoldPrompt, dismiss: () -> Unit) {
                 if (k.action == android.view.KeyEvent.ACTION_UP) armed = true
                 true
             }
-        }.width(320.dp).background(Theme.card, androidx.compose.foundation.shape.RoundedCornerShape(14.dp)).padding(16.dp),
+        }.width(320.dp).background(Theme.card, androidx.compose.foundation.shape.RoundedCornerShape(14.dp))
+            // Long lists (3.22: Move to folder's countries) scroll.
+            .heightIn(max = 560.dp).verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Label(p.name, size = 15.sp, weight = FontWeight.Bold, maxLines = 2)
             p.options.forEachIndexed { i, option ->
