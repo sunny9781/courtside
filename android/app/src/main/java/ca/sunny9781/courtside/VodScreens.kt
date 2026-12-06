@@ -43,7 +43,23 @@ import kotlinx.coroutines.delay
 private sealed class SideEntry(val key: String) {
     object Continue : SideEntry(VodStore.CONTINUE)
     object Search : SideEntry(VodStore.SEARCH)
-    class Category(val cat: VodCategory) : SideEntry(cat.key)
+    /** 3.8: a thin line between Search and the categories. */
+    object Divider : SideEntry("divider")
+    class Category(val cat: VodCategory, val inFolder: Boolean = false) : SideEntry(cat.key)
+    class Folder(val folder: VodGrouping.Row.Folder, val open: Boolean) : SideEntry(folder.key)
+}
+
+/** The categories as the left panel lists them: New releases, folders (their categories under them when open), the rest. */
+private fun categoryEntries(g: VodGrouping.Result, open: Set<String>): List<SideEntry> = buildList {
+    g.top.forEach { add(SideEntry.Category(it)) }
+    for (row in g.rows) when (row) {
+        is VodGrouping.Row.Folder -> {
+            val isOpen = row.key in open
+            add(SideEntry.Folder(row, isOpen))
+            if (isOpen) row.cats.forEach { add(SideEntry.Category(it, inFolder = true)) }
+        }
+        is VodGrouping.Row.Cat -> add(SideEntry.Category(row.cat))
+    }
 }
 
 private fun VodStore.category(key: String?): VodCategory? =
@@ -64,18 +80,26 @@ fun MoviesScreen(model: AppModel, kind: VodKind) {
     val recent = vod.recentOf(kind)
     val hasRecent = recent.isNotEmpty()
     val cats = vod.categoriesOf(kind)
-    val entries = remember(cats, hasRecent) {
+    val grouped = remember(cats) { vod.groupedOf(kind) }
+    val entries = remember(grouped, hasRecent, vod.openFolders) {
         buildList {
             if (hasRecent) add(SideEntry.Continue)
             add(SideEntry.Search)
-            cats.forEach { add(SideEntry.Category(it)) }
+            if (cats.isNotEmpty()) add(SideEntry.Divider)
+            addAll(categoryEntries(grouped, vod.openFolders))
         }
     }
-    // Starts on Continue watching, else the first category.
-    LaunchedEffect(entries) {
-        val keys = entries.map { it.key }
-        if (vod.selected == null || vod.selected !in keys) {
-            vod.selected = if (hasRecent) VodStore.CONTINUE else entries.firstOrNull { it is SideEntry.Category }?.key ?: VodStore.SEARCH
+    // Starts on Continue watching, else the first category (New releases when there is one); a category inside a
+    // folder opens its folder.
+    LaunchedEffect(grouped, hasRecent) {
+        val sel = vod.selected
+        grouped.folderOf(sel)?.let { f -> if (f.key !in vod.openFolders) vod.toggleFolder(f.key) }
+        val known = sel == VodStore.SEARCH || (sel == VodStore.CONTINUE && hasRecent) || cats.any { it.key == sel }
+        if (!known) {
+            vod.selected = if (hasRecent) VodStore.CONTINUE else (grouped.top.firstOrNull() ?: cats.firstOrNull())?.let { c ->
+                grouped.folderOf(c.key)?.let { f -> if (f.key !in vod.openFolders) vod.toggleFolder(f.key) }
+                c.key
+            } ?: VodStore.SEARCH
         }
     }
     // Back from the posters: the selected category on the left.
@@ -98,24 +122,45 @@ fun MoviesScreen(model: AppModel, kind: VodKind) {
                     modifier = Modifier.padding(start = 10.dp, top = 4.dp, bottom = 2.dp))
             }
             items(entries, key = { it.key }) { entry ->
+                if (entry is SideEntry.Divider) {
+                    Box(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp).height(1.dp).background(Theme.border))
+                    return@items
+                }
+                if (entry is SideEntry.Folder) {
+                    // A folder: select opens or closes it; it never shows posters itself.
+                    TvButton(onClick = { vod.toggleFolder(entry.key) }, onFocus = { pending = null },
+                        modifier = Modifier.fillMaxWidth().tracked(side, entry.key)) { focused ->
+                        val color = if (focused) Theme.bg else Theme.text
+                        Row(Modifier.padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Icon(if (entry.open) Icons.Filled.FolderOpen else Icons.Filled.Folder, null, tint = color, modifier = Modifier.size(17.dp))
+                            Label(entry.folder.name, size = 14.sp, weight = FontWeight.SemiBold, color = color, scroll = focused, modifier = Modifier.weight(1f))
+                            Label("${entry.folder.cats.size}", size = 12.sp, color = if (focused) Theme.bg else Theme.muted)
+                            Icon(if (entry.open) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, null, tint = color, modifier = Modifier.size(18.dp))
+                        }
+                    }
+                    return@items
+                }
                 val title = when (entry) {
                     is SideEntry.Continue -> "Continue watching"
                     is SideEntry.Search -> "Search"
                     is SideEntry.Category -> entry.cat.name
+                    else -> ""
                 }
                 val icon = when (entry) {
                     is SideEntry.Continue -> Icons.Filled.History
                     is SideEntry.Search -> Icons.Filled.Search
                     else -> null
                 }
+                val indent = if (entry is SideEntry.Category && entry.inFolder) 18.dp else 0.dp
                 TvButton(onClick = { vod.selected = entry.key; vod.detail = null; pending = null },
                     selected = vod.selected == entry.key, onFocus = { pending = entry.key },
-                    modifier = Modifier.fillMaxWidth().tracked(side, entry.key)) { focused ->
+                    modifier = Modifier.padding(start = indent).fillMaxWidth().tracked(side, entry.key)) { focused ->
                     val color = if (focused) Theme.bg else Theme.text
                     Row(Modifier.padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         if (icon != null) Icon(icon, null, tint = color, modifier = Modifier.size(17.dp))
-                        Label(title, size = 14.sp, weight = FontWeight.SemiBold, color = color, scroll = focused)
+                        Label(title, size = if (indent > 0.dp) 13.sp else 14.sp, weight = FontWeight.SemiBold, color = color, scroll = focused)
                     }
                 }
             }
@@ -455,18 +500,31 @@ private fun PhoneMoviesHome(model: AppModel, kind: VodKind) {
                 }
             }
         }
-        fun group(title: String, cats: List<VodCategory>) {
-            if (cats.isEmpty()) return
-            item { Label(title, size = 12.sp, weight = FontWeight.SemiBold, color = Theme.muted, modifier = Modifier.padding(top = 14.dp, bottom = 2.dp)) }
-            items(cats, key = { it.key }) { cat ->
-                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Theme.card).clickable { vod.selected = cat.key }
-                    .padding(horizontal = 14.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Label(cat.name, size = 15.sp, modifier = Modifier.weight(1f))
-                    Icon(Icons.Filled.ChevronRight, null, tint = Theme.muted, modifier = Modifier.size(20.dp))
+        // 3.8: New releases first, then folders (tap to open), then A–Z.
+        val grouped = vod.groupedOf(kind)
+        val rows = categoryEntries(grouped, vod.openFolders)
+        if (rows.isNotEmpty()) {
+            item { Label("CATEGORIES", size = 12.sp, weight = FontWeight.SemiBold, color = Theme.muted, modifier = Modifier.padding(top = 14.dp, bottom = 2.dp)) }
+            items(rows, key = { it.key }) { row ->
+                when (row) {
+                    is SideEntry.Folder -> Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Theme.card).clickable { vod.toggleFolder(row.key) }
+                        .padding(horizontal = 14.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Icon(if (row.open) Icons.Filled.FolderOpen else Icons.Filled.Folder, null, tint = Theme.soft, modifier = Modifier.size(20.dp))
+                        Label(row.folder.name, size = 15.sp, weight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                        Label("${row.folder.cats.size}", size = 13.sp, color = Theme.muted)
+                        Icon(if (row.open) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, null, tint = Theme.muted, modifier = Modifier.size(20.dp))
+                    }
+                    is SideEntry.Category -> Row(Modifier.padding(start = if (row.inFolder) 20.dp else 0.dp).fillMaxWidth().clip(RoundedCornerShape(10.dp))
+                        .background(Theme.card).clickable { vod.selected = row.cat.key }
+                        .padding(horizontal = 14.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Label(row.cat.name, size = 15.sp, modifier = Modifier.weight(1f))
+                        Icon(Icons.Filled.ChevronRight, null, tint = Theme.muted, modifier = Modifier.size(20.dp))
+                    }
+                    else -> Unit
                 }
             }
         }
-        group("CATEGORIES", vod.categoriesOf(kind))
         if (vod.categoriesLoading) item { Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) { Spinner(28.dp) } }
         vod.error?.let { e -> item { Label(e, size = 13.sp, color = Theme.losing, maxLines = 3, modifier = Modifier.padding(top = 12.dp)) } }
         if (vod.categoriesLoaded && vod.categoriesOf(kind).isEmpty())

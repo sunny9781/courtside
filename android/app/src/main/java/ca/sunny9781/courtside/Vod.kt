@@ -347,6 +347,18 @@ class VodStore(private val context: Context, private val scope: CoroutineScope, 
 
     fun categoriesOf(k: VodKind) = if (k == VodKind.MOVIE) movieCategories else seriesCategories
 
+    /** 3.8: the left panel's layout for a tab: New releases first, then folders (Genres, Countries…), then A–Z. */
+    fun groupedOf(k: VodKind): VodGrouping.Result {
+        val cats = categoriesOf(k)
+        grouped[k]?.takeIf { it.first === cats }?.let { return it.second }
+        return VodGrouping.build(k, cats).also { grouped[k] = cats to it }
+    }
+    private val grouped = HashMap<VodKind, Pair<List<VodCategory>, VodGrouping.Result>>()
+
+    /** 3.8: folders opened in the left panel (by folder key). */
+    var openFolders by mutableStateOf<Set<String>>(emptySet())
+    fun toggleFolder(key: String) { openFolders = if (key in openFolders) openFolders - key else openFolders + key }
+
     /** Continue watching for one tab. */
     fun recentOf(k: VodKind) = progress.recent.filter { it.item.kind == k }
 

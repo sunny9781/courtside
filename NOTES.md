@@ -73,6 +73,9 @@ Read this at the start of a session. Keep it short and current.
   requests at once), fills every category's list and search. Lists sorted by `vodByRelease` (releaseDate/year,
   else year at the end of the name, then `added`). Movie player: chips under the title from `mediaInfo` (resolution
   by width or height, HDR, fps, codec, `Playback.soundLabel` + plain audio codec).
+- 3.8: `VodGrouping.build` (VodGrouping.kt) lays out each tab's categories: New releases on top, folders Genres /
+  Countries & languages (`Categories.country`; the country on >half the categories is the provider's main one and
+  isn't foldered) / Streaming services / 4K & 3D (2+ members), then the rest by `NaturalOrder`. `vod.openFolders`.
 
 ## 2.98 Smooth exit from multiview (all apps, Sunny)
 - Leaving with tile 2 (its sound, or Remove tile on tile 1) used to close tile 2 and reopen its stream on the main
