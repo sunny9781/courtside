@@ -120,6 +120,8 @@ class Settings(context: Context) {
     /** Adult categories already put in Settings › Hidden once (so showing one again sticks). */
     var adultHandled by Words("adultHandled")
     var grouped by Flag("guideGrouped", true)
+    /** 3.14: Movies and TV Shows folders (Genres, Countries…); off = every category A–Z, favourites still first. */
+    var vodGrouped by Flag("vodGrouped", true)
     var guideCategory by Words("guideCategory")
     var hiddenSports by Words("hiddenSports")
     var hiddenLeagues by Words("hiddenLeagues")

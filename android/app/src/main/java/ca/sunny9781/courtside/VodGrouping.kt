@@ -184,6 +184,14 @@ object VodGrouping {
         return Categories.isUHD(text) || "3d" in w || "hdr" in w || "dolby" in w
     }
 
+    private val byName = Comparator<VodCategory> { a, b -> NaturalOrder.compare(a.name.lowercase(), b.name.lowercase()) }
+
+    /** Auto-Group off: favourites, then every category A–Z. */
+    fun flat(cats: List<VodCategory>, favourites: Set<String>): Result {
+        val (top, rest) = cats.partition { it.key in favourites }
+        return Result(top.sortedWith(compareBy<VodCategory> { !isNewReleases(it.name) }.then(byName)), rest.sortedWith(byName).map { Row.Cat(it) })
+    }
+
     fun build(kind: VodKind, cats: List<VodCategory>, favourites: Set<String>): Result {
         val places = cats.associate { it.key to place(it.name) }
         // The provider's main language or country: on more than half the categories. Those stay out of Countries.
@@ -208,7 +216,6 @@ object VodGrouping {
             }
             if (folder == null) loose.add(cat) else buckets.getOrPut(folder) { mutableListOf() }.add(cat)
         }
-        val byName = Comparator<VodCategory> { a, b -> NaturalOrder.compare(a.name.lowercase(), b.name.lowercase()) }
         val prefix = "folder:${kind.name}:"
         val folders = ArrayList<Row>()
         for (name in folderOrder) {
@@ -225,7 +232,46 @@ object VodGrouping {
             } else members.sortedWith(byName).map { Row.Cat(it) }
             folders.add(Row.Folder(prefix + name, name, rows))
         }
+        // 3.14: what's left gets folders from the names themselves (nothing listed by hand): categories that differ
+        // only by a number ("Server 1", "Server 2" → Server), then ones that start with the same word (3+).
+        val auto = ArrayList<Row.Folder>()
+        var rest: List<VodCategory> = loose
+        for (pass in 0..1) {
+            val groups = rest.groupBy { if (pass == 0) numberStem(it.name) else firstWord(it.name) }
+            val keep = ArrayList<VodCategory>()
+            for ((stem, list) in groups) {
+                val min = if (pass == 0) 2 else 3
+                if (stem == null || list.size < min) { keep.addAll(list); continue }
+                val title = displayStem(list.first().name, pass == 0)
+                auto.add(Row.Folder("${prefix}auto/$stem", title, list.sortedWith(byName).map { Row.Cat(it) }))
+            }
+            rest = keep
+        }
+        val autoSorted = auto.sortedWith { a, b -> NaturalOrder.compare(a.name.lowercase(), b.name.lowercase()) }
         // Favourites: New releases first, then A–Z.
-        return Result(top.sortedWith(compareBy<VodCategory> { !isNewReleases(it.name) }.then(byName)), folders + loose.sortedWith(byName).map { Row.Cat(it) })
+        return Result(top.sortedWith(compareBy<VodCategory> { !isNewReleases(it.name) }.then(byName)),
+            folders + autoSorted + rest.sortedWith(byName).map { Row.Cat(it) })
     }
+
+    private val digits = Regex("""\d+""")
+    private val edges = Regex("""^[\s\p{P}\p{S}]+|[\s\p{P}\p{S}]+$""")
+
+    /** "Server 1", "SERVER-02", "Server #3" → "server"; null when the name has no number or nothing but numbers. */
+    private fun numberStem(name: String): String? {
+        if (!name.any(Char::isDigit)) return null
+        val stem = words(name.replace(digits, " ")).joinToString(" ")
+        return stem.ifEmpty { null }
+    }
+
+    /** Words too general to make a folder of their own. */
+    private val generic = setOf("the", "a", "an", "new", "best", "top", "all", "movies", "movie", "films", "film", "series",
+        "tv", "shows", "show", "vod", "hd", "fhd", "uhd", "sd", "my", "our", "most", "latest", "classic", "old")
+
+    private fun firstWord(name: String): String? =
+        words(name).firstOrNull()?.takeIf { it.length >= 3 && it !in generic && it.none(Char::isDigit) }
+
+    /** The folder's name as the provider writes it: "Server", "Marvel". */
+    private fun displayStem(name: String, numbers: Boolean): String =
+        if (numbers) name.replace(digits, " ").replace(edges, "").replace(Regex("\\s+"), " ").trim().ifEmpty { name }
+        else name.trim().split(Regex("[^\\p{L}\\p{N}+]+")).first { it.isNotEmpty() }
 }

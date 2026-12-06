@@ -108,6 +108,8 @@ Read this at the start of a session. Keep it short and current.
 - 3.14: `VodGrouping.world`: every country/language name from `java.util.Locale` (English), language → home country
   from the locale data, matched as 1–3 word phrases anywhere in the name. Only English-speaking "main" places stay
   out of Countries. Test harness idea: compile Categories (Matcher.kt top) + VodGrouping with kotlinc and dump.
+  Then leftover categories get name-based folders: same name but a number (`numberStem`, 2+) and same first word
+  (`firstWord`, 3+, not generic words). `settings.vodGrouped` = Auto-Group switch (off: `VodGrouping.flat`).
 
 ## 2.98 Smooth exit from multiview (all apps, Sunny)
 - Leaving with tile 2 (its sound, or Remove tile on tile 1) used to close tile 2 and reopen its stream on the main
