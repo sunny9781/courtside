@@ -18,9 +18,15 @@ import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** `short`: the phone tab bar's label. MOVIES (3.1) only shows when the account has films or series. */
+/**
+ * `short`: the phone tab bar's label. MOVIES (3.1) and SHOWS (3.6, series used to sit under Movies) only show when the
+ * account has films / series.
+ */
 enum class Tab(val title: String, val short: String = title) {
-    HOME("Home"), EPG("EPG"), MOVIES("Movies & Shows", "Movies"), SETTINGS("Settings")
+    HOME("Home"), EPG("EPG"), MOVIES("Movies"), SHOWS("TV Shows", "Shows"), SETTINGS("Settings");
+
+    /** Movies or TV Shows: what that tab lists (null for the others). */
+    val vodKind: VodKind? get() = when (this) { MOVIES -> VodKind.MOVIE; SHOWS -> VodKind.SERIES; else -> null }
 }
 
 /** Home's left column: Live Now, or one sport (optionally narrowed to one league). */
@@ -58,6 +64,12 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
     /** The Movies & Shows tab is in the rail / tab bar. */
     val vodTab: Boolean get() = vod.available && settings.vodTab
+    /** Whether a tab is in the rail / tab bar (Movies and TV Shows each only when the account has them). */
+    fun showsTab(t: Tab): Boolean = when (t) {
+        Tab.MOVIES -> vodTab && vod.hasMovies
+        Tab.SHOWS -> vodTab && vod.hasShows
+        else -> true
+    }
     init {
         // Movies & Shows follows the account that's on (switching, signing in or out).
         viewModelScope.launch { androidx.compose.runtime.snapshotFlow { credentials }.collect { vod.setAccount(it) } }

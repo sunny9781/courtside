@@ -42,6 +42,10 @@ data class VodItem(
     val categoryId: String,
     val ext: String? = null,
     val url: String? = null,
+    /** 3.6: release date as the provider gives it, "2024-03-01" or just "2024" (for sorting newest first). */
+    val released: String? = null,
+    /** 3.6: when the provider added it (seconds since 1970; 0 unknown). */
+    val added: Long = 0,
 ) {
     val key: String get() = (if (kind == VodKind.MOVIE) "m:" else "s:") + id
     val lowerName: String by lazy(LazyThreadSafetyMode.PUBLICATION) { name.lowercase() }
@@ -89,6 +93,17 @@ class VodPlay(
     /** The episodes after this one, each with its address, in order. */
     val next: List<Pair<VodEpisode, String>> = emptyList(),
 )
+
+/**
+ * 3.6: newest release first; same date (or none) → most recently added first. Items with no date at all go after the
+ * dated ones, keeping the provider's order among themselves when nothing else tells them apart (M3U).
+ */
+fun vodByRelease(list: List<VodItem>): List<VodItem> =
+    list.sortedWith(compareByDescending<VodItem> { it.released ?: "" }.thenByDescending { it.added })
+
+/** "(2019)", "- 2019", "2019" at the end of a name (providers that give no date field). */
+private val yearInName = Regex("[\\s(\\[|-]((?:19|20)\\d\\d)[)\\]]?\\s*$")
+fun yearFromName(name: String): String? = yearInName.find(name)?.groupValues?.get(1)
 
 /** "1h 52m", "42m". */
 fun vodDuration(secs: Int): String = when {
@@ -212,6 +227,8 @@ class VodStore(private val context: Context, private val scope: CoroutineScope, 
     private val prefs = context.getSharedPreferences("vod", Context.MODE_PRIVATE)
     /** One request at a time: some providers count each open request as a connection. */
     private val oneAtATime = Mutex()
+    /** 3.6: the full film or show list downloads in a lane of its own, so it never holds up the category on screen. */
+    private val bigLane = Mutex()
     private var generation = 0
 
     val progress = VodProgress(context)
@@ -220,6 +237,14 @@ class VodStore(private val context: Context, private val scope: CoroutineScope, 
 
     /** The account has films or series (remembered per account, so the tab shows straight away next time). */
     var available by mutableStateOf(false)
+        private set
+    /** 3.6: which of the two tabs (Movies, TV Shows) this account has (remembered per account too). */
+    var hasMovies by mutableStateOf(true)
+        private set
+    var hasShows by mutableStateOf(true)
+        private set
+    /** 3.6: the tab on screen, Movies or TV Shows (each shows only its own categories, search and Continue watching). */
+    var kind by mutableStateOf(VodKind.MOVIE)
         private set
     var movieCategories by mutableStateOf<List<VodCategory>>(emptyList())
         private set
@@ -246,11 +271,16 @@ class VodStore(private val context: Context, private val scope: CoroutineScope, 
     var detailError by mutableStateOf<String?>(null)
         private set
     var query by mutableStateOf("")
-    /** Every film and show (for search), downloaded the first time you search. */
-    var everything by mutableStateOf<List<VodItem>?>(null)
+    /**
+     * 3.6: every film (or every show) in one download, kept for a day. Fetched in the background when its tab opens;
+     * once it's in, every category and search come from it with no more requests.
+     */
+    var everything by mutableStateOf<Map<VodKind, List<VodItem>>>(emptyMap())
         private set
-    var everythingLoading by mutableStateOf(false)
+    var everythingLoading by mutableStateOf<Set<VodKind>>(emptySet())
         private set
+    /** The category on screen: category requests still waiting for their turn are dropped once you've moved on. */
+    @Volatile private var wanted: String? = null
     /** What the movie player is playing (null: closed). */
     var playing by mutableStateOf<VodPlay?>(null)
     /** The film or show to put focus back on when its page or the player closes (TVs). */
@@ -271,9 +301,12 @@ class VodStore(private val context: Context, private val scope: CoroutineScope, 
         creds = c
         ownerKey = c?.let { M3U.stableId(it.server + "|" + it.username).toString() } ?: ""
         available = ownerKey.isNotEmpty() && (prefs.getBoolean("has.$ownerKey", false) || (c != null && Demo.on(c)))
+        val kinds = prefs.getString("kinds.$ownerKey", null)
+        hasMovies = kinds?.contains('m') ?: true
+        hasShows = kinds?.contains('s') ?: true
         movieCategories = emptyList(); seriesCategories = emptyList(); categoriesLoaded = false; categoriesLoading = false
         lists = emptyMap(); listLoading = emptySet(); details = emptyMap(); detail = null; detailError = null
-        selected = null; query = ""; everything = null; error = null; playing = null
+        selected = null; query = ""; everything = emptyMap(); everythingLoading = emptySet(); error = null; playing = null; wanted = null
         m3uFrom = null; m3uMovies = emptyMap(); m3uShows = emptyMap(); m3uEpisodes = emptyMap()
         progress.setOwner(ownerKey)
     }
@@ -301,9 +334,21 @@ class VodStore(private val context: Context, private val scope: CoroutineScope, 
 
     fun hideAdultChanged() {
         categoriesLoaded = false
-        everything = null
+        everything = emptyMap()
+        lists = emptyMap()
         loadCategories()
     }
+
+    /** 3.6: the Movies or TV Shows tab opened; switching between them starts the new one at its top. */
+    fun show(k: VodKind) {
+        if (kind != k) { kind = k; selected = null; detail = null; query = "" }
+        loadCategories()
+    }
+
+    fun categoriesOf(k: VodKind) = if (k == VodKind.MOVIE) movieCategories else seriesCategories
+
+    /** Continue watching for one tab. */
+    fun recentOf(k: VodKind) = progress.recent.filter { it.item.kind == k }
 
     /** After the live channels load: does this account have films or series? (Cached for a day; M3U never downloads here.) */
     fun check() {
@@ -329,8 +374,8 @@ class VodStore(private val context: Context, private val scope: CoroutineScope, 
                         movieCats to showCats
                     }
                     else -> {
-                        val m = categories(fetch("movie_categories", "get_vod_categories", "", "movie categories"), VodKind.MOVIE)
-                        val s = categories(fetch("series_categories", "get_series_categories", "", "series categories"), VodKind.SERIES)
+                        val m = categories(fetchNow("movie_categories", "get_vod_categories", "", "movie categories"), VodKind.MOVIE)
+                        val s = categories(fetchNow("series_categories", "get_series_categories", "", "series categories"), VodKind.SERIES)
                         m to s
                     }
                 }
@@ -341,7 +386,10 @@ class VodStore(private val context: Context, private val scope: CoroutineScope, 
                 error = null
                 val has = movies.isNotEmpty() || series.isNotEmpty()
                 available = has
-                prefs.edit().putBoolean("has.$ownerKey", has).apply()
+                hasMovies = movieCategories.isNotEmpty()
+                hasShows = seriesCategories.isNotEmpty()
+                prefs.edit().putBoolean("has.$ownerKey", has)
+                    .putString("kinds.$ownerKey", (if (hasMovies) "m" else "") + (if (hasShows) "s" else "")).apply()
             } catch (e: Exception) {
                 if (gen == generation) error = e.message ?: "Couldn't load the movie and series lists."
             } finally {
@@ -350,24 +398,30 @@ class VodStore(private val context: Context, private val scope: CoroutineScope, 
         }
     }
 
-    /** The films or shows in a category (from the saved copy when it's less than a day old). */
+    /**
+     * The films or shows in a category: from the full list when it's in, else the category's own (small) request.
+     * 3.6: only the category on screen is asked for; ones you scrolled past while it waited are skipped.
+     */
     fun load(cat: VodCategory) {
         val c = creds ?: return
         val key = cat.key
+        wanted = key
         if (key in lists || key in listLoading) return
+        everything[cat.kind]?.let { all -> lists = lists + (key to all.filter { it.categoryId == cat.id }); return }
         val gen = generation
         listLoading = listLoading + key
         scope.launch {
             try {
+                val skip = { wanted != key || everything[cat.kind] != null }
                 val items = when {
                     Demo.on(c) -> DemoVod.items(cat)
                     c.isM3U -> (if (cat.kind == VodKind.MOVIE) m3uMovies else m3uShows)[cat.id] ?: emptyList()
-                    cat.kind == VodKind.MOVIE -> items(fetch("movies_${M3U.stableId(cat.id)}", "get_vod_streams",
-                        "&category_id=${java.net.URLEncoder.encode(cat.id, "UTF-8")}", "movies in a category"), VodKind.MOVIE)
-                    else -> items(fetch("series_${M3U.stableId(cat.id)}", "get_series",
-                        "&category_id=${java.net.URLEncoder.encode(cat.id, "UTF-8")}", "series in a category"), VodKind.SERIES)
+                    cat.kind == VodKind.MOVIE -> fetch("movies_${M3U.stableId(cat.id)}", "get_vod_streams",
+                        "&category_id=${java.net.URLEncoder.encode(cat.id, "UTF-8")}", "movies in a category", skip)?.let { items(it, VodKind.MOVIE) }
+                    else -> fetch("series_${M3U.stableId(cat.id)}", "get_series",
+                        "&category_id=${java.net.URLEncoder.encode(cat.id, "UTF-8")}", "series in a category", skip)?.let { items(it, VodKind.SERIES) }
                 }
-                if (gen == generation) lists = lists + (key to items)
+                if (gen == generation && items != null && key !in lists) lists = lists + (key to vodByRelease(items))
             } catch (e: Exception) {
                 if (gen == generation) error = e.message ?: "Couldn't load that category."
             } finally {
@@ -376,27 +430,39 @@ class VodStore(private val context: Context, private val scope: CoroutineScope, 
         }
     }
 
-    /** Every film and show, for search: one download each, kept for a day. */
-    fun loadEverything() {
+    /**
+     * Every film (or show) in one download, kept for a day (3.6: started in the background when the tab opens, in a
+     * lane of its own, so the category on screen doesn't wait for it). Fills in every category's list as it lands.
+     */
+    fun loadEverything(k: VodKind = kind) {
         val c = creds ?: return
-        if (everything != null || everythingLoading) return
+        if (!categoriesLoaded || k in everything || k in everythingLoading) return
         val gen = generation
-        everythingLoading = true
+        everythingLoading = everythingLoading + k
         scope.launch {
             try {
                 val all = when {
-                    Demo.on(c) -> DemoVod.all()
-                    c.isM3U -> m3uMovies.values.flatten() + m3uShows.values.flatten()
-                    else -> items(fetch("movies_all", "get_vod_streams", "", "all movies"), VodKind.MOVIE) +
-                        items(fetch("series_all", "get_series", "", "all series"), VodKind.SERIES)
+                    Demo.on(c) -> DemoVod.all().filter { it.kind == k }
+                    c.isM3U -> (if (k == VodKind.MOVIE) m3uMovies else m3uShows).values.flatten()
+                    k == VodKind.MOVIE -> items(fetchBig("movies_all", "get_vod_streams", "all movies"), VodKind.MOVIE)
+                    else -> items(fetchBig("series_all", "get_series", "all series"), VodKind.SERIES)
                 }
-                val movieIds = shownIds(VodKind.MOVIE)
-                val showIds = shownIds(VodKind.SERIES)
-                if (gen == generation) everything = all.filter { it.categoryId in (if (it.kind == VodKind.MOVIE) movieIds else showIds) }
+                if (gen != generation) return@launch
+                val ids = shownIds(k)
+                val (shown, byCategory) = withContext(Dispatchers.Default) {
+                    val sorted = vodByRelease(all.filter { it.categoryId in ids })
+                    sorted to sorted.groupBy { it.categoryId }
+                }
+                if (gen != generation) return@launch
+                // Categories already on screen keep their list (the same films); the rest fill in from this one.
+                val add = categoriesOf(k).filter { it.key !in lists }.associate { it.key to (byCategory[it.id] ?: emptyList()) }
+                lists = lists + add
+                everything = everything + (k to shown)
             } catch (e: Exception) {
-                if (gen == generation) error = e.message ?: "Couldn't load everything for search."
+                // Categories still load one at a time and search uses those; only the connection log says so.
+                if (gen == generation) ConnLog.add("Full ${if (k == VodKind.MOVIE) "movie" else "series"} list failed: ${e.message ?: "error"}")
             } finally {
-                if (gen == generation) everythingLoading = false
+                if (gen == generation) everythingLoading = everythingLoading - k
             }
         }
     }
@@ -404,7 +470,7 @@ class VodStore(private val context: Context, private val scope: CoroutineScope, 
     fun searchResults(): List<VodItem> {
         val q = query.trim().lowercase()
         if (q.length < 2) return emptyList()
-        val pool = everything ?: lists.values.flatten()
+        val pool = everything[kind] ?: lists.filterKeys { it.startsWith(kind.name + ":") }.values.flatten()
         return pool.asSequence().filter { it.lowerName.contains(q) }.distinctBy { it.key }.take(300).toList()
     }
 
@@ -429,8 +495,8 @@ class VodStore(private val context: Context, private val scope: CoroutineScope, 
                     Demo.on(c) -> DemoVod.details(item)
                     c.isM3U -> VodDetails(null, null, null, null, item.year, 0, null, null, null,
                         if (item.kind == VodKind.SERIES) seasonsOf(m3uEpisodes[item.id] ?: emptyList()) else emptyList())
-                    item.kind == VodKind.MOVIE -> movieDetails(fetch("movie_${item.id}", "get_vod_info", "&vod_id=${item.id}", "movie ${item.id}"))
-                    else -> seriesDetails(fetch("show_${item.id}", "get_series_info", "&series_id=${item.id}", "series ${item.id}"))
+                    item.kind == VodKind.MOVIE -> movieDetails(fetchNow("movie_${item.id}", "get_vod_info", "&vod_id=${item.id}", "movie ${item.id}"))
+                    else -> seriesDetails(fetchNow("show_${item.id}", "get_series_info", "&series_id=${item.id}", "series ${item.id}"))
                 }
                 if (gen == generation) details = details + (item.key to d)
             } catch (e: Exception) {
@@ -491,12 +557,34 @@ class VodStore(private val context: Context, private val scope: CoroutineScope, 
 
     // MARK: Downloads and parsing
 
-    /** The saved copy of a call's answer when it's less than a day old, else a fresh download. */
-    private suspend fun fetch(name: String, action: String, extra: String, label: String): File {
+    private fun fresh(f: File) = f.exists() && f.length() > 0 && System.currentTimeMillis() - f.lastModified() < DAY
+
+    /**
+     * The saved copy of a call's answer when it's less than a day old, else a fresh download (one request at a time).
+     * `skip`: asked when its turn comes; true drops the request (null), e.g. a category you've already scrolled past.
+     */
+    private suspend fun fetch(name: String, action: String, extra: String, label: String, skip: () -> Boolean = { false }): File? {
         val c = creds ?: throw XtreamException("Not signed in.")
         val f = File(cacheDir(), "$name.json")
-        if (f.exists() && f.length() > 0 && System.currentTimeMillis() - f.lastModified() < DAY) return f
-        oneAtATime.withLock { XtreamClient(c).vodDownload(action, extra, f, label) }
+        if (fresh(f)) return f
+        return oneAtATime.withLock {
+            when {
+                fresh(f) -> f
+                skip() -> null
+                else -> { XtreamClient(c).vodDownload(action, extra, f, label); f }
+            }
+        }
+    }
+
+    private suspend fun fetchNow(name: String, action: String, extra: String, label: String): File =
+        fetch(name, action, extra, label) ?: throw XtreamException("Not loaded.")
+
+    /** The full film or show list: its own lane, so it never holds up the category on screen. */
+    private suspend fun fetchBig(name: String, action: String, label: String): File {
+        val c = creds ?: throw XtreamException("Not signed in.")
+        val f = File(cacheDir(), "$name.json")
+        if (fresh(f)) return f
+        bigLane.withLock { if (!fresh(f)) XtreamClient(c).vodDownload(action, "", f, label) }
         return f
     }
 
@@ -520,7 +608,7 @@ class VodStore(private val context: Context, private val scope: CoroutineScope, 
         val out = ArrayList<VodItem>()
         read(file) { r ->
             var id: Int? = null; var name = ""; var poster: String? = null; var rating: String? = null
-            var year: String? = null; var cat = ""; var ext: String? = null
+            var year: String? = null; var cat = ""; var ext: String? = null; var released: String? = null; var added = 0L
             r.beginObject()
             while (r.hasNext()) when (r.nextName()) {
                 "stream_id", "series_id" -> id = r.flexText()?.let { it.toIntOrNull() ?: it.toDoubleOrNull()?.toInt() }
@@ -528,13 +616,20 @@ class VodStore(private val context: Context, private val scope: CoroutineScope, 
                 "stream_icon", "cover" -> poster = r.flexText()?.takeIf { it.lowercase().startsWith("http") }
                 "rating" -> rating = r.flexText()?.takeIf { it.isNotBlank() && it != "0" && it != "0.0" }
                 "year" -> year = r.flexText()?.takeIf { it.length == 4 } ?: year
-                "releaseDate", "release_date" -> year = year ?: r.flexText()?.take(4)?.takeIf { it.length == 4 && it.all(Char::isDigit) }
+                "releaseDate", "release_date", "releasedate" -> r.flexText()?.trim()?.let { d ->
+                    // "2024-03-01", sometimes "2024-03-01 00:00:00" (anything else isn't a date that sorts).
+                    if (d.length >= 4 && d.take(4).all(Char::isDigit)) { released = d.take(10); year = year ?: d.take(4) }
+                }
+                "added", "last_modified" -> added = maxOf(added, r.flexText()?.toLongOrNull() ?: 0L)
                 "category_id" -> cat = r.flexText()?.let { it.toIntOrNull()?.toString() ?: it } ?: ""
                 "container_extension" -> ext = r.flexText()
                 else -> r.skipValue()
             }
             r.endObject()
-            if (id != null && name.isNotEmpty()) out.add(VodItem(kind, id, name, poster, rating, year, cat, ext))
+            if (id != null && name.isNotEmpty()) {
+                val y = year ?: yearFromName(name)
+                out.add(VodItem(kind, id, name, poster, rating, y, cat, ext, released = released?.takeIf { y == null || it.startsWith(y) } ?: y, added = added))
+            }
         }
         out
     }

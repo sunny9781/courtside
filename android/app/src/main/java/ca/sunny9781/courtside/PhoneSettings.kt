@@ -296,7 +296,7 @@ private fun GeneralSection(model: AppModel) {
 private fun MoviesSection(model: AppModel) {
     val s = model.settings
     Group("Movies & Shows", footer = "Where you stopped in each film and episode stays on this device. The lists are kept for a day.") {
-        Toggle("Show the Movies tab", s.vodTab) { s.vodTab = it }
+        Toggle("Show the Movies and TV Shows tabs", s.vodTab) { s.vodTab = it }
         Divider()
         Toggle("Hide adult categories", s.vodHideAdult) { s.vodHideAdult = it; model.vod.hideAdultChanged() }
         Divider()

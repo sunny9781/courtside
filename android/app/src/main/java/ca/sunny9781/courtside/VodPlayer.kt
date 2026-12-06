@@ -94,6 +94,50 @@ private fun mediaItem(url: String, key: String): MediaItem = MediaItem.Builder()
     if (url.substringBefore('?').lowercase().endsWith(".m3u8")) setMimeType(MimeTypes.APPLICATION_M3U8)
 }.build()
 
+/**
+ * 3.6: what's playing, for the chips under the title: "1080p", "HDR10", "24 fps", "HEVC", "5.1 Dolby+", "AAC".
+ * Resolution goes by width as well as height, so a 1920×800 widescreen film still reads 1080p.
+ */
+@OptIn(UnstableApi::class)
+private fun mediaInfo(player: ExoPlayer): List<String> {
+    val v = player.videoFormat
+    val a = player.audioFormat
+    val out = ArrayList<String>()
+    val w = player.videoSize.width.takeIf { it > 0 } ?: v?.width?.takeIf { it > 0 } ?: 0
+    val h = player.videoSize.height.takeIf { it > 0 } ?: v?.height?.takeIf { it > 0 } ?: 0
+    when {
+        w >= 3200 || h >= 2000 -> out.add("4K")
+        w >= 1800 || h >= 1000 -> out.add("1080p")
+        w >= 1200 || h >= 700 -> out.add("720p")
+        h > 0 -> out.add("${h}p")
+    }
+    Playback.hdrLabel(v).takeIf { it.isNotEmpty() }?.let(out::add)
+    v?.frameRate?.takeIf { it > 0f }?.let { out.add(Playback.fpsLabel(it)) }
+    when (v?.sampleMimeType) {
+        MimeTypes.VIDEO_H265 -> "HEVC"
+        MimeTypes.VIDEO_H264 -> "H.264"
+        MimeTypes.VIDEO_AV1 -> "AV1"
+        MimeTypes.VIDEO_VP9 -> "VP9"
+        MimeTypes.VIDEO_MPEG2 -> "MPEG-2"
+        MimeTypes.VIDEO_DOLBY_VISION -> null   // already "Dolby Vision"
+        else -> null
+    }?.let(out::add)
+    if (a != null) {
+        // "5.1 Dolby+" from the live player's own labels; plain codecs named on their own.
+        Playback.soundLabel(a).takeIf { it.isNotEmpty() }?.let(out::add)
+        when (a.sampleMimeType) {
+            MimeTypes.AUDIO_AAC -> "AAC"
+            MimeTypes.AUDIO_MPEG, MimeTypes.AUDIO_MPEG_L2 -> "MP3"
+            MimeTypes.AUDIO_OPUS -> "Opus"
+            MimeTypes.AUDIO_FLAC -> "FLAC"
+            MimeTypes.AUDIO_VORBIS -> "Vorbis"
+            MimeTypes.AUDIO_RAW -> "PCM"
+            else -> null
+        }?.let(out::add)
+    }
+    return out
+}
+
 /** One choice in the audio or subtitles menu. */
 private class TrackChoice(val label: String, val selected: Boolean, val pick: () -> Unit)
 
@@ -154,6 +198,7 @@ fun VodPlayerScreen(model: AppModel, play: VodPlay) {
     var menu by remember(play) { mutableStateOf<Int?>(null) }   // C.TRACK_TYPE_AUDIO or C.TRACK_TYPE_TEXT
     var tracksVersion by remember(play) { mutableIntStateOf(0) }
     var hasNext by remember(play) { mutableStateOf(play.next.isNotEmpty()) }
+    var info by remember(play) { mutableStateOf<List<String>>(emptyList()) }
     val root = remember { FocusRequester() }
     val bar = remember { FocusRequester() }
     val firstChoice = remember { FocusRequester() }
@@ -239,6 +284,7 @@ fun VodPlayerScreen(model: AppModel, play: VodPlay) {
             position = player.currentPosition
             duration = player.duration.takeIf { it > 0 && it != C.TIME_UNSET } ?: 0L
             buffered = player.bufferedPosition
+            mediaInfo(player).let { if (it != info) info = it }
             if (++ticks % 20 == 0 && player.isPlaying) save()
             delay(500)
         }
@@ -341,9 +387,13 @@ fun VodPlayerScreen(model: AppModel, play: VodPlay) {
                 .padding(horizontal = if (tv) 48.dp else 20.dp, vertical = if (tv) 28.dp else 14.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     if (!tv) RoundButton(Icons.Filled.ArrowBack, "Close", fill = Color.White.copy(alpha = 0.2f)) { close() }
-                    Column {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Label(play.title, size = if (tv) 24.sp else 17.sp, weight = FontWeight.Bold)
                         if (subtitle != null) Label(subtitle, size = if (tv) 16.sp else 13.sp, color = Theme.soft)
+                        // 3.6: picture and sound, as the player reports them.
+                        if (info.isNotEmpty()) Row(Modifier.padding(top = 2.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            info.forEach { InfoChip(it, tv) }
+                        }
                     }
                 }
             }
@@ -406,6 +456,13 @@ fun VodPlayerScreen(model: AppModel, play: VodPlay) {
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun InfoChip(text: String, tv: Boolean) {
+    Box(Modifier.clip(RoundedCornerShape(6.dp)).background(Color.White.copy(alpha = 0.16f)).padding(horizontal = 8.dp, vertical = 3.dp)) {
+        Label(text, size = if (tv) 13.sp else 11.sp, weight = FontWeight.Bold, color = Color.White)
     }
 }
 

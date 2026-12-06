@@ -251,7 +251,7 @@ fun Shell(model: AppModel) {
             model.tabsFocused && model.tab != Tab.HOME -> { model.tab = Tab.HOME; model.focusMoves.tryEmit("tabs") }
             model.openGameId != null -> model.closeGame()
             // Movies & Shows (3.1): a film's or show's page → back to its poster.
-            model.tab == Tab.MOVIES && model.vod.detail != null && !model.sideFocused -> model.vod.closeDetail()
+            model.tab.vodKind != null && model.vod.detail != null && !model.sideFocused -> model.vod.closeDetail()
             model.sideFocused -> model.focusMoves.tryEmit("tabs")
             else -> model.focusMoves.tryEmit("side")
         }
@@ -272,7 +272,7 @@ fun Shell(model: AppModel) {
     }
     AfterFullScreen(model, "strip") { strip.focus("video") }
     // Movies & Shows switched off (or this account has none): off its tab.
-    LaunchedEffect(model.vodTab) { if (!model.vodTab && model.tab == Tab.MOVIES) model.tab = Tab.HOME }
+    LaunchedEffect(model.vodTab, model.vod.hasMovies, model.vod.hasShows) { if (!model.showsTab(model.tab)) model.tab = Tab.HOME }
     // Update messages ("Turn on Courtside here…", "The update didn't install…") show as a notice.
     LaunchedEffect(Updater.message) { Updater.message?.let { model.notice = it } }
 
@@ -309,7 +309,7 @@ fun Shell(model: AppModel) {
                         if (open != null) GameScreen(model, open) else HomeScreen(model)
                     }
                     Tab.EPG -> EpgScreen(model)
-                    Tab.MOVIES -> MoviesScreen(model)
+                    Tab.MOVIES, Tab.SHOWS -> MoviesScreen(model, model.tab.vodKind ?: VodKind.MOVIE)
                     Tab.SETTINGS -> SettingsScreen(model)
                 }
             }
@@ -420,13 +420,13 @@ fun NavRail(model: AppModel) {
         .enterAt { tabs[model.tab] }
         .padding(horizontal = 8.dp, vertical = Theme.margin)) {
       Column(Modifier.fillMaxWidth().align(Alignment.CenterStart), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        for (tab in Tab.entries.filter { it != Tab.MOVIES || model.vodTab }) {
+        for (tab in Tab.entries.filter { model.showsTab(it) }) {
             TvButton(onClick = { open(tab) }, selected = model.tab == tab,
                 onFocus = { focusedItem = tab },
                 modifier = Modifier.fillMaxWidth().tracked(tabs, tab)) { focused ->
                 val color = if (focused) Theme.bg else if (model.tab == tab) Theme.accent else Theme.muted
                 Box(Modifier.fillMaxWidth().height(40.dp), contentAlignment = Alignment.Center) {
-                    Icon(when (tab) { Tab.HOME -> Icons.Filled.Home; Tab.EPG -> Icons.Filled.Tv; Tab.MOVIES -> Icons.Filled.Movie; Tab.SETTINGS -> Icons.Filled.Tune },
+                    Icon(when (tab) { Tab.HOME -> Icons.Filled.Home; Tab.EPG -> Icons.Filled.Tv; Tab.MOVIES -> Icons.Filled.Movie; Tab.SHOWS -> Icons.Filled.VideoLibrary; Tab.SETTINGS -> Icons.Filled.Tune },
                         tab.title, tint = color, modifier = Modifier.size(20.dp))
                 }
             }

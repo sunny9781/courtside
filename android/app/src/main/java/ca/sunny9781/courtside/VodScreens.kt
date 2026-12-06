@@ -33,41 +33,47 @@ import coil.compose.AsyncImage
 import kotlinx.coroutines.delay
 
 /*
- * Movies & Shows (3.1): the provider's films and series. TVs: categories down the left (Continue watching, Search,
- * then Movies and Series), posters on the right, a film's or show's page in their place. Phones and tablets: a list
- * of categories, then posters, then the page. The movie player itself is VodPlayer.kt.
+ * Movies & Shows (3.1): the provider's films and series, in two tabs since 3.6 (Movies, TV Shows); each screen below
+ * takes the `kind` it lists. TVs: categories down the left (Continue watching, Search, then the categories), posters
+ * on the right (newest release first), a film's or show's page in their place. Phones and tablets: a list of
+ * categories, then posters, then the page. The movie player itself is VodPlayer.kt.
  */
 
 /** Left panel entries: Continue watching, Search, then every category. */
 private sealed class SideEntry(val key: String) {
     object Continue : SideEntry(VodStore.CONTINUE)
     object Search : SideEntry(VodStore.SEARCH)
-    class Header(val title: String) : SideEntry("header:$title")
     class Category(val cat: VodCategory) : SideEntry(cat.key)
 }
 
 private fun VodStore.category(key: String?): VodCategory? =
-    (movieCategories + seriesCategories).firstOrNull { it.key == key }
+    categoriesOf(kind).firstOrNull { it.key == key }
+
+private fun VodKind.searchHint() = if (this == VodKind.MOVIE) "Search movies" else "Search TV shows"
 
 // MARK: TVs
 
 @Composable
-fun MoviesScreen(model: AppModel) {
+fun MoviesScreen(model: AppModel, kind: VodKind) {
     val vod = model.vod
-    LaunchedEffect(Unit) { vod.loadCategories() }
-    val side = remember { FocusTargets() }
-    val hasRecent = vod.progress.recent.isNotEmpty()
-    val entries = remember(vod.movieCategories, vod.seriesCategories, hasRecent) {
+    LaunchedEffect(kind) { vod.show(kind) }
+    if (vod.kind != kind) return
+    // 3.6: the whole list in the background, once the categories are in (every category is then instant, and search).
+    LaunchedEffect(kind, vod.categoriesLoaded) { if (vod.categoriesLoaded) vod.loadEverything(kind) }
+    val side = remember(kind) { FocusTargets() }
+    val recent = vod.recentOf(kind)
+    val hasRecent = recent.isNotEmpty()
+    val cats = vod.categoriesOf(kind)
+    val entries = remember(cats, hasRecent) {
         buildList {
             if (hasRecent) add(SideEntry.Continue)
             add(SideEntry.Search)
-            if (vod.movieCategories.isNotEmpty()) { add(SideEntry.Header("MOVIES")); vod.movieCategories.forEach { add(SideEntry.Category(it)) } }
-            if (vod.seriesCategories.isNotEmpty()) { add(SideEntry.Header("SERIES")); vod.seriesCategories.forEach { add(SideEntry.Category(it)) } }
+            cats.forEach { add(SideEntry.Category(it)) }
         }
     }
     // Starts on Continue watching, else the first category.
     LaunchedEffect(entries) {
-        val keys = entries.filter { it !is SideEntry.Header }.map { it.key }
+        val keys = entries.map { it.key }
         if (vod.selected == null || vod.selected !in keys) {
             vod.selected = if (hasRecent) VodStore.CONTINUE else entries.firstOrNull { it is SideEntry.Category }?.key ?: VodStore.SEARCH
         }
@@ -87,32 +93,29 @@ fun MoviesScreen(model: AppModel) {
         LazyColumn(Modifier.width(Theme.playerWidth).fillMaxHeight().padding(bottom = topInset(model)).padding(vertical = 8.dp)
             .leftPanel(model).onFocusChanged { model.sideFocused = it.hasFocus }.enterAt { side[vod.selected] },
             verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            item(key = "title") {
+                Label(if (kind == VodKind.MOVIE) "MOVIES" else "TV SHOWS", size = 11.sp, weight = FontWeight.SemiBold, color = Theme.muted,
+                    modifier = Modifier.padding(start = 10.dp, top = 4.dp, bottom = 2.dp))
+            }
             items(entries, key = { it.key }) { entry ->
-                when (entry) {
-                    is SideEntry.Header -> Label(entry.title, size = 11.sp, weight = FontWeight.SemiBold, color = Theme.muted,
-                        modifier = Modifier.padding(start = 10.dp, top = 12.dp, bottom = 2.dp))
-                    else -> {
-                        val title = when (entry) {
-                            is SideEntry.Continue -> "Continue watching"
-                            is SideEntry.Search -> "Search"
-                            is SideEntry.Category -> entry.cat.name
-                            else -> ""
-                        }
-                        val icon = when (entry) {
-                            is SideEntry.Continue -> Icons.Filled.History
-                            is SideEntry.Search -> Icons.Filled.Search
-                            else -> null
-                        }
-                        TvButton(onClick = { vod.selected = entry.key; vod.detail = null; pending = null },
-                            selected = vod.selected == entry.key, onFocus = { pending = entry.key },
-                            modifier = Modifier.fillMaxWidth().tracked(side, entry.key)) { focused ->
-                            val color = if (focused) Theme.bg else Theme.text
-                            Row(Modifier.padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                if (icon != null) Icon(icon, null, tint = color, modifier = Modifier.size(17.dp))
-                                Label(title, size = 14.sp, weight = FontWeight.SemiBold, color = color, scroll = focused)
-                            }
-                        }
+                val title = when (entry) {
+                    is SideEntry.Continue -> "Continue watching"
+                    is SideEntry.Search -> "Search"
+                    is SideEntry.Category -> entry.cat.name
+                }
+                val icon = when (entry) {
+                    is SideEntry.Continue -> Icons.Filled.History
+                    is SideEntry.Search -> Icons.Filled.Search
+                    else -> null
+                }
+                TvButton(onClick = { vod.selected = entry.key; vod.detail = null; pending = null },
+                    selected = vod.selected == entry.key, onFocus = { pending = entry.key },
+                    modifier = Modifier.fillMaxWidth().tracked(side, entry.key)) { focused ->
+                    val color = if (focused) Theme.bg else Theme.text
+                    Row(Modifier.padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        if (icon != null) Icon(icon, null, tint = color, modifier = Modifier.size(17.dp))
+                        Label(title, size = 14.sp, weight = FontWeight.SemiBold, color = color, scroll = focused)
                     }
                 }
             }
@@ -125,10 +128,10 @@ fun MoviesScreen(model: AppModel) {
                 when {
                     open != null -> VodDetail(model, open, tv = true)
                     vod.selected == VodStore.SEARCH -> TvSearch(model)
-                    vod.selected == VodStore.CONTINUE -> PosterGrid(model, vod.progress.recent.map { it.item }, tv = true,
-                        captions = vod.progress.recent.associate { it.item.key to (it.episodeLabel ?: vodClock(it.duration - it.position) + " left") },
-                        progress = vod.progress.recent.associate { it.item.key to it.fraction }) { item ->
-                        val r = vod.progress.recent.firstOrNull { it.item.key == item.key }
+                    vod.selected == VodStore.CONTINUE -> PosterGrid(model, recent.map { it.item }, tv = true,
+                        captions = recent.associate { it.item.key to (it.episodeLabel ?: vodClock(it.duration - it.position) + " left") },
+                        progress = recent.associate { it.item.key to it.fraction }) { item ->
+                        val r = recent.firstOrNull { it.item.key == item.key }
                         if (item.kind == VodKind.MOVIE && r != null) vod.playMovie(item) else vod.open(item)
                     }
                     else -> CategoryPosters(model, vod.category(vod.selected), tv = true)
@@ -142,7 +145,7 @@ fun MoviesScreen(model: AppModel) {
 private fun CategoryPosters(model: AppModel, cat: VodCategory?, tv: Boolean) {
     val vod = model.vod
     if (cat == null) {
-        Status(vod.error ?: if (vod.categoriesLoading || !vod.categoriesLoaded) null else "Your provider has no movies or series.", loading = vod.categoriesLoading)
+        Status(vod.error ?: if (vod.categoriesLoading || !vod.categoriesLoaded) null else if (vod.kind == VodKind.MOVIE) "Your provider has no movies." else "Your provider has no TV shows.", loading = vod.categoriesLoading)
         return
     }
     LaunchedEffect(cat.key) { vod.load(cat) }
@@ -225,8 +228,8 @@ private fun TvSearch(model: AppModel) {
     LaunchedEffect(Unit) { vod.loadEverything() }
     Column(Modifier.fillMaxSize().padding(top = 8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Field("Search movies and series", vod.query, { vod.query = it }, width = 420.dp)
-            if (vod.everythingLoading) Spinner(20.dp)
+            Field(vod.kind.searchHint(), vod.query, { vod.query = it }, width = 420.dp)
+            if (vod.kind in vod.everythingLoading) Spinner(20.dp)
         }
         SearchResults(model, tv = true)
     }
@@ -235,13 +238,14 @@ private fun TvSearch(model: AppModel) {
 @Composable
 private fun SearchResults(model: AppModel, tv: Boolean) {
     val vod = model.vod
-    val results = remember(vod.query, vod.everything, vod.lists) { vod.searchResults() }
+    val results = remember(vod.query, vod.everything, vod.lists, vod.kind) { vod.searchResults() }
+    val loading = vod.kind in vod.everythingLoading
     when {
-        vod.query.trim().length < 2 -> Label(if (vod.everythingLoading) "Getting the full list ready…" else "Type at least two letters.",
-            size = 13.sp, color = Theme.muted, modifier = Modifier.padding(12.dp))
-        results.isEmpty() -> Label(if (vod.everythingLoading) "Searching…" else "Nothing found.", size = 13.sp, color = Theme.muted,
+        vod.query.trim().length < 2 -> Label(if (loading) "Type at least two letters (the full list is still downloading, so early results may be partial)." else "Type at least two letters.",
+            size = 13.sp, color = Theme.muted, maxLines = 2, modifier = Modifier.padding(12.dp))
+        results.isEmpty() -> Label(if (loading) "Searching…" else "Nothing found.", size = 13.sp, color = Theme.muted,
             modifier = Modifier.padding(12.dp))
-        else -> PosterGrid(model, results, tv, captions = results.associate { it.key to listOfNotNull(if (it.kind == VodKind.MOVIE) "Movie" else "Series", it.year).joinToString(" · ") }) { vod.open(it) }
+        else -> PosterGrid(model, results, tv) { vod.open(it) }
     }
 }
 
@@ -371,9 +375,12 @@ private fun Episodes(model: AppModel, item: VodItem, d: VodDetails, tv: Boolean)
 // MARK: Phones and tablets
 
 @Composable
-fun PhoneMovies(model: AppModel) {
+fun PhoneMovies(model: AppModel, kind: VodKind) {
     val vod = model.vod
-    LaunchedEffect(Unit) { vod.loadCategories() }
+    LaunchedEffect(kind) { vod.show(kind) }
+    if (vod.kind != kind) return
+    LaunchedEffect(kind, vod.categoriesLoaded) { if (vod.categoriesLoaded) vod.loadEverything(kind) }
+    val recent = vod.recentOf(kind)
     val open = vod.detail
     val selected = vod.selected
     Column(Modifier.fillMaxSize()) {
@@ -386,16 +393,16 @@ fun PhoneMovies(model: AppModel) {
                 PhoneHeader("Search") { vod.selected = null }
                 LaunchedEffect(Unit) { vod.loadEverything() }
                 Box(Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) {
-                    TouchField("Movies and series", vod.query, { vod.query = it }, leading = Icons.Filled.Search)
+                    TouchField(kind.searchHint(), vod.query, { vod.query = it }, leading = Icons.Filled.Search)
                 }
                 Box(Modifier.weight(1f)) { SearchResults(model, tv = false) }
             }
             selected == VodStore.CONTINUE -> {
                 PhoneHeader("Continue watching") { vod.selected = null }
                 Box(Modifier.weight(1f)) {
-                    PosterGrid(model, vod.progress.recent.map { it.item }, tv = false,
-                        captions = vod.progress.recent.associate { it.item.key to (it.episodeLabel ?: vodClock(it.duration - it.position) + " left") },
-                        progress = vod.progress.recent.associate { it.item.key to it.fraction }) { vod.open(it) }
+                    PosterGrid(model, recent.map { it.item }, tv = false,
+                        captions = recent.associate { it.item.key to (it.episodeLabel ?: vodClock(it.duration - it.position) + " left") },
+                        progress = recent.associate { it.item.key to it.fraction }) { vod.open(it) }
                 }
             }
             selected != null -> {
@@ -403,7 +410,7 @@ fun PhoneMovies(model: AppModel) {
                 PhoneHeader(cat?.name ?: "") { vod.selected = null }
                 Box(Modifier.weight(1f)) { CategoryPosters(model, cat, tv = false) }
             }
-            else -> PhoneMoviesHome(model)
+            else -> PhoneMoviesHome(model, kind)
         }
     }
 }
@@ -418,17 +425,17 @@ private fun PhoneHeader(title: String, back: () -> Unit) {
 }
 
 @Composable
-private fun PhoneMoviesHome(model: AppModel) {
+private fun PhoneMoviesHome(model: AppModel, kind: VodKind) {
     val vod = model.vod
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Label("Movies & Shows", size = 24.sp, weight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                Label(if (kind == VodKind.MOVIE) "Movies" else "TV Shows", size = 24.sp, weight = FontWeight.Bold, modifier = Modifier.weight(1f))
                 RoundButton(Icons.Filled.Search, "Search", fill = Theme.card) { vod.selected = VodStore.SEARCH }
             }
         }
-        val recent = vod.progress.recent
+        val recent = vod.recentOf(kind)
         if (recent.isNotEmpty()) {
             item {
                 Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -459,11 +466,10 @@ private fun PhoneMoviesHome(model: AppModel) {
                 }
             }
         }
-        group("MOVIES", vod.movieCategories)
-        group("SERIES", vod.seriesCategories)
+        group("CATEGORIES", vod.categoriesOf(kind))
         if (vod.categoriesLoading) item { Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) { Spinner(28.dp) } }
         vod.error?.let { e -> item { Label(e, size = 13.sp, color = Theme.losing, maxLines = 3, modifier = Modifier.padding(top = 12.dp)) } }
-        if (vod.categoriesLoaded && vod.movieCategories.isEmpty() && vod.seriesCategories.isEmpty())
-            item { Label("Your provider has no movies or series.", size = 14.sp, color = Theme.muted, modifier = Modifier.padding(top = 12.dp)) }
+        if (vod.categoriesLoaded && vod.categoriesOf(kind).isEmpty())
+            item { Label(if (kind == VodKind.MOVIE) "Your provider has no movies." else "Your provider has no TV shows.", size = 14.sp, color = Theme.muted, modifier = Modifier.padding(top = 12.dp)) }
     }
 }
