@@ -31,6 +31,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.automirrored.filled.ListAlt
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.runtime.*
@@ -454,7 +455,7 @@ fun NavRail(model: AppModel) {
                 modifier = Modifier.fillMaxWidth().tracked(tabs, tab)) { focused ->
                 val color = if (focused) Theme.bg else if (model.tab == tab) Theme.accent else Theme.muted
                 Box(Modifier.fillMaxWidth().height(40.dp), contentAlignment = Alignment.Center) {
-                    Icon(when (tab) { Tab.HOME -> CourtIcon; Tab.EPG -> Icons.Filled.Tv; Tab.MOVIES -> Icons.Filled.Movie; Tab.SHOWS -> Icons.Filled.VideoLibrary; Tab.SETTINGS -> Icons.Filled.Tune },
+                    Icon(when (tab) { Tab.HOME -> CourtIcon; Tab.EPG -> Icons.AutoMirrored.Filled.ListAlt; Tab.MOVIES -> Icons.Filled.Movie; Tab.SHOWS -> Icons.Filled.VideoLibrary; Tab.SETTINGS -> Icons.Filled.Tune },
                         tab.title, tint = color, modifier = Modifier.size(20.dp))
                 }
             }

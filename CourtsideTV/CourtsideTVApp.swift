@@ -30,7 +30,7 @@ enum TVTab: String, CaseIterable, Identifiable {
     var symbol: String? {
         switch self {
         case .home: return nil
-        case .epg: return "tv"
+        case .epg: return "list.bullet.rectangle"
         case .settings: return "slider.horizontal.3"
         }
     }
@@ -347,7 +347,7 @@ struct TVRail: View {
     private func symbol(_ tab: TVTab) -> String {
         switch tab {
         case .home: return "house.fill"
-        case .epg: return "tv"
+        case .epg: return "list.bullet.rectangle"
         case .settings: return "slider.horizontal.3"
         }
     }
