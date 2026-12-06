@@ -343,7 +343,16 @@ fun startText(game: Game): String {
     return fmt.format(java.util.Date(start))
 }
 
-fun clockTime(ms: Long): String = java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(java.util.Date(ms))
+// One formatter per thread (made once, not for every programme in the guide), remade if the language or time zone
+// changes.
+private val clockFormat = ThreadLocal<Pair<String, java.text.DateFormat>>()
+fun clockTime(ms: Long): String {
+    val locale = java.util.Locale.getDefault()
+    val key = locale.toString() + "|" + java.util.TimeZone.getDefault().id
+    val f = clockFormat.get()?.takeIf { it.first == key }?.second
+        ?: java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT, locale).also { clockFormat.set(key to it) }
+    return f.format(java.util.Date(ms))
+}
 
 @Composable
 fun ProgressLine(fraction: Float, focused: Boolean, width: Dp = 160.dp) {

@@ -12,6 +12,7 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.layout
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -271,6 +272,15 @@ fun Shell(model: AppModel) {
         current?.let { model.recordHdr(it.channel.id, Playback.hdr) }
     }
     AfterFullScreen(model, "strip") { strip.focus("video") }
+    // The EPG, kept once built (3.9). Built ahead a few seconds after the channels arrive, so even the first switch is
+    // instant; a new channel list (another account) starts over.
+    var epgKept by remember { mutableStateOf(false) }
+    LaunchedEffect(model.tab) { if (model.tab == Tab.EPG) epgKept = true }
+    LaunchedEffect(model.channels.isEmpty()) {
+        if (model.channels.isEmpty()) { if (model.tab != Tab.EPG) epgKept = false; return@LaunchedEffect }
+        delay(3000)
+        epgKept = true
+    }
     // Movies & Shows switched off (or this account has none): off its tab.
     LaunchedEffect(model.vodTab, model.vod.hasMovies, model.vod.hasShows) { if (!model.showsTab(model.tab)) model.tab = Tab.HOME }
     // Update messages ("Turn on Courtside here…", "The update didn't install…") show as a notice.
@@ -308,9 +318,16 @@ fun Shell(model: AppModel) {
                         val open = model.openGameId
                         if (open != null) GameScreen(model, open) else HomeScreen(model)
                     }
-                    Tab.EPG -> EpgScreen(model)
+                    Tab.EPG -> Unit   // below: kept composed
                     Tab.MOVIES, Tab.SHOWS -> MoviesScreen(model, model.tab.vodKind ?: VodKind.MOVIE)
                     Tab.SETTINGS -> SettingsScreen(model)
+                }
+                // 3.9: the EPG stays composed once opened (or a moment after the channels load), hidden under the other
+                // tabs: building its rows each time you switched to it took up to a second. Hidden, it's measured
+                // (so it stays ready) but not placed: not drawn and out of reach of the remote.
+                if (epgKept || model.tab == Tab.EPG) {
+                    val shown = model.tab == Tab.EPG
+                    Box(Modifier.fillMaxSize().then(if (shown) Modifier else Modifier.notPlaced())) { EpgScreen(model, shown) }
                 }
             }
             // The player: bottom-left corner, the same spot on every tab. Each tab's left panel sits on top of it and
@@ -1788,3 +1805,9 @@ private fun StreamCell(model: AppModel, m: StreamMatch, previewing: Boolean, mod
 }
 
 /** Full screen, the centre button: the channel (which stream of how many), what's on now and next, the picture and sound. */
+
+/** Measured (so its contents stay composed and laid out) but not placed: not drawn, and focus can't reach it. */
+private fun Modifier.notPlaced(): Modifier = this.layout { measurable, constraints ->
+    val placeable = measurable.measure(constraints)
+    layout(placeable.width, placeable.height) { }
+}
