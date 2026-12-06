@@ -417,7 +417,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         // Checks for a new version now and every 30 minutes and downloads it, so "Install update" appears on its own.
         // 3.13: TVs download by themselves again (2.20 had them only look), but never while a stream or film plays,
         // so a slower TV's stream isn't held up: the download waits until you stop watching.
-        viewModelScope.launch {
+        // 3.16: Dispatchers.Main (not viewModelScope's Main.immediate), so the loop starts after this constructor:
+        // run at once, it read `multiview` (declared further down, not set yet) and every TV closed at launch.
+        viewModelScope.launch(kotlinx.coroutines.Dispatchers.Main) {
             while (true) {
                 Updater.check(app, download = !Device.tv || quietForUpdate)
                 if (Updater.availableVersion != null) {

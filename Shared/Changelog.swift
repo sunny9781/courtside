@@ -74,6 +74,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.16", date: "2026-12-06", time: "15:22", title: "Opens again on TVs", changes: [
+            Change(text: "Fixed: after updating to 3.13–3.15, Courtside closed as soon as it opened on Android TV.", apps: android),
+        ]),
         Release(version: "3.15", date: "2026-12-06", time: "15:03", title: "Smarter movie folders, Auto-Group", changes: [
             Change(text: "Movies and TV Shows: a category goes in Countries whenever its name mentions any country or language, anywhere (\"Movies India\", \"Movies Spanish\", \"Jordan Series\", \"South Korea Drama\"). The names come from the device's own list of every country and language, so no provider needs its own rules.", apps: android),
             Change(text: "Countries now always includes a provider's Spanish, Arabic or other non-English categories, even when most of the provider is in that language. Names like \"Disney+ Movies\" now land in Streaming services.", apps: android),
