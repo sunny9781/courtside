@@ -96,6 +96,11 @@ struct TVRootView: View {
     @EnvironmentObject var model: AppModel
     @EnvironmentObject var nav: TVNav
     @State private var shelfTold = Date.distantPast
+    // 3.19: what the Top Shelf needs to pick games like Home (ShelfShare).
+    @AppStorage(Prefs.favoriteSports) private var favoriteSports = ""
+    @AppStorage(Prefs.sportOrder) private var sportOrder = ""
+    @AppStorage(Prefs.hiddenSports) private var hiddenSports = ""
+    @AppStorage(Prefs.hiddenLeagues) private var hiddenLeagues = ""
 
     var body: some View {
         ZStack {
@@ -108,7 +113,16 @@ struct TVRootView: View {
         }
         // A Top Shelf card (2.53): courtside://game/nba-401585123 opens that game's streams.
         .onOpenURL { url in
-            guard url.scheme == "courtside", url.host == "game" else { return }
+            guard url.scheme == "courtside" else { return }
+            // 3.19: a sport card on the Top Shelf: courtside://sport/Basketball opens that sport on Home.
+            if url.host == "sport" {
+                guard let sport = Sport(rawValue: url.lastPathComponent) else { return }
+                nav.tab = .home
+                nav.homeSelection = .sport(sport)
+                nav.homePath = []
+                return
+            }
+            guard url.host == "game" else { return }
             let gameID = url.lastPathComponent
             guard !gameID.isEmpty, gameID != "/" else { return }
             let leagueID = String(gameID.prefix { $0 != "-" })
@@ -117,7 +131,10 @@ struct TVRootView: View {
             nav.homePath = [gameID]
         }
         // New scores: ask the Home screen to redraw the Top Shelf cards (at most once a minute).
+        .onAppear { ShelfShare.update() }
+        .onChange(of: [favoriteSports, sportOrder, hiddenSports, hiddenLeagues]) { ShelfShare.update() }
         .onChange(of: model.games) {
+            ShelfShare.update()   // favourite sports, order, hidden ones for the Top Shelf (3.19)
             guard Date().timeIntervalSince(shelfTold) > 60 else { return }
             shelfTold = Date()
             TVTopShelfContentProvider.topShelfContentDidChange()

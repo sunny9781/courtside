@@ -14,6 +14,38 @@ enum ShelfCard {
         return URL(string: "data:image/jpeg;base64," + jpeg.base64EncodedString())
     }
 
+    /// 3.19: a sport card for when nothing is live: the sport's symbol big in the middle and its name underneath
+    /// (a star on favourites).
+    static func sportURL(_ name: String, symbol: String, favorite: Bool) -> URL? {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 2
+        format.opaque = true
+        let w = size.width, h = size.height
+        let image = UIGraphicsImageRenderer(size: size, format: format).image { ctx in
+            let cg = ctx.cgContext
+            let space = CGColorSpaceCreateDeviceRGB()
+            let top = UIColor(red: 0.16, green: 0.19, blue: 0.26, alpha: 1), bottom = UIColor(red: 0.06, green: 0.07, blue: 0.09, alpha: 1)
+            if let g = CGGradient(colorsSpace: space, colors: [top.cgColor, bottom.cgColor] as CFArray, locations: [0, 1]) {
+                cg.drawLinearGradient(g, start: .zero, end: CGPoint(x: 0, y: h), options: [])
+            }
+            let config = UIImage.SymbolConfiguration(pointSize: 150, weight: .semibold)
+            if let icon = UIImage(systemName: symbol, withConfiguration: config)?.withTintColor(.white, renderingMode: .alwaysOriginal) {
+                let s = icon.size
+                icon.draw(in: CGRect(x: (w - s.width) / 2, y: h * 0.42 - s.height / 2, width: s.width, height: s.height))
+            }
+            text(name, size: 40, weight: .heavy, color: .white, centered: true)
+                .draw(with: CGRect(x: 20, y: h * 0.72, width: w - 40, height: 50),
+                      options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine], context: nil)
+            if favorite {
+                let star = UIImage(systemName: "star.fill", withConfiguration: UIImage.SymbolConfiguration(pointSize: 30, weight: .bold))?
+                    .withTintColor(UIColor(red: 1, green: 0.8, blue: 0.2, alpha: 1), renderingMode: .alwaysOriginal)
+                star?.draw(at: CGPoint(x: w - 64, y: 28))
+            }
+        }
+        guard let jpeg = image.jpegData(compressionQuality: 0.8) else { return nil }
+        return URL(string: "data:image/jpeg;base64," + jpeg.base64EncodedString())
+    }
+
     static func draw(_ game: ShelfGame, logos: [URL: UIImage]) -> Data? {
         let format = UIGraphicsImageRendererFormat()
         format.scale = 2
