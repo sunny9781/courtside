@@ -43,7 +43,8 @@ object Tips {
         )),
         Group("Multiview", listOf(
             tip("Select on a tile", "Gives it the sound (and makes it big, if Settings › Playback › Multiview says so)."),
-            tip("Hold select on a tile", "Swap its stream, pick another game, or remove it."),
+            tip("Hold select on a tile", "Another stream of its game, replace it with any live game or channel, add another tile, or remove it."),
+            tip("Add stream (under the tiles)", "Browse live games and channels; your pick joins as a new tile (up to 4)."),
             tip("Back", "Leaves multiview; the game with the sound keeps playing."),
         )),
         Group("Movies & Shows", listOf(
