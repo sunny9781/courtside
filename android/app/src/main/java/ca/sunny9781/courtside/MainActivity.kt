@@ -137,7 +137,7 @@ class MainActivity : ComponentActivity() {
         }
         setContent {
             CourtsideApp(model)
-            // In full screen, switch the TV to a refresh rate that matches the stream (Settings › Player).
+            // Switch the TV to a refresh rate that matches the stream (Settings › Player).
             val full = model.nowPlaying != null
             // While a stream is opening or playing (full screen or the player in the corner), keep the TV awake: without
             // this the screensaver comes on mid-game (Chromecast's is quick) and leaving the app stops the stream.
@@ -151,16 +151,20 @@ class MainActivity : ComponentActivity() {
             LaunchedEffect(awake, Cast.connected) { if (!Device.tv) updatePip(awake && !Cast.connected) }
             // Refresh-rate matching is for TVs only.
             val match = model.settings.matchFrameRate && Device.tv
-            LaunchedEffect(full, match) { Playback.setFullScreen(full, match) }
+            // 3.8 (Sunny): the TV switches as the channel starts, in the mini player too, so going full screen on it
+            // later never blinks black (a 24 fps feed used to switch the TV from 60 to 24 Hz at that moment).
+            // Multiview never switches.
+            val single = (model.nowPlaying ?: model.pinned)?.takeIf { !model.multiview }
+            LaunchedEffect(single != null, match) { Playback.setFullScreen(single != null, match) }
             // The TV's refresh rate changes only as a channel starts (switching it goes black for a moment), never a
             // few seconds into playback: a channel's frame rate from last time, or the stream's own if it says so
             // straight away. A rate counted while it plays (that takes about 4 seconds) is kept for next time.
-            val channelId = model.nowPlaying?.channel?.id
+            val channelId = single?.channel?.id
             val target = androidx.compose.runtime.remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
-            LaunchedEffect(full, channelId, match) {
+            LaunchedEffect(channelId, match) {
                 if (!match) { target.floatValue = 0f; return@LaunchedEffect }
-                // 2.61: leaving full screen keeps the TV where it is (switching back made it flicker every time).
-                if (!full || channelId == null) return@LaunchedEffect
+                // 2.61: stopping keeps the TV where it is (switching back made it flicker every time).
+                if (channelId == null) return@LaunchedEffect
                 val known = model.measuredFrameRate[channelId]?.takeIf { it > 0f }
                 if (known != null) target.floatValue = known
                 else kotlinx.coroutines.withTimeoutOrNull(1500) {

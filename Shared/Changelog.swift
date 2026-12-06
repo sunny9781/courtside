@@ -74,6 +74,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.8", date: "2026-12-06", time: "13:10", title: "No black blink going full screen", changes: [
+            Change(text: "With Match frame rate on, the TV now switches to a channel's frame rate (like 24 fps) as it starts, in the mini player too, so holding Back to go full screen no longer blinks black.", apps: android),
+        ]),
         Release(version: "3.7", date: "2026-12-06", time: "12:35", title: "Channels sorted for any provider", changes: [
             Change(text: "EPG folders now work out each category's country the same way for any provider: two- and three-letter codes (BIH, ARG, GER…), country names, flags and codes without a separator (USA NBA). Countries like Bosnia and Argentina go under Country › Foreign, and USA gets its own Country folder.", apps: android),
             Change(text: "Sports is tidier: PPV has its own folder (and is never under Country), other countries' sports sit together under Sports › International, and sports categories in Spanish, Portuguese and other languages are recognised.", apps: android),

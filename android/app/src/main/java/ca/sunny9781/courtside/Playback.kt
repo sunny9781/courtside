@@ -347,8 +347,8 @@ object Playback {
     }
 
     /**
-     * Only full screen may switch the TV's refresh rate to the stream's: the player at the top never does, so
-     * opening a game doesn't make the TV change modes.
+     * One stream playing (full screen or the mini player, 3.8) may switch the TV's refresh rate to the stream's;
+     * multiview never does.
      */
     fun setFullScreen(full: Boolean, matchFrameRate: Boolean) {
         if (!::player.isInitialized) return
