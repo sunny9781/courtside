@@ -3,7 +3,8 @@ package ca.sunny9781.courtside
 /**
  * 3.8 (Sunny): tidies a provider's film or show categories for the Movies / TV Shows left panel, from their names
  * alone, so it works the same for any provider:
- * - New releases ("New Releases", "Latest", "Recently Added"…) always first.
+ * - Favourites first (hold select / press and hold to add or remove one). Until you change them, the New releases
+ *   categories ("New Releases", "Latest", "Recently Added"…) are the favourites.
  * - Folders of like categories: Genres, Countries & languages, Streaming services, 4K & 3D (a folder only when at
  *   least two categories fall in it; a lone one stays loose).
  * - Everything else after the folders, A–Z (numbers in order: "2" before "10").
@@ -79,7 +80,7 @@ object VodGrouping {
         return Categories.isUHD(text) || "3d" in w || "hdr" in w || "dolby" in w
     }
 
-    fun build(kind: VodKind, cats: List<VodCategory>): Result {
+    fun build(kind: VodKind, cats: List<VodCategory>, favourites: Set<String>): Result {
         val countries = cats.associate { it.key to Categories.country(it.name) }
         // The provider's main language or country: on more than half the categories.
         val main = countries.values.filterNotNull().groupingBy { it.name }.eachCount()
@@ -89,7 +90,7 @@ object VodGrouping {
         val buckets = LinkedHashMap<String, MutableList<VodCategory>>()
         val loose = ArrayList<VodCategory>()
         for (cat in cats) {
-            if (isNewReleases(cat.name)) { top.add(cat); continue }
+            if (cat.key in favourites) { top.add(cat); continue }
             val country = countries[cat.key]
             val rest = if (country != null) country.rest else Categories.split(cat.name).second
             val folder = when {
@@ -110,6 +111,7 @@ object VodGrouping {
             val order = if (name == COUNTRIES) compareBy<VodCategory> { countries[it.key]?.name?.lowercase() ?: "" }.then(byName) else byName
             folders.add(Row.Folder(kind, name, members.sortedWith(order)))
         }
-        return Result(top.sortedWith(byName), folders + loose.sortedWith(byName).map { Row.Cat(it) })
+        // Favourites: New releases first, then A–Z.
+        return Result(top.sortedWith(compareBy<VodCategory> { !isNewReleases(it.name) }.then(byName)), folders + loose.sortedWith(byName).map { Row.Cat(it) })
     }
 }

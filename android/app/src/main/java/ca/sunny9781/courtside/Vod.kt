@@ -304,6 +304,7 @@ class VodStore(private val context: Context, private val scope: CoroutineScope, 
         val kinds = prefs.getString("kinds.$ownerKey", null)
         hasMovies = kinds?.contains('m') ?: true
         hasShows = kinds?.contains('s') ?: true
+        favouriteKeys = prefs.getStringSet("fav.$ownerKey", null)?.toSet()
         movieCategories = emptyList(); seriesCategories = emptyList(); categoriesLoaded = false; categoriesLoading = false
         lists = emptyMap(); listLoading = emptySet(); details = emptyMap(); detail = null; detailError = null
         selected = null; query = ""; everything = emptyMap(); everythingLoading = emptySet(); error = null; playing = null; wanted = null
@@ -350,10 +351,29 @@ class VodStore(private val context: Context, private val scope: CoroutineScope, 
     /** 3.8: the left panel's layout for a tab: New releases first, then folders (Genres, Countries…), then A–Z. */
     fun groupedOf(k: VodKind): VodGrouping.Result {
         val cats = categoriesOf(k)
-        grouped[k]?.takeIf { it.first === cats }?.let { return it.second }
-        return VodGrouping.build(k, cats).also { grouped[k] = cats to it }
+        val favs = favourites()
+        grouped[k]?.takeIf { it.first === cats && it.second == favs }?.let { return it.third }
+        return VodGrouping.build(k, cats, favs).also { grouped[k] = Triple(cats, favs, it) }
     }
-    private val grouped = HashMap<VodKind, Pair<List<VodCategory>, VodGrouping.Result>>()
+    private val grouped = HashMap<VodKind, Triple<List<VodCategory>, Set<String>, VodGrouping.Result>>()
+
+    /**
+     * 3.8: favourite categories (by key), first in the left panel, per account. Until you change one, New releases
+     * categories are the favourites.
+     */
+    private var favouriteKeys by mutableStateOf<Set<String>?>(null)
+
+    fun favourites(): Set<String> = favouriteKeys
+        ?: (movieCategories + seriesCategories).filter { VodGrouping.isNewReleases(it.name) }.map { it.key }.toSet()
+
+    fun isFavourite(cat: VodCategory) = cat.key in favourites()
+
+    fun toggleFavourite(cat: VodCategory): Boolean {
+        val now = favourites().let { if (cat.key in it) it - cat.key else it + cat.key }
+        favouriteKeys = now
+        prefs.edit().putStringSet("fav.$ownerKey", now).apply()
+        return cat.key in now
+    }
 
     /** 3.8: folders opened in the left panel (by folder key). */
     var openFolders by mutableStateOf<Set<String>>(emptySet())

@@ -2,6 +2,7 @@ package ca.sunny9781.courtside
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -67,6 +68,11 @@ private fun VodStore.category(key: String?): VodCategory? =
 
 private fun VodKind.searchHint() = if (this == VodKind.MOVIE) "Search movies" else "Search TV shows"
 
+@Suppress("UNUSED_PARAMETER")
+private fun favouriteNotice(model: AppModel, cat: VodCategory, on: Boolean, tv: Boolean) {
+    model.notice = if (on) "${cat.name} is a favourite: it stays at the top." else "${cat.name} is no longer a favourite."
+}
+
 // MARK: TVs
 
 @Composable
@@ -80,7 +86,8 @@ fun MoviesScreen(model: AppModel, kind: VodKind) {
     val recent = vod.recentOf(kind)
     val hasRecent = recent.isNotEmpty()
     val cats = vod.categoriesOf(kind)
-    val grouped = remember(cats) { vod.groupedOf(kind) }
+    val favs = vod.favourites()
+    val grouped = remember(cats, favs) { vod.groupedOf(kind) }
     val entries = remember(grouped, hasRecent, vod.openFolders) {
         buildList {
             if (hasRecent) add(SideEntry.Continue)
@@ -153,14 +160,20 @@ fun MoviesScreen(model: AppModel, kind: VodKind) {
                     else -> null
                 }
                 val indent = if (entry is SideEntry.Category && entry.inFolder) 18.dp else 0.dp
+                val cat = (entry as? SideEntry.Category)?.cat
+                val fav = cat != null && vod.isFavourite(cat)
                 TvButton(onClick = { vod.selected = entry.key; vod.detail = null; pending = null },
                     selected = vod.selected == entry.key, onFocus = { pending = entry.key },
+                    // 3.8: hold select on a category: favourite (to the top) or not.
+                    onLongClick = cat?.let { c -> { favouriteNotice(model, c, vod.toggleFavourite(c), tv = true) } },
                     modifier = Modifier.padding(start = indent).fillMaxWidth().tracked(side, entry.key)) { focused ->
                     val color = if (focused) Theme.bg else Theme.text
                     Row(Modifier.padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         if (icon != null) Icon(icon, null, tint = color, modifier = Modifier.size(17.dp))
-                        Label(title, size = if (indent > 0.dp) 13.sp else 14.sp, weight = FontWeight.SemiBold, color = color, scroll = focused)
+                        Label(title, size = if (indent > 0.dp) 13.sp else 14.sp, weight = FontWeight.SemiBold, color = color, scroll = focused,
+                            modifier = Modifier.weight(1f, fill = false))
+                        if (fav) Icon(Icons.Filled.Star, "Favourite", tint = if (focused) Theme.bg else Theme.accent, modifier = Modifier.size(14.dp))
                     }
                 }
             }
@@ -469,6 +482,7 @@ private fun PhoneHeader(title: String, back: () -> Unit) {
     }
 }
 
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 private fun PhoneMoviesHome(model: AppModel, kind: VodKind) {
     val vod = model.vod
@@ -516,9 +530,13 @@ private fun PhoneMoviesHome(model: AppModel, kind: VodKind) {
                         Icon(if (row.open) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, null, tint = Theme.muted, modifier = Modifier.size(20.dp))
                     }
                     is SideEntry.Category -> Row(Modifier.padding(start = if (row.inFolder) 20.dp else 0.dp).fillMaxWidth().clip(RoundedCornerShape(10.dp))
-                        .background(Theme.card).clickable { vod.selected = row.cat.key }
-                        .padding(horizontal = 14.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
+                        .background(Theme.card)
+                        // 3.8: press and hold: favourite (to the top) or not.
+                        .combinedClickable(onLongClick = { favouriteNotice(model, row.cat, vod.toggleFavourite(row.cat), tv = false) }) { vod.selected = row.cat.key }
+                        .padding(horizontal = 14.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Label(row.cat.name, size = 15.sp, modifier = Modifier.weight(1f))
+                        if (vod.isFavourite(row.cat)) Icon(Icons.Filled.Star, "Favourite", tint = Theme.accent, modifier = Modifier.size(16.dp))
                         Icon(Icons.Filled.ChevronRight, null, tint = Theme.muted, modifier = Modifier.size(20.dp))
                     }
                     else -> Unit
