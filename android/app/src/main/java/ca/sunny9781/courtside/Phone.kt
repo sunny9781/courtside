@@ -19,6 +19,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.automirrored.filled.ListAlt
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.runtime.*
@@ -211,7 +212,7 @@ private fun TabBar(model: AppModel) {
     Column(Modifier.fillMaxWidth().background(Theme.sidebar)) {
         Box(Modifier.fillMaxWidth().height(1.dp).background(Theme.border))
         Row(Modifier.fillMaxWidth().height(56.dp)) {
-            val tabs = listOfNotNull(Tab.HOME to CourtIcon, Tab.EPG to Icons.Filled.Tv,
+            val tabs = listOfNotNull(Tab.HOME to CourtIcon, Tab.EPG to Icons.AutoMirrored.Filled.ListAlt,
                 Tab.MOVIES to Icons.Filled.Movie, Tab.SHOWS to Icons.Filled.VideoLibrary, Tab.SETTINGS to Icons.Filled.Tune)
                 .filter { model.showsTab(it.first) }
             for ((tab, icon) in tabs) {
