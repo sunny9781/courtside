@@ -287,7 +287,39 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
         wasFull = full
     }
     fun justBack() = System.currentTimeMillis() - backAt < 1500 && returnRow() != null
-    AfterFullScreen(model, "epg") { rows.focus(returnRow()) }
+    // 3.25: the channel you flipped to with Up/Down may be far down the list, so not built yet (only rows on screen
+    // are): scroll it into view first, then focus it, retrying until the row is there and has focus.
+    val returnScope = rememberCoroutineScope()
+    fun listIndexOf(id: Int?): Int? {
+        if (id == null) return null
+        if (!searching) return channels.indexOfFirst { it.id == id }.takeIf { it >= 0 }?.plus(1)   // index 0 is the header
+        var i = 1
+        for (hit in hits) {
+            i++   // the hit's own header
+            if (hit.startsOpen(hits.size) == (hit.id in flipped)) continue
+            val j = hit.channels.indexOfFirst { it.id == id }
+            if (j >= 0) return i + j
+            i += hit.channels.size
+        }
+        return null
+    }
+    AfterFullScreen(model, "epg") {
+        val id = model.lastPlayedChannelId
+        fun target(): String? = (if (searching) hits.firstNotNullOfOrNull { h -> "h:${h.id}:$id".takeIf { it in rows.live } }
+            else "c:$id").takeIf { it in rows.live }
+        target()?.let { if (rows.focus(it)) return@AfterFullScreen }
+        val index = listIndexOf(id) ?: run { rows.focus(returnRow()); return@AfterFullScreen }
+        backAt = System.currentTimeMillis()
+        returnScope.launch {
+            listState.scrollToItem((index - 2).coerceAtLeast(0))   // a couple of rows above it stay in view
+            for (i in 0 until 30) {
+                androidx.compose.runtime.withFrameNanos { }
+                val k = target() ?: continue
+                if (focusedChannel == id && lastRow == k) break
+                rows.focus(k)
+            }
+        }
+    }
 
     val playing = model.pinned?.channel
     fun click(ch: Channel, lineup: List<Channel>) {

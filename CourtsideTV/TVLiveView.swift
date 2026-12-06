@@ -655,6 +655,20 @@ struct TVGuideChannels: View, Equatable {
                     focusedChannel = target
                 }
             }
+            // Back from full screen: focus goes back to the channel you were watching, the one you flipped to with
+            // up/down included (3.25: scrolled into view first, since a row far down the list isn't built yet).
+            .onChange(of: model.nowPlaying == nil) {
+                guard model.nowPlaying == nil, let id = model.lastPlayedChannelID, channels.contains(where: { $0.id == id }) else { return }
+                Task { @MainActor in
+                    try? await Task.sleep(for: .milliseconds(250))
+                    proxy.scrollTo(id, anchor: .center)
+                    focusedChannel = id
+                    for _ in 0..<3 {
+                        try? await Task.sleep(for: .milliseconds(120))
+                        if focusedChannel != id { proxy.scrollTo(id, anchor: .center); focusedChannel = id }
+                    }
+                }
+            }
             }
         }
         // Back on a scrubbed guide: back to now, on the same channel.
@@ -662,14 +676,6 @@ struct TVGuideChannels: View, Equatable {
         // Another category starts at now; leaving the EPG lets the rail and the categories take focus again.
         .onChange(of: title) { setShift(0) }
         .onDisappear { setShift(0) }
-        // Back from full screen: focus goes back to the channel you were watching.
-        .onChange(of: model.nowPlaying == nil) {
-            guard model.nowPlaying == nil, let id = model.lastPlayedChannelID, channels.contains(where: { $0.id == id }) else { return }
-            Task { @MainActor in
-                try? await Task.sleep(for: .milliseconds(250))
-                focusedChannel = id
-            }
-        }
     }
 }
 
