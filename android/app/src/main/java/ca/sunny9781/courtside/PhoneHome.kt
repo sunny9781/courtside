@@ -314,7 +314,7 @@ private fun HomeStatus(model: AppModel) {
                 if (downloading == null) Label("Install", size = 14.sp, weight = FontWeight.Bold, color = Theme.accent)
             }
         }
-        // Left: the EPG refresh. Right: when channels were last downloaded (tap to refresh), like the iPhone app.
+        // Left: the EPG refresh. Right: refresh (3.28: no time; Settings › Updates has it).
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f)) {
                 when {
@@ -334,7 +334,7 @@ private fun HomeStatus(model: AppModel) {
                 .padding(horizontal = 6.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 Icon(Icons.Filled.Refresh, "Refresh", tint = Theme.muted, modifier = Modifier.size(14.dp))
-                Label("Updated ${clockTime(saved)}", size = 12.sp, color = Theme.muted)
+                Label("Refresh", size = 12.sp, color = Theme.muted)
             }
         }
         model.error?.let { e ->

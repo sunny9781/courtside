@@ -286,8 +286,8 @@ Sports IPTV app for Xtream Codes providers. Repo `sunny9781/courtside` (public).
   2.24 (`TVRail` in CourtsideTVApp.swift, 108/400 pt; Home league side menu `TVLeagueList` + folded `TVSportList`,
   opened by a focusable strip at the sports' right edge; `nav.sportRequest` for Back from a league). Android since
   2.4: Android TV has no top bar but a rail down the left edge (`NavRail` in Screens.kt, 56 dp closed / 214 dp open,
-  drawn after the video so it covers the corner player when open): Home / EPG / Settings icons, connections + EPG time
-  (short) + an update dot at the bottom; open = names, full status, version button. Left off a page's left edge opens
+  drawn after the video so it covers the corner player when open): Home / EPG / Settings icons, connections + "EPG…" while
+  refreshing (3.28: no idle EPG time on either TV rail, Sunny) + an update dot at the bottom; open = names, full status, version button. Left off a page's left edge opens
   it, Right goes to `model.leftPanel`, Back from a left panel focuses it ("tabs"). Pages start at the top (Column has
   start padding RAIL_WIDTH). EPG download status also at the right end of the now-playing bar.
 - 2.36 (both TVs, Sunny): the rail never opens (no 400 pt / 214 dp width, no shade). Only the focused tab (and the
