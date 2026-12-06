@@ -192,6 +192,10 @@ Read this at the start of a session. Keep it short and current.
   launchd (0, 0, 768)") ~6 ms later, before any CourtsideShelf log; HeadBoard: "Failed to acquire assertion…must have
   pid", then "unchanged". The target was `com.apple.product-type.tv-app-extension`, linked with `-e _TVExtensionMain`.
   Now `com.apple.product-type.app-extension` (`-e _NSExtensionMain`); check.yml fails if tv-app-extension comes back.
+- 3.5 confirmed on Sunny's TV (logos showed). 3.18: tall poster cards (`ShelfCard.swift`, 400×600 pt @2x JPEG) handed
+  over as `data:image/jpeg;base64,…` URLs (no App Groups on a free account; files in the add-on's own folder aren't
+  readable by HeadBoard per forums, untested). Falls back to the logo URL only if drawing fails. If cards show blank,
+  data: URLs aren't accepted: next try a file in tmp, else back to logos.
 
 ## 2.9 (2026-11-20, broken Mac 2.5)
 - Mac 2.5 (mac-115) was published without Contents/MacOS/Courtside: a Changelog.swift typo failed the build, and

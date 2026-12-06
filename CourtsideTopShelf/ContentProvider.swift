@@ -31,12 +31,20 @@ final class ContentProvider: TVTopShelfContentProvider {
 
     private static func content() async -> TVTopShelfContent {
         let pick = await Scores.todaysPick()
-        let games = Array(pick.games.prefix(12))
+        let games = Array(pick.games.prefix(10))
         shelfLog.error("CourtsideShelf: \(pick.title, privacy: .public) has \(pick.games.count, privacy: .public) games")
         guard !games.isEmpty else { return message("No scores right now") }
 
-        // 2.55: the pictures are ESPN's team logos (web addresses). Cards drawn by the add-on and saved as files were
-        // never shown: the Home screen can't read files the add-on makes ("Skipping content update… unchanged").
+        // 3.18: tall score cards (ShelfCard) as data: addresses; the home team's logo (web address) if drawing fails.
+        // (The 2.53/2.54 drawn cards never showed because the add-on itself never started until 3.5.)
+        let logoURLs = Set(games.flatMap { [$0.first.logo, $0.second.logo] }.compactMap { $0 })
+        let logos = await withTaskGroup(of: (URL, UIImage?).self) { group in
+            for url in logoURLs { group.addTask { (url, await ShelfCard.logo(url)) } }
+            var out: [URL: UIImage] = [:]
+            for await (url, image) in group { if let image { out[url] = image } }
+            return out
+        }
+        shelfLog.error("CourtsideShelf: \(logos.count, privacy: .public) of \(logoURLs.count, privacy: .public) logos downloaded")
         var items: [TVTopShelfSectionedItem] = []
         for game in games {
             // 3.2: the identifier carries what the card shows (and the app's build). The Home screen keeps the
@@ -44,14 +52,18 @@ final class ContentProvider: TVTopShelfContentProvider {
             // because it is unchanged"); with the bare game id, new scores, start times and fixed cards never
             // replaced the old ones.
             let item = TVTopShelfSectionedItem(identifier: identifier(game.id, caption(game)))
-            item.imageShape = .square
+            item.imageShape = .poster
             item.title = caption(game)
             if let url = URL(string: "courtside://game/\(game.id)") {
                 item.displayAction = TVTopShelfAction(url: url)
                 item.playAction = TVTopShelfAction(url: url)
             }
-            shelfLog.error("CourtsideShelf: card \(caption(game), privacy: .public) image \(logoURL(game)?.absoluteString ?? "none", privacy: .public)")
-            if let logo = logoURL(game) {
+            if let card = autoreleasepool(invoking: { ShelfCard.dataURL(game, logos: logos) }) {
+                shelfLog.error("CourtsideShelf: card \(caption(game), privacy: .public) drawn (\(card.absoluteString.count / 1024, privacy: .public) KB)")
+                item.setImageURL(card, for: .screenScale1x)
+                item.setImageURL(card, for: .screenScale2x)
+            } else if let logo = logoURL(game) {
+                shelfLog.error("CourtsideShelf: card \(caption(game), privacy: .public) not drawn, using the logo")
                 item.setImageURL(logo, for: .screenScale1x)
                 item.setImageURL(logo, for: .screenScale2x)
             }
