@@ -74,6 +74,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.18", date: "2026-12-06", time: "15:35", title: "Score cards on the Top Shelf", changes: [
+            Change(text: "Top Shelf: each game is now a tall score card instead of a team logo: the status (live clock, start time or Final) at the top, both teams with their logos, records and scores, and the network at the bottom. Live games come first.", apps: tv),
+        ]),
         Release(version: "3.17", date: "2026-12-06", time: "15:25", title: "Opens again on TVs", changes: [
             Change(text: "Fixed: after updating to 3.13–3.16, Courtside closed as soon as it opened on Android TV.", apps: android),
         ]),
