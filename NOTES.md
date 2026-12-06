@@ -34,6 +34,18 @@ Read this at the start of a session. Keep it short and current.
 - Scores still come from ESPN directly during closed testing; plan: move them behind our own small server and switch
   that to a licensed API before production. Full plan: claude.ai project doc `claude/gridlinetv-plan.md`.
 
+## 3.6 Categories for any provider, account panels (Sunny, 2026-12-06)
+- A second provider (BIH/ARG 3-letter prefixes, PPV, USA without its own folder) broke the grouping. Now one
+  reading of a category's country: Swift `CategoryGrouping.country` / Android `Categories.country` → (name, own, rest)
+  from a prefix before any separator (| ｜ ┃ : » • ★…), "[US] x", a leading capital code with no separator ("USA NBA",
+  3-letter codes only, minus `bareExceptions`), a flag emoji, or a leading country name. One TABLE (same text in both
+  files: `Display(*=own)=codes,names`) holds ISO 2/3-letter codes, sports codes (GER, NED, SUI) and names; keep both copies in step.
+- Tree: own countries (USA, UK, Canada, Australia, NZ, Ireland, Caribbean) → Country › X (2+ categories); others →
+  Country › Foreign › X. Sports: 4K, PPV (never a country), International › X for foreign sports, then league, then
+  own country, then provider prefix, then Streaming services. Folder ids changed for Sports › US → Sports › USA.
+- Android TV Settings › Account: one panel per saved account (`AccountPanel`); phone: one group per account.
+  Apple apps still show the 2.92 list.
+
 ## 3.1 Movies & Shows (Android only so far, Sunny 2026-12-05)
 - Plan doc: https://claude.ai/artifact/U7swiM2AyXEtr2ETNuAtdA (Apple port = phase 3, sports replays = phase 4, not built).
 - `Vod.kt`: models (`VodCategory`, `VodItem`, `VodDetails`, `VodEpisode`, `VodPlay`), `VodStore` (one per AppModel as
