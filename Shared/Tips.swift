@@ -60,8 +60,7 @@ enum Tips {
         ]),
         Group(title: "Multiview", tips: [
             tip("Select on a tile", "Gives it the sound (and makes it big, if Settings › Playback › Multiview says so)."),
-            tip("Hold select on a tile", "Another stream of its game, replace it with any live game or channel, add another tile, or remove it."),
-            tip("Add stream (under the tiles)", "Browse live games and channels; your pick joins as a new tile (up to 4)."),
+            tip("Hold select on a tile", "Swap its stream, pick another game, or remove it."),
             tip("Back", "Leaves multiview; the game with the sound keeps playing."),
         ]),
         Group(title: "Getting around", tips: [
@@ -99,9 +98,8 @@ enum Tips {
             tip("X in the filter box", "Clears what's typed."),
         ]),
         Group(title: "Multiview", tips: [
-            tip("Click a tile", "Gives it the sound (and makes it big, if Settings › Playback › Multiview says so). 1 to 4 do the same."),
-            tip("Right-click a tile", "Another stream of its game, replace it with any live game or channel, add another tile, or remove it."),
-            tip("Add stream (top bar)", "A live game or any channel joins as a new tile (up to 4)."),
+            tip("Click a tile", "Gives it the sound (and makes it big, if Settings › Playback › Multiview says so). 1 and 2 do the same."),
+            tip("Right-click a tile", "Swap its stream, pick another game, or remove it."),
             tip("Esc", "Leaves multiview."),
         ]),
         Group(title: "Getting around", tips: [
@@ -120,8 +118,7 @@ enum Tips {
         Group(title: "Multiview", tips: [
             tip("Press and hold a stream, a live game or an EPG channel", "While something plays: Watch alongside, two streams one under the other."),
             tip("Tap a tile", "Gives it the sound."),
-            tip("Press and hold a tile", "Another stream of that game, replace it with any live game or channel, add another tile, or remove it."),
-            tip("Add (top bar)", "A live game or any channel joins as a new tile (up to 4)."),
+            tip("Press and hold a tile", "Another stream of that game, another live game, or remove the tile."),
             tip("Done", "Leaves multiview; the tile with the sound keeps playing at the top."),
         ]),
         Group(title: "Full screen", tips: [

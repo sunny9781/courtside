@@ -238,7 +238,7 @@ struct TVSettingsView: View {
                 bufferMs = next(after: bufferMs, in: [1000, 2000, 3000, 5000])
             }
             toggle("Multiview",
-                   detail: "Hold select on a stream or a game and choose Watch alongside: two streams side by side, then Add stream for up to four, when your provider has connections free.",
+                   detail: "Hold select on a stream or a game and choose Watch alongside: two streams side by side, when your provider has a connection free.",
                    $multiview)
             if multiview {
                 action("Select in multiview",

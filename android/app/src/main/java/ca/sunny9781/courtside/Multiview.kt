@@ -16,6 +16,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.snapshots.SnapshotStateMap
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -215,51 +216,75 @@ class TilePlayer(private val context: Context, private val name: String) {
 
 // MARK: Screen
 
+/** Multiview's left panel: a tile's options, or the browser for a new tile (`target` null) or a replacement. */
+private sealed class MvPanel {
+    data class TileOptions(val index: Int) : MvPanel()
+    data class Browse(val target: Int?) : MvPanel()
+}
+
+private const val ADD_FOCUS = 100
+
 /**
- * Multiview (2.30): two tiles over everything. Left/Right moves focus (orange outline); Select moves the sound there
- * (and, with "Make big", makes it the big tile); hold Select opens the tile's panel (streams, another game, remove);
- * Back leaves, keeping the tile with sound as the normal full-screen stream. Tile 1's video is the shell's main
- * video view, placed at `model.tileBounds`; tile 2 has its own view here.
+ * Multiview (2.30; up to four tiles since 3.9): two side by side, three or four in a 2×2 grid, over everything.
+ * Arrows move focus (orange outline); Select moves the sound there (and, with "Make big", makes it the big tile);
+ * hold Select opens the tile's panel (streams, replace, add, remove); Add stream under the tiles browses live games
+ * and channels for a new tile; Back leaves, keeping the tile with sound as the normal full-screen stream. Slot 0's
+ * video is the shell's main video view, placed at `model.tileBounds`; the other players have their own views here.
  */
 @Composable
 fun MultiviewScreen(model: AppModel) {
     val tiles = model.tiles
     if (tiles.size < 2) return
     var focused by remember { mutableIntStateOf(0) }
-    var panelFor by remember { mutableStateOf<Int?>(null) }
+    var panel by remember { mutableStateOf<MvPanel?>(null) }
     // Holding select asks for the panel; it opens once select is let go, so the tile sees the release (and the
     // panel's first row doesn't get the rest of the press).
     var panelWanted by remember { mutableStateOf<Int?>(null) }
-    val tileFocus = remember { List(2) { FocusRequester() } }
-    /** Where tile 2's video goes (its tile, measured like tile 1's `model.tileBounds`). */
-    var tile2Bounds by remember { mutableStateOf<Rect?>(null) }
-    BackHandler(enabled = panelFor == null) { model.leaveMultiview() }
-    LaunchedEffect(panelFor) {
-        if (panelFor == null) { delay(50); runCatching { tileFocus[focused.coerceIn(0, 1)].requestFocus() } }
+    val tileFocus = remember { List(AppModel.MAX_TILES) { FocusRequester() } }
+    val addFocus = remember { FocusRequester() }
+    /** Where each of multiview's own players' video goes (by slot), measured like slot 0's `model.tileBounds`. */
+    val slotBounds = remember { mutableStateMapOf<Int, Rect>() }
+    BackHandler(enabled = panel == null) { model.leaveMultiview() }
+    LaunchedEffect(panel) {
+        if (panel == null) {
+            delay(50)
+            runCatching {
+                if (focused == ADD_FOCUS) addFocus.requestFocus()
+                else tileFocus[focused.coerceIn(0, model.tiles.size - 1)].requestFocus()
+            }
+        }
     }
-    // Remember the quality tile 2 really plays at (tile 1 is recorded by the shell, like normal playback).
-    val second = tiles[1].item.channel.id
-    LaunchedEffect(model.tile2.resolution, second) { model.recordQuality(second, model.tile2.resolution) }
+    // Remember the quality each tile really plays at (slot 0 is recorded by the shell, like normal playback).
+    for (t in tiles) if (t.slot != 0) key(t.slot) {
+        val res = model.slotResolution(t.slot)
+        LaunchedEffect(res, t.item.channel.id) { model.recordQuality(t.item.channel.id, res) }
+    }
+    if (tiles.none { it.slot == 0 }) model.tileBounds = null
 
     Box(Modifier.fillMaxSize().onPreviewKeyEvent { e ->
         val k = e.nativeKeyEvent
         if (k.action == android.view.KeyEvent.ACTION_UP && k.keyCode in SELECT_KEYCODES) {
-            panelWanted?.let { panelFor = it; panelWanted = null }
+            panelWanted?.let { panel = MvPanel.TileOptions(it); panelWanted = null }
         }
         false
     }.focusProperties { exit = { FocusRequester.Cancel } }.focusGroup()) {
-        // Tile 2's video: one view that stays put (a new one would mean a new surface and a fresh decoder, a moment
-        // of black), placed over its tile, or full screen while leaving with tile 2 (2.98) over the main player
+        // Each own player's video: one view that stays put (a new one would mean a new surface and a fresh decoder, a
+        // moment of black), placed over its tile, or full screen while leaving with it (2.98) over the main player
         // opening the same stream, until that takes over.
         val density = LocalDensity.current
-        val b = tile2Bounds
-        TileVideo(model.tile2, when {
-            model.handingOver -> Modifier.fillMaxSize()
-            b != null -> with(density) {
-                Modifier.offset { IntOffset(b.left.toInt(), b.top.toInt()) }.size(b.width.toDp(), b.height.toDp())
-            }
-            else -> Modifier.size(0.dp)
-        })
+        val keptSlot = tiles.getOrNull(model.soundTile)?.slot
+        model.tilePlayers.forEachIndexed { n, player ->
+            val slot = n + 1
+            val b = slotBounds[slot]
+            val used = tiles.any { it.slot == slot }
+            TileVideo(player, when {
+                model.handingOver -> if (slot == keptSlot) Modifier.fillMaxSize() else Modifier.size(0.dp)
+                used && b != null -> with(density) {
+                    Modifier.offset { IntOffset(b.left.toInt(), b.top.toInt()) }.size(b.width.toDp(), b.height.toDp())
+                }
+                else -> Modifier.size(0.dp)
+            })
+        }
         if (!model.handingOver) Column(Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 16.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Label("Multiview", size = 20.sp, weight = FontWeight.Bold)
@@ -275,38 +300,97 @@ fun MultiviewScreen(model: AppModel) {
                         color = if (active >= max) Theme.accent else Theme.soft)
                 }
             }
-            BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                val big = model.bigTile
-                val gap = if (big == null) 16.dp else maxWidth * 0.02f
-                var widths: List<Dp> = when (big) {
-                    null -> List(2) { (maxWidth - gap) / 2 }
-                    0 -> listOf(maxWidth * 0.68f, maxWidth * 0.30f)
-                    else -> listOf(maxWidth * 0.30f, maxWidth * 0.68f)
-                }
-                // Each tile is 16:9 with a line under it: shrink both if the taller one doesn't fit.
+            BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
                 val caption = 30.dp
-                val tallest = widths.maxOf { it } * 9f / 16f + caption
-                if (tallest > maxHeight) {
-                    val f = (maxHeight - caption) / (tallest - caption)
-                    widths = widths.map { it * f }
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(gap), verticalAlignment = Alignment.CenterVertically) {
-                    tiles.forEachIndexed { i, tile ->
-                        TileView(model, i, tile, widths[i], tileFocus[i], canFocus = panelFor == null,
-                            onVideoBounds = { if (i == 0) model.tileBounds = it else tile2Bounds = it },
-                            left = tileFocus[0], right = tileFocus[1],
+                val rects = tileFrames(tiles.size, model.bigTile, maxWidth, maxHeight, gap = 16.dp, caption = caption)
+                tiles.forEachIndexed { i, tile ->
+                    val r = rects.getOrNull(i) ?: return@forEachIndexed
+                    key(tile.slot) {
+                        TileView(model, i, tile, r.w, tileFocus[i], canFocus = panel == null,
+                            modifier = Modifier.offset(r.x, r.y),
+                            onVideoBounds = { if (tile.slot == 0) model.tileBounds = it else slotBounds[tile.slot] = it },
                             onFocus = { focused = i }, onClick = { model.tileSelected(i) },
                             onHold = { panelWanted = i })
                     }
                 }
+                // Three tiles: the empty fourth cell says what it's for.
+                if (tiles.size == 3 && rects.size == 4) {
+                    val r = rects[3]
+                    Box(Modifier.offset(r.x, r.y).size(r.w, r.w * 9f / 16f).border(1.dp, Theme.border, RoundedCornerShape(8.dp)),
+                        contentAlignment = Alignment.Center) {
+                        Label(if (model.addTileBlocked == null) "+  Add stream below" else "", size = 12.sp, color = Theme.muted)
+                    }
+                }
             }
-            Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.Center) {
-                Label(if (model.settings.multiviewMakeBig) "Select  make big / move sound  ·  Hold select  swap or remove  ·  Back  leave"
-                      else "Select  move sound  ·  Hold select  swap or remove  ·  Back  leave", size = 12.sp, color = Theme.muted)
+            Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically) {
+                val blocked = model.addTileBlocked
+                TvButton(onClick = {
+                    if (blocked != null) model.notice = blocked
+                    else if (!model.addingTile) panel = MvPanel.Browse(null)
+                }, onFocus = { focused = ADD_FOCUS }, shape = RoundedCornerShape(16.dp), background = Theme.raised,
+                    modifier = Modifier.focusRequester(addFocus).focusProperties { canFocus = panel == null }) { f ->
+                    Row(Modifier.padding(horizontal = 14.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        val color = if (f) Theme.bg else if (blocked == null) Theme.text else Theme.muted
+                        Icon(Icons.Filled.Add, null, tint = color, modifier = Modifier.size(14.dp))
+                        Label(if (model.addingTile) "Adding…" else "Add stream", size = 12.sp, weight = FontWeight.SemiBold, color = color)
+                    }
+                }
+                Spacer(Modifier.width(16.dp))
+                Label(if (model.settings.multiviewMakeBig) "Select  make big / move sound  ·  Hold select  replace or remove  ·  Back  leave"
+                      else "Select  move sound  ·  Hold select  replace or remove  ·  Back  leave", size = 12.sp, color = Theme.muted)
             }
         }
-        if (!model.handingOver) panelFor?.let { i -> TilePanel(model, i) { panelFor = null } }
+        if (!model.handingOver) panel?.let { p ->
+            key(p) { TilePanel(model, p, open = { panel = it }, close = { panel = null }) }
+        }
     }
+}
+
+private class TileRect(val x: Dp, val y: Dp, val w: Dp)
+
+/**
+ * Where each tile goes (its video, 16:9, with a caption under it), like Shared/Multiview.swift `frames`: same size, two
+ * side by side or three/four in a 2×2 grid (with three, a fourth rectangle for the empty cell); big: the big tile on
+ * its own and the others in a column beside it.
+ */
+private fun tileFrames(n: Int, big: Int?, W: Dp, H: Dp, gap: Dp, caption: Dp): List<TileRect> {
+    if (n <= 0) return emptyList()
+    fun fit(w: Dp, h: Dp): Dp = maxOf(40.dp, minOf(w, (h - caption) * 16f / 9f))
+    fun tall(w: Dp): Dp = w * 9f / 16f + caption
+    if (big != null && n > 1 && big < n) {
+        if (n == 2) {
+            val room = W - gap
+            var b = room * 0.69f
+            var sm = room * 0.31f
+            val f = minOf(1f, ((H - caption) * 16f / 9f) / b)
+            b *= f; sm *= f
+            val x0 = (W - b - gap - sm) / 2
+            val bigRect = TileRect(if (big == 0) x0 else x0 + sm + gap, (H - tall(b)) / 2, b)
+            val smallRect = TileRect(if (big == 0) x0 + b + gap else x0, (H - tall(sm)) / 2, sm)
+            return if (big == 0) listOf(bigRect, smallRect) else listOf(smallRect, bigRect)
+        }
+        val k = n - 1
+        val sm = maxOf(40.dp, minOf(W * 0.3f, ((H - gap * (k - 1)) / k - caption) * 16f / 9f))
+        val b = fit(W - gap - sm, H)
+        val x0 = (W - b - gap - sm) / 2
+        val column = tall(sm) * k + gap * (k - 1)
+        var y = (H - column) / 2
+        return (0 until n).map { i ->
+            if (i == big) TileRect(x0, (H - tall(b)) / 2, b)
+            else TileRect(x0 + b + gap, y, sm).also { y += tall(sm) + gap }
+        }
+    }
+    if (n <= 2) {
+        val w = fit((W - gap * (n - 1)) / n, H)
+        val x0 = (W - w * n - gap * (n - 1)) / 2
+        return (0 until n).map { TileRect(x0 + (w + gap) * it, (H - tall(w)) / 2, w) }
+    }
+    val w = fit((W - gap) / 2, (H - gap) / 2)
+    val x0 = (W - w * 2 - gap) / 2
+    val y0 = (H - tall(w) * 2 - gap) / 2
+    return (0 until 4).map { i -> TileRect(x0 + (w + gap) * (i % 2), y0 + (tall(w) + gap) * (i / 2), w) }
 }
 
 private val SELECT_KEYCODES = setOf(android.view.KeyEvent.KEYCODE_DPAD_CENTER, android.view.KeyEvent.KEYCODE_ENTER,
@@ -314,22 +398,21 @@ private val SELECT_KEYCODES = setOf(android.view.KeyEvent.KEYCODE_DPAD_CENTER, a
 
 @Composable
 private fun TileView(model: AppModel, i: Int, tile: AppModel.Tile, width: Dp, focus: FocusRequester, canFocus: Boolean,
-                     onVideoBounds: (Rect) -> Unit,
-                     left: FocusRequester, right: FocusRequester,
+                     modifier: Modifier, onVideoBounds: (Rect) -> Unit,
                      onFocus: () -> Unit, onClick: () -> Unit, onHold: () -> Unit) {
     val shape = RoundedCornerShape(8.dp)
     val channel = tile.item.channel
-    val status = if (i == 0) Playback.status else model.tile2.status
-    val resolution = if (i == 0) Playback.resolution else model.tile2.resolution
+    val status = model.slotStatus(tile.slot)
+    val resolution = model.slotResolution(tile.slot)
     val sound = model.soundTile == i
-    Column(Modifier.width(width), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(modifier.width(width), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         // See-through (focusedFill transparent): the tile's video is drawn underneath.
         TvButton(onClick = onClick, onFocus = onFocus, onLongClick = onHold, focusedFill = Color.Transparent, shape = shape,
             modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f).focusRequester(focus)
-                .focusProperties { this.canFocus = canFocus; this.left = left; this.right = right }) { focused ->
+                .focusProperties { this.canFocus = canFocus }) { focused ->
             Box(Modifier.fillMaxSize().border(if (focused) 3.dp else 1.dp, if (focused) Theme.accent else Theme.border, shape)
                 .padding(3.dp)) {
-                // Both tiles' videos are drawn underneath, at these bounds: tile 1's by the shell, tile 2's by MultiviewScreen.
+                // Every tile's video is drawn underneath, at these bounds: slot 0's by the shell, the others' by MultiviewScreen.
                 Box(Modifier.fillMaxSize().onGloballyPositioned { onVideoBounds(it.boundsInRoot()) })
                 val message = when (status) {
                     Playback.Status.OPENING -> "Opening…"
@@ -360,7 +443,7 @@ private fun TileView(model: AppModel, i: Int, tile: AppModel.Tile, width: Dp, fo
     }
 }
 
-/** Tile 2's video: its own view (a real video surface, like the main player). */
+/** A tile's video on one of multiview's own players: its own view (a real video surface, like the main player). */
 @Composable
 private fun TileVideo(tile: TilePlayer, modifier: Modifier) {
     AndroidView(
@@ -370,7 +453,7 @@ private fun TileVideo(tile: TilePlayer, modifier: Modifier) {
                 resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
                 setShutterBackgroundColor(android.graphics.Color.BLACK)
                 isFocusable = false
-                // Above the main video's surface where they overlap (leaving with tile 2, 2.98).
+                // Above the main video's surface where they overlap (leaving with this tile, 2.98).
                 (videoSurfaceView as? android.view.SurfaceView)?.setZOrderMediaOverlay(true)
                 player = tile.player
             }
@@ -410,77 +493,131 @@ private fun gameStatus(game: Game): String = when (game.state) {
 }
 
 /**
- * Hold select on a tile: a left panel with the game and its score, its streams (4K left out; the one playing
- * marked), Pick another game… (live games by sport) and Remove tile. Back closes it (from the games list: back to
- * the panel first).
+ * Multiview's left panel. A tile's options: the game and its score, its streams (4K left out; the one playing
+ * marked), Replace with… (the browser), Add another stream… and Remove tile. The browser (Add stream, Replace with…,
+ * 3.9): live games by sport, favourite channels, and the guide's categories (select one for its channels). Back goes
+ * up a level: a category → the browser → the tile's options (when replacing) → closed.
  */
 @Composable
-private fun TilePanel(model: AppModel, index: Int, close: () -> Unit) {
-    val tile = model.tiles.getOrNull(index) ?: return
-    var picking by remember { mutableStateOf(false) }
-    BackHandler { if (picking) picking = false else close() }
+private fun TilePanel(model: AppModel, panel: MvPanel, open: (MvPanel) -> Unit, close: () -> Unit) {
+    var category by remember { mutableStateOf<ChannelCategory?>(null) }
+    val target = when (panel) { is MvPanel.TileOptions -> panel.index; is MvPanel.Browse -> panel.target }
+    val tile = target?.let { model.tiles.getOrNull(it) }
+    if (target != null && tile == null) { LaunchedEffect(Unit) { close() }; return }
+    BackHandler {
+        when {
+            category != null -> category = null
+            panel is MvPanel.Browse && target != null -> open(MvPanel.TileOptions(target))
+            else -> close()
+        }
+    }
     val first = remember { FocusRequester() }
-    LaunchedEffect(picking) { delay(50); runCatching { first.requestFocus() } }
-    val game = tile.gameId?.let { id -> model.game(id) }
-    val playing = tile.item.channel.id
+    LaunchedEffect(category) { delay(50); runCatching { first.requestFocus() } }
+    val game = tile?.gameId?.let { id -> model.game(id) }
+    val playingIds = model.tiles.map { it.item.channel.id }.toSet()
+    fun place(gameId: String?, channel: Channel?) { close(); model.placeTile(target, gameId, channel) }
     Box(Modifier.fillMaxHeight().width(320.dp).background(Theme.sidebar)) {
         LazyColumn(Modifier.fillMaxSize().focusGroup(), contentPadding = PaddingValues(12.dp),
             verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            var firstRow = true
+            fun firstMod(): Modifier = if (firstRow) { firstRow = false; Modifier.focusRequester(first) } else Modifier
+            fun heading(key: String, text: String) = item(key = key) {
+                Label(text.uppercase(), size = 10.sp, weight = FontWeight.Bold, color = Theme.muted,
+                    modifier = Modifier.padding(start = 10.dp, top = 8.dp, bottom = 2.dp))
+            }
             item(key = "title") {
                 Column(Modifier.padding(start = 10.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Label("TILE ${index + 1}", size = 10.sp, weight = FontWeight.Bold, color = Theme.muted)
-                    Label(game?.takeIf { !it.isChannel }?.title ?: tile.item.channel.name, size = 15.sp, weight = FontWeight.Bold, maxLines = 2)
-                    if (game != null && !game.isChannel) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Label(scoreLine(game), size = 12.sp, color = Theme.soft)
-                        Label(gameStatus(game), size = 12.sp, weight = FontWeight.SemiBold, color = Theme.accent)
-                    }
-                }
-            }
-            if (picking) {
-                val home = model.home
-                var firstRow = true
-                for (sport in home.scoreSports) {
-                    val live = model.games(sport).filter { it.state == GameState.LIVE && !it.isChannel }
-                    if (live.isEmpty()) continue
-                    item(key = "h:${sport.name}") {
-                        Label(sport.title.uppercase(), size = 10.sp, weight = FontWeight.Bold, color = Theme.muted,
-                            modifier = Modifier.padding(start = 10.dp, top = 8.dp, bottom = 2.dp))
-                    }
-                    for (g in live) {
-                        val isFirst = firstRow
-                        firstRow = false
-                        item(key = "g:${g.id}") {
-                            PanelRow(if (isFirst) Modifier.focusRequester(first) else Modifier, g.title, gameStatus(g),
-                                selected = g.id == tile.gameId) { model.swapTileToGame(index, g.id); close() }
+                    when {
+                        panel is MvPanel.Browse && target == null ->
+                            Label("Add a stream", size = 15.sp, weight = FontWeight.Bold)
+                        panel is MvPanel.Browse -> {
+                            Label("TILE ${target!! + 1}", size = 10.sp, weight = FontWeight.Bold, color = Theme.muted)
+                            Label("Replace with…", size = 15.sp, weight = FontWeight.Bold)
+                        }
+                        else -> {
+                            Label("TILE ${target!! + 1}", size = 10.sp, weight = FontWeight.Bold, color = Theme.muted)
+                            Label(game?.takeIf { !it.isChannel }?.title ?: tile!!.item.channel.name, size = 15.sp, weight = FontWeight.Bold, maxLines = 2)
+                            if (game != null && !game.isChannel) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Label(scoreLine(game), size = 12.sp, color = Theme.soft)
+                                Label(gameStatus(game), size = 12.sp, weight = FontWeight.SemiBold, color = Theme.accent)
+                            }
                         }
                     }
                 }
-                if (firstRow) item(key = "none") {
-                    PanelRow(Modifier.focusRequester(first), "No live games right now", null) { picking = false }
-                }
-            } else {
+            }
+            if (panel is MvPanel.TileOptions && tile != null) {
+                val playing = tile.item.channel.id
                 val streams = tile.gameId?.let { model.tileStreams(it) } ?: emptyList()
-                if (streams.isNotEmpty()) item(key = "sh") {
-                    Label("STREAMS", size = 10.sp, weight = FontWeight.Bold, color = Theme.muted,
-                        modifier = Modifier.padding(start = 10.dp, top = 4.dp, bottom = 2.dp))
-                }
-                streams.forEachIndexed { n, m ->
+                if (streams.isNotEmpty()) heading("sh", "Streams")
+                for (m in streams) {
+                    val mod = firstMod()
                     item(key = "s:${m.channel.id}") {
                         val quality = model.measuredQuality[m.channel.id] ?: m.quality
-                        PanelRow(if (n == 0) Modifier.focusRequester(first) else Modifier, m.channel.name,
-                            if (m.channel.id == playing) "playing" else null, selected = m.channel.id == playing,
-                            dot = m.channel.id, badge = quality) {
-                            if (m.channel.id != playing) tile.gameId?.let { model.swapTile(index, m, it) }
+                        PanelRow(mod, m.channel.name, if (m.channel.id == playing) "playing" else null,
+                            selected = m.channel.id == playing, dot = m.channel.id, badge = quality) {
+                            if (m.channel.id != playing) tile.gameId?.let { model.swapTile(target!!, m, it) }
                             close()
                         }
                     }
                 }
-                item(key = "pick") {
-                    PanelRow(if (streams.isEmpty()) Modifier.focusRequester(first) else Modifier, "Pick another game…", null,
-                        icon = Icons.Filled.LiveTv) { picking = true }
+                val replaceMod = firstMod()
+                item(key = "replace") {
+                    PanelRow(replaceMod, "Replace with another game or channel…", null, icon = Icons.Filled.SwapHoriz) {
+                        open(MvPanel.Browse(target))
+                    }
+                }
+                if (model.addTileBlocked == null) item(key = "add") {
+                    PanelRow(Modifier, "Add another stream…", null, icon = Icons.Filled.Add) { open(MvPanel.Browse(null)) }
                 }
                 item(key = "remove") {
-                    PanelRow(Modifier, "Remove tile", null, icon = Icons.Filled.Close) { model.leaveMultiview(keep = 1 - index) }
+                    PanelRow(Modifier, "Remove tile", null, icon = Icons.Filled.Close) { close(); model.removeTile(target!!) }
+                }
+            } else if (category != null) {
+                val cat = category!!
+                val upMod = firstMod()
+                item(key = "up") {
+                    PanelRow(upMod, cat.name, null, icon = Icons.Filled.ArrowBack) { category = null }
+                }
+                val hidden = model.hiddenChannelIds.toSet()
+                for (ch in model.channelsByCategory[cat.id].orEmpty()) {
+                    if (ch.id in hidden) continue
+                    item(key = "c:${ch.id}") {
+                        PanelRow(Modifier, ch.name, if (ch.id in playingIds) "playing" else null,
+                            selected = ch.id in playingIds, dot = ch.id) { place(null, ch) }
+                    }
+                }
+            } else {
+                for (sport in model.home.scoreSports) {
+                    val live = model.games(sport).filter { it.state == GameState.LIVE && !it.isChannel }
+                    if (live.isEmpty()) continue
+                    heading("h:${sport.name}", sport.title)
+                    for (g in live) {
+                        val mod = firstMod()
+                        item(key = "g:${g.id}") {
+                            PanelRow(mod, g.title, gameStatus(g), selected = g.id == tile?.gameId) { place(g.id, null) }
+                        }
+                    }
+                }
+                val favourites = model.multiviewFavouriteChannels()
+                if (favourites.isNotEmpty()) heading("fh", "Favourite channels")
+                for (ch in favourites) {
+                    val mod = firstMod()
+                    item(key = "f:${ch.id}") {
+                        PanelRow(mod, ch.name, if (ch.id in playingIds) "playing" else null,
+                            selected = ch.id in playingIds, dot = ch.id) { place(null, ch) }
+                    }
+                }
+                val cats = model.multiviewCategories()
+                if (cats.isNotEmpty()) heading("ch", "Channels")
+                for ((cat, chs) in cats) {
+                    val mod = firstMod()
+                    item(key = "k:${cat.id}") {
+                        PanelRow(mod, cat.name, "${chs.size}", icon = null) { category = cat }
+                    }
+                }
+                if (firstRow) {
+                    val mod = firstMod()
+                    item(key = "none") { PanelRow(mod, "Nothing to add right now", null) { close() } }
                 }
             }
         }

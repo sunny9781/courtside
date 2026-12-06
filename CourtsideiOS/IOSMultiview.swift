@@ -1,7 +1,6 @@
 import SwiftUI
 
-/// Multiview on iPhone and iPad (2.97, Sunny): two to four streams (3.9), one under the other when upright, two
-/// side by side or a 2×2 grid when sideways and on iPad, over the whole app. Add in the top bar adds a tile. Tile 1 is the
+/// Multiview on iPhone and iPad (2.97, Sunny): two streams, one under the other, over the whole app. Tile 1 is the
 /// stream already playing at the top (no reopen); tile 2 opens on a second player (VLC). Tap a tile to give it the
 /// sound; press and hold to swap its stream, pick another game or remove it; Done leaves, keeping the tile with the
 /// sound in the player at the top. The logic (connections, picking streams, opening and closing) is shared with the
@@ -22,7 +21,7 @@ struct IOSMultiviewView: View {
                         .frame(width: geo.size.width, height: geo.size.height)
                 }
             }
-            Text("Tap a tile for its sound  ·  Press and hold to replace or remove")
+            Text("Tap a tile for its sound  ·  Press and hold to swap or remove")
                 .font(.footnote)
                 .foregroundStyle(Theme.muted)
                 .multilineTextAlignment(.center)
@@ -55,20 +54,7 @@ struct IOSMultiviewView: View {
                     .background(Capsule().fill(mv.tiles.count >= max ? Theme.accent : Theme.raised))
             }
             Spacer()
-            if mv.leaving || mv.adding { ProgressView() }
-            if mv.addBlockedReason(model: model) == nil {
-                Menu {
-                    MultiviewBrowseMenu(target: nil)
-                } label: {
-                    Label("Add", systemImage: "plus")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(Theme.text)
-                        .padding(.horizontal, 14)
-                        .frame(height: 32)
-                        .background(Capsule().fill(Theme.raised))
-                }
-                .disabled(mv.adding)
-            }
+            if mv.leaving { ProgressView() }
             Button("Done") { mv.leave(model: model) }
                 .buttonStyle(.plain)
                 .font(.subheadline.weight(.semibold))
@@ -86,33 +72,29 @@ struct IOSMultiviewView: View {
             Color.black
             if !DemoData.isOn {
                 IOSVideo()
-                IOSVideoSurface(view: mv.controller(mv.sound).view)
+                IOSVideoSurface(view: mv.second.view)
             }
         }
     }
 
-    /// Upright iPhone: one under the other, each 16:9 and as wide as fits. Sideways or on iPad: side by side, or a
-    /// 2×2 grid for three or four.
+    /// One under the other, each 16:9 and as wide as fits (full width on an upright iPhone; sideways or on iPad
+    /// the height decides).
     private func tiles(size: CGSize) -> some View {
+        let gap: CGFloat = 14
         let caption: CGFloat = 26
-        let rects = Multiview.frames(count: mv.tiles.count, big: nil, size: size, gap: 14, caption: caption + 6,
-                                     stacked: size.width < size.height)
-        return ZStack(alignment: .topLeading) {
-            Color.clear
+        let n = CGFloat(max(mv.tiles.count, 1))
+        let perTile = (size.height - gap * (n - 1)) / n - caption - 6
+        let w = max(120, min(size.width, perTile * 16 / 9))
+        return VStack(spacing: gap) {
             ForEach(Array(mv.tiles.indices), id: \.self) { i in
-                if rects.indices.contains(i) {
-                    let r = rects[i]
-                    VStack(alignment: .leading, spacing: 6) {
-                        tileVideo(i)
-                            .frame(width: r.width, height: r.height)
-                            .contentShape(Rectangle())
-                            .onTapGesture { mv.select(i) }
-                            .contextMenu { tileMenu(i) }
-                        tileCaption(i)
-                            .frame(width: r.width, height: caption, alignment: .leading)
-                    }
-                    .padding(.leading, r.minX)
-                    .padding(.top, r.minY)
+                VStack(alignment: .leading, spacing: 6) {
+                    tileVideo(i)
+                        .frame(width: w, height: w * 9 / 16)
+                        .contentShape(Rectangle())
+                        .onTapGesture { mv.select(i) }
+                        .contextMenu { tileMenu(i) }
+                    tileCaption(i)
+                        .frame(width: w, height: caption, alignment: .leading)
                 }
             }
         }
@@ -120,24 +102,23 @@ struct IOSMultiviewView: View {
 
     @ViewBuilder
     private func tileVideo(_ i: Int) -> some View {
-        if mv.tiles[i].slot == 0 {
+        if i == 0 {
             IOSMainTile(tile: mv.tiles[i], sound: mv.sound == i)
         } else {
-            IOSSecondTile(controller: mv.controller(i), tile: mv.tiles[i], sound: mv.sound == i)
+            IOSSecondTile(controller: mv.second, tile: mv.tiles[i], sound: mv.sound == i)
         }
     }
 
     @ViewBuilder
     private func tileCaption(_ i: Int) -> some View {
-        if mv.tiles[i].slot == 0 {
+        if i == 0 {
             IOSMainTileCaption(channel: mv.tiles[i].channel)
         } else {
-            IOSSecondTileCaption(controller: mv.controller(i), channel: mv.tiles[i].channel)
+            IOSSecondTileCaption(controller: mv.second, channel: mv.tiles[i].channel)
         }
     }
 
-    /// Press and hold a tile: its game's streams (4K left out), replace it with any live game or channel, add another
-/// tile, or remove it.
+    /// Press and hold a tile: its game's streams (4K left out), another live game, or remove the tile.
     @ViewBuilder
     private func tileMenu(_ index: Int) -> some View {
         if mv.tiles.indices.contains(index) {
@@ -163,14 +144,27 @@ struct IOSMultiviewView: View {
                     }
                 }
             }
-            Menu("Replace with") { MultiviewBrowseMenu(target: index) }
-            if mv.addBlockedReason(model: model) == nil {
-                Menu("Add another stream") { MultiviewBrowseMenu(target: nil) }
+            let groups = mv.liveGames(model: model)
+            Menu("Pick another game") {
+                if groups.isEmpty {
+                    Text("Nothing is live right now")
+                }
+                ForEach(groups, id: \.sport) { group in
+                    Section(group.sport.rawValue) {
+                        ForEach(group.games) { g in
+                            Button(gameLine(g)) { mv.pick(g, for: index, model: model) }
+                        }
+                    }
+                }
             }
             Button("Remove tile", systemImage: "xmark", role: .destructive) { mv.remove(index, model: model) }
         }
     }
 
+    private func gameLine(_ game: Game) -> String {
+        if game.isEvent && !game.hasSides { return "\(game.title)  ·  \(game.statusText)" }
+        return "\(game.title)  ·  \(game.away.score)–\(game.home.score)  ·  \(game.statusText)"
+    }
 }
 
 /// Tile 1: the player that was already playing at the top (Apple's player or VLC).
@@ -187,7 +181,7 @@ private struct IOSMainTile: View {
     }
 }
 
-/// Tiles on multiview's own players (VLC).
+/// Tile 2: multiview's own second player.
 private struct IOSSecondTile: View {
     @ObservedObject var controller: PlaybackController
     let tile: Multiview.Tile
