@@ -112,7 +112,8 @@ fun MoviesScreen(model: AppModel, kind: VodKind) {
     val hasRecent = recent.isNotEmpty()
     val cats = vod.categoriesOf(kind)
     val favs = vod.favourites()
-    val grouped = remember(cats, favs) { vod.groupedOf(kind) }
+    val auto = model.settings.vodGrouped
+    val grouped = remember(cats, favs, auto) { vod.groupedOf(kind) }
     val entries = remember(grouped, hasRecent, vod.openFolders) {
         buildList {
             if (hasRecent) add(SideEntry.Continue)
@@ -152,6 +153,12 @@ fun MoviesScreen(model: AppModel, kind: VodKind) {
             item(key = "title") {
                 Label(if (kind == VodKind.MOVIE) "MOVIES" else "TV SHOWS", size = 11.sp, weight = FontWeight.SemiBold, color = Theme.muted,
                     modifier = Modifier.padding(start = 10.dp, top = 4.dp, bottom = 2.dp))
+            }
+            // 3.14: Auto-Group, like the EPG's: off lists every category A–Z (favourites still first).
+            item(key = "toggle") {
+                CategoryRow(side, "toggle", Icons.Filled.Layers, "Auto-Group", if (auto) "On" else "Off", false) {
+                    model.settings.vodGrouped = !auto
+                }
             }
             items(entries, key = { it.key }) { entry ->
                 if (entry is SideEntry.Divider) {
@@ -520,6 +527,13 @@ private fun PhoneMoviesHome(model: AppModel, kind: VodKind) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Label(if (kind == VodKind.MOVIE) "Movies" else "TV Shows", size = 24.sp, weight = FontWeight.Bold, modifier = Modifier.weight(1f))
                 RoundButton(Icons.Filled.Search, "Search", fill = Theme.card) { vod.selected = VodStore.SEARCH }
+            }
+        }
+        // 3.14: Auto-Group, like the EPG's.
+        item {
+            TouchChip(model.settings.vodGrouped, onClick = { model.settings.vodGrouped = !model.settings.vodGrouped }) { color ->
+                Icon(Icons.Filled.Layers, null, tint = color, modifier = Modifier.size(16.dp))
+                Label("Auto-Group", size = 14.sp, weight = FontWeight.SemiBold, color = color)
             }
         }
         val recent = vod.recentOf(kind)
