@@ -99,7 +99,7 @@ object VodGrouping {
         Spain=spanish,espanol,español,castellano;Latino=latino,latina,latam;Mexico=mexican;
         Portugal=portuguese,portugues,português;Brazil=brazilian,brasileiro,brasil;Netherlands=dutch,nederlands;
         Sweden=swedish,svenska;Norway=norwegian,norsk;Denmark=danish,dansk;Finland=finnish,suomi;Iceland=icelandic;
-        Nordic=nordic,scandinavian;Korea=korean,kdrama;Japan=japanese,anime;China=chinese,mandarin,cdrama;
+        Nordic=nordic,scandinavian;Korea=korean;Japan=japanese;China=chinese,mandarin;
         Hong Kong=cantonese;Taiwan=taiwanese;Thailand=thai;Vietnam=vietnamese;Philippines=filipino,tagalog,pinoy;
         Indonesia=indonesian;Malaysia=malay;Somalia=somali;Ethiopia=amharic;Kenya=swahili;South Africa=afrikaans;
         Africa=african,nollywood,nigerian,ghanaian;Caribbean=caribbean;English=english
@@ -230,7 +230,7 @@ object VodGrouping {
                         else Row.Folder("$prefix$name/$country", country, list.sortedWith(byName).map { Row.Cat(it) })
                     }
             } else members.sortedWith(byName).map { Row.Cat(it) }
-            folders.add(Row.Folder(prefix + name, name, rows))
+            folders.add(Row.Folder(prefix + name, name, alphabetical(rows)))
         }
         // 3.14: what's left gets folders from the names themselves (nothing listed by hand): categories that differ
         // only by a number ("Server 1", "Server 2" → Server), then ones that start with the same word (3+).
@@ -249,9 +249,15 @@ object VodGrouping {
         }
         val autoSorted = auto.sortedWith { a, b -> NaturalOrder.compare(a.name.lowercase(), b.name.lowercase()) }
         // Favourites: New releases first, then A–Z.
+        // 3.19 (Sunny): folders and categories together, A–Z by the name you see.
         return Result(top.sortedWith(compareBy<VodCategory> { !isNewReleases(it.name) }.then(byName)),
-            folders + autoSorted + rest.sortedWith(byName).map { Row.Cat(it) })
+            alphabetical(folders + autoSorted + rest.map { Row.Cat(it) }))
     }
+
+    private fun label(r: Row) = when (r) { is Row.Folder -> r.name; is Row.Cat -> r.cat.name }
+
+    private fun alphabetical(rows: List<Row>): List<Row> =
+        rows.sortedWith { a, b -> NaturalOrder.compare(label(a).lowercase(), label(b).lowercase()) }
 
     private val digits = Regex("""\d+""")
     private val edges = Regex("""^[\s\p{P}\p{S}]+|[\s\p{P}\p{S}]+$""")

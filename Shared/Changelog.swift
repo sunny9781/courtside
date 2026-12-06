@@ -74,6 +74,10 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.19", date: "2026-12-06", time: "15:37", title: "Movie categories A–Z", changes: [
+            Change(text: "Movies and TV Shows: folders and categories are listed together A–Z by the name you see (favourites still first), inside folders too.", apps: android),
+            Change(text: "Anime categories go in Genres, not Countries › Japan.", apps: android),
+        ]),
         Release(version: "3.18", date: "2026-12-06", time: "15:35", title: "Score cards on the Top Shelf", changes: [
             Change(text: "Top Shelf: each game is now a tall score card instead of a team logo: the status (live clock, start time or Final) at the top, both teams with their logos, records and scores, and the network at the bottom. Live games come first.", apps: tv),
         ]),
