@@ -74,6 +74,10 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.19", date: "2026-12-06", time: "15:36", title: "Watch alongside opens straight away", changes: [
+            Change(text: "While channels or the EPG refresh, only the orange bar shows above the tabs: no more \"Refreshing EPG\" text over the chips or at the top of Home.", apps: ios),
+            Change(text: "Watch alongside opens the second stream straight away on any account with 2 or more connections, instead of waiting for the provider's count of connections in use, which can stay at 2 of 2 while only one stream plays.", apps: all),
+        ], titleApps: [.mac, .tv, .ios]),
         Release(version: "3.18", date: "2026-12-06", time: "15:35", title: "Score cards on the Top Shelf", changes: [
             Change(text: "Top Shelf: each game is now a tall score card instead of a team logo: the status (live clock, start time or Final) at the top, both teams with their logos, records and scores, and the network at the bottom. Live games come first.", apps: tv),
         ]),

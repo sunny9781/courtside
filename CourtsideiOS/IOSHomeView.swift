@@ -157,8 +157,6 @@ struct IOSGamesList: View {
                 // iPhone: sports and leagues are at the bottom, in easy reach of the thumb. iPad: leagues stay here.
                 if !showsSportChips, let sport = nav.selectedSport, hasChips(sport) { leagueChips(sport) }
 
-                epgStatus
-
                 if let error = model.errorMessage {
                     Label(error, systemImage: "exclamationmark.triangle")
                         .font(.footnote)
@@ -297,21 +295,6 @@ struct IOSGamesList: View {
         guard following, let sport = startingSport(model: model), nav.homeSelection != .sport(sport) else { return }
         nav.homeSelection = .sport(sport)
         autoSport = sport
-    }
-
-    /// The EPG download, as on the TVs: "Refreshing EPG…" while it downloads, or waiting for the stream to stop.
-    @ViewBuilder
-    var epgStatus: some View {
-        if model.guideDownloading || model.downloadingChannels {
-            Text(model.downloadingChannels ? "Refreshing channels…"
-                 : model.guideReading ? "Reading EPG…" : "Refreshing EPG…")
-                .font(.caption.weight(.semibold)).foregroundStyle(Theme.muted)
-                .padding(.horizontal)
-        } else if model.refreshWaiting {
-            Label("EPG refreshes after this stream", systemImage: "clock")
-                .font(.caption.weight(.semibold)).foregroundStyle(Theme.muted)
-                .padding(.horizontal)
-        }
     }
 
     /// When channels were last downloaded (tap to refresh), on the right.
