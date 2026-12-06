@@ -265,13 +265,24 @@ struct TVSettingsView: View {
                 .padding(.top, 6)
 
         case .tips:
-            // Rows are focusable (no action) so the remote can scroll through them.
+            // One panel per screen, like the Mac. Rows are focusable (no action) so the remote can scroll through them.
             ForEach(Tips.forThisApp) { group in
-                hiddenHeading(group.title)
-                ForEach(group.tips, id: \.self) { tip in
-                    Button {} label: { TVSettingRow(title: tip.how, detail: tip.what) }
-                        .buttonStyle(TVRowButtonStyle())
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(group.title)
+                        .font(Theme.display(30))
+                        .foregroundStyle(Theme.text)
+                        .padding(.horizontal, 22)
+                        .padding(.top, 8)
+                        .padding(.bottom, 6)
+                    ForEach(group.tips, id: \.self) { tip in
+                        Button {} label: { TVTipRow(tip: tip) }
+                            .buttonStyle(TVRowButtonStyle())
+                    }
                 }
+                .padding(14)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(RoundedRectangle(cornerRadius: 24).fill(Theme.card))
+                .padding(.bottom, 18)
             }
         case .changelog:
             ForEach(Array(Changelog.forThisApp.enumerated()), id: \.element.id) { index, release in
@@ -366,6 +377,27 @@ struct TVSettingsView: View {
 }
 
 /// A setting: bright title, dim grey detail, and the value in orange ("Off" grey), so each one reads at a glance.
+/// A tip in Settings › Tips: what to press on the left, what it does beside it (the Mac's two columns).
+struct TVTipRow: View {
+    @Environment(\.isFocused) private var focused
+    let tip: Tips.Tip
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 28) {
+            Text(tip.how)
+                .font(.system(size: 25, weight: .semibold))
+                .foregroundStyle(focused ? Theme.bg : Theme.text)
+                .frame(width: 360, alignment: .leading)
+            Text(tip.what)
+                .font(.system(size: 22))
+                .foregroundStyle(focused ? Theme.bg.opacity(0.8) : Theme.soft)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.vertical, 12)
+    }
+}
+
 struct TVSettingRow: View {
     @Environment(\.isFocused) private var focused
     let title: String
