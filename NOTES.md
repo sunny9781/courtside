@@ -147,7 +147,7 @@ Read this at the start of a session. Keep it short and current.
 ## 3.3 (Sunny)
 - iPhone/iPad: no Finished chip (finished games back in their league sections, sorted last); no score card on the game
   screen. TVs/Mac/Android keep the 2.45 Finished entry.
-- Watch alongside (all Apple apps): 3.19 (Sunny) ignores the provider's in-use count (it said 2 of 2 with one
+- Watch alongside: 3.19 ignored the in-use count on all Apple apps; 3.23 keeps that on iPhone only (it said 2 of 2 with one
   stream on iPhone); only max >= 2 is required, the count is just logged. iPhone: refresh bar only, no text (3.19).
 
 ## 2.97 iPhone multiview (Sunny)
@@ -215,7 +215,7 @@ Read this at the start of a session. Keep it short and current.
   over as `data:image/jpeg;base64,…` URLs (no App Groups on a free account; files in the add-on's own folder aren't
   readable by HeadBoard per forums, untested). Falls back to the logo URL only if drawing fails. If cards show blank,
   data: URLs aren't accepted: next try a file in tmp, else back to logos.
-- 3.23 (Sunny): favourite sports live → their games; else first sport in your order with a live game; else sport
+- 3.24 (Sunny): favourite sports live → their games; else first sport in your order with a live game; else sport
   cards (`courtside://sport/<Sport raw>` → Home on that sport). The app shares favoriteSports / sportOrder /
   hiddenSports / hiddenLeagues through a Keychain item (`ShelfShare` in CourtsideTV, `ShelfPrefs` in the add-on) in
   access group `<prefix>ca.sunny9781.courtside.shared` (CourtsideTV.entitlements lists the app's own group first so
