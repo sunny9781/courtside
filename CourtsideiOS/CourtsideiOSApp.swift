@@ -184,10 +184,11 @@ struct IOSShell: View {
     }
 }
 
-/// Channels or the guide refreshing (2.94): a bar along the bottom of the tab, just above the tab bar.
+/// Channels or the guide refreshing (2.94): a bar along the bottom of the tab, just above the tab bar. Just the bar,
+/// no "Refreshing EPG" text (3.19, Sunny: it sat over the chips).
 private extension View {
     func refreshStrip() -> some View {
-        overlay(alignment: .bottom) { RefreshStrip() }
+        overlay(alignment: .bottom) { RefreshStrip(showLabel: false) }
     }
 }
 
