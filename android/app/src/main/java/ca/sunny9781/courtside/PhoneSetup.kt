@@ -105,7 +105,7 @@ class PhoneSetupServer(private val onLogin: suspend (Credentials) -> String?) {
                     send("200 OK", page("", "That PIN doesn't match the one on the TV.", creds.copy(password = ""), tab = form["kind"].orEmpty()))
                     return
                 }
-                // 3.21: the MAC portal form sends kind=stalker with the portal address and the MAC.
+                // 3.21: the Stalker portal form sends kind=stalker with the portal address and the MAC.
                 if (form["kind"] == Stalker.KIND) {
                     val portal = form["portal"].orEmpty().trim()
                     val mac = form["mac"].orEmpty()
@@ -113,7 +113,7 @@ class PhoneSetupServer(private val onLogin: suspend (Credentials) -> String?) {
                         send("200 OK", page(pin, "Fill in the portal address and a MAC address like 00:1A:79:AB:CD:EF.", null, tab = Stalker.KIND))
                         return
                     }
-                    ConnLog.add("Phone setup: MAC portal details received")
+                    ConnLog.add("Phone setup: Stalker portal details received")
                     val error = runBlocking(Dispatchers.Main) { onLogin(Credentials.stalker(portal, mac)) }
                     if (error == null) send("200 OK", done())
                     else send("200 OK", page(pin, error, null, tab = Stalker.KIND))
@@ -183,7 +183,7 @@ class PhoneSetupServer(private val onLogin: suspend (Credentials) -> String?) {
           .hint{font-size:13px;color:#9AA3B2;margin:6px 0 0}
         </style>"""
 
-    /** `tab`: which form shows ("" Xtream, "m3u" playlist since 2.96, "stalker" MAC portal since 3.21), after an error. */
+    /** `tab`: which form shows ("" Xtream, "m3u" playlist since 2.96, "stalker" Stalker portal since 3.21), after an error. */
     private fun page(pinValue: String, error: String?, prefill: Credentials?, tab: String = ""): String {
         val m3u = tab == M3U.KIND
         val portal = tab == Stalker.KIND
@@ -193,7 +193,7 @@ class PhoneSetupServer(private val onLogin: suspend (Credentials) -> String?) {
         <h1>${BuildConfig.APP_NAME}</h1><p>Send your login to the TV.</p>
         <div class="tabs"><a href="#" id="tx" class="${if (xtream) "on" else ""}" onclick="return pick('x')">Xtream Codes</a>
           <a href="#" id="tm" class="${if (m3u) "on" else ""}" onclick="return pick('m')">M3U playlist</a>
-          <a href="#" id="ts" class="${if (portal) "on" else ""}" onclick="return pick('s')">MAC portal</a></div>
+          <a href="#" id="ts" class="${if (portal) "on" else ""}" onclick="return pick('s')">Stalker portal</a></div>
         ${error?.let { "<div class=\"err\">${esc(it)}</div>" } ?: ""}
         <form id="fm" method="post" action="/login" style="display:${if (m3u) "block" else "none"}"
           onsubmit="this.querySelector('button').textContent='Signing in…'">

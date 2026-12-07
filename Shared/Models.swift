@@ -22,6 +22,20 @@ struct XtreamCredentials: Codable, Equatable, Identifiable {
 
     var isM3U: Bool { kind == "m3u" }
 
+    /// 3.44: a Stalker portal (MAC) login: `server` = portal address, `username` = the box's MAC (normalised), no
+    /// password. The MAC is the login, so never log or share it. All the portal code is in Stalker.swift.
+    static func stalker(portal: String, mac: String) -> XtreamCredentials {
+        let p = portal.trimmingCharacters(in: .whitespacesAndNewlines)
+        return XtreamCredentials(server: p.isEmpty || p.contains("://") ? p : "http://" + p,
+                                 username: Stalker.normalMac(mac) ?? mac.trimmingCharacters(in: .whitespaces).uppercased(),
+                                 password: "", kind: Stalker.kind)
+    }
+
+    var isStalker: Bool { kind == Stalker.kind }
+
+    /// M3U playlists and Stalker portals don't report a connection count or plan limit.
+    var noConnectionCount: Bool { isM3U || isStalker }
+
     /// One per provider account (server + username), for lists.
     var id: String { server + "|" + username }
 
@@ -37,11 +51,26 @@ struct XtreamCredentials: Codable, Equatable, Identifiable {
     }
 
     /// For the accounts list: "example.com" (Xtream, with the username beside it) or "M3U · example.com".
-    var label: String { isM3U ? "M3U · " + host : host }
+    var label: String { isM3U ? "M3U · " + host : isStalker ? "Portal · " + host : host }
 
     /// 3.34 account panels: the panel's name (the username, or the playlist's host) and its type.
-    var title: String { isM3U ? host : username }
-    var kindName: String { isM3U ? "M3U playlist" : "Xtream Codes" }
+    var title: String { isM3U || isStalker ? host : username }
+    var kindName: String { isM3U ? "M3U playlist" : isStalker ? "Stalker portal (MAC)" : "Xtream Codes" }
+}
+
+/// The login forms' choice (3.44 adds the Stalker portal to Xtream Codes and M3U).
+enum LoginKind: String, CaseIterable, Identifiable {
+    case xtream, m3u, portal
+    var id: String { rawValue }
+    /// Short, for the forms' pickers.
+    var title: String {
+        switch self {
+        case .xtream: return "Xtream Codes"
+        case .m3u: return "M3U playlist"
+        case .portal: return "Stalker portal"
+        }
+    }
+    static func of(_ c: XtreamCredentials) -> LoginKind { c.isStalker ? .portal : c.isM3U ? .m3u : .xtream }
 }
 
 struct AccountInfo: Equatable, Codable {

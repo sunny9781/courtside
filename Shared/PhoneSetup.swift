@@ -150,12 +150,29 @@ final class PhoneSetupServer: ObservableObject {
             if r.body["kind"] == "m3u" {
                 let playlist = (r.body["playlist"] ?? "").trimmingCharacters(in: .whitespaces)
                 guard !playlist.isEmpty else {
-                    send("200 OK", page(pin: pin, error: "Fill in the playlist address.", server: "", username: "", m3u: true))
+                    send("200 OK", page(pin: pin, error: "Fill in the playlist address.", server: "", username: "", tab: "m3u"))
                     return
                 }
                 ConnLog.add("Phone setup: M3U details received")
                 if let error = await onLogin(.m3u(playlist: playlist, guide: r.body["guide"])) {
-                    send("200 OK", page(pin: pin, error: error, server: "", username: "", m3u: true))
+                    send("200 OK", page(pin: pin, error: error, server: "", username: "", tab: "m3u"))
+                } else {
+                    send("200 OK", done())
+                }
+                return
+            }
+            // 3.44: the Stalker portal form sends kind=stalker with the portal address and the MAC.
+            if r.body["kind"] == Stalker.kind {
+                let portal = (r.body["portal"] ?? "").trimmingCharacters(in: .whitespaces)
+                let mac = r.body["mac"] ?? ""
+                guard !portal.isEmpty, Stalker.normalMac(mac) != nil else {
+                    send("200 OK", page(pin: pin, error: "Fill in the portal address and a MAC address like 00:1A:79:AB:CD:EF.",
+                                        server: "", username: "", tab: Stalker.kind))
+                    return
+                }
+                ConnLog.add("Phone setup: Stalker portal details received")
+                if let error = await onLogin(.stalker(portal: portal, mac: mac)) {
+                    send("200 OK", page(pin: pin, error: error, server: "", username: "", tab: Stalker.kind))
                 } else {
                     send("200 OK", done())
                 }
@@ -204,14 +221,26 @@ final class PhoneSetupServer: ObservableObject {
         </style>
         """
 
-    private func page(pin: String, error: String?, server: String, username: String, m3u: Bool = false) -> String {
+    /// `tab`: which form shows ("" Xtream, "m3u" playlist since 2.96, "stalker" Stalker portal since 3.44), after an error.
+    private func page(pin: String, error: String?, server: String, username: String, tab: String = "") -> String {
+        func on(_ t: String) -> String { tab == t ? "on" : "" }
+        func shown(_ t: String) -> String { tab == t ? "block" : "none" }
+        let pinField = """
+          <label>PIN on the screen</label><input name="pin" inputmode="numeric" pattern="[0-9]*" maxlength="4"
+            value="\(esc(pin))" required>
+          <button type="submit">Send to \(Self.deviceWord)</button>
         """
+        return """
         <!doctype html><html><head><title>Courtside setup</title>\(style)</head><body>
         <h1>Courtside</h1><p>Send your login to \(Self.deviceWord).</p>
-        <div class="tabs"><a href="#" id="tx" class="\(m3u ? "" : "on")" onclick="return pick(false)">Xtream Codes</a>
-          <a href="#" id="tm" class="\(m3u ? "on" : "")" onclick="return pick(true)">M3U playlist</a></div>
+        <div class="tabs"><a href="#" id="t-" class="\(on(""))" onclick="return pick('')">Xtream Codes</a>
+          <a href="#" id="t-m3u" class="\(on("m3u"))" onclick="return pick('m3u')">M3U playlist</a>
+          <a href="#" id="t-stalker" class="\(on("stalker"))" onclick="return pick('stalker')">Stalker portal</a></div>
         \(error.map { "<div class=\"err\">\(esc($0))</div>" } ?? "")
-        <form id="fm" method="post" action="/login" style="display:\(m3u ? "block" : "none")"
+        <script>function pick(t){['','m3u','stalker'].forEach(function(k){
+          document.getElementById('f-'+k).style.display=k==t?'block':'none';
+          document.getElementById('t-'+k).className=k==t?'on':''});return false}</script>
+        <form id="f-m3u" method="post" action="/login" style="display:\(shown("m3u"))"
           onsubmit="this.querySelector('button').textContent='Signing in…'">
           <input type="hidden" name="kind" value="m3u">
           <label>Playlist address (M3U)</label><input name="playlist" type="url" inputmode="url" autocapitalize="off"
@@ -219,23 +248,26 @@ final class PhoneSetupServer: ObservableObject {
           <label>Guide address (XMLTV, optional)</label><input name="guide" type="url" inputmode="url"
             autocapitalize="off" autocorrect="off" placeholder="http://example.com/guide.xml">
           <div class="hint">Leave the guide empty to use the one the playlist names, if any.</div>
-          <label>PIN on the screen</label><input name="pin" inputmode="numeric" pattern="[0-9]*" maxlength="4"
-            value="\(esc(pin))" required>
-          <button type="submit">Send to \(Self.deviceWord)</button>
+        \(pinField)
         </form>
-        <script>function pick(m){document.getElementById('fm').style.display=m?'block':'none';
-          document.getElementById('fx').style.display=m?'none':'block';
-          document.getElementById('tm').className=m?'on':'';document.getElementById('tx').className=m?'':'on';return false}</script>
-        <form id="fx" method="post" action="/login" style="display:\(m3u ? "none" : "block")"
+        <form id="f-stalker" method="post" action="/login" style="display:\(shown("stalker"))"
+          onsubmit="this.querySelector('button').textContent='Signing in…'">
+          <input type="hidden" name="kind" value="stalker">
+          <label>Portal address</label><input name="portal" inputmode="url" autocapitalize="off" autocorrect="off"
+            placeholder="http://example.com:8080/c/" required>
+          <label>MAC address</label><input name="mac" autocapitalize="characters" autocorrect="off"
+            value="00:1A:79:" placeholder="00:1A:79:AB:CD:EF" required>
+          <div class="hint">The portal and MAC address your provider gave you for a MAG box.</div>
+        \(pinField)
+        </form>
+        <form id="f-" method="post" action="/login" style="display:\(shown(""))"
           onsubmit="this.querySelector('button').textContent='Signing in…'">
           <label>Server</label><input name="server" type="url" inputmode="url" autocapitalize="off" autocorrect="off"
             placeholder="http://example.com:8080" value="\(esc(server))" required>
           <label>Username</label><input name="username" autocapitalize="off" autocorrect="off" autocomplete="username"
             value="\(esc(username))" required>
           <label>Password</label><input name="password" type="password" autocomplete="current-password" required>
-          <label>PIN on the screen</label><input name="pin" inputmode="numeric" pattern="[0-9]*" maxlength="4"
-            value="\(esc(pin))" required>
-          <button type="submit">Send to \(Self.deviceWord)</button>
+        \(pinField)
         </form></body></html>
         """
     }

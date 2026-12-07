@@ -359,14 +359,14 @@ final class VodStore: ObservableObject {
 
     /// After the live channels load: does this account have films or series?
     func check() {
-        guard let c = creds else { return }
+        guard let c = creds, !c.isStalker else { return }   // 3.44: Stalker portals' films aren't read (yet)
         if c.isM3U && M3U.lastVod?.address != c.server { return }
         loadCategories(allowDownload: !c.isM3U)
     }
 
     /// The film and series categories.
     func loadCategories(allowDownload: Bool = true, force: Bool = false) {
-        guard let c = creds, !categoriesLoading, !categoriesLoaded || force else { return }
+        guard let c = creds, !c.isStalker, !categoriesLoading, !categoriesLoaded || force else { return }
         let gen = generation
         categoriesLoading = true
         Task { @MainActor in

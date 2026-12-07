@@ -129,9 +129,9 @@ private fun AccountSection(model: AppModel) {
     val m3u = creds?.isM3U == true
     // M3U playlists (2.96): the host only, never the whole address (it usually holds the login).
     // 3.6: each saved account in its own panel, the one that's on first (named, with its server).
-    Group(creds?.let { "${it.title} · on" } ?: "Account", footer = if (creds?.isStalker == true) listOfNotNull(model.guideStatus, "MAC portals don't report connections. Most allow one stream at a time.").joinToString("\n\n") else if (m3u) listOfNotNull(model.guideStatus, "M3U playlists don't report connections or an expiry date.").joinToString("\n\n") else null) {
+    Group(creds?.let { "${it.title} · on" } ?: "Account", footer = if (creds?.isStalker == true) listOfNotNull(model.guideStatus, "Stalker portals don't report connections. Most allow one stream at a time.").joinToString("\n\n") else if (m3u) listOfNotNull(model.guideStatus, "M3U playlists don't report connections or an expiry date.").joinToString("\n\n") else null) {
         if (creds != null && creds.isStalker) {
-            Line("Type", "MAC portal")
+            Line("Type", "Stalker portal")
             Divider()
             Line("Portal", creds.host)
             Divider()
@@ -182,7 +182,7 @@ private fun AccountSection(model: AppModel) {
         onDismissRequest = { removing = null },
         containerColor = Theme.card,
         title = { Label("Remove ${acct.title}?", size = 18.sp, weight = FontWeight.SemiBold) },
-        text = { Label(if (acct.isStalker) "This MAC portal login is removed from this phone." else if (acct.isM3U) "This playlist is removed from this phone." else "This login (${acct.host}) is removed from this phone.", size = 14.sp, color = Theme.muted, maxLines = 3) },
+        text = { Label(if (acct.isStalker) "This Stalker portal login is removed from this phone." else if (acct.isM3U) "This playlist is removed from this phone." else "This login (${acct.host}) is removed from this phone.", size = 14.sp, color = Theme.muted, maxLines = 3) },
         confirmButton = {
             Box(Modifier.clip(RoundedCornerShape(8.dp)).clickable { removing = null; model.removeAccount(acct) }.padding(12.dp)) {
                 Label("Remove", size = 15.sp, weight = FontWeight.Bold, color = Theme.losing)

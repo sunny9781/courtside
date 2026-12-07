@@ -10,10 +10,15 @@ struct TVLoginView: View {
     @State private var server = ""
     @State private var username = ""
     @State private var password = ""
-    /// 2.96: an M3U playlist (playlist + optional XMLTV guide address) instead of an Xtream Codes login.
-    @State private var m3u = false
+    /// 2.96: an M3U playlist (playlist + optional XMLTV guide address) instead of an Xtream Codes login; 3.44: or a
+    /// Stalker portal (portal address + MAC).
+    @State private var kind = LoginKind.xtream
+    private var m3u: Bool { kind == .m3u }
+    private var portal: Bool { kind == .portal }
     @State private var playlist = ""
     @State private var guide = ""
+    @State private var portalURL = ""
+    @State private var mac = "00:1A:79:"
     @State private var error: String?
     @State private var working = false
 
@@ -28,8 +33,11 @@ struct TVLoginView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .onAppear {
             guard let editing else { return }
-            if editing.isM3U {
-                m3u = true; playlist = editing.server; guide = editing.guide ?? ""
+            kind = LoginKind.of(editing)
+            if editing.isStalker {
+                portalURL = editing.server; mac = editing.username
+            } else if editing.isM3U {
+                playlist = editing.server; guide = editing.guide ?? ""
             } else {
                 server = editing.server; username = editing.username; password = editing.password
             }
@@ -50,17 +58,23 @@ struct TVLoginView: View {
 
             // Edit keeps the account's type, so the choice is only offered when signing in or adding.
             if editing == nil {
-                Picker("Login type", selection: $m3u) {
-                    Text("Xtream Codes").tag(false)
-                    Text("M3U playlist").tag(true)
+                Picker("Login type", selection: $kind) {
+                    ForEach(LoginKind.allCases) { Text($0.title).tag($0) }
                 }
                 .pickerStyle(.segmented)
-                .frame(width: 820)
-                .onChange(of: m3u) { error = nil }
+                .frame(width: 900)
+                .onChange(of: kind) { error = nil }
             }
 
             VStack(spacing: 20) {
-                if m3u {
+                if portal {
+                    TextField("Portal address, for example http://example.com:8080/c/", text: $portalURL)
+                        .keyboardType(.URL)
+                    TextField("MAC address, like 00:1A:79:AB:CD:EF", text: $mac)
+                    Text("The portal and MAC address your provider gave you for a MAG box. Most portals allow one stream at a time.")
+                        .font(.system(size: 22))
+                        .foregroundStyle(Theme.muted)
+                } else if m3u {
                     TextField("Playlist address (M3U)", text: $playlist)
                         .keyboardType(.URL)
                     TextField("Guide address (XMLTV, optional)", text: $guide)
@@ -105,6 +119,10 @@ struct TVLoginView: View {
     }
 
     private var intro: String {
+        if portal {
+            return adding ? "Add a Stalker portal login. It's saved switched off."
+                 : editing != nil ? "Change your Stalker portal login." : "Sign in with your provider's Stalker portal and MAC address."
+        }
         if adding {
             return m3u ? "Add an M3U playlist. It's saved switched off." : "Add another Xtream Codes login. It's saved switched off."
         }
@@ -113,7 +131,8 @@ struct TVLoginView: View {
     }
 
     private var filledIn: Bool {
-        m3u ? !playlist.trimmingCharacters(in: .whitespaces).isEmpty
+        portal ? !portalURL.trimmingCharacters(in: .whitespaces).isEmpty && Stalker.normalMac(mac) != nil
+        : m3u ? !playlist.trimmingCharacters(in: .whitespaces).isEmpty
             : !server.isEmpty && !username.isEmpty && !password.isEmpty
     }
 
@@ -129,16 +148,20 @@ struct TVLoginView: View {
     /// Details sent from the phone (Xtream Codes or M3U): signs in (or saves, when editing) the same way the form does.
     private func phoneLogin(_ creds: XtreamCredentials) async -> String? {
         // Edit keeps the account's type.
-        if let editing, editing.isM3U != creds.isM3U {
-            return editing.isM3U ? "This account is an M3U playlist. Send a playlist address instead."
-                                 : "This account is an Xtream Codes login. Send a server, username and password instead."
+        if let editing, LoginKind.of(editing) != LoginKind.of(creds) {
+            switch LoginKind.of(editing) {
+            case .m3u: return "This account is an M3U playlist. Send a playlist address instead."
+            case .portal: return "This account is a Stalker portal. Send a portal address and MAC address instead."
+            case .xtream: return "This account is an Xtream Codes login. Send a server, username and password instead."
+            }
         }
         return await submit(creds)
     }
 
     private func signIn() async {
         working = true
-        let creds = m3u
+        let creds = portal ? XtreamCredentials.stalker(portal: portalURL, mac: mac)
+            : m3u
             ? XtreamCredentials.m3u(playlist: playlist, guide: guide)
             : XtreamCredentials(server: server.trimmingCharacters(in: .whitespaces),
                                 username: username.trimmingCharacters(in: .whitespaces), password: password)
