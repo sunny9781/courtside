@@ -499,8 +499,8 @@ fun NavRail(model: AppModel) {
 }
 
 /**
- * Connections in use ("1/2", orange at the limit) and "EPG…" while the EPG refreshes, under the icons. 3.28: no
- * EPG time when idle (Settings › Updates still says when it last downloaded).
+ * Connections in use ("1/2", orange at the limit) under the icons. No EPG status here (3.28 dropped the time, 3.32
+ * the "EPG…" while refreshing, Sunny): the refresh shows in the now-playing bar and Settings › Updates.
  */
 @Composable
 private fun RailStatus(model: AppModel) {
@@ -508,24 +508,12 @@ private fun RailStatus(model: AppModel) {
     val max = a?.maxConnections ?: 0
     val active = a?.activeConnections ?: 0
     val atLimit = max > 0 && active >= max
-    val epgShort = when {
-        model.refreshWaiting -> "EPG…"
-        model.loading -> "EPG…"
-        model.guideLoading -> "EPG…"
-        else -> null
-    }
     run {
         Column(Modifier.fillMaxWidth().padding(bottom = 4.dp), horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (max > 0) Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Icon(Icons.Filled.People, null, tint = if (atLimit) Theme.accent else Theme.muted, modifier = Modifier.size(15.dp))
                 Label("$active/$max", size = 10.sp, weight = FontWeight.SemiBold, color = if (atLimit) Theme.accent else Theme.muted)
-            }
-            epgShort?.let {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Icon(Icons.Filled.Schedule, null, tint = if (model.guideLoading) Theme.accent else Theme.muted, modifier = Modifier.size(15.dp))
-                    Label(it, size = 10.sp, color = if (model.guideLoading) Theme.accent else Theme.muted)
-                }
             }
         }
     }
