@@ -269,7 +269,7 @@ enum VodGrouping {
         }
     }
 
-    /// Auto-Group off: favourites, then every category A–Z.
+    /// Group Categories off: favourites, then every category A–Z.
     static func flat(_ cats: [VodCategory], favourites: Set<String>) -> Result {
         let top = cats.filter { favourites.contains($0.key) }
         let rest = cats.filter { !favourites.contains($0.key) }

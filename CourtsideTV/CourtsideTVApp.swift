@@ -21,7 +21,7 @@ struct CourtsideTVApp: App {
 }
 
 enum TVTab: String, CaseIterable, Identifiable {
-    case home = "Home"
+    case home = "Sports"
     case epg = "EPG"
     /// 3.35: films and series, when the account has them (Settings › Movies & Shows can turn them off).
     case movies = "Movies"
@@ -255,7 +255,8 @@ struct TVShell: View {
             RefreshStrip(showLabel: model.pinned == nil, labelSize: 22, barHeight: 5)
                 .padding(.leading, TVLayout.rail)
                 .animation(.easeOut(duration: 0.2), value: model.refreshState == nil)
-            // The rail stays slim, icons only (2.38), so the player stays in view.
+            // The rail stays slim, icons only (2.38), so the player stays in view; it opens with the tab names over
+            // the page only while it has focus (3.37).
             TVRail()
                 .frame(maxHeight: .infinity, alignment: .top)
                 // Leaving full screen: focus goes back into the page (the screen you were on, then the stream you
@@ -381,6 +382,10 @@ struct TVRail: View {
     @State private var waitingTab: TVTab?
     /// Inside the rail's side padding.
     private let inner = TVLayout.rail - 24
+    /// 3.37 (Sunny): while it has focus the rail opens over the page with each tab's name, every row the same width
+    /// so Down stays in the rail. The page doesn't move; no animation (it stuttered in 2.36).
+    private var open: Bool { focused != nil }
+    private let openWidth: CGFloat = 340
 
     private func symbol(_ tab: TVTab) -> String {
         switch tab {
@@ -406,14 +411,22 @@ struct TVRail: View {
                         nav.sideRequest += 1
                     }
                 } label: {
-                    Image(systemName: symbol(tab))
-                        .font(.system(size: 28))
-                        .frame(width: 40)
-                        .foregroundStyle(focused == .tab(tab) ? Theme.bg : (nav.tab == tab ? Theme.accent : Theme.muted))
+                    HStack(spacing: 20) {
+                        Image(systemName: symbol(tab))
+                            .font(.system(size: 28))
+                            .frame(width: 40)
+                        if open {
+                            Text(tab.rawValue)
+                                .font(.system(size: 27, weight: .semibold))
+                                .lineLimit(1)
+                                .fixedSize()
+                        }
+                    }
+                    .foregroundStyle(focused == .tab(tab) ? Theme.bg : (nav.tab == tab ? Theme.accent : Theme.muted))
                 }
                 .buttonStyle(TVRowButtonStyle(selected: nav.tab == tab))
                 .focused($focused, equals: .tab(tab))
-                .frame(width: inner, alignment: .leading)
+                .frame(width: open ? openWidth - 24 : inner, alignment: .leading)
             }
           }
           .frame(maxHeight: .infinity, alignment: .center)
@@ -445,9 +458,12 @@ struct TVRail: View {
         .padding(.horizontal, 12)
         .padding(.top, 8)
         .padding(.bottom, TVLayout.margin)
-        .frame(width: TVLayout.rail, alignment: .leading)
+        .frame(width: open ? openWidth : TVLayout.rail, alignment: .leading)
         .frame(maxHeight: .infinity, alignment: .top)
         .background(Theme.bg)
+        .overlay(alignment: .trailing) {
+            if open { Rectangle().fill(Theme.border).frame(width: 2) }
+        }
         .focusSection()
         // Coming onto the rail lands on the tab you're on (so it doesn't switch by accident).
         .defaultFocus($focused, .tab(nav.tab), priority: .userInitiated)

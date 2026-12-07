@@ -205,7 +205,7 @@ struct GuideView: View {
     private var categoryList: some View {
         VStack(alignment: .leading, spacing: 12) {
             Toggle(isOn: $grouped) {
-                Text("Auto-Group")
+                Text("Group Categories")
                     .font(.system(size: 12, weight: .medium))
                     .foregroundStyle(Theme.soft)
             }

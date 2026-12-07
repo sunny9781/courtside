@@ -46,9 +46,10 @@ struct IOSSettingsView: View {
         }
     }
 
-    /// 3.26: Settings › Hidden › Hide adult content; the lists are filtered again when it changes.
+    /// 3.26: Settings › Hidden › Adult content (3.37: on = shown, off = hidden; the pref still says "hide");
+    /// the lists are filtered again when it changes.
     private var adultBinding: Binding<Bool> {
-        Binding(get: { hideAdultContent }, set: { hideAdultContent = $0; model.adultContentChanged() })
+        Binding(get: { !hideAdultContent }, set: { hideAdultContent = !$0; model.adultContentChanged() })
     }
 
     var body: some View {
@@ -131,7 +132,7 @@ struct IOSSettingsView: View {
                 } header: {
                     Text("Sports")
                 } footer: {
-                    Text("Tap a sport for its leagues. Switch one off to hide it; the heart keeps it first on Home.")
+                    Text("Tap a sport for its leagues. Switch one off to hide it; the heart keeps it first on the Sports tab.")
                 }
                 }
 
@@ -144,11 +145,11 @@ struct IOSSettingsView: View {
 
                 if section == .hidden {
                 Section {
-                    Toggle("Hide adult content", isOn: adultBinding)
+                    Toggle("Adult content", isOn: adultBinding)
                 } header: {
                     Text("Adult content")
                 } footer: {
-                    Text("On: adult categories and channels stay out of the EPG, game streams and search.")
+                    Text("Off: adult categories and channels stay out of the EPG, game streams, search, Movies and TV Shows. On: they show.")
                 }
 
                 // Categories and channels hidden in the EPG.

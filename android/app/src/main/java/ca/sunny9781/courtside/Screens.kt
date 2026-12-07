@@ -39,6 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
@@ -396,12 +397,15 @@ fun Shell(model: AppModel) {
     }
 }
 
-/** How wide the rail down the left edge is (icons only; it never opens out over the page). */
+/** How wide the rail down the left edge is (icons only), and how wide it opens over the page while it has focus. */
 val RAIL_WIDTH = 56.dp
+private val RAIL_OPEN = 190.dp
 
 /**
- * The tabs (Home, EPG, Settings) down the left edge, where every move starts: left from a left panel lands on it,
- * right goes back into the page's left panel. Icons only (2.38), so it never covers the player in the corner. Moving through the tabs doesn't switch the page;
+ * The tabs (Sports, EPG, Settings) down the left edge, where every move starts: left from a left panel lands on it,
+ * right goes back into the page's left panel. Icons only (2.38) until it has focus; then it opens over the page with
+ * each tab's name (3.37, Sunny), every row the same width so Down stays in the rail. The page doesn't move (no
+ * animation: cheap on slow boxes). Moving through the tabs doesn't switch the page;
  * clicking a tab, or pressing right on it, shows it. Connections and the EPG time sit at the bottom, then the update
  * button (an icon: download when an update is out, a check after checking).
  */
@@ -434,7 +438,12 @@ fun NavRail(model: AppModel) {
         intoPage(changed)
     }
     // The three tabs in the middle of the screen's height (2.36); the status and the update button at the bottom.
-    Box(Modifier.width(RAIL_WIDTH).fillMaxHeight().background(Theme.bg)
+    val open = model.tabsFocused
+    Box(Modifier.width(if (open) RAIL_OPEN else RAIL_WIDTH).fillMaxHeight().background(Theme.bg)
+        .then(if (open) Modifier.drawBehind {
+            drawRect(Theme.border, topLeft = androidx.compose.ui.geometry.Offset(size.width - 1.dp.toPx(), 0f),
+                size = androidx.compose.ui.geometry.Size(1.dp.toPx(), size.height))
+        } else Modifier)
         .onFocusChanged {
             model.tabsFocused = it.hasFocus
             if (!it.hasFocus) focusedItem = null
@@ -454,14 +463,20 @@ fun NavRail(model: AppModel) {
                 onFocus = { focusedItem = tab },
                 modifier = Modifier.fillMaxWidth().tracked(tabs, tab)) { focused ->
                 val color = if (focused) Theme.bg else if (model.tab == tab) Theme.accent else Theme.muted
-                Box(Modifier.fillMaxWidth().height(40.dp), contentAlignment = Alignment.Center) {
-                    Icon(when (tab) { Tab.HOME -> CourtIcon; Tab.EPG -> Icons.AutoMirrored.Filled.ListAlt; Tab.MOVIES -> Icons.Filled.Movie; Tab.SHOWS -> Icons.Filled.VideoLibrary; Tab.SETTINGS -> Icons.Filled.Tune },
-                        tab.title, tint = color, modifier = Modifier.size(20.dp))
+                val icon = when (tab) { Tab.HOME -> CourtIcon; Tab.EPG -> Icons.AutoMirrored.Filled.ListAlt; Tab.MOVIES -> Icons.Filled.Movie; Tab.SHOWS -> Icons.Filled.VideoLibrary; Tab.SETTINGS -> Icons.Filled.Tune }
+                if (open) Row(Modifier.fillMaxWidth().height(40.dp).padding(start = 10.dp), verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Icon(icon, null, tint = color, modifier = Modifier.size(20.dp))
+                    Label(tab.title, size = 14.sp, weight = FontWeight.SemiBold, color = color)
+                }
+                else Box(Modifier.fillMaxWidth().height(40.dp), contentAlignment = Alignment.Center) {
+                    Icon(icon, tab.title, tint = color, modifier = Modifier.size(20.dp))
                 }
             }
         }
       }
-      Column(Modifier.fillMaxWidth().align(Alignment.BottomStart), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+      // The status and the update button keep the closed rail's width when it opens.
+      Column(Modifier.width(RAIL_WIDTH - 16.dp).align(Alignment.BottomStart), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         RailStatus(model)
         // The version is the update button: one click checks for a new version and installs it. When one has
         // already downloaded by itself it shows "Install update".

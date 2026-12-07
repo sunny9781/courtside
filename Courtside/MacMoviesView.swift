@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Movies and TV Shows on the Mac (3.35, like Android's TV layout): categories down the left (Auto-Group, Continue
+/// Movies and TV Shows on the Mac (3.35, like Android's TV layout): categories down the left (Group Categories, Continue
 /// watching, Search, then favourites, folders and categories A–Z), posters on the right, newest release first; a
 /// film's or show's page in their place. Right-click a category: Favourites, Move to folder, Hide.
 struct MacMoviesView: View {
@@ -41,7 +41,7 @@ struct MacMoviesView: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 2) {
                 Toggle(isOn: Binding(get: { grouped }, set: { grouped = $0; vod.groupingChanged() })) {
-                    Text("Auto-Group").font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.soft)
+                    Text("Group Categories").font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.soft)
                 }
                 .toggleStyle(.switch)
                 .controlSize(.small)

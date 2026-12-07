@@ -123,14 +123,14 @@ struct TVMoviesView: View {
                     .foregroundStyle(Theme.muted)
                     .padding(.leading, 22)
                     .padding(.bottom, 4)
-                // Auto-Group (like the EPG's): off lists every category A–Z (favourites still first).
+                // Group Categories (like the EPG's): off lists every category A–Z (favourites still first).
                 Button {
                     grouped.toggle()
                     vod.groupingChanged()
                 } label: {
                     HStack {
                         Image(systemName: "folder").frame(width: 34)
-                        Text("Auto-Group").font(.system(size: 24, weight: .semibold))
+                        Text("Group Categories").font(.system(size: 24, weight: .semibold))
                         Spacer()
                         Text(grouped ? "On" : "Off").font(.system(size: 22, weight: .bold))
                             .foregroundStyle(grouped ? Theme.accent : Theme.muted)

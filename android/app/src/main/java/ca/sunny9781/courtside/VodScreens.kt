@@ -184,9 +184,9 @@ fun MoviesScreen(model: AppModel, kind: VodKind) {
                 Label(if (kind == VodKind.MOVIE) "MOVIES" else "TV SHOWS", size = 11.sp, weight = FontWeight.SemiBold, color = Theme.muted,
                     modifier = Modifier.padding(start = 10.dp, top = 4.dp, bottom = 2.dp))
             }
-            // 3.14: Auto-Group, like the EPG's: off lists every category A–Z (favourites still first).
+            // 3.14: Group Categories, like the EPG's: off lists every category A–Z (favourites still first).
             item(key = "toggle") {
-                CategoryRow(side, "toggle", Icons.Filled.Layers, "Auto-Group", if (auto) "On" else "Off", false) {
+                CategoryRow(side, "toggle", Icons.Filled.Layers, "Group Categories", if (auto) "On" else "Off", false) {
                     model.settings.vodGrouped = !auto
                 }
             }
@@ -560,11 +560,11 @@ private fun PhoneMoviesHome(model: AppModel, kind: VodKind) {
                 RoundButton(Icons.Filled.Search, "Search", fill = Theme.card) { vod.selected = VodStore.SEARCH }
             }
         }
-        // 3.14: Auto-Group, like the EPG's.
+        // 3.14: Group Categories, like the EPG's.
         item {
             TouchChip(model.settings.vodGrouped, onClick = { model.settings.vodGrouped = !model.settings.vodGrouped }) { color ->
                 Icon(Icons.Filled.Layers, null, tint = color, modifier = Modifier.size(16.dp))
-                Label("Auto-Group", size = 14.sp, weight = FontWeight.SemiBold, color = color)
+                Label("Group Categories", size = 14.sp, weight = FontWeight.SemiBold, color = color)
             }
         }
         val recent = vod.recentOf(kind)

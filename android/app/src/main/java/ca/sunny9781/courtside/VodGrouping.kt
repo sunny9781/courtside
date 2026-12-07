@@ -190,7 +190,7 @@ object VodGrouping {
 
     private val byName = Comparator<VodCategory> { a, b -> NaturalOrder.compare(a.label.lowercase(), b.label.lowercase()) }
 
-    /** Auto-Group off: favourites, then every category A–Z. */
+    /** Group Categories off: favourites, then every category A–Z. */
     fun flat(cats: List<VodCategory>, favourites: Set<String>): Result {
         val (top, rest) = cats.partition { it.key in favourites }
         return Result(top.sortedWith(compareBy<VodCategory> { !isNewReleases(it.name) }.then(byName)), rest.sortedWith(byName).map { Row.Cat(it) })

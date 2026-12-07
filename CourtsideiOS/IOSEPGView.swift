@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// EPG: groups → categories → channels on a native navigation stack (swipe from the left edge to go back), with
-/// favourites first. Along the bottom: your favourite categories and channels, then Auto-Group and the filter.
+/// favourites first. Along the bottom: your favourite categories and channels, then Group Categories and the filter.
 /// Tap a channel to play it in the pinned player at the top; tap it again for full screen (swipe up/down flips
 /// through the category). The heart on a row adds it to (or removes it from) favourites.
 struct IOSEPGView: View {
@@ -113,7 +113,7 @@ struct IOSEPGView: View {
     // MARK: Favourites and filter
 
     /// At the bottom, in easy reach of the thumb: your favourites (categories, a line, then channels), then
-    /// Auto-Group and the filter box.
+    /// Group Categories and the filter box.
     private var bottomControls: some View {
         VStack(spacing: 8) {
             let cats = model.favoriteCategoryNodes
@@ -151,7 +151,7 @@ struct IOSEPGView: View {
             }
             HStack(spacing: 10) {
                 IOSChip(selected: grouped, action: { grouped.toggle() }) {
-                    Label("Auto-Group", systemImage: "square.stack.3d.up")
+                    Label("Group Categories", systemImage: "square.stack.3d.up").lineLimit(1)
                 }
                 HStack(spacing: 8) {
                     Image(systemName: "magnifyingglass").foregroundStyle(Theme.muted)

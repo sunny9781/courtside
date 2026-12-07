@@ -318,7 +318,7 @@ final class VodStore: ObservableObject {
         return result
     }
 
-    /// Auto-Group switched.
+    /// Group Categories switched.
     func groupingChanged() { grouped = [:]; objectWillChange.send() }
 
     /// `to` nil: back to automatic.

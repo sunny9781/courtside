@@ -150,7 +150,7 @@ struct SettingsView: View {
 
         case .hidden:
             panel("Sports and leagues") {
-                Text("Order of the sports on Home (you can also drag them there). Switch a sport or league off to hide it. Click a sport to see its leagues.")
+                Text("Order of the sports on the Sports tab (you can also drag them there). Switch a sport or league off to hide it. Click a sport to see its leagues.")
                     .font(.system(size: 12))
                     .foregroundStyle(Theme.muted)
                     .fixedSize(horizontal: false, vertical: true)
@@ -168,7 +168,7 @@ struct SettingsView: View {
             }
 
             panel("Adult content") {
-                setting("Hide adult content", "Leaves adult categories and channels out of the EPG, game streams and search. Turn off to show them.") {
+                setting("Adult content", "Off (the default) leaves adult categories and channels out of the EPG, game streams, search, Movies and TV Shows. On shows them.") {
                     Toggle("", isOn: adultBinding).toggleStyle(.switch).tint(Theme.accent)
                 }
             }
@@ -445,9 +445,10 @@ struct SettingsView: View {
         }
     }
 
-    /// 3.26: Settings › Hidden › Hide adult content; the lists are filtered again when it changes.
+    /// 3.26: Settings › Hidden › Adult content (3.37: on = shown, off = hidden; the pref still says "hide");
+    /// the lists are filtered again when it changes.
     private var adultBinding: Binding<Bool> {
-        Binding(get: { hideAdultContent }, set: { hideAdultContent = $0; model.adultContentChanged() })
+        Binding(get: { !hideAdultContent }, set: { hideAdultContent = !$0; model.adultContentChanged() })
     }
 
     /// One saved account's panel (3.34, as Android): its name, type and server, On/Off, then what goes with it.

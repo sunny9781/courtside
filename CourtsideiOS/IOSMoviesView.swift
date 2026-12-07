@@ -56,7 +56,7 @@ struct IOSMoviesView: View {
                         grouped.toggle()
                         vod.groupingChanged()
                     } label: {
-                        Label("Auto-Group", systemImage: grouped ? "folder.fill" : "folder")
+                        Label("Group Categories", systemImage: grouped ? "folder.fill" : "folder")
                     }
                 }
             }
