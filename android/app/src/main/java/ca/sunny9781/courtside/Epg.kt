@@ -757,6 +757,12 @@ internal object Guide {
         Sport.LACROSSE -> 0xFF2E5F7A; Sport.PICKLEBALL -> 0xFF687A16
     })
 
+    /** A programme colour in grey, as bright as the colour itself (3.42: ended shows in the guide). */
+    fun greyscale(c: androidx.compose.ui.graphics.Color): androidx.compose.ui.graphics.Color {
+        val l = 0.299f * c.red + 0.587f * c.green + 0.114f * c.blue
+        return androidx.compose.ui.graphics.Color(l, l, l, c.alpha)
+    }
+
     /** Channels whose sport can't be told still get a colour of their own (the same one every time), like UHF. */
     private val channelFills = longArrayOf(0xFF5B3A8C, 0xFF2C5D8A, 0xFF7A3B5E, 0xFF2F6F6A, 0xFF6E5320, 0xFF3E5C2E, 0xFF803A2A, 0xFF46508A)
 
@@ -923,25 +929,26 @@ internal fun GuideRow(model: AppModel, channel: Channel, playing: Boolean, start
                     val ended = p.end <= now
                     val lit = focused && p.start <= at && p.end > at
                     val elapsed = ((now - s) * perMs).coerceIn(0f, width)
-                    // 3.41 (Sunny): what's on now pops out (full colour, a light edge, bright title); what has ended
-                    // or is still to come is dulled toward the card colour, ended the most.
+                    // 3.41 (Sunny): what's on now pops out (full colour, a light edge, bright title); what is still to
+                    // come is dulled toward the card colour. 3.42: what has ended stays a full block, in greyscale
+                    // (its sport colour's own brightness), so it doesn't read as empty space.
                     val sport = Guide.fill(p.title, channel, model.games)
                     val fill = when {
                         lit -> Theme.text
                         isNow -> sport
-                        ended -> androidx.compose.ui.graphics.lerp(Theme.card, sport, 0.18f)
+                        ended -> Guide.greyscale(sport)
                         else -> androidx.compose.ui.graphics.lerp(Theme.card, sport, 0.32f)
                     }
                     val sub = when {
                         lit -> androidx.compose.ui.graphics.Color(0xFF4A4F5C)
                         isNow -> androidx.compose.ui.graphics.Color.White.copy(alpha = 0.85f)
-                        ended -> Theme.muted.copy(alpha = 0.55f)
+                        ended -> Theme.muted
                         else -> Theme.muted.copy(alpha = 0.8f)
                     }
                     val titleColor = when {
                         lit -> Theme.bg
                         isNow -> androidx.compose.ui.graphics.Color.White
-                        ended -> Theme.muted.copy(alpha = 0.6f)
+                        ended -> Theme.soft.copy(alpha = 0.7f)
                         else -> Theme.soft.copy(alpha = 0.75f)
                     }
                     // What's playing: an orange outline (the colour of the time line) around its channel and show.
