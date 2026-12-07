@@ -74,7 +74,7 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
-        Release(version: "3.37", date: "2026-12-07", time: "02:30", title: "Sports tab, side menu names, tidier Tips", changes: [
+        Release(version: "3.38", date: "2026-12-07", time: "02:45", title: "Sports tab, side menu names, tidier Tips", changes: [
             Change(text: "The Home tab is now called Sports.", apps: everywhere),
             Change(text: "On TV, the side menu opens while you're on it, showing each tab's name (Sports, EPG, Movies, TV Shows, Settings) next to its icon, and folds back to icons when you move into the page.", apps: tvAndroid),
             Change(text: "On TV, Settings › Tips moves a whole panel at a time instead of line by line.", apps: tvAndroid),
@@ -83,6 +83,9 @@ enum Changelog {
             Change(text: "Settings › Hidden › \"Hide adult content\" is now \"Adult content\": off (the default) hides it, on shows it. Your choice carries over.", apps: everywhere),
             Change(text: "Auto-Group in the EPG, Movies and TV Shows is now called Group Categories.", apps: everywhere),
         ], titleApps: tvAndroid),
+        Release(version: "3.37", date: "2026-12-07", time: "02:05", title: "Smooth turning on iPhone", changes: [
+            Change(text: "Turning the phone sideways or back no longer stretches the picture for a moment: it grows or shrinks evenly with the turn, and full screen is simply there once the phone is sideways instead of sliding up after.", apps: ios),
+        ]),
         Release(version: "3.36", date: "2026-12-06", time: "22:44", title: "Multiview: up to 4 streams", changes: [
             Change(text: "Multiview holds up to four streams: two side by side, three or four in a 2×2 grid. Add stream opens recently watched streams, live games, favourite channels and every channel category; your pick joins as a new tile and nothing else closes. Your plan's connection limit still applies.", apps: all),
             Change(text: "Hold select on a tile: another stream of its game, Replace with any game or channel, Add another stream, or Remove tile. With three or four, Remove takes out just that tile and the rest play on.", apps: tv),

@@ -34,7 +34,7 @@ Read this at the start of a session. Keep it short and current.
 - Scores still come from ESPN directly during closed testing; plan: move them behind our own small server and switch
   that to a licensed API before production. Full plan: claude.ai project doc `claude/gridlinetv-plan.md`.
 
-## 3.37 Sports tab, rail names, Tips, renames (all apps, Sunny 2026-12-07)
+## 3.38 Sports tab, rail names, Tips, renames (all apps, Sunny 2026-12-07)
 - Home tab is called Sports everywhere (Android `Tab.HOME` title, `TVTab.home` raw value, Mac TopTab, iOS tabItem,
   Tips group titles and settings texts). Code names (`Tab.HOME`, `.home`, HomeView) unchanged.
 - TV rails open while focused (undoes 2.36/2.38 icons-only, Sunny asked): Android `NavRail` 56 → 190 dp when
