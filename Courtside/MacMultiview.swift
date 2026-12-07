@@ -37,7 +37,7 @@ struct MacMultiviewView: View {
         .background(Color.black)
         .disabled(mv.leaving)
         .animation(.easeOut(duration: 0.25), value: mv.big)
-        .onReceive(Timer.publish(every: 1, on: .main, in: .common).autoconnect()) { _ in mv.tick(model: model) }
+        .everySecond { mv.tick(model: model) }
         .background {
             // Keys: Esc leaves, 1 to 4 pick a tile (like clicking it).
             Group {

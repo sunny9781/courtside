@@ -29,11 +29,31 @@ object Espn {
         }
     }
 
-    /** Every league at once; a league that fails is skipped. Also returns each league's logo. */
+    /** Each league's last download: when, for which sports day, and what came back. */
+    private val recent = java.util.concurrent.ConcurrentHashMap<String, Triple<Long, String, Pair<List<Game>, String?>>>()
+
+    private fun sportsDay(now: Long): String = SimpleDateFormat("yyyyMMdd", Locale.US)
+        .apply { timeZone = TimeZone.getTimeZone("America/New_York") }.format(Date(now - 5 * 3600_000L))
+
+    /** Every league at once; a league that fails keeps its last result for the day (else it's skipped). Also returns each league's logo. */
     suspend fun schedule(leagues: List<League>, now: Long = System.currentTimeMillis()): Pair<List<Game>, Map<String, String>> =
         coroutineScope {
+            val day = sportsDay(now)
             val results = leagues.map { league ->
-                async(Dispatchers.IO) { runCatching { leagueSchedule(league, now) }.getOrNull()?.let { league.id to it } }
+                async(Dispatchers.IO) {
+                    // A quiet league (nothing live or starting within 15 min) is reused for up to 5 min, so the
+                    // minute poll during a live game fetches a few leagues, not all of them (slow TVs, ESPN load).
+                    val kept = recent[league.id]?.takeIf { (at, d, r) ->
+                        d == day && now - at < 290_000 && r.first.none { g ->
+                            g.state == GameState.LIVE || (g.state == GameState.UPCOMING && (g.start ?: Long.MAX_VALUE) < now + 15 * 60_000L)
+                        }
+                    }
+                    if (kept != null) return@async league.id to kept.third
+                    runCatching { leagueSchedule(league, now) }.getOrNull()?.let {
+                        recent[league.id] = Triple(now, day, it)
+                        league.id to it
+                    } ?: recent[league.id]?.takeIf { it.second == day }?.let { league.id to it.third }
+                }
             }.awaitAll().filterNotNull()
             val games = results.flatMap { it.second.first }.sortedBy { it.start ?: Long.MAX_VALUE }
             val logos = results.mapNotNull { (id, r) -> r.second?.let { id to it } }.toMap()

@@ -12,6 +12,7 @@ object Adult {
 
     fun matches(name: String): Boolean {
         var n = name.lowercase()
+        if (words.none { n.contains(it) }) return false
         for (e in exceptions) n = n.replace(e, "")
         return words.any { n.contains(it) }
     }

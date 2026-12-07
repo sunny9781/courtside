@@ -119,7 +119,7 @@ struct TVPlayerView: View {
             tried = [item.channel.id]
             start()
         }
-        .onReceive(Timer.publish(every: 1, on: .main, in: .common).autoconnect()) { _ in
+        .everySecond {
             checkForStall()
         }
         .onChange(of: item.channel.id) {

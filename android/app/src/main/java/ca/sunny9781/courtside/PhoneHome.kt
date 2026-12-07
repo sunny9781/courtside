@@ -217,7 +217,7 @@ private fun LeagueChips(model: AppModel, sport: Sport) {
 
 @Composable
 private fun GameList(model: AppModel, selection: HomeSelection, sport: Sport?, columns: Int = 2) {
-    val sections = when (selection) {
+    val sections by remember(selection) { derivedStateOf { when (selection) {
         // Finished games are under Finished (2.45), not here.
         is HomeSelection.OfSport -> model.leagues(selection.sport).mapNotNull { l ->
             val g = model.gamesIn(l.id).filter { it.state != GameState.FINISHED }
@@ -231,7 +231,7 @@ private fun GameList(model: AppModel, selection: HomeSelection, sport: Sport?, c
             if (g.isEmpty()) null else Sec(l.id, l, phoneSorted(g))
         }
         else -> emptyList()
-    }
+    } } }
     // NFL RedZone (2.41): a card that opens a game screen of its channels, while an NFL game is live.
     val nflLive = (sport == Sport.FOOTBALL) && model.gamesIn("nfl").any { it.state == GameState.LIVE }
     val redZone = if (nflLive) model.redZoneGame() else null
@@ -363,11 +363,13 @@ fun tapChannel(model: AppModel, channel: Channel, lineup: List<Channel>, gameTit
 /** A sport with channels instead of scores (pickleball): its channels under a heading per category. */
 @Composable
 private fun SportChannelList(model: AppModel, sport: Sport) {
-    val games = model.channelSportGames(sport)
-    val channels = games.flatMap { model.streams(it.id) }.map { it.channel }.distinctBy { it.id }
-        .sortedWith(compareBy({ !it.name.lowercase().contains(sport.title.lowercase()) }, { it.name }))
-    val byCategory = channels.groupBy { it.categoryName.ifEmpty { "Other" } }
-    val lineup = byCategory.values.flatten()
+    val channels by remember(sport) { derivedStateOf {
+        val title = sport.title.lowercase()
+        model.channelSportGames(sport).flatMap { model.streams(it.id) }.map { it.channel }.distinctBy { it.id }
+            .sortedWith(compareBy({ !it.name.lowercase().contains(title) }, { it.name }))
+    } }
+    val byCategory = remember(channels) { channels.groupBy { it.categoryName.ifEmpty { "Other" } } }
+    val lineup = remember(byCategory) { byCategory.values.flatten() }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(vertical = 12.dp)) {
         item(key = "status") { HomeStatus(model) }
         if (channels.isEmpty()) item(key = "none") {

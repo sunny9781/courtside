@@ -16,6 +16,7 @@ struct TVGameView: View {
     let gameID: String
 
     private var game: Game? { model.game(gameID) }
+    @State private var memo = StreamSections.Memo()
 
     private var allStreams: [StreamMatch] {
         let all = model.matches[gameID] ?? []
@@ -24,7 +25,7 @@ struct TVGameView: View {
 
     private var listing: StreamSections.Result {
         guard let game else { return .empty }
-        return StreamSections.build(allStreams, league: game.league,
+        return memo.build(allStreams, league: game.league,
                                    measured: model.measuredQuality, fps: model.measuredFrameRate,
                                    hdr: model.measuredHDR, audio: model.measuredAudio)
     }

@@ -123,17 +123,17 @@ struct IOSGamesList: View {
         // iPhone/iPad any more).
         case .sport(let sport):
             return model.leagues(for: sport).compactMap { league in
-                let games = model.games.filter { $0.league.id == league.id }
+                let games = model.games(inLeague: league.id)
                 return games.isEmpty ? nil
                     : GameSection(id: league.id, title: league.name, symbol: nil, league: league, games: sortedGames(games))
             }
         case .league(let id):
             guard let league = League.all.first(where: { $0.id == id }) else { return [] }
             return [GameSection(id: id, title: league.name, symbol: nil, league: league,
-                                games: sortedGames(model.games.filter { $0.league.id == id }))]
+                                games: sortedGames(model.games(inLeague: id)))]
         case .finished(let sport):
             return model.leagues(for: sport).compactMap { league in
-                let games = model.games.filter { $0.league.id == league.id && $0.state == .finished }
+                let games = model.games(inLeague: league.id).filter { $0.state == .finished }
                 return games.isEmpty ? nil
                     : GameSection(id: league.id, title: league.name, symbol: nil, league: league, games: sortedGames(games))
             }
@@ -356,7 +356,7 @@ struct IOSGamesList: View {
         // Always the same order: All, then the most popular league first (NBA, WNBA, NCAA...).
         let ordered = leagues
         ForEach(ordered.reversed()) { league in
-            let count = model.games.filter { $0.league.id == league.id && $0.state != .finished }.count
+            let count = model.games(inLeague: league.id).filter { $0.state != .finished }.count
             IOSChip(selected: nav.homeSelection == .league(league.id), action: { nav.homeSelection = .league(league.id) }) {
                 HStack(spacing: 6) {
                     IOSLeagueLogo(league: league, size: 18)
@@ -417,7 +417,7 @@ struct IOSGamesList: View {
                     Text("All")
                 }
                 ForEach(ordered) { league in
-                    let count = model.games.filter { $0.league.id == league.id && $0.state != .finished }.count
+                    let count = model.games(inLeague: league.id).filter { $0.state != .finished }.count
                     IOSChip(selected: nav.homeSelection == .league(league.id), action: { nav.homeSelection = .league(league.id) }) {
                         HStack(spacing: 6) {
                             IOSLeagueLogo(league: league, size: 18)

@@ -24,8 +24,6 @@ class MainActivity : ComponentActivity() {
     private fun shot(intent: android.content.Intent?) {
         if (!BuildConfig.DEBUG) return
         val screen = intent?.getStringExtra("shot") ?: return
-        // Screenshots show the full app, even on the emulator (which counts as a slow TV and would start in Lite mode).
-        model.settings.lite = false
         lifecycleScope.launch {
             if (!model.isDemo) model.signIn(Demo.creds)
             when (screen) {
@@ -120,7 +118,6 @@ class MainActivity : ComponentActivity() {
             model.notice = "${BuildConfig.APP_NAME} closed unexpectedly last time: $first"
             crashFile.renameTo(java.io.File(filesDir, "crash-last.txt"))
         }
-        Perf.settings = model.settings
         // Logos: a small memory cache and no fade-in animation (cheap on low-power TVs).
         coil.Coil.setImageLoader(coil.ImageLoader.Builder(this)
             .memoryCache { coil.memory.MemoryCache.Builder(this).maxSizePercent(0.08).build() }

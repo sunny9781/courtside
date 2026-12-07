@@ -33,7 +33,10 @@ final class AppModel: ObservableObject {
     /// Goes up whenever `channelsByCategory` changes, so screens can keep their own lists until then (2.28).
     private(set) var channelsVersion = 0
     @Published var channelByID: [Int: Channel] = [:]
-    @Published var games: [Game] = []
+    @Published var games: [Game] = [] { didSet { gamesByLeague = Dictionary(grouping: games, by: \.league.id) } }
+    /// 3.37: `games` by league, kept with it, so Home's sections don't filter every game once per league per redraw.
+    private(set) var gamesByLeague: [String: [Game]] = [:]
+    func games(inLeague id: String) -> [Game] { gamesByLeague[id] ?? [] }
     /// Every game fetched, including leagues switched off in Settings.
     private var allGames: [Game] = []
     @Published var leagueLogos: [String: URL] = [:]
@@ -844,8 +847,13 @@ final class AppModel: ObservableObject {
     }
 
     /// `timed`: after a channel or guide download, how long it took goes in the connection log.
+    private var rematchGeneration = 0
     func rematch(timed: Bool = false) async {
         guard !DemoData.isOn else { return }   // sample data comes with its own matches
+        // 3.37: several runs can overlap (scores, guide, broadcasts); only the newest one's result is kept, so a slow
+        // older run can't overwrite newer matches or games.
+        rematchGeneration += 1
+        let generation = rematchGeneration
         let started = Date()
         let idx = indexed
         // Guide-built events (pickleball) are rebuilt below, so they're left out of the normal matching.
@@ -870,8 +878,11 @@ final class AppModel: ObservableObject {
             guideGames += found.games
             allMatches.merge(found.matches) { _, new in new }
         }
+        guard generation == rematchGeneration else { return }
         if !guideGames.isEmpty || games.contains(where: { $0.id.hasPrefix("guide-") }) {
-            games = (gs + guideGames).sorted { ($0.start ?? .distantFuture) < ($1.start ?? .distantFuture) }
+            // The current schedule games (scores may have ticked over while matching), plus the guide's events.
+            let current = games.filter { !$0.id.hasPrefix("guide-") }
+            games = (current + guideGames).sorted { ($0.start ?? .distantFuture) < ($1.start ?? .distantFuture) }
         }
         // NFL RedZone's channels, as the streams of its own game screen (2.41).
         allMatches[Game.redZoneID] = redZoneMatches(measured: measured)
@@ -1099,8 +1110,12 @@ final class AppModel: ObservableObject {
         do {
             try await XtreamClient(creds: creds).downloadGuide(to: file) { read, total in
                 Task { @MainActor [weak self] in
-                    self?.guideMegabytes = Int(read / 1_048_576)
-                    self?.guideProgress = total > 0 ? min(1, Double(read) / Double(total)) : nil
+                    guard let self else { return }
+                    // Every chunk reports here: only a new whole MB or percent redraws (was every chunk, every view).
+                    let mb = Int(read / 1_048_576)
+                    let p: Double? = total > 0 ? (min(1, Double(read) / Double(total)) * 100).rounded(.down) / 100 : nil
+                    if mb != self.guideMegabytes { self.guideMegabytes = mb }
+                    if p != self.guideProgress { self.guideProgress = p }
                 }
             }
             guideReading = true

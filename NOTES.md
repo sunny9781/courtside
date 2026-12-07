@@ -34,6 +34,19 @@ Read this at the start of a session. Keep it short and current.
 - Scores still come from ESPN directly during closed testing; plan: move them behind our own small server and switch
   that to a licensed API before production. Full plan: claude.ai project doc `claude/gridlinetv-plan.md`.
 
+## 3.39 Deep dive: speed on slow TVs (all apps, Sunny 2026-12-07)
+- Android: favourites checked against sets cached by the saved text (`isFavoriteChannel/Category`); `updateGames`
+  doesn't republish an unchanged list (Guide.team cache and HomeIndex survive score polls); Home sections and
+  channel-sport lists are `remember(key){ derivedStateOf{} }`; hidden EPG stops its minute clock (`shown`);
+  `applyFilters` runs on Default; VOD search debounced on Default; `Espn.recent` reuses a quiet league (nothing live
+  or within 15 min) for 290 s and keeps a failed league's last result for the sports day; guide sends User-Agent;
+  NowPlayingBar ticks each minute; TvButton scale layer only when focusedScale != 1.
+- Apple: PlaybackController / AVEngine status, resolution, fps, audio, HDR, aspect publish only on change (willSet +
+  objectWillChange); DownloadWatcher reports per 256 KB and the model only on a new MB/percent; `StreamSections.Memo`
+  in the game screens; `AppModel.games(inLeague:)` (gamesByLeague kept in games' didSet); `rematchGeneration` drops
+  stale overlapping rematch results; `View.everySecond` replaces `onReceive(Timer.publish…)` in bodies; LogoCache
+  retries failures after 5 min.
+
 ## 3.38 Sports tab, rail names, Tips, renames (all apps, Sunny 2026-12-07)
 - Home tab is called Sports everywhere (Android `Tab.HOME` title, `TVTab.home` raw value, Mac TopTab, iOS tabItem,
   Tips group titles and settings texts). Code names (`Tab.HOME`, `.home`, HomeView) unchanged.
@@ -392,9 +405,9 @@ Sports IPTV app for Xtream Codes providers. Repo `sunny9781/courtside` (public).
   moved for 10 s (2.10; 60 s in 2.5) and never skips to another stream (`onRepeatedFreezing` no longer fires). A stream that had shown a
   picture and then errors/ends is reopened (same URL, every 3 s, up to 2 min, shown as buffering); one that never
   showed a picture fails as before. Switching streams only with the opt-in auto-switch setting.
-- Android Lite mode (1.94): Settings › Lite mode section, only when `settings.slowDevice` (not NVIDIA). Master switch
-  plus one Flag per option, least → most effect: liteSettle (350 ms), liteFoldFinished, liteNoLogos, liteNoScores,
-  liteNoAutoplay, liteNoCorner. Defaults follow the old `lite` pref. Drawing code reads them via `Perf` (settings ref).
+- Android Lite mode (1.94) was removed in 3.39 (Sunny: "we can safely get rid of lite mode"): no Settings section, no
+  `Perf`, no lite* flags (old prefs just sit unused). `settings.slowDevice` (TV, not NVIDIA) stays: multiview max 2
+  tiles, 720p-first tile picks, multiview default off. Don't bring Lite back; make slow paths faster instead.
 - Android streams open TS first (HLS fallback): HLS made the provider count extra connections while flipping.
 - Android full screen always uses SurfaceView (no HDR switch; the TV's Match content setting decides HDR). The video
   renderer forces a fresh decoder on every surface change (handover garbled 4K on Chromecast).

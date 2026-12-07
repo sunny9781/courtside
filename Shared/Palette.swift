@@ -85,8 +85,9 @@ final class LogoCache {
     static let shared = LogoCache()
     private let memory = NSCache<NSURL, LogoPlatformImage>()
     private var loading: [URL: Task<LogoPlatformImage?, Never>] = [:]
-    /// Addresses that failed this session: not tried again until the next launch.
-    private var failed: Set<URL> = []
+    /// Addresses that failed, and when: tried again after 5 minutes (3.37; a network blip as the Apple TV wakes
+    /// used to leave logos blank until the next launch).
+    private var failed: [URL: Date] = [:]
     private let session: URLSession = {
         let config = URLSessionConfiguration.default
         config.urlCache = URLCache(memoryCapacity: 4 << 20, diskCapacity: 30 << 20,
@@ -101,11 +102,14 @@ final class LogoCache {
     init() { memory.countLimit = 400 }
 
     func cached(_ url: URL) -> LogoPlatformImage? { memory.object(forKey: url as NSURL) }
-    func hasFailed(_ url: URL) -> Bool { failed.contains(url) }
+    func hasFailed(_ url: URL) -> Bool {
+        guard let at = failed[url] else { return false }
+        return Date().timeIntervalSince(at) < 300
+    }
 
     func load(_ url: URL) async -> LogoPlatformImage? {
         if let image = cached(url) { return image }
-        if failed.contains(url) { return nil }
+        if hasFailed(url) { return nil }
         if let task = loading[url] { return await task.value }
         let session = self.session
         let task = Task<LogoPlatformImage?, Never> {
@@ -116,7 +120,7 @@ final class LogoCache {
         loading[url] = task
         let image = await task.value
         loading[url] = nil
-        if let image { memory.setObject(image, forKey: url as NSURL) } else { failed.insert(url) }
+        if let image { memory.setObject(image, forKey: url as NSURL); failed[url] = nil } else { failed[url] = Date() }
         return image
     }
 }
@@ -148,6 +152,20 @@ struct SmallLogoImage<Placeholder: View>: View {
             guard image == nil, let small, let url else { return }
             if let found = await LogoCache.shared.load(small) { image = found; return }
             if small != url, let full = await LogoCache.shared.load(url) { image = full }
+        }
+    }
+}
+
+extension View {
+    /// Runs `action` once a second while the view is on screen (3.37). Replaces `onReceive(Timer.publish…)` in
+    /// `body`, which started a new timer on every redraw (so the player's stall check could keep being put off).
+    func everySecond(_ action: @escaping @MainActor () -> Void) -> some View {
+        task {
+            while !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: 1_000_000_000)
+                if Task.isCancelled { break }
+                await MainActor.run { action() }
+            }
         }
     }
 }

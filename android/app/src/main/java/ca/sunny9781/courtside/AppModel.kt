@@ -97,7 +97,11 @@ class AppModel(app: Application) : AndroidViewModel(app) {
      */
     private fun updateGames(list: List<Game>) {
         val old = games.associateBy { it.id }
-        games = list.map { n -> old[n.id]?.takeIf { it == n } ?: n }
+        val next = list.map { n -> old[n.id]?.takeIf { it == n } ?: n }
+        // Nothing changed (most score polls between plays): keep the same list, so Home, the guide's team lookups
+        // and everything else reading `games` aren't rebuilt for nothing.
+        if (next.size == games.size && next.indices.all { next[it] === games[it] }) return
+        games = next
     }
     private var allGames: List<Game> = emptyList()
     /** Canadian, UK and European broadcasters from the official schedules and the rights table (BroadcastSources). */
@@ -256,7 +260,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     fun cameBack() {
         onScreen = true
         refreshIfDue()
-        if (System.currentTimeMillis() - lastScores > 60_000 && !settings.liteNoScores && allGames.isNotEmpty()) {
+        if (System.currentTimeMillis() - lastScores > 60_000 && allGames.isNotEmpty()) {
             lastScores = System.currentTimeMillis()
             viewModelScope.launch { runCatching { loadScores() } }
         }
@@ -305,8 +309,21 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     // EPG favourites (listed first). Categories by id: a provider category, or a "__node:" group.
     val favoriteChannelIds: List<Int> get() = settings.favoriteChannels.split(",").mapNotNull { it.toIntOrNull() }
     val favoriteCategoryIds: List<String> get() = settings.favoriteCategories.split("\n").filter { it.isNotEmpty() }
-    fun isFavoriteChannel(id: Int) = id in favoriteChannelIds
-    fun isFavoriteCategory(id: String) = id in favoriteCategoryIds
+    // Every EPG row asks whether it's a favourite: sets kept against the saved text, not split again for each row.
+    private var favChannelsFor: String? = null
+    private var favChannelSet: Set<Int> = emptySet()
+    private var favCategoriesFor: String? = null
+    private var favCategorySet: Set<String> = emptySet()
+    fun isFavoriteChannel(id: Int): Boolean {
+        val raw = settings.favoriteChannels
+        if (raw !== favChannelsFor) { favChannelSet = favoriteChannelIds.toSet(); favChannelsFor = raw }
+        return id in favChannelSet
+    }
+    fun isFavoriteCategory(id: String): Boolean {
+        val raw = settings.favoriteCategories
+        if (raw !== favCategoriesFor) { favCategorySet = favoriteCategoryIds.toSet(); favCategoriesFor = raw }
+        return id in favCategorySet
+    }
     fun toggleFavoriteChannel(id: Int) {
         val list = favoriteChannelIds
         settings.favoriteChannels = (if (id in list) list - id else list + id).joinToString(",")
@@ -449,7 +466,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             androidx.compose.runtime.snapshotFlow { behindFullScreen }.collect { quiet ->
                 if (quiet || !missedWhileFull) return@collect
                 missedWhileFull = false
-                if (!settings.liteNoScores) { lastScores = System.currentTimeMillis(); runCatching { loadScores() } }
+                lastScores = System.currentTimeMillis(); runCatching { loadScores() }
                 if (pinned != null || nowPlaying != null) refreshAccount()
             }
         }
@@ -696,8 +713,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 val soon = System.currentTimeMillis() + 15 * 60_000L
                 val busy = allGames.any { it.state == GameState.LIVE || (it.state == GameState.UPCOMING && (it.start ?: Long.MAX_VALUE) < soon) }
                 if (!busy && System.currentTimeMillis() - lastScores < 290_000) continue
-                // Lite mode: no live scores. Today's games are fetched when the app opens, and not again.
-                if (!settings.liteNoScores) { lastScores = System.currentTimeMillis(); runCatching { loadScores() } }
+                lastScores = System.currentTimeMillis(); runCatching { loadScores() }
                 // While something plays, the connection count is checked each minute too.
                 if (pinned != null || nowPlaying != null) refreshAccount()
             }
@@ -850,19 +866,27 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         val hiddenCats = hiddenCategoryIds.toSet()
         val hiddenChans = hiddenChannelIds.toSet()
         val noAdult = settings.hideAdultContent
-        val cats = rawCategories.filter { it.id !in hiddenCats && !(noAdult && Adult.matches(it.name)) }
-        val kept = cats.map { it.id }.toSet()
-        val list = rawChannels.filter { it.categoryId in kept && it.id !in hiddenChans && !(noAdult && Adult.matches(it.name)) }
-        // Hidden groups ("__node:" ids) leave the tree; their categories stay wherever else they're listed.
-        fun prune(nodes: List<CategoryGrouping.Node>): List<CategoryGrouping.Node> =
-            nodes.filter { it.id !in hiddenCats }.map { if (it.isGroup) it.copy(children = prune(it.children)) else it }
-        val tree = withContext(Dispatchers.Default) { prune(CategoryGrouping.build(cats)) }
-        categories = cats
-        categoryTree = tree
-        channels = list
-        channelsByCategory = list.groupBy { it.categoryId }
-        channelById = list.associateBy { it.id }
-        indexed = withContext(Dispatchers.Default) { list.map { Matcher.Indexed(it) } }
+        val rawCats = rawCategories
+        val rawChans = rawChannels
+        // All of it off the main thread: tens of thousands of channels on a big provider (slow on a Fire TV Stick).
+        class Filtered(val cats: List<ChannelCategory>, val tree: List<CategoryGrouping.Node>, val list: List<Channel>,
+            val byCat: Map<String, List<Channel>>, val byId: Map<Int, Channel>, val indexed: List<Matcher.Indexed>)
+        val f = withContext(Dispatchers.Default) {
+            val cats = rawCats.filter { it.id !in hiddenCats && !(noAdult && Adult.matches(it.name)) }
+            val kept = cats.map { it.id }.toSet()
+            val list = rawChans.filter { it.categoryId in kept && it.id !in hiddenChans && !(noAdult && Adult.matches(it.name)) }
+            // Hidden groups ("__node:" ids) leave the tree; their categories stay wherever else they're listed.
+            fun prune(nodes: List<CategoryGrouping.Node>): List<CategoryGrouping.Node> =
+                nodes.filter { it.id !in hiddenCats }.map { if (it.isGroup) it.copy(children = prune(it.children)) else it }
+            Filtered(cats, prune(CategoryGrouping.build(cats)), list, list.groupBy { it.categoryId }, list.associateBy { it.id },
+                list.map { Matcher.Indexed(it) })
+        }
+        categories = f.cats
+        categoryTree = f.tree
+        channels = f.list
+        channelsByCategory = f.byCat
+        channelById = f.byId
+        indexed = f.indexed
     }
 
     /** Settings › Adult content: live lists and Movies & Shows both follow it. */
@@ -990,13 +1014,15 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     fun game(id: String): Game? = games.firstOrNull { it.id == id } ?: if (id == REDZONE_ID) redZoneGame() else null
 
     private var redZoneMatchesFor: List<Channel>? = null
+    private var redZoneQualityFor: Map<Int, String>? = null
     private var redZoneMatchList: List<StreamMatch> = emptyList()
 
     /** The RedZone channels as streams (quality from the name, or as measured). */
     private fun redZoneMatches(): List<StreamMatch> {
         val rz = redZoneChannels()
-        if (redZoneMatchesFor !== rz) {
+        if (redZoneMatchesFor !== rz || redZoneQualityFor !== measuredQuality) {
             redZoneMatchesFor = rz
+            redZoneQualityFor = measuredQuality
             redZoneMatchList = rz.map { ch ->
                 val q = measuredQuality[ch.id]?.let { it to when (it) { "4K" -> 4; "1080p" -> 3; "720p", "HD" -> 2; else -> 1 } }
                     ?: Matcher.quality(Matcher.Indexed(ch).tokenSet)
@@ -1113,15 +1139,6 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     /** Plays in the player at the top. */
     fun pin(channel: Channel, gameTitle: String? = null, lineup: List<Channel> = emptyList()) {
-        // Lite mode has no player in the corner: a channel goes straight to full screen.
-        if (settings.liteNoCorner) {
-            play(channel, gameTitle, lineup, from = when {
-                tab == Tab.EPG -> "epg"
-                tab == Tab.HOME && openGameId != null -> "game"
-                else -> "home"
-            })
-            return
-        }
         recent.add(channel.id)
         pinned = NowPlaying(channel, gameTitle, lineup.ifEmpty { listOf(channel) })
         noteWatching(pinned!!)
@@ -1157,13 +1174,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         val closing = nowPlaying ?: return
         lastPlayedChannelId = closing.channel.id
         nowPlaying = null
-        if (settings.liteNoCorner) {
-            // Lite mode: no player in the corner, so leaving full screen stops the stream (and frees the connection).
-            Playback.stop()
-            Cast.stopMedia()
-            pinned = null
-            checkAccountSoon()
-        } else pinned = closing
+        pinned = closing
     }
 
     fun stopPinned() {
@@ -1257,7 +1268,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     val canWatchAlongside: Boolean
         get() = Device.tv && settings.multiview && !multiview && !Cast.connected && (pinned != null || nowPlaying != null)
 
-    /** How many tiles this account and device can show: four, fewer on a plan with fewer connections, two on Lite devices. */
+    /** How many tiles this account and device can show: four, fewer on a plan with fewer connections, two on less powerful TVs. */
     val tileCapacity: Int get() {
         val max = account?.maxConnections?.takeIf { it > 0 && credentials?.noConnectionCount != true } ?: MAX_TILES
         return minOf(if (settings.slowDevice) 2 else MAX_TILES, max)
@@ -1290,7 +1301,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         fun rel(m: StreamMatch) = when (StreamStats.ratings[m.channel.id]) {
             StreamStats.Rating.GOOD -> 0; StreamStats.Rating.OK -> 1; null -> 2; StreamStats.Rating.POOR -> 3
         }
-        // Lite devices (Chromecast, Google TV sets) struggle to decode two 1080p streams: 720p first, then SD, then 1080p.
+        // Less powerful TVs (Chromecast, Google TV sets) struggle to decode two 1080p streams: 720p first, then SD, then 1080p.
         fun light(rank: Int) = if (!settings.slowDevice) rank else when (rank) { 2 -> 3; 1 -> 2; 3 -> 1; else -> rank }
         return ordered.withIndex()
             .filter { (_, m) -> !isUhd(m) && !m.hidden && m.channel.id !in avoid }
@@ -1395,7 +1406,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 Playback.player.volume = 1f
                 tilePlayers[0].setVolume(0f)
                 setTile(1, second, gameId, auto = pick == null, rest = candidates.drop(1))
-                // Lite devices: a 1080p tile 1 moves to a 720p stream of the same game, if there is one (closed first).
+                // Less powerful TVs: a 1080p tile 1 moves to a 720p stream of the same game, if there is one (closed first).
                 if (settings.slowDevice) gameIdFor(first)?.let { g ->
                     val current = streams(g).firstOrNull { it.channel.id == first.channel.id } ?: return@let
                     if (StreamSections.qualityRank(current, measuredQuality) < 3) return@let

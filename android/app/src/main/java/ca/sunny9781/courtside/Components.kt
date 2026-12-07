@@ -160,7 +160,8 @@ fun TvButton(
                     else -> false
                 }
             }
-            .scale(if (focused) focusedScale else 1f)
+            // Most rows never grow when focused: no scale layer for them (hundreds of rows on a Fire TV Stick).
+            .then(if (focusedScale != 1f) Modifier.scale(if (focused) focusedScale else 1f) else Modifier)
             .clip(shape)
             .background(
                 when {
@@ -361,18 +362,6 @@ fun ProgressLine(fraction: Float, focused: Boolean, width: Dp = 160.dp) {
     }
 }
 
-/** Lite mode (Settings › General), read by every button and card; kept in step with the setting. */
-/** Lite mode's options, for drawing code that doesn't get the app model (reads the settings, so screens redraw). */
-object Perf {
-    var settings: Settings? = null
-    val noLogos get() = settings?.liteNoLogos == true
-    val noScores get() = settings?.liteNoScores == true
-    val foldFinished get() = settings?.liteFoldFinished == true
-    /** "Later today · N" on Home: only in Lite mode (and so never on the Shield or phones). */
-    val foldLater get() = settings?.let { it.slowDevice && it.liteFoldLater } == true
-    val slowSettle get() = settings?.liteSettle == true
-}
-
 /**
  * Moving through a list (sports on Home, the tabs, EPG and game-screen categories) only draws what's beside it once
  * you stop on an item, so passing several doesn't draw a whole page for each one (slow on a Chromecast, Sony or Fire
@@ -388,7 +377,7 @@ class Settle(private val scope: kotlinx.coroutines.CoroutineScope) {
         job?.cancel()
         waiting = action
         job = scope.launch {
-            kotlinx.coroutines.delay(if (Perf.slowSettle) 350L else 250L)
+            kotlinx.coroutines.delay(250L)
             waiting = null
             action()
         }

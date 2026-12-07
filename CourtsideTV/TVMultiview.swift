@@ -37,7 +37,7 @@ struct TVMultiviewView: View {
         .onExitCommand {
             if mv.panel != nil { mv.panel = nil } else { mv.leave(model: model) }
         }
-        .onReceive(Timer.publish(every: 1, on: .main, in: .common).autoconnect()) { _ in mv.tick(model: model) }
+        .everySecond { mv.tick(model: model) }
         .onAppear {
             Task { @MainActor in
                 try? await Task.sleep(for: .milliseconds(150))

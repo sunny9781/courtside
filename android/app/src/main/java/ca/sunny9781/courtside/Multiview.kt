@@ -478,12 +478,12 @@ private fun ScoreChip(model: AppModel, tile: AppModel.Tile, modifier: Modifier) 
 
 private fun scoreLine(game: Game): String = when {
     game.isEvent && !game.hasSides -> game.eventTitle
-    game.state == GameState.UPCOMING || Perf.noScores || game.away.score.isEmpty() -> "${game.away.abbr} at ${game.home.abbr}"
+    game.state == GameState.UPCOMING || game.away.score.isEmpty() -> "${game.away.abbr} at ${game.home.abbr}"
     else -> "${game.away.abbr} ${game.away.score} – ${game.home.score} ${game.home.abbr}"
 }
 
 private fun gameStatus(game: Game): String = when (game.state) {
-    GameState.LIVE -> if (Perf.noScores) "LIVE" else game.statusText.ifEmpty { "LIVE" }
+    GameState.LIVE -> game.statusText.ifEmpty { "LIVE" }
     GameState.UPCOMING -> startText(game)
     GameState.FINISHED -> cardHeader(game)
 }

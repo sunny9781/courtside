@@ -72,8 +72,10 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
     // The guide's clock: moves the time line (and the guide's start) along every minute.
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     // Stopped behind the full-screen player (2.67), and brought up to date the moment it closes.
-    LaunchedEffect(model.behindFullScreen) {
-        if (model.behindFullScreen) return@LaunchedEffect
+    // Also stopped while the EPG is hidden under another tab (3.9 keeps it composed), so Home and Settings don't
+    // re-measure every guide row each minute.
+    LaunchedEffect(model.behindFullScreen, shown) {
+        if (model.behindFullScreen || !shown) return@LaunchedEffect
         now = System.currentTimeMillis()
         while (true) { delay(60_000 - System.currentTimeMillis() % 60_000 + 50); now = System.currentTimeMillis() }
     }
@@ -617,7 +619,7 @@ internal fun ChannelRow(model: AppModel, channel: Channel, playing: Boolean, mod
                 // progress bars line up down the list whatever tags a stream has, or whether anything is on.
                 Row(Modifier.weight(0.42f), verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (!Perf.noLogos) ChannelIcon(channel.icon, 24.dp)
+                    ChannelIcon(channel.icon, 24.dp)
                     Label(channel.name, size = 12.sp, weight = FontWeight.SemiBold, color = if (playing && !focused) Theme.accent else color,
                         maxLines = 2, modifier = Modifier.weight(1f, fill = false))
                     if (playing) Icon(Icons.Filled.GraphicEq, null, tint = if (focused) Theme.bg else Theme.accent, modifier = Modifier.size(11.dp))
@@ -888,7 +890,7 @@ internal fun GuideRow(model: AppModel, channel: Channel, playing: Boolean, start
             Row(Modifier.width(Guide.channelWidth).fillMaxHeight().background(if (focused) Theme.text else Theme.card, shape)
                 .then(if (playing) Modifier.border(2.dp, Theme.accent, shape) else Modifier)
                 .padding(horizontal = 5.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                if (!Perf.noLogos) ChannelIcon(channel.icon, 30.dp)
+                ChannelIcon(channel.icon, 30.dp)
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                         Label(channel.name, size = 13.sp, weight = FontWeight.SemiBold, color = color, maxLines = 3,

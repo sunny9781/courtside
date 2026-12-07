@@ -49,34 +49,8 @@ class Settings(context: Context) {
     var matchFrameRate by Flag("matchFrameRate", true)
     /** 2.83: incoming speed, buffer, stalls and dropped frames in a corner of full screen. */
     var statsOverlay by Flag("statsOverlay", false)
-    /** A less powerful TV (anything but an Nvidia Shield): Settings shows the Lite mode section only here. */
+    /** A less powerful TV (anything but an Nvidia Shield): two multiview tiles at most, lighter picks for them. */
     val slowDevice = Device.isTv(context) && !android.os.Build.MANUFACTURER.equals("NVIDIA", ignoreCase = true)
-    /**
-     * Before 1.94 Lite mode was one switch ("lite"); each option starts where that switch was. Off by default
-     * everywhere since 2.80 (Sunny): it used to start on for every TV but the Shield, which hid logos, live scores and
-     * the corner player on Google TVs. Options someone turned on themselves stay on.
-     */
-    private val liteDefault = p.getBoolean("lite", false)
-    // Lite mode's options, from the least to the most effect on speed (the order Settings › Lite mode lists them).
-    /** Wait a little longer (350 ms instead of 250) before showing a page as you move through lists. */
-    var liteSettle by Flag("liteSettle", liteDefault)
-    /** Finished games stay folded on Home. */
-    var liteFoldFinished by Flag("liteFoldFinished", liteDefault)
-    /** Games starting more than 2 hours away fold on Home ("Later today · 18"). Only in Lite mode (2.2). */
-    var liteFoldLater by Flag("liteFoldLater", liteDefault)
-    /** No team or channel logos. */
-    var liteNoLogos by Flag("liteNoLogos", liteDefault)
-    /** No live scores: today's games load once when the app opens, and Home shows no scores. */
-    var liteNoScores by Flag("liteNoScores", liteDefault)
-    /** Opening a game doesn't start one of its streams by itself. */
-    var liteNoAutoplay by Flag("liteNoAutoplay", liteDefault)
-    /** No player in the corner: channels open full screen, and leaving full screen stops the stream. */
-    var liteNoCorner by Flag("liteNoCorner", liteDefault)
-    /** Every Lite option on (the one switch at the top of the section turns them all on or off). */
-    var lite: Boolean
-        get() = liteSettle && liteFoldFinished && liteFoldLater && liteNoLogos && liteNoScores && liteNoAutoplay && liteNoCorner
-        set(v) { liteSettle = v; liteFoldFinished = v; liteFoldLater = v; liteNoLogos = v; liteNoScores = v; liteNoAutoplay = v; liteNoCorner = v }
-    val anyLite get() = liteSettle || liteFoldFinished || liteFoldLater || liteNoLogos || liteNoScores || liteNoAutoplay || liteNoCorner
     /**
      * Multiview (2.30): "Watch alongside" puts a second stream next to the one playing (needs a free connection).
      * Off by default on the less powerful TVs (Chromecast and the like), which struggle to decode two streams.

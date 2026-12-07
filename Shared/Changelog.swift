@@ -74,6 +74,15 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.39", date: "2026-12-07", time: "02:50", title: "Faster and smoother", changes: [
+            Change(text: "Lite mode is gone: the app is now quick enough on Fire TV, Chromecast and Google TV without it. Logos, live scores, the corner player and later games are always on.", apps: android),
+            Change(text: "Smoother on slower TVs: the Sports tab, the EPG and channel lists do less work as you move around, the hidden EPG no longer redraws each minute, and adult-content filtering and grouping run in the background.", apps: android),
+            Change(text: "Live scores download only the leagues with a game on or about to start each minute (the rest every 5 minutes), and a league that fails to load keeps its last scores.", apps: android),
+            Change(text: "Movies & Shows search runs in the background, so typing never stutters.", apps: android),
+            Change(text: "The now-playing bar's programme and progress move on each minute.", apps: android),
+            Change(text: "Fewer redraws while a stream plays and while the guide downloads; game screens and the Sports tab work out their lists once instead of many times.", apps: all),
+            Change(text: "Team and channel logos that failed to load (for example as the device woke up) are tried again after a few minutes instead of staying blank.", apps: all),
+        ], titleApps: [.mac, .tv, .ios, .android]),
         Release(version: "3.38", date: "2026-12-07", time: "02:45", title: "Sports tab, side menu names, tidier Tips", changes: [
             Change(text: "The Home tab is now called Sports.", apps: everywhere),
             Change(text: "On TV, the side menu opens while you're on it, showing each tab's name (Sports, EPG, Movies, TV Shows, Settings) next to its icon, and folds back to icons when you move into the page.", apps: tvAndroid),
