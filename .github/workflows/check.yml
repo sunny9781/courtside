@@ -71,3 +71,18 @@ jobs:
               echo "::error::CourtsideTopShelf must stay com.apple.product-type.app-extension"; exit 1
             fi
           fi
+
+  # 3.34: the Apple apps sort channel categories into the same folders as Android. expected.txt is Android's
+  # result for samples.txt (scripts/grouping/make_expected.py); the Swift CategoryGrouping must match it line for line.
+  grouping:
+    runs-on: macos-26
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Same category folders as Android
+        run: |
+          set -o pipefail
+          swiftc -O -o /tmp/grouping Shared/Categories.swift Shared/CategoryGrouping.swift scripts/grouping/main.swift
+          /tmp/grouping scripts/grouping/samples.txt | LC_ALL=C sort > /tmp/swift.txt
+          diff -u scripts/grouping/expected.txt /tmp/swift.txt
+          echo "$(wc -l < /tmp/swift.txt) placements match Android."

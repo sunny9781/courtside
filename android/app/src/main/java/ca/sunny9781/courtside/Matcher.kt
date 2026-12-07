@@ -236,7 +236,8 @@ Italian=italian
         if (name.isEmpty()) return null
         // A flag anywhere: 🇦🇷 ARG | TyC → Argentina.
         flag(name)?.let { (code, at) ->
-            val e = lookup[if (code == "gb") "uk" else code] ?: return@let
+            // A flag is an ISO code: 🇦🇷 is Argentina, though "AR |" as text means Arabic.
+            val e = lookup[when (code) { "gb" -> "uk"; "ar" -> "arg"; else -> code }] ?: return@let
             val without = (name.substring(0, at) + name.substring(name.offsetByCodePoints(at, 2))).trim(trimChars)
             val rest = country(without)?.takeIf { it.name == e.name }?.rest ?: without
             return Country(e.name, e.own, rest.ifEmpty { name })
