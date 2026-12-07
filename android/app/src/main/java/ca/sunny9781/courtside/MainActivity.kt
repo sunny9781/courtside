@@ -145,7 +145,8 @@ class MainActivity : ComponentActivity() {
                 else window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
             }
             // Phones: leaving the app while something plays carries on in a small floating window (picture in picture).
-            LaunchedEffect(awake, Cast.connected) { if (!Device.tv) updatePip(awake && !Cast.connected) }
+            // Not from multiview (3.40): leaving the app ends it, like the iPhone.
+            LaunchedEffect(awake, Cast.connected, model.multiview) { if (!Device.tv) updatePip(awake && !Cast.connected && !model.multiview) }
             // Refresh-rate matching is for TVs only.
             val match = model.settings.matchFrameRate && Device.tv
             LaunchedEffect(full, match) { Playback.setFullScreen(full, match) }

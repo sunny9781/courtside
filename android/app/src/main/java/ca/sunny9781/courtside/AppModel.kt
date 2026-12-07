@@ -1264,9 +1264,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         tilePlayers.forEach { it.setVolume(1f) }
     }
 
-    /** "Watch alongside" is offered: a stream plays, multiview is on in Settings, and this is a TV. */
+    /** "Watch alongside" is offered: a stream plays and multiview is on in Settings (TVs, and phones/tablets since 3.40). */
     val canWatchAlongside: Boolean
-        get() = Device.tv && settings.multiview && !multiview && !Cast.connected && (pinned != null || nowPlaying != null)
+        get() = settings.multiview && !multiview && !Cast.connected && (pinned != null || nowPlaying != null)
 
     /** How many tiles this account and device can show: four, fewer on a plan with fewer connections, two on less powerful TVs. */
     val tileCapacity: Int get() {
@@ -1360,7 +1360,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     fun watchChannelAlongside(ch: Channel) {
         if (!canWatchAlongside) { notice = "Start a stream first, then hold a channel to watch it alongside"; return }
         if (ch.id == pinned?.channel?.id) { notice = "${ch.name} is already playing"; return }
-        watchAlongside(null, channelMatch(ch))
+        // Its game, when one lists this channel (score on the tile, its other streams).
+        watchAlongside(gameIdFor(NowPlaying(ch, null, emptyList())), channelMatch(ch))
     }
 
     /**
@@ -1379,6 +1380,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             notice = if (ours <= 1) "No free connection for multiview" else "Your plan allows $max connections, and multiview is using them all"
             return false
         }
+        // Phones and tablets (3.40, Sunny): as many tiles as the plan allows in total; the in-use count isn't asked
+        // (providers often still count a stream just left, as on the iPhone), the provider decides.
+        if (!Device.tv) return true
         if (max - active < 1) { notice = "No free connection for multiview ($active of $max in use)"; return false }
         return true
     }
@@ -1556,6 +1560,14 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Select on a tile: the sound moves there; with "Make big", it also becomes the big tile (again: back to equal). */
+    /** Phones and tablets (3.40): a tap moves only the sound there (like the iPhone; no big tile). */
+    fun tileSound(i: Int) {
+        if (i !in tiles.indices) return
+        bigTile = null
+        soundTile = i
+        muteAllBut(i)
+    }
+
     fun tileSelected(i: Int) {
         if (i !in tiles.indices) return
         if (settings.multiviewMakeBig) bigTile = if (soundTile == i && bigTile == i) null else i
@@ -1597,7 +1609,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         val item = kept?.item ?: pinned ?: return
         if (keptSlot != 0) Playback.stop()
         pinned = item
-        play(item.channel, item.gameTitle, item.lineup, from = "strip")
+        // Phones and tablets: the kept stream carries on in the player at the top (like the iPhone's Done).
+        if (Device.tv) play(item.channel, item.gameTitle, item.lineup, from = "strip")
+        else if (keptSlot != 0) { noteWatching(item); startStream(item) }
         checkAccountSoon()
     }
 
@@ -1643,7 +1657,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             // Full screen on the stream the main player already has (no restart, even with "prefer HLS" on).
             recent.add(item.channel.id)
             fullScreenFrom = "strip"
-            nowPlaying = item
+            if (Device.tv) nowPlaying = item
             checkAccountSoon()
         }
     }
