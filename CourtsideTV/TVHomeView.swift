@@ -587,7 +587,8 @@ struct TVGamesPane: View {
                     if pack.count > 1 {
                         sharedRow(pack)
                     } else if let section = pack.first {
-                        if !section.title.isEmpty && open.count > 1 {
+                        // Shown even when the sport has only one league on screen (Sunny 2026-12-07).
+                        if !section.title.isEmpty {
                             sectionHeading(section)
                                 .padding(.horizontal, 22)
                                 .padding(.top, 16)
