@@ -26,6 +26,9 @@ final class AVEngine: NSObject, ObservableObject, AVPictureInPictureControllerDe
     private var fpsLookup: Task<Void, Never>?
     /// The sound ("Stereo", "5.1 Dolby"...), from the audio track's format.
     private(set) var audio: String = "" { willSet { if newValue != audio { objectWillChange.send() } } }
+    /// The picture's shape (width ÷ height, pixel aspect included), 16:9 until the stream says otherwise. The video
+    /// view is sized to it so turning the phone scales the picture evenly instead of stretching it (3.37).
+    private(set) var aspect: CGFloat = 16 / 9 { willSet { if newValue != aspect { objectWillChange.send() } } }
     /// When the picture started playing (for "No sound").
     private var playingSince: Date?
     private var audioLookup: Task<Void, Never>?
@@ -194,6 +197,10 @@ final class AVEngine: NSObject, ObservableObject, AVPictureInPictureControllerDe
         }
         if status == .playing { droppedSince = nil }
         let size = item.presentationSize
+        if size.height > 0, size.width > 0 {
+            let shape = min(max(size.width / size.height, 1), 2.5)
+            if abs(shape - aspect) > 0.01 { aspect = shape }
+        }
         if size.height > 0 {
             resolution = size.height >= 2000 ? "4K" : (size.height >= 1000 ? "1080p" : (size.height >= 700 ? "720p" : "\(Int(size.height))p"))
         }
@@ -372,6 +379,9 @@ final class IOSPlayback: ObservableObject {
     var frameRate: Double { usingVLC ? vlc.frameRate : av.frameRate }
     var dynamicRange: String { usingVLC ? "" : av.dynamicRange }
     var audio: String { usingVLC ? vlc.audio : av.audio }
+    /// The picture's shape. VLC's size leaves out the pixel shape (1440×1080 broadcasts are 16:9), so it stays 16:9
+    /// there; VLC still fits the picture inside.
+    var aspect: CGFloat { usingVLC ? 16 / 9 : av.aspect }
     var live: LiveStats { usingVLC ? vlc.live : av.live }
     var isActive: Bool { channelID != nil }
     var canPictureInPicture: Bool { !usingVLC && AVEngine.pipSupported }
@@ -458,11 +468,17 @@ struct IOSVideo: View {
     @ObservedObject private var playback = IOSPlayback.shared
 
     var body: some View {
-        if playback.usingVLC {
-            IOSVideoSurface(view: playback.vlc.view)
-        } else {
-            IOSVideoSurface(view: playback.av.view)
+        // 3.37: the view takes the picture's own shape (centred, black around it) rather than the whole space. While
+        // the phone turns, the space changes shape but the picture only grows or shrinks, so it never stretches.
+        Group {
+            if playback.usingVLC {
+                IOSVideoSurface(view: playback.vlc.view)
+            } else {
+                IOSVideoSurface(view: playback.av.view)
+            }
         }
+        .aspectRatio(playback.aspect, contentMode: .fit)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 

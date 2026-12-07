@@ -138,15 +138,34 @@ struct IOSVideoSurface: UIViewRepresentable {
         // The video never takes taps, so tapping it shows the controls (and the resolution and frame rate).
         // It sits in a container of its own: when it moves (full screen, another tab's player) the place it
         // left can't pull it back out.
-        let container = UIView()
+        let container = VideoContainer()
         container.backgroundColor = .black
         container.isUserInteractionEnabled = false
         view.isUserInteractionEnabled = false
         view.removeFromSuperview()
         view.frame = container.bounds
-        view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         container.addSubview(view)
         return container
     }
     func updateUIView(_ uiView: UIView, context: Context) {}
+}
+
+/// Keeps the video the size of its place. The first size it gets (just moved here) is applied at once, so the
+/// picture doesn't grow out of a corner; later changes (turning the phone) follow the screen's own animation (3.37).
+final class VideoContainer: UIView {
+    private var placed = false
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        guard let video = subviews.first, video.frame != bounds else { return }
+        if placed {
+            video.frame = bounds
+        } else {
+            UIView.performWithoutAnimation {
+                video.frame = bounds
+                video.layoutIfNeeded()
+            }
+        }
+        if bounds.width > 0, bounds.height > 0 { placed = true }
+    }
 }

@@ -107,7 +107,12 @@ struct IOSGameView: View {
         }
         .onChange(of: verticalSizeClass) {
             // Turning the phone sideways while one of this game's streams plays goes full screen.
-            if verticalSizeClass == .compact, previewID != nil, model.nowPlaying == nil { fullScreen() }
+            // 3.37: no slide up on top of the turn; full screen is simply there once the phone is sideways.
+            if verticalSizeClass == .compact, previewID != nil, model.nowPlaying == nil {
+                var t = Transaction()
+                t.disablesAnimations = true
+                withTransaction(t) { fullScreen() }
+            }
         }
     }
 
