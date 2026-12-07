@@ -27,12 +27,10 @@ import java.util.Date
 
 private enum class Section(val title: String, val icon: ImageVector) {
     ACCOUNT("Account", Icons.Filled.AccountCircle),
-    /** How streams play: switching, frame rate, Lite mode, format, buffer. */
+    /** How streams play: switching, frame rate, format, buffer. */
     PLAYBACK("Playback", Icons.Filled.PlayCircle),
     /** Channels and guide, updates. */
     GENERAL("General", Icons.Filled.Tune),
-    /** Lite mode's options, one switch each (only on less powerful TVs, not the Shield). */
-    LITE("Lite mode", Icons.Filled.Speed),
     /** Movies & Shows (3.1): only when the account has films or series. */
     MOVIES("Movies & Shows", Icons.Filled.Movie),
     /** Hidden sports, categories, groups and channels (hold the select button on one to hide it). */
@@ -57,7 +55,7 @@ fun SettingsScreen(model: AppModel) {
         Column(Modifier.width(Theme.playerWidth).padding(bottom = topInset(model)).padding(vertical = 8.dp)
             .leftPanel(model).onFocusChanged { model.sideFocused = it.hasFocus }.enterAt { side[section] },
             verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            for (item in Section.entries.filter { (it != Section.LITE || model.settings.slowDevice) && (it != Section.MOVIES || model.vod.available) && (!BuildConfig.PLAY || it != Section.CHANGELOG) }) {
+            for (item in Section.entries.filter { (it != Section.MOVIES || model.vod.available) && (!BuildConfig.PLAY || it != Section.CHANGELOG) }) {
                 TvButton(onClick = { model.settingsSection = item.name }, selected = section == item,
                     onFocus = { model.settingsSection = item.name },
                     modifier = Modifier.fillMaxWidth().tracked(side, item)) { focused ->
@@ -86,7 +84,6 @@ fun SettingsScreen(model: AppModel) {
                     ConnectionLog()
                     LastCrash()
                 }
-                Section.LITE -> LiteSection(model)
                 Section.MOVIES -> MoviesSection(model)
                 Section.HIDDEN -> Hidden(model)
                 Section.TIPS -> TipsSection()
@@ -353,38 +350,6 @@ private fun Info(label: String, value: String) {
         Label(label, size = 13.sp, color = Theme.muted, modifier = Modifier.weight(1f))
         Label(value, size = 13.sp, weight = FontWeight.SemiBold, color = Theme.text)
     }
-}
-
-/**
- * Lite mode, for less powerful TVs: one switch for everything, then each option on its own, from the one that
- * makes the least difference to speed to the one that makes the most.
- */
-@Composable
-private fun LiteSection(model: AppModel) {
-    val s = model.settings
-    Action("Lite mode", "Turns everything below off at once. Or turn them off one at a time, from the bottom up, if this TV feels slow.",
-        value = when { s.lite -> "On"; s.anyLite -> "Custom"; else -> "Off" }) {
-        val on = !s.lite
-        // 2.47: stop the stream first, then switch (the corner player going away under a playing stream).
-        if (on) model.stopPinned()
-        s.lite = on
-    }
-    Spacer(Modifier.height(6.dp))
-    // Each option says what you get when it's on (Logos: On), not what Lite mode takes away.
-    Label("TURNING ONE OFF MAKES THIS TV FASTER (MOST AT THE BOTTOM)", size = 10.sp, weight = FontWeight.Bold, color = Theme.muted,
-        modifier = Modifier.padding(start = 10.dp))
-    Toggle("Quick page switching", "Moving through sports, tabs and categories shows a page after a short pause (250 ms; off: 350 ms).",
-        !s.liteSettle) { s.liteSettle = !it }
-    Toggle("Later games", "Home shows games starting more than 2 hours away (off: they fold into one row, Later today · 18).",
-        !s.liteFoldLater) { s.liteFoldLater = !it }
-    Toggle("Logos", "Team logos on Home and the game screen, channel logos in the EPG and the now-playing bar.",
-        !s.liteNoLogos) { s.liteNoLogos = !it }
-    Toggle("Live scores", "Scores and clocks update every minute (off: today's games load once when the app opens; LIVE instead of the clock).",
-        !s.liteNoScores) { s.liteNoScores = !it }
-    Toggle("Start a stream on the game screen", "Opening a game plays its first stream (off: it waits for you to pick one).",
-        !s.liteNoAutoplay) { s.liteNoAutoplay = !it }
-    Toggle("Player in the corner", "Channels play in the corner first (off: they open straight in full screen, and leaving full screen stops the stream).",
-        !s.liteNoCorner) { if (!it) model.stopPinned(); s.liteNoCorner = !it }
 }
 
 @Composable

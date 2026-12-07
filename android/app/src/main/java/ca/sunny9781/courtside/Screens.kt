@@ -577,7 +577,7 @@ fun NowPlayingBar(model: AppModel, item: NowPlaying, modifier: Modifier = Modifi
         Row(Modifier.fillMaxSize().padding(horizontal = Theme.margin), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(9.dp)) {
             Icon(Icons.Filled.GraphicEq, null, tint = Theme.accent, modifier = Modifier.size(13.dp))
-            if (!Perf.noLogos) ChannelIcon(channel.icon, 22.dp)
+            ChannelIcon(channel.icon, 22.dp)
             Label(channel.name, size = 13.sp, weight = FontWeight.SemiBold, color = Theme.soft)
             if (Playback.resolution.isNotEmpty()) Badge(Playback.resolution)
             if (Playback.hdr.isNotEmpty()) Badge(Playback.hdr)
@@ -1113,30 +1113,16 @@ private fun GamesPane(model: AppModel, targets: FocusTargets, onOpen: (String) -
         return
     }
     // 2.62: finished games are back under their own league, always after its live and upcoming games (sortedGames).
-    // Lite mode only (2.2): games starting more than 2 hours from now fold the same way ("Later today · 18"), so a
-    // busy day (31 basketball games) mostly draws what's live or about to start. Elsewhere they're ordinary cards.
-    val soon = System.currentTimeMillis() + 2 * 3600_000L
-    val foldLater = Perf.foldLater
-    fun isLater(g: Game) = foldLater && g.state == GameState.UPCOMING && (g.start ?: 0L) > soon
-    // Lite mode's "Finished games" option folds them into one "Finished · N" row at the bottom instead (less to draw).
-    val foldFinished = Perf.foldFinished
-    val open = sections.map { sec ->
-        sec.copy(games = sec.games.filter { g -> !isLater(g) && !(foldFinished && g.state == GameState.FINISHED) })
-    }.filter { it.games.isNotEmpty() }
-    val later = sections.flatMap { it.games.filter { g -> isLater(g) } }
-    val finished = if (foldFinished) sections.flatMap { it.games.filter { g -> g.state == GameState.FINISHED } } else emptyList()
-    // Finished games show by default; Lite mode folds them (less to draw).
-    var showFinished by remember(selection) { mutableStateOf(!Perf.foldFinished) }
+    val open = sections.filter { it.games.isNotEmpty() }
     // NFL RedZone (2.41): while any NFL game is live, a card at the top of Football / NFL that opens a game screen of
     // its channels, grouped like any game's streams.
     val nflLive = selection.let { it is HomeSelection.LiveNow || selectedSport(it) == Sport.FOOTBALL ||
         (it is HomeSelection.OfLeague && it.leagueId == "nfl") } && model.gamesIn("nfl").any { it.state == GameState.LIVE }
     val redZone = if (nflLive) model.redZoneGame() else null
-    val first = redZone?.id ?: open.firstOrNull()?.games?.firstOrNull()?.id ?: if (showFinished) finished.firstOrNull()?.id else null
+    val first = redZone?.id ?: open.firstOrNull()?.games?.firstOrNull()?.id
     SideEffect { onFirst(first) }
     // Right on the last card of a row goes nowhere (no jumping to another tab).
     val toEpg = Modifier
-    var showLater by remember(selection) { mutableStateOf(false) }
     // Hold select on a score card (2.30): Watch alongside (multiview), while a stream plays.
     var prompt by remember { mutableStateOf<HoldPrompt?>(null) }
     prompt?.let { p -> HoldMenu(p) { prompt = null } }
@@ -1198,8 +1184,8 @@ private fun GamesPane(model: AppModel, targets: FocusTargets, onOpen: (String) -
                 Modifier.padding(horizontal = 4.dp, vertical = 4.dp).tracked(targets, "game:${redZone.id}"),
                 onFocus = { onFocusGame(redZone.id); showHeading("rz", false, true) }) { onOpen(redZone.id) }
         }
-        // Only when there's nothing at all (no "Nothing live or coming up": the folds below say it).
-        if (open.isEmpty() && (model.error != null || (later.isEmpty() && finished.isEmpty()))) {
+        // Only when there's nothing at all.
+        if (open.isEmpty()) {
             item(key = "empty") {
                 Label(when {
                     model.error != null -> model.error!!
@@ -1208,41 +1194,8 @@ private fun GamesPane(model: AppModel, targets: FocusTargets, onOpen: (String) -
                 }, size = 14.sp, color = Theme.muted, maxLines = 3, modifier = Modifier.padding(10.dp))
             }
         }
-        // Leagues with only a few games share a row when they fit (2.43): each keeps its heading above its cards.
-        // 2.48 (Sunny): every league on its own row again on the TVs (sharing rows, 2.43, stays on phones only).
-        val packs = open.map { listOf(it) }
-        for (pack in packs) if (pack.size > 1) {
-            item(key = "pk:${pack.first().id}", contentType = "pack") {
-                Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    for (section in pack) {
-                        Column(Modifier.weight(section.games.size.toFloat())) {
-                            Row(Modifier.padding(start = 6.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                                if (section.league != null) LeagueLogo(model, section.league, 15.dp)
-                                Label(section.title.uppercase(), size = 10.sp, weight = FontWeight.Bold, color = Theme.muted)
-                            }
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                for (game in section.games) {
-                                    val main = model.mainStreams(game.id)
-                                    GameCard(game, main.size, main.any { it.is4K },
-                                        modifier = Modifier.weight(1f).tracked(targets, "game:${game.id}"),
-                                        onHold = if (alongside && main.isNotEmpty() && game.state != GameState.FINISHED) {
-                                            { prompt = HoldPrompt(game.title, listOf(
-                                                HoldOption("Watch alongside", Icons.Filled.ViewColumn) { model.watchAlongside(game.id) })) }
-                                        } else null,
-                                        onFocus = {
-                                            onFocusGame(game.id)
-                                            if (pack === packs.first() && redZone == null) showHeading("pk:${pack.first().id}", false, true)
-                                        }) { onOpen(game.id) }
-                                }
-                            }
-                        }
-                    }
-                    val used = pack.sumOf { it.games.size }
-                    if (used < cols) Spacer(Modifier.weight((cols - used).toFloat()))
-                }
-            }
-        } else for (section in pack) {
+        // 2.48 (Sunny): every league on its own row on the TVs (sharing rows, 2.43, stays on phones only).
+        for (section in open) {
             // 3.11 (Sunny): the league's logo and name in the middle, with a faint line out to each side.
             if (section.title.isNotEmpty() && open.size > 1) item(key = "h:${section.id}", contentType = "heading") {
                 Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, top = if (section == open.first()) 2.dp else 10.dp, bottom = 3.dp),
@@ -1258,27 +1211,6 @@ private fun GamesPane(model: AppModel, targets: FocusTargets, onOpen: (String) -
             cardRows(section.games, section.id, headed = section.title.isNotEmpty() && open.size > 1,
                 first = section == open.first() && redZone == null)
         }
-        if (later.isNotEmpty()) {
-            item(key = "later", contentType = "finished") {
-                FoldRow("Later today · ${later.size}", showLater, Modifier.tracked(targets, "later")) { showLater = !showLater }
-            }
-            if (showLater) cardRows(later, "l")
-        }
-        if (finished.isNotEmpty()) {
-            item(key = "finished", contentType = "finished") {
-                TvButton(onClick = { showFinished = !showFinished }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
-                    .tracked(targets, "finished")) { focused ->
-                    Row(Modifier.padding(horizontal = 10.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                        val color = if (focused) Theme.bg else Theme.muted
-                        Icon(if (showFinished) Icons.Filled.ExpandMore else Icons.Filled.ChevronRight, null, tint = color,
-                            modifier = Modifier.size(14.dp))
-                        Label("Finished · ${finished.size}", size = 12.sp, weight = FontWeight.SemiBold, color = color)
-                    }
-                }
-            }
-            if (showFinished) cardRows(finished, "f")
-        }
     }
     }
     }
@@ -1289,7 +1221,7 @@ private val CARD_MIN_WIDTH = 200.dp
 
 /**
  * A game as a score card: when (or LIVE and the clock), its 4K tag and number of streams, then each team with its
- * logo and score. Upcoming games are dimmer, so live games stand out. Lite mode: no scores or logos.
+ * logo and score. Upcoming games are dimmer, so live games stand out. 
  */
 @Composable
 private fun GameCard(game: Game, streams: Int, has4K: Boolean, modifier: Modifier, onFocus: () -> Unit,
@@ -1305,7 +1237,6 @@ private fun GameCard(game: Game, streams: Int, has4K: Boolean, modifier: Modifie
             verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 val status = when {
-                    Perf.noScores && game.state == GameState.LIVE -> "LIVE"
                     game.state == GameState.UPCOMING -> startText(game)
                     else -> cardHeader(game)
                 }
@@ -1324,11 +1255,11 @@ private fun GameCard(game: Game, streams: Int, has4K: Boolean, modifier: Modifie
                     if (game.eventDetail.isNotEmpty()) Label(game.eventDetail, size = 11.sp, color = text.copy(alpha = 0.75f))
                 }
             } else {
-                val showScore = game.state != GameState.UPCOMING && !Perf.noScores
+                val showScore = game.state != GameState.UPCOMING
                 for (team in listOf(game.away, game.home)) {
                     Row(Modifier.height(22.dp), verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        if (!Perf.noLogos) Logo(team.logo, 20.dp, team.abbr)
+                        Logo(team.logo, 20.dp, team.abbr)
                         Label(team.shortName.ifEmpty { team.name }, size = 13.sp, weight = FontWeight.SemiBold, color = text,
                             modifier = Modifier.weight(1f))
                         if (showScore && team.score.isNotEmpty()) Label(team.score, size = 15.sp, weight = FontWeight.Bold,
@@ -1370,18 +1301,6 @@ private fun RedZoneBar(game: Game, streams: Int, modifier: Modifier, onFocus: ()
             Label(if (streams == 1) "1 channel" else "$streams channels", size = 12.sp,
                 color = if (focused) Theme.bg else Theme.muted)
             Icon(Icons.Filled.ChevronRight, null, tint = if (focused) Theme.bg else Theme.muted, modifier = Modifier.size(16.dp))
-        }
-    }
-}
-
-@Composable
-private fun FoldRow(title: String, open: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    TvButton(onClick = onClick, modifier = modifier.fillMaxWidth().padding(top = 8.dp)) { focused ->
-        Row(Modifier.padding(horizontal = 10.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-            val color = if (focused) Theme.bg else Theme.muted
-            Icon(if (open) Icons.Filled.ExpandMore else Icons.Filled.ChevronRight, null, tint = color, modifier = Modifier.size(14.dp))
-            Label(title, size = 12.sp, weight = FontWeight.SemiBold, color = color)
         }
     }
 }
@@ -1446,11 +1365,8 @@ private fun GameCard(model: AppModel, game: Game, showLeague: Boolean, modifier:
             } else {
                 for (team in listOf(game.away, game.home)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        // Lite mode leaves the logos out (names and scores only).
-                        if (!Perf.noLogos) {
-                            Logo(team.logo, 24.dp, team.abbr)
-                            Spacer(Modifier.width(8.dp))
-                        }
+                        Logo(team.logo, 24.dp, team.abbr)
+                        Spacer(Modifier.width(8.dp))
                         Column(Modifier.weight(1f)) {
                             Label(team.shortName.ifEmpty { team.name }, size = 14.sp, weight = FontWeight.SemiBold, color = text)
                             if (game.state != GameState.UPCOMING && team.hasLongScore) {
@@ -1512,8 +1428,7 @@ fun GameScreen(model: AppModel, gameId: String) {
     // alongside); focus starts on the stream that's playing.
     LaunchedEffect(gameId, all.isNotEmpty()) {
         var id = previewId
-        // Lite mode has no player in the corner, so nothing starts until you pick a stream.
-        if (!pinnedHere && model.pinned == null && model.nowPlaying == null && !model.settings.liteNoAutoplay && !model.settings.liteNoCorner) (main.firstOrNull { m ->
+        if (!pinnedHere && model.pinned == null && model.nowPlaying == null) (main.firstOrNull { m ->
             !(m.is4K || m.quality == "4K" || model.measuredQuality[m.channel.id] == "4K" ||
                 Categories.isUHD(m.channel.name) || Categories.isUHD(m.channel.categoryName))
         } ?: main.firstOrNull())

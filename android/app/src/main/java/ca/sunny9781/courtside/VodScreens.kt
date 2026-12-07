@@ -327,8 +327,7 @@ private fun PosterCard(model: AppModel, item: VodItem, caption: String?, progres
 @Composable
 private fun Poster(model: AppModel, item: VodItem, modifier: Modifier, progress: Float? = null) {
     Box(modifier.aspectRatio(2f / 3f).clip(RoundedCornerShape(8.dp)).background(Theme.raised), contentAlignment = Alignment.Center) {
-        // Lite mode's "no logos" leaves the posters out too (names only).
-        if (item.poster != null && !model.settings.liteNoLogos) {
+        if (item.poster != null) {
             AsyncImage(model = item.poster, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         } else {
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(8.dp)) {
@@ -383,7 +382,7 @@ private fun VodDetail(model: AppModel, item: VodItem, tv: Boolean) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())
         .padding(top = 8.dp, bottom = 16.dp + (if (tv) barInset(model) else 0.dp), start = if (tv) 0.dp else 16.dp, end = if (tv) 0.dp else 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        if (!tv && d?.backdrop != null && !model.settings.liteNoLogos) {
+        if (!tv && d?.backdrop != null) {
             AsyncImage(model = d.backdrop, contentDescription = null, contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(12.dp)))
         }

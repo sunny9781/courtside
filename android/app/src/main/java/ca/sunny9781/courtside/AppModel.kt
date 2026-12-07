@@ -256,7 +256,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     fun cameBack() {
         onScreen = true
         refreshIfDue()
-        if (System.currentTimeMillis() - lastScores > 60_000 && !settings.liteNoScores && allGames.isNotEmpty()) {
+        if (System.currentTimeMillis() - lastScores > 60_000 && allGames.isNotEmpty()) {
             lastScores = System.currentTimeMillis()
             viewModelScope.launch { runCatching { loadScores() } }
         }
@@ -449,7 +449,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             androidx.compose.runtime.snapshotFlow { behindFullScreen }.collect { quiet ->
                 if (quiet || !missedWhileFull) return@collect
                 missedWhileFull = false
-                if (!settings.liteNoScores) { lastScores = System.currentTimeMillis(); runCatching { loadScores() } }
+                lastScores = System.currentTimeMillis(); runCatching { loadScores() }
                 if (pinned != null || nowPlaying != null) refreshAccount()
             }
         }
@@ -696,8 +696,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 val soon = System.currentTimeMillis() + 15 * 60_000L
                 val busy = allGames.any { it.state == GameState.LIVE || (it.state == GameState.UPCOMING && (it.start ?: Long.MAX_VALUE) < soon) }
                 if (!busy && System.currentTimeMillis() - lastScores < 290_000) continue
-                // Lite mode: no live scores. Today's games are fetched when the app opens, and not again.
-                if (!settings.liteNoScores) { lastScores = System.currentTimeMillis(); runCatching { loadScores() } }
+                lastScores = System.currentTimeMillis(); runCatching { loadScores() }
                 // While something plays, the connection count is checked each minute too.
                 if (pinned != null || nowPlaying != null) refreshAccount()
             }
@@ -1113,15 +1112,6 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     /** Plays in the player at the top. */
     fun pin(channel: Channel, gameTitle: String? = null, lineup: List<Channel> = emptyList()) {
-        // Lite mode has no player in the corner: a channel goes straight to full screen.
-        if (settings.liteNoCorner) {
-            play(channel, gameTitle, lineup, from = when {
-                tab == Tab.EPG -> "epg"
-                tab == Tab.HOME && openGameId != null -> "game"
-                else -> "home"
-            })
-            return
-        }
         recent.add(channel.id)
         pinned = NowPlaying(channel, gameTitle, lineup.ifEmpty { listOf(channel) })
         noteWatching(pinned!!)
@@ -1157,13 +1147,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         val closing = nowPlaying ?: return
         lastPlayedChannelId = closing.channel.id
         nowPlaying = null
-        if (settings.liteNoCorner) {
-            // Lite mode: no player in the corner, so leaving full screen stops the stream (and frees the connection).
-            Playback.stop()
-            Cast.stopMedia()
-            pinned = null
-            checkAccountSoon()
-        } else pinned = closing
+        pinned = closing
     }
 
     fun stopPinned() {
@@ -1257,7 +1241,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     val canWatchAlongside: Boolean
         get() = Device.tv && settings.multiview && !multiview && !Cast.connected && (pinned != null || nowPlaying != null)
 
-    /** How many tiles this account and device can show: four, fewer on a plan with fewer connections, two on Lite devices. */
+    /** How many tiles this account and device can show: four, fewer on a plan with fewer connections, two on less powerful TVs. */
     val tileCapacity: Int get() {
         val max = account?.maxConnections?.takeIf { it > 0 && credentials?.noConnectionCount != true } ?: MAX_TILES
         return minOf(if (settings.slowDevice) 2 else MAX_TILES, max)
@@ -1290,7 +1274,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         fun rel(m: StreamMatch) = when (StreamStats.ratings[m.channel.id]) {
             StreamStats.Rating.GOOD -> 0; StreamStats.Rating.OK -> 1; null -> 2; StreamStats.Rating.POOR -> 3
         }
-        // Lite devices (Chromecast, Google TV sets) struggle to decode two 1080p streams: 720p first, then SD, then 1080p.
+        // Less powerful TVs (Chromecast, Google TV sets) struggle to decode two 1080p streams: 720p first, then SD, then 1080p.
         fun light(rank: Int) = if (!settings.slowDevice) rank else when (rank) { 2 -> 3; 1 -> 2; 3 -> 1; else -> rank }
         return ordered.withIndex()
             .filter { (_, m) -> !isUhd(m) && !m.hidden && m.channel.id !in avoid }
@@ -1395,7 +1379,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 Playback.player.volume = 1f
                 tilePlayers[0].setVolume(0f)
                 setTile(1, second, gameId, auto = pick == null, rest = candidates.drop(1))
-                // Lite devices: a 1080p tile 1 moves to a 720p stream of the same game, if there is one (closed first).
+                // Less powerful TVs: a 1080p tile 1 moves to a 720p stream of the same game, if there is one (closed first).
                 if (settings.slowDevice) gameIdFor(first)?.let { g ->
                     val current = streams(g).firstOrNull { it.channel.id == first.channel.id } ?: return@let
                     if (StreamSections.qualityRank(current, measuredQuality) < 3) return@let
