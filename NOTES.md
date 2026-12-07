@@ -45,6 +45,11 @@ Read this at the start of a session. Keep it short and current.
   cards; Home icon `sportscourt.fill` (TV, iPhone).
 - Already equal, nothing to port: instant EPG (SwiftUI keeps the TV tabs), stats panel (Apple had one panel).
 - Android only on purpose: MAC portal (trial), auto-download updates, background-kill handling.
+- 3.35 Movies & TV Shows on Apple: Shared/VodModels.swift, VodGrouping.swift (+ SortingDictionary reading
+  Shared/sorting.json = Android assets/sorting.json, CI cmp's them; Shared/vod-world.json = Java Locale names from
+  make_expected.py), VodStore.swift (VodStore.shared: Xtream + M3U, day cache Caches/vod/<owner>, prefs
+  `vod.<name>.<owner>`), VodPlayer.swift (VLC film player, saves every 10 s). Screens: TVMoviesView, IOSMoviesView,
+  MacMoviesView. `AppModel.stopForFilm()` stops live/multiview before a film. Prefs.vodTab / vodGrouped.
 
 ## 3.26 Adult content switch (all apps, Sunny 2026-12-06)
 - Settings › Hidden › Hide adult content (default on): `applyFilters` drops live categories and channels whose name
