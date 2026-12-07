@@ -206,14 +206,58 @@ fun VodPlayerScreen(model: AppModel, play: VodPlay) {
     fun episodeFor(key: String?): VodEpisode? =
         if (key == play.episode?.key) play.episode else play.next.firstOrNull { it.first.key == key }?.first
 
-    fun save(ep: VodEpisode? = episode, at: Long = player.currentPosition) {
-        val d = player.duration
+    // 3.40: casting (phones). While a Chromecast is connected the film plays there and this player waits, stopped.
+    val casting = !tv && Cast.connected
+    val urls = remember(play) { listOf(play.url) + play.next.map { it.second } }
+    /** The item (film, or episode index) on the Chromecast, while casting. */
+    var castIndex by remember(play) { mutableStateOf<Int?>(null) }
+
+    fun save(ep: VodEpisode? = episode, at: Long = if (castIndex != null) Cast.position else player.currentPosition) {
+        val d = if (castIndex != null) Cast.duration else player.duration
         if (d > 0 && d != C.TIME_UNSET) vod.progress.save(play, ep, at, d)
     }
 
     fun close() {
         save()
+        if (castIndex != null) Cast.stopMedia()
         vod.playing = null
+    }
+
+    fun castItem(index: Int, at: Long) {
+        castIndex = index
+        val ep = if (index == 0) play.episode else play.next.getOrNull(index - 1)?.first
+        episode = ep
+        Cast.loadFilm(urls[index], play.title, ep?.let { "${it.label} · ${it.title}" }, play.item.poster, at)
+        hasNext = index < urls.size - 1
+    }
+
+    // Connected: the film moves to the TV where it is. Disconnected: it carries on here from where the TV was.
+    LaunchedEffect(casting) {
+        if (casting) {
+            if (castIndex != null) return@LaunchedEffect
+            val index = player.currentMediaItemIndex.coerceIn(0, urls.size - 1)
+            val at = player.currentPosition.takeIf { it > 0 } ?: play.startAt
+            player.pause()
+            player.stop()
+            castItem(index, at)
+        } else castIndex?.let { index ->
+            val at = position
+            castIndex = null
+            player.seekTo(index, at)
+            player.prepare()
+            player.playWhenReady = true
+        }
+    }
+    // The TV reached the end: saved as watched, then the next episode there, or back to the page.
+    DisposableEffect(play) {
+        Cast.onFilmFinished = {
+            castIndex?.let { index ->
+                val d = maxOf(Cast.duration, duration, 1L)
+                vod.progress.save(play, episode, d, d)
+                if (index < urls.size - 1) castItem(index + 1, 0L) else { castIndex = null; Cast.stopMedia(); vod.playing = null }
+            }
+        }
+        onDispose { Cast.onFilmFinished = null }
     }
 
     DisposableEffect(player) {
@@ -281,11 +325,21 @@ fun VodPlayerScreen(model: AppModel, play: VodPlay) {
     LaunchedEffect(player) {
         var ticks = 0
         while (true) {
-            position = player.currentPosition
-            duration = player.duration.takeIf { it > 0 && it != C.TIME_UNSET } ?: 0L
-            buffered = player.bufferedPosition
-            mediaInfo(player).let { if (it != info) info = it }
-            if (++ticks % 20 == 0 && player.isPlaying) save()
+            if (castIndex != null) {
+                position = Cast.position
+                duration = Cast.duration
+                buffered = position
+                playing = Cast.playing
+                loading = Cast.buffering
+                if (info.isNotEmpty()) info = emptyList()
+                if (++ticks % 20 == 0 && playing) save()
+            } else {
+                position = player.currentPosition
+                duration = player.duration.takeIf { it > 0 && it != C.TIME_UNSET } ?: 0L
+                buffered = player.bufferedPosition
+                mediaInfo(player).let { if (it != info) info = it }
+                if (++ticks % 20 == 0 && player.isPlaying) save()
+            }
             delay(500)
         }
     }
@@ -329,12 +383,22 @@ fun VodPlayerScreen(model: AppModel, play: VodPlay) {
 
     fun show() { controls = true; touched = System.currentTimeMillis() }
     fun seekBy(ms: Long) {
+        if (castIndex != null) {
+            val d = duration.takeIf { it > 0 } ?: Long.MAX_VALUE
+            position = (position + ms).coerceIn(0L, maxOf(0L, d - 1000))
+            Cast.seekTo(position)
+            show()
+            return
+        }
         val d = player.duration.takeIf { it > 0 && it != C.TIME_UNSET } ?: Long.MAX_VALUE
         player.seekTo((player.currentPosition + ms).coerceIn(0L, maxOf(0L, d - 1000)))
         position = player.currentPosition
         show()
     }
-    fun togglePause() { if (player.isPlaying) player.pause() else { if (player.playbackState == Player.STATE_ENDED) player.seekTo(0); player.play() }; show() }
+    fun togglePause() {
+        if (castIndex != null) { Cast.togglePause(); show(); return }
+        if (player.isPlaying) player.pause() else { if (player.playbackState == Player.STATE_ENDED) player.seekTo(0); player.play() }; show()
+    }
 
     Box(Modifier.fillMaxSize().background(Color.Black)
         // Focus stays inside the player (the pages under it can't be reached with the remote).
@@ -376,18 +440,32 @@ fun VodPlayerScreen(model: AppModel, play: VodPlay) {
                 this.player = player
             }
         }, update = { it.player = player }, modifier = Modifier.fillMaxSize())
+        // Casting: the poster and where it's playing, instead of the (stopped) picture.
+        if (castIndex != null) Column(Modifier.align(Alignment.Center).padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            play.item.poster?.let { poster ->
+                coil.compose.AsyncImage(poster, null, modifier = Modifier.height(180.dp).clip(RoundedCornerShape(10.dp)))
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon(Icons.Filled.Cast, null, tint = Theme.accent, modifier = Modifier.size(20.dp))
+                Label("Playing on ${Cast.deviceName ?: "the TV"}", size = 15.sp, weight = FontWeight.SemiBold)
+            }
+            if (Cast.status.isNotEmpty() && Cast.status != "Playing") Label(Cast.status, size = 13.sp, color = Theme.muted)
+        }
+        // 3.40: picture in picture shows only the film.
+        val pip = !tv && PhoneUi.inPip
 
-        if (loading && failed == null) Box(Modifier.align(Alignment.Center)) { Spinner(44.dp) }
+        if (loading && failed == null && !pip) Box(Modifier.align(Alignment.Center)) { Spinner(44.dp) }
 
         val ep = episode
         val subtitle = ep?.let { "${it.label} · ${it.title}" }
-        if (controls || failed != null) {
+        if (!pip && (controls || failed != null)) {
             // Title at the top, controls at the bottom, over a shade.
             Box(Modifier.fillMaxWidth().align(Alignment.TopStart).background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.75f), Color.Transparent)))
                 .padding(horizontal = if (tv) 48.dp else 20.dp, vertical = if (tv) 28.dp else 14.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     if (!tv) RoundButton(Icons.Filled.ArrowBack, "Close", fill = Color.White.copy(alpha = 0.2f)) { close() }
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Label(play.title, size = if (tv) 24.sp else 17.sp, weight = FontWeight.Bold)
                         if (subtitle != null) Label(subtitle, size = if (tv) 16.sp else 13.sp, color = Theme.soft)
                         // 3.6: picture and sound, as the player reports them.
@@ -395,6 +473,14 @@ fun VodPlayerScreen(model: AppModel, play: VodPlay) {
                             info.forEach { InfoChip(it, tv) }
                         }
                     }
+                    // 3.40 (phones): play on a Chromecast, and picture in picture (not while casting).
+                    if (!tv && (Cast.connected || (Cast.ready && Cast.routes.isNotEmpty())))
+                        RoundButton(Icons.Filled.Cast, "Cast", fill = if (Cast.connected) Theme.accent else Color.White.copy(alpha = 0.2f)) {
+                            PhoneUi.castPicker = true
+                        }
+                    val activity = LocalContext.current as? MainActivity
+                    if (!tv && castIndex == null && activity != null && android.os.Build.VERSION.SDK_INT >= 26)
+                        RoundButton(Icons.Filled.PictureInPictureAlt, "Picture in picture") { controls = false; activity.enterPip() }
                 }
             }
         }
@@ -410,12 +496,12 @@ fun VodPlayerScreen(model: AppModel, play: VodPlay) {
                 }
             }
         }
-        if (controls && failed == null) {
+        if (controls && failed == null && !pip) {
             Column(Modifier.fillMaxWidth().align(Alignment.BottomStart)
                 .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.85f))))
                 .padding(horizontal = if (tv) 48.dp else 20.dp).padding(top = 40.dp, bottom = if (tv) 32.dp else 16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                SeekBar(position, buffered, duration, tv, bar, onSeekBy = { seekBy(it) }, onSeekTo = { player.seekTo(it); position = it; show() },
+                SeekBar(position, buffered, duration, tv, bar, onSeekBy = { seekBy(it) }, onSeekTo = { if (castIndex != null) Cast.seekTo(it) else player.seekTo(it); position = it; show() },
                     onSelect = { togglePause() })
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Label(vodClock(position), size = 14.sp, color = Theme.soft)
@@ -427,16 +513,19 @@ fun VodPlayerScreen(model: AppModel, play: VodPlay) {
                     ControlButton(Icons.Filled.Forward10, "Forward 10 seconds") { seekBy(10_000) }
                     val audio = remember(tracksVersion) { choices(player, C.TRACK_TYPE_AUDIO) }
                     val text = remember(tracksVersion) { choices(player, C.TRACK_TYPE_TEXT) }
-                    if (audio.size > 1) ControlButton(Icons.Filled.Audiotrack, "Audio") { menu = C.TRACK_TYPE_AUDIO; show() }
-                    if (text.isNotEmpty()) ControlButton(Icons.Filled.Subtitles, "Subtitles") { menu = C.TRACK_TYPE_TEXT; show() }
+                    if (audio.size > 1 && castIndex == null) ControlButton(Icons.Filled.Audiotrack, "Audio") { menu = C.TRACK_TYPE_AUDIO; show() }
+                    if (text.isNotEmpty() && castIndex == null) ControlButton(Icons.Filled.Subtitles, "Subtitles") { menu = C.TRACK_TYPE_TEXT; show() }
                     if (hasNext) ControlButton(Icons.Filled.SkipNext, "Next episode") {
                         episode?.let { prev -> val d = maxOf(duration, 1L); vod.progress.save(play, prev, d, d) }
-                        player.seekToNextMediaItem(); show()
+                        val ci = castIndex
+                        if (ci != null) castItem(ci + 1, 0L) else player.seekToNextMediaItem()
+                        show()
                     }
                 }
             }
         }
-        menu?.let { type ->
+        if (!tv && PhoneUi.castPicker) CastPicker { PhoneUi.castPicker = false }
+        if (castIndex == null && !pip) menu?.let { type ->
             val list = remember(tracksVersion, type) { choices(player, type) }
             Column(Modifier.align(Alignment.CenterEnd).padding(if (tv) 48.dp else 16.dp).width(if (tv) 320.dp else 260.dp)
                 .clip(RoundedCornerShape(14.dp)).background(Theme.card.copy(alpha = 0.96f)).padding(10.dp)

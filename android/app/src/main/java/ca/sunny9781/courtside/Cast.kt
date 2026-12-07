@@ -160,10 +160,70 @@ object Cast {
         }
     }
 
+    /**
+     * 3.40: a film or episode on the Chromecast, from `startMs`. The receiver plays MP4 (and most MKV/HLS) files
+     * itself; the phone's movie player waits. (The URL holds the login: never logged.)
+     */
+    fun loadFilm(url: String, title: String, subtitle: String?, poster: String?, startMs: Long) {
+        val c = client ?: return
+        val meta = MediaMetadata(MediaMetadata.MEDIA_TYPE_MOVIE).apply {
+            putString(MediaMetadata.KEY_TITLE, title)
+            if (!subtitle.isNullOrBlank()) putString(MediaMetadata.KEY_SUBTITLE, subtitle)
+            if (!poster.isNullOrBlank()) runCatching { addImage(WebImage(Uri.parse(poster))) }
+        }
+        val ext = url.substringBefore('?').substringAfterLast('.', "").lowercase()
+        val type = when (ext) {
+            "m3u8" -> "application/x-mpegURL"
+            "mkv" -> "video/x-matroska"
+            "webm" -> "video/webm"
+            "ts" -> "video/mp2t"
+            "mov" -> "video/quicktime"
+            else -> "video/mp4"
+        }
+        val info = MediaInfo.Builder(url)
+            .setContentUrl(url)
+            .setStreamType(MediaInfo.STREAM_TYPE_BUFFERED)
+            .setContentType(type)
+            .setMetadata(meta)
+            .build()
+        loaded = true
+        filmLoaded = true
+        status = "Loading…"
+        ConnLog.add("Chromecast: opening a film ($ext)")
+        runCatching {
+            c.load(MediaLoadRequestData.Builder().setMediaInfo(info).setAutoplay(true).setCurrentTime(maxOf(0L, startMs)).build())
+                .setResultCallback { r ->
+                    if (!r.status.isSuccess) {
+                        status = "Couldn't play this video"
+                        onMessage?.invoke("The Chromecast couldn't play this video (it may not support the $ext format).")
+                    }
+                }
+        }
+    }
+
+    /** A film loaded by `loadFilm` played to its end (the movie player saves it as watched and moves on). */
+    var onFilmFinished: (() -> Unit)? = null
+    private var filmLoaded = false
+
+    /** Where the Chromecast is in the film, and how long it is (ms; 0 when not known). */
+    val position: Long get() = runCatching { client?.approximateStreamPosition ?: 0L }.getOrDefault(0L)
+    val duration: Long get() = runCatching { client?.streamDuration ?: 0L }.getOrDefault(0L).coerceAtLeast(0L)
+    val playing: Boolean get() = client?.mediaStatus?.playerState == MediaStatus.PLAYER_STATE_PLAYING
+    val buffering: Boolean get() = client?.mediaStatus?.playerState.let {
+        it == MediaStatus.PLAYER_STATE_BUFFERING || it == MediaStatus.PLAYER_STATE_LOADING
+    }
+
+    fun seekTo(ms: Long) {
+        runCatching {
+            client?.seek(com.google.android.gms.cast.MediaSeekOptions.Builder().setPosition(maxOf(0L, ms)).build())
+        }
+    }
+
     /** Stops what's playing on the Chromecast (it stays connected). */
     fun stopMedia() {
         if (!loaded) return
         loaded = false
+        filmLoaded = false
         status = "Stopped"
         ConnLog.add("Chromecast: stream stopped")
         runCatching { client?.stop() }
@@ -192,7 +252,11 @@ object Cast {
                         onMessage?.invoke("The Chromecast couldn't play this stream. Try another one.")
                         "Couldn't play this stream"
                     }
-                    MediaStatus.IDLE_REASON_FINISHED, MediaStatus.IDLE_REASON_CANCELED -> { loaded = false; "Stopped" }
+                    MediaStatus.IDLE_REASON_FINISHED, MediaStatus.IDLE_REASON_CANCELED -> {
+                        loaded = false
+                        if (filmLoaded && s.idleReason == MediaStatus.IDLE_REASON_FINISHED) { filmLoaded = false; onFilmFinished?.invoke() }
+                        "Stopped"
+                    }
                     else -> status
                 }
                 else -> status

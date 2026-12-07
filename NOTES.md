@@ -34,6 +34,19 @@ Read this at the start of a session. Keep it short and current.
 - Scores still come from ESPN directly during closed testing; plan: move them behind our own small server and switch
   that to a licensed API before production. Full plan: claude.ai project doc `claude/gridlinetv-plan.md`.
 
+## 3.40 Android phone multiview, film casting and PiP (Sunny 2026-12-07)
+- Phone/tablet multiview: `PhoneMultiview` (Multiview.kt) drawn by PhoneShell over a black cover; slot 0 = the shell's
+  PlayerVideo at `tileBounds`, other slots `TileVideo` like the TV. Upright stacked, sideways `tileFrames`. Tap =
+  `tileSound` (no big tile), hold = `TilePanel(phone = true)` full screen. Entry: hold `PhoneGameCard` / `PhoneChannelRow`
+  → Watch alongside (`canWatchAlongside` no longer TV-only). Sunny: tiles capped by the plan's total connections
+  (`tileCapacity`); phones skip the in-use count in `connectionFree` (TVs still check it). Leaving on phones keeps the
+  sound tile pinned (`leaveMultiview`/`handOver` only go full screen on TVs). No PiP while multiview (leaving ends it).
+- Films on Chromecast: `Cast.loadFilm` (BUFFERED, content type by extension, start time), `Cast.position/duration/
+  seekTo/onFilmFinished`. VodPlayerScreen: `castIndex` != null = on the TV (ExoPlayer stopped); connect moves it there
+  at the current spot, disconnect resumes here. Episodes continue on the TV. Cast button opens `CastPicker` (now public).
+- Film PiP: button on the film player (API 26+), auto-enter on 12+ (`updatePip` counts `vod.playing`); overlays hidden
+  while `PhoneUi.inPip`.
+
 ## 3.39 Deep dive: speed on slow TVs (all apps, Sunny 2026-12-07)
 - Android: favourites checked against sets cached by the saved text (`isFavoriteChannel/Category`); `updateGames`
   doesn't republish an unchanged list (Guide.team cache and HomeIndex survive score polls); Home sections and

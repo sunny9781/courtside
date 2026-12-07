@@ -699,7 +699,7 @@ fun CastButton(size: Dp = 34.dp, fill: Color = Color.White.copy(alpha = 0.2f)) {
 
 /** Pick a Chromecast, or stop casting to the one that's connected. */
 @Composable
-private fun CastPicker(close: () -> Unit) {
+fun CastPicker(close: () -> Unit) {
     androidx.compose.material3.AlertDialog(
         onDismissRequest = close,
         containerColor = Theme.card,
