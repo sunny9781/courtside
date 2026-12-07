@@ -74,6 +74,13 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.36", date: "2026-12-06", time: "23:05", title: "Multiview: up to 4 streams", changes: [
+            Change(text: "Multiview holds up to four streams: two side by side, three or four in a 2×2 grid. Add stream opens recently watched streams, live games, favourite channels and every channel category; your pick joins as a new tile and nothing else closes. Your plan's connection limit still applies.", apps: all),
+            Change(text: "Hold select on a tile: another stream of its game, Replace with any game or channel, Add another stream, or Remove tile. With three or four, Remove takes out just that tile and the rest play on.", apps: tv),
+            Change(text: "Right-click a tile (press and hold on iPhone and iPad) to replace it with any game or channel, add another, or remove it; with three or four, the rest play on.", apps: macIOS),
+            Change(text: "Multiview uses nearly the whole screen: no title or key hints, only a thin gap between streams, each tile's channel and quality on its video, and Add stream a small button at the bottom (with three tiles, the empty fourth spot).", apps: tv),
+            Change(text: "Every stream you watch in multiview goes into your recently watched list, so you can flip back to any of them after leaving multiview. Hold one of your recently watched streams (right-click on Mac) to watch it alongside the one playing.", apps: all),
+        ]),
         Release(version: "3.35", date: "2026-12-06", time: "22:35", title: "Movies & TV Shows on Apple", changes: [
             Change(text: "New Movies and TV Shows tabs (when your account has them): films and series from your provider in tidy folders (Genres, Countries › country › languages, Streaming services, 4K & 3D, Sports), A–Z, with Search and Continue watching on top. Auto-Group turns the folders off.", apps: all),
             Change(text: "Hold select (right-click on Mac) on a category to add it to Favourites, move it to another folder or hide it; Settings › Hidden brings hidden ones back.", apps: all),

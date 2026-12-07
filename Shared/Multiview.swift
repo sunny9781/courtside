@@ -175,6 +175,30 @@ final class Multiview: ObservableObject {
         }
     }
 
+    /// 3.16 (as on Android): hold a recently watched stream to watch it alongside the one playing (full screen
+    /// closes to the mini player first), or, in multiview, to add it as a tile.
+    func alongsideFromHistory(_ recent: NowPlaying, model: AppModel) {
+        guard UserDefaults.standard.object(forKey: Prefs.multiview) as? Bool ?? true else {
+            model.notice = "Multiview is off in Settings › Playback"
+            return
+        }
+        if active {
+            add(recent.channel, game: nil, model: model)
+            return
+        }
+        guard let current = model.nowPlaying ?? model.pinned, current.channel.id != recent.channel.id else { return }
+        if model.nowPlaying != nil { model.closePlayer() }
+        watchAlongside(recent.channel, game: nil, model: model)
+    }
+
+    /// Recently watched streams not already in a tile (3.16), for the top of Add stream and Replace with.
+    func recentForMultiview(model: AppModel, limit: Int = 8) -> [NowPlaying] {
+        let playing = Set(tiles.map(\.channel.id))
+        var seen = Set<Int>()
+        return Array(model.watched.filter { !playing.contains($0.channel.id) && seen.insert($0.channel.id).inserted }
+            .prefix(limit))
+    }
+
     /// The stream to play: `channel` (picked by hand) or the best for `game` with one backup. Nil (with a notice)
     /// when there's none or it already plays.
     private func choose(_ channel: Channel?, game: Game?, besides: Set<Int>, model: AppModel) -> (Channel, [Channel])? {
@@ -460,6 +484,8 @@ final class Multiview: ObservableObject {
             player.setMuted(index != self.sound)
             guard player.openTile(channel, model: model, bufferMs: self.bufferMs) else { return }
             ConnLog.add("Multiview: opened tile \(index + 1) (\(channel.name))")
+            let t = self.tiles[index]
+            model.noteInHistory(NowPlaying(channel: t.channel, gameTitle: t.gameTitle, lineup: t.lineup))
         }
     }
 
@@ -644,6 +670,14 @@ struct MultiviewBrowseMenu: View {
     let target: Int?
 
     var body: some View {
+        let recent = mv.recentForMultiview(model: model)
+        if !recent.isEmpty {
+            Section("Recently watched") {
+                ForEach(recent, id: \.channel.id) { r in
+                    Button(model.playerTitle(r)) { mv.place(r.channel, game: nil, into: target, model: model) }
+                }
+            }
+        }
         let groups = mv.liveGames(model: model)
         Menu("Live games") {
             if groups.isEmpty { Text("Nothing is live right now") }

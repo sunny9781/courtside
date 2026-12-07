@@ -28,6 +28,7 @@ struct PlayerView: View {
     @AppStorage(Prefs.bufferMs) private var bufferMs = 2000
     @AppStorage(Prefs.autoSwitch) private var autoSwitch = false
     @AppStorage(Prefs.statsOverlay) private var statsOverlay = false
+    @AppStorage(Prefs.multiview) private var multiviewOn = true
     /// Streams already tried in this viewing, so automatic switching never loops.
     @State private var tried: Set<Int> = []
     /// When the current stream started buffering (or opening) without playing.
@@ -334,6 +335,14 @@ struct PlayerView: View {
                     }
                     .buttonStyle(.plain)
                     .onHover { if $0 { recentIndex = i; keepDetails() } }
+                    // 3.16 (as on Android): watch a recent stream alongside this one.
+                    .contextMenu {
+                        if multiviewOn {
+                            Button("Watch alongside", systemImage: "rectangle.split.2x1") {
+                                Multiview.shared.alongsideFromHistory(recent, model: model)
+                            }
+                        }
+                    }
                 }
             }
         }

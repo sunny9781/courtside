@@ -55,6 +55,10 @@ struct TVPlayerView: View {
                     .padding(.trailing, 60)
             }
 
+            // 3.16: hold select on a recently watched stream in the strip: watch it alongside this one.
+            TVPlayPauseHold(action: holdInStrip, pressType: .select)
+                .frame(width: 0, height: 0)
+
             // 2.66: clicking left/right on the remote (not swiping) flips back to the last stream.
             TVArrowClick { _ in if !showDetails { flipToLast() } }
                 .frame(width: 0, height: 0)
@@ -236,6 +240,8 @@ struct TVPlayerView: View {
     /// Centre button: show Reconnect, the bin and the recent streams (and the info bar) for 8 seconds (no stream
     /// information panel since 2.11). While they show, it does what's picked.
     private func toggleDetails() {
+        // The release that ends a hold (watch alongside) isn't a click.
+        guard !TVRemoteHold.justHeld else { return }
         detailsTask?.cancel()
         if showDetails {
             withAnimation(.easeOut(duration: 0.2)) { showDetails = false }
@@ -254,6 +260,16 @@ struct TVPlayerView: View {
         keepDetails()
     }
 
+    /// Hold select with a recent stream picked in the strip (3.16, as on Android): it plays alongside this one in
+    /// multiview. Anywhere else a hold does nothing.
+    private func holdInStrip() {
+        let list = recents
+        guard showDetails, picked >= 0, list.indices.contains(picked) else { return }
+        detailsTask?.cancel()
+        showDetails = false
+        TVMultiview.shared.alongsideFromHistory(list[picked], model: model)
+    }
+
     /// Shows the information for another 8 seconds.
     private func keepDetails() {
         poke()
@@ -269,7 +285,7 @@ struct TVPlayerView: View {
         let list = recents
         return VStack(alignment: .leading, spacing: 12) {
             Text(picked == -2 ? "RECONNECT TO THIS STREAM · CLICK" : picked == -1 ? "CLEAR RECENT STREAMS · CLICK"
-                 : "RECENTLY WATCHED · CLICK TO SWITCH")
+                 : "RECENTLY WATCHED · CLICK TO SWITCH · HOLD TO WATCH ALONGSIDE")
                 .font(.system(size: 17, weight: .bold))
                 .foregroundStyle(Theme.muted)
             ScrollViewReader { proxy in

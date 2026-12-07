@@ -36,7 +36,7 @@ enum Tips {
         Group(title: "Full screen", tips: [
             tip("Up / Down", "The previous or next stream for the same game (or the next channel in the list)."),
             tip("Click left or right", "Flips back to the stream you watched just before. Click again to flip back. A swipe only shows the info bar."),
-            tip("Centre button", "Shows your recent streams. Left and right pick one, the centre button plays it. Left of them: Reconnect (for a stuck stream) and a bin that clears the list."),
+            tip("Centre button", "Shows your recent streams. Left and right pick one, the centre button plays it, holding it watches it alongside this one. Left of them: Reconnect (for a stuck stream) and a bin that clears the list."),
             tip("Back", "Hides the recent streams first, then goes back to the corner player without reconnecting."),
         ]),
         Group(title: "Home", tips: [
@@ -65,7 +65,7 @@ enum Tips {
         Group(title: "Multiview", tips: [
             tip("Select on a tile", "Gives it the sound (and makes it big, if Settings › Playback › Multiview says so)."),
             tip("Hold select on a tile", "Another stream of its game, replace it with any live game or channel, add another tile, or remove it."),
-            tip("Add stream (under the tiles)", "Browse live games and channels; your pick joins as a new tile (up to 4)."),
+            tip("Add stream (bottom, or the empty fourth spot)", "Browse recently watched streams, live games and channels; your pick joins as a new tile (up to 4)."),
             tip("Back", "Leaves multiview; the game with the sound keeps playing."),
         ]),
         Group(title: "Getting around", tips: [
@@ -82,7 +82,7 @@ enum Tips {
         ]),
         Group(title: "Full screen", tips: [
             tip("↑ / ↓", "The previous or next stream for the same game."),
-            tip("Click the video, or I", "Shows the details and your recent streams. ← / → pick one, Return plays it."),
+            tip("Click the video, or I", "Shows the details and your recent streams. ← / → pick one, Return plays it; right-click one to watch it alongside."),
             tip("Esc, or double-click", "Back to the mini player."),
         ]),
         Group(title: "Home", tips: [
@@ -133,7 +133,7 @@ enum Tips {
             tip("Done", "Leaves multiview; the tile with the sound keeps playing at the top."),
         ]),
         Group(title: "Full screen", tips: [
-            tip("Tap", "Shows the controls, the arrows for the previous or next stream, Reconnect and your recent streams (tap one to go back to it)."),
+            tip("Tap", "Shows the controls, the arrows for the previous or next stream, Reconnect and your recent streams (tap one to go back to it, press and hold to watch it alongside)."),
             tip("Swipe", "Back to the player at the top."),
         ]),
         Group(title: "Home", tips: [

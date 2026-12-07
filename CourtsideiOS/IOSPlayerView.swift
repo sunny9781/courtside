@@ -12,6 +12,7 @@ struct IOSPlayerView: View {
     @AppStorage(Prefs.bufferMs) private var bufferMs = 2000
     @AppStorage(Prefs.autoSwitch) private var autoSwitch = false
     @AppStorage(Prefs.statsOverlay) private var statsOverlay = false
+    @AppStorage(Prefs.multiview) private var multiviewOn = true
     @ObservedObject private var playback = IOSPlayback.shared
     @ObservedObject private var cast = CastManager.shared
     @State private var tried: Set<Int> = []
@@ -358,6 +359,16 @@ struct IOSPlayerView: View {
             .overlay(RoundedRectangle(cornerRadius: 10).stroke(.white.opacity(0.08), lineWidth: 1))
         }
         .buttonStyle(.plain)
+        // 3.16 (as on Android): press and hold a recent stream to watch it alongside this one.
+        .contextMenu {
+            if multiviewOn && !CastManager.shared.isCasting {
+                Button {
+                    Multiview.shared.alongsideFromHistory(recent, model: model)
+                } label: {
+                    Label("Watch alongside", systemImage: "rectangle.split.1x2")
+                }
+            }
+        }
     }
 
     private func circleButton(_ symbol: String, action: @escaping () -> Void) -> some View {

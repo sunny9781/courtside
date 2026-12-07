@@ -6,10 +6,9 @@ typealias TVMultiview = Multiview
 
 // MARK: Screen
 
-/// Full screen over everything: "Multiview" and the connections along the top, the tiles (two side by side, three or
-/// four in a 2×2 grid, 3.9), and Add stream with the keys along the bottom. Arrows move between tiles (focus doesn't
-/// move the sound), Select moves the sound (and makes the tile big), hold Select opens the tile's left panel, Back
-/// leaves.
+/// Full screen over everything (3.14: nothing but the tiles, thin gaps): two side by side, three or four in a 2×2 grid
+/// (3.9), Add stream a pill at the bottom (or the empty fourth cell). Arrows move between tiles (focus doesn't move
+/// the sound), Select moves the sound (and makes the tile big), hold Select opens the tile's left panel, Back leaves.
 struct TVMultiviewView: View {
     @EnvironmentObject var model: AppModel
     @ObservedObject private var mv = TVMultiview.shared
@@ -68,26 +67,30 @@ struct TVMultiviewView: View {
         .ignoresSafeArea()
     }
 
+    /// 3.14 (as on Android, Sunny: use the whole screen): no title or key hints, thin gaps, each tile's channel and
+    /// quality on its video, and Add stream a small pill floating at the bottom (with three tiles, the empty fourth
+    /// spot instead).
     @ViewBuilder
     private var tilesScreen: some View {
-        VStack(spacing: 24) {
-            header
+        ZStack(alignment: .bottom) {
             GeometryReader { geo in
                 tileGrid(size: geo.size)
                     .frame(width: geo.size.width, height: geo.size.height)
             }
-            HStack(spacing: 30) {
+            .padding(Self.edge)
+            if mv.tiles.count < TVMultiview.maxTiles && mv.tiles.count != 3 {
                 addButton
-                Text(selectMode == "sound"
-                     ? "Select  move sound  ·  Hold select  replace or remove  ·  Back  leave"
-                     : "Select  make big / move sound  ·  Hold select  replace or remove  ·  Back  leave")
-                    .font(.system(size: 22, weight: .medium))
-                    .foregroundStyle(Theme.muted)
+                    .padding(.bottom, 24)
             }
-            .frame(maxWidth: .infinity)
         }
-        .padding(.horizontal, 60)
-        .padding(.vertical, 40)
+        .overlay(alignment: .topTrailing) {
+            if mv.leaving || mv.adding {
+                ProgressView()
+                    .padding(18)
+                    .background(Circle().fill(.black.opacity(0.6)))
+                    .padding(30)
+            }
+        }
         .disabled(mv.panel != nil || mv.leaving)
 
         if let panel = mv.panel {
@@ -97,23 +100,8 @@ struct TVMultiviewView: View {
         }
     }
 
-    private var header: some View {
-        HStack(spacing: 24) {
-            Text("Multiview")
-                .font(.system(size: 38, weight: .bold))
-                .foregroundStyle(Theme.text)
-            if let max = model.account?.maxConnections, max > 0 {
-                Label("\(mv.tiles.count) of \(max) connections", systemImage: "person.2.fill")
-                    .font(.system(size: 22, weight: .semibold).monospacedDigit())
-                    .foregroundStyle(mv.tiles.count >= max ? Theme.onAccent : Theme.muted)
-                    .padding(.horizontal, 18)
-                    .frame(height: 44)
-                    .background(Capsule().fill(mv.tiles.count >= max ? Theme.accent : Theme.raised))
-            }
-            Spacer()
-            if mv.leaving { ProgressView() }
-        }
-    }
+    private static let edge: CGFloat = 10
+    private static let gap: CGFloat = 10
 
     /// Add stream (3.9): a side panel to browse live games and channels; the pick joins as a new tile. Greyed (but
     /// still says why when pressed) once every tile or connection is in use.
@@ -126,12 +114,13 @@ struct TVMultiviewView: View {
                 if mv.adding { ProgressView() } else { Image(systemName: "plus.rectangle.on.rectangle") }
                 Text(mv.adding ? "Adding…" : "Add stream")
             }
-            .font(.system(size: 24, weight: .semibold))
+            .font(.system(size: 22, weight: .semibold))
             .foregroundStyle(focusedTile == Self.addFocus ? Theme.onAccent : (blocked == nil ? Theme.text : Theme.muted))
-            .padding(.horizontal, 26)
-            .frame(height: 58)
-            .background(Capsule().fill(focusedTile == Self.addFocus ? Theme.accent : Theme.raised))
-            .opacity(blocked == nil ? 1 : 0.6)
+            .padding(.horizontal, 22)
+            .frame(height: 50)
+            .background(Capsule().fill(focusedTile == Self.addFocus ? Theme.accent : Color.black.opacity(0.7)))
+            .overlay(Capsule().stroke(.white.opacity(0.15), lineWidth: 1))
+            .opacity(blocked == nil ? 1 : 0.7)
         }
         .buttonStyle(TVBareButtonStyle())
         .focused($focusedTile, equals: Self.addFocus)
@@ -140,39 +129,47 @@ struct TVMultiviewView: View {
     private static let addFocus = 100
 
     private func tileGrid(size: CGSize) -> some View {
-        let caption: CGFloat = 46
-        let rects = Multiview.frames(count: mv.tiles.count, big: mv.big, size: size, gap: 32, caption: caption)
+        let rects = Multiview.frames(count: mv.tiles.count, big: mv.big, size: size, gap: Self.gap, caption: 0)
         return ZStack(alignment: .topLeading) {
             Color.clear
             ForEach(Array(mv.tiles.indices), id: \.self) { i in
                 if rects.indices.contains(i) {
                     let r = rects[i]
-                    VStack(alignment: .leading, spacing: 14) {
-                        Button {
-                            mv.select(i)
-                        } label: {
-                            TVMultiviewTile(controller: mv.controller(i), index: i, tile: mv.tiles[i],
-                                            sound: mv.sound == i, focused: focusedTile == i)
-                                .frame(width: r.width, height: r.height)
-                        }
-                        .buttonStyle(TVBareButtonStyle())
-                        .focused($focusedTile, equals: i)
-                        TVMultiviewCaption(controller: mv.controller(i), channel: mv.tiles[i].channel)
-                            .frame(width: r.width, alignment: .leading)
+                    Button {
+                        mv.select(i)
+                    } label: {
+                        TVMultiviewTile(controller: mv.controller(i), index: i, tile: mv.tiles[i],
+                                        sound: mv.sound == i, focused: focusedTile == i)
+                            .frame(width: r.width, height: r.height)
                     }
+                    .buttonStyle(TVBareButtonStyle())
+                    .focused($focusedTile, equals: i)
                     .padding(.leading, r.minX).padding(.top, r.minY)
                 }
             }
-            // Three tiles: the empty fourth cell says what it's for.
+            // Three tiles: the empty fourth cell is Add stream.
             if mv.tiles.count == 3, rects.count == 4 {
                 let r = rects[3]
-                VStack(spacing: 12) {
-                    Image(systemName: "plus").font(.system(size: 40, weight: .semibold))
-                    Text("Add stream below").font(.system(size: 22, weight: .semibold))
+                let on = focusedTile == Self.addFocus
+                let blocked = mv.addBlockedReason(model: model)
+                Button {
+                    if let blocked { model.notice = blocked } else if !mv.adding { mv.panel = .browse(nil) }
+                } label: {
+                    VStack(spacing: 12) {
+                        if mv.adding { ProgressView() } else {
+                            Image(systemName: "plus").font(.system(size: 40, weight: .semibold))
+                        }
+                        Text(mv.adding ? "Adding…" : "Add stream").font(.system(size: 24, weight: .semibold))
+                    }
+                    .foregroundStyle(on ? Theme.accent : Theme.muted)
+                    .opacity(blocked == nil ? 1 : 0.6)
+                    .frame(width: r.width, height: r.height)
+                    .background(RoundedRectangle(cornerRadius: TVLayout.corner)
+                        .strokeBorder(on ? Theme.accent : Theme.raised,
+                                      style: StrokeStyle(lineWidth: on ? 3 : 2, dash: [10, 8])))
                 }
-                .foregroundStyle(Theme.muted)
-                .frame(width: r.width, height: r.height)
-                .background(RoundedRectangle(cornerRadius: TVLayout.corner).strokeBorder(Theme.raised, style: StrokeStyle(lineWidth: 2, dash: [10, 8])))
+                .buttonStyle(TVBareButtonStyle())
+                .focused($focusedTile, equals: Self.addFocus)
                 .padding(.leading, r.minX).padding(.top, r.minY)
             }
         }
@@ -203,6 +200,14 @@ struct TVMultiviewTile: View {
             }
         }
         .overlay(alignment: .topLeading) { chip.padding(16) }
+        .overlay(alignment: .bottomLeading) {
+            TVMultiviewCaption(controller: controller, channel: tile.channel)
+                .fixedSize()
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+                .background(Capsule().fill(.black.opacity(0.65)))
+                .padding(16)
+        }
         .overlay(alignment: .topTrailing) {
             Image(systemName: sound ? "speaker.wave.2.fill" : "speaker.slash.fill")
                 .font(.system(size: 22, weight: .semibold))
@@ -259,7 +264,7 @@ struct TVMultiviewTile: View {
     }
 }
 
-/// Under a tile: reliability dot, channel name, quality.
+/// On a tile's video, bottom left (3.14): reliability dot, channel name, quality.
 struct TVMultiviewCaption: View {
     @EnvironmentObject var model: AppModel
     @ObservedObject var controller: PlaybackController
@@ -269,8 +274,8 @@ struct TVMultiviewCaption: View {
         HStack(spacing: 12) {
             ReliabilityDot(channelID: channel.id, size: 12, bare: true)
             Text(channel.name)
-                .font(.system(size: 23, weight: .semibold))
-                .foregroundStyle(Theme.soft)
+                .font(.system(size: 20, weight: .semibold))
+                .foregroundStyle(Theme.text)
                 .lineLimit(1)
             let quality = controller.resolution.isEmpty ? (model.measuredQuality[channel.id] ?? "") : controller.resolution
             if !quality.isEmpty { TVBadge(text: quality) }
@@ -349,6 +354,7 @@ struct TVMultiviewPanel: View {
             return "replace"
         case .browse:
             if let category { return model.channelsByCategory[category.id]?.first.map { "c\($0.id)" } ?? "up" }
+            if let r = mv.recentForMultiview(model: model).first { return "r\(r.channel.id)" }
             if let g = mv.liveGames(model: model).first?.games.first { return "g\(g.id)" }
             if let c = mv.favouriteChannels(model: model).first { return "f\(c.id)" }
             return mv.channelCategories(model: model).first.map { "k\($0.category.id)" } ?? "none"
@@ -458,6 +464,33 @@ struct TVMultiviewPanel: View {
                 if !model.hiddenChannelIDs.contains(channel.id) { channelRow(channel, prefix: "c") }
             }
         } else {
+            // 3.16: recently watched streams first.
+            let recent = mv.recentForMultiview(model: model)
+            if !recent.isEmpty {
+                TVSectionTitle(text: "Recently watched", count: recent.count)
+                    .padding(.leading, 22)
+                ForEach(recent, id: \.channel.id) { r in
+                    Button {
+                        place(r.channel, game: nil)
+                    } label: {
+                        HStack(spacing: 14) {
+                            ReliabilityDot(channelID: r.channel.id, size: 12, bare: true)
+                            Text(model.playerTitle(r))
+                                .font(.system(size: 23, weight: .semibold))
+                                .lineLimit(1)
+                            Spacer(minLength: 8)
+                            if r.gameTitle != nil || model.playerTitle(r) != r.channel.name {
+                                Text(r.channel.name)
+                                    .font(.system(size: 19, weight: .semibold))
+                                    .opacity(0.6)
+                                    .lineLimit(1)
+                            }
+                        }
+                    }
+                    .buttonStyle(TVRowButtonStyle())
+                    .focused($focused, equals: "r\(r.channel.id)")
+                }
+            }
             let groups = mv.liveGames(model: model)
             ForEach(groups, id: \.sport) { group in
                 TVSectionTitle(text: group.sport.rawValue, count: group.games.count)
@@ -517,7 +550,7 @@ struct TVMultiviewPanel: View {
                 .buttonStyle(TVRowButtonStyle())
                 .focused($focused, equals: "k\(entry.category.id)")
             }
-            if groups.isEmpty && categories.isEmpty {
+            if recent.isEmpty && groups.isEmpty && categories.isEmpty {
                 Text("Nothing to add right now.")
                     .font(.system(size: 22))
                     .foregroundStyle(Theme.muted)

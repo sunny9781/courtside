@@ -555,7 +555,7 @@ final class AppModel: ObservableObject {
                 return
             }
             if let previous = self.watching, Date().timeIntervalSince(self.watchingSince) >= 5 {
-                self.watched = Array(([previous] + self.watched.filter { $0.channel.id != previous.channel.id }).prefix(8))
+                self.watched = Array(([previous] + self.watched.filter { $0.channel.id != previous.channel.id }).prefix(Self.historySize))
             }
             self.watching = current
             self.watchingSince = Date()
@@ -563,6 +563,15 @@ final class AppModel: ObservableObject {
     }
 
     func clearWatched() { watched = [] }
+
+    /// 3.16 (as on Android): a multiview tile's stream goes into the recently watched list as it opens, so you can
+    /// flip back to it after leaving multiview.
+    func noteInHistory(_ item: NowPlaying) {
+        watched = Array(([item] + watched.filter { $0.channel.id != item.channel.id }).prefix(Self.historySize))
+    }
+
+    /// How many recently watched streams are kept.
+    static let historySize = 12
 
     /// The streams to offer while watching `item`: the ones watched before it, most recent first.
     func recentStreams(besides item: NowPlaying, limit: Int = 6) -> [NowPlaying] {
