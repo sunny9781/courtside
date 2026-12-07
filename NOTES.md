@@ -94,7 +94,7 @@ Read this at the start of a session. Keep it short and current.
 - Loading: Android TV Home's focus key for Live Now is the top sport (`sideKey`), so focus no longer starts on the
   bottom sport.
 
-## 3.10 Multiview up to 4 tiles (Android TV only; Sunny: Apple later)
+## 3.10 Multiview up to 4 tiles (Android TV; Apple in 3.36)
 - `AppModel.Tile(item, gameId, slot)`: slot 0 = Playback (the app's player), 1–3 = `tilePlayers` (was `tile2`). A tile
   keeps its slot while others come and go; a new tile takes the lowest free slot (so slot 0 again after its tile was
   removed; until then `tileBounds` is null and `pinned` still names the removed stream). `MAX_TILES` 4,
