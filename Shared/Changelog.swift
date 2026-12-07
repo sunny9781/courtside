@@ -74,7 +74,7 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
-        Release(version: "3.36", date: "2026-12-06", time: "23:05", title: "Multiview: up to 4 streams", changes: [
+        Release(version: "3.36", date: "2026-12-06", time: "22:44", title: "Multiview: up to 4 streams", changes: [
             Change(text: "Multiview holds up to four streams: two side by side, three or four in a 2×2 grid. Add stream opens recently watched streams, live games, favourite channels and every channel category; your pick joins as a new tile and nothing else closes. Your plan's connection limit still applies.", apps: all),
             Change(text: "Hold select on a tile: another stream of its game, Replace with any game or channel, Add another stream, or Remove tile. With three or four, Remove takes out just that tile and the rest play on.", apps: tv),
             Change(text: "Right-click a tile (press and hold on iPhone and iPad) to replace it with any game or channel, add another, or remove it; with three or four, the rest play on.", apps: macIOS),
