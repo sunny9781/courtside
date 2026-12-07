@@ -50,6 +50,11 @@ Read this at the start of a session. Keep it short and current.
   make_expected.py), VodStore.swift (VodStore.shared: Xtream + M3U, day cache Caches/vod/<owner>, prefs
   `vod.<name>.<owner>`), VodPlayer.swift (VLC film player, saves every 10 s). Screens: TVMoviesView, IOSMoviesView,
   MacMoviesView. `AppModel.stopForFilm()` stops live/multiview before a film. Prefs.vodTab / vodGrouped.
+- 3.36 multiview up to 4 tiles on Apple = the saved patch (Shared/Multiview.swift slots 0–3, TVMultiviewPanel,
+  MultiviewBrowseMenu on Mac/iOS) + Android 3.14 on Apple TV (no header/hints, 10 pt edges and gaps, caption on the
+  video, floating Add stream pill or empty 4th cell) + 3.16: `Multiview.open` calls `AppModel.noteInHistory`
+  (historySize 12), `recentForMultiview` heads the browsers, `alongsideFromHistory` = hold select in the TV full
+  screen strip (TVPlayPauseHold .select), right-click on Mac, press and hold on iOS.
 
 ## 3.26 Adult content switch (all apps, Sunny 2026-12-06)
 - Settings › Hidden › Hide adult content (default on): `applyFilters` drops live categories and channels whose name
@@ -104,8 +109,7 @@ Read this at the start of a session. Keep it short and current.
 - 3.16: every tile's stream goes into `watched` (`noteInHistory`, cap `HISTORY_SIZE` 12) as it opens. Full screen
   strip: OK on a recent acts on key up; held (repeat) = `alongsideFromHistory` (watch alongside, or add a tile).
   Multiview browser lists `historyForMultiview()` first.
-- Apple version (shared Multiview slots, TV panel browser, Mac/iOS menus) was written and set aside as a patch:
-  project files `multiview-4/apple-multiview-4.patch` (made against 3.8-era main; `git apply -3`).
+- Apple version: merged in 3.36 (see 3.34+ section).
 
 ## 3.7 Categories for any provider, account panels (Sunny, 2026-12-06)
 - A second provider (BIH/ARG 3-letter prefixes, PPV, USA without its own folder) broke the grouping. Now one
