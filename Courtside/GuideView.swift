@@ -662,7 +662,7 @@ struct GuideView: View {
                             // Every show in its sport's colour (or its channel's own), what's already been on darker.
                             let past = p.start < now ? min(max(x(now, windowStart) - x(start, windowStart), 0), width) : 0
                             ProgrammeBlock(programme: p, width: width, height: rowHeight,
-                                           isNow: p.start <= now && p.end > now, selectedRow: selected,
+                                           isNow: p.start <= now && p.end > now, timing: GuideColour.Timing(p, now: now), selectedRow: selected,
                                            gameID: gameID, streams: gameID.map { model.streamCount($0) },
                                            colour: GuideColour.fill(title: p.title, channel: channel, games: model.games),
                                            past: past)
@@ -1022,6 +1022,7 @@ struct ProgrammeBlock: View {
     let width: CGFloat
     let height: CGFloat
     let isNow: Bool
+    var timing: GuideColour.Timing = .live
     let selectedRow: Bool
     let gameID: String?
     let streams: Int?
@@ -1034,26 +1035,28 @@ struct ProgrammeBlock: View {
         VStack(alignment: .leading, spacing: 3) {
             if width > 50 {
                 Text(programme.title.isEmpty ? "Untitled" : programme.title)
-                    .font(.system(size: 13, weight: gameID != nil || (selectedRow && isNow) ? .semibold : .medium))
+                    .font(.system(size: 13, weight: isNow ? .bold : gameID != nil ? .semibold : .medium))
+                    .foregroundStyle(timing.title)
                     .lineLimit(1)
                 Text(detail)
                     .font(.system(size: 11))
-                    .opacity(0.8)
+                    .foregroundStyle(timing.detail)
                     .lineLimit(1)
             }
         }
-        .foregroundStyle(.white)
         .padding(.horizontal, 10)
         .frame(width: width, height: height, alignment: .leading)
         .background(
             ZStack(alignment: .leading) {
-                colour.brightness(hovering ? 0.08 : 0)
-                Rectangle().fill(Color.black.opacity(0.3)).frame(width: past)
+                GuideColour.shaded(colour, timing).brightness(hovering ? 0.08 : 0)
+                // The part of the live show that's already been on is darker.
+                if isNow { Rectangle().fill(Color.black.opacity(0.22)).frame(width: past) }
             }
             .clipShape(RoundedRectangle(cornerRadius: 8))
         )
         // What's playing (the selected channel plays in the preview): an orange outline on the show on now (2.21).
-        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(selectedRow && isNow ? Theme.accent : Color.clear, lineWidth: 2))
+        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(selectedRow && isNow ? Theme.accent : timing.edge,
+                                                                lineWidth: selectedRow && isNow ? 2 : 1))
         .contentShape(Rectangle())
         .onHover { hovering = $0 }
         .help(programme.title)
