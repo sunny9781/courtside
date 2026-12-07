@@ -38,6 +38,10 @@ struct XtreamCredentials: Codable, Equatable, Identifiable {
 
     /// For the accounts list: "example.com" (Xtream, with the username beside it) or "M3U · example.com".
     var label: String { isM3U ? "M3U · " + host : host }
+
+    /// 3.34 account panels: the panel's name (the username, or the playlist's host) and its type.
+    var title: String { isM3U ? host : username }
+    var kindName: String { isM3U ? "M3U playlist" : "Xtream Codes" }
 }
 
 struct AccountInfo: Equatable, Codable {

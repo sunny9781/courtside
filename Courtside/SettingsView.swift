@@ -19,6 +19,8 @@ struct SettingsView: View {
     @State private var openSport: Sport?
     @State private var editingAccount = false
     @State private var addingAccount = false
+    /// The saved account whose Remove was clicked once (3.34): a second click removes it.
+    @State private var removingAccount: String?
 
     enum SettingsSection: String, CaseIterable, Identifiable {
         // The same sections as on the TVs.
@@ -88,75 +90,56 @@ struct SettingsView: View {
         }
     }
 
-    /// One saved account (2.91): a switch that turns it on (the others go off), and Remove for one that's off.
-    private func accountRow(_ acct: XtreamCredentials) -> some View {
-        let on = acct.sameAccount(as: model.credentials)
-        return HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
-                // M3U accounts have no username (it's always "m3u"): just "M3U · host".
-                Text(acct.isM3U ? acct.label : acct.username)
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(Theme.text)
-                if !acct.isM3U {
-                    Text(acct.label)
-                        .font(.system(size: 11))
-                        .foregroundStyle(Theme.muted)
-                }
-            }
-            Spacer()
-            if !on {
-                Button("Remove") { model.removeAccount(acct) }
-                    .buttonStyle(GhostButtonStyle(tint: Theme.danger))
-            }
-            Toggle("", isOn: Binding(get: { on }, set: { if $0 { Task { await model.switchAccount(to: acct) } } }))
-                .toggleStyle(.switch)
-                .labelsHidden()
-                .disabled(on || model.switchingAccount)
-        }
-    }
-
     @ViewBuilder
     private var content: some View {
         switch section {
         case .account:
-            panel("Your provider") {
-                if let creds = model.credentials, creds.isM3U {
-                    // Only the host: playlist and guide addresses often contain a login.
-                    row("Type", "M3U playlist")
-                    row("Playlist", creds.host)
-                    row("Guide", guideState(creds))
-                    row("Status", model.account?.status ?? "–")
-                    Text("M3U playlists don't report connections or an expiry date.")
-                        .font(.system(size: 12))
-                        .foregroundStyle(Theme.muted)
-                        .fixedSize(horizontal: false, vertical: true)
-                } else {
-                    row("Server", host)
-                    row("Username", model.credentials?.username ?? "")
-                    row("Status", model.account?.status ?? "–")
-                    row("Expires", model.account?.expires?.formatted(date: .long, time: .omitted) ?? "No expiry date")
-                    row("Connections", connections)
-                }
-                HStack {
-                    Button("Edit account") { editingAccount = true }
-                        .buttonStyle(GhostButtonStyle())
-                    Button("Add account") { addingAccount = true }
-                        .buttonStyle(GhostButtonStyle())
-                    Spacer()
-                    Button("Sign out") { model.signOut() }
-                        .buttonStyle(GhostButtonStyle(tint: Theme.danger))
-                }
-            }
-            if model.accounts.count > 1 {
-                panel("Accounts") {
-                    Text("Only one account is on at a time. Switching one on turns the other off and downloads its channels and guide.")
-                        .font(.system(size: 12))
-                        .foregroundStyle(Theme.muted)
-                        .fixedSize(horizontal: false, vertical: true)
-                    ForEach(model.accounts) { acct in
-                        accountRow(acct)
+            // 3.34 (as Android 3.7): each saved account in its own panel. The one that's on comes first with its
+            // details, Edit and Sign out; the others (only one is on at a time, 2.91) with Switch and Remove.
+            if let creds = model.credentials {
+                accountPanel(creds, on: true) {
+                    if creds.isM3U {
+                        // Only the host: playlist and guide addresses often contain a login.
+                        row("Guide", guideState(creds))
+                        row("Status", model.account?.status ?? "–")
+                        Text("M3U playlists don't report connections or an expiry date.")
+                            .font(.system(size: 12))
+                            .foregroundStyle(Theme.muted)
+                            .fixedSize(horizontal: false, vertical: true)
+                    } else {
+                        row("Status", model.account?.status ?? "–")
+                        row("Expires", model.account?.expires?.formatted(date: .long, time: .omitted) ?? "No expiry date")
+                        row("Connections", connections)
+                    }
+                    HStack {
+                        Button("Edit account") { editingAccount = true }
+                            .buttonStyle(GhostButtonStyle())
+                        Spacer()
+                        Button("Sign out") { model.signOut() }
+                            .buttonStyle(GhostButtonStyle(tint: Theme.danger))
                     }
                 }
+            }
+            ForEach(model.accounts.filter { !$0.sameAccount(as: model.credentials) }) { acct in
+                accountPanel(acct, on: false) {
+                    HStack {
+                        Button("Switch to this account") { Task { await model.switchAccount(to: acct) } }
+                            .buttonStyle(GhostButtonStyle())
+                            .disabled(model.switchingAccount)
+                        Spacer()
+                        Button(removingAccount == acct.id ? "Click again to remove" : "Remove") {
+                            if removingAccount == acct.id { removingAccount = nil; model.removeAccount(acct) } else { removingAccount = acct.id }
+                        }
+                        .buttonStyle(GhostButtonStyle(tint: Theme.danger))
+                    }
+                }
+            }
+            HStack {
+                Button("Add account") { addingAccount = true }
+                    .buttonStyle(GhostButtonStyle())
+                Text("Save another Xtream Codes login or M3U playlist. Only one account is on at a time.")
+                    .font(.system(size: 12))
+                    .foregroundStyle(Theme.muted)
             }
 
         case .hidden:
@@ -437,6 +420,25 @@ struct SettingsView: View {
     /// 3.26: Settings › Hidden › Hide adult content; the lists are filtered again when it changes.
     private var adultBinding: Binding<Bool> {
         Binding(get: { hideAdultContent }, set: { hideAdultContent = $0; model.adultContentChanged() })
+    }
+
+    /// One saved account's panel (3.34, as Android): its name, type and server, On/Off, then what goes with it.
+    private func accountPanel<Content: View>(_ acct: XtreamCredentials, on: Bool, @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .firstTextBaseline) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(acct.title).font(Theme.display(18)).foregroundStyle(Theme.text)
+                    Text("\(acct.kindName) · \(acct.host)").font(.system(size: 12)).foregroundStyle(Theme.muted)
+                }
+                Spacer()
+                Text(on ? "On" : "Off").font(.system(size: 13, weight: .bold)).foregroundStyle(on ? Theme.accent : Theme.muted)
+            }
+            content()
+        }
+        .padding(24)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 16).fill(Theme.card))
+        .overlay(RoundedRectangle(cornerRadius: 16).stroke(on ? Theme.accent.opacity(0.55) : Theme.border, lineWidth: 1))
     }
 
     private func panel<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {

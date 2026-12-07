@@ -24,6 +24,8 @@ struct TVSettingsView: View {
     @State private var confirmSignOut = false
     @State private var editingAccount = false
     @State private var addingAccount = false
+    /// The saved account whose Remove was clicked once (3.34): a second click removes it.
+    @State private var removingAccount: String?
     @FocusState private var focusedSection: Section?
     /// Updates open in What's new (the newest starts open).
     @State private var openReleases: Set<String> = Set(Changelog.forThisApp.prefix(1).map(\.id))
@@ -46,6 +48,129 @@ struct TVSettingsView: View {
             switch self {
             case .account: return "person.crop.circle"
             case .hidden: return "eye.slash"
+            case .playback: return "play.circle"
+            case .general: return "slider.horizontal.3"
+            case .tips: return "lightbulb"
+            case .changelog: return "sparkles"
+            }
+        }
+    }
+
+    var body: some View {
+        HStack(alignment: .top, spacing: TVLayout.playerGap - 24) {
+            // Built like the left column on Home and the EPG (same list, spacing and insets), so the three screens
+            // line up when you switch tabs.
+            ScrollView(.vertical) {
+            VStack(alignment: .leading, spacing: 6) {
+                ForEach(Section.allCases) { item in
+                    Button {
+                        nav.settingsSection = item.rawValue
+                    } label: {
+                        HStack(spacing: 18) {
+                            Image(systemName: item.symbol)
+                                .font(.system(size: 26))
+                                .frame(width: 40)
+                            Text(item.rawValue)
+                                .font(.system(size: 28, weight: .semibold))
+                            Spacer()
+                        }
+                    }
+                    .buttonStyle(TVRowButtonStyle(selected: section == item))
+                    .focused($focusedSection, equals: item)
+                }
+            }
+            .padding(.vertical, 20)
+            }
+            .ignoresSafeArea(.container, edges: .horizontal)
+            .frame(width: TVLayout.sidebar)
+            .padding(.bottom, model.pinned != nil ? TVLayout.playerInset : TVLayout.margin)
+            .focusSection()
+
+            ScrollView(.vertical) {
+                // The section is highlighted on the left, so its name isn't repeated here. Rows are the same height
+                // and spacing as the section list, so the first rows line up across.
+                VStack(alignment: .leading, spacing: 6) {
+                    content
+                }
+                .padding(.vertical, 20)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            // Runs to the bottom of the screen, under the now-playing bar.
+            .contentMargins(.bottom, model.pinned != nil ? TVLayout.barHeight + TVLayout.margin : TVLayout.margin, for: .scrollContent)
+            // Use the full width: no Apple TV side insets on top of our own small margin.
+            .ignoresSafeArea(.container, edges: .horizontal)
+            .focusSection()
+        }
+        .padding(.trailing, TVLayout.margin)
+        // Pressing down from Home / EPG / Settings starts on the section list.
+        .defaultFocus($focusedSection, section, priority: .userInitiated)
+        .onChange(of: focusedSection) {
+            nav.sideFocused = focusedSection != nil
+            if let focusedSection { nav.settingsSection = focusedSection.rawValue }
+        }
+        // Back from a setting: to its section on the left.
+        .onChange(of: nav.sideRequest) { focusedSection = section }
+        .onDisappear { nav.sideFocused = false }
+        .confirmationDialog("Sign out of Courtside?", isPresented: $confirmSignOut) {
+            Button("Sign out", role: .destructive) { model.signOut() }
+            Button("Cancel", role: .cancel) {}
+        }
+        .fullScreenCover(isPresented: $editingAccount) {
+            TVLoginView(editing: model.credentials) { editingAccount = false }
+                .environmentObject(model)
+                .background(Theme.bg)
+        }
+        .fullScreenCover(isPresented: $addingAccount) {
+            TVLoginView(adding: true) { addingAccount = false }
+                .environmentObject(model)
+                .background(Theme.bg)
+        }
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        switch section {
+        case .account:
+            // 3.34 (as Android 3.7): each saved account in its own panel. The one that's on comes first with its
+            // details, Edit and Sign out; the others (only one is on at a time, 2.91) with Switch and Remove.
+            if let creds = model.credentials {
+                accountPanel(creds, on: true) {
+                    if creds.isM3U {
+                        // Only the host: playlist and guide addresses often contain a login.
+                        info("Guide", creds.guide != nil ? "Set" : M3U.rememberedGuide(for: creds) != nil ? "From the playlist" : "None")
+                        info("Status", model.account?.status ?? "–")
+                        Text("M3U playlists don't report connections or an expiry date.")
+                            .font(.system(size: 20))
+                            .foregroundStyle(Theme.muted)
+                            .padding(.horizontal, 22)
+                    } else {
+                        info("Status", model.account?.status ?? "–")
+                        info("Expires", model.account?.expires?.formatted(date: .long, time: .omitted) ?? "No expiry date")
+                        info("Connections", connections)
+                    }
+                    action("Edit account", detail: creds.isM3U ? "Change the playlist or guide address."
+                                                                : "Change the server, username or password.") { editingAccount = true }
+                    action("Sign out", detail: model.accounts.count > 1 ? "Removes this account; your next saved account switches on." : nil,
+                           destructive: true) { confirmSignOut = true }
+                }
+                // The connection count is fetched fresh each time you open Account.
+                .task { await model.refreshAccount() }
+            }
+            ForEach(model.accounts.filter { !$0.sameAccount(as: model.credentials) }) { acct in
+                accountPanel(acct, on: false) {
+                    action("Switch to this account", detail: "Turns this account on and the one above off. Channels and the guide load again.") {
+                        Task { await model.switchAccount(to: acct) }
+                    }
+                    action(removingAccount == acct.id ? "Click again to remove" : "Remove",
+                           detail: removingAccount == acct.id ? "Forgets this account on this TV." : nil, destructive: true) {
+                        if removingAccount == acct.id { removingAccount = nil; model.removeAccount(acct) } else { removingAccount = acct.id }
+                    }
+                }
+            }
+            action("Add account", detail: "Save another Xtream Codes login or M3U playlist. Only one account is on at a time.") { addingAccount = true }
+                .padding(.top, 8)
+
+        case .hidden: return "eye.slash"
             case .playback: return "play.circle"
             case .general: return "slider.horizontal.3"
             case .tips: return "lightbulb"
@@ -327,6 +452,28 @@ struct TVSettingsView: View {
     }
 
     // MARK: Rows
+
+    /// One saved account's panel (3.34, as Android): its name, type and server, On/Off, then what goes with it.
+    private func accountPanel<Content: View>(_ acct: XtreamCredentials, on: Bool, @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(alignment: .firstTextBaseline) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(acct.title).font(.system(size: 30, weight: .bold)).foregroundStyle(Theme.text)
+                    Text("\(acct.kindName) · \(acct.host)").font(.system(size: 20)).foregroundStyle(Theme.muted)
+                }
+                Spacer()
+                Text(on ? "On" : "Off").font(.system(size: 24, weight: .bold)).foregroundStyle(on ? Theme.accent : Theme.muted)
+            }
+            .padding(.horizontal, 22)
+            .padding(.vertical, 10)
+            content()
+        }
+        .padding(10)
+        .background(RoundedRectangle(cornerRadius: 18).fill(Theme.card))
+        .overlay(RoundedRectangle(cornerRadius: 18).stroke(on ? Theme.accent.opacity(0.55) : Theme.border, lineWidth: 2))
+        .padding(.bottom, 14)
+        .focusSection()
+    }
 
     private func info(_ label: String, _ value: String) -> some View {
         HStack {

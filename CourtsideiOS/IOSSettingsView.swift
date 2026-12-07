@@ -22,6 +22,7 @@ struct IOSSettingsView: View {
     @State private var castNote: String?
     @State private var editingAccount = false
     @State private var addingAccount = false
+    @State private var removing: XtreamCredentials?
     /// The section showing; the bar at the bottom switches it (like Home's sports), so nothing needs long scrolling.
     @State private var section: SettingsSection = .account
     @State private var barWidth: CGFloat = 390
@@ -51,59 +52,43 @@ struct IOSSettingsView: View {
         NavigationStack {
             Form {
                 if section == .account {
+                // 3.34 (as Android 3.7): each saved account in its own group. The one that's on comes first with its
+                // details, Edit and Sign out; the others (only one is on at a time, 2.91) with Switch and Remove.
+                if let creds = model.credentials {
                 Section {
-                    if let creds = model.credentials, creds.isM3U {
+                    if creds.isM3U {
                         // 2.96: an M3U playlist. Only the host shows: its addresses often contain a login.
-                        LabeledContent("Type", value: "M3U playlist")
-                        LabeledContent("Playlist", value: creds.host)
                         LabeledContent("Guide", value: guideState(creds))
                         LabeledContent("Status", value: model.account?.status ?? "–")
                     } else {
-                        LabeledContent("Username", value: model.credentials?.username ?? "")
                         LabeledContent("Status", value: model.account?.status ?? "–")
                         LabeledContent("Expires", value: model.account?.expires?.formatted(date: .long, time: .omitted) ?? "No expiry date")
                         LabeledContent("Connections", value: connections)
                     }
-                    Button("Add account") { addingAccount = true }
                     Button("Edit account") { editingAccount = true }
-                    HStack {
-                        Spacer()
-                        Button("Sign out", role: .destructive) { confirmSignOut = true }
-                    }
+                    Button("Sign out", role: .destructive) { confirmSignOut = true }
                 } header: {
-                    Text("Account")
+                    accountHeader(creds, on: true)
                 } footer: {
-                    if model.credentials?.isM3U == true {
+                    if creds.isM3U {
                         Text("M3U playlists don't report connections or an expiry date.")
                     }
                 }
-                // Saved accounts (2.91): only one is on at a time; switching one on turns the other off.
-                if model.accounts.count > 1 {
+                }
+                ForEach(model.accounts.filter { !$0.sameAccount(as: model.credentials) }) { acct in
                     Section {
-                        ForEach(model.accounts) { acct in
-                            let on = acct.sameAccount(as: model.credentials)
-                            Toggle(isOn: Binding(get: { on }, set: { if $0 { Task { await model.switchAccount(to: acct) } } })) {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    if acct.isM3U {
-                                        Text(acct.label)
-                                    } else {
-                                        Text(acct.username)
-                                        Text(acct.label).font(.caption).foregroundStyle(Theme.muted)
-                                    }
-                                }
-                            }
-                            .disabled(on || model.switchingAccount)
-                            .swipeActions {
-                                if !on { Button("Remove", role: .destructive) { model.removeAccount(acct) } }
-                            }
-                        }
+                        Button("Switch to this account") { Task { await model.switchAccount(to: acct) } }
+                            .disabled(model.switchingAccount)
+                        Button("Remove", role: .destructive) { removing = acct }
                     } header: {
-                        Text("Accounts")
-                    } footer: {
-                        Text("Only one account is on at a time. Swipe left on one that's off to remove it.")
+                        accountHeader(acct, on: false)
                     }
                 }
-
+                Section {
+                    Button("Add account") { addingAccount = true }
+                } footer: {
+                    Text("Save another Xtream Codes login or M3U playlist. Only one account is on at a time.")
+                }
                 }
 
                 if section == .playback {
@@ -256,6 +241,12 @@ struct IOSSettingsView: View {
             } message: {
                 if model.accounts.count > 1 { Text("This login is removed and your next saved account switches on.") }
             }
+            .confirmationDialog("Remove this account?", isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }),
+                                titleVisibility: .visible, presenting: removing) { acct in
+                Button("Remove", role: .destructive) { model.removeAccount(acct) }
+            } message: { acct in
+                Text("\(acct.title) (\(acct.kindName)) is forgotten on this device.")
+            }
             .sheet(isPresented: $editingAccount) {
                 IOSLoginView(editing: model.credentials) { editingAccount = false }
                     .environmentObject(model)
@@ -334,6 +325,18 @@ struct IOSSettingsView: View {
             }
         }
         .navigationTitle(sport.rawValue)
+    }
+
+    /// One saved account's heading (3.34): its name, type and server, and On or Off.
+    private func accountHeader(_ acct: XtreamCredentials, on: Bool) -> some View {
+        HStack(alignment: .firstTextBaseline) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(acct.title).font(.headline).foregroundStyle(Theme.text).textCase(nil)
+                Text("\(acct.kindName) · \(acct.host)").font(.caption).foregroundStyle(Theme.muted).textCase(nil)
+            }
+            Spacer()
+            Text(on ? "On" : "Off").font(.caption.bold()).foregroundStyle(on ? Theme.accent : Theme.muted)
+        }
     }
 
     /// An M3U account's guide: typed in, named by the playlist, or none.
