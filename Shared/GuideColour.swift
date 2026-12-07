@@ -24,22 +24,23 @@ enum GuideColour {
     }
 
     /// Where a programme is against now (3.41, Sunny): what's on now pops out (full colour, a light edge, white
-    /// title); what has ended or is still to come is dulled toward the card colour, ended the most. Same as Android.
+    /// title); what is still to come is dulled toward the card colour; what has ended stays a full block in
+    /// greyscale (3.42), so it doesn't read as empty space. Same as Android.
     enum Timing {
         case ended, live, upcoming
         init(_ p: Programme, now: Date) {
             self = p.end <= now ? .ended : p.start <= now ? .live : .upcoming
         }
         /// How much of the sport colour shows over `Theme.card`.
-        var strength: Double { self == .live ? 1 : self == .ended ? 0.18 : 0.32 }
-        var title: Color { self == .live ? .white : self == .ended ? Theme.muted.opacity(0.6) : Theme.soft.opacity(0.75) }
-        var detail: Color { self == .live ? Color.white.opacity(0.85) : self == .ended ? Theme.muted.opacity(0.55) : Theme.muted.opacity(0.8) }
+        var strength: Double { self == .upcoming ? 0.32 : 1 }
+        var title: Color { self == .live ? .white : self == .ended ? Theme.soft.opacity(0.7) : Theme.soft.opacity(0.75) }
+        var detail: Color { self == .live ? Color.white.opacity(0.85) : self == .ended ? Theme.muted : Theme.muted.opacity(0.8) }
         var edge: Color { self == .live ? Color.white.opacity(0.45) : .clear }
     }
 
     /// A programme's block colour: the sport colour, dulled unless it's on now.
     static func shaded(_ colour: Color, _ t: Timing) -> some View {
-        ZStack { Theme.card; colour.opacity(t.strength) }
+        ZStack { Theme.card; colour.opacity(t.strength).grayscale(t == .ended ? 1 : 0) }
     }
 
     /// Channels whose sport can't be told still get a colour of their own (the same one every time), like UHF.
