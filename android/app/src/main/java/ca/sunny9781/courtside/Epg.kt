@@ -920,22 +920,48 @@ internal fun GuideRow(model: AppModel, channel: Channel, playing: Boolean, start
                     val e = minOf(p.end, end)
                     val width = ((e - s) * perMs - 2f).coerceAtLeast(0f)
                     val isNow = p.start <= now && p.end > now
+                    val ended = p.end <= now
                     val lit = focused && p.start <= at && p.end > at
                     val elapsed = ((now - s) * perMs).coerceIn(0f, width)
-                    val sub = if (lit) androidx.compose.ui.graphics.Color(0xFF4A4F5C) else androidx.compose.ui.graphics.Color.White.copy(alpha = 0.78f)
+                    // 3.41 (Sunny): what's on now pops out (full colour, a light edge, bright title); what has ended
+                    // or is still to come is dulled toward the card colour, ended the most.
+                    val sport = Guide.fill(p.title, channel, model.games)
+                    val fill = when {
+                        lit -> Theme.text
+                        isNow -> sport
+                        ended -> androidx.compose.ui.graphics.lerp(Theme.card, sport, 0.18f)
+                        else -> androidx.compose.ui.graphics.lerp(Theme.card, sport, 0.32f)
+                    }
+                    val sub = when {
+                        lit -> androidx.compose.ui.graphics.Color(0xFF4A4F5C)
+                        isNow -> androidx.compose.ui.graphics.Color.White.copy(alpha = 0.85f)
+                        ended -> Theme.muted.copy(alpha = 0.55f)
+                        else -> Theme.muted.copy(alpha = 0.8f)
+                    }
+                    val titleColor = when {
+                        lit -> Theme.bg
+                        isNow -> androidx.compose.ui.graphics.Color.White
+                        ended -> Theme.muted.copy(alpha = 0.6f)
+                        else -> Theme.soft.copy(alpha = 0.75f)
+                    }
                     // What's playing: an orange outline (the colour of the time line) around its channel and show.
+                    val edge = when {
+                        lit || (playing && isNow) -> Modifier.border(2.dp, Theme.accent, shape)
+                        isNow -> Modifier.border(1.dp, androidx.compose.ui.graphics.Color.White.copy(alpha = 0.45f), shape)
+                        else -> Modifier
+                    }
                     Box(Modifier.offset(x = ((s - start) * perMs).dp).width(width.dp).fillMaxHeight().clip(shape)
-                        .background(if (lit) Theme.text else Guide.fill(p.title, channel, model.games))
-                        .then(if (lit || (playing && isNow)) Modifier.border(2.dp, Theme.accent, shape) else Modifier)) {
-                        // What's already been on is a shade darker.
-                        Box(Modifier.width(elapsed.dp).fillMaxHeight()
-                            .background(androidx.compose.ui.graphics.Color.Black.copy(alpha = if (lit) 0.07f else 0.28f)))
+                        .background(fill).then(edge)) {
+                        // The part of the live show that's already been on is a shade darker.
+                        if (isNow)
+                            Box(Modifier.width(elapsed.dp).fillMaxHeight()
+                                .background(androidx.compose.ui.graphics.Color.Black.copy(alpha = if (lit) 0.07f else 0.22f)))
                         Column(Modifier.fillMaxHeight().padding(horizontal = 6.dp), verticalArrangement = Arrangement.Center) {
                             Label(if (lit) "${clockTime(p.start)} – ${clockTime(p.end)}   ${if (isNow) Guide.left(p.end - now) else Guide.until(p.start - now)}"
                                   else clockTime(p.start),
                                 size = 8.sp, color = sub)
-                            Label(p.title, size = 10.sp, weight = if (lit) FontWeight.Bold else FontWeight.SemiBold,
-                                color = if (lit) Theme.bg else Theme.text, maxLines = 2)
+                            Label(p.title, size = 10.sp, weight = if (lit || isNow) FontWeight.Bold else FontWeight.Medium,
+                                color = titleColor, maxLines = 2)
                         }
                     }
                 }

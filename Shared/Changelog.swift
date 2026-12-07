@@ -74,6 +74,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.41", date: "2026-12-07", time: "12:45", title: "Live shows stand out in the guide", changes: [
+            Change(text: "In the TV guide, what's on right now pops out in full colour with a bright title and a light edge, while shows that have ended or are still to come are dimmer, so you can see at a glance what's live.", apps: android),
+        ]),
         Release(version: "3.40", date: "2026-12-07", time: "09:10", title: "Multiview on phones, cast films", changes: [
             Change(text: "Multiview on Android phones and tablets: while something plays, hold a game card or a channel and pick Watch alongside. Upright the streams sit one under the other, sideways side by side or 2×2. Tap a stream to hear it, hold it for its other streams, Replace, Add another or Remove; Add stream adds more, up to your plan's number of connections (at most four). Done keeps the one you hear in the player at the top. Settings › Playback can turn it off.", apps: android),
             Change(text: "Movies and episodes play on a Chromecast: tap the Cast button on the film player. The film moves to the TV where you were, the phone shows its controls (pause, skip, seek, next episode), and stopping the cast carries on on the phone from the same spot. Your place is saved as it plays.", apps: android),
