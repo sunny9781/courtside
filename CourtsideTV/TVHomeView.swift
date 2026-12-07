@@ -319,7 +319,7 @@ struct TVLeagueList: View {
                 row(.sport(sport), league: nil, name: "All", games: all)
                 ForEach(model.leagues(for: sport)) { league in
                     row(.league(league.id), league: league, name: league.name,
-                        games: model.games.filter { $0.league.id == league.id && $0.state != .finished })
+                        games: model.games(inLeague: league.id).filter { $0.state != .finished })
                         // Hold select (2.43): hide the league (Settings › Hidden brings it back).
                         .contextMenu {
                             Button("Hide", systemImage: "eye.slash") {
@@ -396,24 +396,24 @@ struct TVGamesPane: View {
         case .liveNow:
             // Only games that are live right now, under a heading per league (NBA, NCAA, NFL...), in your sport order.
             return orderedSports(model: model).flatMap { model.leagues(for: $0) }.compactMap { league in
-                let live = model.games.filter { $0.league.id == league.id && $0.state == .live }
+                let live = model.games(inLeague: league.id).filter { $0.state == .live }
                 return live.isEmpty ? nil
                     : PaneSection(id: league.id, title: league.name, symbol: nil, league: league, games: sortedGames(live))
             }
         case .sport(let sport):
             return model.leagues(for: sport).compactMap { league in
-                let games = model.games.filter { $0.league.id == league.id }
+                let games = model.games(inLeague: league.id)
                 return games.isEmpty ? nil
                     : PaneSection(id: league.id, title: league.name, symbol: nil, league: league, games: sortedGames(games))
             }
         case .league(let id):
             guard let league = League.all.first(where: { $0.id == id }) else { return [] }
-            let games = model.games.filter { $0.league.id == id }
+            let games = model.games(inLeague: id)
             return [PaneSection(id: id, title: league.name, symbol: nil, league: league, games: sortedGames(games))]
         case .finished(let sport):
             // 2.62: no Finished entry any more; an old selection shows the whole sport.
             return model.leagues(for: sport).compactMap { league in
-                let games = model.games.filter { $0.league.id == league.id }
+                let games = model.games(inLeague: league.id)
                 return games.isEmpty ? nil
                     : PaneSection(id: league.id, title: league.name, symbol: nil, league: league, games: sortedGames(games))
             }
@@ -559,6 +559,8 @@ struct TVGamesPane: View {
     /// the now-playing bar.
     private var cards: some View {
         ScrollView(.vertical) {
+            // Worked out once per redraw (it was read four times, once more inside the loop).
+            let open = self.open
             LazyVStack(alignment: .leading, spacing: 6) {
                 if let redZone {
                     // A slim bar across the whole row (2.42), above the cards.
@@ -651,7 +653,7 @@ struct TVGamesPane: View {
                 .focused($focusedChip, equals: .sport(sport))
 
                 ForEach(ordered) { league in
-                    let games = model.games.filter { $0.league.id == league.id }
+                    let games = model.games(inLeague: league.id)
                     Button {
                         nav.homeSelection = .league(league.id)
                     } label: {

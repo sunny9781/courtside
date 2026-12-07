@@ -17,8 +17,9 @@ struct GameDetailView: View {
 
     /// 4K, PPV for fights, the league's own channels, home-country broadcasters, other countries (see
     /// StreamSections), filtered by the search field.
+    @State private var memo = StreamSections.Memo()
     private var listing: StreamSections.Result {
-        StreamSections.build(allStreams, league: game.league, search: search,
+        memo.build(allStreams, league: game.league, search: search,
                              measured: model.measuredQuality, fps: model.measuredFrameRate,
                              hdr: model.measuredHDR, audio: model.measuredAudio)
     }

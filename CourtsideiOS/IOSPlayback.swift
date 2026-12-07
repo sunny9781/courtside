@@ -16,16 +16,16 @@ final class PlayerLayerView: UIView {
 final class AVEngine: NSObject, ObservableObject, AVPictureInPictureControllerDelegate {
     static let shared = AVEngine()
 
-    @Published private(set) var status: PlaybackController.Status = .idle
-    @Published private(set) var resolution = ""
-    @Published private(set) var frameRate: Double = 0
+    private(set) var status: PlaybackController.Status = .idle { willSet { if newValue != status { objectWillChange.send() } } }
+    private(set) var resolution: String = "" { willSet { if newValue != resolution { objectWillChange.send() } } }
+    private(set) var frameRate: Double = 0 { willSet { if newValue != frameRate { objectWillChange.send() } } }
     /// "HDR10", "HLG" or "Dolby Vision" from the video track's format (2.21); empty for SDR or not known yet.
-    @Published private(set) var dynamicRange = ""
+    private(set) var dynamicRange: String = "" { willSet { if newValue != dynamicRange { objectWillChange.send() } } }
     private var rangeLookup: Task<Void, Never>?
     /// The video track's own frame rate, asked once per stream (2.90).
     private var fpsLookup: Task<Void, Never>?
     /// The sound ("Stereo", "5.1 Dolby"...), from the audio track's format.
-    @Published private(set) var audio = ""
+    private(set) var audio: String = "" { willSet { if newValue != audio { objectWillChange.send() } } }
     /// When the picture started playing (for "No sound").
     private var playingSince: Date?
     private var audioLookup: Task<Void, Never>?

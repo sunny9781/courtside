@@ -14,6 +14,7 @@ struct IOSGameView: View {
     let gameID: String
 
     private var game: Game? { model.game(gameID) }
+    @State private var memo = StreamSections.Memo()
 
     private var allStreams: [StreamMatch] {
         let all = model.matches[gameID] ?? []
@@ -23,7 +24,7 @@ struct IOSGameView: View {
     /// 4K, PPV for fights, the league's own channels, home-country broadcasters, other countries (StreamSections).
     private var listing: StreamSections.Result {
         guard let game else { return .empty }
-        return StreamSections.build(allStreams, league: game.league, search: search,
+        return memo.build(allStreams, league: game.league, search: search,
                                    measured: model.measuredQuality, fps: model.measuredFrameRate,
                                    hdr: model.measuredHDR, audio: model.measuredAudio)
     }

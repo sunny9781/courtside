@@ -243,12 +243,18 @@ struct XtreamClient {
 final class DownloadWatcher: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
     private let onProgress: @Sendable (Int64, Int64) -> Void
     private var observation: NSKeyValueObservation?
+    private var lastTold: Int64 = -1
 
     init(onProgress: @escaping @Sendable (Int64, Int64) -> Void) { self.onProgress = onProgress }
 
     func urlSession(_ session: URLSession, didCreateTask task: URLSessionTask) {
-        observation = task.progress.observe(\.completedUnitCount) { [onProgress] p, _ in
-            onProgress(p.completedUnitCount, p.totalUnitCount)
+        // Told at most once per 256 KB (the progress changes on every network chunk).
+        observation = task.progress.observe(\.completedUnitCount) { [weak self] p, _ in
+            guard let self else { return }
+            let done = p.completedUnitCount
+            guard self.lastTold < 0 || done - self.lastTold >= 262_144 || (p.totalUnitCount > 0 && done >= p.totalUnitCount) else { return }
+            self.lastTold = done
+            self.onProgress(done, p.totalUnitCount)
         }
     }
 }

@@ -138,6 +138,26 @@ enum StreamSections {
         }.map(\.element)
     }
 
+    /// 3.37: the game screens read their sections many times per redraw (categories, the list, focus); this keeps
+    /// the last build and only builds again when what it's made from changes.
+    final class Memo {
+        private struct Key: Equatable {
+            let all: [StreamMatch]; let league: String; let search: String
+            let measured: [Int: String]; let fps: [Int: Double]; let hdr: [Int: String]; let audio: [Int: String]
+        }
+        private var key: Key?
+        private var value: Result = .empty
+
+        func build(_ all: [StreamMatch], league: League, search: String = "", measured: [Int: String] = [:],
+                   fps: [Int: Double] = [:], hdr: [Int: String] = [:], audio: [Int: String] = [:]) -> Result {
+            let k = Key(all: all, league: league.id, search: search, measured: measured, fps: fps, hdr: hdr, audio: audio)
+            if k == key { return value }
+            key = k
+            value = StreamSections.build(all, league: league, search: search, measured: measured, fps: fps, hdr: hdr, audio: audio)
+            return value
+        }
+    }
+
     static func build(_ all: [StreamMatch], league: League, search: String = "",
                       measured: [Int: String] = [:], fps: [Int: Double] = [:],
                       hdr: [Int: String] = [:], audio: [Int: String] = [:]) -> Result {

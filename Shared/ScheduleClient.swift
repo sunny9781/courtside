@@ -308,13 +308,18 @@ struct ScheduleClient {
                     })
     }
 
-    private func parseDate(_ text: String?) -> Date? {
-        guard let text else { return nil }
+    /// Made once (a formatter per event was slow with hundreds of games).
+    private static let espnDateFormats: [DateFormatter] = ["yyyy-MM-dd'T'HH:mm'Z'", "yyyy-MM-dd'T'HH:mm:ss'Z'"].map { format in
         let f = DateFormatter()
         f.locale = Locale(identifier: "en_US_POSIX")
         f.timeZone = TimeZone(identifier: "UTC")
-        for format in ["yyyy-MM-dd'T'HH:mm'Z'", "yyyy-MM-dd'T'HH:mm:ss'Z'"] {
-            f.dateFormat = format
+        f.dateFormat = format
+        return f
+    }
+
+    private func parseDate(_ text: String?) -> Date? {
+        guard let text else { return nil }
+        for f in Self.espnDateFormats {
             if let d = f.date(from: text) { return d }
         }
         return nil

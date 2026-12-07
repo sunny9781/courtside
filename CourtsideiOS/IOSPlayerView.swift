@@ -72,7 +72,7 @@ struct IOSPlayerView: View {
             tried = [item.channel.id]
             start()
         }
-        .onReceive(Timer.publish(every: 1, on: .main, in: .common).autoconnect()) { _ in checkForStall() }
+        .everySecond { checkForStall() }
         .onChange(of: item.channel.id) {
             stalledSince = nil
             start()

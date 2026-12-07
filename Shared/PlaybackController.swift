@@ -20,16 +20,19 @@ final class PlaybackController: ObservableObject {
         case failed(String)
     }
 
-    @Published var status: Status = .idle
-    @Published var resolution = ""
+    // 3.37: the player state below is polled twice a second; only a real change redraws the views watching it
+    // (setting the same value used to redraw every player bar, strip and tile on each poll).
+
+    var status: Status = .idle { willSet { if newValue != status { objectWillChange.send() } } }
+    var resolution: String = "" { willSet { if newValue != resolution { objectWillChange.send() } } }
     /// Frames per second of the current stream (0 until known), e.g. 59.94.
-    @Published var frameRate: Double = 0
+    var frameRate: Double = 0 { willSet { if newValue != frameRate { objectWillChange.send() } } }
     /// The sound: "Stereo", "5.1 Dolby", "5.1 Dolby+" (VLC engine only).
-    @Published var audio = ""
+    var audio: String = "" { willSet { if newValue != audio { objectWillChange.send() } } }
     /// Sound is playing even if VLC can't name it (no "Stereo"/"5.1"): clears an earlier "No sound" for the channel.
-    @Published var soundHeard = false
+    var soundHeard: Bool = false { willSet { if newValue != soundHeard { objectWillChange.send() } } }
     /// "HDR10", "HLG", "Dolby Vision" when the stream is HDR (Apple TV's HDR player only; VLC doesn't say).
-    @Published var dynamicRange = ""
+    var dynamicRange: String = "" { willSet { if newValue != dynamicRange { objectWillChange.send() } } }
     /// Incoming speed, buffer, stalls and dropped frames for the on-screen readout (2.83).
     let live = LiveStats()
     private var liveBytes = LiveCounter()
