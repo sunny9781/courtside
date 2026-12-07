@@ -10,24 +10,25 @@ object Tips {
 
     private fun tip(how: String, what: String) = Tip(how, what)
 
-    /** Android TV / Google TV. */
-    val tv: List<Group> = listOf(
+    /** Android TV / Google TV / Fire TV, for the buttons this remote has ([RemoteKeys]). */
+    fun tv(keys: RemoteKeys.Keys): List<Group> = listOf(
         Group("Player in the corner", listOf(
             tip("Hold Back", "The player in the corner goes full screen, from any screen. Clicking the video does too."),
-            tip("Press Play/Pause", "Stops the player in the corner and frees the connection. In full screen it pauses instead."),
-            tip("Hold select on the video", "Stops it too, for remotes without Play/Pause (like the Chromecast's)."),
+            if (keys.playPause) tip("Press Play/Pause", "Stops the player in the corner and frees the connection. In full screen it pauses instead.")
+            else tip("Hold select on the video", "Stops the player in the corner and frees the connection."),
             tip("Pick a stream while one plays", "With the corner player open, a stream or channel you pick replaces it in the corner; pick it again for full screen. With nothing playing, it opens full screen (Settings › Playback)."),
         )),
         Group("Full screen", listOf(
-            tip("Up / Down", "The previous or next stream for the same game (or the next channel in the list). Channel up/down too."),
+            tip("Up / Down", "The previous or next stream for the same game (or the next channel in the list)." +
+                if (keys.channel) " Channel up/down too." else ""),
             tip("Left or Right", "Flips back to the stream you watched just before. Press again to flip back."),
             tip("Centre button", "Shows your recent streams. Left and right pick one, the centre button plays it. Left of them: Reconnect (for a stuck stream) and a bin that clears the list."),
             tip("Hold the centre button on a recent stream", "Watches it alongside the one playing (multiview). Streams you had in multiview are in the recent list too."),
             tip("Back", "Hides the recent streams first, then goes back to the corner player without reconnecting."),
         )),
-        Group("Home", listOf(
+        Group("Sports", listOf(
             tip("Hold select on a sport", "Favourite it (it moves to the top) or Hide it (switched off: no scores, nothing matched)."),
-            tip("Hold select on a league", "Hide that league from Home. Settings › Hidden brings it back."),
+            tip("Hold select on a league", "Hide that league from Sports. Settings › Hidden brings it back."),
             tip("Hold select on a score card", "While something plays: Watch alongside, the two games side by side (needs a second free connection)."),
         )),
         Group("Game screen", listOf(
@@ -50,12 +51,13 @@ object Tips {
         )),
         Group("Movies & Shows", listOf(
             tip("Hold select on a category", "Add to Favourites (they stay at the top; New releases starts as one) or Hide. On a folder: hide all of it."),
-            tip("Left / Right while a film plays", "Back or forward 10 seconds; hold for 30. Select pauses."),
+            tip("Left / Right while a film plays", "Back or forward 10 seconds; hold for 30. " +
+                if (keys.playPause) "Select or Play/Pause pauses." else "Select pauses."),
             tip("Up or Down while a film plays", "Shows the controls: picture and sound (resolution, HDR, 5.1…), audio language, subtitles and the next episode."),
             tip("Back while a film plays", "Hides the controls first, then closes the film. It carries on from there next time (Continue watching)."),
         )),
         Group("Getting around", listOf(
-            tip("Back", "Steps out one level at a time: the page, its menu on the left, the Home / EPG / Settings icons, Home, then out of the app."),
+            tip("Back", "Steps out one level at a time: the page, its menu on the left, the side menu, Sports, then out of the app."),
             tip("Settings › Account", "Each saved account has its own panel: Switch to this account turns it on (the other goes off); Remove deletes one that's off."),
         )),
     )
@@ -73,9 +75,9 @@ object Tips {
             tip("Tap", "Shows the controls, the previous / next stream buttons, Reconnect and your recent streams (tap one to go back to it)."),
             tip("Swipe up or down", "Back to the player at the top."),
         )),
-        Group("Home", listOf(
+        Group("Sports", listOf(
             tip("Pull down", "Downloads the channels and guide again. Tapping \"Updated\" at the top does too."),
-            tip("Press and hold a league chip", "Hide that league from Home. Settings › Hidden brings it back."),
+            tip("Press and hold a league chip", "Hide that league from Sports. Settings › Hidden brings it back."),
         )),
         Group("EPG", listOfNotNull(
             if (tablet) null else tip("Turn the phone sideways", "In a category: the timeline guide."),

@@ -74,7 +74,7 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
-        Release(version: "3.38", date: "2026-12-07", time: "02:20", title: "Faster and smoother", changes: [
+        Release(version: "3.39", date: "2026-12-07", time: "02:50", title: "Faster and smoother", changes: [
             Change(text: "Lite mode is gone: the app is now quick enough on Fire TV, Chromecast and Google TV without it. Logos, live scores, the corner player and later games are always on.", apps: android),
             Change(text: "Smoother on slower TVs: Home, the EPG and channel lists do less work as you move around, the hidden EPG no longer redraws each minute, and adult-content filtering and grouping run in the background.", apps: android),
             Change(text: "Live scores download only the leagues with a game on or about to start each minute (the rest every 5 minutes), and a league that fails to load keeps its last scores.", apps: android),
@@ -83,6 +83,15 @@ enum Changelog {
             Change(text: "Fewer redraws while a stream plays and while the guide downloads; game screens and Home work out their lists once instead of many times.", apps: all),
             Change(text: "Team and channel logos that failed to load (for example as the device woke up) are tried again after a few minutes instead of staying blank.", apps: all),
         ], titleApps: [.mac, .tv, .ios, .android]),
+        Release(version: "3.38", date: "2026-12-07", time: "02:45", title: "Sports tab, side menu names, tidier Tips", changes: [
+            Change(text: "The Home tab is now called Sports.", apps: everywhere),
+            Change(text: "On TV, the side menu opens while you're on it, showing each tab's name (Sports, EPG, Movies, TV Shows, Settings) next to its icon, and folds back to icons when you move into the page.", apps: tvAndroid),
+            Change(text: "On TV, Settings › Tips moves a whole panel at a time instead of line by line.", apps: tvAndroid),
+            Change(text: "Settings › Tips only lists buttons your remote has: on a Chromecast or Google TV Streamer (no Play/Pause button) it shows holding select on the video to stop it instead. Press Play/Pause or channel up/down once on another remote and their tips appear.", apps: android),
+            Change(text: "On iPad, Tips no longer mention turning the phone sideways.", apps: ios),
+            Change(text: "Settings › Hidden › \"Hide adult content\" is now \"Adult content\": off (the default) hides it, on shows it. Your choice carries over.", apps: everywhere),
+            Change(text: "Auto-Group in the EPG, Movies and TV Shows is now called Group Categories.", apps: everywhere),
+        ], titleApps: tvAndroid),
         Release(version: "3.37", date: "2026-12-07", time: "02:05", title: "Smooth turning on iPhone", changes: [
             Change(text: "Turning the phone sideways or back no longer stretches the picture for a moment: it grows or shrinks evenly with the turn, and full screen is simply there once the phone is sideways instead of sliding up after.", apps: ios),
         ]),

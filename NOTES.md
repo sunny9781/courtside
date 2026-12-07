@@ -34,7 +34,7 @@ Read this at the start of a session. Keep it short and current.
 - Scores still come from ESPN directly during closed testing; plan: move them behind our own small server and switch
   that to a licensed API before production. Full plan: claude.ai project doc `claude/gridlinetv-plan.md`.
 
-## 3.38 Deep dive: speed on slow TVs (all apps, Sunny 2026-12-07)
+## 3.39 Deep dive: speed on slow TVs (all apps, Sunny 2026-12-07)
 - Android: favourites checked against sets cached by the saved text (`isFavoriteChannel/Category`); `updateGames`
   doesn't republish an unchanged list (Guide.team cache and HomeIndex survive score polls); Home sections and
   channel-sport lists are `remember(key){ derivedStateOf{} }`; hidden EPG stops its minute clock (`shown`);
@@ -46,6 +46,22 @@ Read this at the start of a session. Keep it short and current.
   in the game screens; `AppModel.games(inLeague:)` (gamesByLeague kept in games' didSet); `rematchGeneration` drops
   stale overlapping rematch results; `View.everySecond` replaces `onReceive(Timer.publish…)` in bodies; LogoCache
   retries failures after 5 min.
+
+## 3.38 Sports tab, rail names, Tips, renames (all apps, Sunny 2026-12-07)
+- Home tab is called Sports everywhere (Android `Tab.HOME` title, `TVTab.home` raw value, Mac TopTab, iOS tabItem,
+  Tips group titles and settings texts). Code names (`Tab.HOME`, `.home`, HomeView) unchanged.
+- TV rails open while focused (undoes 2.36/2.38 icons-only, Sunny asked): Android `NavRail` 56 → 190 dp when
+  `model.tabsFocused`, Apple TV `TVRail` 108 → 340 pt while `focused != nil`; drawn over the page (page padding stays
+  the closed width), every tab row the same width (so Down stays in the rail), no animation, 1-2 px border on the right.
+  Status + version keep the closed width.
+- Settings › Tips on the TVs: one focusable panel per group (Apple `TVTipPanelStyle`, Android `TipsSection` TvButton
+  with orange border), not one row per tip. Android `Tips.tv(RemoteKeys.of(context))`: `RemoteKeys` (Device.kt) —
+  Google-made boxes (Build.MANUFACTURER "Google": Chromecast with Google TV, Google TV Streamer) have no Play/Pause;
+  a Play/Pause or channel key press (MainActivity.dispatchKeyEvent → `RemoteKeys.saw`, prefs "remote") turns those
+  tips on. iPad: `Tips.ios(pad:)` drops the "turn sideways" tips (verticalSizeClass is never compact on iPad).
+- Settings › Hidden › "Adult content" switch: on = shown. The pref is still `hideAdultContent` (Swift and Kotlin),
+  the switches just invert it.
+- "Auto-Group" is called "Group Categories" in every app (EPG and Movies/TV Shows); prefs unchanged.
 
 ## 3.34+ Apple apps catch up with Android (Sunny 2026-12-06: "bring all the other apple devices up to speed")
 - 3.34: Swift `Categories` (Shared/Categories.swift) = Android `Categories` (Matcher.kt top, same TABLE), and
@@ -389,7 +405,7 @@ Sports IPTV app for Xtream Codes providers. Repo `sunny9781/courtside` (public).
   moved for 10 s (2.10; 60 s in 2.5) and never skips to another stream (`onRepeatedFreezing` no longer fires). A stream that had shown a
   picture and then errors/ends is reopened (same URL, every 3 s, up to 2 min, shown as buffering); one that never
   showed a picture fails as before. Switching streams only with the opt-in auto-switch setting.
-- Android Lite mode (1.94) was removed in 3.38 (Sunny: "we can safely get rid of lite mode"): no Settings section, no
+- Android Lite mode (1.94) was removed in 3.39 (Sunny: "we can safely get rid of lite mode"): no Settings section, no
   `Perf`, no lite* flags (old prefs just sit unused). `settings.slowDevice` (TV, not NVIDIA) stays: multiview max 2
   tiles, 720p-first tile picks, multiview default off. Don't bring Lite back; make slow paths faster instead.
 - Android streams open TS first (HLS fallback): HLS made the provider count extra connections while flipping.

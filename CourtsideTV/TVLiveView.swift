@@ -239,7 +239,7 @@ struct TVLiveView: View {
                     HStack(spacing: 14) {
                         Image(systemName: "square.stack.3d.up")
                             .font(.system(size: 22))
-                        Text("Auto-Group")
+                        Text("Group Categories")
                             .font(.system(size: 22, weight: .medium))
                         Spacer()
                         Text(grouped ? "On" : "Off")

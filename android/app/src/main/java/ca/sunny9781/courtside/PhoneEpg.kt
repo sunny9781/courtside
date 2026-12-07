@@ -30,7 +30,7 @@ import kotlinx.coroutines.delay
 
 /**
  * EPG: groups → categories → channels, one level at a time (Back goes up a level), favourites first. Along the bottom:
- * your favourite categories and channels, then Auto-Group and the filter. Tap a channel to play it at the top, tap it
+ * your favourite categories and channels, then Group Categories and the filter. Tap a channel to play it at the top, tap it
  * again for full screen (the arrows there flip through the category). The heart on a row adds it to favourites.
  * Sideways, a category shows as a timeline.
  */
@@ -241,7 +241,7 @@ fun PhoneChannelRow(model: AppModel, channel: Channel, playing: Boolean, heart: 
     }
 }
 
-/** Favourites (categories, a line, then channels), then Auto-Group and the filter, in reach of the thumb. */
+/** Favourites (categories, a line, then channels), then Group Categories and the filter, in reach of the thumb. */
 @Composable
 private fun EpgBottomBar(model: AppModel, search: String, setSearch: (String) -> Unit, playing: Int?) {
     val cats = model.favoriteCategoryNodes()
@@ -273,7 +273,7 @@ private fun EpgBottomBar(model: AppModel, search: String, setSearch: (String) ->
             horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             TouchChip(model.settings.grouped, onClick = { model.settings.grouped = !model.settings.grouped; PhoneUi.epgPath = emptyList() }) { color ->
                 Icon(Icons.Filled.Layers, null, tint = color, modifier = Modifier.size(16.dp))
-                Label("Auto-Group", size = 14.sp, weight = FontWeight.SemiBold, color = color)
+                Label("Group Categories", size = 14.sp, weight = FontWeight.SemiBold, color = color)
             }
             TouchField("Filter", search, setSearch, height = 40.dp, leading = Icons.Filled.Search, modifier = Modifier.weight(1f))
         }

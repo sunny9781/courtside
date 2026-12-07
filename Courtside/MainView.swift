@@ -194,7 +194,7 @@ struct TopBar: View {
         ZStack {
             // Tabs in the middle of the bar.
             HStack(spacing: 10) {
-                TopTab(title: "Home", symbol: nil, selected: onHome) { go(.home) }
+                TopTab(title: "Sports", symbol: nil, selected: onHome) { go(.home) }
                 TopTab(title: "EPG", symbol: "list.bullet.rectangle", selected: route == .guide) { go(.guide) }
                 if vod.available && vodTab && vod.hasMovies {
                     TopTab(title: "Movies", symbol: "film", selected: route == .movies) { go(.movies) }

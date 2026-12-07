@@ -316,7 +316,7 @@ private fun MoviesSection(model: AppModel) {
 private fun HiddenSection(model: AppModel) {
     val s = model.settings
     var openSport by remember { mutableStateOf<Sport?>(null) }
-    Group("Sports", footer = "Tap a sport for its leagues. Switch one off to hide it; the heart keeps it first on Home.") {
+    Group("Sports", footer = "Tap a sport for its leagues. Switch one off to hide it; the heart keeps it first on the Sports tab.") {
         Sport.entries.forEachIndexed { i, sport ->
             if (i > 0) Divider()
             val hidden = sport in s.hiddenSportSet
@@ -347,8 +347,8 @@ private fun HiddenSection(model: AppModel) {
             }
         }
     }
-    Group("Adult content", footer = "On: adult categories and channels stay out of the EPG, game streams, search, Movies and TV Shows.") {
-        Toggle("Hide adult content", s.hideAdultContent) { model.setAdultHidden(it) }
+    Group("Adult content", footer = "Off: adult categories and channels stay out of the EPG, game streams, search, Movies and TV Shows. On: they show.") {
+        Toggle("Adult content", !s.hideAdultContent) { model.setAdultHidden(!it) }
     }
     val cats = model.hiddenCategoryNames()
     val chans = model.hiddenChannelNames()
