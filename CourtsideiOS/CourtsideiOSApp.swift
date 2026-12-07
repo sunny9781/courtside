@@ -23,7 +23,7 @@ struct CourtsideiOSApp: App {
 }
 
 enum IOSTab: Hashable {
-    case home, epg, settings
+    case home, epg, movies, shows, settings
 }
 
 /// Where you are in each tab, kept while you switch tabs.
@@ -84,6 +84,9 @@ struct IOSShell: View {
     @ObservedObject private var multiview = Multiview.shared
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.horizontalSizeClass) private var sizeClass
+    @ObservedObject private var vod = VodStore.shared
+    @ObservedObject private var vodPlayer = VodPlayerController.shared
+    @AppStorage(Prefs.vodTab) private var vodTab = true
 
     var body: some View {
         VStack(spacing: 0) {
@@ -118,6 +121,8 @@ struct IOSShell: View {
                     playback.play(item.channel, model: model, bufferMs: buffer)
                 }
             case .background:
+                // 3.35: a film pauses and keeps your place.
+                vodPlayer.pauseAndSave()
                 // Multiview closes its second stream; the first carries on as the normal one (Picture in Picture).
                 multiview.end(model: model)
                 // Leaving the app stops the sound unless it went into Picture in Picture (which starts on its own
@@ -143,11 +148,24 @@ struct IOSShell: View {
                     .environmentObject(model)
             }
         }
+        // 3.35: films and episodes play in their own player, over everything.
+        .fullScreenCover(isPresented: Binding(
+            get: { vod.playing != nil },
+            set: { if !$0 { vodPlayer.close() } }
+        )) {
+            IOSVodPlayerView()
+        }
+        .onChange(of: vod.playing?.id) {
+            if let p = vod.playing, vodPlayer.play?.id != p.id, vodPlayer.play?.key != p.key { vodPlayer.open(p) }
+        }
+        .onChange(of: showsVod) { if !showsVod && (nav.tab == .movies || nav.tab == .shows) { nav.tab = .home } }
         .onAppear {
             // Picture in Picture: "back to app" returns to the app with the stream still playing. Closing the floating
             // window stops the stream (so nothing plays in the background) but keeps your place: opening the app
             // again carries on in the player at the top.
             Multiview.shared.mainPlayer = IOSPlayback.shared
+            // A film stops the live stream first (one connection), including this app's own player.
+            model.onStopForFilm = { IOSPlayback.shared.stop() }
             playback.av.onRepeatedFreezing = { [weak model] in model?.skipFrozenStream() }
             playback.av.onPiPRestore = {}
             playback.av.onPiPClosed = {
@@ -157,6 +175,9 @@ struct IOSShell: View {
         }
         .overlay(alignment: .bottom) { IOSNotice().padding(.bottom, 70) }
     }
+
+    /// Movies and TV Shows tabs: when the account has films or series and Settings › Movies & Shows says so.
+    private var showsVod: Bool { vod.available && vodTab }
 
     private func stopEverything() {
         playback.stop()
@@ -175,6 +196,16 @@ struct IOSShell: View {
                 .pinnedPlayerSlot(.epg)
                 .tabItem { Label("EPG", systemImage: "list.bullet.rectangle") }
                 .tag(IOSTab.epg)
+            if showsVod && vod.hasMovies {
+                IOSMoviesView(kind: .movie)
+                    .tabItem { Label("Movies", systemImage: "film") }
+                    .tag(IOSTab.movies)
+            }
+            if showsVod && vod.hasShows {
+                IOSMoviesView(kind: .series)
+                    .tabItem { Label("TV Shows", systemImage: "tv") }
+                    .tag(IOSTab.shows)
+            }
             IOSSettingsView()
                 .refreshStrip()
                 .pinnedPlayerSlot(.settings)

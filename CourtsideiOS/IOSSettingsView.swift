@@ -23,6 +23,9 @@ struct IOSSettingsView: View {
     @State private var editingAccount = false
     @State private var addingAccount = false
     @State private var removing: XtreamCredentials?
+    @ObservedObject private var vod = VodStore.shared
+    @AppStorage(Prefs.vodTab) private var vodTab = true
+    @State private var clearedProgress = false
     /// The section showing; the bar at the bottom switches it (like Home's sports), so nothing needs long scrolling.
     @State private var section: SettingsSection = .account
     @State private var barWidth: CGFloat = 390
@@ -170,6 +173,15 @@ struct IOSSettingsView: View {
                 } footer: {
                     Text("Tap one to show it again.")
                 }
+                if !vod.hidden.isEmpty {
+                    Section("Movie and TV show categories") {
+                        ForEach(vod.hidden.sorted { NaturalOrder.less($0.value.lowercased(), $1.value.lowercased()) }, id: \.key) { item in
+                            Button { vod.unhide(item.key) } label: {
+                                LabeledContent(item.value) { Text("Show").foregroundStyle(.tint) }
+                            }
+                        }
+                    }
+                }
 
                 }
 
@@ -189,6 +201,18 @@ struct IOSSettingsView: View {
                     if let saved = model.savedAt {
                         Text("Channels and guide last downloaded \(saved.formatted(date: .abbreviated, time: .shortened)). Scores update every minute.")
                     }
+                }
+                // 3.35: Movies & Shows.
+                Section {
+                    Toggle("Show Movies and TV Shows", isOn: $vodTab)
+                    Button(clearedProgress ? "Cleared" : "Clear Continue watching") {
+                        vod.clearProgress(); clearedProgress = true
+                    }
+                    Button("Refresh the movie and series lists") { vod.clearCache() }
+                } header: {
+                    Text("Movies & Shows")
+                } footer: {
+                    Text("Your provider's films and series, in two tabs of their own (only when your account has them). The lists are kept for a day.")
                 }
                 IOSConnectionLogSection()
 

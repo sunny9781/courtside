@@ -23,6 +23,9 @@ struct CourtsideTVApp: App {
 enum TVTab: String, CaseIterable, Identifiable {
     case home = "Home"
     case epg = "EPG"
+    /// 3.35: films and series, when the account has them (Settings › Movies & Shows can turn them off).
+    case movies = "Movies"
+    case shows = "TV Shows"
     case settings = "Settings"
 
     var id: String { rawValue }
@@ -31,7 +34,22 @@ enum TVTab: String, CaseIterable, Identifiable {
         switch self {
         case .home: return nil
         case .epg: return "list.bullet.rectangle"
+        case .movies: return "film"
+        case .shows: return "tv"
         case .settings: return "slider.horizontal.3"
+        }
+    }
+
+    /// The tabs to show: Movies and TV Shows only while the account has them and the setting is on.
+    @MainActor static var shown: [TVTab] {
+        let vod = VodStore.shared
+        let on = vod.available && (UserDefaults.standard.object(forKey: Prefs.vodTab) as? Bool ?? true)
+        return allCases.filter {
+            switch $0 {
+            case .movies: return on && vod.hasMovies
+            case .shows: return on && vod.hasShows
+            default: return true
+            }
         }
     }
 }
@@ -149,15 +167,23 @@ struct TVShell: View {
     @EnvironmentObject var nav: TVNav
     @Environment(\.scenePhase) private var scenePhase
     @ObservedObject private var multiview = TVMultiview.shared
+    @ObservedObject private var vod = VodStore.shared
+    @ObservedObject private var vodPlayer = VodPlayerController.shared
+    @AppStorage(Prefs.vodTab) private var vodTab = true
 
     var body: some View {
         // Full screen is drawn on top of everything in this same screen (like the Mac), not as a separate
         // presentation: moving the video between two windows is what left the player at the top black.
         ZStack {
             shell
-                .opacity(model.nowPlaying == nil && !multiview.active ? 1 : 0)
-                .disabled(model.nowPlaying != nil || multiview.active)
-            if let item = model.nowPlaying {
+                .opacity(model.nowPlaying == nil && !multiview.active && vod.playing == nil ? 1 : 0)
+                .disabled(model.nowPlaying != nil || multiview.active || vod.playing != nil)
+            if vod.playing != nil {
+                // 3.35: a film or episode, over everything (the live stream stopped before it started).
+                TVVodPlayerView()
+                    .transition(.opacity)
+                    .zIndex(1)
+            } else if let item = model.nowPlaying {
                 TVPlayerView(item: item)
                     .transition(.opacity)
                     .zIndex(1)
@@ -198,6 +224,8 @@ struct TVShell: View {
                 switch nav.tab {
                 case .home: TVHomeView()
                 case .epg: TVLiveView()
+                case .movies: TVMoviesView(kind: .movie)
+                case .shows: TVMoviesView(kind: .series)
                 case .settings: TVSettingsView()
                 }
             }
@@ -266,6 +294,7 @@ struct TVShell: View {
         .animation(.easeOut(duration: 0.25), value: model.pinned == nil)
         .task { await model.refresh() }
         .onChange(of: scenePhase) {
+            if scenePhase != .active { vodPlayer.pauseAndSave() }
             if scenePhase == .active { Task { await model.refresh() } }
             // Leaving the app: multiview's second stream closes; the first stays as normal playback does.
             if scenePhase == .background { multiview.end(model: model) }
@@ -273,6 +302,12 @@ struct TVShell: View {
         .onReceive(NotificationCenter.default.publisher(for: .tvSwitchTab)) { note in
             if let tab = note.object as? TVTab { switchTab(tab) }
         }
+        // 3.35: the film player opens what Movies & Shows asks for; leaving the app pauses it and saves your place.
+        .onChange(of: vod.playing?.id) {
+            if let p = vod.playing, vodPlayer.play?.id != p.id, vodPlayer.play?.key != p.key { vodPlayer.open(p) }
+        }
+        // A Movies or TV Shows tab that goes away (turned off, or another account) leaves for Home.
+        .onChange(of: TVTab.shown) { if !TVTab.shown.contains(nav.tab) { nav.tab = .home } }
     }
 
     /// Back steps out one level at a time: a page (games, channels, a setting) → the selected row on the left →
@@ -348,6 +383,8 @@ struct TVRail: View {
         switch tab {
         case .home: return "sportscourt.fill"
         case .epg: return "list.bullet.rectangle"
+        case .movies: return "film"
+        case .shows: return "tv"
         case .settings: return "slider.horizontal.3"
         }
     }
@@ -356,7 +393,7 @@ struct TVRail: View {
         // The three tabs in the middle of the screen's height (2.36); the status and version at the bottom.
         ZStack(alignment: .leading) {
           VStack(alignment: .leading, spacing: 10) {
-            ForEach(TVTab.allCases) { tab in
+            ForEach(TVTab.shown) { tab in
                 Button {
                     waitingTab = nil
                     NotificationCenter.default.post(name: .tvSwitchTab, object: tab)

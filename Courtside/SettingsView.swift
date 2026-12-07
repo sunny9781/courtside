@@ -21,6 +21,9 @@ struct SettingsView: View {
     @State private var addingAccount = false
     /// The saved account whose Remove was clicked once (3.34): a second click removes it.
     @State private var removingAccount: String?
+    @ObservedObject private var vod = VodStore.shared
+    @AppStorage(Prefs.vodTab) private var vodTab = true
+    @State private var clearedProgress = false
 
     enum SettingsSection: String, CaseIterable, Identifiable {
         // The same sections as on the TVs.
@@ -29,6 +32,8 @@ struct SettingsView: View {
         case general = "General"
         /// Sports and leagues switched off, and hidden categories and channels.
         case hidden = "Hidden"
+        /// 3.35: the Movies and TV Shows tabs, Continue watching, the saved lists.
+        case movies = "Movies & Shows"
         /// Shortcuts that aren't obvious (right-click menus, keys, scrubbing the EPG…).
         case tips = "Tips"
         case changelog = "Changelog"
@@ -41,6 +46,7 @@ struct SettingsView: View {
             case .playback: return "play.rectangle"
             case .general: return "slider.horizontal.3"
             case .hidden: return "eye.slash"
+            case .movies: return "film"
             case .tips: return "lightbulb"
             case .changelog: return "sparkles"
             }
@@ -181,6 +187,28 @@ struct SettingsView: View {
                 }
                 ForEach(chans, id: \.id) { item in
                     hiddenRow(item.name, icon: "tv") { model.setChannelHidden(item.id, false) }
+                }
+            }
+            if !vod.hidden.isEmpty {
+                panel("Movie and TV show categories") {
+                    ForEach(vod.hidden.sorted { NaturalOrder.less($0.value.lowercased(), $1.value.lowercased()) }, id: \.key) { item in
+                        hiddenRow(item.value, icon: item.key.hasPrefix("SERIES:") ? "tv" : "film") { vod.unhide(item.key) }
+                    }
+                }
+            }
+
+        case .movies:
+            panel("Movies & Shows") {
+                setting("Show Movies and TV Shows", "Your provider's films and series, in two tabs of their own beside the EPG (only when your account has them).") {
+                    Toggle("", isOn: $vodTab).toggleStyle(.switch).labelsHidden()
+                }
+                setting("Continue watching", "Forgets where you stopped in every film and episode on this Mac.") {
+                    Button(clearedProgress ? "Cleared" : "Clear") { vod.clearProgress(); clearedProgress = true }
+                        .buttonStyle(GhostButtonStyle())
+                }
+                setting("Movie and series lists", "They're kept for a day; this downloads them again now.") {
+                    Button("Refresh") { vod.clearCache() }
+                        .buttonStyle(GhostButtonStyle())
                 }
             }
 

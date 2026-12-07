@@ -26,6 +26,9 @@ struct TVSettingsView: View {
     @State private var addingAccount = false
     /// The saved account whose Remove was clicked once (3.34): a second click removes it.
     @State private var removingAccount: String?
+    @ObservedObject private var vod = VodStore.shared
+    @AppStorage(Prefs.vodTab) private var vodTab = true
+    @State private var clearedProgress = false
     @FocusState private var focusedSection: Section?
     /// Updates open in What's new (the newest starts open).
     @State private var openReleases: Set<String> = Set(Changelog.forThisApp.prefix(1).map(\.id))
@@ -38,6 +41,8 @@ struct TVSettingsView: View {
         case general = "General"
         /// Hidden (switched off) sports, categories and channels, to show them again.
         case hidden = "Hidden"
+        /// 3.35: the Movies and TV Shows tabs, Continue watching, the saved lists.
+        case movies = "Movies & Shows"
         /// Shortcuts that aren't obvious (hold Play/Pause, scrubbing the EPG…).
         case tips = "Tips"
         case changelog = "Changelog"
@@ -48,6 +53,7 @@ struct TVSettingsView: View {
             switch self {
             case .account: return "person.crop.circle"
             case .hidden: return "eye.slash"
+            case .movies: return "film"
             case .playback: return "play.circle"
             case .general: return "slider.horizontal.3"
             case .tips: return "lightbulb"
@@ -175,9 +181,10 @@ struct TVSettingsView: View {
             let leagues = League.all.filter { League.hidden(hiddenLeagues).contains($0.id) && !sports.contains($0.sport) }
             let cats = model.hiddenCategoryNames
             let chans = model.hiddenChannelNames
+            let films = vod.hidden.sorted { NaturalOrder.less($0.value.lowercased(), $1.value.lowercased()) }
             toggle("Hide adult content", detail: "Leaves adult categories and channels out of the EPG, game streams and search. Turn off to show them.", adultBinding)
                 .padding(.bottom, 14)
-            if sports.isEmpty && leagues.isEmpty && cats.isEmpty && chans.isEmpty {
+            if sports.isEmpty && leagues.isEmpty && cats.isEmpty && chans.isEmpty && films.isEmpty {
                 Text("Nothing is hidden. Hold the select button on a sport or league on Home, or a category or channel in the EPG, and choose Hide.")
                     .font(.system(size: 22))
                     .foregroundStyle(Theme.muted)
@@ -212,6 +219,22 @@ struct TVSettingsView: View {
                 ForEach(chans, id: \.id) { item in
                     action(item.name, detail: nil, value: "Show") { model.setChannelHidden(item.id, false) }
                 }
+                if !films.isEmpty { hiddenHeading("Movie and TV show categories") }
+                ForEach(films, id: \.key) { item in
+                    action(item.value, detail: item.key.hasPrefix("SERIES:") ? "TV Shows" : "Movies", value: "Show") { vod.unhide(item.key) }
+                }
+            }
+
+        case .movies:
+            toggle("Show Movies and TV Shows",
+                   detail: "Your provider's films and series, in two tabs of their own beside the EPG (only when your account has them).",
+                   $vodTab)
+            action(clearedProgress ? "Cleared" : "Clear Continue watching",
+                   detail: "Forgets where you stopped in every film and episode on this Apple TV.") {
+                vod.clearProgress(); clearedProgress = true
+            }
+            action("Refresh the movie and series lists", detail: "They're kept for a day; this downloads them again now.") {
+                vod.clearCache()
             }
 
         case .playback:

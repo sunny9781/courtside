@@ -5,6 +5,9 @@ enum Route: Hashable {
     case home
     case sport(Sport)
     case guide
+    /// 3.35: films and series, when the account has them.
+    case movies
+    case shows
     case settings
 }
 
@@ -21,6 +24,9 @@ struct ShellView: View {
     @State private var selectedSport: Sport?
     @State private var selectedLeague: String?
     @ObservedObject private var multiview = Multiview.shared
+    @ObservedObject private var vod = VodStore.shared
+    @ObservedObject private var vodPlayer = VodPlayerController.shared
+    @AppStorage(Prefs.vodTab) private var vodTab = true
 
     var body: some View {
         ZStack {
@@ -55,6 +61,20 @@ struct ShellView: View {
                     .transition(.opacity)
                     .zIndex(2)
             }
+
+            // 3.35: a film or episode, over the whole window.
+            if vod.playing != nil {
+                MacVodPlayerView()
+                    .transition(.opacity)
+                    .zIndex(3)
+            }
+        }
+        .onChange(of: vod.playing?.id) {
+            if let p = vod.playing, vodPlayer.play?.id != p.id, vodPlayer.play?.key != p.key { vodPlayer.open(p) }
+        }
+        // A Movies or TV Shows tab that goes away (turned off, or another account) leaves for Home.
+        .onChange(of: vod.available && vodTab) {
+            if !(vod.available && vodTab) && (route == .movies || route == .shows) { route = .home }
         }
         .animation(.easeInOut(duration: 0.2), value: model.nowPlaying)
         .animation(.easeInOut(duration: 0.2), value: multiview.active)
@@ -141,6 +161,10 @@ struct ShellView: View {
                     openGameID = gameID
                 }
             }
+        case .movies:
+            MacMoviesView(kind: .movie)
+        case .shows:
+            MacMoviesView(kind: .series)
         case .settings:
             SettingsView()
         }
@@ -152,6 +176,8 @@ struct ShellView: View {
 struct TopBar: View {
     @EnvironmentObject var model: AppModel
     @ObservedObject private var updater = AppUpdater.shared
+    @ObservedObject private var vod = VodStore.shared
+    @AppStorage(Prefs.vodTab) private var vodTab = true
     let route: Route
     /// Set on a game screen: a back arrow on the left.
     var onBack: (() -> Void)? = nil
@@ -170,6 +196,12 @@ struct TopBar: View {
             HStack(spacing: 10) {
                 TopTab(title: "Home", symbol: nil, selected: onHome) { go(.home) }
                 TopTab(title: "EPG", symbol: "list.bullet.rectangle", selected: route == .guide) { go(.guide) }
+                if vod.available && vodTab && vod.hasMovies {
+                    TopTab(title: "Movies", symbol: "film", selected: route == .movies) { go(.movies) }
+                }
+                if vod.available && vodTab && vod.hasShows {
+                    TopTab(title: "TV Shows", symbol: "tv", selected: route == .shows) { go(.shows) }
+                }
                 TopTab(title: "Settings", symbol: "slider.horizontal.3", selected: route == .settings) { go(.settings) }
             }
 
