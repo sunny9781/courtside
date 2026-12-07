@@ -74,6 +74,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.32", date: "2026-12-06", time: "19:22", title: "No EPG status in the side panel", changes: [
+            Change(text: "The side panel no longer shows \"EPG…\" while the guide refreshes; only the connections stay at the bottom. The refresh still shows in the now-playing bar and Settings › Updates.", apps: tvAndroid),
+        ]),
         Release(version: "3.30", date: "2026-12-06", time: "17:17", title: "Playback stats in one clear panel", changes: [
             Change(text: "Playback stats on screen (Settings › Playback) are bigger and bolder, in their own darker panel at the top right with a thin edge, so the incoming Mb/s is easy to read like on Apple TV.", apps: android),
             Change(text: "The grey decoder and sound line at the bottom left of full screen is gone: the decoder, screen Hz, sound and sound gaps are now in the stats panel, which only shows with Playback stats on screen turned on.", apps: android),

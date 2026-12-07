@@ -332,7 +332,7 @@ func tvEPGStatus(_ model: AppModel) -> (text: String, busy: Bool)? {
 /// Home, EPG and Settings down the left edge, where every move starts (2.24, like Android TV): left from a page's
 /// left column opens it, right (or clicking a tab) goes back into the page on its selected item, never straight to
 /// the games. Icons only (2.38), so it never covers the player. Moving through the tabs doesn't switch the page; clicking a tab, or going right off it, does.
-/// At the bottom: connections, "EPG…" while it refreshes, and the version button (its text pops out when focused).
+/// At the bottom: connections and the version button (its text pops out when focused).
 struct TVRail: View {
     @EnvironmentObject var model: AppModel
     @EnvironmentObject var nav: TVNav
@@ -437,10 +437,9 @@ struct TVRail: View {
         }
     }
 
-    /// Connections ("1/2", orange at the limit) and "EPG…" while the EPG refreshes, short under the icons.
+    /// Connections ("1/2", orange at the limit) under the icons. No EPG status (3.32, Sunny).
     @ViewBuilder
     private var status: some View {
-        let epg = tvEPGStatus(model)
         VStack(spacing: 16) {
             if let max = model.account?.maxConnections, max > 0 {
                 let active = model.account?.activeConnections ?? 0
@@ -449,14 +448,6 @@ struct TVRail: View {
                     Text("\(active)/\(max)").font(.system(size: 17, weight: .semibold).monospacedDigit())
                 }
                 .foregroundStyle(active >= max ? Theme.accent : Theme.muted)
-            }
-            if let epg {
-                VStack(spacing: 4) {
-                    Image(systemName: "clock").font(.system(size: 20))
-                    Text("EPG…")
-                        .font(.system(size: 17, weight: .semibold).monospacedDigit())
-                }
-                .foregroundStyle(epg.busy ? Theme.accent : Theme.muted)
             }
         }
         .frame(width: inner)
