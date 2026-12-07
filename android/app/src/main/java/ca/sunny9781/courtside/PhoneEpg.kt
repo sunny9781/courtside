@@ -3,6 +3,7 @@ package ca.sunny9781.courtside
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -193,6 +194,7 @@ private fun Heart(on: Boolean, toggle: () -> Unit) {
  * A channel: a strip in the colour of what's on (its sport, like the TV guide), the logo and name, what's on now with
  * its progress, and what's next. Game streams and channel sports also show the quality tags.
  */
+@kotlin.OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 fun PhoneChannelRow(model: AppModel, channel: Channel, playing: Boolean, heart: Boolean = false, showTags: Boolean = false,
                     onClick: () -> Unit) {
@@ -203,7 +205,15 @@ fun PhoneChannelRow(model: AppModel, channel: Channel, playing: Boolean, heart: 
         Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp)
             .border(2.dp, if (playing) Theme.accent else androidx.compose.ui.graphics.Color.Transparent, RoundedCornerShape(10.dp))
             .clip(RoundedCornerShape(10.dp)), verticalAlignment = Alignment.CenterVertically) {
-            Row(Modifier.weight(1f).clickable(onClick = onClick).padding(start = 10.dp, end = if (heart) 0.dp else 10.dp, top = 10.dp, bottom = 10.dp),
+            // Hold (3.40): Watch alongside, while another stream plays (multiview with this channel).
+            var menu by remember { mutableStateOf(false) }
+            val alongside = model.canWatchAlongside && !playing
+            androidx.compose.material3.DropdownMenu(menu, { menu = false }) {
+                androidx.compose.material3.DropdownMenuItem(text = { androidx.compose.material3.Text("Watch alongside") },
+                    onClick = { menu = false; model.watchChannelAlongside(channel) })
+            }
+            Row(Modifier.weight(1f).combinedClickable(onClick = onClick, onLongClick = if (alongside) ({ menu = true }) else null)
+                .padding(start = 10.dp, end = if (heart) 0.dp else 10.dp, top = 10.dp, bottom = 10.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Box(Modifier.width(4.dp).height(44.dp).clip(RoundedCornerShape(2.dp))
                     .background(Guide.fill(now?.title ?: "", channel, model.games)))

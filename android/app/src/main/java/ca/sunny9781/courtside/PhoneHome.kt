@@ -3,6 +3,7 @@ package ca.sunny9781.courtside
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
@@ -426,10 +427,20 @@ private fun HomeBottomBar(model: AppModel, sport: Sport?) {
 }
 
 /** A game card: status, 4K and stream count on top, then both teams with logos and scores. Two to a row. */
+@kotlin.OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 private fun PhoneGameCard(model: AppModel, game: Game, modifier: Modifier, onClick: () -> Unit) {
     val main = model.mainStreams(game.id)
-    Column(modifier.clip(RoundedCornerShape(14.dp)).background(Theme.card).clickable(onClick = onClick)
+    // Hold (3.40): Watch alongside, while another stream plays (multiview with this game's best stream).
+    var menu by remember { mutableStateOf(false) }
+    val alongside = model.canWatchAlongside && main.isNotEmpty() && game.state != GameState.FINISHED
+    Box(modifier) {
+    androidx.compose.material3.DropdownMenu(menu, { menu = false }) {
+        androidx.compose.material3.DropdownMenuItem(text = { androidx.compose.material3.Text("Watch alongside") },
+            onClick = { menu = false; model.watchAlongside(game.id) })
+    }
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Theme.card)
+        .combinedClickable(onClick = onClick, onLongClick = if (alongside) ({ menu = true }) else null)
         .alpha(if (game.state == GameState.UPCOMING) 0.6f else 1f)
         .padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -461,6 +472,7 @@ private fun PhoneGameCard(model: AppModel, game: Game, modifier: Modifier, onCli
                     Label(team.score, size = 17.sp, weight = FontWeight.Bold, color = scoreColor(game, team))
             }
         }
+    }
     }
 }
 

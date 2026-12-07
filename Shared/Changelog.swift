@@ -74,6 +74,11 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.40", date: "2026-12-07", time: "09:10", title: "Multiview on phones, cast films", changes: [
+            Change(text: "Multiview on Android phones and tablets: while something plays, hold a game card or a channel and pick Watch alongside. Upright the streams sit one under the other, sideways side by side or 2×2. Tap a stream to hear it, hold it for its other streams, Replace, Add another or Remove; Add stream adds more, up to your plan's number of connections (at most four). Done keeps the one you hear in the player at the top. Settings › Playback can turn it off.", apps: android),
+            Change(text: "Movies and episodes play on a Chromecast: tap the Cast button on the film player. The film moves to the TV where you were, the phone shows its controls (pause, skip, seek, next episode), and stopping the cast carries on on the phone from the same spot. Your place is saved as it plays.", apps: android),
+            Change(text: "Movies and episodes keep playing in picture in picture: the new button on the film player, or leave the app while one plays (Android 12 and up).", apps: android),
+        ]),
         Release(version: "3.39", date: "2026-12-07", time: "02:50", title: "Faster and smoother", changes: [
             Change(text: "Lite mode is gone: the app is now quick enough on Fire TV, Chromecast and Google TV without it. Logos, live scores, the corner player and later games are always on.", apps: android),
             Change(text: "Smoother on slower TVs: the Sports tab, the EPG and channel lists do less work as you move around, the hidden EPG no longer redraws each minute, and adult-content filtering and grouping run in the background.", apps: android),

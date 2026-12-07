@@ -9,6 +9,8 @@ import androidx.activity.compose.BackHandler
 import androidx.annotation.OptIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -495,7 +497,7 @@ private fun gameStatus(game: Game): String = when (game.state) {
  * up a level: a category → the browser → the tile's options (when replacing) → closed.
  */
 @Composable
-private fun TilePanel(model: AppModel, panel: MvPanel, open: (MvPanel) -> Unit, close: () -> Unit) {
+private fun TilePanel(model: AppModel, panel: MvPanel, open: (MvPanel) -> Unit, close: () -> Unit, phone: Boolean = false) {
     var category by remember { mutableStateOf<ChannelCategory?>(null) }
     val target = when (panel) { is MvPanel.TileOptions -> panel.index; is MvPanel.Browse -> panel.target }
     val tile = target?.let { model.tiles.getOrNull(it) }
@@ -512,7 +514,9 @@ private fun TilePanel(model: AppModel, panel: MvPanel, open: (MvPanel) -> Unit, 
     val game = tile?.gameId?.let { id -> model.game(id) }
     val playingIds = model.tiles.map { it.item.channel.id }.toSet()
     fun place(gameId: String?, channel: Channel?) { close(); model.placeTile(target, gameId, channel) }
-    Box(Modifier.fillMaxHeight().width(320.dp).background(Theme.sidebar)) {
+    // Phones and tablets (3.40): the whole screen, inside the notch and the gesture bar.
+    Box((if (phone) Modifier.fillMaxSize().background(Theme.sidebar).windowInsetsPadding(WindowInsets.safeDrawing)
+        else Modifier.fillMaxHeight().width(320.dp)).background(Theme.sidebar)) {
         LazyColumn(Modifier.fillMaxSize().focusGroup(), contentPadding = PaddingValues(12.dp),
             verticalArrangement = Arrangement.spacedBy(3.dp)) {
             var firstRow = true
@@ -646,5 +650,139 @@ private fun PanelRow(modifier: Modifier, title: String, detail: String?, selecte
             if (detail != null) Label(detail, size = 11.sp, color = if (focused) Theme.bg else Theme.accent)
             if (!badge.isNullOrEmpty()) Badge(badge)
         }
+    }
+}
+
+
+/**
+ * Multiview on phones and tablets (3.40, Sunny), like the iPhone's: upright, the tiles one under the other; sideways,
+ * side by side or 2×2. Tap a tile to hear it, hold it for its streams, Replace, Add another stream or Remove. Add
+ * stream at the top takes as many tiles as the plan has connections (at most four). Done (or Back) keeps the tile you
+ * hear in the player at the top. Slot 0's video is the shell's main video view, placed at `model.tileBounds`.
+ */
+@androidx.compose.runtime.Composable
+fun PhoneMultiview(model: AppModel) {
+    val tiles = model.tiles
+    if (tiles.size < 2) return
+    var panel by remember { mutableStateOf<MvPanel?>(null) }
+    val slotBounds = remember { mutableStateMapOf<Int, Rect>() }
+    BackHandler(enabled = panel == null) { model.leaveMultiview() }
+    for (t in tiles) if (t.slot != 0) key(t.slot) {
+        val res = model.slotResolution(t.slot)
+        LaunchedEffect(res, t.item.channel.id) { model.recordQuality(t.item.channel.id, res) }
+    }
+    if (tiles.none { it.slot == 0 }) model.tileBounds = null
+    val landscape = isLandscape()
+    Box(Modifier.fillMaxSize()) {
+        val density = LocalDensity.current
+        val keptSlot = tiles.getOrNull(model.soundTile)?.slot
+        model.tilePlayers.forEachIndexed { n, player ->
+            val slot = n + 1
+            val b = slotBounds[slot]
+            val used = tiles.any { it.slot == slot }
+            TileVideo(player, when {
+                model.handingOver -> if (slot == keptSlot) Modifier.fillMaxSize() else Modifier.size(0.dp)
+                used && b != null -> with(density) {
+                    Modifier.offset { IntOffset(b.left.toInt(), b.top.toInt()) }.size(b.width.toDp(), b.height.toDp())
+                }
+                else -> Modifier.size(0.dp)
+            })
+        }
+        if (!model.handingOver) Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                MvPill("Done", strong = true) { model.leaveMultiview() }
+                Label("Multiview · ${tiles.size} of ${model.tileCapacity}", size = 13.sp, color = Theme.muted,
+                    modifier = Modifier.weight(1f))
+                val blocked = model.addTileBlocked
+                MvPill(if (model.addingTile) "Adding…" else "Add stream", dim = blocked != null) {
+                    if (blocked != null) model.notice = blocked
+                    else if (!model.addingTile) panel = MvPanel.Browse(null)
+                }
+            }
+            BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(4.dp)) {
+                val gap = 6.dp
+                val rects = if (landscape) tileFrames(tiles.size, null, maxWidth, maxHeight, gap, 0.dp) else {
+                    // One under the other, as wide as fits.
+                    val n = tiles.size
+                    val w = minOf(maxWidth, ((maxHeight - gap * (n - 1)) / n) * 16f / 9f)
+                    val total = w * 9f / 16f * n + gap * (n - 1)
+                    val x = (maxWidth - w) / 2
+                    val y0 = maxOf(0.dp, (maxHeight - total) / 2)
+                    (0 until n).map { TileRect(x, y0 + (w * 9f / 16f + gap) * it, w) }
+                }
+                tiles.forEachIndexed { i, tile ->
+                    val r = rects.getOrNull(i) ?: return@forEachIndexed
+                    key(tile.slot) {
+                        PhoneTileView(model, i, tile, Modifier.offset(r.x, r.y).width(r.w),
+                            onVideoBounds = { if (tile.slot == 0) model.tileBounds = it else slotBounds[tile.slot] = it },
+                            onTap = { model.tileSound(i) }, onHold = { panel = MvPanel.TileOptions(i) })
+                    }
+                }
+            }
+            Label("Tap a stream to hear it. Hold it for more.", size = 12.sp, color = Theme.muted,
+                modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 6.dp))
+        }
+        if (!model.handingOver) panel?.let { p ->
+            key(p) { TilePanel(model, p, open = { panel = it }, close = { panel = null }, phone = true) }
+        }
+        // Notices (no free connection, the plan's limit…) over multiview; the shell clears them as usual.
+        model.notice?.let { message ->
+            Box(Modifier.align(Alignment.BottomCenter).padding(bottom = 48.dp, start = 16.dp, end = 16.dp)
+                .clip(RoundedCornerShape(22.dp)).background(Theme.raised).padding(horizontal = 18.dp, vertical = 11.dp)) {
+                Label(message, size = 14.sp, weight = FontWeight.Medium, maxLines = 3)
+            }
+        }
+    }
+}
+
+@kotlin.OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@androidx.compose.runtime.Composable
+private fun PhoneTileView(model: AppModel, i: Int, tile: AppModel.Tile, modifier: Modifier, onVideoBounds: (Rect) -> Unit,
+                          onTap: () -> Unit, onHold: () -> Unit) {
+    val shape = RoundedCornerShape(6.dp)
+    val channel = tile.item.channel
+    val status = model.slotStatus(tile.slot)
+    val resolution = model.slotResolution(tile.slot)
+    val sound = model.soundTile == i
+    Box(modifier.aspectRatio(16f / 9f).clip(shape)
+        .combinedClickable(onClick = onTap, onLongClick = onHold)) {
+        Box(Modifier.fillMaxSize().onGloballyPositioned { onVideoBounds(it.boundsInRoot()) })
+        val message = when (status) {
+            Playback.Status.OPENING -> "Opening…"
+            Playback.Status.BUFFERING -> "Buffering…"
+            Playback.Status.FAILED -> "This stream couldn't be opened"
+            Playback.Status.ENDED -> "The stream stopped"
+            else -> null
+        }
+        if (message != null) Box(Modifier.align(Alignment.Center).clip(RoundedCornerShape(8.dp))
+            .background(Color.Black.copy(alpha = 0.6f)).padding(horizontal = 10.dp, vertical = 5.dp)) {
+            Label(message, size = 12.sp, color = Theme.soft)
+        }
+        ScoreChip(model, tile, Modifier.align(Alignment.TopStart).padding(6.dp))
+        Box(Modifier.align(Alignment.TopEnd).padding(6.dp).clip(RoundedCornerShape(8.dp))
+            .background(Color.Black.copy(alpha = 0.7f)).padding(4.dp)) {
+            Icon(if (sound) Icons.Filled.VolumeUp else Icons.Filled.VolumeOff, if (sound) "Sound" else "Muted",
+                tint = if (sound) Theme.accent else Theme.muted, modifier = Modifier.size(16.dp))
+        }
+        Row(Modifier.align(Alignment.BottomStart).padding(6.dp).clip(RoundedCornerShape(8.dp))
+            .background(Color.Black.copy(alpha = 0.7f)).padding(horizontal = 8.dp, vertical = 3.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            ReliabilityDot(channel.id, bare = true)
+            Label(channel.name, size = 11.sp, weight = FontWeight.SemiBold, color = Theme.soft,
+                modifier = Modifier.weight(1f, fill = false))
+            val quality = resolution.ifEmpty { model.measuredQuality[channel.id] ?: "" }
+            if (quality.isNotEmpty()) Badge(quality)
+        }
+        if (sound) Box(Modifier.fillMaxSize().border(2.dp, Theme.accent, shape))
+    }
+}
+
+@androidx.compose.runtime.Composable
+private fun MvPill(title: String, strong: Boolean = false, dim: Boolean = false, onClick: () -> Unit) {
+    Box(Modifier.clip(RoundedCornerShape(18.dp)).background(if (strong) Theme.accent else Theme.raised).clickable(onClick = onClick)
+        .padding(horizontal = 16.dp, vertical = 8.dp)) {
+        Label(title, size = 14.sp, weight = FontWeight.Bold,
+            color = if (strong) Theme.onAccent else if (dim) Theme.muted else Theme.text)
     }
 }

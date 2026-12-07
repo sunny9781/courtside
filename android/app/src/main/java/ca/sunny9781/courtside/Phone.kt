@@ -181,25 +181,37 @@ private fun PhoneShell(model: AppModel) {
             }
             TabBar(model)
         }
+        // Multiview (3.40): over everything, on black (taps don't reach the page underneath).
+        val multi = model.multiview && !pip
+        if (multi) Box(Modifier.fillMaxSize().background(Color.Black)
+            .clickable(remember { MutableInteractionSource() }, null) { })
         // The video: one view for the pinned player and full screen, which only moves and changes size.
         if ((full || model.pinned != null) && !Cast.connected) {
             val b = model.cornerBounds
             val density = LocalDensity.current
+            val t = model.tileBounds
             val place = when {
                 full || pip -> Modifier.fillMaxSize()
+                // Multiview: tile 1 is this same view, in its tile; handing over to another tile (2.98): full screen
+                // under that tile's video until it takes over.
+                multi && model.handingOver -> Modifier.fillMaxSize()
+                multi -> if (t == null) Modifier.size(0.dp) else with(density) {
+                    Modifier.offset { IntOffset(t.left.toInt(), t.top.toInt()) }.size(t.width.toDp(), t.height.toDp())
+                }
                 b != null -> with(density) {
                     Modifier.offset { IntOffset(b.left.toInt(), b.top.toInt()) }.size(b.width.toDp(), b.height.toDp())
                 }
                 else -> Modifier.size(0.dp)
             }
             PlayerVideo(place)
-            if (!full && !pip && b != null) model.pinned?.let { item ->
+            if (!full && !pip && !multi && b != null) model.pinned?.let { item ->
                 with(density) {
                     PinnedOverlay(model, item, Modifier.offset { IntOffset(b.left.toInt(), b.top.toInt()) }
                         .size(b.width.toDp(), b.height.toDp()))
                 }
             }
         }
+        if (multi) PhoneMultiview(model)
         if (!pip) model.nowPlaying?.let { if (Cast.connected) CastFullScreen(model, it) else PhoneFullScreen(model, it) }
         if (PhoneUi.castPicker) CastPicker { PhoneUi.castPicker = false }
         // The movie player (3.1) covers everything while a film or episode plays.
@@ -687,7 +699,7 @@ fun CastButton(size: Dp = 34.dp, fill: Color = Color.White.copy(alpha = 0.2f)) {
 
 /** Pick a Chromecast, or stop casting to the one that's connected. */
 @Composable
-private fun CastPicker(close: () -> Unit) {
+fun CastPicker(close: () -> Unit) {
     androidx.compose.material3.AlertDialog(
         onDismissRequest = close,
         containerColor = Theme.card,
