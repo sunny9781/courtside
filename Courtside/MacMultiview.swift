@@ -1,7 +1,8 @@
 import SwiftUI
 import AppKit
 
-/// Multiview on the Mac (2.44, like the TVs' 2.30): two streams side by side, over the whole window. Click a tile to
+/// Multiview on the Mac (2.44, like the TVs' 2.30): two to four streams (3.9: two side by side, three or four in a
+/// 2×2 grid), over the whole window. Add stream in the top bar adds a live game or any channel as a new tile. Click a tile to
 /// give it the sound (and make it big, unless Settings › Playback says sound only); right-click a tile to swap its
 /// stream, pick another game or remove it; Esc or Done leaves, keeping the tile with the sound in the mini player.
 /// The logic (connections, picking streams, opening and closing) is shared with Apple TV in Shared/Multiview.swift.
@@ -23,8 +24,8 @@ struct MacMultiviewView: View {
                 }
             }
             Text(selectMode == "sound"
-                 ? "Click a tile to move the sound  ·  Right-click to swap or remove  ·  Esc to leave"
-                 : "Click a tile to make it big and move the sound  ·  Right-click to swap or remove  ·  Esc to leave")
+                 ? "Click a tile to move the sound  ·  Right-click to replace or remove  ·  Esc to leave"
+                 : "Click a tile to make it big and move the sound  ·  Right-click to replace or remove  ·  Esc to leave")
                 .font(.system(size: 12, weight: .medium))
                 .foregroundStyle(Theme.muted)
                 .frame(maxWidth: .infinity)
@@ -38,11 +39,13 @@ struct MacMultiviewView: View {
         .animation(.easeOut(duration: 0.25), value: mv.big)
         .onReceive(Timer.publish(every: 1, on: .main, in: .common).autoconnect()) { _ in mv.tick(model: model) }
         .background {
-            // Keys: Esc leaves, 1 and 2 pick a tile (like clicking it).
+            // Keys: Esc leaves, 1 to 4 pick a tile (like clicking it).
             Group {
                 Button("") { mv.leave(model: model) }.keyboardShortcut(.cancelAction)
                 Button("") { mv.select(0) }.keyboardShortcut("1", modifiers: [])
                 Button("") { mv.select(1) }.keyboardShortcut("2", modifiers: [])
+                Button("") { mv.select(2) }.keyboardShortcut("3", modifiers: [])
+                Button("") { mv.select(3) }.keyboardShortcut("4", modifiers: [])
             }
             .opacity(0)
             .allowsHitTesting(false)
@@ -63,7 +66,17 @@ struct MacMultiviewView: View {
                     .background(Capsule().fill(mv.tiles.count >= max ? Theme.accent : Theme.raised))
             }
             Spacer()
-            if mv.leaving { ProgressView().controlSize(.small) }
+            if mv.leaving || mv.adding { ProgressView().controlSize(.small) }
+            let blocked = mv.addBlockedReason(model: model)
+            Menu {
+                MultiviewBrowseMenu(target: nil)
+            } label: {
+                Label("Add stream", systemImage: "plus.rectangle.on.rectangle")
+            }
+            .menuStyle(.borderlessButton)
+            .fixedSize()
+            .disabled(blocked != nil || mv.adding)
+            .help(blocked ?? "Add a live game or a channel as another tile")
             Button {
                 toggleWindowFullScreen()
             } label: {
@@ -90,40 +103,54 @@ struct MacMultiviewView: View {
             Color.black
             if !DemoData.isOn {
                 VideoSurface(view: PlaybackController.shared.view)
-                VideoSurface(view: mv.second.view)
+                VideoSurface(view: mv.controller(mv.sound).view)
             }
         }
     }
 
     private func tileRow(size: CGSize) -> some View {
-        let gap: CGFloat = 16
         // Room under each tile for its caption.
         let caption: CGFloat = 30
-        return HStack(alignment: .center, spacing: gap) {
+        let rects = Multiview.frames(count: mv.tiles.count, big: mv.big, size: size, gap: 16, caption: caption)
+        return ZStack(alignment: .topLeading) {
+            Color.clear
             ForEach(Array(mv.tiles.indices), id: \.self) { i in
-                let w = min(tileWidth(i, total: size.width, gap: gap), (size.height - caption) * 16 / 9)
-                VStack(alignment: .leading, spacing: 8) {
-                    MacMultiviewTile(controller: mv.controller(i), index: i, tile: mv.tiles[i], sound: mv.sound == i)
-                        .frame(width: w, height: w * 9 / 16)
-                        .contentShape(Rectangle())
-                        .onTapGesture { mv.select(i) }
-                        .contextMenu { tileMenu(i) }
-                    MacMultiviewCaption(controller: mv.controller(i), channel: mv.tiles[i].channel)
-                        .frame(width: w, alignment: .leading)
+                if rects.indices.contains(i) {
+                    let r = rects[i]
+                    VStack(alignment: .leading, spacing: 8) {
+                        MacMultiviewTile(controller: mv.controller(i), index: i, tile: mv.tiles[i], sound: mv.sound == i)
+                            .frame(width: r.width, height: r.height)
+                            .contentShape(Rectangle())
+                            .onTapGesture { mv.select(i) }
+                            .contextMenu { tileMenu(i) }
+                        MacMultiviewCaption(controller: mv.controller(i), channel: mv.tiles[i].channel)
+                            .frame(width: r.width, alignment: .leading)
+                    }
+                    .padding(.leading, r.minX)
+                    .padding(.top, r.minY)
                 }
+            }
+            // Three tiles: the empty fourth cell adds one more.
+            if mv.tiles.count == 3, rects.count == 4, mv.addBlockedReason(model: model) == nil {
+                let r = rects[3]
+                Menu {
+                    MultiviewBrowseMenu(target: nil)
+                } label: {
+                    Label("Add stream", systemImage: "plus")
+                }
+                .menuStyle(.borderlessButton)
+                .fixedSize()
+                .frame(width: r.width, height: r.height)
+                .background(RoundedRectangle(cornerRadius: 10)
+                    .strokeBorder(Theme.raised, style: StrokeStyle(lineWidth: 1.5, dash: [8, 6])))
+                .padding(.leading, r.minX)
+                .padding(.top, r.minY)
             }
         }
     }
 
-    /// Side by side: the same size. Big: the sound tile ~69% of the width, the other ~31%.
-    private func tileWidth(_ i: Int, total: CGFloat, gap: CGFloat) -> CGFloat {
-        let n = CGFloat(max(mv.tiles.count, 1))
-        let room = total - gap * (n - 1)
-        guard let big = mv.big, mv.tiles.count > 1 else { return room / n }
-        return i == big ? room * 0.69 : room * 0.31 / (n - 1)
-    }
-
-    /// Right-click on a tile: its game's streams (4K left out), another live game, or remove the tile.
+    /// Right-click on a tile: its game's streams (4K left out), replace it with any live game or channel, add another
+/// tile, or remove it.
     @ViewBuilder
     private func tileMenu(_ index: Int) -> some View {
         if mv.tiles.indices.contains(index) {
@@ -150,27 +177,13 @@ struct MacMultiviewView: View {
                     }
                 }
             }
-            let groups = mv.liveGames(model: model)
-            Menu("Pick another game") {
-                if groups.isEmpty {
-                    Text("Nothing is live right now")
-                }
-                ForEach(groups, id: \.sport) { group in
-                    Section(group.sport.rawValue) {
-                        ForEach(group.games) { g in
-                            Button(gameLine(g)) { mv.pick(g, for: index, model: model) }
-                        }
-                    }
-                }
+            Menu("Replace with") { MultiviewBrowseMenu(target: index) }
+            if mv.addBlockedReason(model: model) == nil {
+                Menu("Add another stream") { MultiviewBrowseMenu(target: nil) }
             }
             Divider()
             Button("Remove tile", role: .destructive) { mv.remove(index, model: model) }
         }
-    }
-
-    private func gameLine(_ game: Game) -> String {
-        if game.isEvent && !game.hasSides { return "\(game.title)  ·  \(game.statusText)" }
-        return "\(game.title)  ·  \(game.away.score)–\(game.home.score)  ·  \(game.statusText)"
     }
 
     private func toggleWindowFullScreen() {

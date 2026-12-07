@@ -118,7 +118,7 @@ struct IOSSettingsView: View {
                 } header: {
                     Text("Playback")
                 } footer: {
-                    Text("USA and Canada streams are tried first when switching. More buffer means fewer stalls but a longer delay behind live. Watch alongside: press and hold a stream, a live game or an EPG channel while something plays, for two streams one under the other.")
+                    Text("USA and Canada streams are tried first when switching. More buffer means fewer stalls but a longer delay behind live. Watch alongside: press and hold a stream, a live game or an EPG channel while something plays, for two streams one under the other; Add in multiview adds up to four.")
                 }
 
                 }
