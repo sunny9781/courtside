@@ -74,7 +74,7 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
-        Release(version: "3.34", date: "2026-12-06", time: "22:25", title: "Apple apps catch up: channel folders, accounts, Home", changes: [
+        Release(version: "3.34", date: "2026-12-06", time: "22:14", title: "Apple apps catch up: channel folders, accounts, Home", changes: [
             Change(text: "EPG folders now work out each category's country the same way for any provider, like on Android: two- and three-letter codes (BIH, ARG, GER…), country names, flags and codes without a separator (USA NBA). Countries like Bosnia and Argentina go under Country › Foreign, and USA gets its own Country folder.", apps: all),
             Change(text: "Sports is tidier: PPV has its own folder (and is never under Country), other countries' sports sit together under Sports › International, and sports categories in Spanish, Portuguese and other languages are recognised.", apps: all),
             Change(text: "A category with a flag in its name goes to that flag's country: 🇦🇷 is Argentina, not Arabic.", apps: android),
