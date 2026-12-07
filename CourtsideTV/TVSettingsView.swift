@@ -182,10 +182,10 @@ struct TVSettingsView: View {
             let cats = model.hiddenCategoryNames
             let chans = model.hiddenChannelNames
             let films = vod.hidden.sorted { NaturalOrder.less($0.value.lowercased(), $1.value.lowercased()) }
-            toggle("Hide adult content", detail: "Leaves adult categories and channels out of the EPG, game streams and search. Turn off to show them.", adultBinding)
+            toggle("Adult content", detail: "Off (the default) leaves adult categories and channels out of the EPG, game streams, search, Movies and TV Shows. On shows them.", adultBinding)
                 .padding(.bottom, 14)
             if sports.isEmpty && leagues.isEmpty && cats.isEmpty && chans.isEmpty && films.isEmpty {
-                Text("Nothing is hidden. Hold the select button on a sport or league on Home, or a category or channel in the EPG, and choose Hide.")
+                Text("Nothing is hidden. Hold the select button on a sport or league on the Sports tab, or a category or channel in the EPG, and choose Hide.")
                     .font(.system(size: 22))
                     .foregroundStyle(Theme.muted)
                     .padding(.horizontal, 22)
@@ -294,23 +294,25 @@ struct TVSettingsView: View {
                 .padding(.top, 6)
 
         case .tips:
-            // One panel per screen, like the Mac. Rows are focusable (no action) so the remote can scroll through them.
+            // One panel per screen, like the Mac. Each panel takes focus as a whole (no action), so the remote
+            // scrolls a panel at a time instead of line by line (Sunny 3.37).
             ForEach(Tips.forThisApp) { group in
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(group.title)
-                        .font(Theme.display(30))
-                        .foregroundStyle(Theme.text)
-                        .padding(.horizontal, 22)
-                        .padding(.top, 8)
-                        .padding(.bottom, 6)
-                    ForEach(group.tips, id: \.self) { tip in
-                        Button {} label: { TVTipRow(tip: tip) }
-                            .buttonStyle(TVRowButtonStyle())
+                Button {} label: {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(group.title)
+                            .font(Theme.display(30))
+                            .foregroundStyle(Theme.text)
+                            .padding(.horizontal, 22)
+                            .padding(.top, 8)
+                            .padding(.bottom, 6)
+                        ForEach(group.tips, id: \.self) { tip in
+                            TVTipRow(tip: tip).padding(.horizontal, 22)
+                        }
                     }
+                    .padding(14)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .padding(14)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(RoundedRectangle(cornerRadius: 24).fill(Theme.card))
+                .buttonStyle(TVTipPanelStyle())
                 .padding(.bottom, 18)
             }
         case .changelog:
@@ -383,9 +385,10 @@ struct TVSettingsView: View {
         .frame(minHeight: 72)
     }
 
-    /// 3.26: Settings › Hidden › Hide adult content; the lists are filtered again when it changes.
+    /// 3.26: Settings › Hidden › Adult content (3.37: on = shown, off = hidden; the pref still says "hide");
+    /// the lists are filtered again when it changes.
     private var adultBinding: Binding<Bool> {
-        Binding(get: { hideAdultContent }, set: { hideAdultContent = $0; model.adultContentChanged() })
+        Binding(get: { !hideAdultContent }, set: { hideAdultContent = !$0; model.adultContentChanged() })
     }
 
     private func toggle(_ title: String, detail: String?, _ value: Binding<Bool>) -> some View {
@@ -435,22 +438,38 @@ struct TVSettingsView: View {
 /// A setting: bright title, dim grey detail, and the value in orange ("Off" grey), so each one reads at a glance.
 /// A tip in Settings › Tips: what to press on the left, what it does beside it (the Mac's two columns).
 struct TVTipRow: View {
-    @Environment(\.isFocused) private var focused
     let tip: Tips.Tip
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 28) {
             Text(tip.how)
                 .font(.system(size: 25, weight: .semibold))
-                .foregroundStyle(focused ? Theme.bg : Theme.text)
+                .foregroundStyle(Theme.text)
                 .frame(width: 360, alignment: .leading)
             Text(tip.what)
                 .font(.system(size: 22))
-                .foregroundStyle(focused ? Theme.bg.opacity(0.8) : Theme.soft)
+                .foregroundStyle(Theme.soft)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.vertical, 12)
+    }
+}
+
+/// A Tips panel: the card lifts and gets an orange edge when focused (the text stays as it is, easy to read).
+struct TVTipPanelStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View { Panel(configuration: configuration) }
+
+    private struct Panel: View {
+        let configuration: ButtonStyleConfiguration
+        @Environment(\.isFocused) private var focused
+
+        var body: some View {
+            configuration.label
+                .background(RoundedRectangle(cornerRadius: 24).fill(focused ? Theme.raised : Theme.card))
+                .overlay(RoundedRectangle(cornerRadius: 24).stroke(focused ? Theme.accent : Color.clear, lineWidth: 3))
+                .animation(.easeOut(duration: 0.15), value: focused)
+        }
     }
 }
 

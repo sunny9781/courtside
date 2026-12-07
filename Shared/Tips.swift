@@ -1,4 +1,7 @@
 import Foundation
+#if os(iOS)
+import UIKit
+#endif
 
 /// Settings › Tips: the shortcuts and gestures that aren't obvious, written for each app's own buttons.
 /// Keep these in step with the code when a shortcut changes (Android has the same lists in Tips.kt).
@@ -20,7 +23,12 @@ enum Tips {
         switch Changelog.App.current {
         case .tv: return tv
         case .mac: return mac
-        case .ios: return ios
+        case .ios:
+            #if os(iOS)
+            return ios(pad: UIDevice.current.userInterfaceIdiom == .pad)
+            #else
+            return ios(pad: false)
+            #endif
         case .android: return []
         }
     }
@@ -39,9 +47,9 @@ enum Tips {
             tip("Centre button", "Shows your recent streams. Left and right pick one, the centre button plays it, holding it watches it alongside this one. Left of them: Reconnect (for a stuck stream) and a bin that clears the list."),
             tip("Back", "Hides the recent streams first, then goes back to the corner player without reconnecting."),
         ]),
-        Group(title: "Home", tips: [
+        Group(title: "Sports", tips: [
             tip("Hold select on a sport", "Favourite it (it moves to the top) or Hide it (switched off: no scores, nothing matched)."),
-            tip("Hold select on a score card", "Hide its league from Home (Settings › Hidden brings it back), or while something plays: Watch alongside, the two games side by side (needs a second free connection)."),
+            tip("Hold select on a score card", "Hide its league from Sports (Settings › Hidden brings it back), or while something plays: Watch alongside, the two games side by side (needs a second free connection)."),
         ]),
         Group(title: "Game screen", tips: [
             tip("Hold select on a stream", "Watch alongside the one that's playing (multiview)."),
@@ -69,7 +77,7 @@ enum Tips {
             tip("Back", "Leaves multiview; the game with the sound keeps playing."),
         ]),
         Group(title: "Getting around", tips: [
-            tip("Back", "Steps out one level at a time: the page, its menu on the left, the Home / EPG / Settings icons, Home, then out of the app."),
+            tip("Back", "Steps out one level at a time: the page, its menu on the left, the side menu, Sports, then out of the app."),
             tip("Settings › Account", "Each saved account has its own panel: Switch to this account turns it on (the other goes off); Remove, clicked twice, deletes it."),
         ]),
     ]
@@ -85,10 +93,10 @@ enum Tips {
             tip("Click the video, or I", "Shows the details and your recent streams. ← / → pick one, Return plays it; right-click one to watch it alongside."),
             tip("Esc, or double-click", "Back to the mini player."),
         ]),
-        Group(title: "Home", tips: [
+        Group(title: "Sports", tips: [
             tip("Drag a sport", "Drop it on another sport in the list to reorder them."),
             tip("Right-click a sport", "Add to Favourites or Hide."),
-            tip("Right-click a league chip", "Hide that league from Home. Settings › Hidden brings it back."),
+            tip("Right-click a league chip", "Hide that league from Sports. Settings › Hidden brings it back."),
             tip("Right-click a score card", "Watch alongside the stream that's playing (multiview)."),
         ]),
         Group(title: "Game screen", tips: [
@@ -118,13 +126,14 @@ enum Tips {
         ]),
     ]
 
-    static let ios: [Group] = [
+    /// iPhone and iPad (an iPad doesn't go full screen or switch to the timeline by turning sideways).
+    static func ios(pad: Bool) -> [Group] { [
         Group(title: "Player at the top", tips: [
             tip("Tap a stream again", "While the player at the top plays, a stream or channel you tap replaces it there; tap it again for full screen. With nothing playing, it opens full screen (Settings › Playback)."),
-            tip("Turn the phone sideways", "On a game whose stream is playing: full screen."),
+            pad ? nil : tip("Turn the phone sideways", "On a game whose stream is playing: full screen."),
             tip("Tap the video", "Shows the quality and the buttons (fold it into a slim bar, full screen, stop)."),
             tip("Swipe up to leave the app", "The stream keeps playing in a small floating window (Picture in Picture)."),
-        ]),
+        ].compactMap { $0 }),
         Group(title: "Multiview", tips: [
             tip("Press and hold a stream, a live game or an EPG channel", "While something plays: Watch alongside, two streams one under the other."),
             tip("Tap a tile", "Gives it the sound."),
@@ -136,14 +145,14 @@ enum Tips {
             tip("Tap", "Shows the controls, the arrows for the previous or next stream, Reconnect and your recent streams (tap one to go back to it, press and hold to watch it alongside)."),
             tip("Swipe", "Back to the player at the top."),
         ]),
-        Group(title: "Home", tips: [
+        Group(title: "Sports", tips: [
             tip("Pull down", "Downloads the channels and guide again."),
-            tip("Press and hold a league chip", "Hide that league from Home. Settings › Hidden brings it back."),
+            tip("Press and hold a league chip", "Hide that league from Sports. Settings › Hidden brings it back."),
         ]),
         Group(title: "EPG", tips: [
-            tip("Turn the phone sideways", "In a category: the timeline guide. Drag sideways to scrub through the schedule; Now brings it back."),
+            pad ? nil : tip("Turn the phone sideways", "In a category: the timeline guide. Drag sideways to scrub through the schedule; Now brings it back."),
             tip("Swipe from the left edge", "Goes back."),
-        ]),
+        ].compactMap { $0 }),
         Group(title: "Movies and TV Shows", tips: [
             tip("Press and hold a category", "Add to Favourites (listed first), Move to folder, or Hide."),
             tip("Tap a playing film", "Shows the controls: back 10 seconds, forward 30, sound and subtitles. Done remembers where you stopped."),
@@ -151,5 +160,5 @@ enum Tips {
         Group(title: "Settings", tips: [
             tip("Settings › Account", "Each saved account has its own group: Switch to this account turns it on (the other goes off)."),
         ]),
-    ]
+    ] }
 }

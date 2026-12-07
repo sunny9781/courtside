@@ -38,7 +38,7 @@ enum Prefs {
     static let multiview = "multiview"           // Apple TV, Mac, iPhone: "Watch alongside" (two streams side by side); default on
     static let multiviewSelect = "multiviewSelect" // Apple TV multiview, Select on a tile: "big" (make big + sound) | "sound"
     static let vodTab = "vodTab"                 // 3.35: Movies and TV Shows tabs (when the account has them); default on
-    static let vodGrouped = "vodGrouped"         // 3.35: Movies / TV Shows categories in folders (Auto-Group); default on
+    static let vodGrouped = "vodGrouped"         // 3.35: Movies / TV Shows categories in folders (Group Categories); default on
 
     static func register() {
         UserDefaults.standard.register(defaults: [

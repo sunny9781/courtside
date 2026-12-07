@@ -277,21 +277,25 @@ private fun Changelog(model: AppModel) {
 }
 
 /** Shortcuts that aren't obvious, one panel per screen (like the Mac): what to press on the left, what it does beside
- *  it. Rows take focus (they do nothing) so the remote can scroll through them. */
+ *  it. Each panel takes focus as a whole (it does nothing), so the remote scrolls a panel at a time, not line by line;
+ *  the focused one lifts and gets an orange edge. Only tips for this device's remote ([Tips.tv]). */
 @Composable
 private fun TipsSection() {
-    for (group in Tips.tv) {
-        Column(Modifier.fillMaxWidth().padding(bottom = 8.dp)
-            .clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
-            .background(Theme.card).padding(6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Label(group.title, size = 15.sp, weight = FontWeight.Bold, color = Theme.text,
-                modifier = Modifier.padding(start = 10.dp, top = 4.dp, bottom = 4.dp))
-            for (tip in group.tips) TvButton(onClick = {}, modifier = Modifier.fillMaxWidth()) { focused ->
-                Row(Modifier.padding(horizontal = 10.dp, vertical = 7.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                    Label(tip.how, size = 13.sp, weight = FontWeight.SemiBold, color = if (focused) Theme.bg else Theme.text,
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val groups = remember { Tips.tv(RemoteKeys.of(context)) }
+    val shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)
+    for (group in groups) {
+        TvButton(onClick = {}, modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp), shape = shape,
+            focusedFill = Theme.raised, background = Theme.card) { focused ->
+            Column(Modifier.fillMaxWidth()
+                .border(2.dp, if (focused) Theme.accent else androidx.compose.ui.graphics.Color.Transparent, shape)
+                .padding(6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Label(group.title, size = 15.sp, weight = FontWeight.Bold, color = Theme.text,
+                    modifier = Modifier.padding(start = 10.dp, top = 4.dp, bottom = 4.dp))
+                for (tip in group.tips) Row(Modifier.padding(horizontal = 10.dp, vertical = 7.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                    Label(tip.how, size = 13.sp, weight = FontWeight.SemiBold, color = Theme.text,
                         maxLines = 3, modifier = Modifier.width(170.dp))
-                    Label(tip.what, size = 11.sp, color = if (focused) Theme.bg.copy(alpha = 0.8f) else Theme.soft,
-                        maxLines = 5, modifier = Modifier.weight(1f))
+                    Label(tip.what, size = 11.sp, color = Theme.soft, maxLines = 5, modifier = Modifier.weight(1f))
                 }
             }
         }
@@ -317,10 +321,10 @@ private fun Hidden(model: AppModel) {
     val cats = model.hiddenCategoryNames()
     val chans = model.hiddenChannelNames()
     val vodCats = model.vod.hidden.entries.sortedBy { it.value.lowercase() }
-    Toggle("Hide adult content", "Leaves adult categories and channels out of the EPG, game streams, search, Movies and TV Shows. Turn off to show them.",
-        s.hideAdultContent) { model.setAdultHidden(it) }
+    Toggle("Adult content", "Off (the default) leaves adult categories and channels out of the EPG, game streams, search, Movies and TV Shows. On shows them.",
+        !s.hideAdultContent) { model.setAdultHidden(!it) }
     if (sports.isEmpty() && leagues.isEmpty() && cats.isEmpty() && chans.isEmpty() && vodCats.isEmpty()) {
-        Label("Nothing is hidden. Hold the select button on a sport or league on Home, or a category or channel in the EPG, and choose Hide.",
+        Label("Nothing is hidden. Hold the select button on a sport or league on the Sports tab, or a category or channel in the EPG, and choose Hide.",
             size = 13.sp, color = Theme.muted, maxLines = 3, modifier = Modifier.padding(10.dp))
         return
     }
@@ -375,9 +379,9 @@ private fun LiteSection(model: AppModel) {
         modifier = Modifier.padding(start = 10.dp))
     Toggle("Quick page switching", "Moving through sports, tabs and categories shows a page after a short pause (250 ms; off: 350 ms).",
         !s.liteSettle) { s.liteSettle = !it }
-    Toggle("Later games", "Home shows games starting more than 2 hours away (off: they fold into one row, Later today · 18).",
+    Toggle("Later games", "The Sports tab shows games starting more than 2 hours away (off: they fold into one row, Later today · 18).",
         !s.liteFoldLater) { s.liteFoldLater = !it }
-    Toggle("Logos", "Team logos on Home and the game screen, channel logos in the EPG and the now-playing bar.",
+    Toggle("Logos", "Team logos on the Sports tab and the game screen, channel logos in the EPG and the now-playing bar.",
         !s.liteNoLogos) { s.liteNoLogos = !it }
     Toggle("Live scores", "Scores and clocks update every minute (off: today's games load once when the app opens; LIVE instead of the clock).",
         !s.liteNoScores) { s.liteNoScores = !it }
