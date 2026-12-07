@@ -34,6 +34,17 @@ Read this at the start of a session. Keep it short and current.
 - Scores still come from ESPN directly during closed testing; plan: move them behind our own small server and switch
   that to a licensed API before production. Full plan: claude.ai project doc `claude/gridlinetv-plan.md`.
 
+## 3.44 Stalker portal login on Apple + the day's combined Apple release (Sunny 2026-12-07)
+- Shared/Stalker.swift = Android Stalker.kt: `XtreamCredentials.stalker(portal:mac:)` (kind "stalker"), `isStalker`,
+  `noConnectionCount` (M3U or portal; Multiview and refreshAccount use it), `LoginKind` drives the three-way pickers.
+  `Channel.url` = "stalker:<escaped cmd>". Guide: `AppModel.loadGuide` calls `Stalker.guide` (get_epg_info) instead of
+  XMLTV. Players get http://127.0.0.1:<port>/stalker/<id>.ts (.m3u8 for the iPhone's AVPlayer; the relay swaps a
+  .ts / extension=ts link to HLS) from `Stalker.Relay` (BSD socket, 302 to a fresh create_link). iPhone Chromecast:
+  `AppModel.castURL` asks the portal directly. VodStore skips portals. Label "Stalker portal" everywhere (Android's
+  "MAC portal" renamed); kindName "Stalker portal (MAC)". Not tested against a real portal on any app.
+- Same release: Apple guide live highlight (Android 3.41/3.42) and Apple TV league heading with one league (3.43).
+  Branches claude/apple-live-guide and claude/apple-league-heading merged.
+
 ## 3.40 Android phone multiview, film casting and PiP (Sunny 2026-12-07)
 - Phone/tablet multiview: `PhoneMultiview` (Multiview.kt) drawn by PhoneShell over a black cover; slot 0 = the shell's
   PlayerVideo at `tileBounds`, other slots `TileVideo` like the TV. Upright stacked, sideways `tileFrames`. Tap =
@@ -86,7 +97,7 @@ Read this at the start of a session. Keep it short and current.
   TVLeagueList (still in the file, unused; `folded` never set), centred league headings, "Hide <league>" on score
   cards; Home icon `sportscourt.fill` (TV, iPhone).
 - Already equal, nothing to port: instant EPG (SwiftUI keeps the TV tabs), stats panel (Apple had one panel).
-- Android only on purpose: MAC portal (trial), auto-download updates, background-kill handling.
+- Android only on purpose: auto-download updates, background-kill handling. (Stalker portal came to Apple in 3.44.)
 - 3.35 Movies & TV Shows on Apple: Shared/VodModels.swift, VodGrouping.swift (+ SortingDictionary reading
   Shared/sorting.json = Android assets/sorting.json, CI cmp's them; Shared/vod-world.json = Java Locale names from
   make_expected.py), VodStore.swift (VodStore.shared: Xtream + M3U, day cache Caches/vod/<owner>, prefs
@@ -113,7 +124,7 @@ Read this at the start of a session. Keep it short and current.
   Lite "no corner" still always goes full screen. Mac left alone: click = mini player, double-click = full screen,
   and the guide pins as the selection moves with the arrow keys.
 
-## 3.21 MAC portal login (Android only, Sunny 2026-12-06: "try it, remove it if it doesn't work")
+## 3.21 MAC portal login (Android; Apple since 3.44, renamed Stalker portal; Sunny 2026-12-06: "try it, remove it if it doesn't work")
 - Stalker / Ministra portals (MAG boxes): portal address + MAC. All in `Stalker.kt`; account = `Credentials` kind
   "stalker", server = portal, username = MAC (normalised 00:1A:79:…), password "". `noConnectionCount` = M3U or portal.
 - Pretends to be a MAG250 (UA, X-User-Agent, mac cookie, sn/device_id from hashes of the MAC). Endpoint guessed from
