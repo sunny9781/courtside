@@ -61,7 +61,9 @@ struct TVHomeView: View {
             HStack(alignment: .top, spacing: TVLayout.playerGap - 24) {
                 HStack(alignment: .top, spacing: 0) {
                     // Clicking a sport that has several leagues opens them beside it (moving never does).
-                    TVSportList(focused: $sidebarFocus, compact: folded, openLeagues: { focusLeagues() })
+                    // 3.34 (as Android 3.11): no league menu beside the sports; a sport lists all its leagues on the
+                    // right, one under the other. (TVLeagueList stays unused, so `folded` never turns on.)
+                    TVSportList(focused: $sidebarFocus, compact: folded)
                         .frame(width: folded ? 100 : TVLayout.sidebar)
                         .focusSection()
                         // Coming back from the games lands on the sport you left, not the row beside it.
@@ -371,6 +373,7 @@ struct TVGamesPane: View {
     @Binding var inPane: Bool
     var focusedGame: FocusState<String?>.Binding
     @AppStorage(Prefs.hiddenSports) private var hiddenSports = ""
+    @AppStorage(Prefs.hiddenLeagues) private var hiddenLeagues = ""
     @AppStorage(Prefs.sportOrder) private var sportOrder = ""
     @AppStorage(Prefs.multiview) private var multiviewOn = true
     /// Width available for the cards, so they stretch to fill the row (like the Mac) instead of leaving a gap.
@@ -500,17 +503,38 @@ struct TVGamesPane: View {
                     TVMultiview.shared.watchAlongside(nil, game: game, model: model)
                 }
             }
+            // 3.34 (as Android 3.11): the league menu is gone, so a league is hidden from its score cards.
+            if League.all.contains(where: { $0.id == game.league.id }) && game.id != Game.redZoneID {
+                Button("Hide \(game.league.name)", systemImage: "eye.slash") { hide(game.league) }
+            }
         }
     }
 
+    /// Hides a league (Settings › Hidden brings it back).
+    private func hide(_ league: League) {
+        if nav.homeSelection == .league(league.id) { nav.homeSelection = .sport(league.sport) }
+        var set = League.hidden(hiddenLeagues)
+        set.insert(league.id)
+        hiddenLeagues = League.all.filter { set.contains($0.id) }.map(\.id).joined(separator: ",")
+        model.sportsChanged()
+        model.notice = "\(league.name) is hidden. Settings › Hidden brings it back."
+    }
+
+    /// 3.34 (as Android 3.11): a league's logo and name in the middle, with a faint line each side.
     private func sectionHeading(_ section: PaneSection) -> some View {
-        HStack(spacing: 12) {
-            if let league = section.league { TVLeagueLogo(league: league, size: 30) }
-            Text(section.title.uppercased())
-                .font(.system(size: 19, weight: .bold))
-                .foregroundStyle(Theme.muted)
-                .lineLimit(1)
+        HStack(spacing: 16) {
+            Rectangle().fill(Theme.border.opacity(0.7)).frame(height: 1)
+            HStack(spacing: 12) {
+                if let league = section.league { TVLeagueLogo(league: league, size: 30) }
+                Text(section.title.uppercased())
+                    .font(.system(size: 19, weight: .bold))
+                    .foregroundStyle(Theme.muted)
+                    .lineLimit(1)
+                    .fixedSize()
+            }
+            Rectangle().fill(Theme.border.opacity(0.7)).frame(height: 1)
         }
+        .frame(maxWidth: .infinity)
     }
 
     /// Leagues with only a few games side by side on one row (2.43), each with its heading above its cards, the
@@ -563,8 +587,9 @@ struct TVGamesPane: View {
                     } else if let section = pack.first {
                         if !section.title.isEmpty && open.count > 1 {
                             sectionHeading(section)
-                                .padding(.leading, 22)
+                                .padding(.horizontal, 22)
                                 .padding(.top, 16)
+                                .padding(.bottom, 4)
                         }
                         gameGrid(section.games)
                     }

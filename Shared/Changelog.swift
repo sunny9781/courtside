@@ -74,10 +74,12 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
-        Release(version: "3.34", date: "2026-12-06", time: "22:25", title: "Channels sorted for any provider, account panels", changes: [
+        Release(version: "3.34", date: "2026-12-06", time: "22:25", title: "Apple apps catch up: channel folders, accounts, Home", changes: [
             Change(text: "EPG folders now work out each category's country the same way for any provider, like on Android: two- and three-letter codes (BIH, ARG, GER…), country names, flags and codes without a separator (USA NBA). Countries like Bosnia and Argentina go under Country › Foreign, and USA gets its own Country folder.", apps: all),
             Change(text: "Sports is tidier: PPV has its own folder (and is never under Country), other countries' sports sit together under Sports › International, and sports categories in Spanish, Portuguese and other languages are recognised.", apps: all),
             Change(text: "A category with a flag in its name goes to that flag's country: 🇦🇷 is Argentina, not Arabic.", apps: android),
+            Change(text: "The Home tab's icon is now a court instead of a house, so it reads as games and scores.", apps: tvIOS),
+            Change(text: "Home no longer has a league menu beside the sports: a sport shows all its leagues one under the other, each set apart by a faint line with its logo and name in the middle. To hide a league, hold select on one of its score cards (Settings › Hidden brings it back).", apps: tv),
             Change(text: "Settings › Account shows each saved account in its own panel: the one that's on with its details, Edit and Sign out, and each other one with Switch to this account and Remove.", apps: all),
         ]),
         Release(version: "3.33", date: "2026-12-06", time: "19:26", title: "EPG remembers the channel you flipped to", changes: [

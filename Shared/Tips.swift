@@ -41,9 +41,7 @@ enum Tips {
         ]),
         Group(title: "Home", tips: [
             tip("Hold select on a sport", "Favourite it (it moves to the top) or Hide it (switched off: no scores, nothing matched)."),
-            tip("Hold select on a league", "Hide that league from Home. Settings › Hidden brings it back."),
-            tip("Hold select on a score card", "While something plays: Watch alongside, the two games side by side (needs a second free connection)."),
-            tip("Right on a sport", "Moves into its leagues. Back from a league goes to its sport."),
+            tip("Hold select on a score card", "Hide its league from Home (Settings › Hidden brings it back), or while something plays: Watch alongside, the two games side by side (needs a second free connection)."),
         ]),
         Group(title: "Game screen", tips: [
             tip("Hold select on a stream", "Watch alongside the one that's playing (multiview)."),
