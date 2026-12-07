@@ -103,11 +103,13 @@ struct XtreamClient {
                            activeConnections: Flex.int(user["active_cons"]))
     }
 
-    /// Live categories and channels only. The video-on-demand and series actions are never called.
+    /// Live categories and channels (films and series load separately, in Movies & Shows, 3.35).
     func live() async throws -> (categories: [ChannelCategory], channels: [Channel]) {
         if creds.isM3U {
             let list = try await M3U.download(creds.server)
             M3U.rememberGuide(list.guide, for: creds)
+            let server = creds.server
+            await MainActor.run { M3U.lastVod = (server, list.vod) }
             return (list.categories, list.channels)
         }
         // One after the other, never both at once: some providers count each open request as a connection.
@@ -180,6 +182,43 @@ struct XtreamClient {
     }
 
     /// The stream address contains the username and password, so never log or share it.
+    // MARK: Movies & Shows (3.35)
+
+    /// Downloads one player_api call's answer to a file (films and series lists can be tens of megabytes, so they go
+    /// to disk, not memory). `label` names it in the connection log; the address holds the login and is never logged.
+    func vodDownload(action: String, extra: [URLQueryItem], to file: URL, label: String) async throws {
+        var u = try url("/player_api.php", action: action)
+        if !extra.isEmpty, var comps = URLComponents(url: u, resolvingAgainstBaseURL: false) {
+            comps.queryItems = (comps.queryItems ?? []) + extra
+            u = comps.url ?? u
+        }
+        ConnLog.add("Downloading \(label)")
+        var request = URLRequest(url: u)
+        request.timeoutInterval = 120
+        let (tmp, response) = try await URLSession.shared.download(for: request)
+        guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {
+            try? FileManager.default.removeItem(at: tmp)
+            throw XtreamError.loginFailed("The server refused the request.")
+        }
+        try? FileManager.default.removeItem(at: file)
+        try FileManager.default.moveItem(at: tmp, to: file)
+        ConnLog.add("Finished \(label)")
+    }
+
+    private func vodPath(_ kind: String, _ id: Int, _ ext: String?) -> URL? {
+        let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-._~"))
+        guard let user = creds.username.addingPercentEncoding(withAllowedCharacters: allowed),
+              let pass = creds.password.addingPercentEncoding(withAllowedCharacters: allowed) else { return nil }
+        let e = (ext ?? "").isEmpty ? "mp4" : ext!
+        return URL(string: "\(base)/\(kind)/\(user)/\(pass)/\(id).\(e)")
+    }
+
+    /// A film's address (`ext`: the file's own type, mp4 or mkv usually). Contains the login: never log it.
+    func movieURL(id: Int, ext: String?) -> URL? { vodPath("movie", id, ext) }
+
+    /// A series episode's address. Contains the login: never log it.
+    func episodeURL(id: Int, ext: String?) -> URL? { vodPath("series", id, ext) }
+
     func streamURL(for channel: Channel, hls: Bool) -> URL? {
         if creds.isM3U {
             // The playlist's own address. Where an HLS copy is wanted (iPhone's player can't play TS), a ".ts"
@@ -298,7 +337,20 @@ enum M3U {
         var channels: [Channel]
         /// The guide address in the header (url-tvg / x-tvg-url), if any.
         var guide: String?
+        /// 3.35: the playlist's films and episodes, for Movies & Shows (at most `maxVod`).
+        var vod: [VodEntry] = []
     }
+
+    struct VodEntry {
+        let name: String
+        let group: String
+        let logo: String?
+        let url: String
+    }
+
+    static let maxVod = 120_000
+    /// The films and episodes of the last playlist downloaded this launch (address, entries); never saved.
+    @MainActor static var lastVod: (address: String, entries: [VodEntry])?
 
     static func download(_ address: String) async throws -> Playlist {
         guard let url = URL(string: address), url.scheme?.hasPrefix("http") == true else {
@@ -323,6 +375,7 @@ enum M3U {
         var channels: [Channel] = []
         var usedIDs = Set<Int>()
         var guide: String?
+        var vod: [VodEntry] = []
         var info: [String: String] = [:]
         var name = ""
         var group = ""
@@ -348,7 +401,15 @@ enum M3U {
                 continue
             } else if pending {
                 pending = false
-                guard let url = URL(string: line), isLive(line) else { continue }
+                guard let url = URL(string: line) else { continue }
+                guard isLive(line) else {
+                    if vod.count < maxVod {
+                        let title = name.isEmpty ? (info["tvg-name"] ?? "") : name
+                        let logo = info["tvg-logo"].flatMap { $0.lowercased().hasPrefix("http") ? $0 : nil }
+                        if !title.isEmpty { vod.append(VodEntry(name: title, group: group.isEmpty ? "Other" : group, logo: logo, url: line)) }
+                    }
+                    continue
+                }
                 position += 1
                 let title = name.isEmpty ? (info["tvg-name"] ?? "Channel \(position)") : name
                 let cat = group.isEmpty ? "Other" : group
@@ -366,7 +427,7 @@ enum M3U {
                                         icon: icon, url: url))
             }
         }
-        return Playlist(categories: categories, channels: channels, guide: guide)
+        return Playlist(categories: categories, channels: channels, guide: guide, vod: vod)
     }
 
     /// key="value" pairs of an #EXTINF or #EXTM3U line (keys lowercased).
@@ -404,7 +465,7 @@ enum M3U {
         return line[line.index(after: cut)...].trimmingCharacters(in: .whitespaces)
     }
 
-    /// Live channels only (the app has no films or series).
+    /// Live channels (films and episodes are kept apart for Movies & Shows, 3.35).
     static func isLive(_ address: String) -> Bool {
         let lower = address.lowercased()
         if lower.contains("/movie/") || lower.contains("/series/") { return false }

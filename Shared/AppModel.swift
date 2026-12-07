@@ -8,7 +8,10 @@ import UIKit
 
 @MainActor
 final class AppModel: ObservableObject {
-    @Published var credentials: XtreamCredentials?
+    @Published var credentials: XtreamCredentials? {
+        // 3.35: Movies & Shows follows the account that's on.
+        didSet { if credentials != oldValue { VodStore.shared.setAccount(credentials) } }
+    }
     /// Saved logins (2.91), the one switched on (`credentials`) included. Only one is on at a time.
     @Published private(set) var accounts: [XtreamCredentials] = []
     /// An account is being switched on (Settings shows it until its channels start downloading).
@@ -128,6 +131,9 @@ final class AppModel: ObservableObject {
         activeObserver = NotificationCenter.default.addObserver(forName: becameActive, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.refreshIfDue() }
         }
+        VodStore.shared.setAccount(credentials)
+        // A film or episode only plays once the live stream has stopped (one connection to the provider).
+        VodStore.shared.beforePlay = { [weak self] in self?.stopForFilm() }
         PlaybackController.shared.onChange = { [weak self] in self?.checkConnectionsSoon() }
         PlaybackController.shared.onRepeatedFreezing = { [weak self] in self?.skipFrozenStream() }
         if DemoData.isOn { loadDemo() }
@@ -595,7 +601,22 @@ final class AppModel: ObservableObject {
         rawCategories = cats
         rawChannels = list
         await applyFilters()
+        // 3.35: does this account have films or series? (Cached for a day; an M3U playlist's come with its channels.)
+        VodStore.shared.check()
     }
+
+    /// 3.35: a film or episode is about to play: multiview, full screen and the corner player stop first, so the
+    /// provider only sees one connection.
+    func stopForFilm() {
+        Multiview.shared.end(model: self)
+        nowPlaying = nil
+        pinned = nil
+        PlaybackController.shared.stop()
+        onStopForFilm?()
+    }
+
+    /// The iPhone app's own player stops here too (it doesn't use PlaybackController.shared).
+    var onStopForFilm: (() -> Void)?
 
     /// 3.26: a category or channel whose name looks adult. Keep the words in step with Android's Adult.kt.
     static func isAdult(_ name: String) -> Bool {
@@ -618,6 +639,7 @@ final class AppModel: ObservableObject {
     /// Settings › Hidden › Hide adult content changed (the views write the setting through @AppStorage).
     func adultContentChanged() {
         Task { await applyFilters(); await rematch() }
+        VodStore.shared.hideAdultChanged()
     }
 
     /// Hides what's in Settings › Hidden, and adult content while that switch is on, everywhere (EPG, game streams). Called again when that changes.

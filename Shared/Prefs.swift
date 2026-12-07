@@ -37,6 +37,8 @@ enum Prefs {
     static let guideGrouped = "guideGroupedOn"   // renamed so grouping starts switched on
     static let multiview = "multiview"           // Apple TV, Mac, iPhone: "Watch alongside" (two streams side by side); default on
     static let multiviewSelect = "multiviewSelect" // Apple TV multiview, Select on a tile: "big" (make big + sound) | "sound"
+    static let vodTab = "vodTab"                 // 3.35: Movies and TV Shows tabs (when the account has them); default on
+    static let vodGrouped = "vodGrouped"         // 3.35: Movies / TV Shows categories in folders (Auto-Group); default on
 
     static func register() {
         UserDefaults.standard.register(defaults: [
@@ -55,7 +57,9 @@ enum Prefs {
             hideAdult: true,
             guideGrouped: true,
             multiview: true,
-            multiviewSelect: "big"
+            multiviewSelect: "big",
+            vodTab: true,
+            vodGrouped: true
         ])
         let d = UserDefaults.standard
         // 3.26: the Adult content switch starts from the old one (on unless someone had turned adult categories on).
