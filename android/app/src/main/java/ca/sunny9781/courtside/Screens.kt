@@ -1205,7 +1205,8 @@ private fun GamesPane(model: AppModel, targets: FocusTargets, onOpen: (String) -
         // 2.48 (Sunny): every league on its own row on the TVs (sharing rows, 2.43, stays on phones only).
         for (section in open) {
             // 3.11 (Sunny): the league's logo and name in the middle, with a faint line out to each side.
-            if (section.title.isNotEmpty() && open.size > 1) item(key = "h:${section.id}", contentType = "heading") {
+            // Shown even when the sport has only one league on screen (Sunny 2026-12-07).
+            if (section.title.isNotEmpty()) item(key = "h:${section.id}", contentType = "heading") {
                 Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, top = if (section == open.first()) 2.dp else 10.dp, bottom = 3.dp),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                     Box(Modifier.weight(1f).height(1.dp).background(Theme.border))
@@ -1216,7 +1217,7 @@ private fun GamesPane(model: AppModel, targets: FocusTargets, onOpen: (String) -
             }
             // Same content type: switching sports reuses the rows already built (new text, same row) instead of
             // building new ones.
-            cardRows(section.games, section.id, headed = section.title.isNotEmpty() && open.size > 1,
+            cardRows(section.games, section.id, headed = section.title.isNotEmpty(),
                 first = section == open.first() && redZone == null)
         }
     }

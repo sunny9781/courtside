@@ -74,6 +74,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.42", date: "2026-12-07", time: "14:40", title: "League heading with one league", changes: [
+            Change(text: "On the TV Sports page, a sport with only one league showing now gets the same league logo, name and divider line above its games as sports with several leagues.", apps: tvAndroid),
+        ]),
         Release(version: "3.41", date: "2026-12-07", time: "12:45", title: "Live shows stand out in the guide", changes: [
             Change(text: "In the TV guide, what's on right now pops out in full colour with a bright title and a light edge, while shows that have ended or are still to come are dimmer, so you can see at a glance what's live.", apps: android),
         ]),
