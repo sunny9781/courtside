@@ -75,7 +75,7 @@ enum Changelog {
 
     static let releases: [Release] = [
         Release(version: "3.42", date: "2026-12-07", time: "14:40", title: "League heading with one league", changes: [
-            Change(text: "On the TV Sports page, a sport with only one league showing now gets the same league logo, name and divider line above its games as sports with several leagues.", apps: tvAndroid),
+            Change(text: "On the Android TV Sports page, a sport with only one league showing now gets the same league logo, name and divider line above its games as sports with several leagues.", apps: android),
         ]),
         Release(version: "3.41", date: "2026-12-07", time: "12:45", title: "Live shows stand out in the guide", changes: [
             Change(text: "In the TV guide, what's on right now pops out in full colour with a bright title and a light edge, while shows that have ended or are still to come are dimmer, so you can see at a glance what's live.", apps: android),
@@ -96,8 +96,8 @@ enum Changelog {
         ], titleApps: [.mac, .tv, .ios, .android]),
         Release(version: "3.38", date: "2026-12-07", time: "02:45", title: "Sports tab, side menu names, tidier Tips", changes: [
             Change(text: "The Home tab is now called Sports.", apps: everywhere),
-            Change(text: "On TV, the side menu opens while you're on it, showing each tab's name (Sports, EPG, Movies, TV Shows, Settings) next to its icon, and folds back to icons when you move into the page.", apps: tvAndroid),
-            Change(text: "On TV, Settings › Tips moves a whole panel at a time instead of line by line.", apps: tvAndroid),
+            Change(text: "On TV, the side menu opens while you're on it, showing each tab's name (Sports, EPG, Movies, TV Shows, Settings) next to its icon, and folds back to icons when you move into the page.", apps: android),
+            Change(text: "On TV, Settings › Tips moves a whole panel at a time instead of line by line.", apps: android),
             Change(text: "Settings › Tips only lists buttons your remote has: on a Chromecast or Google TV Streamer (no Play/Pause button) it shows holding select on the video to stop it instead. Press Play/Pause or channel up/down once on another remote and their tips appear.", apps: android),
             Change(text: "On iPad, Tips no longer mention turning the phone sideways.", apps: ios),
             Change(text: "Settings › Hidden › \"Hide adult content\" is now \"Adult content\": off (the default) hides it, on shows it. Your choice carries over.", apps: everywhere),
@@ -128,10 +128,10 @@ enum Changelog {
             Change(text: "Settings › Account shows each saved account in its own panel: the one that's on with its details, Edit and Sign out, and each other one with Switch to this account and Remove.", apps: all),
         ]),
         Release(version: "3.33", date: "2026-12-06", time: "19:26", title: "EPG remembers the channel you flipped to", changes: [
-            Change(text: "EPG: after flipping channels with up/down in full screen, Back now lands on the channel you were just watching, even when it's far down the list, instead of the one you first opened.", apps: tvAndroid),
+            Change(text: "EPG: after flipping channels with up/down in full screen, Back now lands on the channel you were just watching, even when it's far down the list, instead of the one you first opened.", apps: android),
         ]),
         Release(version: "3.32", date: "2026-12-06", time: "19:22", title: "No EPG status in the side panel", changes: [
-            Change(text: "The side panel no longer shows \"EPG…\" while the guide refreshes; only the connections stay at the bottom. The refresh still shows in the now-playing bar and Settings › Updates.", apps: tvAndroid),
+            Change(text: "The side panel no longer shows \"EPG…\" while the guide refreshes; only the connections stay at the bottom. The refresh still shows in the now-playing bar and Settings › Updates.", apps: android),
         ]),
         Release(version: "3.30", date: "2026-12-06", time: "17:17", title: "Playback stats in one clear panel", changes: [
             Change(text: "Playback stats on screen (Settings › Playback) are bigger and bolder, in their own darker panel at the top right with a thin edge, so the incoming Mb/s is easy to read like on Apple TV.", apps: android),
@@ -139,10 +139,10 @@ enum Changelog {
         ]),
         Release(version: "3.29", date: "2026-12-06", time: "17:14", title: "Full screen when you pick a channel", changes: [
             Change(text: "With nothing playing, a channel or stream you pick now opens straight in full screen. Turn it off in Settings › Playback › Full screen when you pick a channel to start in the mini player instead.", apps: [.tv, .ios, .android]),
-            Change(text: "While the mini player plays, a new channel or stream you pick replaces it there instead of going full screen. Pick the one that's playing again for full screen.", apps: tvAndroid),
+            Change(text: "While the mini player plays, a new channel or stream you pick replaces it there instead of going full screen. Pick the one that's playing again for full screen.", apps: android),
         ], titleApps: [.tv, .ios, .android]),
         Release(version: "3.28", date: "2026-12-06", time: "17:10", title: "No EPG time in the side panel", changes: [
-            Change(text: "The side panel no longer shows when the EPG was last refreshed; it only shows \"EPG…\" while it refreshes. Settings › Updates still has the time.", apps: tvAndroid),
+            Change(text: "The side panel no longer shows when the EPG was last refreshed; it only shows \"EPG…\" while it refreshes. Settings › Updates still has the time.", apps: android),
             Change(text: "The EPG refresh button at the top is just \"EPG ⟳\" now, without the time. Settings › Updates still has it.", apps: mac),
             Change(text: "Home's refresh button says \"Refresh\" instead of the last update time.", apps: android),
         ]),
@@ -239,7 +239,7 @@ enum Changelog {
             Change(text: "Top Shelf: the add-on that fills it with today's games was being closed by the Apple TV the moment it started, so only the plain Courtside picture ever showed. It's now built the standard way and should start properly.", apps: tv),
         ]),
         Release(version: "3.4", date: "2026-12-06", time: "11:03", title: "Tips in panels", changes: [
-            Change(text: "On the TV, Settings › Tips is grouped into a panel for each screen, like the Mac, with what to press on the left and what it does beside it, instead of one long list.", apps: tvAndroid),
+            Change(text: "On the TV, Settings › Tips is grouped into a panel for each screen, like the Mac, with what to press on the left and what it does beside it, instead of one long list.", apps: android),
         ]),
         Release(version: "3.3", date: "2026-12-05", time: "15:18", title: "Tidier iPhone screens, steadier multiview", changes: [
             Change(text: "Watch alongside no longer gives up when the provider still counts a stream you just left: it asks again every few seconds for up to 45 seconds before saying no connection is free.", apps: all),
@@ -285,7 +285,7 @@ enum Changelog {
             Change(text: "While channels or the guide refresh, an orange bar runs along the bottom of the screen and fills as the guide downloads, with how far along it is.", apps: everywhere),
         ]),
         Release(version: "2.93", date: "2026-12-04", time: "11:05", title: "Scrub the EPG", changes: [
-            Change(text: "Right on a channel moves the EPG on half an hour at a time (hold it to keep going); Left moves it back, and Back jumps straight to now.", apps: tvAndroid),
+            Change(text: "Right on a channel moves the EPG on half an hour at a time (hold it to keep going); Left moves it back, and Back jumps straight to now.", apps: android),
             Change(text: "Drag sideways on the timeline to scrub through the schedule; Now brings it back.", apps: [.ios, .android]),
             Change(text: "Scrub the EPG by dragging the programmes or swiping sideways on the trackpad; the arrows and buttons still step half an hour.", apps: mac),
             Change(text: "When the EPG shows another day, its first time says which day.", apps: everywhere),
@@ -295,7 +295,7 @@ enum Changelog {
             Change(text: "Remove an account that's off: hold it (TVs, Android phones), swipe it (iPhone) or click Remove (Mac). Signing out removes the account that's on and switches on the next saved one.", apps: everywhere),
         ]),
         Release(version: "2.91", date: "2026-12-04", time: "10:15", title: "Clear the filter in one step", changes: [
-            Change(text: "While something is typed in the EPG's filter box, an X to its right clears it, and Back on the category list clears the filter before doing anything else.", apps: tvAndroid),
+            Change(text: "While something is typed in the EPG's filter box, an X to its right clears it, and Back on the category list clears the filter before doing anything else.", apps: android),
             Change(text: "The filter box in the top bar has an X to clear it while something is typed.", apps: mac),
         ]),
         Release(version: "2.90", date: "2026-12-03", time: "19:55", title: "Right frame rates on iPhone", changes: [
@@ -306,7 +306,7 @@ enum Changelog {
             Change(text: "Frame rates are counted from every frame received, not only the ones shown, so they're right even when the TV is at the wrong refresh rate.", apps: android),
         ]),
         Release(version: "2.88", date: "2026-12-03", time: "01:15", title: "Favouriting keeps your place", changes: [
-            Change(text: "EPG: adding a channel to Favourites (or taking it off, or hiding it) no longer throws the selector up the list. It stays on that channel if it didn't move, otherwise on the next one (the previous one at the end of the list).", apps: tvAndroid),
+            Change(text: "EPG: adding a channel to Favourites (or taking it off, or hiding it) no longer throws the selector up the list. It stays on that channel if it didn't move, otherwise on the next one (the previous one at the end of the list).", apps: android),
             Change(text: "EPG: favouriting or hiding the selected channel keeps the selection in its place, on the next channel, instead of following it to the top.", apps: mac),
         ]),
         Release(version: "2.87", date: "2026-12-03", time: "00:45", title: "Remote crash fixed", changes: [
@@ -317,7 +317,7 @@ enum Changelog {
             Change(text: "A channel that needed a second try to show a picture no longer gets stuck playing choppy after a reconnect or going full screen; every new channel starts the smooth way.", apps: android),
         ]),
         Release(version: "2.85", date: "2026-12-02", time: "21:30", title: "Stats with the information", changes: [
-            Change(text: "Playback stats on screen now show only with full screen's information (the centre button), not all the time.", apps: tvAndroid),
+            Change(text: "Playback stats on screen now show only with full screen's information (the centre button), not all the time.", apps: android),
             Change(text: "Playback stats on screen now show only with the player's details (click the video), not all the time.", apps: mac),
             Change(text: "Playback stats on screen now show only with the player's controls (tap the video), not all the time.", apps: ios),
             Change(text: "Playback stats: a picture that freezes for over a second counts as a stall too, even when the player doesn't say it's buffering.", apps: everywhere),
@@ -343,17 +343,17 @@ enum Changelog {
             Change(text: "Frame rates show as whole numbers: 59.94 fps is 60 fps, 29.97 is 30, 23.976 is 24.", apps: everywhere),
         ]),
         Release(version: "2.78", date: "2026-12-01", time: "21:50", title: "Smooth 60 fps sports", changes: [
-            Change(text: "Fixed choppy 60 fps channels on the Chromecast with Google TV and other Google TVs (thousands of dropped frames). A stream that then shows no picture within 5 seconds is opened again the old way, by itself.", apps: tvAndroid),
-            Change(text: "The test switch from 2.77 (Find frames in the stream) is gone: the app does it by itself.", apps: tvAndroid),
+            Change(text: "Fixed choppy 60 fps channels on the Chromecast with Google TV and other Google TVs (thousands of dropped frames). A stream that then shows no picture within 5 seconds is opened again the old way, by itself.", apps: android),
+            Change(text: "The test switch from 2.77 (Find frames in the stream) is gone: the app does it by itself.", apps: android),
         ]),
         Release(version: "2.77", date: "2026-12-01", time: "21:35", title: "Choppy sports test", changes: [
-            Change(text: "Settings › Playback › Find frames in the stream: a test switch. Turn it off if 60 fps sports look choppy (Chromecast with Google TV).", apps: tvAndroid),
+            Change(text: "Settings › Playback › Find frames in the stream: a test switch. Turn it off if 60 fps sports look choppy (Chromecast with Google TV).", apps: android),
         ]),
         Release(version: "2.76", date: "2026-12-01", time: "21:15", title: "Sound details", changes: [
-            Change(text: "Full screen's information also shows how the sound is played (the box's decoder, the app's own, or sent to the TV as is) and any gaps in the sound.", apps: tvAndroid),
+            Change(text: "Full screen's information also shows how the sound is played (the box's decoder, the app's own, or sent to the TV as is) and any gaps in the sound.", apps: android),
         ]),
         Release(version: "2.75", date: "2026-12-01", time: "21:00", title: "Playback details", changes: [
-            Change(text: "Full screen's information (the centre button) shows the video decoder, frames dropped in the last 10 seconds, how much is buffered and the screen's refresh rate, to track down choppy playback.", apps: tvAndroid),
+            Change(text: "Full screen's information (the centre button) shows the video decoder, frames dropped in the last 10 seconds, how much is buffered and the screen's refresh rate, to track down choppy playback.", apps: android),
         ]),
         Release(version: "2.74", date: "2026-12-01", time: "14:00", title: "Full screen on phones, tidier Fighting", changes: [
             Change(text: "Full screen turns sideways on its own, even with auto-rotate off. Full screen you got to by turning the phone still closes when you turn it back.", apps: android),
@@ -387,7 +387,7 @@ enum Changelog {
         Release(version: "2.66", date: "2026-11-29", time: "20:10", title: "Canadian 4K schedules, EPG wraps around", changes: [
             Change(text: "Games TSN airs in 4K (from TSN's 4K schedule: Leafs, Jets, Senators, Raptors, CFL, World Juniors…) list the TSN 4K channel under 4K and get the 4K tag, even when the EPG doesn't name the game", apps: everywhere),
             Change(text: "Raptors home games on Sportsnet and Blue Jays home games list Sportsnet 4K the same way (Sportsnet doesn't publish a 4K schedule, but all of these are in 4K)", apps: everywhere),
-            Change(text: "EPG: up on the first channel goes to the last one, and down on the last goes back to the first", apps: tvAndroid),
+            Change(text: "EPG: up on the first channel goes to the last one, and down on the last goes back to the first", apps: android),
         ]),
         Release(version: "2.66", date: "2026-11-29", time: "20:25", title: "Up to 10 recent streams", changes: [
             Change(text: "Full screen: the recently watched cards are a bit smaller so 4 fit across, and the row scrolls along with left/right to show up to 10.", apps: [.tv, .android]),
@@ -464,7 +464,7 @@ enum Changelog {
             Change(text: "EPG with Auto-Group on: opening a group from far down a list (Sports › NBA) no longer shows a blank category list; it starts at the top on the first row", apps: tv),
         ]),
         Release(version: "2.45", date: "2026-11-23", time: "15:05", title: "Finished games get their own entry", changes: [
-            Change(text: "Finished games have their own Finished entry at the end of a sport's league list, instead of folding under the live and upcoming games", apps: tvAndroid),
+            Change(text: "Finished games have their own Finished entry at the end of a sport's league list, instead of folding under the live and upcoming games", apps: android),
             Change(text: "Finished games have their own Finished chip after a sport's leagues, instead of folding under each league", apps: [.mac, .ios, .android]),
             Change(text: "League counts on Home leave out finished games", apps: everywhere),
         ]),
@@ -478,7 +478,7 @@ enum Changelog {
             Change(text: "Connection log: how long matching took, after each channel or guide download (instead of every 10 minutes).", apps: all),
         ], titleApps: [.mac]),
         Release(version: "2.43", date: "2026-11-22", time: "14:40", title: "Hide leagues, leagues share rows", changes: [
-            Change(text: "Hide a league straight from Home: hold select on it in the league list", apps: tvAndroid),
+            Change(text: "Hide a league straight from Home: hold select on it in the league list", apps: android),
             Change(text: "Hide a league straight from Home: right-click its chip", apps: mac),
             Change(text: "Hide a league straight from Home: press and hold its chip", apps: [.ios, .android]),
             Change(text: "Home: leagues with only a few games sit side by side on one row when they fit, each with its name above its cards", apps: everywhere),
@@ -498,15 +498,15 @@ enum Changelog {
             Change(text: "EPG: hold select on a channel and pick Watch alongside to watch it beside the stream that's playing (multiview).", apps: [.tv, .android]),
         ]),
         Release(version: "2.38", date: "2026-11-22", time: "12:35", title: "Side menu: icons only", changes: [
-            Change(text: "The side menu is icons only: the highlighted tab no longer pops out with its name, and pressing down from Home goes to EPG again instead of into the sports", apps: tvAndroid),
+            Change(text: "The side menu is icons only: the highlighted tab no longer pops out with its name, and pressing down from Home goes to EPG again instead of into the sports", apps: android),
         ]),
         Release(version: "2.37", date: "2026-11-22", time: "12:27", title: "Game screen keeps your stream", changes: [
             Change(text: "Opening a game while another stream plays no longer starts one of its streams: press a stream to switch to it, or hold it and pick Watch alongside to watch both.", apps: [.tv, .android]),
         ]),
         Release(version: "2.36", date: "2026-11-22", time: "12:10", title: "Slimmer side menu", changes: [
-            Change(text: "The menu down the left stays icons only, so it no longer covers the player: just the highlighted tab pops out with its name", apps: tvAndroid),
-            Change(text: "Home, EPG and Settings sit in the middle of the side menu (no more C at the top)", apps: tvAndroid),
-            Change(text: "Moving up and down the menu no longer switches pages as you go: click a tab or press right to open it", apps: tvAndroid),
+            Change(text: "The menu down the left stays icons only, so it no longer covers the player: just the highlighted tab pops out with its name", apps: android),
+            Change(text: "Home, EPG and Settings sit in the middle of the side menu (no more C at the top)", apps: android),
+            Change(text: "Moving up and down the menu no longer switches pages as you go: click a tab or press right to open it", apps: android),
             Change(text: "More space between the stream categories on a game's screen", apps: [.mac, .tv, .android]),
             Change(text: "Going back from a game's streams to its categories lands on the category you're in", apps: tv),
         ], titleApps: tvAndroid),
@@ -719,7 +719,7 @@ enum Changelog {
             Change(text: "Scores update every minute only while a game is live or about to start (otherwise every 5 minutes), and not at all while the app isn't on screen.", apps: android)
         ], titleApps: [.mac, .tv, .ios, .android]),
         Release(version: "1.95", date: "2026-11-19", time: "13:30", title: "Score cards, and the Mac and iPhone catch up", changes: [
-            Change(text: "Home: games are score cards again, as many to a row as fit: the time or live clock, the 4K tag and number of streams on top, then each team with its logo and score.", apps: tvAndroid),
+            Change(text: "Home: games are score cards again, as many to a row as fit: the time or live clock, the 4K tag and number of streams on top, then each team with its logo and score.", apps: android),
             Change(text: "Home: the Live Now page is gone. Home opens on your favourite sport with something live, or any sport with something live if none of your favourites has.", apps: [.mac, .ios]),
             Change(text: "Home: games starting more than 2 hours from now fold into Later today · 18, and while an NFL game is live the RedZone channels sit in a folder at the top of Football.", apps: [.mac, .ios]),
             Change(text: "Home: finished games show under the cards (Finished · 6 folds them away).", apps: mac),
@@ -801,10 +801,10 @@ enum Changelog {
             Change(text: "Game screen and EPG: each stream fits on one row again: channel logos are no longer cut off on the left, and a long channel name scrolls inside its own column instead of running over what's on.", apps: tv)
         ]),
         Release(version: "1.79", date: "2026-11-18", time: "20:15", title: "Live Now by league, NFL RedZone, Apple TV catches up", changes: [
-            Change(text: "Live Now: games are under a heading per league (NBA, NCAA, NFL...) instead of the league on every line.", apps: tvAndroid),
-            Change(text: "While an NFL game is live, the RedZone channels sit in a folder at the top of Live Now and Football (NFL RedZone · 2); click it to show them.", apps: tvAndroid),
-            Change(text: "Home: each score sits between its team's name and logo, lined up around the @, and the GAME heading sits over the @.", apps: tvAndroid),
-            Change(text: "Home: upcoming games show just the time they start.", apps: tvAndroid),
+            Change(text: "Live Now: games are under a heading per league (NBA, NCAA, NFL...) instead of the league on every line.", apps: android),
+            Change(text: "While an NFL game is live, the RedZone channels sit in a folder at the top of Live Now and Football (NFL RedZone · 2); click it to show them.", apps: android),
+            Change(text: "Home: each score sits between its team's name and logo, lined up around the @, and the GAME heading sits over the @.", apps: android),
+            Change(text: "Home: upcoming games show just the time they start.", apps: android),
             Change(text: "Home: games starting more than 2 hours from now fold into one row (Later today · 18), like finished games.", apps: tv),
             Change(text: "EPG, game screen and channel sports: the same fixed columns everywhere (channel, now, next). Text that doesn't fit scrolls inside its column on the row you're on.", apps: tv),
             Change(text: "The top bar shows when the EPG was downloaded as plain text (no refresh button; it refreshes by itself, or from Settings › General). While it downloads: Refreshing EPG with a percentage and a progress bar.", apps: tv),
@@ -825,9 +825,9 @@ enum Changelog {
             Change(text: "EPG and game screen: channel names line up on the right, right beside what's on, and the name column is only as wide as the longest name needs.", apps: android)
         ]),
         Release(version: "1.76", date: "2026-11-18", time: "01:05", title: "Every app lined up", changes: [
-            Change(text: "Home: the teams line up around the @ on every row, with the first team's score before its name.", apps: tvAndroid),
-            Change(text: "Settings: Playback has its own section, and every setting reads more clearly (white title, grey detail, the value in orange).", apps: tvAndroid),
-            Change(text: "The now-playing bar no longer shows what's next; channel sports (like pickleball) show each stream's resolution, frame rate and sound instead of what's next.", apps: tvAndroid),
+            Change(text: "Home: the teams line up around the @ on every row, with the first team's score before its name.", apps: android),
+            Change(text: "Settings: Playback has its own section, and every setting reads more clearly (white title, grey detail, the value in orange).", apps: android),
+            Change(text: "The now-playing bar no longer shows what's next; channel sports (like pickleball) show each stream's resolution, frame rate and sound instead of what's next.", apps: android),
             Change(text: "Home: finished games fold into one line (Finished · 6); click it to show them.", apps: [.mac, .tv, .ios]),
             Change(text: "Home: the number of streams per game is gone; 4K games still show a 4K tag.", apps: [.mac, .tv, .ios]),
             Change(text: "Categories with \"adult\" in the name start out in Settings › Hidden, where you can show them again. The Adult categories switch is gone.", apps: [.mac, .tv, .ios]),
@@ -1039,8 +1039,8 @@ enum Changelog {
             Change(text: "Home: \"Nothing live right now\" no longer shrinks the page to a narrow strip.", apps: ios)
         ]),
         Release(version: "1.38", date: "2026-11-16", time: "23:59", title: "Home fits more games", changes: [
-            Change(text: "Home: the left column stays lined up with the player (it no longer shrinks), so moving to the games is smooth.", apps: tvAndroid),
-            Change(text: "Home: score cards are just wide enough for their teams and scores instead of stretching, so more fit on screen.", apps: tvAndroid),
+            Change(text: "Home: the left column stays lined up with the player (it no longer shrinks), so moving to the games is smooth.", apps: android),
+            Change(text: "Home: score cards are just wide enough for their teams and scores instead of stretching, so more fit on screen.", apps: android),
             Change(text: "Live Now: live games from different sports share rows (each card shows its league) instead of one row per sport.", apps: tvAndroid)
         ]),
         Release(version: "1.37", date: "2026-11-15", time: "23:54", title: "Chromecast fixed", changes: [
