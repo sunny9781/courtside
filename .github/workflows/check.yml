@@ -72,17 +72,25 @@ jobs:
             fi
           fi
 
-  # 3.34: the Apple apps sort channel categories into the same folders as Android. expected.txt is Android's
-  # result for samples.txt (scripts/grouping/make_expected.py); the Swift CategoryGrouping must match it line for line.
+  # 3.34/3.35: the Apple apps sort channel categories (EPG) and film categories (Movies) into the same folders as
+  # Android. expected.txt / vod-expected.txt are Android's own result for the samples (scripts/grouping/make_expected.py);
+  # the Swift code must match them line for line.
   grouping:
     runs-on: macos-26
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - name: Same category folders as Android
+      - name: Same folders as Android
         run: |
           set -o pipefail
-          swiftc -O -o /tmp/grouping Shared/Categories.swift Shared/CategoryGrouping.swift scripts/grouping/main.swift
-          /tmp/grouping scripts/grouping/samples.txt | LC_ALL=C sort > /tmp/swift.txt
-          diff -u scripts/grouping/expected.txt /tmp/swift.txt
-          echo "$(wc -l < /tmp/swift.txt) placements match Android."
+          swiftc -O -o /tmp/grouping Shared/Categories.swift Shared/CategoryGrouping.swift Shared/VodModels.swift \
+            Shared/VodGrouping.swift scripts/grouping/main.swift
+          /tmp/grouping scripts/grouping/samples.txt /tmp/epg.txt scripts/grouping/vod-samples.txt /tmp/vod.txt
+          LC_ALL=C sort /tmp/epg.txt > /tmp/epg-sorted.txt
+          LC_ALL=C sort /tmp/vod.txt > /tmp/vod-sorted.txt
+          diff -u scripts/grouping/expected.txt /tmp/epg-sorted.txt
+          echo "EPG: $(wc -l < /tmp/epg-sorted.txt) placements match Android."
+          diff -u scripts/grouping/vod-expected.txt /tmp/vod-sorted.txt
+          echo "Movies: $(wc -l < /tmp/vod-sorted.txt) placements match Android."
+          # The dictionary the apps carry must be Android's.
+          cmp Shared/sorting.json android/app/src/main/assets/sorting.json

@@ -34,6 +34,18 @@ Read this at the start of a session. Keep it short and current.
 - Scores still come from ESPN directly during closed testing; plan: move them behind our own small server and switch
   that to a licensed API before production. Full plan: claude.ai project doc `claude/gridlinetv-plan.md`.
 
+## 3.34+ Apple apps catch up with Android (Sunny 2026-12-06: "bring all the other apple devices up to speed")
+- 3.34: Swift `Categories` (Shared/Categories.swift) = Android `Categories` (Matcher.kt top, same TABLE), and
+  `CategoryGrouping.build` = Android Guide.kt (PPV, International, own countries). check.yml job `grouping` compiles
+  them with a tiny main (scripts/grouping/main.swift) and diffs against Android's own output for the samples
+  (scripts/grouping/make_expected.py runs the Kotlin with kotlinc; rerun it after changing either side).
+  Flags are ISO codes: 🇦🇷 → Argentina (fixed on Android too; "AR |" text stays Arabic).
+- 3.34: Settings › Account panels on all Apple apps (`XtreamCredentials.title/kindName`); Apple TV Home without
+  TVLeagueList (still in the file, unused; `folded` never set), centred league headings, "Hide <league>" on score
+  cards; Home icon `sportscourt.fill` (TV, iPhone).
+- Already equal, nothing to port: instant EPG (SwiftUI keeps the TV tabs), stats panel (Apple had one panel).
+- Android only on purpose: MAC portal (trial), auto-download updates, background-kill handling.
+
 ## 3.26 Adult content switch (all apps, Sunny 2026-12-06)
 - Settings › Hidden › Hide adult content (default on): `applyFilters` drops live categories and channels whose name
   matches `Adult.matches` (Android Adult.kt) / `AppModel.isAdult` (Swift); same word list (adult, xxx, 18+, porn,
