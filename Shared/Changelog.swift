@@ -74,6 +74,12 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.35", date: "2026-12-06", time: "22:35", title: "Movies & TV Shows on Apple", changes: [
+            Change(text: "New Movies and TV Shows tabs (when your account has them): films and series from your provider in tidy folders (Genres, Countries › country › languages, Streaming services, 4K & 3D, Sports), A–Z, with Search and Continue watching on top. Auto-Group turns the folders off.", apps: all),
+            Change(text: "Hold select (right-click on Mac) on a category to add it to Favourites, move it to another folder or hide it; Settings › Hidden brings hidden ones back.", apps: all),
+            Change(text: "The film player picks up where you left off, skips back 10 s and forward 30 s, lets you choose the sound and subtitles, and plays the next episode by itself.", apps: all),
+            Change(text: "Settings › Movies & Shows: turn the tabs off, clear Continue watching, or refresh the lists.", apps: all),
+        ]),
         Release(version: "3.34", date: "2026-12-06", time: "22:14", title: "Apple apps catch up: channel folders, accounts, Home", changes: [
             Change(text: "EPG folders now work out each category's country the same way for any provider, like on Android: two- and three-letter codes (BIH, ARG, GER…), country names, flags and codes without a separator (USA NBA). Countries like Bosnia and Argentina go under Country › Foreign, and USA gets its own Country folder.", apps: all),
             Change(text: "Sports is tidier: PPV has its own folder (and is never under Country), other countries' sports sit together under Sports › International, and sports categories in Spanish, Portuguese and other languages are recognised.", apps: all),

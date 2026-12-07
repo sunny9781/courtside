@@ -56,6 +56,12 @@ enum Tips {
             tip("Done on the filter keyboard", "Jumps to the first result."),
             tip("Back on the categories", "While something is typed in the filter, clears it first (or press the X beside it)."),
         ]),
+        Group(title: "Movies and TV Shows", tips: [
+            tip("Hold select on a category", "Add to Favourites (listed first), Move to folder, or Hide. On a folder: hide all of it."),
+            tip("Left and right in a film", "Move back 10 seconds or forward 30. Play/Pause or the centre button pauses."),
+            tip("Down in a film", "Sound, subtitles and the next episode."),
+            tip("Back in a film", "Closes it and remembers where you stopped (Continue watching)."),
+        ]),
         Group(title: "Multiview", tips: [
             tip("Select on a tile", "Gives it the sound (and makes it big, if Settings › Playback › Multiview says so)."),
             tip("Hold select on a tile", "Swap its stream, pick another game, or remove it."),
@@ -63,7 +69,7 @@ enum Tips {
         ]),
         Group(title: "Getting around", tips: [
             tip("Back", "Steps out one level at a time: the page, its menu on the left, the Home / EPG / Settings icons, Home, then out of the app."),
-            tip("Settings › Account", "Select a saved account to switch to it (the other goes off). Hold select on one that's off to remove it."),
+            tip("Settings › Account", "Each saved account has its own panel: Switch to this account turns it on (the other goes off); Remove, clicked twice, deletes it."),
         ]),
     ]
 
@@ -95,6 +101,10 @@ enum Tips {
             tip("Right-click a channel or category", "Watch alongside, add to Favourites or Hide."),
             tip("X in the filter box", "Clears what's typed."),
         ]),
+        Group(title: "Movies and TV Shows", tips: [
+            tip("Right-click a category", "Add to Favourites (listed first), Move to folder, or Hide. On a folder: hide all of it."),
+            tip("Space, ← and → in a film", "Pause, move back 10 seconds, forward 30. Esc closes it and remembers where you stopped."),
+        ]),
         Group(title: "Multiview", tips: [
             tip("Click a tile", "Gives it the sound (and makes it big, if Settings › Playback › Multiview says so). 1 and 2 do the same."),
             tip("Right-click a tile", "Swap its stream, pick another game, or remove it."),
@@ -102,7 +112,7 @@ enum Tips {
         ]),
         Group(title: "Getting around", tips: [
             tip("⌘[", "Back."),
-            tip("Settings › Account", "Switch a saved account on to use it (the other goes off); Remove deletes one that's off."),
+            tip("Settings › Account", "Each saved account has its own panel: Switch to this account turns it on (the other goes off); Remove, clicked twice, deletes it."),
         ]),
     ]
 
@@ -131,8 +141,12 @@ enum Tips {
             tip("Turn the phone sideways", "In a category: the timeline guide. Drag sideways to scrub through the schedule; Now brings it back."),
             tip("Swipe from the left edge", "Goes back."),
         ]),
+        Group(title: "Movies and TV Shows", tips: [
+            tip("Press and hold a category", "Add to Favourites (listed first), Move to folder, or Hide."),
+            tip("Tap a playing film", "Shows the controls: back 10 seconds, forward 30, sound and subtitles. Done remembers where you stopped."),
+        ]),
         Group(title: "Settings", tips: [
-            tip("Settings › Account", "Switch a saved account on to use it (the other goes off). Swipe left on one that's off to remove it."),
+            tip("Settings › Account", "Each saved account has its own group: Switch to this account turns it on (the other goes off)."),
         ]),
     ]
 }

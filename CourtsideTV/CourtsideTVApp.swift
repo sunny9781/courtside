@@ -372,6 +372,9 @@ struct TVRail: View {
     @EnvironmentObject var model: AppModel
     @EnvironmentObject var nav: TVNav
     @ObservedObject private var versions = VersionCheck.shared
+    // The Movies and TV Shows tabs come and go with the account (TVTab.shown reads these).
+    @ObservedObject private var vod = VodStore.shared
+    @AppStorage(Prefs.vodTab) private var vodTab = true
     enum Item: Hashable { case tab(TVTab) }
     @FocusState private var focused: Item?
     /// The tab under focus, shown once focus leaves the rail (going right).
