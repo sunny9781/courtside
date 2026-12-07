@@ -949,12 +949,13 @@ struct TVGuideRow: View {
         let isAt = p.start <= at && p.end > at
         let lit = focused && isAt
         let colour = TVGuide.fill(title: p.title, channel: channel, games: model.games)
-        let sub = lit ? Color(hex: 0x4A4F5C) : Color.white.opacity(0.78)
+        let timing = GuideColour.Timing(p, now: now)
+        let sub = lit ? Color(hex: 0x4A4F5C) : timing.detail
         let elapsed = min(max(now.timeIntervalSince(s) * perSecond, 0), width)
         ZStack(alignment: .leading) {
-            RoundedRectangle(cornerRadius: 10).fill(lit ? Theme.text : colour)
-            // What's already been on is a shade darker.
-            Rectangle().fill(Color.black.opacity(lit ? 0.07 : 0.28)).frame(width: elapsed)
+            if lit { RoundedRectangle(cornerRadius: 10).fill(Theme.text) } else { GuideColour.shaded(colour, timing) }
+            // The part of the live show that's already been on is a shade darker.
+            if isNow { Rectangle().fill(Color.black.opacity(lit ? 0.07 : 0.22)).frame(width: elapsed) }
             // Times on top, then the title over up to two lines (three on the row you're on).
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 12) {
@@ -967,8 +968,8 @@ struct TVGuideRow: View {
                 .foregroundStyle(sub)
                 .lineLimit(1)
                 Text(p.title)
-                    .font(.system(size: 20, weight: focused ? .bold : .semibold))
-                    .foregroundStyle(lit ? Theme.bg : Theme.text)
+                    .font(.system(size: 20, weight: focused || isNow ? .bold : .medium))
+                    .foregroundStyle(lit ? Theme.bg : timing.title)
                     .lineLimit(2)
                     .minimumScaleFactor(0.85)
                     .fixedSize(horizontal: false, vertical: true)
@@ -978,8 +979,8 @@ struct TVGuideRow: View {
         }
         .frame(width: width, height: height, alignment: .leading)
         .clipShape(RoundedRectangle(cornerRadius: 10))
-        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(lit || (playing && isNow) ? Theme.accent : .clear,
-                                                                 lineWidth: lit ? 4 : 3))
+        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(lit || (playing && isNow) ? Theme.accent : timing.edge,
+                                                                 lineWidth: lit ? 4 : (playing && isNow) ? 3 : 1.5))
         .offset(x: s.timeIntervalSince(start) * perSecond)
     }
 }
