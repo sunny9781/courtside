@@ -74,6 +74,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.42", date: "2026-12-07", time: "14:40", title: "Ended shows in grey", changes: [
+            Change(text: "In the TV guide, shows that have already ended now stay as full blocks in grey instead of fading into the background, so the guide no longer looks empty before the current time.", apps: android),
+        ]),
         Release(version: "3.41", date: "2026-12-07", time: "12:45", title: "Live shows stand out in the guide", changes: [
             Change(text: "In the TV guide, what's on right now pops out in full colour with a bright title and a light edge, while shows that have ended or are still to come are dimmer, so you can see at a glance what's live.", apps: android),
         ]),
