@@ -306,7 +306,7 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
     AfterFullScreen(model, "epg") {
         val id = model.lastPlayedChannelId
         fun target(): String? = (if (searching) hits.firstNotNullOfOrNull { h -> "h:${h.id}:$id".takeIf { it in rows.live } }
-            else "c:$id").takeIf { it in rows.live }
+            else "c:$id")?.takeIf { it in rows.live }
         target()?.let { if (rows.focus(it)) return@AfterFullScreen }
         val index = listIndexOf(id) ?: run { rows.focus(returnRow()); return@AfterFullScreen }
         backAt = System.currentTimeMillis()
