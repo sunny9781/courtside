@@ -72,8 +72,10 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
     // The guide's clock: moves the time line (and the guide's start) along every minute.
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     // Stopped behind the full-screen player (2.67), and brought up to date the moment it closes.
-    LaunchedEffect(model.behindFullScreen) {
-        if (model.behindFullScreen) return@LaunchedEffect
+    // Also stopped while the EPG is hidden under another tab (3.9 keeps it composed), so Home and Settings don't
+    // re-measure every guide row each minute.
+    LaunchedEffect(model.behindFullScreen, shown) {
+        if (model.behindFullScreen || !shown) return@LaunchedEffect
         now = System.currentTimeMillis()
         while (true) { delay(60_000 - System.currentTimeMillis() % 60_000 + 50); now = System.currentTimeMillis() }
     }

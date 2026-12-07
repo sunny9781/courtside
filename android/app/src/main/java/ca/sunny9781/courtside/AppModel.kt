@@ -97,7 +97,11 @@ class AppModel(app: Application) : AndroidViewModel(app) {
      */
     private fun updateGames(list: List<Game>) {
         val old = games.associateBy { it.id }
-        games = list.map { n -> old[n.id]?.takeIf { it == n } ?: n }
+        val next = list.map { n -> old[n.id]?.takeIf { it == n } ?: n }
+        // Nothing changed (most score polls between plays): keep the same list, so Home, the guide's team lookups
+        // and everything else reading `games` aren't rebuilt for nothing.
+        if (next.size == games.size && next.indices.all { next[it] === games[it] }) return
+        games = next
     }
     private var allGames: List<Game> = emptyList()
     /** Canadian, UK and European broadcasters from the official schedules and the rights table (BroadcastSources). */
@@ -305,8 +309,21 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     // EPG favourites (listed first). Categories by id: a provider category, or a "__node:" group.
     val favoriteChannelIds: List<Int> get() = settings.favoriteChannels.split(",").mapNotNull { it.toIntOrNull() }
     val favoriteCategoryIds: List<String> get() = settings.favoriteCategories.split("\n").filter { it.isNotEmpty() }
-    fun isFavoriteChannel(id: Int) = id in favoriteChannelIds
-    fun isFavoriteCategory(id: String) = id in favoriteCategoryIds
+    // Every EPG row asks whether it's a favourite: sets kept against the saved text, not split again for each row.
+    private var favChannelsFor: String? = null
+    private var favChannelSet: Set<Int> = emptySet()
+    private var favCategoriesFor: String? = null
+    private var favCategorySet: Set<String> = emptySet()
+    fun isFavoriteChannel(id: Int): Boolean {
+        val raw = settings.favoriteChannels
+        if (raw !== favChannelsFor) { favChannelSet = favoriteChannelIds.toSet(); favChannelsFor = raw }
+        return id in favChannelSet
+    }
+    fun isFavoriteCategory(id: String): Boolean {
+        val raw = settings.favoriteCategories
+        if (raw !== favCategoriesFor) { favCategorySet = favoriteCategoryIds.toSet(); favCategoriesFor = raw }
+        return id in favCategorySet
+    }
     fun toggleFavoriteChannel(id: Int) {
         val list = favoriteChannelIds
         settings.favoriteChannels = (if (id in list) list - id else list + id).joinToString(",")
@@ -849,19 +866,27 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         val hiddenCats = hiddenCategoryIds.toSet()
         val hiddenChans = hiddenChannelIds.toSet()
         val noAdult = settings.hideAdultContent
-        val cats = rawCategories.filter { it.id !in hiddenCats && !(noAdult && Adult.matches(it.name)) }
-        val kept = cats.map { it.id }.toSet()
-        val list = rawChannels.filter { it.categoryId in kept && it.id !in hiddenChans && !(noAdult && Adult.matches(it.name)) }
-        // Hidden groups ("__node:" ids) leave the tree; their categories stay wherever else they're listed.
-        fun prune(nodes: List<CategoryGrouping.Node>): List<CategoryGrouping.Node> =
-            nodes.filter { it.id !in hiddenCats }.map { if (it.isGroup) it.copy(children = prune(it.children)) else it }
-        val tree = withContext(Dispatchers.Default) { prune(CategoryGrouping.build(cats)) }
-        categories = cats
-        categoryTree = tree
-        channels = list
-        channelsByCategory = list.groupBy { it.categoryId }
-        channelById = list.associateBy { it.id }
-        indexed = withContext(Dispatchers.Default) { list.map { Matcher.Indexed(it) } }
+        val rawCats = rawCategories
+        val rawChans = rawChannels
+        // All of it off the main thread: tens of thousands of channels on a big provider (slow on a Fire TV Stick).
+        class Filtered(val cats: List<ChannelCategory>, val tree: List<CategoryGrouping.Node>, val list: List<Channel>,
+            val byCat: Map<String, List<Channel>>, val byId: Map<Int, Channel>, val indexed: List<Matcher.Indexed>)
+        val f = withContext(Dispatchers.Default) {
+            val cats = rawCats.filter { it.id !in hiddenCats && !(noAdult && Adult.matches(it.name)) }
+            val kept = cats.map { it.id }.toSet()
+            val list = rawChans.filter { it.categoryId in kept && it.id !in hiddenChans && !(noAdult && Adult.matches(it.name)) }
+            // Hidden groups ("__node:" ids) leave the tree; their categories stay wherever else they're listed.
+            fun prune(nodes: List<CategoryGrouping.Node>): List<CategoryGrouping.Node> =
+                nodes.filter { it.id !in hiddenCats }.map { if (it.isGroup) it.copy(children = prune(it.children)) else it }
+            Filtered(cats, prune(CategoryGrouping.build(cats)), list, list.groupBy { it.categoryId }, list.associateBy { it.id },
+                list.map { Matcher.Indexed(it) })
+        }
+        categories = f.cats
+        categoryTree = f.tree
+        channels = f.list
+        channelsByCategory = f.byCat
+        channelById = f.byId
+        indexed = f.indexed
     }
 
     /** Settings › Adult content: live lists and Movies & Shows both follow it. */
@@ -989,13 +1014,15 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     fun game(id: String): Game? = games.firstOrNull { it.id == id } ?: if (id == REDZONE_ID) redZoneGame() else null
 
     private var redZoneMatchesFor: List<Channel>? = null
+    private var redZoneQualityFor: Map<Int, String>? = null
     private var redZoneMatchList: List<StreamMatch> = emptyList()
 
     /** The RedZone channels as streams (quality from the name, or as measured). */
     private fun redZoneMatches(): List<StreamMatch> {
         val rz = redZoneChannels()
-        if (redZoneMatchesFor !== rz) {
+        if (redZoneMatchesFor !== rz || redZoneQualityFor !== measuredQuality) {
             redZoneMatchesFor = rz
+            redZoneQualityFor = measuredQuality
             redZoneMatchList = rz.map { ch ->
                 val q = measuredQuality[ch.id]?.let { it to when (it) { "4K" -> 4; "1080p" -> 3; "720p", "HD" -> 2; else -> 1 } }
                     ?: Matcher.quality(Matcher.Indexed(ch).tokenSet)

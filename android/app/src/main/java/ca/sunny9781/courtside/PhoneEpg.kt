@@ -61,9 +61,17 @@ fun PhoneEpg(model: AppModel) {
                 Label(if (model.loading) "Downloading channels…" else (model.error ?: "No channels yet."), size = 15.sp,
                     color = Theme.muted, maxLines = 3, modifier = Modifier.align(Alignment.Center).padding(24.dp))
             } else Column(Modifier.fillMaxSize()) {
+                // A category's channels and the A–Z list: worked out when what they read changes, not on every redraw.
+                val catList by remember(id) { derivedStateOf {
+                    if (id != null && id.startsWith("cat:")) channelsOf(model, id.removePrefix("cat:")) else emptyList()
+                } }
+                val sortedNodes by remember { derivedStateOf {
+                    model.categories.sortedWith { a, b -> NaturalOrder.compare(a.name, b.name) }
+                        .map { CategoryGrouping.Node(it.id, it.name, emptyList(), listOf(it)) }
+                } }
                 if (id != null && !searching) PageHeader(title(model, id)) { PhoneUi.epgPath = path.dropLast(1) }
                 if (id != null && id.startsWith("cat:") && landscape && !searching) {
-                    val list = channelsOf(model, id.removePrefix("cat:"))
+                    val list = catList
                     PhoneTimeline(model, list, playing) { tapChannel(model, it, list) }
                 } else LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 30.dp)) {
                     when {
@@ -71,7 +79,7 @@ fun PhoneEpg(model: AppModel) {
                             flipped = if (hid in flipped) flipped - hid else flipped + hid
                         }
                         id != null && id.startsWith("cat:") -> {
-                            val list = channelsOf(model, id.removePrefix("cat:"))
+                            val list = catList
                             if (list.isEmpty()) item { Label("No channels.", size = 14.sp, color = Theme.muted, modifier = Modifier.padding(24.dp)) }
                             items(list, key = { "ch:${it.id}" }, contentType = { "channel" }) { ch ->
                                 PhoneChannelRow(model, ch, ch.id == playing, heart = true) { tapChannel(model, ch, list) }
@@ -88,8 +96,7 @@ fun PhoneEpg(model: AppModel) {
                             }
                         }
                         s.grouped -> nodeRows(model, model.categoryTree, path)
-                        else -> nodeRows(model, model.categories.sortedWith { a, b -> NaturalOrder.compare(a.name, b.name) }
-                            .map { CategoryGrouping.Node(it.id, it.name, emptyList(), listOf(it)) }, path)
+                        else -> nodeRows(model, sortedNodes, path)
                     }
                 }
             }

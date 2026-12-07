@@ -160,7 +160,8 @@ fun TvButton(
                     else -> false
                 }
             }
-            .scale(if (focused) focusedScale else 1f)
+            // Most rows never grow when focused: no scale layer for them (hundreds of rows on a Fire TV Stick).
+            .then(if (focusedScale != 1f) Modifier.scale(if (focused) focusedScale else 1f) else Modifier)
             .clip(shape)
             .background(
                 when {

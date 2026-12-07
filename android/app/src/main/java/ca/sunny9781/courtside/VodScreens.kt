@@ -358,7 +358,13 @@ private fun TvSearch(model: AppModel) {
 @Composable
 private fun SearchResults(model: AppModel, tv: Boolean) {
     val vod = model.vod
-    val results = remember(vod.query, vod.everything, vod.lists, vod.kind) { vod.searchResults() }
+    // Searched off the main thread a moment after typing stops (a full film list can be 50,000+ names), like the EPG.
+    var results by remember { mutableStateOf<List<VodItem>>(emptyList()) }
+    LaunchedEffect(vod.query, vod.everything, vod.lists, vod.kind) {
+        if (vod.query.trim().length < 2) { results = emptyList(); return@LaunchedEffect }
+        kotlinx.coroutines.delay(250)
+        results = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { vod.searchResults() }
+    }
     val loading = vod.kind in vod.everythingLoading
     when {
         vod.query.trim().length < 2 -> Label(if (loading) "Type at least two letters (the full list is still downloading, so early results may be partial)." else "Type at least two letters.",

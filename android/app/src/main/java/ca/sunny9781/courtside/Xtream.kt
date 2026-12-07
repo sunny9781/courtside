@@ -180,6 +180,8 @@ class XtreamClient(private val creds: Credentials) {
             connectTimeout = 20_000
             readTimeout = 300_000
             setRequestProperty("Accept-Encoding", "gzip")
+            // The same name as every other request: some providers refuse Android's default agent.
+            setRequestProperty("User-Agent", BuildConfig.APP_NAME)
         }
         try {
             if (conn.responseCode != 200) throw XtreamException("The provider's guide file couldn't be read.")

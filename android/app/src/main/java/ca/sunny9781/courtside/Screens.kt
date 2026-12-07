@@ -568,7 +568,16 @@ fun PlayerStrip(model: AppModel, item: NowPlaying, targets: FocusTargets, modifi
 @Composable
 fun NowPlayingBar(model: AppModel, item: NowPlaying, modifier: Modifier = Modifier) {
     val channel = item.channel
-    val now = model.currentProgramme(channel)
+    // Moves on each minute (programme, times and progress), but not while full screen covers it.
+    var minute by remember { mutableLongStateOf(System.currentTimeMillis() / 60_000) }
+    LaunchedEffect(model.behindFullScreen) {
+        if (model.behindFullScreen) return@LaunchedEffect
+        while (true) {
+            minute = System.currentTimeMillis() / 60_000
+            kotlinx.coroutines.delay(60_000 - System.currentTimeMillis() % 60_000 + 50)
+        }
+    }
+    val now = remember(channel.id, minute, model.guide) { model.currentProgramme(channel) }
     val title = model.playerTitle(item)
     // The same gap above the line as between the player and the line, so pages scrolling under it have room.
     Column(modifier.fillMaxWidth().height(Theme.barHeight + Theme.margin).background(Theme.bg)) {
@@ -1059,23 +1068,6 @@ private fun SportRow(
     }
 }
 
-/**
- * Sized for the sport's typical team name and score (most cards fit without cutting off a name; the odd very long
- * one is shortened), so each sport gets as many cards to a row as it can.
- */
-private fun cardWidth(games: List<Game>): androidx.compose.ui.unit.Dp {
-    val needs = games.map { g ->
-        if (g.isEvent && !g.hasSides) minOf(g.eventTitle.length, 26)
-        else listOf(g.away, g.home).maxOf { t ->
-            val name = t.shortName.ifEmpty { t.name }.length
-            if (t.hasLongScore) maxOf(name, t.score.length) else name + t.score.length + 2
-        }
-    }.sorted()
-    if (needs.isEmpty()) return 200.dp
-    val typical = needs[(needs.size * 3 / 4).coerceAtMost(needs.size - 1)]   // 3 in 4 cards fit fully
-    return (64 + typical * 8).coerceIn(180, 280).dp
-}
-
 private data class PaneSection(val id: String, val title: String, val icon: androidx.compose.ui.graphics.vector.ImageVector?,
                                val league: League?, val games: List<Game>)
 
@@ -1087,7 +1079,8 @@ private fun GamesPane(model: AppModel, targets: FocusTargets, onOpen: (String) -
                       onFirst: (String?) -> Unit = {}, modifier: Modifier) {
     val selection = model.homeSelection
     val sport = selectedSport(selection)
-    val sections: List<PaneSection> = when (selection) {
+    // Worked out again only when the games, the selection or a setting it reads changes, not on every focus move.
+    val sections: List<PaneSection> by remember(selection) { derivedStateOf { when (selection) {
         // Only games that are live right now, under a heading per league (NBA, NCAA, NFL...), like a sport's page.
         is HomeSelection.LiveNow -> model.orderedSports().flatMap { s -> model.leagues(s) }.mapNotNull { l ->
             val live = model.gamesIn(l.id).filter { it.state == GameState.LIVE }
@@ -1106,7 +1099,7 @@ private fun GamesPane(model: AppModel, targets: FocusTargets, onOpen: (String) -
             val g = model.gamesIn(l.id)
             if (g.isEmpty()) null else PaneSection(l.id, l.name, null, l, sortedGames(g))
         }
-    }
+    } } }
     // A sport with no live scores but channels (pickleball): its channels as an EPG list, not score cards.
     if (sport != null && sport in model.home.channelSports) {
         SportChannels(model, sport, targets, modifier)
@@ -1271,7 +1264,6 @@ private fun GameCard(game: Game, streams: Int, has4K: Boolean, modifier: Modifie
     }
 }
 
-/** A folded group on Home ("Finished · 6", "Later today · 18"): click to show or hide its games. */
 /**
  * Groups consecutive sections into rows (2.43): sections with fewer items than a row holds share one while they
  * fit; a section that fills a row (or more) stays on its own.
@@ -1308,15 +1300,18 @@ private fun RedZoneBar(game: Game, streams: Int, modifier: Modifier, onFocus: ()
 /** Every channel showing the sport (its own channels and today's shows), like the EPG. Click to play, again for full screen. */
 @Composable
 private fun SportChannels(model: AppModel, sport: Sport, targets: FocusTargets, modifier: Modifier) {
-    val games = model.channelSportGames(sport)
-    val channels = games.flatMap { model.streams(it.id) }.map { it.channel }.distinctBy { it.id }
-        .sortedWith(compareBy({ !it.name.lowercase().contains(sport.title.lowercase()) }, { it.name }))
+    // Only rebuilt when the games or matches change (not on every play or stop).
+    val channels by remember(sport) { derivedStateOf {
+        val title = sport.title.lowercase()
+        model.channelSportGames(sport).flatMap { model.streams(it.id) }.map { it.channel }.distinctBy { it.id }
+            .sortedWith(compareBy({ !it.name.lowercase().contains(title) }, { it.name }))
+    } }
     val playing = model.pinned?.channel?.id
     var last by remember { mutableStateOf<String?>(null) }
     AfterFullScreen(model, "home") { targets.focus("ch:${model.lastPlayedChannelId}") }
     // Under a heading per category they come from (like the game screen), names on one line.
-    val byCategory = channels.groupBy { it.categoryName.ifEmpty { "Other" } }
-    val lineup = byCategory.values.flatten()
+    val byCategory = remember(channels) { channels.groupBy { it.categoryName.ifEmpty { "Other" } } }
+    val lineup = remember(byCategory) { byCategory.values.flatten() }
     val nameWidth = nameWidthFor(channels)
     BehindPlayerBar(model) {
     LazyColumn(modifier.fillMaxHeight().enterAt { targets[last ?: "ch:$playing"] },
@@ -1335,51 +1330,6 @@ private fun SportChannels(model: AppModel, sport: Sport, targets: FocusTargets, 
             }
         }
     }
-    }
-}
-
-/** Status and stream count on top, then both teams with logos and scores. */
-@Composable
-private fun GameCard(model: AppModel, game: Game, showLeague: Boolean, modifier: Modifier, onFocus: () -> Unit, onClick: () -> Unit) {
-    val main = model.mainStreams(game.id)
-    val count = main.size
-    TvButton(onClick = onClick, onFocus = onFocus, background = Theme.card, focusedScale = 1.05f,
-        modifier = modifier.fillMaxWidth().heightIn(min = 96.dp)) { focused ->
-        // Finished games in grey, except the winner's gold score (2.82, Sunny).
-        val text = if (focused) Theme.bg else if (game.state == GameState.FINISHED) Theme.muted else Theme.text
-        val soft = if (focused) Theme.bg else if (game.state == GameState.FINISHED) Theme.muted else Theme.soft
-        Column(Modifier.padding(12.dp).alpha(when (game.state) { GameState.UPCOMING -> 0.6f; GameState.FINISHED -> 0.85f; else -> 1f }),
-            verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                Label(if (showLeague) "${game.league.label} · ${cardHeader(game)}" else cardHeader(game), size = 10.sp,
-                    weight = FontWeight.Bold, color = if (game.state == GameState.LIVE) Theme.accent else soft,
-                    modifier = Modifier.weight(1f))
-                if (main.any { it.is4K }) Badge("4K", fill = Theme.accent, color = Theme.onAccent)
-                Label(if (count == 0) "No streams" else "$count", size = 10.sp,
-                    color = if (count == 0) Theme.losing else if (focused) Theme.bg else Theme.muted)
-                if (count > 0) Icon(Icons.Filled.LiveTv, null, tint = if (focused) Theme.bg else Theme.muted, modifier = Modifier.size(10.dp))
-            }
-            if (game.isEvent && !game.hasSides) {
-                Label(game.eventTitle, size = 14.sp, weight = FontWeight.Bold, color = text, maxLines = 2)
-                if (game.eventDetail.isNotEmpty()) Label(game.eventDetail, size = 11.sp, color = soft, maxLines = 2)
-            } else {
-                for (team in listOf(game.away, game.home)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Logo(team.logo, 24.dp, team.abbr)
-                        Spacer(Modifier.width(8.dp))
-                        Column(Modifier.weight(1f)) {
-                            Label(team.shortName.ifEmpty { team.name }, size = 14.sp, weight = FontWeight.SemiBold, color = text)
-                            if (game.state != GameState.UPCOMING && team.hasLongScore) {
-                                Label(team.score, size = 11.sp, weight = FontWeight.Bold, color = if (focused) Theme.bg else scoreColor(game, team))
-                            }
-                        }
-                        if (game.state != GameState.UPCOMING && !team.hasLongScore) {
-                            Label(team.score, size = 17.sp, weight = FontWeight.Bold, color = if (focused) Theme.bg else scoreColor(game, team))
-                        }
-                    }
-                }
-            }
-        }
     }
 }
 
@@ -1494,134 +1444,6 @@ fun GameScreen(model: AppModel, gameId: String) {
     }
 }
 
-/** Marks an item in a WrapGrid that takes a whole row (section names, buttons). */
-private object FullRow : androidx.compose.ui.layout.ParentDataModifier {
-    override fun androidx.compose.ui.unit.Density.modifyParentData(parentData: Any?): Any = FullRow
-}
-
-fun Modifier.fullRow(): Modifier = this.then(FullRow)
-
-/**
- * A grid that flows around the player in the bottom-left corner: rows that reach down to `blockedFrom` (where the
- * player starts, measured on the unscrolled page) start to the player's right, so nothing is ever hidden behind it,
- * even when scrolled. Cells line up in the same columns throughout; full-row items take whatever width the row has.
- */
-@Composable
-fun WrapGrid(obstacleWidth: androidx.compose.ui.unit.Dp, blockedFrom: androidx.compose.ui.unit.Dp,
-             cellWidth: androidx.compose.ui.unit.Dp, spacing: androidx.compose.ui.unit.Dp, modifier: Modifier = Modifier,
-             content: @Composable () -> Unit) {
-    androidx.compose.ui.layout.Layout(content, modifier) { measurables, constraints ->
-        val width = constraints.maxWidth
-        val gap = spacing.roundToPx()
-        val obstW = obstacleWidth.roundToPx()
-        val limit = blockedFrom.roundToPx()
-        val columns = maxOf(1, (width + gap) / (cellWidth.roundToPx() + gap))
-        val cell = (width - gap * (columns - 1)) / columns
-        val firstFreeCol = if (obstW > 0) minOf(columns - 1, (obstW + gap + cell + gap - 1) / (cell + gap)) else 0
-        fun blocked(top: Int, height: Int) = obstW > 0 && top + height > limit
-        val placed = mutableListOf<Triple<androidx.compose.ui.layout.Placeable, Int, Int>>()
-        var y = 0
-        var x = 0
-        var rowH = 0
-        var inRow = false
-        fun newLine() { if (inRow) y += rowH + gap; rowH = 0; inRow = false; x = 0 }
-        val headerGuess = 40.dp.roundToPx()
-        for (m in measurables) {
-            if (m.parentData === FullRow) {
-                newLine()
-                val start = if (blocked(y, headerGuess)) obstW + gap else 0
-                val p = m.measure(androidx.compose.ui.unit.Constraints.fixedWidth(maxOf(0, width - start)))
-                placed.add(Triple(p, start, y))
-                y += p.height + gap
-            } else {
-                val p = m.measure(androidx.compose.ui.unit.Constraints.fixedWidth(cell))
-                if (!inRow) x = if (blocked(y, p.height)) firstFreeCol * (cell + gap) else 0
-                else if (x + cell > width) {
-                    newLine()
-                    x = if (blocked(y, p.height)) firstFreeCol * (cell + gap) else 0
-                }
-                placed.add(Triple(p, x, y))
-                rowH = maxOf(rowH, p.height)
-                inRow = true
-                x += cell + gap
-            }
-        }
-        val height = if (inRow) y + rowH else maxOf(0, y - gap)
-        layout(width, height) { for ((p, px, py) in placed) p.place(px, py) }
-    }
-}
-
-@Composable
-private fun Hero(model: AppModel, game: Game) {
-    Row(Modifier.fillMaxWidth().padding(top = 4.dp).clip(RoundedCornerShape(12.dp)).background(Theme.card).padding(14.dp),
-        horizontalArrangement = Arrangement.spacedBy(22.dp)) {
-        Column(Modifier.widthIn(max = 380.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                LeagueLogo(model, game.league, 20.dp)
-                Label(cardHeader(game), size = 12.sp, weight = FontWeight.Bold,
-                    color = if (game.state == GameState.LIVE) Theme.accent else Theme.soft)
-            }
-            if (game.isEvent && !game.hasSides) {
-                Label(game.eventTitle, size = 20.sp, weight = FontWeight.Bold, maxLines = 2)
-                if (game.eventDetail.isNotEmpty()) Label(game.eventDetail, size = 13.sp, color = Theme.soft)
-            } else for (team in listOf(game.away, game.home)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Logo(team.logo, 30.dp, team.abbr)
-                    Spacer(Modifier.width(10.dp))
-                    Column(Modifier.weight(1f)) {
-                        Label(team.name, size = 16.sp, weight = FontWeight.SemiBold)
-                        if (game.state != GameState.UPCOMING && team.hasLongScore) Label(team.score, size = 13.sp, weight = FontWeight.Bold, color = scoreColor(game, team))
-                        if (team.record.isNotEmpty()) Label(team.record, size = 10.sp, color = Theme.muted)
-                    }
-                    if (game.state != GameState.UPCOMING && !team.hasLongScore) Label(team.score, size = 24.sp, weight = FontWeight.Bold, color = scoreColor(game, team))
-                }
-            }
-            val lines = buildList {
-                if (game.state == GameState.UPCOMING && !game.isChannel) add("Starts ${startText(game)}")
-                if (game.venue.isNotEmpty()) add(game.venue)
-                if (game.broadcasters.isNotEmpty()) add("On " + game.broadcasters.joinToString(", "))
-            }
-            if (lines.isNotEmpty()) Label(lines.joinToString("  ·  "), size = 11.sp, color = Theme.muted, maxLines = 2)
-        }
-        if (!game.isEvent && game.away.linescores.isNotEmpty()) BoxScore(game)
-    }
-}
-
-@Composable
-private fun BoxScore(game: Game) {
-    val periods = maxOf(game.away.linescores.size, game.home.linescores.size)
-    Column(Modifier.clip(RoundedCornerShape(10.dp)).background(Theme.raised.copy(alpha = 0.5f)).padding(12.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        @Composable
-        fun cell(text: String, color: Color, bold: Boolean = false, w: Int = 22) =
-            Label(text, size = 11.sp, color = color, weight = if (bold) FontWeight.Bold else FontWeight.Normal,
-                modifier = Modifier.width(w.dp))
-        Row {
-            cell("", Theme.muted, w = 36)
-            for (i in 0 until periods) cell("${i + 1}", Theme.muted)
-            cell("T", Theme.muted)
-        }
-        for (team in listOf(game.away, game.home)) Row {
-            cell(team.abbr, Theme.soft, w = 36)
-            for (i in 0 until periods) cell(team.linescores.getOrElse(i) { "–" }, Theme.text)
-            cell(team.score, scoreColor(game, team), bold = true)
-        }
-    }
-}
-
-@Composable
-private fun SectionHeader(name: String, count: Int, open: Boolean, onClick: () -> Unit) {
-    TvButton(onClick = onClick, shape = RoundedCornerShape(16.dp)) { focused ->
-        Row(Modifier.padding(horizontal = 10.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Icon(if (open) Icons.Filled.ExpandMore else Icons.Filled.ChevronRight, contentDescription = null,
-                tint = if (focused) Theme.bg else Theme.text, modifier = Modifier.size(15.dp))
-            Label(name.uppercase(), size = 12.sp, weight = FontWeight.Bold, color = if (focused) Theme.bg else Theme.text)
-            Label("$count", size = 11.sp, color = if (focused) Theme.bg else Theme.muted)
-        }
-    }
-}
-
 @Composable
 fun Pill(title: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     TvButton(onClick = onClick, background = Theme.raised, shape = RoundedCornerShape(16.dp), modifier = modifier) { focused ->
@@ -1630,35 +1452,6 @@ fun Pill(title: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     }
 }
 
-/** One stream: name, its category, why it matched, and its quality. */
-@Composable
-private fun StreamCell(model: AppModel, m: StreamMatch, previewing: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    val quality = model.measuredQuality[m.channel.id] ?: m.quality
-    val fps = model.measuredFrameRate[m.channel.id]
-    TvButton(onClick = onClick, background = Theme.card, modifier = modifier.fillMaxWidth().height(60.dp).outline(previewing)) { focused ->
-        Row(Modifier.fillMaxSize().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            ChannelIcon(m.channel.icon, 30.dp)
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Label(m.channel.name, size = 13.sp, weight = FontWeight.SemiBold, maxLines = 2,
-                    color = if (focused) Theme.bg else if (previewing) Theme.accent else Theme.text)
-                if (m.channel.categoryName.isNotEmpty()) Row(verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Icon(Icons.Filled.Folder, null, tint = if (focused) Theme.bg else Theme.soft, modifier = Modifier.size(10.dp))
-                    Label(m.channel.categoryName, size = 10.sp, color = if (focused) Theme.bg else Theme.soft)
-                }
-            }
-            ReliabilityDot(m.channel.id)
-            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                if (quality.isNotEmpty()) Badge(quality, fill = if (quality == "4K") Theme.accent else Theme.raised,
-                    color = if (quality == "4K") Theme.onAccent else Theme.soft)
-                if (fps != null && fps > 0) Badge(Playback.fpsLabel(fps))
-            }
-        }
-    }
-}
-
-/** Full screen, the centre button: the channel (which stream of how many), what's on now and next, the picture and sound. */
 
 /** Measured (so its contents stay composed and laid out) but not placed: not drawn, and focus can't reach it. */
 private fun Modifier.notPlaced(): Modifier = this.layout { measurable, constraints ->
