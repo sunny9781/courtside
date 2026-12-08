@@ -55,6 +55,7 @@ struct IOSSettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                Group {
                 if section == .account {
                 // 3.34 (as Android 3.7): each saved account in its own group. The one that's on comes first with its
                 // details, Edit and Sign out; the others (only one is on at a time, 2.91) with Switch and Remove.
@@ -265,7 +266,10 @@ struct IOSSettingsView: View {
                     }
                 }
                 }
+                }
+                .listRowBackground(Theme.card)
             }
+            .arenaForm()
             .safeAreaInset(edge: .bottom, spacing: 0) { sectionBar }
             .toolbar(.hidden, for: .navigationBar)
             .confirmationDialog("Sign out of Courtside?", isPresented: $confirmSignOut, titleVisibility: .visible) {
@@ -344,6 +348,7 @@ struct IOSSettingsView: View {
 
     private func leagueList(_ sport: Sport) -> some View {
         Form {
+            Group {
             ForEach(sport.leagues) { league in
                 Toggle(isOn: Binding(
                     get: { !League.hidden(hiddenLeagues).contains(league.id) },
@@ -355,7 +360,10 @@ struct IOSSettingsView: View {
                     }
                 }
             }
+            }
+            .listRowBackground(Theme.card)
         }
+        .arenaForm()
         .navigationTitle(sport.rawValue)
     }
 
@@ -529,7 +537,7 @@ struct IOSLoginView: View {
             .frame(maxWidth: 460)
             .frame(maxWidth: .infinity)
         }
-        .background(Theme.bg)
+        .background(PageBackground())
         .onAppear {
             guard let editing else { return }
             kind = LoginKind.of(editing)

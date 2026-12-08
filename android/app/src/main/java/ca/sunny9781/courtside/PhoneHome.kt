@@ -153,7 +153,7 @@ private fun TabletSportSidebar(model: AppModel, sport: Sport?) {
             val live = if (channelOnly) 0 else games.count { it.state == GameState.LIVE }
             val on = s == sport
             Row(Modifier.padding(horizontal = 8.dp, vertical = 2.dp).fillMaxWidth().clip(RoundedCornerShape(10.dp))
-                .background(if (on) Theme.raised else Color.Transparent)
+                .then(if (on) Modifier.background(Theme.selectedBrush) else Modifier)
                 .clickable {
                     model.pickedSport = true
                     if (model.openGameId != null) model.closeGame()

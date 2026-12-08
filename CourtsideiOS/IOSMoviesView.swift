@@ -22,6 +22,7 @@ struct IOSMoviesView: View {
     var body: some View {
         NavigationStack(path: $path) {
             List {
+                Group {
                 if searching {
                     Section {
                         posterGrid(vod.searchResults())
@@ -44,10 +45,12 @@ struct IOSMoviesView: View {
                         ForEach(g.rows) { row in rowView(row) }
                     }
                 }
+                }
+                .listRowBackground(Theme.card)
             }
             .listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)
-            .background(Theme.bg)
+            .background(PageBackground())
             .navigationTitle(title)
             .searchable(text: $vod.query, prompt: kind == .movie ? "Search movies" : "Search TV shows")
             .toolbar {
@@ -203,7 +206,7 @@ struct IOSVodCategoryView: View {
             }
             .padding(14)
         }
-        .background(Theme.bg)
+        .background(PageBackground())
         .navigationTitle(cat?.label ?? "")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { if let cat { vod.load(cat) } }
@@ -238,7 +241,7 @@ struct IOSVodDetail: View {
             }
             .padding(16)
         }
-        .background(Theme.bg)
+        .background(PageBackground())
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { vod.open(item) }
     }

@@ -46,7 +46,7 @@ struct IOSEPGView: View {
             }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) { bottomControls }
-        .background(Theme.bg)
+        .background(PageBackground())
         .onChange(of: search) {
             // Searching covers every category, so it starts from the top.
             if searching && !path.isEmpty { path = [] }
@@ -96,7 +96,7 @@ struct IOSEPGView: View {
             }
             .padding(.bottom, 30)
         }
-        .background(Theme.bg)
+        .background(PageBackground())
     }
 
     @ViewBuilder

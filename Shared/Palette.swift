@@ -1,9 +1,10 @@
 import SwiftUI
 
 enum Theme {
-    #if os(tvOS)
-    // Apple TV: the "Arena Night" colours (3.58, Sunny; same as Android TV): a deep night background with a purple
-    // glow, purple-tinted solid panels (no blur), and an orange-to-pink glow on what's picked or focused.
+    #if os(tvOS) || os(iOS)
+    // Apple TV (3.58), iPhone and iPad (3.60): the "Arena Night" colours (Sunny; same as the Android apps): a deep
+    // night background with a purple glow, purple-tinted solid panels (no blur), and an orange-to-pink fill on what's
+    // picked (plus a glow on what's focused on the TV). The Mac keeps the original colours.
     static let bg = Color(hex: 0x07080D)
     static let sidebar = Color(hex: 0x0E0D18)
     static let card = Color(hex: 0x161527)
@@ -36,13 +37,31 @@ enum Theme {
     static let accentPink = Color(hex: 0xFF3D77)
     /// The soft glow around the focused item on Apple TV.
     static let focusGlow = Color(hex: 0xFF4F70).opacity(0.55)
-    /// Something picked (a tab, sport, category) on Apple TV: orange to pink, faint enough for white text.
+    /// Something picked (a tab, sport, category, chip) on Apple TV, iPhone and iPad: orange to pink, faint enough for white text.
     static let selectedFill = AnyShapeStyle(LinearGradient(
         colors: [Color(hex: 0xFF8A3D).opacity(0.35), Color(hex: 0xFF3D77).opacity(0.28)],
         startPoint: .topLeading, endPoint: .bottomTrailing))
 
     static func display(_ size: CGFloat) -> Font {
         .system(size: size, weight: .bold)
+    }
+}
+
+/// Arena Night (3.58 Apple TV, 3.60 iPhone/iPad): the page background, the night colour with a purple glow from the
+/// top right. Solid underneath, so a page drawn over another looks the same.
+struct PageBackground: View {
+    var body: some View {
+        ZStack {
+            Theme.bg
+            GeometryReader { geo in
+                RadialGradient(stops: [
+                    .init(color: Color(hex: 0x3B1F6B), location: 0),
+                    .init(color: Color(hex: 0x3B1F6B).opacity(0.35), location: 0.5),
+                    .init(color: Color(hex: 0x3B1F6B).opacity(0), location: 1)
+                ], center: UnitPoint(x: 0.88, y: -0.2), startRadius: 0, endRadius: geo.size.width * 0.75)
+            }
+        }
+        .ignoresSafeArea()
     }
 }
 
