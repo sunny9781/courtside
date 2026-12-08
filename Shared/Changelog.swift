@@ -74,6 +74,12 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.44", date: "2026-12-07", time: "18:20", title: "Stalker portal login", changes: [
+            Change(text: "Sign in with a Stalker portal (the portal address and MAC address a provider gives for a MAG box): pick Stalker portal on the sign-in or Add account screen, or send it from your phone. Channels and the portal's own guide load as usual; films and series from a portal aren't shown yet. Settings › Account shows part of the MAC and the expiry date.", apps: all),
+            Change(text: "In the guide, what's on right now pops out in full colour with a bright title, while shows that are still to come are dimmer and shows that have ended stay as full blocks in grey, so you can see at a glance what's live.", apps: all),
+            Change(text: "On the Sports page, a sport with only one league showing now gets the same league logo, name and divider line above its games as sports with several leagues.", apps: tv),
+            Change(text: "The MAC portal login is now called Stalker portal, the name providers usually use.", apps: android),
+        ], titleApps: all),
         Release(version: "3.43", date: "2026-12-07", time: "14:50", title: "League heading with one league", changes: [
             Change(text: "On the Android TV Sports page, a sport with only one league showing now gets the same league logo, name and divider line above its games as sports with several leagues.", apps: android),
         ]),

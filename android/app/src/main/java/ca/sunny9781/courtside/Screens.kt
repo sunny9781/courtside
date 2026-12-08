@@ -116,7 +116,7 @@ fun Modifier.wrapRows(): Modifier {
 @Composable
 fun LoginScreen(model: AppModel, editing: Credentials? = null, adding: Boolean = false, onDone: (() -> Unit)? = null) {
     // 2.96: Xtream Codes or an M3U playlist (Edit account keeps the account's type).
-    // 3.21: or a MAC portal (portal address + the box's MAC).
+    // 3.21: or a Stalker portal (portal address + the box's MAC).
     var kind by remember { mutableStateOf(editing?.kind) }
     val m3u = kind == M3U.KIND
     val portal = kind == Stalker.KIND
@@ -139,13 +139,13 @@ fun LoginScreen(model: AppModel, editing: Credentials? = null, adding: Boolean =
         androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.ic_ball), null, modifier = Modifier.size(88.dp))
         Label(BuildConfig.APP_NAME, size = 30.sp, weight = FontWeight.Bold)
         Spacer(Modifier.height(6.dp))
-        val kindName = if (portal) "MAC portal login" else if (m3u) "M3U playlist" else "Xtream Codes login"
-        Label(if (adding) "Add another $kindName (saved switched off)" else if (editing == null) "Sign in with an Xtream Codes login, an M3U playlist or a MAC portal" else "Change your $kindName",
+        val kindName = if (portal) "Stalker portal login" else if (m3u) "M3U playlist" else "Xtream Codes login"
+        Label(if (adding) "Add another $kindName (saved switched off)" else if (editing == null) "Sign in with an Xtream Codes login, an M3U playlist or a Stalker portal" else "Change your $kindName",
             size = 14.sp, color = Theme.muted)
         Spacer(Modifier.height(if (editing == null) 16.dp else 24.dp))
         if (editing == null) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                for ((value, title) in listOf(null to "Xtream Codes", M3U.KIND to "M3U playlist", Stalker.KIND to "MAC portal")) {
+                for ((value, title) in listOf(null to "Xtream Codes", M3U.KIND to "M3U playlist", Stalker.KIND to "Stalker portal")) {
                     TvButton(onClick = { kind = value; error = null }, selected = kind == value, background = Theme.card) { focused ->
                         Label(title, size = 14.sp, weight = FontWeight.SemiBold,
                             color = if (focused) Theme.bg else if (kind == value) Theme.accent else Theme.muted,

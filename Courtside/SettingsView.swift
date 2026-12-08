@@ -104,7 +104,16 @@ struct SettingsView: View {
             // details, Edit and Sign out; the others (only one is on at a time, 2.91) with Switch and Remove.
             if let creds = model.credentials {
                 accountPanel(creds, on: true) {
-                    if creds.isM3U {
+                    if creds.isStalker {
+                        // 3.44: only part of the MAC shows (it's the login).
+                        row("MAC address", Stalker.maskedMac(creds.username))
+                        row("Status", model.account?.status ?? "–")
+                        row("Expires", model.account?.expires?.formatted(date: .long, time: .omitted) ?? "No expiry date")
+                        Text("Stalker portals don't report connections. Most allow one stream at a time.")
+                            .font(.system(size: 12))
+                            .foregroundStyle(Theme.muted)
+                            .fixedSize(horizontal: false, vertical: true)
+                    } else if creds.isM3U {
                         // Only the host: playlist and guide addresses often contain a login.
                         row("Guide", guideState(creds))
                         row("Status", model.account?.status ?? "–")
@@ -143,7 +152,7 @@ struct SettingsView: View {
             HStack {
                 Button("Add account") { addingAccount = true }
                     .buttonStyle(GhostButtonStyle())
-                Text("Save another Xtream Codes login or M3U playlist. Only one account is on at a time.")
+                Text("Save another Xtream Codes login, M3U playlist or Stalker portal. Only one account is on at a time.")
                     .font(.system(size: 12))
                     .foregroundStyle(Theme.muted)
             }

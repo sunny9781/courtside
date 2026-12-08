@@ -131,7 +131,7 @@ object Stalker {
                 val text = conn.inputStream.bufferedReader().use { it.readText() }
                 if (text.contains("Authorization failed", ignoreCase = true)) throw AuthFailed()
                 val root = runCatching { JSONObject(text) }.getOrNull()
-                    ?: throw XtreamException("The portal replied with something that isn't a MAC portal response.")
+                    ?: throw XtreamException("The portal replied with something that isn't a Stalker portal response.")
                 root.opt("js")
             } finally { conn.disconnect() }
         }
@@ -168,7 +168,7 @@ object Stalker {
         }
         throw (lastError as? XtreamException) ?: XtreamException(
             if (lastError != null) "Couldn't reach the portal. Check the address and try again."
-            else "That address doesn't answer like a MAC portal. It's usually the one in the box's settings, like http://example.com:8080/c/")
+            else "That address doesn't answer like a Stalker portal. It's usually the one in the box's settings, like http://example.com:8080/c/")
     }
 
     /** A call with the account's session, signing in again once if the portal dropped the token. */
@@ -187,7 +187,7 @@ object Stalker {
 
     suspend fun login(c: Credentials): AccountInfo {
         val s = session(c, fresh = true)
-        ConnLog.add("MAC portal: signed in")
+        ConnLog.add("Stalker portal: signed in")
         val info = runCatching { get(c, "type=account_info&action=get_main_info") as? JSONObject }.getOrNull()
         val expires = listOfNotNull(s.profile?.optString("expire_billing_date"), info?.optString("end_date"), info?.optString("phone"))
             .firstNotNullOfOrNull { date(it) }
@@ -401,7 +401,7 @@ object Stalker {
             val url = if (cmd != null && c != null) runBlocking { withTimeoutOrNull(18_000) { link(c, cmd) } } else null
             val out = client.getOutputStream()
             if (url == null) {
-                ConnLog.add("MAC portal: no stream link for ${id ?: "?"}")
+                ConnLog.add("Stalker portal: no stream link for ${id ?: "?"}")
                 out.write("HTTP/1.1 502 Bad Gateway\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".toByteArray())
             } else {
                 out.write("HTTP/1.1 302 Found\r\nLocation: $url\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".toByteArray())

@@ -79,7 +79,7 @@ final class Multiview: ObservableObject {
 
     /// How many tiles this account can show: four, or fewer when the provider allows fewer connections.
     func capacity(model: AppModel) -> Int {
-        guard !(model.credentials?.isM3U ?? false), let max = model.account?.maxConnections, max > 0 else { return Self.maxTiles }
+        guard !(model.credentials?.noConnectionCount ?? false), let max = model.account?.maxConnections, max > 0 else { return Self.maxTiles }
         return min(Self.maxTiles, max)
     }
 
@@ -101,7 +101,7 @@ final class Multiview: ObservableObject {
     /// after each wait.
     private func freeConnection(model: AppModel, ours: Int, stillWanted: () -> Bool) async -> Bool {
         await model.refreshAccount()
-        guard let max = model.account?.maxConnections, !(model.credentials?.isM3U ?? false) else { return true }
+        guard let max = model.account?.maxConnections, !(model.credentials?.noConnectionCount ?? false) else { return true }
         guard max > ours else {
             model.notice = ours <= 1
                 ? "Multiview needs an account with 2 connections (this one has \(max))"

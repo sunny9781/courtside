@@ -826,7 +826,8 @@ final class AppModel: ObservableObject {
 
     func refreshAccount() async {
         // M3U playlists (2.96) have no account details or connection count to ask for.
-        guard !DemoData.isOn, let creds = credentials, !creds.isM3U else { return }
+        // 3.44: nor do Stalker portals.
+        guard !DemoData.isOn, let creds = credentials, !creds.noConnectionCount else { return }
         // The provider's own count, as it reports it (shown in Settings).
         if let fresh = try? await XtreamClient(creds: creds).login() {
             account = fresh
@@ -1108,6 +1109,21 @@ final class AppModel: ObservableObject {
         guideReading = false
         defer { guideDownloading = false; guideReading = false }
         do {
+            // 3.44: a Stalker portal's guide is its own (get_epg_info), not an XMLTV file.
+            if creds.isStalker {
+                guideReading = true
+                let all = try await Stalker.guide(creds, wanted: wanted, from: from, to: end)
+                let fresh = await Task.detached(priority: .utility) { () -> [String: [Programme]] in
+                    _ = Self.writeSavedGuide(all, savedAt: Date())
+                    return Self.trimmed(all, wanted: wanted, from: from, to: to)
+                }.value
+                ConnLog.add("Finished the guide")
+                guide = fresh
+                guideUpdated = Date()
+                guideStatus = fresh.isEmpty ? "The portal didn't send a guide for these channels." : nil
+                await rematch(timed: true)
+                return
+            }
             try await XtreamClient(creds: creds).downloadGuide(to: file) { read, total in
                 Task { @MainActor [weak self] in
                     guard let self else { return }
@@ -1291,5 +1307,13 @@ final class AppModel: ObservableObject {
     func streamURL(for channel: Channel, hls: Bool) -> URL? {
         guard let creds = credentials else { return nil }
         return XtreamClient(creds: creds).streamURL(for: channel, hls: hls)
+    }
+
+    /// The address a Chromecast gets: the HLS stream, or for a Stalker portal (3.44) a fresh link straight from the
+    /// portal, since the Chromecast can't reach this device's relay. Contains the login: never log it.
+    func castURL(for channel: Channel) async -> URL? {
+        guard let creds = credentials else { return nil }
+        if creds.isStalker { return await Stalker.link(creds, channel: channel, hls: true) }
+        return streamURL(for: channel, hls: true)
     }
 }

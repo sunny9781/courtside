@@ -60,7 +60,12 @@ struct IOSSettingsView: View {
                 // details, Edit and Sign out; the others (only one is on at a time, 2.91) with Switch and Remove.
                 if let creds = model.credentials {
                 Section {
-                    if creds.isM3U {
+                    if creds.isStalker {
+                        // 3.44: a Stalker portal. Only part of the MAC shows (it's the login).
+                        LabeledContent("MAC address", value: Stalker.maskedMac(creds.username))
+                        LabeledContent("Status", value: model.account?.status ?? "–")
+                        LabeledContent("Expires", value: model.account?.expires?.formatted(date: .long, time: .omitted) ?? "No expiry date")
+                    } else if creds.isM3U {
                         // 2.96: an M3U playlist. Only the host shows: its addresses often contain a login.
                         LabeledContent("Guide", value: guideState(creds))
                         LabeledContent("Status", value: model.account?.status ?? "–")
@@ -74,7 +79,9 @@ struct IOSSettingsView: View {
                 } header: {
                     accountHeader(creds, on: true)
                 } footer: {
-                    if creds.isM3U {
+                    if creds.isStalker {
+                        Text("Stalker portals don't report connections. Most allow one stream at a time.")
+                    } else if creds.isM3U {
                         Text("M3U playlists don't report connections or an expiry date.")
                     }
                 }
@@ -91,7 +98,7 @@ struct IOSSettingsView: View {
                 Section {
                     Button("Add account") { addingAccount = true }
                 } footer: {
-                    Text("Save another Xtream Codes login or M3U playlist. Only one account is on at a time.")
+                    Text("Save another Xtream Codes login, M3U playlist or Stalker portal. Only one account is on at a time.")
                 }
                 }
 
@@ -415,10 +422,15 @@ struct IOSLoginView: View {
     @State private var server = ""
     @State private var username = ""
     @State private var password = ""
-    /// 2.96: an M3U playlist (playlist address + optional XMLTV guide) instead of an Xtream Codes login.
-    @State private var m3u = false
+    /// 2.96: an M3U playlist (playlist address + optional XMLTV guide) instead of an Xtream Codes login; 3.44: or a
+    /// Stalker portal (portal address + MAC).
+    @State private var kind = LoginKind.xtream
+    private var m3u: Bool { kind == .m3u }
+    private var portal: Bool { kind == .portal }
     @State private var playlist = ""
     @State private var guide = ""
+    @State private var portalURL = ""
+    @State private var mac = "00:1A:79:"
     @State private var error: String?
     @State private var working = false
 
@@ -437,16 +449,23 @@ struct IOSLoginView: View {
 
                 // Editing keeps the account's type.
                 if editing == nil {
-                    Picker("Login type", selection: $m3u) {
-                        Text("Xtream Codes").tag(false)
-                        Text("M3U playlist").tag(true)
+                    Picker("Login type", selection: $kind) {
+                        ForEach(LoginKind.allCases) { Text($0.title).tag($0) }
                     }
                     .pickerStyle(.segmented)
                     .disabled(working)
                 }
 
                 VStack(spacing: 12) {
-                    if m3u {
+                    if portal {
+                        field("Portal address, like http://example.com:8080/c/", text: $portalURL)
+                            .keyboardType(.URL)
+                        field("MAC address, like 00:1A:79:AB:CD:EF", text: $mac)
+                        Text("The portal and MAC address your provider gave you for a MAG box. Most portals allow one stream at a time.")
+                            .font(.footnote)
+                            .foregroundStyle(Theme.muted)
+                            .multilineTextAlignment(.center)
+                    } else if m3u {
                         field("Playlist address (M3U)", text: $playlist)
                             .keyboardType(.URL)
                         field("Guide address (XMLTV, optional)", text: $guide)
@@ -475,7 +494,9 @@ struct IOSLoginView: View {
                     Task {
                         working = true
                         let creds: XtreamCredentials
-                        if m3u {
+                        if portal {
+                            creds = .stalker(portal: portalURL, mac: mac)
+                        } else if m3u {
                             creds = .m3u(playlist: playlist, guide: guide)
                         } else {
                             creds = XtreamCredentials(server: server.trimmingCharacters(in: .whitespaces),
@@ -511,8 +532,11 @@ struct IOSLoginView: View {
         .background(Theme.bg)
         .onAppear {
             guard let editing else { return }
-            if editing.isM3U {
-                m3u = true
+            kind = LoginKind.of(editing)
+            if editing.isStalker {
+                portalURL = editing.server
+                mac = editing.username
+            } else if editing.isM3U {
                 playlist = editing.server
                 guide = editing.guide ?? ""
             } else {
@@ -522,6 +546,10 @@ struct IOSLoginView: View {
     }
 
     private var intro: String {
+        if portal {
+            return adding ? "Add a Stalker portal login. It's saved switched off; turn it on in Settings › Account."
+                 : editing != nil ? "Change your Stalker portal login." : "Sign in with your provider's Stalker portal and MAC address."
+        }
         if adding {
             return m3u ? "Add an M3U playlist. It's saved switched off; turn it on in Settings › Account."
                        : "Add another Xtream Codes login. It's saved switched off; turn it on in Settings › Account."
@@ -532,7 +560,8 @@ struct IOSLoginView: View {
     }
 
     private var filledIn: Bool {
-        m3u ? !playlist.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        portal ? !portalURL.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && Stalker.normalMac(mac) != nil
+        : m3u ? !playlist.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             : !server.isEmpty && !username.isEmpty && !password.isEmpty
     }
 

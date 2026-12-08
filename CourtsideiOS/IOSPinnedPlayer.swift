@@ -137,8 +137,11 @@ struct IOSPinnedPlayer: View {
         guard !DemoData.isOn else { return }
         if cast.isCasting {
             playback.stop()
-            if let url = model.streamURL(for: item.channel, hls: true) {
-                cast.cast(url, title: model.playerTitle(item), subtitle: item.channel.name)
+            let channel = item.channel, title = model.playerTitle(item)
+            Task {
+                if let url = await model.castURL(for: channel) {
+                    cast.cast(url, title: title, subtitle: channel.name)
+                }
             }
         } else {
             playback.play(item.channel, model: model, bufferMs: bufferMs)

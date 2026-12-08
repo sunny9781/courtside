@@ -208,24 +208,26 @@ private struct IOSGuideStrip: View, Equatable {
 
     private func cell(_ p: Programme, width: CGFloat, from: CGFloat) -> some View {
         let colour = GuideColour.fill(title: p.title, channel: channel, games: model.games)
-        // What's already been on is darker.
-        let past = p.start < now ? min(max(x(now) - from, 0), width) : 0
+        let timing = GuideColour.Timing(p, now: now)
+        // The part of the live show that's already been on is darker.
+        let past = timing == .live ? min(max(x(now) - from, 0), width) : 0
         return ZStack(alignment: .leading) {
-            RoundedRectangle(cornerRadius: 6).fill(colour)
-            Rectangle().fill(Color.black.opacity(0.3)).frame(width: past)
+            GuideColour.shaded(colour, timing)
+            Rectangle().fill(Color.black.opacity(0.22)).frame(width: past)
             VStack(alignment: .leading, spacing: 1) {
                 Text(p.title.isEmpty ? "Untitled" : p.title)
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.white)
+                    .font(.caption.weight(timing == .live ? .bold : .medium))
+                    .foregroundStyle(timing.title)
                     .lineLimit(2)
                 Text("\(p.start.formatted(date: .omitted, time: .shortened)) – \(p.end.formatted(date: .omitted, time: .shortened))")
                     .font(.caption2)
-                    .foregroundStyle(.white.opacity(0.75))
+                    .foregroundStyle(timing.detail)
                     .lineLimit(1)
             }
             .padding(.horizontal, 6)
         }
         .frame(width: width, height: rowHeight)
         .clipShape(RoundedRectangle(cornerRadius: 6))
+        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(timing.edge, lineWidth: 1))
     }
 }

@@ -141,7 +141,16 @@ struct TVSettingsView: View {
             // details, Edit and Sign out; the others (only one is on at a time, 2.91) with Switch and Remove.
             if let creds = model.credentials {
                 accountPanel(creds, on: true) {
-                    if creds.isM3U {
+                    if creds.isStalker {
+                        // 3.44: only part of the MAC shows (it's the login).
+                        info("MAC address", Stalker.maskedMac(creds.username))
+                        info("Status", model.account?.status ?? "–")
+                        info("Expires", model.account?.expires?.formatted(date: .long, time: .omitted) ?? "No expiry date")
+                        Text("Stalker portals don't report connections. Most allow one stream at a time.")
+                            .font(.system(size: 20))
+                            .foregroundStyle(Theme.muted)
+                            .padding(.horizontal, 22)
+                    } else if creds.isM3U {
                         // Only the host: playlist and guide addresses often contain a login.
                         info("Guide", creds.guide != nil ? "Set" : M3U.rememberedGuide(for: creds) != nil ? "From the playlist" : "None")
                         info("Status", model.account?.status ?? "–")
@@ -154,7 +163,8 @@ struct TVSettingsView: View {
                         info("Expires", model.account?.expires?.formatted(date: .long, time: .omitted) ?? "No expiry date")
                         info("Connections", connections)
                     }
-                    action("Edit account", detail: creds.isM3U ? "Change the playlist or guide address."
+                    action("Edit account", detail: creds.isStalker ? "Change the portal address or MAC address."
+                                                : creds.isM3U ? "Change the playlist or guide address."
                                                                 : "Change the server, username or password.") { editingAccount = true }
                     action("Sign out", detail: model.accounts.count > 1 ? "Removes this account; your next saved account switches on." : nil,
                            destructive: true) { confirmSignOut = true }
@@ -173,7 +183,7 @@ struct TVSettingsView: View {
                     }
                 }
             }
-            action("Add account", detail: "Save another Xtream Codes login or M3U playlist. Only one account is on at a time.") { addingAccount = true }
+            action("Add account", detail: "Save another Xtream Codes login, M3U playlist or Stalker portal. Only one account is on at a time.") { addingAccount = true }
                 .padding(.top, 8)
 
         case .hidden:

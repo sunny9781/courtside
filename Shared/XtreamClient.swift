@@ -73,6 +73,7 @@ struct XtreamClient {
     /// Checks the login and returns the account details. Throws with a readable message when it fails.
     @discardableResult
     func login() async throws -> AccountInfo {
+        if creds.isStalker { return try await Stalker.login(creds) }
         if creds.isM3U {
             // An M3U playlist has no account details: it works if it downloads and has live channels in it.
             let list = try await M3U.download(creds.server)
@@ -105,6 +106,7 @@ struct XtreamClient {
 
     /// Live categories and channels (films and series load separately, in Movies & Shows, 3.35).
     func live() async throws -> (categories: [ChannelCategory], channels: [Channel]) {
+        if creds.isStalker { return try await Stalker.live(creds) }
         if creds.isM3U {
             let list = try await M3U.download(creds.server)
             M3U.rememberGuide(list.guide, for: creds)
@@ -220,6 +222,7 @@ struct XtreamClient {
     func episodeURL(id: Int, ext: String?) -> URL? { vodPath("series", id, ext) }
 
     func streamURL(for channel: Channel, hls: Bool) -> URL? {
+        if creds.isStalker { return Stalker.streamURL(creds, channel: channel, hls: hls) }
         if creds.isM3U {
             // The playlist's own address. Where an HLS copy is wanted (iPhone's player can't play TS), a ".ts"
             // address is tried as ".m3u8", which is how Xtream-style providers serve both.

@@ -10,10 +10,14 @@ struct LoginView: View {
     @State private var server = ""
     @State private var username = ""
     @State private var password = ""
-    /// 2.96: an M3U playlist instead of Xtream Codes. Editing keeps the account's type.
-    @State private var m3u = false
+    /// 2.96: an M3U playlist instead of Xtream Codes; 3.44: or a Stalker portal (MAC). Editing keeps the account's type.
+    @State private var kind = LoginKind.xtream
+    private var m3u: Bool { kind == .m3u }
+    private var portal: Bool { kind == .portal }
     @State private var playlist = ""
     @State private var guide = ""
+    @State private var portalURL = ""
+    @State private var mac = "00:1A:79:"
     @State private var message: String?
     @State private var busy = false
 
@@ -36,16 +40,24 @@ struct LoginView: View {
                     .fixedSize(horizontal: false, vertical: true)
 
                 if editing == nil {
-                    Picker("", selection: $m3u) {
-                        Text("Xtream Codes").tag(false)
-                        Text("M3U playlist").tag(true)
+                    Picker("", selection: $kind) {
+                        ForEach(LoginKind.allCases) { Text($0.title).tag($0) }
                     }
                     .pickerStyle(.segmented)
                     .labelsHidden()
                     .disabled(busy)
                 }
 
-                if m3u {
+                if portal {
+                    VStack(alignment: .leading, spacing: 10) {
+                        Field(placeholder: "Portal address, for example http://example.com:8080/c/", text: $portalURL)
+                        Field(placeholder: "MAC address, like 00:1A:79:AB:CD:EF", text: $mac)
+                        Text("The portal address and MAC address your provider gave you for a MAG box. Most portals allow one stream at a time.")
+                            .font(.system(size: 12))
+                            .foregroundStyle(Theme.muted)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                } else if m3u {
                     VStack(alignment: .leading, spacing: 10) {
                         Field(placeholder: "Playlist address (M3U)", text: $playlist)
                         Field(placeholder: "Guide address (XMLTV, optional)", text: $guide)
@@ -95,18 +107,26 @@ struct LoginView: View {
         }
         .onAppear {
             guard let editing else { return }
-            if editing.isM3U {
-                m3u = true
+            kind = LoginKind.of(editing)
+            if editing.isStalker {
+                portalURL = editing.server
+                mac = editing.username
+            } else if editing.isM3U {
                 playlist = editing.server
                 guide = editing.guide ?? ""
             } else {
                 server = editing.server; username = editing.username; password = editing.password
             }
         }
-        .onChange(of: m3u) { message = nil }
+        .onChange(of: kind) { message = nil }
     }
 
     private var intro: String {
+        if portal {
+            return adding ? "Add a Stalker portal login. It's saved switched off; turn it on in Settings › Account."
+                 : editing == nil ? "Sign in with your Stalker portal address and MAC address. They're saved privately on this Mac and never leave it."
+                                  : "Change the portal address or MAC address. They're checked before they're saved."
+        }
         if m3u {
             return adding ? "Add an M3U playlist. It's saved switched off; turn it on in Settings › Account."
                  : editing == nil ? "Sign in with your M3U playlist address. It's saved privately on this Mac and never leaves it."
@@ -118,12 +138,14 @@ struct LoginView: View {
     }
 
     private var ready: Bool {
-        m3u ? !playlist.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        portal ? !portalURL.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && Stalker.normalMac(mac) != nil
+        : m3u ? !playlist.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             : !server.isEmpty && !username.isEmpty && !password.isEmpty
     }
 
     /// What was typed, as a login: Xtream Codes or an M3U playlist (kept whole, with its guide).
     private var typed: XtreamCredentials {
+        if portal { return .stalker(portal: portalURL, mac: mac) }
         if m3u { return .m3u(playlist: playlist, guide: guide) }
         return XtreamCredentials(server: server.trimmingCharacters(in: .whitespaces),
                                  username: username.trimmingCharacters(in: .whitespaces), password: password)

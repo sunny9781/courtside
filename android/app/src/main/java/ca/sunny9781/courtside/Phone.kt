@@ -506,7 +506,7 @@ private fun PhoneFullScreen(model: AppModel, item: NowPlaying) {
 @Composable
 fun PhoneLogin(model: AppModel, editing: Credentials? = null, adding: Boolean = false, onDone: (() -> Unit)? = null) {
     // 2.96: Xtream Codes or an M3U playlist (Edit account keeps the account's type).
-    // 3.21: or a MAC portal (portal address + the box's MAC).
+    // 3.21: or a Stalker portal (portal address + the box's MAC).
     var kind by remember { mutableStateOf(editing?.kind) }
     val m3u = kind == M3U.KIND
     val portal = kind == Stalker.KIND
@@ -538,13 +538,13 @@ fun PhoneLogin(model: AppModel, editing: Credentials? = null, adding: Boolean = 
         Spacer(Modifier.height(40.dp))
         androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.ic_ball), null, modifier = Modifier.size(96.dp))
         Label(BuildConfig.APP_NAME, size = 32.sp, weight = FontWeight.Bold)
-        val kindName = if (portal) "MAC portal login" else if (m3u) "M3U playlist" else "Xtream Codes login"
-        Label(if (adding) "Add another $kindName. It's saved switched off; turn it on in Settings › Account." else if (editing == null) "Sign in with your IPTV provider's Xtream Codes login, M3U playlist or MAC portal." else "Change your $kindName.",
+        val kindName = if (portal) "Stalker portal login" else if (m3u) "M3U playlist" else "Xtream Codes login"
+        Label(if (adding) "Add another $kindName. It's saved switched off; turn it on in Settings › Account." else if (editing == null) "Sign in with your IPTV provider's Xtream Codes login, M3U playlist or Stalker portal." else "Change your $kindName.",
             size = 14.sp, color = Theme.muted, maxLines = 2, align = androidx.compose.ui.text.style.TextAlign.Center)
         Spacer(Modifier.height(4.dp))
         Column(Modifier.widthIn(max = 460.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (editing == null) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                for ((value, title) in listOf(null to "Xtream Codes", M3U.KIND to "M3U playlist", Stalker.KIND to "MAC portal")) {
+                for ((value, title) in listOf(null to "Xtream Codes", M3U.KIND to "M3U playlist", Stalker.KIND to "Stalker portal")) {
                     val on = kind == value
                     Box(Modifier.weight(1f).height(40.dp).clip(RoundedCornerShape(10.dp)).background(if (on) Theme.accent else Theme.card)
                         .clickable { kind = value; error = null }, contentAlignment = Alignment.Center) {

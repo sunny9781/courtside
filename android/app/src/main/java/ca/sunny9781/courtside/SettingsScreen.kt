@@ -104,12 +104,12 @@ private fun Account(model: AppModel) {
     // the others (only one is on at a time, 2.91) with Switch and Remove.
     if (creds != null) AccountPanel(creds, on = true) {
         if (creds.isStalker) {
-            // MAC portal (3.21): the MAC is the password, so only its first and last parts show.
+            // Stalker portal (3.21): the MAC is the password, so only its first and last parts show.
             Info("MAC address", Stalker.maskedMac(creds.username))
             Info("Status", a?.status ?: "–")
             Info("Expires", a?.expires?.let { DateFormat.getDateInstance(DateFormat.LONG).format(Date(it * 1000)) } ?: "Not given")
             model.guideStatus?.let { Label(it, size = 12.sp, color = Theme.losing, maxLines = 3, modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)) }
-            Label("MAC portals don't report connections. Most allow one stream at a time.", size = 12.sp, color = Theme.muted, maxLines = 2,
+            Label("Stalker portals don't report connections. Most allow one stream at a time.", size = 12.sp, color = Theme.muted, maxLines = 2,
                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))
         } else if (creds.isM3U) {
             // M3U playlists (2.96): the host only, never the whole address (it usually holds the login).
@@ -144,7 +144,7 @@ private fun Account(model: AppModel) {
             }
         }
     }
-    Action("Add account", "Save another Xtream Codes login, M3U playlist or MAC portal. Only one account is on at a time.") { model.addingAccount = true }
+    Action("Add account", "Save another Xtream Codes login, M3U playlist or Stalker portal. Only one account is on at a time.") { model.addingAccount = true }
 }
 
 /** One saved account's panel (3.6): its name, type and server, On/Off, then whatever goes with it. */
