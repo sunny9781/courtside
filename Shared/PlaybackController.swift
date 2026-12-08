@@ -391,6 +391,10 @@ final class PlaybackController: ObservableObject {
         if status == .playing {
             playingPolls += 1
             if playingPolls == 4 && frameRate == 0, let fps = Self.videoFrameRate(player.media) { frameRate = fps }
+            // 3.53: the codec, size and exact frame rate for the stats panel, asked at the same safe moment.
+            if playingPolls >= 4 && playingPolls % 4 == 0 && live.video.isEmpty, let info = Self.videoInfo(player.media) {
+                live.video = info + " (VLC)"
+            }
             // Sound: asked every 2 seconds until VLC knows it. Still nothing after 8 seconds of picture: "No sound"
             // (2.17, a dead audio feed), replaced if the sound turns up later.
             // Sound VLC can't name (no channel count, a plain AAC/MP2 track, or no track details yet) still counts:
@@ -504,6 +508,10 @@ final class PlaybackController: ObservableObject {
             if playingPolls >= 4 && (audio.isEmpty || audio == StreamSections.noSound), let sound = hdr.sound, !sound.isEmpty { audio = sound }
             if playingPolls == 16 && audio.isEmpty { audio = StreamSections.noSound }
             if playingPolls >= 4 && dynamicRange.isEmpty, let range = hdr.dynamicRangeLabel { dynamicRange = range }
+            if playingPolls >= 4 && playingPolls % 4 == 0 && live.video.isEmpty {
+                let info = hdr.videoInfo
+                if !info.isEmpty { live.video = info + " (HDR player)" }
+            }
         }
     }
     #endif
@@ -552,6 +560,32 @@ final class PlaybackController: ObservableObject {
 
     /// Reads the video track's frame rate. Interlaced TV streams often report double (100 for 50i), so
     /// anything over 60 is halved.
+    /// 3.53, for the stats panel: "HEVC · 1920×1080 · 59.94 fps" from VLC's track details.
+    private static func videoInfo(_ media: VLCMedia?) -> String? {
+        guard let tracks = media?.tracksInformation as? [[AnyHashable: Any]] else { return nil }
+        for track in tracks where (track["type"] as? String) == "video" {
+            // VLC's four-letter codes are stored lowest byte first.
+            let code = (track["codec"] as? NSNumber)?.uint32Value ?? 0
+            let chars = String(bytes: [0, 8, 16, 24].map { UInt8((code >> $0) & 0xFF) }, encoding: .ascii) ?? ""
+            let codec: String
+            switch chars {
+            case "h264", "avc1", "avc3": codec = "H.264"
+            case "hevc", "hvc1", "hev1": codec = "HEVC"
+            case "mpgv", "mp2v": codec = "MPEG-2"
+            case "av01": codec = "AV1"
+            case "VP90", "vp09": codec = "VP9"
+            default: codec = chars.trimmingCharacters(in: .whitespaces).isEmpty ? "?" : chars
+            }
+            let width = (track["width"] as? NSNumber)?.intValue ?? 0
+            let height = (track["height"] as? NSNumber)?.intValue ?? 0
+            let num = (track["frame_rate_num"] as? NSNumber)?.doubleValue ?? 0
+            let den = (track["frame_rate_den"] as? NSNumber)?.doubleValue ?? 0
+            let fps = num > 0 && den > 0 ? String(format: "%.2f fps", num / den) : ""
+            return [codec, height > 0 ? "\(width)×\(height)" : "", fps].filter { !$0.isEmpty }.joined(separator: " · ")
+        }
+        return nil
+    }
+
     private static func videoFrameRate(_ media: VLCMedia?) -> Double? {
         guard let tracks = media?.tracksInformation as? [[AnyHashable: Any]] else { return nil }
         for track in tracks where (track["type"] as? String) == "video" {
