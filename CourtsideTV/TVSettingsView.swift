@@ -193,6 +193,8 @@ struct TVSettingsView: View {
             let chans = model.hiddenChannelNames
             let films = vod.hidden.sorted { NaturalOrder.less($0.value.lowercased(), $1.value.lowercased()) }
             toggle("Adult content", detail: "Off (the default) leaves adult categories and channels out of Live TV, game streams, search, Movies and TV Shows. On shows them.", adultBinding)
+            // 3.60: moved here from General (Sunny).
+            toggle("Hide SD streams", detail: "Most providers have HD versions of the same channels.", $hideSD)
                 .padding(.bottom, 14)
             if sports.isEmpty && leagues.isEmpty && cats.isEmpty && chans.isEmpty && films.isEmpty {
                 Text("Nothing is hidden. Hold the select button on a sport or league on the Sports tab, or a category or channel in Live TV, and choose Hide.")
@@ -289,8 +291,6 @@ struct TVSettingsView: View {
             }
 
         case .general:
-            toggle("Hide SD streams", detail: "Most providers have HD versions of the same channels.", $hideSD)
-
             action("Refresh now", detail: (model.savedAt.map { "Last downloaded \($0.formatted(date: .abbreviated, time: .shortened)). " } ?? "")
                        + "Channels and guide download at 3 PM, 9 PM, 3 AM and 9 AM (after the stream, if one is playing).",
                    value: model.refreshWaiting ? "After this stream" : (model.downloadingChannels || model.guideDownloading ? "Refreshing…" : nil)) {

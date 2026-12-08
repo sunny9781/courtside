@@ -182,6 +182,11 @@ struct SettingsView: View {
                 }
             }
 
+            // 3.60: moved here from Playback › Games (Sunny).
+            panel("SD streams") {
+                toggle("Hide SD streams", $hideSD)
+            }
+
             // Categories and channels hidden in the EPG.
             panel("Categories and channels") {
                 let cats = model.hiddenCategoryNames
@@ -255,10 +260,6 @@ struct SettingsView: View {
                         .frame(width: 260)
                     }
                 }
-            }
-
-            panel("Games") {
-                toggle("Hide SD streams", $hideSD)
             }
 
         case .general:

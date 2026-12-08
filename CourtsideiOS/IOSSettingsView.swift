@@ -143,13 +143,6 @@ struct IOSSettingsView: View {
                 }
                 }
 
-                if section == .playback {
-                Section("Games") {
-                    Toggle("Hide SD streams", isOn: $hideSD)
-                }
-
-                }
-
                 if section == .hidden {
                 Section {
                     Toggle("Adult content", isOn: adultBinding)
@@ -157,6 +150,13 @@ struct IOSSettingsView: View {
                     Text("Adult content")
                 } footer: {
                     Text("Off: adult categories and channels stay out of Live TV, game streams, search, Movies and TV Shows. On: they show.")
+                }
+
+                // 3.60: moved here from Playback › Games (Sunny).
+                Section {
+                    Toggle("Hide SD streams", isOn: $hideSD)
+                } footer: {
+                    Text("Most providers have HD versions of the same channels.")
                 }
 
                 // Categories and channels hidden in the EPG.

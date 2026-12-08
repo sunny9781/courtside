@@ -74,6 +74,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.60", date: "2026-12-08", time: "10:50", title: "Hide SD streams moved to Hidden", changes: [
+            Change(text: "The Hide SD streams switch now lives in Settings › Hidden, next to Adult content, instead of Playback or General.", apps: everywhere),
+        ]),
         Release(version: "3.59", date: "2026-12-08", time: "00:35", title: "Arena Night colours on the TV", changes: [
             Change(text: "A new look on the TV: a deep night background with a purple glow, purple-tinted panels, an orange-to-pink highlight on the tab, sport or category you're on, and a soft glow around whatever has focus. Every screen keeps its layout.", apps: tvAndroid),
         ]),

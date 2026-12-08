@@ -77,9 +77,6 @@ fun SettingsScreen(model: AppModel) {
                 Section.ACCOUNT -> Account(model)
                 Section.PLAYBACK -> PlaybackSection(model)
                 Section.GENERAL -> {
-                    Toggle("Hide SD streams", "Most providers have HD versions of the same channels.", model.settings.hideSD) {
-                    model.settings.hideSD = it
-                }
                     Updates(model)
                     ConnectionLog()
                     LastCrash()
@@ -320,6 +317,8 @@ private fun Hidden(model: AppModel) {
     val vodCats = model.vod.hidden.entries.sortedBy { it.value.lowercase() }
     Toggle("Adult content", "Off (the default) leaves adult categories and channels out of Live TV, game streams, search, Movies and TV Shows. On shows them.",
         !s.hideAdultContent) { model.setAdultHidden(!it) }
+    // 3.60: moved here from General (Sunny).
+    Toggle("Hide SD streams", "Most providers have HD versions of the same channels.", s.hideSD) { s.hideSD = it }
     if (sports.isEmpty() && leagues.isEmpty() && cats.isEmpty() && chans.isEmpty() && vodCats.isEmpty()) {
         Label("Nothing is hidden. Hold the select button on a sport or league on the Sports tab, or a category or channel in Live TV, and choose Hide.",
             size = 13.sp, color = Theme.muted, maxLines = 3, modifier = Modifier.padding(10.dp))

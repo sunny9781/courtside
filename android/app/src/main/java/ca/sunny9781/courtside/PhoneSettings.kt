@@ -244,9 +244,6 @@ private fun PlaybackSettings(model: AppModel) {
         Divider()
         Toggle("Playback stats on screen", s.statsOverlay) { s.statsOverlay = it }
     }
-    Group("Games") {
-        Toggle("Hide SD streams", s.hideSD) { s.hideSD = it }
-    }
 }
 
 @Composable
@@ -352,6 +349,10 @@ private fun HiddenSection(model: AppModel) {
     }
     Group("Adult content", footer = "Off: adult categories and channels stay out of Live TV, game streams, search, Movies and TV Shows. On: they show.") {
         Toggle("Adult content", !s.hideAdultContent) { model.setAdultHidden(!it) }
+    }
+    // 3.60: moved here from Playback › Games (Sunny).
+    Group("SD streams", footer = "Most providers have HD versions of the same channels.") {
+        Toggle("Hide SD streams", s.hideSD) { s.hideSD = it }
     }
     val cats = model.hiddenCategoryNames()
     val chans = model.hiddenChannelNames()
