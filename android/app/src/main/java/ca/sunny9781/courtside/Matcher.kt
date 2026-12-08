@@ -292,7 +292,9 @@ object Matcher {
         val game: Game, val away: List<List<String>>, val home: List<List<String>>,
         val awayLocation: List<String>, val homeLocation: List<String>, val leagueWords: Set<String>,
         val eventAliases: List<List<String>>, val conflicts: Set<String>, val triggers: Set<String>,
-        val from: Long, val to: Long
+        val from: Long, val to: Long,
+        /** 3.45: the moment a channel's guide is judged at: now for a live game, its start for a later one. */
+        val checkAt: Long
     )
 
     /** Lowercase words (letters and digits), in one pass. */
@@ -417,7 +419,8 @@ object Matcher {
                 to = start + length
             }
         }
-        return GameKey(game, away, home, awayLoc, homeLoc, game.league.keywords, events, conflicts, triggers, from, to)
+        return GameKey(game, away, home, awayLoc, homeLoc, game.league.keywords, events, conflicts, triggers, from, to,
+            maxOf(now, game.start ?: now))
     }
 
     fun matches(hay: List<String>, set: Set<String>, key: GameKey): Boolean {
@@ -573,16 +576,20 @@ object Matcher {
         return words - own - key.leagueWords
     }
 
-    /** 3.45: the guide shows only another sport during the game, so a network match doesn't count for the channel. */
+    /** 3.45: what the channel's guide shows at the game's time (now for a live game) is another sport ("NFL
+     *  Football" on Sky Sports while the Heat play), so a network match doesn't count for the channel. */
     private fun guideShowsOtherSport(channel: Channel, key: GameKey, guide: Map<String, List<Programme>>): Boolean {
-        val progs = (guide[channel.epgId] ?: emptyList()).overlapping(key.from, key.to)
+        if (key.checkAt >= key.to) return false
+        val progs = (guide[channel.epgId] ?: emptyList()).overlapping(key.checkAt, key.checkAt + 1)
         if (progs.isEmpty()) return false
         val other = otherSportWords(key)
         return progs.all { p -> p.words.any { it in other } }
     }
 
-    /** "Usually on" guesses and unconfirmed 4K feeds; 3.45: a programme about another sport doesn't count. */
+    /** "Usually on" guesses and unconfirmed 4K feeds; 3.45: a programme about another sport doesn't count, and the
+     *  channel is skipped when that's what it shows at the game's time. */
     private fun guideAllows(channel: Channel, key: GameKey, guide: Map<String, List<Programme>>): Boolean {
+        if (guideShowsOtherSport(channel, key, guide)) return false
         val progs = (guide[channel.epgId] ?: emptyList()).overlapping(key.from, key.to)
         if (progs.isEmpty()) return true
         val sporty = setOf("live", "football", "soccer", "hockey", "basketball", "baseball", "match", "game",
