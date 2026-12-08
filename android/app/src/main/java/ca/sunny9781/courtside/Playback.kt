@@ -140,9 +140,9 @@ object Playback {
         // 2.83: the main player's downloads are counted for the on-screen stats (LiveStats); multiview's tile isn't.
         countedHttp = httpFactory().setTransferListener(LiveStats.listener)
         player = ExoPlayer.Builder(context, FreshDecoderRenderers(context)).setLoadControl(load).build().apply {
-            // 3.51: the player never asks the TV for a refresh rate itself; MainActivity.matchRefreshRate does it (in
+            // 3.52: the player never asks the TV for a refresh rate itself; MainActivity.matchRefreshRate does it (in
             // full screen, as a channel starts, 59.94 and 60 counting as the same). The player's own request (on in
-            // full screen until 3.51) went from e.g. 59.94 back to nothing on leaving full screen, and the TV went
+            // full screen until 3.52) went from e.g. 59.94 back to nothing on leaving full screen, and the TV went
             // black switching 59.94 -> 60, on some "60 fps" channels and not others.
             videoChangeFrameRateStrategy = C.VIDEO_CHANGE_FRAME_RATE_STRATEGY_OFF
             addListener(object : Player.Listener {

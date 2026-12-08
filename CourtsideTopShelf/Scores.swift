@@ -86,12 +86,15 @@ enum Scores {
     ]
 
     enum Pick {
-        case games(title: String, [ShelfGame])
+        /// One row per section: (title, games).
+        case games([(title: String, games: [ShelfGame])])
         case sports([(name: String, symbol: String, favorite: Bool)])
     }
 
-    /// 3.19 (Sunny): your favourite sports' games when one of them is live; otherwise the live games of the first
-    /// sport (in your order) that has any; otherwise a card per sport to jump straight in.
+    /// 3.51 (Sunny): several rows. Your favourite sports' games first (live, then still to come), then a row for
+    /// each other sport (in your order) with games live right now, like NFL on a Sunday. Nothing live or coming up
+    /// in your favourites and nothing live elsewhere: a card per sport to jump straight in.
+    /// Every league is fetched at once, so the Home screen isn't kept waiting sport by sport.
     static func todaysPick() async -> Pick {
         let prefs = ShelfPrefs.load()
         let hidden = Set(prefs.list("hiddenSports"))
@@ -101,24 +104,26 @@ enum Scores {
         order.removeAll { hidden.contains($0) }
         let favs = Set(prefs.list("favoriteSports"))
         shelfLog.error("CourtsideShelf: favourites \(favs.sorted().joined(separator: ","), privacy: .public) (settings \(prefs.found ? "found" : "not shared yet", privacy: .public))")
-        func leagues(_ sport: String) -> [League] { Self.leagues.filter { $0.sport == sport && !hiddenLeagues.contains($0.id) } }
-        func showing(_ games: [ShelfGame]) -> [ShelfGame] { ordered(games.filter { $0.state != .finished }) }
+        let shown = Set(order)
+        let all = await fetch(leagues.filter { shown.contains($0.sport) && !hiddenLeagues.contains($0.id) })
+        func games(_ sport: String) -> [ShelfGame] {
+            let ids = Set(leagues.filter { $0.sport == sport }.map(\.id))
+            return all.filter { ids.contains(String($0.id.prefix { $0 != "-" })) }
+        }
 
+        var rows: [(title: String, games: [ShelfGame])] = []
         let favSports = order.filter { favs.contains($0) }
-        if !favSports.isEmpty {
-            let games = await fetch(favSports.flatMap(leagues))
-            if games.contains(where: { $0.state == .live }) {
-                return .games(title: favSports.count == 1 ? "Your \(favSports[0].lowercased())" : "Your sports", showing(games))
-            }
+        let favGames = ordered(favSports.flatMap(games).filter { $0.state != .finished })
+        if !favGames.isEmpty {
+            rows.append((favSports.count == 1 ? "Your \(favSports[0].lowercased())" : "Your sports", Array(favGames.prefix(10))))
         }
         for sport in order where !favs.contains(sport) {
-            let list = leagues(sport)
-            guard !list.isEmpty else { continue }
-            let games = await fetch(list)
-            if games.contains(where: { $0.state == .live }) {
-                return .games(title: "Live now: \(sport)", showing(games))
-            }
+            let live = ordered(games(sport).filter { $0.state == .live })
+            guard !live.isEmpty else { continue }
+            rows.append(("Live now: \(sport)", Array(live.prefix(6))))
+            if rows.count == 4 { break }
         }
+        if !rows.isEmpty { return .games(rows) }
         return .sports(order.compactMap { name in
             sports.first { $0.name == name }.map { (name, $0.symbol, favs.contains(name)) }
         })

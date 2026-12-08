@@ -74,8 +74,11 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
-        Release(version: "3.51", date: "2026-12-07", time: "22:40", title: "No black flash leaving full screen", changes: [
+        Release(version: "3.52", date: "2026-12-07", time: "22:50", title: "No black flash leaving full screen", changes: [
             Change(text: "Leaving full screen for the mini player no longer flashes black on some 60 fps channels (ones that are really 59.94). The TV now stays at its refresh rate, as it already did for other channels.", apps: android),
+        ]),
+        Release(version: "3.51", date: "2026-12-07", time: "22:45", title: "More games on the Top Shelf", changes: [
+            Change(text: "The Top Shelf now shows several rows: your favourite sports' games first, then a row for each other sport with games live right now, like NFL football.", apps: tv),
         ]),
         Release(version: "3.50", date: "2026-12-07", time: "22:25", title: "Top Shelf games open full screen", changes: [
             Change(text: "Picking a game on the Top Shelf now plays its first stream full screen. Back from it lands on that stream in the game's list.", apps: tv),
