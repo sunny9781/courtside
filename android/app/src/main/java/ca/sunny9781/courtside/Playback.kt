@@ -655,8 +655,8 @@ object Playback {
     private const val Format_NO_VALUE = androidx.media3.common.Format.NO_VALUE
 
     /**
-     * "60 fps", "59.94 fps", "23.98 fps": the true rate (3.56, Sunny), whole numbers only when it is one. 2.79 to
-     * 3.55 rounded (59.94 showed as 60), which hid the difference between channels.
+     * "60 fps", "59.94 fps", "23.98 fps": the true rate (3.57, Sunny), whole numbers only when it is one. 2.79 to
+     * 3.56 rounded (59.94 showed as 60), which hid the difference between channels.
      */
     fun fpsLabel(fps: Float): String =
         if (kotlin.math.abs(fps - Math.round(fps)) < 0.005f) "${Math.round(fps)} fps" else "%.2f fps".format(java.util.Locale.US, fps)

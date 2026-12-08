@@ -600,8 +600,8 @@ final class PlaybackController: ObservableObject {
     }
     #endif
 
-    /// "60 fps", "59.94 fps", "23.98 fps": the true rate (3.56, Sunny), whole numbers only when it is one. 2.79 to
-    /// 3.55 rounded (59.94 showed as 60), which hid the difference between channels.
+    /// "60 fps", "59.94 fps", "23.98 fps": the true rate (3.57, Sunny), whole numbers only when it is one. 2.79 to
+    /// 3.56 rounded (59.94 showed as 60), which hid the difference between channels.
     static func fpsLabel(_ fps: Double) -> String {
         guard fps > 0 else { return "" }
         if abs(fps - fps.rounded()) < 0.005 { return "\(Int(fps.rounded())) fps" }

@@ -74,8 +74,11 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
-        Release(version: "3.56", date: "2026-12-07", time: "23:59", title: "True frame rates", changes: [
+        Release(version: "3.57", date: "2026-12-08", time: "00:15", title: "True frame rates", changes: [
             Change(text: "Frame rate badges show the true rate again, like 59.94 or 29.97 fps, instead of rounding to 60 or 30, so you can tell those channels apart.", apps: everywhere),
+        ]),
+        Release(version: "3.56", date: "2026-12-07", time: "23:55", title: "Back closes folders in Movies and TV Shows", changes: [
+            Change(text: "Movies and TV Shows: Back closes the folder you're in and lands on it, the same as the Live TV categories. With no folder open, Back works as before.", apps: tvAndroid),
         ]),
         Release(version: "3.55", date: "2026-12-07", time: "23:20", title: "Open side menu names Connections and Version", changes: [
             Change(text: "When the side menu opens, Connections and Version now show their names beside their icons. When an update is out it says so there: Update to (version), then Downloading and Install update.", apps: android),

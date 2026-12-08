@@ -1,5 +1,6 @@
 package ca.sunny9781.courtside
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -47,25 +48,52 @@ private sealed class SideEntry(val key: String) {
     /** 3.8: a thin line between Search and the categories. */
     object Divider : SideEntry("divider")
     /** `depth`: how many folders it's in (each indents it a little more). */
-    class Category(val cat: VodCategory, val depth: Int = 0) : SideEntry(cat.key) { val inFolder get() = depth > 0 }
-    class Folder(val folder: VodGrouping.Row.Folder, val open: Boolean, val depth: Int = 0) : SideEntry(folder.key)
+    /** `parent`: the key of the folder it sits in (null at the top). */
+    class Category(val cat: VodCategory, val depth: Int = 0, val parent: String? = null) : SideEntry(cat.key) { val inFolder get() = depth > 0 }
+    class Folder(val folder: VodGrouping.Row.Folder, val open: Boolean, val depth: Int = 0, val parent: String? = null) : SideEntry(folder.key)
 }
 
 /** The categories as the left panel lists them: New releases, folders (their categories under them when open), the rest. */
 private fun categoryEntries(g: VodGrouping.Result, open: Set<String>): List<SideEntry> = buildList {
     g.top.forEach { add(SideEntry.Category(it)) }
-    fun addRows(rows: List<VodGrouping.Row>, depth: Int) {
+    fun addRows(rows: List<VodGrouping.Row>, depth: Int, parent: String?) {
         for (row in rows) when (row) {
             is VodGrouping.Row.Folder -> {
                 val isOpen = row.key in open
-                add(SideEntry.Folder(row, isOpen, depth))
-                if (isOpen) addRows(row.rows, depth + 1)
+                add(SideEntry.Folder(row, isOpen, depth, parent))
+                if (isOpen) addRows(row.rows, depth + 1, row.key)
             }
-            is VodGrouping.Row.Cat -> add(SideEntry.Category(row.cat, depth))
+            is VodGrouping.Row.Cat -> add(SideEntry.Category(row.cat, depth, parent))
         }
     }
-    addRows(g.rows, 0)
+    addRows(g.rows, 0, null)
 }
+
+/**
+ * 3.54 (Sunny): Back closes folders, like the Live TV categories. On a TV, [focused] is the row you're on: an open
+ * folder closes itself, a row inside a folder closes that folder (and you land on it). On a phone ([focused] null)
+ * the folder you opened last that's still showing closes. Returns the folder closed, or null when none was open.
+ */
+private fun VodStore.closeFolderOnBack(kind: VodKind, focused: String?): String? {
+    val rows = categoryEntries(groupedOf(kind), openFolders)
+    val showing = rows.filterIsInstance<SideEntry.Folder>().filter { it.open }
+    if (showing.isEmpty()) return null
+    val target = if (focused != null) {
+        when (val row = rows.firstOrNull { it.key == focused }) {
+            is SideEntry.Folder -> if (row.open) row.key else row.parent
+            is SideEntry.Category -> row.parent
+            else -> null
+        }
+    } else {
+        val keys = showing.map { it.key }.toSet()
+        openFolders.lastOrNull { it in keys }
+    } ?: return null
+    toggleFolder(target)
+    return target
+}
+
+/** Phones: Back on the categories list closes the folder opened last (true), before it leaves the tab. */
+fun VodStore.closeFolderOnBack(kind: VodKind): Boolean = closeFolderOnBack(kind, null) != null
 
 /**
  * 3.10: holding a category (or a folder) opens the same kind of menu as the EPG's: Favourites, Move to folder (3.22),
@@ -167,6 +195,26 @@ fun MoviesScreen(model: AppModel, kind: VodKind) {
     }
     // Back from the posters: the selected category on the left.
     LaunchedEffect(Unit) { model.focusMoves.collect { m -> if (m == "side") side.focus(vod.selected) } }
+    // 3.54: Back in the categories closes the folder you're in (or on) first, landing on it, like the Live TV
+    // categories; with no folder to close it goes on to the rail as before. (Composed after the shell's handler, so it wins.)
+    var focusedRow by remember(kind) { mutableStateOf<String?>(null) }
+    var refocus by remember { mutableStateOf<String?>(null) }
+    val folderHere = model.sideFocused && model.nowPlaying == null && focusedRow?.let { f ->
+        when (val row = entries.firstOrNull { it.key == f }) {
+            is SideEntry.Folder -> row.open || row.parent != null
+            is SideEntry.Category -> row.parent != null
+            else -> false
+        }
+    } == true
+    BackHandler(enabled = folderHere) {
+        vod.closeFolderOnBack(kind, focusedRow)?.let { refocus = it }
+    }
+    LaunchedEffect(refocus) {
+        val key = refocus ?: return@LaunchedEffect
+        // Wait (briefly) for the folder's rows to go, then land on the folder.
+        for (i in 0 until 30) { if (side.focus(key)) break; delay(20) }
+        refocus = null
+    }
     // Moving through the categories shows each one after a moment (no download for every category you pass).
     var pending by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(pending) {
@@ -197,7 +245,7 @@ fun MoviesScreen(model: AppModel, kind: VodKind) {
                 }
                 if (entry is SideEntry.Folder) {
                     // A folder: select opens or closes it; it never shows posters itself.
-                    TvButton(onClick = { vod.toggleFolder(entry.key) }, onFocus = { pending = null },
+                    TvButton(onClick = { vod.toggleFolder(entry.key) }, onFocus = { pending = null; focusedRow = entry.key },
                         onLongClick = { prompt = holdPrompt(model, entry.folder) },
                         modifier = Modifier.padding(start = 18.dp * entry.depth).fillMaxWidth().tracked(side, entry.key)) { focused ->
                         val color = if (focused) Theme.bg else Theme.text
@@ -226,7 +274,7 @@ fun MoviesScreen(model: AppModel, kind: VodKind) {
                 val cat = (entry as? SideEntry.Category)?.cat
                 val fav = cat != null && vod.isFavourite(cat)
                 TvButton(onClick = { vod.selected = entry.key; vod.detail = null; pending = null },
-                    selected = vod.selected == entry.key, onFocus = { pending = entry.key },
+                    selected = vod.selected == entry.key, onFocus = { pending = entry.key; focusedRow = entry.key },
                     // Hold select on a category: Add to / Remove from Favourites, Hide (3.10, like the EPG).
                     onLongClick = cat?.let { c -> { prompt = holdPrompt(model, c) { next -> prompt = next } } },
                     modifier = Modifier.padding(start = indent).fillMaxWidth().tracked(side, entry.key)) { focused ->

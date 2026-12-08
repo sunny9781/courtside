@@ -160,6 +160,34 @@ struct TVMoviesView: View {
             .padding(.vertical, 20)
             .padding(.leading, 8)
         }
+        // 3.54 (Sunny): Back closes the folder you're in (or on) and lands on it, like the Live TV categories; with
+        // no folder to close it goes on to the tabs as before (TVShell).
+        .onExitCommand(perform: folderToClose.map { key in {
+            vod.toggleFolder(key)
+            Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(60))
+                side = .row(key)
+            }
+        } })
+    }
+
+    /// The folder Back closes: the focused row itself when it's an open folder, else the folder that row sits in.
+    private var folderToClose: String? {
+        guard case .row(let focused) = side else { return nil }
+        func find(_ rows: [VodGrouping.Row], parent: String?) -> String?? {
+            for r in rows {
+                switch r {
+                case .folder(let key, _, let inner):
+                    let open = vod.openFolders.contains(key)
+                    if key == focused { return .some(open ? key : parent) }
+                    if open, let hit = find(inner, parent: key) { return hit }
+                case .cat(let c):
+                    if c.key == focused { return .some(parent) }
+                }
+            }
+            return nil
+        }
+        return find(g.rows, parent: nil) ?? nil
     }
 
     private func sideRow(_ item: SideItem, symbol: String, name: String, selected: Bool) -> some View {
