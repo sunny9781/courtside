@@ -95,6 +95,9 @@ final class TVNav: ObservableObject {
     /// tabs. These ask the screen (or the tabs) to take focus.
     @Published var sideRequest = 0
     @Published var tabsRequest = 0
+    /// 3.46: a Top Shelf card opened this game. Its screen puts focus on its first stream as soon as it has one
+    /// (at launch tvOS otherwise starts on the rail), for 20 seconds so a late channel list can't yank focus later.
+    @Published var shelfGame: (id: String, until: Date)?
 
     enum Zone { case tabs, side, page }
     var zone: Zone { tabsFocused ? .tabs : (sideFocused ? .side : .page) }
@@ -147,6 +150,7 @@ struct TVRootView: View {
             nav.tab = .home
             if League.all.contains(where: { $0.id == leagueID }) { nav.homeSelection = .league(leagueID) }
             nav.homePath = [gameID]
+            nav.shelfGame = (gameID, Date().addingTimeInterval(20))
         }
         // New scores: ask the Home screen to redraw the Top Shelf cards (at most once a minute).
         .onAppear { ShelfShare.update() }

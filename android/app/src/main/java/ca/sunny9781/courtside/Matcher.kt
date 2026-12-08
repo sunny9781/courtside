@@ -599,6 +599,13 @@ object Matcher {
         return progs.any { p -> p.words.any { it in words } && p.words.none { it in other } }
     }
 
+    /** 3.48: the Raptors' Canadian networks (TSN, Sportsnet), as a broadcaster label ("TSN", "Sportsnet (Canada)"). */
+    private fun isRaptorsNetwork(game: Game, network: String): Boolean {
+        if (game.league.id != "nba" || listOf(game.home, game.away).none { it.name.lowercase().contains("raptors") }) return false
+        val n = network.lowercase()
+        return n.startsWith("tsn") || n.startsWith("sportsnet")
+    }
+
     private val states = setOf(
         "AL", "AK", "AZ", "AR", "CA", "CO", "CT", "DE", "DC", "FL", "GA", "HI", "ID", "IL", "IN", "IA", "KS", "KY",
         "LA", "ME", "MD", "MA", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NH", "NJ", "NM", "NY", "NC", "ND", "OH",
@@ -750,6 +757,11 @@ object Matcher {
                         // its guide doesn't name the game (TSN 4K for the Raptors).
                         reasons += "$network: this game is in 4K"
                         score = 2
+                    } else if (isRaptorsNetwork(k.game, network)) {
+                        // 3.48 (Sunny): TSN or Sportsnet showing a Raptors game: their 4K channels go up top under 4K.
+                        reasons += "4K version of $network, which is showing this Raptors game"
+                        score = 2
+                        fourKFeed += cid
                     } else {
                         reasons += "4K version of $network, not confirmed for this game"
                         score = 1
@@ -758,7 +770,7 @@ object Matcher {
                 // A stream whose name or guide names the game is never put away with the local stations.
                 val confirmed = cid in named || cid in inGuide
                 list += StreamMatch(c.channel, reasons.joinToString(" · "), score, q.first, q.second, cid in recent,
-                    !confirmed && isLocal(c.channel), score == 1, countryOf(c.channel))
+                    !confirmed && cid !in fourKFeed && isLocal(c.channel), score == 1, countryOf(c.channel))
             }
             result[id] = list.sortedWith(Comparator { a, b ->
                 when {

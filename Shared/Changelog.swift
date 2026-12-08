@@ -74,8 +74,12 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
-        Release(version: "3.47", date: "2026-12-07", time: "21:40", title: "4K feeds kept on scheduled games", changes: [
+        Release(version: "3.48", date: "2026-12-07", time: "21:45", title: "TSN 4K at the top for Raptors games", changes: [
+            Change(text: "On a Raptors game that TSN or Sportsnet is showing, their 4K channels now sit in the 4K section at the top instead of folded away under local and likely channels, unless the 4K channel's guide shows another sport.", apps: all),
             Change(text: "TSN 4K and Sportsnet 4K channels stay on a game that's on the network's 4K schedule (like Raptors home games), even when the 4K channel's guide shows something else.", apps: all),
+        ]),
+        Release(version: "3.47", date: "2026-12-07", time: "21:10", title: "Top Shelf opens on the game's streams", changes: [
+            Change(text: "Opening a game from its Top Shelf score card now lands on the game's first stream, playing in the corner, instead of the menu on the left.", apps: tv),
         ]),
         Release(version: "3.46", date: "2026-12-07", time: "21:10", title: "Other sports off a game's streams, take two", changes: [
             Change(text: "A game's streams now check what each channel is showing right now (or at the start, for a game later on), so a channel showing another sport is left out even when something else was on before it, like 4K Sky Sports channels showing NFL football during a Heat v Pacers NBA game.", apps: all),

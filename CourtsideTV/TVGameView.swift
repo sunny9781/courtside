@@ -57,6 +57,22 @@ struct TVGameView: View {
         model.pick(match.channel, gameTitle: game.title, lineup: current.map(\.channel))
     }
 
+    /// The stream focus lands on: the one playing in the corner, else the first that isn't 4K.
+    private var landingStream: Int? { previewChannel?.id ?? main.firstToPlay(model.measuredQuality)?.channel.id }
+
+    private var fromShelf: Bool {
+        guard let shelf = nav.shelfGame else { return false }
+        return shelf.id == gameID && shelf.until > Date()
+    }
+
+    /// Opening a game plays its first stream that isn't 4K in the player, unless one of its streams already is
+    /// or another stream is playing (2.37: press a stream to replace it, hold it for Watch alongside).
+    private func pinFirst() {
+        if previewChannel == nil, model.pinned == nil, model.nowPlaying == nil, let first = main.firstToPlay(model.measuredQuality), let game {
+            model.pin(first.channel, gameTitle: game.title, lineup: main.map(\.channel))
+        }
+    }
+
     var body: some View {
         HStack(alignment: .top, spacing: TVLayout.playerGap) {
             if let game {
@@ -76,14 +92,22 @@ struct TVGameView: View {
             }
         }
         .padding(.trailing, TVLayout.margin)
-        .defaultFocus($focusedStream, previewChannel?.id ?? main.firstToPlay(model.measuredQuality)?.channel.id)
-        .onAppear {
-            // Opening a game plays its first stream that isn't 4K in the player, unless one of its streams already is
-            // or another stream is playing (2.37: press a stream to replace it, hold it for Watch alongside).
-            if previewChannel == nil, model.pinned == nil, model.nowPlaying == nil, let first = main.firstToPlay(model.measuredQuality), let game {
-                model.pin(first.channel, gameTitle: game.title, lineup: main.map(\.channel))
+        .defaultFocus($focusedStream, landingStream)
+        .onAppear { pinFirst() }
+        // 3.46: opened from a Top Shelf card. tvOS starts on the rail when the app launches, and the streams may still
+        // be loading: once the first one is here, play it in the corner (as opening the game does) and focus it.
+        .task(id: fromShelf ? landingStream : nil) {
+            guard fromShelf, let id = landingStream else { return }
+            pinFirst()
+            for _ in 0..<20 {
+                focusedStream = id
+                try? await Task.sleep(for: .milliseconds(100))
+                guard !Task.isCancelled else { return }
+                if focusedStream == id { break }
             }
+            if nav.shelfGame?.id == gameID { nav.shelfGame = nil }
         }
+        .onDisappear { if nav.shelfGame?.id == gameID { nav.shelfGame = nil } }
         // Moving through the categories shows one's streams once you stop on it (a quarter second, 2.28), like the
         // EPG; moving right into the streams shows it at once.
         .onChange(of: focusedCategory) { old, new in
