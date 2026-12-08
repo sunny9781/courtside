@@ -74,6 +74,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.47", date: "2026-12-07", time: "21:40", title: "4K feeds kept on scheduled games", changes: [
+            Change(text: "TSN 4K and Sportsnet 4K channels stay on a game that's on the network's 4K schedule (like Raptors home games), even when the 4K channel's guide shows something else.", apps: all),
+        ]),
         Release(version: "3.46", date: "2026-12-07", time: "21:10", title: "Other sports off a game's streams, take two", changes: [
             Change(text: "A game's streams now check what each channel is showing right now (or at the start, for a game later on), so a channel showing another sport is left out even when something else was on before it, like 4K Sky Sports channels showing NFL football during a Heat v Pacers NBA game.", apps: all),
         ]),

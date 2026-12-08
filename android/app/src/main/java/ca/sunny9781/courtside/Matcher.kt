@@ -713,7 +713,7 @@ object Matcher {
                     if (cid in broadcast) continue
                     val ic = byId[cid] ?: continue
                     if (cid !in named && cid !in inGuide && (aboutOtherSport(ic, k) || isOtherEvent(ic) ||
-                            guideShowsOtherSport(ic.channel, k, guide))) continue
+                            (!is4KBroadcaster(b.name) && guideShowsOtherSport(ic.channel, k, guide)))) continue
                     // A network named for a country only matches channels for that country (or with no country).
                     val actual = countryOf(ic.channel)
                     if (b.country != null && actual != null && actual != b.country) continue

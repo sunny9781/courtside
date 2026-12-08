@@ -641,7 +641,7 @@ enum Matcher {
                     // A network match doesn't count for a channel clearly about another sport or another game.
                     if !named.contains(cid) && !inGuide.contains(cid)
                         && (aboutOtherSport(indexedChannel, k) || isOtherEvent(indexedChannel)
-                            || guideShowsOtherSport(c, k, guide: guide)) { continue }
+                            || (!is4KBroadcaster(b.name) && guideShowsOtherSport(c, k, guide: guide))) { continue }
                     // A network named for a country only matches channels for that country (or with no country).
                     if let wanted = b.country, let actual = countryOf(c), actual != wanted { continue }
                     if b.confirmed {
