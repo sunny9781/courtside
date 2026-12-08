@@ -126,7 +126,7 @@ struct IOSSettingsView: View {
                 } header: {
                     Text("Playback")
                 } footer: {
-                    Text("USA and Canada streams are tried first when switching. More buffer means fewer stalls but a longer delay behind live. Watch alongside: press and hold a stream, a live game or an EPG channel while something plays, for two streams one under the other; Add in multiview adds up to four.")
+                    Text("USA and Canada streams are tried first when switching. More buffer means fewer stalls but a longer delay behind live. Watch alongside: press and hold a stream, a live game or a Live TV channel while something plays, for two streams one under the other; Add in multiview adds up to four.")
                 }
 
                 }
@@ -156,7 +156,7 @@ struct IOSSettingsView: View {
                 } header: {
                     Text("Adult content")
                 } footer: {
-                    Text("Off: adult categories and channels stay out of the EPG, game streams, search, Movies and TV Shows. On: they show.")
+                    Text("Off: adult categories and channels stay out of Live TV, game streams, search, Movies and TV Shows. On: they show.")
                 }
 
                 // Categories and channels hidden in the EPG.

@@ -194,7 +194,7 @@ struct IOSShell: View {
             IOSEPGView()
                 .refreshStrip()
                 .pinnedPlayerSlot(.epg)
-                .tabItem { Label("EPG", systemImage: "list.bullet.rectangle") }
+                .tabItem { Label("Live TV", systemImage: "list.bullet.rectangle") }
                 .tag(IOSTab.epg)
             if showsVod && vod.hasMovies {
                 IOSMoviesView(kind: .movie)
