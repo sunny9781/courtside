@@ -75,6 +75,11 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.62", date: "2026-12-08", time: "12:20", title: "Arena Night on Mac, films on Chromecast", changes: [
+            Change(text: "The Mac gets the new look too: a deep night background with a purple glow, purple-tinted panels, and an orange-to-pink fill on the sport, league, category or row you've picked. Every screen keeps its layout.", apps: mac),
+            Change(text: "Movies and episodes play on a Chromecast: tap the Cast button on the film player. The film moves to the TV where you were and the controls drive it there; disconnect and it carries on here. Episodes continue on the TV.", apps: ios),
+            Change(text: "Movies and episodes keep playing in Picture in Picture: the new button on the film player, or swipe up to leave the app while one plays. Works for films in mp4, m4v or mov (most providers' films); mkv and avi films play as before, without it.", apps: ios),
+        ]),
         Release(version: "3.61", date: "2026-12-08", time: "11:40", title: "Hide SD streams moved to Hidden", changes: [
             Change(text: "The Hide SD streams switch now lives in Settings › Hidden, next to Adult content, instead of Playback or General.", apps: everywhere),
         ]),

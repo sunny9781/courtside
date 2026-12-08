@@ -46,7 +46,7 @@ struct ShellView: View {
                     .overlay(alignment: .bottom) { RefreshStrip() }
                     .animation(.easeOut(duration: 0.2), value: model.refreshState == nil)
             }
-            .background(Theme.bg)
+            .background(PageBackground())
             .ignoresSafeArea()
 
             if let item = model.nowPlaying {
@@ -415,7 +415,7 @@ struct TopTab: View {
             .padding(.horizontal, 22)
             .frame(height: 46)
             .background(RoundedRectangle(cornerRadius: 12)
-                .fill(selected ? Theme.raised : (hovering ? Theme.card : Color.clear)))
+                .fill(selected ? Theme.selectedFill : AnyShapeStyle(hovering ? Theme.card : Color.clear)))
             .contentShape(RoundedRectangle(cornerRadius: 12))
         }
         .buttonStyle(.plain)

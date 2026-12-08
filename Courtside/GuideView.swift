@@ -645,7 +645,7 @@ struct GuideView: View {
                         .foregroundStyle(Theme.muted)
                         .padding(.horizontal, 12)
                         .frame(width: area - 4, height: rowHeight, alignment: .leading)
-                        .background(RoundedRectangle(cornerRadius: 8).fill(selected ? Theme.raised : Theme.card))
+                        .background(RoundedRectangle(cornerRadius: 8).fill(selected ? Theme.selectedFill : AnyShapeStyle(Theme.card)))
                         .contentShape(Rectangle())
                         .onTapGesture(count: 2) { watch(channel, list) }
                         .onTapGesture { select(channel) }
