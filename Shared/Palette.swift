@@ -1,10 +1,9 @@
 import SwiftUI
 
 enum Theme {
-    #if os(tvOS) || os(iOS)
-    // Apple TV (3.58), iPhone and iPad (3.60): the "Arena Night" colours (Sunny; same as the Android apps): a deep
-    // night background with a purple glow, purple-tinted solid panels (no blur), and an orange-to-pink fill on what's
-    // picked (plus a glow on what's focused on the TV). The Mac keeps the original colours.
+    // The "Arena Night" colours (Sunny; same as the Android apps): Apple TV 3.58, iPhone and iPad 3.60, Mac 3.62.
+    // A deep night background with a purple glow, purple-tinted solid panels (no blur), and an orange-to-pink fill on
+    // what's picked (plus a glow on what's focused on the TV).
     static let bg = Color(hex: 0x07080D)
     static let sidebar = Color(hex: 0x0E0D18)
     static let card = Color(hex: 0x161527)
@@ -14,17 +13,6 @@ enum Theme {
     static let text = Color(hex: 0xF5F6FA)
     static let soft = Color(hex: 0xD9DBE6)
     static let muted = Color(hex: 0xA9AEC2)
-    #else
-    static let bg = Color(hex: 0x0E1116)
-    static let sidebar = Color(hex: 0x131820)
-    static let card = Color(hex: 0x171B22)
-    static let cardHover = Color(hex: 0x1E242E)
-    static let raised = Color(hex: 0x232A35)
-    static let border = Color(hex: 0x2E3643)
-    static let text = Color(hex: 0xF2F4F7)
-    static let soft = Color(hex: 0xD5DAE2)
-    static let muted = Color(hex: 0x9AA3B2)
-    #endif
     static let accent = Color(hex: 0xFF8A3D)
     static let onAccent = Color(hex: 0x14100C)
     static let matchBG = Color(hex: 0x3A2614)
@@ -37,7 +25,7 @@ enum Theme {
     static let accentPink = Color(hex: 0xFF3D77)
     /// The soft glow around the focused item on Apple TV.
     static let focusGlow = Color(hex: 0xFF4F70).opacity(0.55)
-    /// Something picked (a tab, sport, category, chip) on Apple TV, iPhone and iPad: orange to pink, faint enough for white text.
+    /// Something picked (a tab, sport, category, chip) on every Apple app: orange to pink, faint enough for white text.
     static let selectedFill = AnyShapeStyle(LinearGradient(
         colors: [Color(hex: 0xFF8A3D).opacity(0.35), Color(hex: 0xFF3D77).opacity(0.28)],
         startPoint: .topLeading, endPoint: .bottomTrailing))
@@ -47,7 +35,7 @@ enum Theme {
     }
 }
 
-/// Arena Night (3.58 Apple TV, 3.60 iPhone/iPad): the page background, the night colour with a purple glow from the
+/// Arena Night (3.58 Apple TV, 3.60 iPhone/iPad, 3.62 Mac): the page background, the night colour with a purple glow from the
 /// top right. Solid underneath, so a page drawn over another looks the same.
 struct PageBackground: View {
     var body: some View {

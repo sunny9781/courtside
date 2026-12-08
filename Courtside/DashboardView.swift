@@ -257,7 +257,7 @@ struct DashboardView: View {
                 .padding(.vertical, 1)
                 .background(Capsule().fill(Theme.accent))
         } else if total > 0 {
-            Text("\(total)").foregroundStyle(selected ? Theme.bg.opacity(0.65) : Theme.muted)
+            Text("\(total)").foregroundStyle(selected ? Theme.text.opacity(0.65) : Theme.muted)
         }
     }
 
@@ -384,7 +384,7 @@ struct SportRow: View {
             }
         }
         .background(RoundedRectangle(cornerRadius: 10)
-            .fill(selected ? Theme.raised : (hovering ? Theme.card : Color.clear)))
+            .fill(selected ? Theme.selectedFill : AnyShapeStyle(hovering ? Theme.card : Color.clear)))
         .opacity(dimmed && !selected ? 0.5 : 1)
         .onHover { hovering = $0 }
     }
@@ -430,7 +430,7 @@ struct LeagueRow: View {
             .padding(.trailing, 12)
             .frame(height: 38)
             .background(RoundedRectangle(cornerRadius: 10)
-                .fill(selected ? Theme.raised : (hovering ? Theme.card : Color.clear)))
+                .fill(selected ? Theme.selectedFill : AnyShapeStyle(hovering ? Theme.card : Color.clear)))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

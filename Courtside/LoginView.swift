@@ -23,7 +23,7 @@ struct LoginView: View {
 
     var body: some View {
         ZStack {
-            Theme.bg.ignoresSafeArea()
+            PageBackground()
             HStack(alignment: .center, spacing: 20) {
             VStack(alignment: .leading, spacing: 18) {
                 HStack(spacing: 10) {

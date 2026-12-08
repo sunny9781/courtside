@@ -109,7 +109,7 @@ struct MacMoviesView: View {
             .padding(.leading, 10 + CGFloat(depth) * 16)
             .padding(.trailing, 10)
             .frame(height: 30)
-            .background(RoundedRectangle(cornerRadius: 7).fill(selected ? Theme.raised : .clear))
+            .background(RoundedRectangle(cornerRadius: 7).fill(selected ? Theme.selectedFill : AnyShapeStyle(Color.clear)))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

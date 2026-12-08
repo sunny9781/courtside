@@ -1,6 +1,10 @@
 import Foundation
 import SwiftUI
 import AVFoundation
+#if os(iOS)
+import UIKit
+import AVKit
+#endif
 #if canImport(VLCKitSPM)
 import VLCKitSPM
 #endif
@@ -42,6 +46,25 @@ final class VodPlayerController: ObservableObject {
     /// A seek asked for before the film reported its length.
     private var pendingSeek: Int?
 
+    #if os(iOS) && canImport(VLCKitSPM)
+    // 3.62 (as Android 3.40): on iPhone and iPad, films in a container Apple's player reads (mp4, m4v, mov, m3u8) play
+    // through AVPlayer so they can float in Picture in Picture; the rest (mkv, avi, ts…) stay on VLC, which has none.
+    // If AVPlayer can't play one, it opens again on VLC at the same spot.
+    private let av = AVPlayer()
+    private let avView = FilmAVView()
+    private let vlcView = UIView()
+    private var pip: AVPictureInPictureController?
+    private var pipDelegate: FilmPiPDelegate?
+    private var pipObservation: NSKeyValueObservation?
+    private var forceVLC = false
+    @Published private(set) var usingAV = false
+    @Published private(set) var pipPossible = false
+    @Published private(set) var pipActive = false
+    private(set) var pipStarting = false
+    /// 3.62: the Chromecast's name while the film plays there (the phone's player is stopped meanwhile).
+    @Published private(set) var castingTo: String?
+    #endif
+
     #if canImport(VLCKitSPM)
     private let player = VLCMediaPlayer()
     #else
@@ -57,7 +80,32 @@ final class VodPlayerController: ObservableObject {
         #else
         view.backgroundColor = .black
         #endif
-        #if canImport(VLCKitSPM)
+        #if os(iOS) && canImport(VLCKitSPM)
+        for v in [vlcView, avView] as [UIView] {
+            v.frame = view.bounds
+            v.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+            v.backgroundColor = .black
+            v.isUserInteractionEnabled = false
+            view.addSubview(v)
+        }
+        avView.isHidden = true
+        avView.playerLayer.player = av
+        avView.playerLayer.videoGravity = .resizeAspect
+        player.drawable = vlcView
+        if AVPictureInPictureController.isPictureInPictureSupported(),
+           let pip = AVPictureInPictureController(playerLayer: avView.playerLayer) {
+            let delegate = FilmPiPDelegate(owner: self)
+            pip.delegate = delegate
+            // Swipe up to leave the app while a film plays → it floats.
+            pip.canStartPictureInPictureAutomaticallyFromInline = true
+            pipDelegate = delegate
+            self.pip = pip
+            pipObservation = pip.observe(\.isPictureInPicturePossible, options: [.initial, .new]) { [weak self] c, _ in
+                let possible = c.isPictureInPicturePossible
+                Task { @MainActor in self?.pipPossible = possible }
+            }
+        }
+        #elseif canImport(VLCKitSPM)
         player.drawable = view
         #else
         layer.player = player
@@ -78,6 +126,11 @@ final class VodPlayerController: ObservableObject {
         play = p
         episode = p.episode
         reopened = false
+        #if os(iOS) && canImport(VLCKitSPM)
+        forceVLC = false
+        // A Chromecast already connected: the film goes straight to the TV.
+        if CastManager.shared.isCasting { position = p.startAt; sendToCast(); return }
+        #endif
         start(p.url, at: p.startAt)
     }
 
@@ -91,6 +144,22 @@ final class VodPlayerController: ObservableObject {
         duration = 0
         resolution = ""
         audioTracks = []; subtitleTracks = []
+        #if os(iOS) && canImport(VLCKitSPM)
+        usingAV = !forceVLC && Self.avPlays(u)
+        avView.isHidden = !usingAV
+        vlcView.isHidden = usingAV
+        if usingAV {
+            if player.media != nil { player.stop(); player.media = nil }
+            try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .moviePlayback)
+            try? AVAudioSession.sharedInstance().setActive(true)
+            av.replaceCurrentItem(with: AVPlayerItem(url: u))
+            if ms > 0 { av.seek(to: CMTime(value: CMTimeValue(ms), timescale: 1000)) }
+            av.play()
+            startTimer()
+            return
+        }
+        av.replaceCurrentItem(with: nil)
+        #endif
         #if canImport(VLCKitSPM)
         let media = VLCMedia(url: u)
         media.addOption(":network-caching=3000")
@@ -102,6 +171,10 @@ final class VodPlayerController: ObservableObject {
         if ms > 0 { player.seek(to: CMTime(value: CMTimeValue(ms), timescale: 1000)) }
         player.play()
         #endif
+        startTimer()
+    }
+
+    private func startTimer() {
         timer?.invalidate()
         timer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.tick() }
@@ -110,6 +183,10 @@ final class VodPlayerController: ObservableObject {
 
     private func tick() {
         guard play != nil else { return }
+        #if os(iOS) && canImport(VLCKitSPM)
+        if castingTo != nil { castTick(); return }
+        if usingAV { avTick(); return }
+        #endif
         #if canImport(VLCKitSPM)
         let state = player.state
         let t = Int(player.time.intValue)
@@ -172,6 +249,15 @@ final class VodPlayerController: ObservableObject {
 
     /// One reopen at the same spot, then a message (like Android).
     private func failedToPlay() {
+        #if os(iOS) && canImport(VLCKitSPM)
+        if usingAV, let url {
+            // Apple's player can't read this one: VLC plays it (no Picture in Picture then).
+            ConnLog.add("Film: AVPlayer couldn't play it; using VLC")
+            forceVLC = true
+            start(url, at: position)
+            return
+        }
+        #endif
         guard let url, !reopened else {
             timer?.invalidate()
             buffering = false
@@ -196,6 +282,10 @@ final class VodPlayerController: ObservableObject {
         episode = e
         reopened = false
         VodStore.shared.playing = nextPlay
+        #if os(iOS) && canImport(VLCKitSPM)
+        forceVLC = false
+        if castingTo != nil { position = 0; sendToCast(); return }
+        #endif
         start(u, at: 0)
     }
 
@@ -209,6 +299,13 @@ final class VodPlayerController: ObservableObject {
     // MARK: Controls
 
     func togglePause() {
+        #if os(iOS) && canImport(VLCKitSPM)
+        if castingTo != nil { CastManager.shared.filmTogglePause(); return }
+        if usingAV {
+            if av.timeControlStatus == .paused { av.play() } else { av.pause(); save() }
+            return
+        }
+        #endif
         #if canImport(VLCKitSPM)
         if player.isPlaying { player.pause(); save() } else { player.play() }
         #else
@@ -217,6 +314,10 @@ final class VodPlayerController: ObservableObject {
     }
 
     func pause() {
+        #if os(iOS) && canImport(VLCKitSPM)
+        if castingTo != nil { save(); return }   // the TV carries on
+        av.pause()
+        #endif
         #if canImport(VLCKitSPM)
         if player.isPlaying { player.pause() }
         #else
@@ -232,8 +333,14 @@ final class VodPlayerController: ObservableObject {
 
     func seek(to ms: Int) {
         let target = max(0, duration > 0 ? min(ms, duration - 2000) : ms)
+        #if os(iOS) && canImport(VLCKitSPM)
+        if castingTo != nil { position = target; CastManager.shared.filmSeek(to: target); return }
+        #endif
         guard started else { pendingSeek = target; return }
         position = target
+        #if os(iOS) && canImport(VLCKitSPM)
+        if usingAV { av.seek(to: CMTime(value: CMTimeValue(target), timescale: 1000)); return }
+        #endif
         #if canImport(VLCKitSPM)
         player.time = VLCTime(int: Int32(clamping: target))
         #else
@@ -242,6 +349,9 @@ final class VodPlayerController: ObservableObject {
     }
 
     func setAudio(_ id: Int32) {
+        #if os(iOS) && canImport(VLCKitSPM)
+        if usingAV { selectAV(.audible, id); audioTrack = id; return }
+        #endif
         #if canImport(VLCKitSPM)
         player.currentAudioTrackIndex = id
         audioTrack = id
@@ -250,6 +360,9 @@ final class VodPlayerController: ObservableObject {
 
     /// -1 turns subtitles off.
     func setSubtitle(_ id: Int32) {
+        #if os(iOS) && canImport(VLCKitSPM)
+        if usingAV { selectAV(.legible, id); subtitleTrack = id; return }
+        #endif
         #if canImport(VLCKitSPM)
         player.currentVideoSubTitleIndex = id
         subtitleTrack = id
@@ -265,6 +378,14 @@ final class VodPlayerController: ObservableObject {
 
     /// Saves where you are and closes the player.
     func close() {
+        #if os(iOS) && canImport(VLCKitSPM)
+        if castingTo != nil {
+            if play != nil { save() }
+            castingTo = nil
+            CastManager.shared.stopFilm()
+        }
+        if pip?.isPictureInPictureActive == true { pip?.stopPictureInPicture() }
+        #endif
         if play != nil, started { save() }
         stopPlayer()
         play = nil
@@ -275,6 +396,9 @@ final class VodPlayerController: ObservableObject {
     private func stopPlayer() {
         timer?.invalidate()
         timer = nil
+        #if os(iOS) && canImport(VLCKitSPM)
+        av.replaceCurrentItem(with: nil)
+        #endif
         #if canImport(VLCKitSPM)
         if player.media != nil {
             player.stop()
@@ -290,6 +414,18 @@ final class VodPlayerController: ObservableObject {
     /// The app went to the background: pause and save (Android's onStop).
     func pauseAndSave() {
         guard play != nil else { return }
+        #if os(iOS) && canImport(VLCKitSPM)
+        if castingTo != nil { save(); return }
+        if usingAV {
+            // 3.62: it may be floating in Picture in Picture (which starts as you swipe up): checked a moment later.
+            save()
+            Task { @MainActor in
+                try? await Task.sleep(for: .seconds(1.5))
+                if !self.pipActive && !self.pipStarting && UIApplication.shared.applicationState == .background { self.pause() }
+            }
+            return
+        }
+        #endif
         pause()
     }
 
@@ -301,6 +437,150 @@ final class VodPlayerController: ObservableObject {
         return out
     }
 }
+
+#if os(iOS) && canImport(VLCKitSPM)
+// MARK: iPhone/iPad: Apple's player, Picture in Picture and Chromecast (3.62)
+
+extension VodPlayerController {
+    /// Containers AVPlayer reads; everything else goes to VLC.
+    static func avPlays(_ u: URL) -> Bool {
+        ["mp4", "m4v", "mov", "m3u8"].contains(u.pathExtension.lowercased())
+    }
+
+    fileprivate func avTick() {
+        guard let item = av.currentItem else { return }
+        let t = av.currentTime().seconds
+        if t.isFinite && t > 0 { position = Int(t * 1000) }
+        let d = item.duration.seconds
+        if d.isFinite && d > 0 { duration = Int(d * 1000) }
+        playing = av.timeControlStatus == .playing
+        buffering = av.timeControlStatus == .waitingToPlayAtSpecifiedRate || item.status == .unknown
+        if item.status == .failed { failedToPlay(); return }
+        if playing && !started {
+            started = true
+            readAVTracks(item)
+            if let s = pendingSeek { pendingSeek = nil; seek(to: s) }
+        }
+        if started && resolution.isEmpty {
+            let size = item.presentationSize
+            if size.height > 0 { resolution = Self.label(width: Int(size.width), height: Int(size.height)) }
+        }
+        if started && duration > 0 && position >= duration - 1000 && av.timeControlStatus == .paused && !pipActive {
+            finished(); return
+        }
+        if Date().timeIntervalSince(lastSaved) >= 10 && started { save() }
+    }
+
+    private func readAVTracks(_ item: AVPlayerItem) {
+        let asset = item.asset
+        Task { @MainActor in
+            let audio = try? await asset.loadMediaSelectionGroup(for: .audible)
+            let subs = try? await asset.loadMediaSelectionGroup(for: .legible)
+            guard av.currentItem === item else { return }
+            audioTracks = (audio?.options ?? []).enumerated().map { Track(id: Int32($0.offset), name: $0.element.displayName) }
+            subtitleTracks = (subs?.options ?? []).enumerated().map { Track(id: Int32($0.offset), name: $0.element.displayName) }
+            if let audio, let on = item.currentMediaSelection.selectedMediaOption(in: audio),
+               let i = audio.options.firstIndex(of: on) { audioTrack = Int32(i) }
+            if let subs, let on = item.currentMediaSelection.selectedMediaOption(in: subs),
+               let i = subs.options.firstIndex(of: on) { subtitleTrack = Int32(i) } else { subtitleTrack = -1 }
+        }
+    }
+
+    fileprivate func selectAV(_ kind: AVMediaCharacteristic, _ id: Int32) {
+        guard let item = av.currentItem else { return }
+        let asset = item.asset
+        Task { @MainActor in
+            guard let group = try? await asset.loadMediaSelectionGroup(for: kind) else { return }
+            let option = id >= 0 && Int(id) < group.options.count ? group.options[Int(id)] : nil
+            item.select(option, in: group)
+        }
+    }
+
+    /// The Picture in Picture button on the film player.
+    func startPictureInPicture() {
+        guard usingAV, let pip, pip.isPictureInPicturePossible else { return }
+        pip.startPictureInPicture()
+    }
+
+    fileprivate func pipChanged(active: Bool, starting: Bool) {
+        pipActive = active
+        pipStarting = starting
+    }
+
+    // MARK: Chromecast
+
+    /// A Chromecast connected (or was already connected when the film opened): the film moves to the TV where you
+    /// were, and the phone's player stops.
+    func sendToCast() {
+        guard let p = play, let name = CastManager.shared.deviceName else { return }
+        let url = p.url   // `play` always holds the episode on screen (finished() moves it on)
+        let at = position
+        if pip?.isPictureInPictureActive == true { pip?.stopPictureInPicture() }
+        timer?.invalidate()
+        #if canImport(VLCKitSPM)
+        if player.media != nil { player.stop(); player.media = nil }
+        #endif
+        av.replaceCurrentItem(with: nil)
+        castingTo = name
+        buffering = false
+        failed = nil
+        started = true
+        CastManager.shared.onFilmFinished = { [weak self] in self?.finished() }
+        CastManager.shared.onFilmError = { [weak self] ext in
+            self?.failed = "The Chromecast couldn't play this video (it may not support the \(ext) format)."
+        }
+        CastManager.shared.castFilm(url, title: p.title, subtitle: episode.map { "\($0.label) · \($0.title)" },
+                                    poster: p.item.posterURL, startMs: at)
+        ConnLog.add("Film on Chromecast")
+        startTimer()
+    }
+
+    /// The Chromecast disconnected: the film carries on here from where the TV was.
+    func backFromCast() {
+        guard castingTo != nil, let p = play else { return }
+        castingTo = nil
+        CastManager.shared.onFilmFinished = nil
+        CastManager.shared.onFilmError = nil
+        started = false
+        start(p.url, at: position)
+    }
+
+    fileprivate func castTick() {
+        let cast = CastManager.shared
+        if cast.filmDuration > 0 { duration = cast.filmDuration }
+        position = cast.filmPosition
+        playing = cast.filmPlaying
+        buffering = cast.filmBuffering
+        if Date().timeIntervalSince(lastSaved) >= 10 { save() }
+    }
+}
+
+/// A view whose layer is an AVPlayerLayer (Picture in Picture needs one).
+final class FilmAVView: UIView {
+    override class var layerClass: AnyClass { AVPlayerLayer.self }
+    var playerLayer: AVPlayerLayer { layer as! AVPlayerLayer }
+}
+
+final class FilmPiPDelegate: NSObject, AVPictureInPictureControllerDelegate {
+    weak var owner: VodPlayerController?
+    init(owner: VodPlayerController) { self.owner = owner }
+
+    private func report(_ active: Bool, _ starting: Bool) {
+        Task { @MainActor [weak owner] in owner?.pipChanged(active: active, starting: starting) }
+    }
+    func pictureInPictureControllerWillStartPictureInPicture(_ c: AVPictureInPictureController) { report(false, true) }
+    func pictureInPictureControllerDidStartPictureInPicture(_ c: AVPictureInPictureController) { report(true, false) }
+    func pictureInPictureController(_ c: AVPictureInPictureController, failedToStartPictureInPictureWithError error: Error) {
+        report(false, false)
+    }
+    func pictureInPictureControllerDidStopPictureInPicture(_ c: AVPictureInPictureController) { report(false, false) }
+    func pictureInPictureController(_ c: AVPictureInPictureController,
+                                    restoreUserInterfaceForPictureInPictureStopWithCompletionHandler completionHandler: @escaping (Bool) -> Void) {
+        // The film player is still open under it: going back to the app shows it.
+        completionHandler(true)
+    }
+}
+#endif
 
 #if os(macOS)
 struct VodVideoSurface: NSViewRepresentable {

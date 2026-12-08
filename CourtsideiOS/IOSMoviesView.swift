@@ -326,9 +326,11 @@ struct IOSVodDetail: View {
 }
 
 /// The film player on iPhone and iPad: tap to show or hide the controls; drag along the line to move; back 10 s,
-/// play/pause, forward 30 s; sound and subtitles; next episode; Done saves your place and closes.
+/// play/pause, forward 30 s; sound and subtitles; next episode; Done saves your place and closes. 3.62: Chromecast
+/// (the film moves to the TV) and Picture in Picture (films Apple's player reads: mp4, m4v, mov).
 struct IOSVodPlayerView: View {
     @ObservedObject private var player = VodPlayerController.shared
+    @ObservedObject private var cast = CastManager.shared
     @State private var showControls = true
     @State private var hideTask: Task<Void, Never>?
     @State private var dragging: Double?
@@ -337,6 +339,14 @@ struct IOSVodPlayerView: View {
         ZStack {
             Color.black.ignoresSafeArea()
             VodVideoSurface(view: player.view).ignoresSafeArea()
+            if let tv = player.castingTo {
+                // 3.62: the film plays on the Chromecast; these controls drive it there.
+                VStack(spacing: 12) {
+                    Image(systemName: "tv").font(.system(size: 54))
+                    Text("Playing on \(tv)").font(.title3.weight(.semibold))
+                }
+                .foregroundStyle(.white.opacity(0.85))
+            }
             Color.clear.contentShape(Rectangle()).onTapGesture { toggleControls() }
             if player.buffering && player.failed == nil { ProgressView().tint(.white).scaleEffect(1.4) }
             if let failed = player.failed {
@@ -348,6 +358,11 @@ struct IOSVodPlayerView: View {
         .statusBarHidden()
         .persistentSystemOverlays(.hidden)
         .onAppear { poke() }
+        // 3.62: connecting a Chromecast moves the film to the TV where you were; disconnecting brings it back here.
+        .onChange(of: cast.deviceName) {
+            if cast.deviceName != nil, player.castingTo == nil, player.play != nil { player.sendToCast() }
+            else if cast.deviceName == nil, player.castingTo != nil { player.backFromCast() }
+        }
     }
 
     private var controls: some View {
@@ -359,6 +374,14 @@ struct IOSVodPlayerView: View {
                     if !player.infoChips.isEmpty { Text(player.infoChips.joined(separator: " · ")).font(.caption).opacity(0.7) }
                 }
                 Spacer()
+                CastButton().frame(width: 28, height: 28).padding(10)
+                if player.usingAV && player.pipPossible && player.castingTo == nil {
+                    Button { player.startPictureInPicture() } label: {
+                        Image(systemName: "pip.enter").font(.title3).padding(10)
+                    }
+                    .accessibilityLabel("Picture in Picture")
+                }
+                if player.castingTo == nil {
                 Menu {
                     if player.audioTracks.count > 1 {
                         Section("Sound") {
@@ -381,6 +404,7 @@ struct IOSVodPlayerView: View {
                     }
                 } label: {
                     Image(systemName: "captions.bubble").font(.title3).padding(10)
+                }
                 }
                 Button { player.close() } label: {
                     Text("Done").font(.headline).padding(.horizontal, 14).padding(.vertical, 8)
