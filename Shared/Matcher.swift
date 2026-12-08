@@ -421,6 +421,14 @@ enum Matcher {
         }
     }
 
+    /// 3.48: the Raptors' Canadian networks (TSN, Sportsnet), as a broadcaster label ("TSN", "Sportsnet (Canada)").
+    static func isRaptorsNetwork(_ game: Game, _ network: String) -> Bool {
+        guard game.league.id == "nba",
+              [game.home, game.away].contains(where: { $0.name.lowercased().contains("raptors") }) else { return false }
+        let n = network.lowercased()
+        return n.hasPrefix("tsn") || n.hasPrefix("sportsnet")
+    }
+
     // MARK: Local affiliates
 
     private static let states: Set<String> = [
@@ -641,7 +649,7 @@ enum Matcher {
                     // A network match doesn't count for a channel clearly about another sport or another game.
                     if !named.contains(cid) && !inGuide.contains(cid)
                         && (aboutOtherSport(indexedChannel, k) || isOtherEvent(indexedChannel)
-                            || guideShowsOtherSport(c, k, guide: guide)) { continue }
+                            || (!is4KBroadcaster(b.name) && guideShowsOtherSport(c, k, guide: guide))) { continue }
                     // A network named for a country only matches channels for that country (or with no country).
                     if let wanted = b.country, let actual = countryOf(c), actual != wanted { continue }
                     if b.confirmed {
@@ -682,6 +690,11 @@ enum Matcher {
                         // its guide doesn't name the game (TSN 4K for the Raptors).
                         reasons = ["\(network): this game is in 4K"]
                         score = 2
+                    } else if isRaptorsNetwork(k.game, network) {
+                        // 3.48 (Sunny): TSN or Sportsnet showing a Raptors game: their 4K channels go up top under 4K.
+                        reasons = ["4K version of \(network), which is showing this Raptors game"]
+                        score = 2
+                        fourKFeed.insert(cid)
                     } else {
                         reasons = ["4K version of \(network), not confirmed for this game"]
                         score = 1
@@ -690,7 +703,8 @@ enum Matcher {
                 list.append(StreamMatch(channel: c.channel, reason: reasons.joined(separator: " · "), score: score,
                                         quality: q.label, qualityRank: q.rank, recent: recent.contains(cid),
                                         // Named by its channel name or guide: never put away with the locals.
-                                        local: !named.contains(cid) && !inGuide.contains(cid) && isLocal(c.channel),
+                                        local: !named.contains(cid) && !inGuide.contains(cid) && !fourKFeed.contains(cid)
+                                            && isLocal(c.channel),
                                         likelyOnly: score == 1,
                                         country: countryOf(c.channel)))
             }
