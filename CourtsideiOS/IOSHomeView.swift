@@ -85,7 +85,7 @@ struct IOSSportSidebar: View {
                 }
             }
         }
-        .listRowBackground(selected ? Theme.selectedFill : AnyShapeStyle(Color.clear))
+        .listRowBackground(Rectangle().fill(selected ? Theme.selectedFill : AnyShapeStyle(Color.clear)))
     }
 }
 
