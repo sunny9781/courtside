@@ -74,8 +74,11 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
-        Release(version: "3.58", date: "2026-12-08", time: "00:35", title: "Arena Night colours on the TV", changes: [
+        Release(version: "3.59", date: "2026-12-08", time: "00:35", title: "Arena Night colours on the TV", changes: [
             Change(text: "A new look on the TV: a deep night background with a purple glow, purple-tinted panels, an orange-to-pink highlight on the tab, sport or category you're on, and a soft glow around whatever has focus. Every screen keeps its layout.", apps: tvAndroid),
+        ]),
+        Release(version: "3.58", date: "2026-12-08", time: "00:25", title: "Side menu Connections and Version lined up", changes: [
+            Change(text: "In the open side menu, Connections and Version now line up with the tabs above them: icons in one column, names in another.", apps: tvAndroid),
         ]),
         Release(version: "3.57", date: "2026-12-08", time: "00:15", title: "True frame rates", changes: [
             Change(text: "Frame rate badges show the true rate again, like 59.94 or 29.97 fps, instead of rounding to 60 or 30, so you can tell those channels apart.", apps: everywhere),
@@ -319,14 +322,14 @@ enum Changelog {
             Change(text: "Out of sight, the app gives memory back when Android asks: logos held in memory and guide programmes that ended hours ago, so it's less likely to be closed.", apps: android),
         ]),
         Release(version: "2.98", date: "2026-12-04", time: "20:45", title: "Smooth exit from multiview", changes: [
-            Change(text: "Leaving multiview with the second tile's sound no longer drops the sound and reconnects: that stream keeps playing full screen while the player opens it underneath, then the player takes over without a gap.", apps: [.tv, .android]),
+            Change(text: "Leaving multiview with the second tile's sound no longer drops the sound and reconnects: that stream keeps playing full screen while the player opens it underneath, then the player takes over without a gap.", apps: tvAndroid),
             Change(text: "Leaving multiview with the second tile's sound no longer drops the sound and reconnects: that stream keeps playing while the player opens it underneath, then the player takes over without a gap.", apps: [.mac, .ios]),
         ], titleApps: [.mac, .tv, .ios, .android]),
         Release(version: "2.97", date: "2026-12-04", time: "20:30", title: "Multiview on iPhone", changes: [
             Change(text: "Watch two streams at once, one under the other: while something plays, press and hold another stream, a live game or an EPG channel and pick Watch alongside. Tap a tile for its sound, press and hold one to swap its stream, pick another game or remove it, and Done keeps the one with the sound playing at the top. Needs a free connection; Settings › Playback can turn it off.", apps: ios),
         ]),
         Release(version: "2.96", date: "2026-12-04", time: "17:00", title: "Sign in with an M3U playlist", changes: [
-            Change(text: "Sign in, Add account and the phone setup page now offer M3U playlist besides Xtream Codes: a playlist address and an optional XMLTV guide address (left empty, the guide the playlist names is used). An M3U account is saved and switched like any other.", apps: [.tv, .android]),
+            Change(text: "Sign in, Add account and the phone setup page now offer M3U playlist besides Xtream Codes: a playlist address and an optional XMLTV guide address (left empty, the guide the playlist names is used). An M3U account is saved and switched like any other.", apps: tvAndroid),
             Change(text: "Sign in and Add account now offer M3U playlist besides Xtream Codes: a playlist address and an optional XMLTV guide address (left empty, the guide the playlist names is used). An M3U account is saved and switched like any other.", apps: [.mac, .ios]),
             Change(text: "Games, the EPG and favourites work from the playlist's channels and guide. M3U playlists don't report connections or an expiry date, so those aren't shown for them.", apps: everywhere),
         ], titleApps: [.mac, .tv, .ios, .android]),
@@ -434,7 +437,7 @@ enum Changelog {
             Change(text: "The demo login (demo / demo / demo) now has invented games with live scores on its demo channels, so you can try game screens without a provider.", apps: android),
         ]),
         Release(version: "2.68", date: "2026-11-29", time: "20:55", title: "Picks go full screen", changes: [
-            Change(text: "With the corner player already playing, picking another stream (on a game screen, in the EPG or a channel sport) opens it full screen instead of swapping the corner player's stream. With nothing playing, the first pick still starts in the corner.", apps: [.tv, .android]),
+            Change(text: "With the corner player already playing, picking another stream (on a game screen, in the EPG or a channel sport) opens it full screen instead of swapping the corner player's stream. With nothing playing, the first pick still starts in the corner.", apps: tvAndroid),
         ]),
         Release(version: "2.67", date: "2026-11-29", time: "20:30", title: "Quieter full screen", changes: [
             Change(text: "Full screen: scores and the connection count stop updating, and the pages behind the player stop redrawing, so the stream gets the device to itself. Everything catches up the moment you leave full screen. Multiview keeps updating as before", apps: everywhere),
@@ -445,13 +448,13 @@ enum Changelog {
             Change(text: "EPG: up on the first channel goes to the last one, and down on the last goes back to the first", apps: tvAndroid),
         ]),
         Release(version: "2.66", date: "2026-11-29", time: "20:25", title: "Up to 10 recent streams", changes: [
-            Change(text: "Full screen: the recently watched cards are a bit smaller so 4 fit across, and the row scrolls along with left/right to show up to 10.", apps: [.tv, .android]),
+            Change(text: "Full screen: the recently watched cards are a bit smaller so 4 fit across, and the row scrolls along with left/right to show up to 10.", apps: tvAndroid),
             Change(text: "Full screen: only a click of left or right flips back to the last stream; a swipe on the remote just shows the info bar again.", apps: tv),
-            Change(text: "The update icon at the bottom of the left menu shows the version number when you're up to date, and the update button as before when there's a new version.", apps: [.tv, .android]),
+            Change(text: "The update icon at the bottom of the left menu shows the version number when you're up to date, and the update button as before when there's a new version.", apps: tvAndroid),
         ]),
         Release(version: "2.65", date: "2026-11-29", time: "20:10", title: "Bigger recent streams in full screen", changes: [
-            Change(text: "Full screen: the recently watched cards (centre button) are bigger and show each stream's resolution, HDR, frame rate and sound. The 3 most recent fit across the screen.", apps: [.tv, .android]),
-            Change(text: "Full screen: with nothing showing, left or right flips straight back to the stream you watched just before. Press again to flip back.", apps: [.tv, .android]),
+            Change(text: "Full screen: the recently watched cards (centre button) are bigger and show each stream's resolution, HDR, frame rate and sound. The 3 most recent fit across the screen.", apps: tvAndroid),
+            Change(text: "Full screen: with nothing showing, left or right flips straight back to the stream you watched just before. Press again to flip back.", apps: tvAndroid),
         ]),
         Release(version: "2.64", date: "2026-11-29", time: "19:40", title: "Crash fix", changes: [
             Change(text: "Fixes a crash (\"FocusRequester is not initialized\"): pressing up from the corner player on a page without a left panel tried to move to a panel that wasn't there.", apps: android),
@@ -460,11 +463,11 @@ enum Changelog {
             Change(text: "Raptors home games list TSN 4K and Sportsnet 4K under 4K on the game screen (and show the 4K tag), even when the EPG doesn't name the game", apps: everywhere),
         ]),
         Release(version: "2.62", date: "2026-11-29", time: "19:25", title: "Finished games back with their league", changes: [
-            Change(text: "Finished games are back under their own league (NBA, NCAA…), always after the live and upcoming games, instead of a separate Finished entry at the end of the list. Android's Lite mode still folds them into one row if its Finished games option is on.", apps: [.tv, .android]),
+            Change(text: "Finished games are back under their own league (NBA, NCAA…), always after the live and upcoming games, instead of a separate Finished entry at the end of the list. Android's Lite mode still folds them into one row if its Finished games option is on.", apps: tvAndroid),
         ]),
         Release(version: "2.61", date: "2026-11-29", time: "16:30", title: "Less flicker", changes: [
-            Change(text: "Match frame rate: 59.94 and 60 fps (and 29.97/30, 23.976/24) count as the same, so flipping between channels like those no longer makes the TV go black to switch.", apps: [.tv, .android]),
-            Change(text: "Match frame rate: leaving full screen keeps the TV's refresh rate instead of switching back (one less flicker each time). HDR still switches back on Apple TV.", apps: [.tv, .android]),
+            Change(text: "Match frame rate: 59.94 and 60 fps (and 29.97/30, 23.976/24) count as the same, so flipping between channels like those no longer makes the TV go black to switch.", apps: tvAndroid),
+            Change(text: "Match frame rate: leaving full screen keeps the TV's refresh rate instead of switching back (one less flicker each time). HDR still switches back on Apple TV.", apps: tvAndroid),
         ]),
         Release(version: "2.60", date: "2026-11-29", time: "14:30", title: "No built-in VPN or proxy", changes: [
             Change(text: "Settings › Proxy is gone. To use a VPN, install your VPN provider's app on this device, or set one up on your router.", apps: all),
@@ -550,13 +553,13 @@ enum Changelog {
             Change(text: "Home: a sport's leagues open when you click the sport, not by moving (pressing up on the top sport kept opening them for a moment).", apps: tv)
         ]),
         Release(version: "2.39", date: "2026-11-22", time: "13:18", title: "Watch alongside from the EPG", changes: [
-            Change(text: "EPG: hold select on a channel and pick Watch alongside to watch it beside the stream that's playing (multiview).", apps: [.tv, .android]),
+            Change(text: "EPG: hold select on a channel and pick Watch alongside to watch it beside the stream that's playing (multiview).", apps: tvAndroid),
         ]),
         Release(version: "2.38", date: "2026-11-22", time: "12:35", title: "Side menu: icons only", changes: [
             Change(text: "The side menu is icons only: the highlighted tab no longer pops out with its name, and pressing down from Home goes to EPG again instead of into the sports", apps: tvAndroid),
         ]),
         Release(version: "2.37", date: "2026-11-22", time: "12:27", title: "Game screen keeps your stream", changes: [
-            Change(text: "Opening a game while another stream plays no longer starts one of its streams: press a stream to switch to it, or hold it and pick Watch alongside to watch both.", apps: [.tv, .android]),
+            Change(text: "Opening a game while another stream plays no longer starts one of its streams: press a stream to switch to it, or hold it and pick Watch alongside to watch both.", apps: tvAndroid),
         ]),
         Release(version: "2.36", date: "2026-11-22", time: "12:10", title: "Slimmer side menu", changes: [
             Change(text: "The menu down the left stays icons only, so it no longer covers the player: just the highlighted tab pops out with its name", apps: tvAndroid),
@@ -586,14 +589,14 @@ enum Changelog {
             Change(text: "Back from full screen always returns to the screen you were on (and the stream you watched), instead of sometimes jumping to the Home / EPG / Settings menu on the left.", apps: tv)
         ]),
         Release(version: "2.30", date: "2026-11-21", time: "14:27", title: "Multiview: two games at once", changes: [
-            Change(text: "Multiview: while a stream plays, hold select on a Home score card or a game's stream and pick Watch alongside to watch two games side by side (needs a second free connection).", apps: [.tv, .android]),
-            Change(text: "In multiview, Select gives a tile the sound and makes it big; hold select swaps its stream, picks another game or removes it; Back keeps the game with sound playing on its own.", apps: [.tv, .android]),
-            Change(text: "The app picks the most reliable non-4K stream for each tile and tries the next one once if its first pick never shows a picture.", apps: [.tv, .android]),
-            Change(text: "Settings › Playback: Multiview on or off, and whether Select makes a tile big or only moves the sound.", apps: [.tv, .android]),
+            Change(text: "Multiview: while a stream plays, hold select on a Home score card or a game's stream and pick Watch alongside to watch two games side by side (needs a second free connection).", apps: tvAndroid),
+            Change(text: "In multiview, Select gives a tile the sound and makes it big; hold select swaps its stream, picks another game or removes it; Back keeps the game with sound playing on its own.", apps: tvAndroid),
+            Change(text: "The app picks the most reliable non-4K stream for each tile and tries the next one once if its first pick never shows a picture.", apps: tvAndroid),
+            Change(text: "Settings › Playback: Multiview on or off, and whether Select makes a tile big or only moves the sound.", apps: tvAndroid),
         ]),
         Release(version: "2.29", date: "2026-11-21", time: "13:45", title: "Snappier EPG", changes: [
-            Change(text: "EPG: moving through the categories and groups only redraws the list; the guide redraws once you stop on a new category, so big categories (Sports with 100+ channels) no longer slow it down.", apps: [.tv, .android]),
-            Change(text: "EPG: each category's channels and counts are worked out once when the channels or favourites change, not on every press, and the category you're on is saved when you leave the EPG instead of on every stop.", apps: [.tv, .android]),
+            Change(text: "EPG: moving through the categories and groups only redraws the list; the guide redraws once you stop on a new category, so big categories (Sports with 100+ channels) no longer slow it down.", apps: tvAndroid),
+            Change(text: "EPG: each category's channels and counts are worked out once when the channels or favourites change, not on every press, and the category you're on is saved when you leave the EPG instead of on every stop.", apps: tvAndroid),
             Change(text: "Game screen: moving through the stream categories shows one's streams once you stop on it, like the EPG.", apps: tv),
             Change(text: "EPG guide rows work out their shows once per half hour window instead of on every redraw.", apps: android),
         ]),
@@ -656,7 +659,7 @@ enum Changelog {
             Change(text: "A stream that shows a picture but no sound for 8 seconds (a dead audio feed) gets a No sound tag where the other tags show, and goes to the bottom of its category on the game screen. The tag goes away if the sound comes back on a later play.", apps: everywhere),
         ]),
         Release(version: "2.16", date: "2026-11-20", time: "23:45", title: "Reconnect button", changes: [
-            Change(text: "Full screen: a Reconnect button at the left of the recent streams closes the stream and opens it again, for a feed that's stuck or keeps repeating the same few seconds. On a TV: centre button, left to the first button, centre again.", apps: [.tv, .android]),
+            Change(text: "Full screen: a Reconnect button at the left of the recent streams closes the stream and opens it again, for a feed that's stuck or keeps repeating the same few seconds. On a TV: centre button, left to the first button, centre again.", apps: tvAndroid),
             Change(text: "Full screen: a Reconnect button at the left of the recent streams closes the stream and opens it again, for a feed that's stuck or keeps repeating the same few seconds.", apps: [.mac, .ios]),
         ]),
         Release(version: "2.15", date: "2026-11-20", time: "23:25", title: "HDR and sound count too", changes: [
@@ -701,7 +704,7 @@ enum Changelog {
             Change(text: "If the provider drops a stream that was playing, it opens the same stream again by itself (for up to 2 minutes) instead of stopping with an error.", apps: everywhere),
         ]),
         Release(version: "2.4", date: "2026-11-20", time: "16:45", title: "Flip back to recent streams", changes: [
-            Change(text: "Full screen: the streams you watched before show along the bottom when you press the centre button, most recent on the left. Left and right pick one, the centre button plays it, Back hides them.", apps: [.tv, .android]),
+            Change(text: "Full screen: the streams you watched before show along the bottom when you press the centre button, most recent on the left. Left and right pick one, the centre button plays it, Back hides them.", apps: tvAndroid),
             Change(text: "Full screen: clicking the video (or I) also shows the streams you watched before, most recent on the left. Click one to go back to it, or use Left/Right and Return.", apps: mac),
             Change(text: "Full screen: tapping shows the streams you watched before along the bottom, most recent on the left. Tap one to go back to it.", apps: [.ios, .android]),
             Change(text: "A stream only joins the recent list once it has played for 5 seconds, so flipping past streams doesn't fill it up.", apps: everywhere),
@@ -768,7 +771,7 @@ enum Changelog {
             Change(text: "League chips are always in the same order: All, then the most popular league first (NBA, WNBA, NCAA...), instead of moving around as games go live.", apps: [.tv, .ios, .android]),
             Change(text: "Game screen: a 4K stream whose name or guide names the race or game always shows at the top under 4K, never under Local and likely.", apps: everywhere),
             Change(text: "Switching to the next stream when one stalls is off by default (Settings › Playback turns it back on).", apps: everywhere),
-            Change(text: "Home: no more \"Nothing live or coming up\" or \"Nothing in the next 2 hours\" messages.", apps: [.tv, .android]),
+            Change(text: "Home: no more \"Nothing live or coming up\" or \"Nothing in the next 2 hours\" messages.", apps: tvAndroid),
             Change(text: "Logos are kept once loaded (in memory and on disk), so Home shows them straight away instead of loading them again.", apps: [.mac, .tv, .ios]),
             Change(text: "Scores update every minute only while a game is live or about to start (otherwise every 5 minutes).", apps: [.mac, .tv, .ios]),
             Change(text: "Scores update every minute only while a game is live or about to start (otherwise every 5 minutes), and not at all while the app isn't on screen.", apps: android)
@@ -957,16 +960,16 @@ enum Changelog {
             Change(text: "Lite mode has no live scores: today's games load once when the app opens, with no scores or game clocks, and nothing is fetched or re-matched every minute.", apps: android)
         ]),
         Release(version: "1.63", date: "2026-11-17", time: "14:21", title: "Room above the now-playing bar", changes: [
-            Change(text: "The now-playing bar has the same gap above it as the player has below, so lists scrolling under it don't look squished.", apps: [.tv, .android]),
+            Change(text: "The now-playing bar has the same gap above it as the player has below, so lists scrolling under it don't look squished.", apps: tvAndroid),
             Change(text: "If the app closes unexpectedly, the next start says why, and Settings › General shows the details (kept on the TV only).", apps: android)
         ]),
         Release(version: "1.62", date: "2026-11-17", time: "14:01", title: "Apple TV catches up", changes: [
-            Change(text: "Home: every sport is a list like the EPG, one line per game (status, the teams and scores, the number of streams), under a heading per league. Upcoming games are grey, so live games stand out in white.", apps: [.tv, .android]),
-            Change(text: "What's playing is on one line along the very bottom of the screen, under the player, on every page. Pages scroll under it.", apps: [.tv, .android]),
+            Change(text: "Home: every sport is a list like the EPG, one line per game (status, the teams and scores, the number of streams), under a heading per league. Upcoming games are grey, so live games stand out in white.", apps: tvAndroid),
+            Change(text: "What's playing is on one line along the very bottom of the screen, under the player, on every page. Pages scroll under it.", apps: tvAndroid),
             Change(text: "Hold the select button on a sport on Home, or a category or channel in the EPG, to favourite or hide it. A hidden sport is switched off: no scores fetched and nothing matched for it. Settings › Hidden lists everything hidden to show it again, and replaces Settings › Sports.", apps: tv),
             Change(text: "Hidden sports and leagues are switched off: their scores aren't fetched and nothing is matched for them. Showing one again fetches it straight away.", apps: [.mac, .ios]),
             Change(text: "Full screen: no \"Opening…\" message, and flipping shows the channel only in the bar at the bottom.", apps: tv),
-            Change(text: "Coming up from the games on Home lands on the selected league chip (All, or the league).", apps: [.tv, .android]),
+            Change(text: "Coming up from the games on Home lands on the selected league chip (All, or the league).", apps: tvAndroid),
             Change(text: "The update button checks and installs in one press.", apps: android),
             Change(text: "Holding the select button opens its menu and leaves it open when you let go, so you can choose.", apps: android)
         ], titleApps: [.tv]),
@@ -978,20 +981,20 @@ enum Changelog {
             Change(text: "Hold the select button on a sport on Home, or a category or channel in the EPG, to favourite or hide it. A hidden sport is switched off: no scores fetched and nothing matched for it.", apps: android),
             Change(text: "Settings › Hidden lists everything hidden (sports, categories and channels) to show it again. It replaces Settings › Sports.", apps: android),
             Change(text: "Pressing up from the player goes to the panel above it, not the top bar.", apps: android),
-            Change(text: "Channel names in every guide-style list (EPG, game screens, channel sports on Home) stay on one line, using the width of the screen. Channel sports on Home list their channels under the category they come from.", apps: [.tv, .android]),
+            Change(text: "Channel names in every guide-style list (EPG, game screens, channel sports on Home) stay on one line, using the width of the screen. Channel sports on Home list their channels under the category they come from.", apps: tvAndroid),
             Change(text: "EPG: the channel column is wide enough for long channel names.", apps: mac)
         ], titleApps: android),
         Release(version: "1.60", date: "2026-11-17", time: "11:49", title: "What's playing above the player", changes: [
-            Change(text: "EPG: what's playing (now, its times and progress, and what's next) sits in its own section under the categories, just above the player, so the schedule starts at the top.", apps: [.tv, .android]),
+            Change(text: "EPG: what's playing (now, its times and progress, and what's next) sits in its own section under the categories, just above the player, so the schedule starts at the top.", apps: tvAndroid),
             Change(text: "The EPG shows straight away after an update or reopening, from the saved guide, instead of a few minutes later once today's scores are in.", apps: android)
         ], titleApps: [.tv, .android]),
         Release(version: "1.59", date: "2026-11-17", time: "11:29", title: "Every stream under All", changes: [
-            Change(text: "Game screen: All lists every stream (local and likely channels too), under headings for each group (USA, Local and likely…). Channel names stay on one line, using the space there is.", apps: [.tv, .android]),
+            Change(text: "Game screen: All lists every stream (local and likely channels too), under headings for each group (USA, Local and likely…). Channel names stay on one line, using the space there is.", apps: tvAndroid),
             Change(text: "Home: scrolling through the sports no longer flickers; a sport's games show once you pause on it.", apps: android)
         ], titleApps: [.tv, .android]),
         Release(version: "1.58", date: "2026-11-17", time: "11:00", title: "EPG favourites", changes: [
             Change(text: "EPG favourites: hover a category or channel and click its heart (or right-click it). Favourite channels get their own Favourites list at the top, favourite categories are listed first, and favourite channels come first in their category.", apps: mac),
-            Change(text: "EPG favourites: hold the select button on a category or channel and choose Add to Favourites. Favourite channels get their own Favourites list at the top, favourite categories are listed first, and favourite channels come first in their category.", apps: [.tv, .android]),
+            Change(text: "EPG favourites: hold the select button on a category or channel and choose Add to Favourites. Favourite channels get their own Favourites list at the top, favourite categories are listed first, and favourite channels come first in their category.", apps: tvAndroid),
             Change(text: "EPG favourites: tap the heart on a category or channel. Your favourites sit along the bottom above the filter (categories, a line, then channels), and favourites come first in every list.", apps: ios),
             Change(text: "EPG: swipe from the left edge to go back, like other iPhone apps; the back button is at the top.", apps: ios),
             Change(text: "Switching streams closes the old one first and waits a moment before opening the next, so it never uses a second connection. Flipping quickly through channels only opens the one you stop on.", apps: everywhere),

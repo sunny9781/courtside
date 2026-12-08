@@ -454,7 +454,7 @@ struct TVRail: View {
                         .fixedSize()
                 }
                 .foregroundStyle(versions.newer != nil ? Theme.champion : Theme.muted)
-                .padding(.horizontal, 16)
+                .padding(.horizontal, 22)  // the tab rows' padding (TVRowButtonStyle), so icons and names line up (3.58)
                 .frame(width: openWidth - 24, alignment: .leading)
             } else {
             Group {
@@ -531,7 +531,7 @@ struct TVRail: View {
                 .lineLimit(1)
                 .fixedSize()
                 .foregroundStyle(active >= max ? Theme.accent : Theme.muted)
-                .padding(.horizontal, 16)
+                .padding(.horizontal, 22)  // the tab rows' padding (TVRowButtonStyle), so icons and names line up (3.58)
                 .frame(width: openWidth - 24, alignment: .leading)
             } else if let max = model.account?.maxConnections, max > 0 {
                 let active = model.account?.activeConnections ?? 0

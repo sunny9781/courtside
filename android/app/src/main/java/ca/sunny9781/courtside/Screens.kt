@@ -511,10 +511,12 @@ fun NavRail(model: AppModel) {
             // Open rail (3.55): the icon with what it does, or "Version" and the number when there's nothing new.
             if (open) Row(Modifier.fillMaxWidth().height(32.dp).padding(start = 10.dp), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Icon(if (Updater.downloading != null || busy || Updater.checking) Icons.Filled.HourglassTop
-                    else if (ready != null) Icons.Filled.SystemUpdateAlt
-                    else if (available != null) Icons.Filled.Download
-                    else Icons.Filled.Info, null, tint = color, modifier = Modifier.size(16.dp))
+                Box(Modifier.size(20.dp), contentAlignment = Alignment.Center) {
+                    Icon(if (Updater.downloading != null || busy || Updater.checking) Icons.Filled.HourglassTop
+                        else if (ready != null) Icons.Filled.SystemUpdateAlt
+                        else if (available != null) Icons.Filled.Download
+                        else Icons.Filled.Info, null, tint = color, modifier = Modifier.size(16.dp))
+                }
                 val progress = Updater.downloadProgress
                 val text = when {
                     Updater.downloading != null -> "Downloading" + (progress?.let { " ${(it * 100).toInt()}%" } ?: "…")
@@ -552,10 +554,13 @@ private fun RailStatus(model: AppModel, open: Boolean = false) {
         Column(Modifier.fillMaxWidth().padding(bottom = 4.dp), horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(10.dp)) {
             // Open rail (3.55): "Connections" beside the icon, then the count.
-            if (max > 0 && open) Row(Modifier.fillMaxWidth().padding(start = 18.dp), verticalAlignment = Alignment.CenterVertically,
+            // Lined up with the tabs above (3.58): same start, icon in the tabs' 20 dp box, text at the same spot.
+            if (max > 0 && open) Row(Modifier.fillMaxWidth().padding(start = 10.dp), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 val tint = if (atLimit) Theme.accent else Theme.muted
-                Icon(Icons.Filled.People, null, tint = tint, modifier = Modifier.size(16.dp))
+                Box(Modifier.size(20.dp), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Filled.People, null, tint = tint, modifier = Modifier.size(16.dp))
+                }
                 Label("Connections", size = 13.sp, weight = FontWeight.SemiBold, color = tint, maxLines = 1)
                 Label("$active/$max", size = 13.sp, weight = FontWeight.SemiBold, color = tint, maxLines = 1)
             }
