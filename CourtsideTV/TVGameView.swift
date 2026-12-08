@@ -94,18 +94,14 @@ struct TVGameView: View {
         .padding(.trailing, TVLayout.margin)
         .defaultFocus($focusedStream, landingStream)
         .onAppear { pinFirst() }
-        // 3.46: opened from a Top Shelf card. tvOS starts on the rail when the app launches, and the streams may still
-        // be loading: once the first one is here, play it in the corner (as opening the game does) and focus it.
+        // Opened from a Top Shelf card (3.47, full screen 3.50): once the streams are here (they may still be loading at
+        // launch), play the first one full screen. Back from it lands on that stream in this screen, not the rail.
         .task(id: fromShelf ? landingStream : nil) {
-            guard fromShelf, let id = landingStream else { return }
-            pinFirst()
-            for _ in 0..<20 {
-                focusedStream = id
-                try? await Task.sleep(for: .milliseconds(100))
-                guard !Task.isCancelled else { return }
-                if focusedStream == id { break }
-            }
-            if nav.shelfGame?.id == gameID { nav.shelfGame = nil }
+            guard fromShelf, let id = landingStream, let game else { return }
+            nav.shelfGame = nil
+            guard let channel = previewChannel ?? main.first(where: { $0.channel.id == id })?.channel else { return }
+            focusedStream = id
+            model.play(channel, gameTitle: game.title, lineup: main.map(\.channel))
         }
         .onDisappear { if nav.shelfGame?.id == gameID { nav.shelfGame = nil } }
         // Moving through the categories shows one's streams once you stop on it (a quarter second, 2.28), like the
