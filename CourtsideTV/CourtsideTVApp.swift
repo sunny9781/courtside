@@ -98,6 +98,8 @@ final class TVNav: ObservableObject {
     /// 3.46: a Top Shelf card opened this game. Its screen puts focus on its first stream as soon as it has one
     /// (at launch tvOS otherwise starts on the rail), for 20 seconds so a late channel list can't yank focus later.
     @Published var shelfGame: (id: String, until: Date)?
+    /// 3.48: the app just opened. Home puts focus on its top sport once (tvOS otherwise starts on the rail, opened).
+    var launchFocus = true
 
     enum Zone { case tabs, side, page }
     var zone: Zone { tabsFocused ? .tabs : (sideFocused ? .side : .page) }
