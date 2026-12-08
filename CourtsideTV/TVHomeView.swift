@@ -107,6 +107,18 @@ struct TVHomeView: View {
             // Back from a league: its sport (the sports open out again).
             .onChange(of: nav.sportRequest) { if nav.homePath.isEmpty { sidebarFocus = sidebarTarget } }
             .onDisappear { nav.sideFocused = false; nav.leaguesFocused = false }
+            // 3.48 (Sunny): opening the app lands on the top sport (its games beside it), not the rail. Tried for two
+            // seconds while tvOS settles; a Top Shelf game or the player opening first wins.
+            .task {
+                guard nav.launchFocus else { return }
+                nav.launchFocus = false
+                for _ in 0..<20 {
+                    try? await Task.sleep(for: .milliseconds(100))
+                    guard !Task.isCancelled, nav.tab == .home, nav.homePath.isEmpty, model.nowPlaying == nil else { return }
+                    if sidebarFocus != nil { return }
+                    sidebarFocus = sidebarTarget
+                }
+            }
             .onPreferenceChange(TVFirstGameKey.self) { firstGame = $0 }
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: String.self) { gameID in
@@ -241,6 +253,8 @@ struct TVSportList: View {
     private func followTopSport() {
         guard let auto = autoSport, nav.homeSelection == .sport(auto), Date().timeIntervalSince(openedAt) < 30,
               let first = sports.first, first != auto else { return }
+        // Focus on the sport that was on top moves with it (3.48: the app opens with focus there).
+        if focused.wrappedValue == .sport(auto) { focused.wrappedValue = .sport(first) }
         nav.homeSelection = .sport(first)
         autoSport = first
     }
