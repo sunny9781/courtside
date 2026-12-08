@@ -33,6 +33,8 @@ enum Matcher {
         let triggers: Set<String>
         let from: Date
         let to: Date
+        /// 3.45: the moment a channel's guide is judged at: now for a live game, its start for a later one.
+        let checkAt: Date
     }
 
     static func tokens(_ text: String) -> [String] {
@@ -171,7 +173,7 @@ enum Matcher {
         }
         return GameKey(game: game, away: away, home: home, awayLocation: awayLoc, homeLocation: homeLoc,
                        leagueWords: game.league.keywords, eventAliases: events, conflicts: conflicts,
-                       triggers: triggers, from: from, to: to)
+                       triggers: triggers, from: from, to: to, checkAt: max(now, game.start ?? now))
     }
 
     static func matches(_ hay: [String], _ set: Set<String>, _ key: GameKey) -> Bool {
@@ -392,18 +394,22 @@ enum Matcher {
         return words.subtracting(own).subtracting(key.leagueWords)
     }
 
-    /// 3.45: the guide shows only another sport during the game (Sky Sports Main Event UHD with "NFL Football:
-    /// Cowboys at Seahawks" while the Heat play): a network match doesn't count for that channel.
+    /// 3.45: what the channel's guide shows at the game's time (now for a live game) is another sport, like
+    /// Sky Sports Main Event UHD with "NFL Football: Cowboys at Seahawks" while the Heat play: a network match
+    /// doesn't count for that channel.
     static func guideShowsOtherSport(_ channel: Channel, _ key: GameKey, guide: [String: [Programme]]) -> Bool {
-        let progs = (guide[channel.epgID] ?? []).overlapping(key.from, key.to)
+        guard key.checkAt < key.to else { return false }
+        let progs = (guide[channel.epgID] ?? []).overlapping(key.checkAt, key.checkAt.addingTimeInterval(1))
         guard !progs.isEmpty else { return false }
         let other = otherSportWords(key)
         return progs.allSatisfy { p in p.words.contains { other.contains($0) } }
     }
 
     /// For "usually on" guesses: skip a channel whose guide shows something unrelated during the game.
-    /// 3.45: a programme about another sport ("NFL Football" for an NBA game) doesn't count, though it says "football".
+    /// 3.45: a programme about another sport ("NFL Football" for an NBA game) doesn't count, though it says
+    /// "football", and the channel is skipped when that's what it shows at the game's time.
     private static func guideAllows(_ channel: Channel, _ key: GameKey, guide: [String: [Programme]]) -> Bool {
+        if guideShowsOtherSport(channel, key, guide: guide) { return false }
         let progs = (guide[channel.epgID] ?? []).overlapping(key.from, key.to)
         guard !progs.isEmpty else { return true }
         let sporty: Set<String> = ["live", "football", "soccer", "hockey", "basketball", "baseball", "match", "game",

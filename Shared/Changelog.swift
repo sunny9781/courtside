@@ -74,6 +74,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.46", date: "2026-12-07", time: "21:10", title: "Other sports off a game's streams, take two", changes: [
+            Change(text: "A game's streams now check what each channel is showing right now (or at the start, for a game later on), so a channel showing another sport is left out even when something else was on before it, like 4K Sky Sports channels showing NFL football during a Heat v Pacers NBA game.", apps: all),
+        ]),
         Release(version: "3.45", date: "2026-12-07", time: "20:55", title: "No other sports on a game's streams", changes: [
             Change(text: "A game's streams no longer list channels whose guide shows another sport at that time, like 4K Sky Sports channels showing NFL football on a Heat v Pacers NBA game.", apps: all),
         ]),
