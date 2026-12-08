@@ -119,6 +119,34 @@ final class HDRPlayer: NSObject, KSPlayerLayerDelegate {
         }
     }
 
+    /// 3.53, for the stats panel: "HEVC 10-bit · 1920×1080 · interlaced · 59.94 fps".
+    var videoInfo: String {
+        guard let video = track(.video) else { return "" }
+        let code = video.codecType
+        let chars = String(bytes: [24, 16, 8, 0].map { UInt8((code >> $0) & 0xFF) }, encoding: .ascii) ?? ""
+        var codec: String
+        switch chars {
+        case "avc1", "avc3", "h264": codec = "H.264"
+        case "hvc1", "hev1", "hevc": codec = "HEVC"
+        case "dvh1", "dvhe": codec = "Dolby Vision"
+        case "mp2v": codec = "MPEG-2"
+        case "av01": codec = "AV1"
+        case "vp09": codec = "VP9"
+        default: codec = chars.trimmingCharacters(in: .whitespaces).isEmpty ? "?" : chars
+        }
+        if video.bitDepth > 8 { codec += " \(video.bitDepth)-bit" }
+        let size = video.naturalSize
+        let scan: String
+        switch video.fieldOrder {
+        case .progressive: scan = "progressive"
+        case .tt, .bb, .tb, .bt: scan = "interlaced"
+        default: scan = ""
+        }
+        let fps = video.nominalFrameRate > 0 ? String(format: "%.2f fps", video.nominalFrameRate) : ""
+        return [codec, size.height > 0 ? "\(Int(size.width))×\(Int(size.height))" : "", scan, fps]
+            .filter { !$0.isEmpty }.joined(separator: " · ")
+    }
+
     /// "Stereo", "5.1 Dolby", "5.1 Dolby+", like the VLC path.
     var sound: String? {
         guard let audio = track(.audio) else { return nil }
@@ -201,6 +229,11 @@ final class HDROptions: KSOptions {
     @MainActor
     override func updateVideo(refreshRate: Float, isDovi: Bool, formatDescription: CMFormatDescription) {
         guard refreshRate > 0 else { return }
+        // 3.53: only HDR. A standard-range stream's frame rate is matched like VLC's (DisplayMatcher.match: 59.94 and
+        // 60 count as the same, the Match frame rate switch is obeyed, and leaving full screen keeps the TV's rate).
+        // Passing it here made the TV switch back on every exit from full screen, a black flash on some "60 fps"
+        // channels (really 59.94) and not others.
+        guard isDovi || formatDescription.dynamicRange.isHDR else { return }
         onDisplayCriteria?(AVDisplayCriteria(refreshRate: refreshRate, formatDescription: formatDescription))
     }
 }

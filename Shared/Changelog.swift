@@ -74,8 +74,12 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
-        Release(version: "3.53", date: "2026-12-07", time: "22:55", title: "The EPG tab is now called Live TV", changes: [
+        Release(version: "3.54", date: "2026-12-07", time: "23:10", title: "The EPG tab is now called Live TV", changes: [
             Change(text: "The EPG tab is now called Live TV, in the menu, Tips and Settings.", apps: everywhere),
+        ]),
+        Release(version: "3.53", date: "2026-12-07", time: "23:05", title: "No black flash leaving full screen", changes: [
+            Change(text: "Leaving full screen for the mini player no longer flashes black on some 60 fps channels (ones that are really 59.94). The TV now keeps its refresh rate, as it already did for other channels; only HDR still switches back.", apps: tv),
+            Change(text: "Playback stats panel: a new line for the video itself (H.264 or HEVC, bit depth, exact size, interlaced or not, the exact frame rate) and which player is playing it.", apps: tv),
         ]),
         Release(version: "3.52", date: "2026-12-07", time: "22:50", title: "No black flash leaving full screen, more video stats", changes: [
             Change(text: "Leaving full screen for the mini player no longer flashes black on some 60 fps channels (ones that are really 59.94). The TV now stays at its refresh rate, as it already did for other channels.", apps: android),

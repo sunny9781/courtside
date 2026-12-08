@@ -19,6 +19,9 @@ final class LiveStats: ObservableObject {
     @Published private(set) var stallSeconds = 0
     /// Frames dropped in the last 10 seconds (nil when the player doesn't say).
     @Published private(set) var droppedRecent: Int?
+    /// 3.53: the video as the stream describes it ("HEVC · 1920×1080 · 59.94 fps") and which player plays it, to tell
+    /// apart two channels that both show "1080p 60 fps". Empty until known.
+    @Published var video = ""
 
     private var samples: [(t: Date, bytes: Int64)] = []
     private var dropSamples: [(t: Date, total: Int64)] = []
@@ -28,7 +31,7 @@ final class LiveStats: ObservableObject {
     func reset() {
         samples = []; dropSamples = []; stalls = []
         nowMbps = nil; avgMbps = nil; lowMbps = nil; bufferSeconds = nil
-        stallCount = 0; stallSeconds = 0; droppedRecent = nil
+        stallCount = 0; stallSeconds = 0; droppedRecent = nil; video = ""
     }
 
     /// Every half second while a stream is open. `bytes` and `dropped` are running totals for this stream.
@@ -114,6 +117,10 @@ struct LiveStatsBox: View {
             if let dropped = stats.droppedRecent {
                 Text("Dropped \(dropped) frames in 10 s")
                     .font(.system(size: 15 * scale)).foregroundStyle(dropped > 0 ? amber : .white)
+            }
+            if !stats.video.isEmpty {
+                Text("Video \(stats.video)")
+                    .font(.system(size: 12 * scale)).foregroundStyle(.white.opacity(0.65))
             }
         }
         .monospacedDigit()

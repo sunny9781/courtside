@@ -156,6 +156,10 @@ struct TVPlayerView: View {
         .onAppear {
             // Already playing in the corner: switch now.
             if let criteria = controller.displayCriteria { DisplayMatcher.apply(criteria) }
+            // 3.53: standard range (VLC, or the HDR player playing SDR) whose frame rate was already known.
+            else if matchFrameRate && controller.frameRate > 0 {
+                DisplayMatcher.match(frameRate: controller.frameRate, height: controller.resolution)
+            }
         }
         .onDisappear {
             hideTask?.cancel()

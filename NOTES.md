@@ -34,7 +34,7 @@ Read this at the start of a session. Keep it short and current.
 - Scores still come from ESPN directly during closed testing; plan: move them behind our own small server and switch
   that to a licensed API before production. Full plan: claude.ai project doc `claude/gridlinetv-plan.md`.
 
-## 3.53 EPG tab renamed Live TV (all apps, Sunny 2026-12-08)
+## 3.54 EPG tab renamed Live TV (all apps, Sunny 2026-12-08)
 - Tab label "Live TV" everywhere (Android `Tab.EPG` title, `TVTab.epg` raw value, Mac TopTab, iOS tabItem, Tips group
   titles, Mac Settings panel, settings texts that name the tab). Code names unchanged. The guide download status
   ("Refreshing EPG…", "EPG refreshes after this stream", Mac's "EPG ⟳" button) still says EPG: that's the guide data.
