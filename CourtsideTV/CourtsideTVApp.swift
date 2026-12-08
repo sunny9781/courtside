@@ -22,7 +22,7 @@ struct CourtsideTVApp: App {
 
 enum TVTab: String, CaseIterable, Identifiable {
     case home = "Sports"
-    case epg = "EPG"
+    case epg = "Live TV"
     /// 3.35: films and series, when the account has them (Settings › Movies & Shows can turn them off).
     case movies = "Movies"
     case shows = "TV Shows"

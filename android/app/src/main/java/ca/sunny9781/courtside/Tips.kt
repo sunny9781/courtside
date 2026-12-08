@@ -34,7 +34,7 @@ object Tips {
         Group("Game screen", listOf(
             tip("Hold select on a stream", "Watch alongside the one that's playing (multiview)."),
         )),
-        Group("EPG", listOf(
+        Group("Live TV", listOf(
             tip("Right on a channel", "Moves the guide on half an hour. Hold it to keep going; Left moves it back."),
             tip("Back while scrubbed", "Jumps the guide straight back to now, on the same channel."),
             tip("Up on the first channel", "Jumps to the last one (and Down on the last goes back to the first)."),
@@ -79,7 +79,7 @@ object Tips {
             tip("Pull down", "Downloads the channels and guide again. Tapping \"Updated\" at the top does too."),
             tip("Press and hold a league chip", "Hide that league from Sports. Settings › Hidden brings it back."),
         )),
-        Group("EPG", listOfNotNull(
+        Group("Live TV", listOfNotNull(
             if (tablet) null else tip("Turn the phone sideways", "In a category: the timeline guide."),
             tip("Drag the timeline sideways", "Scrubs through the schedule; Now brings it back."),
         )),

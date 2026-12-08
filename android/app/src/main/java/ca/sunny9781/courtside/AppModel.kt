@@ -23,7 +23,7 @@ import kotlinx.coroutines.withContext
  * account has films / series.
  */
 enum class Tab(val title: String, val short: String = title) {
-    HOME("Sports"), EPG("EPG"), MOVIES("Movies"), SHOWS("TV Shows", "Shows"), SETTINGS("Settings");
+    HOME("Sports"), EPG("Live TV"), MOVIES("Movies"), SHOWS("TV Shows", "Shows"), SETTINGS("Settings");
 
     /** Movies or TV Shows: what that tab lists (null for the others). */
     val vodKind: VodKind? get() = when (this) { MOVIES -> VodKind.MOVIE; SHOWS -> VodKind.SERIES; else -> null }

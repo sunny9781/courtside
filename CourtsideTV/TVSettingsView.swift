@@ -192,10 +192,10 @@ struct TVSettingsView: View {
             let cats = model.hiddenCategoryNames
             let chans = model.hiddenChannelNames
             let films = vod.hidden.sorted { NaturalOrder.less($0.value.lowercased(), $1.value.lowercased()) }
-            toggle("Adult content", detail: "Off (the default) leaves adult categories and channels out of the EPG, game streams, search, Movies and TV Shows. On shows them.", adultBinding)
+            toggle("Adult content", detail: "Off (the default) leaves adult categories and channels out of Live TV, game streams, search, Movies and TV Shows. On shows them.", adultBinding)
                 .padding(.bottom, 14)
             if sports.isEmpty && leagues.isEmpty && cats.isEmpty && chans.isEmpty && films.isEmpty {
-                Text("Nothing is hidden. Hold the select button on a sport or league on the Sports tab, or a category or channel in the EPG, and choose Hide.")
+                Text("Nothing is hidden. Hold the select button on a sport or league on the Sports tab, or a category or channel in Live TV, and choose Hide.")
                     .font(.system(size: 22))
                     .foregroundStyle(Theme.muted)
                     .padding(.horizontal, 22)
@@ -237,7 +237,7 @@ struct TVSettingsView: View {
 
         case .movies:
             toggle("Show Movies and TV Shows",
-                   detail: "Your provider's films and series, in two tabs of their own beside the EPG (only when your account has them).",
+                   detail: "Your provider's films and series, in two tabs of their own beside Live TV (only when your account has them).",
                    $vodTab)
             action(clearedProgress ? "Cleared" : "Clear Continue watching",
                    detail: "Forgets where you stopped in every film and episode on this Apple TV.") {

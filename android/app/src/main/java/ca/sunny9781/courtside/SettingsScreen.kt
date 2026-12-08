@@ -194,7 +194,7 @@ private fun PlaybackSection(model: AppModel) {
 @Composable
 private fun MoviesSection(model: AppModel) {
     val s = model.settings
-    Toggle("Show Movies & Shows", "Your provider's films and series, in two tabs of their own (Movies, TV Shows) beside the EPG.", s.vodTab) { s.vodTab = it }
+    Toggle("Show Movies & Shows", "Your provider's films and series, in two tabs of their own (Movies, TV Shows) beside Live TV.", s.vodTab) { s.vodTab = it }
     var cleared by remember { mutableStateOf(false) }
     Action(if (cleared) "Cleared" else "Clear Continue watching", "Forgets where you stopped in every film and episode on this device.") {
         model.vod.progress.clear(); cleared = true
@@ -318,10 +318,10 @@ private fun Hidden(model: AppModel) {
     val cats = model.hiddenCategoryNames()
     val chans = model.hiddenChannelNames()
     val vodCats = model.vod.hidden.entries.sortedBy { it.value.lowercase() }
-    Toggle("Adult content", "Off (the default) leaves adult categories and channels out of the EPG, game streams, search, Movies and TV Shows. On shows them.",
+    Toggle("Adult content", "Off (the default) leaves adult categories and channels out of Live TV, game streams, search, Movies and TV Shows. On shows them.",
         !s.hideAdultContent) { model.setAdultHidden(!it) }
     if (sports.isEmpty() && leagues.isEmpty() && cats.isEmpty() && chans.isEmpty() && vodCats.isEmpty()) {
-        Label("Nothing is hidden. Hold the select button on a sport or league on the Sports tab, or a category or channel in the EPG, and choose Hide.",
+        Label("Nothing is hidden. Hold the select button on a sport or league on the Sports tab, or a category or channel in Live TV, and choose Hide.",
             size = 13.sp, color = Theme.muted, maxLines = 3, modifier = Modifier.padding(10.dp))
         return
     }
