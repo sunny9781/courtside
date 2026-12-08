@@ -74,7 +74,7 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
-        Release(version: "3.54", date: "2026-12-07", time: "22:59", title: "Back closes folders in Movies and TV Shows", changes: [
+        Release(version: "3.54", date: "2026-12-07", time: "23:10", title: "Back closes folders in Movies and TV Shows", changes: [
             Change(text: "Movies and TV Shows: Back closes the folder you're in and lands on it, the same as the Live TV categories. With no folder open, Back works as before.", apps: tvAndroid),
         ]),
         Release(version: "3.53", date: "2026-12-07", time: "23:05", title: "No black flash leaving full screen", changes: [
