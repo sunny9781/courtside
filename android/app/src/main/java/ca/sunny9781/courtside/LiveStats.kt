@@ -137,8 +137,12 @@ fun LiveStatsBox(modifier: Modifier = Modifier, scale: Float = 1f) {
         // 3.26: what used to be a grey line at the bottom left of TV full screen (2.75), to tell a slow decoder from a
         // slow stream: all the numbers in one place, behind the one Settings switch.
         val hz = (LocalContext.current as? android.app.Activity)?.window?.decorView?.display?.refreshRate ?: 0f
+        // 3.52: the codec, size and exact frame rates, to tell apart two channels that both show "1080p 60 fps".
+        line("Video ${Playback.videoInfo.ifEmpty { "?" }}", 12f, Color.White.copy(alpha = 0.72f))
+        val decoded = if (Playback.decodedFps > 0f) "%.2f".format(Playback.decodedFps) else "…"
+        line("Decoding $decoded fps" + (if (hz > 0) " · screen ${"%.2f".format(hz)} Hz" else ""), 12f,
+            Color.White.copy(alpha = 0.72f))
         line("Decoder ${Playback.decoder.ifEmpty { "?" }}", 12f, Color.White.copy(alpha = 0.72f))
-        if (hz > 0) line("Screen ${"%.2f".format(hz)} Hz", 12f, Color.White.copy(alpha = 0.72f))
         line("Sound ${Playback.audio.ifEmpty { "?" }}: ${Playback.audioDecoder.ifEmpty { "?" }}", 12f, Color.White.copy(alpha = 0.72f))
         line("Sound gaps ${Playback.underrunsRecent} in 10 s", 14f,
             if (Playback.underrunsRecent > 0) amber else Color.White)
