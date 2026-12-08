@@ -74,6 +74,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.47", date: "2026-12-07", time: "21:10", title: "Top Shelf opens on the game's streams", changes: [
+            Change(text: "Opening a game from its Top Shelf score card now lands on the game's first stream, playing in the corner, instead of the menu on the left.", apps: tv),
+        ]),
         Release(version: "3.46", date: "2026-12-07", time: "21:10", title: "Other sports off a game's streams, take two", changes: [
             Change(text: "A game's streams now check what each channel is showing right now (or at the start, for a game later on), so a channel showing another sport is left out even when something else was on before it, like 4K Sky Sports channels showing NFL football during a Heat v Pacers NBA game.", apps: all),
         ]),
