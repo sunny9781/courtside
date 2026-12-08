@@ -153,7 +153,6 @@ class MainActivity : ComponentActivity() {
             }
             // Refresh-rate matching is for TVs only.
             val match = model.settings.matchFrameRate && Device.tv
-            LaunchedEffect(full, match) { Playback.setFullScreen(full, match) }
             // The TV's refresh rate changes only as a channel starts (switching it goes black for a moment), never a
             // few seconds into playback: a channel's frame rate from last time, or the stream's own if it says so
             // straight away. A rate counted while it plays (that takes about 4 seconds) is kept for next time.

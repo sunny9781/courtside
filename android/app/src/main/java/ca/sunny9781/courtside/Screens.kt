@@ -543,7 +543,7 @@ fun PlayerVideo(modifier: Modifier = Modifier) {
         factory = { ctx ->
             // The real video surface (like other IPTV apps): smooth for 4K, and HDR at the right brightness. Whether
             // the TV switches into HDR is up to its own Match content setting; the refresh rate only switches in full
-            // screen (Playback.setFullScreen).
+            // screen (MainActivity.matchRefreshRate).
             (android.view.LayoutInflater.from(ctx).inflate(R.layout.player_surface, null) as PlayerView).apply {
                 useController = false
                 resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
