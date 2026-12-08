@@ -74,6 +74,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.45", date: "2026-12-07", time: "20:55", title: "No other sports on a game's streams", changes: [
+            Change(text: "A game's streams no longer list channels whose guide shows another sport at that time, like 4K Sky Sports channels showing NFL football on a Heat v Pacers NBA game.", apps: all),
+        ]),
         Release(version: "3.44", date: "2026-12-07", time: "18:20", title: "Stalker portal login", changes: [
             Change(text: "Sign in with a Stalker portal (the portal address and MAC address a provider gives for a MAG box): pick Stalker portal on the sign-in or Add account screen, or send it from your phone. Channels and the portal's own guide load as usual; films and series from a portal aren't shown yet. Settings › Account shows part of the MAC and the expiry date.", apps: all),
             Change(text: "In the guide, what's on right now pops out in full colour with a bright title, while shows that are still to come are dimmer and shows that have ended stay as full blocks in grey, so you can see at a glance what's live.", apps: all),
