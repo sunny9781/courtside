@@ -74,6 +74,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.58", date: "2026-12-08", time: "00:35", title: "Arena Night colours on the TV", changes: [
+            Change(text: "A new look on the TV: a deep night background with a purple glow, purple-tinted panels, an orange-to-pink highlight on the tab, sport or category you're on, and a soft glow around whatever has focus. Every screen keeps its layout.", apps: tvAndroid),
+        ]),
         Release(version: "3.57", date: "2026-12-08", time: "00:15", title: "True frame rates", changes: [
             Change(text: "Frame rate badges show the true rate again, like 59.94 or 29.97 fps, instead of rounding to 60 or 30, so you can tell those channels apart.", apps: everywhere),
         ]),

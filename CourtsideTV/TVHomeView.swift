@@ -951,6 +951,7 @@ struct TVCardButtonStyle: ButtonStyle {
                 .padding(.vertical, vertical)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(RoundedRectangle(cornerRadius: 18).fill(focused ? Theme.text : Theme.card))
+                .tvFocusGlow(focused)
                 .scaleEffect(configuration.isPressed ? 0.98 : 1)
                 .animation(.easeOut(duration: 0.15), value: focused)
         }

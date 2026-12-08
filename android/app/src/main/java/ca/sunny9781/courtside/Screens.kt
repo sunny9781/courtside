@@ -40,6 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
@@ -73,7 +74,12 @@ import kotlinx.coroutines.launch
 fun CourtsideApp(model: AppModel) {
     // Phones and tablets: the touch app (like the iPhone app).
     if (!Device.tv) { PhoneApp(model); return }
-    Box(Modifier.fillMaxSize().background(Theme.bg)) {
+    // Arena Night (3.58): the night background with its purple glow behind every TV page (not behind full screen
+    // or multiview, where the video's edges stay dark).
+    Box(Modifier.fillMaxSize().background(Theme.bg).drawWithCache {
+        val brush = Theme.pageBrush(size)
+        onDrawBehind { if (model.nowPlaying == null && !model.multiview) drawRect(brush) }
+    }) {
         when {
             model.credentials == null -> LoginScreen(model)
             model.editingAccount -> LoginScreen(model, model.credentials) { model.editingAccount = false }
@@ -439,7 +445,8 @@ fun NavRail(model: AppModel) {
     }
     // The three tabs in the middle of the screen's height (2.36); the status and the update button at the bottom.
     val open = model.tabsFocused
-    Box(Modifier.width(if (open) RAIL_OPEN else RAIL_WIDTH).fillMaxHeight().background(Theme.bg)
+    // Closed, the rail shows the page background; open, it covers the page it's drawn over.
+    Box(Modifier.width(if (open) RAIL_OPEN else RAIL_WIDTH).fillMaxHeight().background(if (open) Theme.sidebar else Color.Transparent)
         .then(if (open) Modifier.drawBehind {
             drawRect(Theme.border, topLeft = androidx.compose.ui.geometry.Offset(size.width - 1.dp.toPx(), 0f),
                 size = androidx.compose.ui.geometry.Size(1.dp.toPx(), size.height))
@@ -1443,7 +1450,7 @@ fun GameScreen(model: AppModel, gameId: String) {
         else ({ prompt = HoldPrompt(m.channel.name, listOf(
             HoldOption("Watch alongside", Icons.Filled.ViewColumn) { model.watchAlongside(gameId, m) })) })
 
-    Row(Modifier.fillMaxSize().background(Theme.bg).padding(end = Theme.margin).enterAt { rows["s:$previewId"] },
+    Row(Modifier.fillMaxSize().padding(end = Theme.margin).enterAt { rows["s:$previewId"] },
         horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         // Categories, on top of the player.
         LazyColumn(Modifier.width(Theme.playerWidth).fillMaxHeight().padding(bottom = topInset(model)).leftPanel(model)

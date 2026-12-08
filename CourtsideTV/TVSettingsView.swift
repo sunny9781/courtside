@@ -124,12 +124,12 @@ struct TVSettingsView: View {
         .fullScreenCover(isPresented: $editingAccount) {
             TVLoginView(editing: model.credentials) { editingAccount = false }
                 .environmentObject(model)
-                .background(Theme.bg)
+                .background(TVPageBackground())
         }
         .fullScreenCover(isPresented: $addingAccount) {
             TVLoginView(adding: true) { addingAccount = false }
                 .environmentObject(model)
-                .background(Theme.bg)
+                .background(TVPageBackground())
         }
     }
 

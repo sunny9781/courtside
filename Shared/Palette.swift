@@ -1,6 +1,19 @@
 import SwiftUI
 
 enum Theme {
+    #if os(tvOS)
+    // Apple TV: the "Arena Night" colours (3.58, Sunny; same as Android TV): a deep night background with a purple
+    // glow, purple-tinted solid panels (no blur), and an orange-to-pink glow on what's picked or focused.
+    static let bg = Color(hex: 0x07080D)
+    static let sidebar = Color(hex: 0x0E0D18)
+    static let card = Color(hex: 0x161527)
+    static let cardHover = Color(hex: 0x1D1A31)
+    static let raised = Color(hex: 0x241F3A)
+    static let border = Color(hex: 0x332D4D)
+    static let text = Color(hex: 0xF5F6FA)
+    static let soft = Color(hex: 0xD9DBE6)
+    static let muted = Color(hex: 0xA9AEC2)
+    #else
     static let bg = Color(hex: 0x0E1116)
     static let sidebar = Color(hex: 0x131820)
     static let card = Color(hex: 0x171B22)
@@ -10,6 +23,7 @@ enum Theme {
     static let text = Color(hex: 0xF2F4F7)
     static let soft = Color(hex: 0xD5DAE2)
     static let muted = Color(hex: 0x9AA3B2)
+    #endif
     static let accent = Color(hex: 0xFF8A3D)
     static let onAccent = Color(hex: 0x14100C)
     static let matchBG = Color(hex: 0x3A2614)
@@ -18,6 +32,14 @@ enum Theme {
     static let winning = Color(hex: 0x4ADE80)
     static let losing = Color(hex: 0xF87171)
     static let champion = Color(hex: 0xFACC15)
+    /// The other end of the TV's orange-to-pink gradient.
+    static let accentPink = Color(hex: 0xFF3D77)
+    /// The soft glow around the focused item on Apple TV.
+    static let focusGlow = Color(hex: 0xFF4F70).opacity(0.55)
+    /// Something picked (a tab, sport, category) on Apple TV: orange to pink, faint enough for white text.
+    static let selectedFill = AnyShapeStyle(LinearGradient(
+        colors: [Color(hex: 0xFF8A3D).opacity(0.35), Color(hex: 0xFF3D77).opacity(0.28)],
+        startPoint: .topLeading, endPoint: .bottomTrailing))
 
     static func display(_ size: CGFloat) -> Font {
         .system(size: size, weight: .bold)

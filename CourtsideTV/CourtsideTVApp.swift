@@ -127,7 +127,7 @@ struct TVRootView: View {
 
     var body: some View {
         ZStack {
-            Theme.bg.ignoresSafeArea()
+            TVPageBackground()
             if model.credentials == nil {
                 TVLoginView()
             } else {
@@ -482,7 +482,8 @@ struct TVRail: View {
         .padding(.bottom, TVLayout.margin)
         .frame(width: open ? openWidth : TVLayout.rail, alignment: .leading)
         .frame(maxHeight: .infinity, alignment: .top)
-        .background(Theme.bg)
+        // Closed, the rail shows the page background; open, it covers the page it's drawn over.
+        .background(open ? Theme.sidebar : Color.clear)
         .overlay(alignment: .trailing) {
             if open { Rectangle().fill(Theme.border).frame(width: 2) }
         }

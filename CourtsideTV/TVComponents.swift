@@ -46,8 +46,9 @@ struct TVRowButtonStyle: ButtonStyle {
                 .foregroundStyle(focused ? Theme.bg : Theme.text)
                 .background(
                     RoundedRectangle(cornerRadius: 16)
-                        .fill(focused ? Theme.text : (selected ? Theme.raised : Color.clear))
+                        .fill(focused ? AnyShapeStyle(Theme.text) : (selected ? Theme.selectedFill : AnyShapeStyle(Color.clear)))
                 )
+                .tvFocusGlow(focused)
                 // No zoom on the focused row (it pushed the start of the row, a logo or a name, off the left edge).
                 .scaleEffect(configuration.isPressed ? 0.98 : 1)
                 .animation(.easeOut(duration: 0.15), value: focused)
@@ -74,7 +75,8 @@ struct TVTabButtonStyle: ButtonStyle {
                 .padding(.horizontal, 34)
                 .frame(height: 70)
                 .foregroundStyle(focused ? Theme.bg : (selected ? Theme.text : Theme.muted))
-                .background(Capsule().fill(focused ? Theme.text : (selected ? Theme.raised : Color.clear)))
+                .background(Capsule().fill(focused ? AnyShapeStyle(Theme.text) : (selected ? Theme.selectedFill : AnyShapeStyle(Color.clear))))
+                .tvFocusGlow(focused)
                 .scaleEffect(focused ? 1.06 : 1)
                 .animation(.easeOut(duration: 0.15), value: focused)
         }
@@ -99,7 +101,8 @@ struct TVChipButtonStyle: ButtonStyle {
                 .padding(.horizontal, 24)
                 .frame(height: 58)
                 .foregroundStyle(focused ? Theme.bg : (selected ? Theme.text : Theme.soft))
-                .background(Capsule().fill(focused ? Theme.text : (selected ? Theme.raised : Color.clear)))
+                .background(Capsule().fill(focused ? AnyShapeStyle(Theme.text) : (selected ? Theme.selectedFill : AnyShapeStyle(Color.clear))))
+                .tvFocusGlow(focused)
                 .overlay(Capsule().stroke(selected || focused ? Color.clear : Theme.border, lineWidth: 2))
                 .scaleEffect(focused ? 1.06 : 1)
                 .animation(.easeOut(duration: 0.15), value: focused)
@@ -136,6 +139,7 @@ struct TVPillButtonStyle: ButtonStyle {
                 .frame(height: 60)
                 .foregroundStyle(focused ? Theme.bg : Theme.text)
                 .background(Capsule().fill(focused ? Theme.text : Theme.raised))
+                .tvFocusGlow(focused)
                 .scaleEffect(focused ? 1.06 : 1)
                 .animation(.easeOut(duration: 0.15), value: focused)
         }
@@ -363,5 +367,29 @@ extension View {
         onMoveCommand { moved in
             if moved == direction { NotificationCenter.default.post(name: .tvSwitchTab, object: tab) }
         }
+    }
+}
+
+/// Arena Night (3.58): the TV pages' background, the night colour with a purple glow from the top right.
+struct TVPageBackground: View {
+    var body: some View {
+        ZStack {
+            Theme.bg
+            GeometryReader { geo in
+                RadialGradient(stops: [
+                    .init(color: Color(hex: 0x3B1F6B), location: 0),
+                    .init(color: Color(hex: 0x3B1F6B).opacity(0.35), location: 0.5),
+                    .init(color: Color(hex: 0x3B1F6B).opacity(0), location: 1)
+                ], center: UnitPoint(x: 0.88, y: -0.2), startRadius: 0, endRadius: geo.size.width * 0.75)
+            }
+        }
+        .ignoresSafeArea()
+    }
+}
+
+extension View {
+    /// Arena Night (3.58): a soft orange-pink glow around the focused item.
+    func tvFocusGlow(_ focused: Bool) -> some View {
+        shadow(color: focused ? Theme.focusGlow : .clear, radius: focused ? 18 : 0, y: focused ? 8 : 0)
     }
 }
