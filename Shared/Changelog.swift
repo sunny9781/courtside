@@ -74,6 +74,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.51", date: "2026-12-07", time: "22:45", title: "More games on the Top Shelf", changes: [
+            Change(text: "The Top Shelf now shows several rows: your favourite sports' games first, then a row for each other sport with games live right now, like NFL football.", apps: tv),
+        ]),
         Release(version: "3.50", date: "2026-12-07", time: "22:25", title: "Top Shelf games open full screen", changes: [
             Change(text: "Picking a game on the Top Shelf now plays its first stream full screen. Back from it lands on that stream in the game's list.", apps: tv),
         ]),

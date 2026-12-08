@@ -7,8 +7,8 @@ import UIKit
 let shelfLog = Logger(subsystem: "ca.sunny9781.courtside.tv.topshelf", category: "shelf")
 
 /// Courtside's Top Shelf: when its icon is in the top row of the Apple TV Home screen, today's games show above
-/// the icons as score cards (NBA first; NFL, soccer or any live game when there's no NBA). Selecting a card opens
-/// that game in Courtside.
+/// the icons as score cards: a row of your favourite sports' games, then a row for each other sport with live games
+/// (3.51). Selecting a card opens that game in Courtside, full screen.
 ///
 /// Every download has a short time limit, and something always comes back: a card per game, or one
 /// "No scores right now" card (no games, or ESPN can't be reached).
@@ -30,18 +30,16 @@ final class ContentProvider: TVTopShelfContentProvider {
     }
 
     private static func content() async -> TVTopShelfContent {
-        let title: String
-        let all: [ShelfGame]
+        let rows: [(title: String, games: [ShelfGame])]
         switch await Scores.todaysPick() {
         case .sports(let sports):
             shelfLog.error("CourtsideShelf: nothing live, \(sports.count, privacy: .public) sport cards")
             return sportCards(sports)
-        case .games(let t, let g):
-            title = t
-            all = g
+        case .games(let r):
+            rows = r
         }
-        let games = Array(all.prefix(10))
-        shelfLog.error("CourtsideShelf: \(title, privacy: .public) has \(all.count, privacy: .public) games")
+        for row in rows { shelfLog.error("CourtsideShelf: \(row.title, privacy: .public) has \(row.games.count, privacy: .public) games") }
+        let games = rows.flatMap(\.games)
         guard !games.isEmpty else { return message("No scores right now") }
 
         // 3.18: tall score cards (ShelfCard) as data: addresses; the home team's logo (web address) if drawing fails.
@@ -54,33 +52,38 @@ final class ContentProvider: TVTopShelfContentProvider {
             return out
         }
         shelfLog.error("CourtsideShelf: \(logos.count, privacy: .public) of \(logoURLs.count, privacy: .public) logos downloaded")
-        var items: [TVTopShelfSectionedItem] = []
-        for game in games {
-            // 3.2: the identifier carries what the card shows (and the app's build). The Home screen keeps the
-            // cards it last drew and skips new content it thinks is the same ("Skipping content update…
-            // because it is unchanged"); with the bare game id, new scores, start times and fixed cards never
-            // replaced the old ones.
-            let item = TVTopShelfSectionedItem(identifier: identifier(game.id, caption(game)))
-            item.imageShape = .poster
-            item.title = caption(game)
-            if let url = URL(string: "courtside://game/\(game.id)") {
-                item.displayAction = TVTopShelfAction(url: url)
-                item.playAction = TVTopShelfAction(url: url)
-            }
-            if let card = autoreleasepool(invoking: { ShelfCard.dataURL(game, logos: logos) }) {
-                shelfLog.error("CourtsideShelf: card \(caption(game), privacy: .public) drawn (\(card.absoluteString.count / 1024, privacy: .public) KB)")
-                item.setImageURL(card, for: .screenScale1x)
-                item.setImageURL(card, for: .screenScale2x)
-            } else if let logo = logoURL(game) {
-                shelfLog.error("CourtsideShelf: card \(caption(game), privacy: .public) not drawn, using the logo")
-                item.setImageURL(logo, for: .screenScale1x)
-                item.setImageURL(logo, for: .screenScale2x)
-            }
-            items.append(item)
+        // 3.51: a row per section (your sports, then each other sport with live games).
+        var sections: [TVTopShelfItemCollection<TVTopShelfSectionedItem>] = []
+        for row in rows {
+            let section = TVTopShelfItemCollection(items: row.games.map { item($0, logos: logos) })
+            section.title = row.title
+            sections.append(section)
         }
-        let section = TVTopShelfItemCollection(items: items)
-        section.title = title
-        return TVTopShelfSectionedContent(sections: [section])
+        return TVTopShelfSectionedContent(sections: sections)
+    }
+
+    private static func item(_ game: ShelfGame, logos: [URL: UIImage]) -> TVTopShelfSectionedItem {
+        // 3.2: the identifier carries what the card shows (and the app's build). The Home screen keeps the
+        // cards it last drew and skips new content it thinks is the same ("Skipping content update…
+        // because it is unchanged"); with the bare game id, new scores, start times and fixed cards never
+        // replaced the old ones.
+        let item = TVTopShelfSectionedItem(identifier: identifier(game.id, caption(game)))
+        item.imageShape = .poster
+        item.title = caption(game)
+        if let url = URL(string: "courtside://game/\(game.id)") {
+            item.displayAction = TVTopShelfAction(url: url)
+            item.playAction = TVTopShelfAction(url: url)
+        }
+        if let card = autoreleasepool(invoking: { ShelfCard.dataURL(game, logos: logos) }) {
+            shelfLog.error("CourtsideShelf: card \(caption(game), privacy: .public) drawn (\(card.absoluteString.count / 1024, privacy: .public) KB)")
+            item.setImageURL(card, for: .screenScale1x)
+            item.setImageURL(card, for: .screenScale2x)
+        } else if let logo = logoURL(game) {
+            shelfLog.error("CourtsideShelf: card \(caption(game), privacy: .public) not drawn, using the logo")
+            item.setImageURL(logo, for: .screenScale1x)
+            item.setImageURL(logo, for: .screenScale2x)
+        }
+        return item
     }
 
     /// Nothing live (3.19): a card per sport, in your order (favourites starred); each opens that sport on Home.
