@@ -177,7 +177,7 @@ struct SettingsView: View {
             }
 
             panel("Adult content") {
-                setting("Adult content", "Off (the default) leaves adult categories and channels out of the EPG, game streams, search, Movies and TV Shows. On shows them.") {
+                setting("Adult content", "Off (the default) leaves adult categories and channels out of Live TV, game streams, search, Movies and TV Shows. On shows them.") {
                     Toggle("", isOn: adultBinding).toggleStyle(.switch).tint(Theme.accent)
                 }
             }
@@ -187,7 +187,7 @@ struct SettingsView: View {
                 let cats = model.hiddenCategoryNames
                 let chans = model.hiddenChannelNames
                 if cats.isEmpty && chans.isEmpty {
-                    Text("Nothing hidden. Right-click a category or channel in the EPG to hide it.")
+                    Text("Nothing hidden. Right-click a category or channel in Live TV to hide it.")
                         .font(.system(size: 12))
                         .foregroundStyle(Theme.muted)
                 }
@@ -208,7 +208,7 @@ struct SettingsView: View {
 
         case .movies:
             panel("Movies & Shows") {
-                setting("Show Movies and TV Shows", "Your provider's films and series, in two tabs of their own beside the EPG (only when your account has them).") {
+                setting("Show Movies and TV Shows", "Your provider's films and series, in two tabs of their own beside Live TV (only when your account has them).") {
                     Toggle("", isOn: $vodTab).toggleStyle(.switch).labelsHidden()
                 }
                 setting("Continue watching", "Forgets where you stopped in every film and episode on this Mac.") {
@@ -235,14 +235,14 @@ struct SettingsView: View {
                     .frame(width: 260)
                 }
                 toggle("Switch to the next stream when one stalls (USA and Canada first)", $autoSwitch)
-                toggle("Mini player previews (EPG and game screens)", $guidePreview)
+                toggle("Mini player previews (Live TV and game screens)", $guidePreview)
                 toggle("Playback stats on the player (incoming speed, buffer, stalls, dropped frames)", $statsOverlay)
                 engineNote
             }
 
             // 2.44, like the TVs: two streams side by side.
             panel("Multiview") {
-                toggle("Watch alongside (right-click a stream, a game or an EPG channel while something plays)", $multiview)
+                toggle("Watch alongside (right-click a stream, a game or a Live TV channel while something plays)", $multiview)
                 if multiview {
                     setting("Clicking a tile", multiviewSelect == "sound"
                             ? "Moves the sound there; the tiles stay the same size."
@@ -262,7 +262,7 @@ struct SettingsView: View {
             }
 
         case .general:
-            panel("EPG") {
+            panel("Live TV") {
                 setting("Hours to show", "How far ahead the guide goes. Takes effect on the next refresh.") {
                     Picker("", selection: $guideHours) {
                         Text("4").tag(4)

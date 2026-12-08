@@ -114,7 +114,7 @@ struct GameDetailView: View {
                     if current.isEmpty {
                         Banner(text: search.isEmpty
                                ? (model.channels.isEmpty ? "Channels are still loading…"
-                                  : "No channels on your provider matched this game yet. If you know which channel has it, find it in the EPG.")
+                                  : "No channels on your provider matched this game yet. If you know which channel has it, find it in Live TV.")
                                : "No streams match \"\(search)\".",
                                icon: "magnifyingglass")
                     }

@@ -350,7 +350,7 @@ private fun HiddenSection(model: AppModel) {
             }
         }
     }
-    Group("Adult content", footer = "Off: adult categories and channels stay out of the EPG, game streams, search, Movies and TV Shows. On: they show.") {
+    Group("Adult content", footer = "Off: adult categories and channels stay out of Live TV, game streams, search, Movies and TV Shows. On: they show.") {
         Toggle("Adult content", !s.hideAdultContent) { model.setAdultHidden(!it) }
     }
     val cats = model.hiddenCategoryNames()

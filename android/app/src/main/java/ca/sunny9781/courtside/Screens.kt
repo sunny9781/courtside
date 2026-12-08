@@ -475,9 +475,10 @@ fun NavRail(model: AppModel) {
             }
         }
       }
-      // The status and the update button keep the closed rail's width when it opens.
-      Column(Modifier.width(RAIL_WIDTH - 16.dp).align(Alignment.BottomStart), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        RailStatus(model)
+      // The status and the update button: the closed rail's width, or with their names when it opens (3.55, Sunny).
+      Column(Modifier.width(if (open) RAIL_OPEN - 16.dp else RAIL_WIDTH - 16.dp).align(Alignment.BottomStart),
+          verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        RailStatus(model, open)
         // The version is the update button: one click checks for a new version and installs it. When one has
         // already downloaded by itself it shows "Install update".
         // 2.20: "Download update vX" (found, not fetched yet) → "Downloading vX · 40%" → "Install update vX" →
@@ -498,9 +499,26 @@ fun NavRail(model: AppModel) {
         }, onFocus = { focusedItem = "update" },
             background = if (ready != null || available != null) Theme.accent else Color.Transparent,
             modifier = Modifier.fillMaxWidth()) { focused ->
-            Box(Modifier.fillMaxWidth().height(32.dp), contentAlignment = Alignment.Center) {
-                val color = if (focused) Theme.bg else if (ready != null || available != null) Theme.onAccent else Theme.muted
-                val idle = Updater.downloading == null && !busy && ready == null && available == null && !Updater.checking
+            val color = if (focused) Theme.bg else if (ready != null || available != null) Theme.onAccent else Theme.muted
+            val idle = Updater.downloading == null && !busy && ready == null && available == null && !Updater.checking
+            // Open rail (3.55): the icon with what it does, or "Version" and the number when there's nothing new.
+            if (open) Row(Modifier.fillMaxWidth().height(32.dp).padding(start = 10.dp), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Icon(if (Updater.downloading != null || busy || Updater.checking) Icons.Filled.HourglassTop
+                    else if (ready != null) Icons.Filled.SystemUpdateAlt
+                    else if (available != null) Icons.Filled.Download
+                    else Icons.Filled.Info, null, tint = color, modifier = Modifier.size(16.dp))
+                val progress = Updater.downloadProgress
+                val text = when {
+                    Updater.downloading != null -> "Downloading" + (progress?.let { " ${(it * 100).toInt()}%" } ?: "…")
+                    busy || Updater.checking -> "Checking…"
+                    ready != null -> "Install update"
+                    available != null -> "Update to $available"
+                    else -> "Version ${BuildConfig.VERSION_NAME}"
+                }
+                Label(text, size = 13.sp, weight = FontWeight.SemiBold, color = color, maxLines = 1)
+            }
+            else Box(Modifier.fillMaxWidth().height(32.dp), contentAlignment = Alignment.Center) {
                 // 2.66: up to date, the version number (pressing it still checks); an update out, the download icon.
                 if (idle) Label(BuildConfig.VERSION_NAME, size = 10.sp, weight = FontWeight.SemiBold, color = color, maxLines = 1)
                 // 3.13: downloaded by itself → orange with the install icon: one press opens Android's installer.
@@ -518,7 +536,7 @@ fun NavRail(model: AppModel) {
  * the "EPG…" while refreshing, Sunny): the refresh shows in the now-playing bar and Settings › Updates.
  */
 @Composable
-private fun RailStatus(model: AppModel) {
+private fun RailStatus(model: AppModel, open: Boolean = false) {
     val a = model.account
     val max = a?.maxConnections ?: 0
     val active = a?.activeConnections ?: 0
@@ -526,7 +544,15 @@ private fun RailStatus(model: AppModel) {
     run {
         Column(Modifier.fillMaxWidth().padding(bottom = 4.dp), horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            if (max > 0) Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            // Open rail (3.55): "Connections" beside the icon, then the count.
+            if (max > 0 && open) Row(Modifier.fillMaxWidth().padding(start = 18.dp), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                val tint = if (atLimit) Theme.accent else Theme.muted
+                Icon(Icons.Filled.People, null, tint = tint, modifier = Modifier.size(16.dp))
+                Label("Connections", size = 13.sp, weight = FontWeight.SemiBold, color = tint, maxLines = 1)
+                Label("$active/$max", size = 13.sp, weight = FontWeight.SemiBold, color = tint, maxLines = 1)
+            }
+            else if (max > 0) Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Icon(Icons.Filled.People, null, tint = if (atLimit) Theme.accent else Theme.muted, modifier = Modifier.size(15.dp))
                 Label("$active/$max", size = 10.sp, weight = FontWeight.SemiBold, color = if (atLimit) Theme.accent else Theme.muted)
             }

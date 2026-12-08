@@ -55,7 +55,7 @@ enum Tips {
             tip("Hold select on a stream", "Watch alongside the one that's playing (multiview)."),
             tip("Left on the categories", "Back to the games, the same as Back."),
         ]),
-        Group(title: "EPG", tips: [
+        Group(title: "Live TV", tips: [
             tip("Right on a channel", "Moves the guide on half an hour. Hold it to keep going; Left moves it back."),
             tip("Back while scrubbed", "Jumps the guide straight back to now, on the same channel."),
             tip("Up on the first channel", "Jumps to the last one (and Down on the last goes back to the first)."),
@@ -103,7 +103,7 @@ enum Tips {
             tip("Click a stream", "Plays it in the mini player; double-click for full screen."),
             tip("Right-click a stream", "Watch alongside the one that's playing."),
         ]),
-        Group(title: "EPG", tips: [
+        Group(title: "Live TV", tips: [
             tip("Drag the programmes sideways", "Scrubs through the schedule. Two fingers sideways on the trackpad (or Shift + scroll wheel) does it too."),
             tip("← / →", "Moves the guide half an hour at a time. ↑ / ↓ pick a channel, Return plays it."),
             tip("Double-click", "A channel plays it full screen; a game in the guide opens its streams."),
@@ -135,7 +135,7 @@ enum Tips {
             tip("Swipe up to leave the app", "The stream keeps playing in a small floating window (Picture in Picture)."),
         ].compactMap { $0 }),
         Group(title: "Multiview", tips: [
-            tip("Press and hold a stream, a live game or an EPG channel", "While something plays: Watch alongside, two streams one under the other."),
+            tip("Press and hold a stream, a live game or a Live TV channel", "While something plays: Watch alongside, two streams one under the other."),
             tip("Tap a tile", "Gives it the sound."),
             tip("Press and hold a tile", "Another stream of that game, replace it with any live game or channel, add another tile, or remove it."),
             tip("Add (top bar)", "A live game or any channel joins as a new tile (up to 4)."),
@@ -149,7 +149,7 @@ enum Tips {
             tip("Pull down", "Downloads the channels and guide again."),
             tip("Press and hold a league chip", "Hide that league from Sports. Settings › Hidden brings it back."),
         ]),
-        Group(title: "EPG", tips: [
+        Group(title: "Live TV", tips: [
             pad ? nil : tip("Turn the phone sideways", "In a category: the timeline guide. Drag sideways to scrub through the schedule; Now brings it back."),
             tip("Swipe from the left edge", "Goes back."),
         ].compactMap { $0 }),
