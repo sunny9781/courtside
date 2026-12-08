@@ -110,7 +110,15 @@ struct IOSConnectionsPill: View {
     }
 }
 
-/// A filter chip (sports and leagues on Home).
+extension View {
+    /// Arena Night (3.60): a settings form on the night page background instead of the system's grey (rows get
+    /// `Theme.card` from `.listRowBackground`).
+    func arenaForm() -> some View {
+        scrollContentBackground(.hidden).background(PageBackground())
+    }
+}
+
+/// A filter chip (sports and leagues on Home). Selected: the orange-to-pink fill (Arena Night, 3.60).
 struct IOSChip<Label: View>: View {
     let selected: Bool
     let action: () -> Void
@@ -122,8 +130,8 @@ struct IOSChip<Label: View>: View {
                 .font(.subheadline.weight(.semibold))
                 .padding(.horizontal, 14)
                 .frame(height: 36)
-                .foregroundStyle(selected ? Theme.bg : Theme.soft)
-                .background(Capsule().fill(selected ? Theme.text : Theme.card))
+                .foregroundStyle(selected ? Theme.text : Theme.soft)
+                .background(Capsule().fill(selected ? Theme.selectedFill : AnyShapeStyle(Theme.card)))
                 .overlay(Capsule().stroke(selected ? Color.clear : Theme.border, lineWidth: 1))
                 .contentShape(Capsule())
         }

@@ -370,22 +370,8 @@ extension View {
     }
 }
 
-/// Arena Night (3.58): the TV pages' background, the night colour with a purple glow from the top right.
-struct TVPageBackground: View {
-    var body: some View {
-        ZStack {
-            Theme.bg
-            GeometryReader { geo in
-                RadialGradient(stops: [
-                    .init(color: Color(hex: 0x3B1F6B), location: 0),
-                    .init(color: Color(hex: 0x3B1F6B).opacity(0.35), location: 0.5),
-                    .init(color: Color(hex: 0x3B1F6B).opacity(0), location: 1)
-                ], center: UnitPoint(x: 0.88, y: -0.2), startRadius: 0, endRadius: geo.size.width * 0.75)
-            }
-        }
-        .ignoresSafeArea()
-    }
-}
+/// Arena Night (3.58): the TV pages' background (shared with iPhone/iPad since 3.60, Palette.swift).
+typealias TVPageBackground = PageBackground
 
 extension View {
     /// Arena Night (3.58): a soft orange-pink glow around the focused item.

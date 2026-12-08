@@ -27,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -72,7 +73,12 @@ object PhoneUi {
 
 @Composable
 fun PhoneApp(model: AppModel) {
-    Box(Modifier.fillMaxSize().background(Theme.bg)) {
+    // Arena Night (3.60, as on the TV since 3.58): the night background with its purple glow behind every page (not
+    // behind full screen or multiview, where the video's edges stay dark).
+    Box(Modifier.fillMaxSize().background(Theme.bg).drawWithCache {
+        val brush = Theme.pageBrush(size)
+        onDrawBehind { if (model.nowPlaying == null && !model.multiview) drawRect(brush) }
+    }) {
         when {
             model.credentials == null -> PhoneLogin(model)
             model.editingAccount -> PhoneLogin(model, model.credentials) { model.editingAccount = false }
@@ -611,13 +617,14 @@ fun TouchField(hint: String, value: String, onChange: (String) -> Unit, type: Ke
     }
 }
 
-/** A filter chip (sports, leagues, favourites, settings sections): white when selected. */
+/** A filter chip (sports, leagues, favourites, settings sections): the orange-to-pink fill when selected (3.60). */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun TouchChip(selected: Boolean, modifier: Modifier = Modifier, onLongClick: (() -> Unit)? = null, onClick: () -> Unit,
               content: @Composable RowScope.(Color) -> Unit) {
-    val color = if (selected) Theme.bg else Theme.soft
-    Row(modifier.height(36.dp).clip(RoundedCornerShape(18.dp)).background(if (selected) Theme.text else Theme.card)
+    val color = if (selected) Theme.text else Theme.soft
+    Row(modifier.height(36.dp).clip(RoundedCornerShape(18.dp))
+        .then(if (selected) Modifier.background(Theme.selectedBrush) else Modifier.background(Theme.card))
         .border(1.dp, if (selected) Color.Transparent else Theme.border, RoundedCornerShape(18.dp))
         .combinedClickable(onLongClick = onLongClick, onClick = onClick).padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) { content(color) }

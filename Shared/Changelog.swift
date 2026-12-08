@@ -60,6 +60,7 @@ enum Changelog {
     private static let tvIOS: Set<App> = [.tv, .ios]
     private static let android: Set<App> = [.android]
     private static let tvAndroid: Set<App> = [.tv, .android]
+    private static let iosAndroid: Set<App> = [.ios, .android]
     private static let everywhere: Set<App> = [.mac, .tv, .ios, .android]
 
     /// The releases with changes for this app, each holding only this app's changes.
@@ -74,8 +75,10 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
-        Release(version: "3.60", date: "2026-12-08", time: "10:50", title: "Hide SD streams moved to Hidden", changes: [
+        Release(version: "3.61", date: "2026-12-08", time: "11:40", title: "Hide SD streams moved to Hidden", changes: [
             Change(text: "The Hide SD streams switch now lives in Settings › Hidden, next to Adult content, instead of Playback or General.", apps: everywhere),
+        Release(version: "3.60", date: "2026-12-08", time: "10:45", title: "Arena Night colours on phones and tablets", changes: [
+            Change(text: "The TV's new look comes to phones and tablets: a deep night background with a purple glow, purple-tinted panels and settings, and an orange-to-pink fill on the sport, league, category or settings section you've picked. Every screen keeps its layout.", apps: iosAndroid),
         ]),
         Release(version: "3.59", date: "2026-12-08", time: "00:35", title: "Arena Night colours on the TV", changes: [
             Change(text: "A new look on the TV: a deep night background with a purple glow, purple-tinted panels, an orange-to-pink highlight on the tab, sport or category you're on, and a soft glow around whatever has focus. Every screen keeps its layout.", apps: tvAndroid),

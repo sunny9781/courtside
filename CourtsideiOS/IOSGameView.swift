@@ -93,7 +93,7 @@ struct IOSGameView: View {
                 .padding(.bottom, 30)
             }
         }
-        .background(Theme.bg)
+        .background(PageBackground())
         .navigationTitle(game?.league.name ?? "")
         .navigationBarTitleDisplayMode(.inline)
         // No back button or title bar, to save space: swipe from the left edge to go back.

@@ -51,21 +51,20 @@ import androidx.tv.material3.Text
 import coil.compose.AsyncImage
 
 /**
- * The same colours as the Mac and Apple TV apps. The TV app has the "Arena Night" colours (3.58, Sunny): a deep
- * night background with a purple glow, purple-tinted panels, and an orange-to-pink glow on what's picked or focused.
- * Panels stay solid (no blur, nothing see-through), so slow boxes draw exactly what they did before. Phones keep
- * the original colours.
+ * The "Arena Night" colours (3.58 on the TV, 3.60 on phones and tablets too, Sunny): a deep night background with a
+ * purple glow, purple-tinted panels, and an orange-to-pink fill on what's picked (and a glow on what's focused, TV).
+ * Panels stay solid (no blur, nothing see-through), so slow boxes draw exactly what they did before. Same colours as
+ * the Apple TV, iPhone and iPad apps.
  */
 object Theme {
-    private val tv get() = Device.tv
-    val bg get() = if (tv) Color(0xFF07080D) else Color(0xFF0E1116)
-    val sidebar get() = if (tv) Color(0xFF0E0D18) else Color(0xFF131820)
-    val card get() = if (tv) Color(0xFF161527) else Color(0xFF171B22)
-    val raised get() = if (tv) Color(0xFF241F3A) else Color(0xFF232A35)
-    val border get() = if (tv) Color(0xFF332D4D) else Color(0xFF2E3643)
-    val text get() = if (tv) Color(0xFFF5F6FA) else Color(0xFFF2F4F7)
-    val soft get() = if (tv) Color(0xFFD9DBE6) else Color(0xFFD5DAE2)
-    val muted get() = if (tv) Color(0xFFA9AEC2) else Color(0xFF9AA3B2)
+    val bg = Color(0xFF07080D)
+    val sidebar = Color(0xFF0E0D18)
+    val card = Color(0xFF161527)
+    val raised = Color(0xFF241F3A)
+    val border = Color(0xFF332D4D)
+    val text = Color(0xFFF5F6FA)
+    val soft = Color(0xFFD9DBE6)
+    val muted = Color(0xFFA9AEC2)
     val accent = Color(0xFFFF8A3D)
     /** The other end of the TV's orange-to-pink gradient. */
     val accentPink = Color(0xFFFF3D77)
@@ -73,13 +72,13 @@ object Theme {
     val winning = Color(0xFF4ADE80)
     val losing = Color(0xFFF87171)
     val champion = Color(0xFFFACC15)
-    /** TV page background: a purple glow from the top right fading into the night colour (bottom stays plain bg). */
+    /** Page background: a purple glow from the top right fading into the night colour (bottom stays plain bg). */
     fun pageBrush(size: androidx.compose.ui.geometry.Size): androidx.compose.ui.graphics.Brush =
         androidx.compose.ui.graphics.Brush.radialGradient(
             0f to Color(0xFF3B1F6B), 0.5f to Color(0x593B1F6B), 1f to Color(0x003B1F6B),
             center = androidx.compose.ui.geometry.Offset(size.width * 0.88f, -size.height * 0.2f),
             radius = size.width * 0.75f)
-    /** Something picked (a tab, sport, category) on the TV: orange to pink, faint enough for white text. */
+    /** Something picked (a tab, sport, category, chip): orange to pink, faint enough for white text. */
     val selectedBrush: androidx.compose.ui.graphics.Brush by lazy {
         androidx.compose.ui.graphics.Brush.linearGradient(listOf(Color(0x59FF8A3D), Color(0x47FF3D77)))
     }
@@ -191,8 +190,7 @@ fun TvButton(
             .then(
                 when {
                     focused -> Modifier.background(focusedFill)
-                    selected && Device.tv -> Modifier.background(Theme.selectedBrush)
-                    selected -> Modifier.background(Theme.raised)
+                    selected -> Modifier.background(Theme.selectedBrush)
                     else -> Modifier.background(background)
                 }
             )

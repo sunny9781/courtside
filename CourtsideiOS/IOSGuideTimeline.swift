@@ -51,7 +51,7 @@ struct IOSGuideTimeline: View {
                 .simultaneousGesture(scrub(home: home, at: at, perSecond: perSecond))
             }
         }
-        .background(Theme.bg)
+        .background(PageBackground())
     }
 
     /// The guide starts at the last half hour.
