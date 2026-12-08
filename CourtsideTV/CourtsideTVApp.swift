@@ -442,6 +442,21 @@ struct TVRail: View {
             // Newer Courtside out? Apple TV is updated from the Mac, so this is only a sign, not a button: it can't be
             // selected, and turns yellow when an update is available (checked on opening and every hour).
             // 2.66: up to date, the version number instead.
+            // 3.55 (Sunny): the open rail names it beside its icon.
+            if open {
+                HStack(spacing: 20) {
+                    Image(systemName: versions.newer != nil ? "arrow.down.circle.fill" : "info.circle")
+                        .font(.system(size: 24))
+                        .frame(width: 40)
+                    Text(versions.newer.map { "Update to \($0)" } ?? "Version \(appVersion)")
+                        .font(.system(size: 22, weight: .semibold))
+                        .lineLimit(1)
+                        .fixedSize()
+                }
+                .foregroundStyle(versions.newer != nil ? Theme.champion : Theme.muted)
+                .padding(.horizontal, 16)
+                .frame(width: openWidth - 24, alignment: .leading)
+            } else {
             Group {
                 if versions.newer != nil {
                     Image(systemName: "arrow.down.circle.fill")
@@ -458,6 +473,7 @@ struct TVRail: View {
             .frame(width: 40)
             .padding(.horizontal, 16)
             .frame(width: inner, alignment: .leading)
+            }
           }
           .frame(maxHeight: .infinity, alignment: .bottom)
         }
@@ -503,7 +519,20 @@ struct TVRail: View {
     @ViewBuilder
     private var status: some View {
         VStack(spacing: 16) {
-            if let max = model.account?.maxConnections, max > 0 {
+            if let max = model.account?.maxConnections, max > 0, open {
+                // 3.55 (Sunny): the open rail names it beside its icon.
+                let active = model.account?.activeConnections ?? 0
+                HStack(spacing: 20) {
+                    Image(systemName: "person.2.fill").font(.system(size: 20)).frame(width: 40)
+                    Text("Connections").font(.system(size: 22, weight: .semibold))
+                    Text("\(active)/\(max)").font(.system(size: 22, weight: .semibold).monospacedDigit())
+                }
+                .lineLimit(1)
+                .fixedSize()
+                .foregroundStyle(active >= max ? Theme.accent : Theme.muted)
+                .padding(.horizontal, 16)
+                .frame(width: openWidth - 24, alignment: .leading)
+            } else if let max = model.account?.maxConnections, max > 0 {
                 let active = model.account?.activeConnections ?? 0
                 VStack(spacing: 4) {
                     Image(systemName: "person.2.fill").font(.system(size: 20))
@@ -512,7 +541,7 @@ struct TVRail: View {
                 .foregroundStyle(active >= max ? Theme.accent : Theme.muted)
             }
         }
-        .frame(width: inner)
+        .frame(width: open ? openWidth - 24 : inner, alignment: open ? .leading : .center)
         .padding(.bottom, 6)
     }
 }

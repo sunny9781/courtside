@@ -34,6 +34,11 @@ Read this at the start of a session. Keep it short and current.
 - Scores still come from ESPN directly during closed testing; plan: move them behind our own small server and switch
   that to a licensed API before production. Full plan: claude.ai project doc `claude/gridlinetv-plan.md`.
 
+## 3.55 Open TV rail names Connections and Version (Android TV + Apple TV, Sunny 2026-12-08)
+- Open rail only: `RailStatus(model, open)` / Apple `status` show icon + "Connections" + "1/2"; the update button
+  (Android) shows icon + "Version x" / "Update to x" / "Downloading 40%" / "Install update" / "Checking…"; Apple TV's
+  version sign shows "Version x" or "Update to x" (not a button: Apple TV updates from the Mac). Closed rail unchanged.
+
 ## 3.54 EPG tab renamed Live TV (all apps, Sunny 2026-12-08)
 - Tab label "Live TV" everywhere (Android `Tab.EPG` title, `TVTab.epg` raw value, Mac TopTab, iOS tabItem, Tips group
   titles, Mac Settings panel, settings texts that name the tab). Code names unchanged. The guide download status

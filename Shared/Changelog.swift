@@ -74,6 +74,10 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.55", date: "2026-12-07", time: "23:20", title: "Open side menu names Connections and Version", changes: [
+            Change(text: "When the side menu opens, Connections and Version now show their names beside their icons. When an update is out it says so there: Update to (version), then Downloading and Install update.", apps: android),
+            Change(text: "When the side menu opens, Connections and Version now show their names beside their icons, and Update to (version) when a newer one is out.", apps: tv),
+        ]),
         Release(version: "3.54", date: "2026-12-07", time: "23:10", title: "The EPG tab is now called Live TV", changes: [
             Change(text: "The EPG tab is now called Live TV, in the menu, Tips and Settings.", apps: everywhere),
         ]),
