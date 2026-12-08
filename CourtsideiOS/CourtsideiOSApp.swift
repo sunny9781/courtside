@@ -67,7 +67,7 @@ struct IOSRootView: View {
 
     var body: some View {
         ZStack {
-            Theme.bg.ignoresSafeArea()
+            PageBackground()
             if model.credentials == nil {
                 IOSLoginView()
             } else {
@@ -108,7 +108,7 @@ struct IOSShell: View {
                         .environmentObject(model)
                 }
         }
-        .background(Theme.bg)
+        .background(PageBackground())
         .animation(.easeOut(duration: 0.25), value: model.pinned == nil)
         .task { await model.refresh() }
         .onChange(of: scenePhase) {

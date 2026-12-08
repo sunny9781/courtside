@@ -54,6 +54,9 @@ struct IOSSportSidebar: View {
                 }
             }
         }
+        // Arena Night (3.60): the sidebar panel colour instead of the system's grey.
+        .scrollContentBackground(.hidden)
+        .background(Theme.sidebar)
         .navigationTitle("Courtside")
         .refreshable { await model.refresh(force: true) }
     }
@@ -82,7 +85,7 @@ struct IOSSportSidebar: View {
                 }
             }
         }
-        .listRowBackground(selected ? Theme.raised : Color.clear)
+        .listRowBackground(Rectangle().fill(selected ? Theme.selectedFill : AnyShapeStyle(Color.clear)))
     }
 }
 
@@ -255,7 +258,7 @@ struct IOSGamesList: View {
             // Always the full width, also when there's only a short message (it used to shrink to the text).
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .background(Theme.bg.ignoresSafeArea())
+        .background(PageBackground())
         // The sport is already picked in the chips (iPhone) or the sidebar (iPad), so no big title repeats it.
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
