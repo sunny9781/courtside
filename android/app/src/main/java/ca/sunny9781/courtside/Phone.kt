@@ -124,6 +124,8 @@ private fun PhoneShell(model: AppModel) {
             // Movies & Shows (3.1): a page → its list; a list → the categories.
             model.tab.vodKind != null && model.vod.detail != null -> model.vod.closeDetail()
             model.tab.vodKind != null && model.vod.selected != null -> model.vod.selected = null
+            // 3.54: open folders close first, like the EPG's.
+            model.tab.vodKind?.let { model.vod.closeFolderOnBack(it) } == true -> {}
             else -> model.tab = Tab.HOME
         }
     }
