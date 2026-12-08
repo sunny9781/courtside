@@ -60,6 +60,16 @@ object Playback {
         private set
     private val drops = ArrayDeque<Pair<Long, Int>>()
     private val underruns = ArrayDeque<Long>()
+    /**
+     * 3.52 (Sunny: clues for why one 1080p 60 fps channel flickers and another doesn't): the video as the stream
+     * describes it, for the stats panel: "HEVC Main 10 · 1920×1080 · stream says 59.94 fps".
+     */
+    var videoInfo by mutableStateOf("")
+        private set
+    /** 3.52: pictures decoded per second over the last 4 seconds, to two decimals (59.94 vs 60.00). 0 until known. */
+    var decodedFps by mutableStateOf(0f)
+        private set
+    private val decodedSamples = ArrayDeque<Pair<Long, Int>>()
     var underrunsRecent by mutableStateOf(0)
         private set
     /** "HDR10", "HLG" or "Dolby Vision" when the stream is HDR (empty otherwise). */
@@ -140,6 +150,10 @@ object Playback {
         // 2.83: the main player's downloads are counted for the on-screen stats (LiveStats); multiview's tile isn't.
         countedHttp = httpFactory().setTransferListener(LiveStats.listener)
         player = ExoPlayer.Builder(context, FreshDecoderRenderers(context)).setLoadControl(load).build().apply {
+            // 3.52: the player never asks the TV for a refresh rate itself; MainActivity.matchRefreshRate does it (in
+            // full screen, as a channel starts, 59.94 and 60 counting as the same). The player's own request (on in
+            // full screen until 3.52) went from e.g. 59.94 back to nothing on leaving full screen, and the TV went
+            // black switching 59.94 -> 60, on some "60 fps" channels and not others.
             videoChangeFrameRateStrategy = C.VIDEO_CHANGE_FRAME_RATE_STRATEGY_OFF
             addListener(object : Player.Listener {
                 override fun onPlaybackStateChanged(state: Int) = refreshStatus()
@@ -346,15 +360,6 @@ object Playback {
         hdr = ""
     }
 
-    /**
-     * Only full screen may switch the TV's refresh rate to the stream's: the player at the top never does, so
-     * opening a game doesn't make the TV change modes.
-     */
-    fun setFullScreen(full: Boolean, matchFrameRate: Boolean) {
-        if (!::player.isInitialized) return
-        player.videoChangeFrameRateStrategy =
-            if (full && matchFrameRate) C.VIDEO_CHANGE_FRAME_RATE_STRATEGY_ONLY_IF_SEAMLESS else C.VIDEO_CHANGE_FRAME_RATE_STRATEGY_OFF
-    }
 
     /**
      * The picture moved between full screen and the player at the top (two different kinds of video view). Some
@@ -469,6 +474,8 @@ object Playback {
         if (!::player.isInitialized || currentUrl == null) return
         measureFrameRate()
         val now = System.currentTimeMillis()
+        countDecoded(now)
+        videoLabel(player.videoFormat).let { if (it != videoInfo) videoInfo = it }
         while (drops.isNotEmpty() && now - drops.first().first > 10_000) drops.removeFirst()
         droppedRecent = drops.sumOf { it.second }
         while (underruns.isNotEmpty() && now - underruns.first() > 10_000) underruns.removeFirst()
@@ -588,6 +595,59 @@ object Playback {
         return when (f.colorInfo?.colorTransfer) {
             C.COLOR_TRANSFER_ST2084 -> "HDR10"
             C.COLOR_TRANSFER_HLG -> "HLG"
+            else -> ""
+        }
+    }
+
+    /** 3.52: decoded pictures per second over the last 4 seconds (shown and dropped alike). */
+    private fun countDecoded(now: Long) {
+        val counters = player.videoDecoderCounters
+        if (counters == null || !firstFrame) { decodedSamples.clear(); decodedFps = 0f; return }
+        counters.ensureUpdated()
+        val frames = counters.renderedOutputBufferCount + counters.droppedBufferCount + counters.skippedOutputBufferCount
+        if (decodedSamples.isNotEmpty() && frames < decodedSamples.last().second) decodedSamples.clear()
+        decodedSamples.addLast(now to frames)
+        while (decodedSamples.size > 2 && now - decodedSamples.first().first > 4000) decodedSamples.removeFirst()
+        val first = decodedSamples.first()
+        val ms = now - first.first
+        decodedFps = if (ms >= 3000) (frames - first.second) * 1000f / ms else 0f
+    }
+
+    /** 3.52: "HEVC Main 10 · 1920×1080 · stream says 59.94 fps" from the video format, for the stats panel. */
+    fun videoLabel(f: androidx.media3.common.Format?): String {
+        if (f == null) return ""
+
+        val codec = when (f.sampleMimeType) {
+            androidx.media3.common.MimeTypes.VIDEO_H264 -> "H.264"
+            androidx.media3.common.MimeTypes.VIDEO_H265 -> "HEVC"
+            androidx.media3.common.MimeTypes.VIDEO_DOLBY_VISION -> "Dolby Vision"
+            androidx.media3.common.MimeTypes.VIDEO_AV1 -> "AV1"
+            androidx.media3.common.MimeTypes.VIDEO_VP9 -> "VP9"
+            androidx.media3.common.MimeTypes.VIDEO_MPEG2 -> "MPEG-2"
+            else -> f.sampleMimeType?.substringAfter('/')?.uppercase() ?: "?"
+        }
+        val profile = profileLabel(f)
+        val size = if (f.width > 0 && f.height > 0) "${f.width}×${f.height}" else ""
+        // Not square pixels: a 1440×1080 picture stretched to 16:9, for example.
+        val aspect = if (f.pixelWidthHeightRatio > 0f && kotlin.math.abs(f.pixelWidthHeightRatio - 1f) > 0.01f)
+            "pixels ${"%.2f".format(f.pixelWidthHeightRatio)}:1" else ""
+        val fps = if (f.frameRate > 0f) "stream says ${"%.2f".format(f.frameRate)} fps" else "stream doesn't say fps"
+        return listOf(listOf(codec, profile).filter { it.isNotEmpty() }.joinToString(" "), size, aspect, fps)
+            .filter { it.isNotEmpty() }.joinToString(" · ")
+    }
+
+    /** The profile from the codecs string ("avc1.640028" = High, "hvc1.2..." = Main 10), when it says. */
+    private fun profileLabel(f: androidx.media3.common.Format): String {
+        val codecs = f.codecs ?: return ""
+        return when {
+            codecs.startsWith("avc1.") || codecs.startsWith("avc3.") -> when (codecs.drop(5).take(2).uppercase()) {
+                "42" -> "Baseline"; "4D" -> "Main"; "58" -> "Extended"; "64" -> "High"; "6E" -> "High 10"
+                "7A" -> "High 4:2:2"; else -> ""
+            }
+            codecs.startsWith("hvc1.") || codecs.startsWith("hev1.") ->
+                when (codecs.drop(5).substringBefore('.').trimStart('A', 'B', 'C', 'a', 'b', 'c')) {
+                    "1" -> "Main"; "2" -> "Main 10"; else -> ""
+                }
             else -> ""
         }
     }
