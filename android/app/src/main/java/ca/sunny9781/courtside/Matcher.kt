@@ -560,13 +560,36 @@ object Matcher {
     private fun isCallSign(name: String) =
         name.length == 4 && (name.startsWith("K") || name.startsWith("W")) && name.all { it.isUpperCase() && it.isLetter() }
 
+    /** The plain sport names a guide title uses ("NFL Football", "NHL Hockey"). */
+    private val sportNames: Map<Sport, Set<String>> = mapOf(
+        Sport.BASKETBALL to setOf("basketball"), Sport.FOOTBALL to setOf("football"), Sport.HOCKEY to setOf("hockey"),
+        Sport.BASEBALL to setOf("baseball"), Sport.SOCCER to setOf("soccer", "football"))
+
+    /** 3.45: words that put a guide programme in another sport ("NFL Football" during an NBA game). */
+    private fun otherSportWords(key: GameKey): Set<String> {
+        val sport = key.game.league.sport
+        val own = sportNames[sport] ?: emptySet()
+        val words = key.conflicts + sportNames.filterKeys { it != sport }.values.flatten()
+        return words - own - key.leagueWords
+    }
+
+    /** 3.45: the guide shows only another sport during the game, so a network match doesn't count for the channel. */
+    private fun guideShowsOtherSport(channel: Channel, key: GameKey, guide: Map<String, List<Programme>>): Boolean {
+        val progs = (guide[channel.epgId] ?: emptyList()).overlapping(key.from, key.to)
+        if (progs.isEmpty()) return false
+        val other = otherSportWords(key)
+        return progs.all { p -> p.words.any { it in other } }
+    }
+
+    /** "Usually on" guesses and unconfirmed 4K feeds; 3.45: a programme about another sport doesn't count. */
     private fun guideAllows(channel: Channel, key: GameKey, guide: Map<String, List<Programme>>): Boolean {
         val progs = (guide[channel.epgId] ?: emptyList()).overlapping(key.from, key.to)
         if (progs.isEmpty()) return true
         val sporty = setOf("live", "football", "soccer", "hockey", "basketball", "baseball", "match", "game",
             "nfl", "nhl", "nba", "mlb", "mls", "premier", "liga", "serie", "bundesliga", "ligue")
-        val words = sporty + key.leagueWords + key.triggers
-        return progs.any { p -> p.words.any { it in words } }
+        val other = otherSportWords(key)
+        val words = sporty + key.leagueWords + key.triggers - other
+        return progs.any { p -> p.words.any { it in words } && p.words.none { it in other } }
     }
 
     private val states = setOf(
@@ -682,7 +705,8 @@ object Matcher {
                 for (cid in broadcasterHits[b.name] ?: emptySet()) {
                     if (cid in broadcast) continue
                     val ic = byId[cid] ?: continue
-                    if (cid !in named && cid !in inGuide && (aboutOtherSport(ic, k) || isOtherEvent(ic))) continue
+                    if (cid !in named && cid !in inGuide && (aboutOtherSport(ic, k) || isOtherEvent(ic) ||
+                            guideShowsOtherSport(ic.channel, k, guide))) continue
                     // A network named for a country only matches channels for that country (or with no country).
                     val actual = countryOf(ic.channel)
                     if (b.country != null && actual != null && actual != b.country) continue

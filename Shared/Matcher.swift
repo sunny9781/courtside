@@ -377,14 +377,42 @@ enum Matcher {
         name.count == 4 && (name.hasPrefix("K") || name.hasPrefix("W")) && name.allSatisfy { $0.isUppercase && $0.isLetter }
     }
 
+    /// The plain sport names a guide title uses ("NFL Football", "NHL Hockey").
+    private static let sportNames: [Sport: Set<String>] = [
+        .basketball: ["basketball"], .football: ["football"], .hockey: ["hockey"], .baseball: ["baseball"],
+        .soccer: ["soccer", "football"]
+    ]
+
+    /// 3.45: words that put a guide programme in another sport ("NFL Football" during an NBA game): the other
+    /// leagues' words plus the other sports' plain names.
+    private static func otherSportWords(_ key: GameKey) -> Set<String> {
+        let own = sportNames[key.game.league.sport] ?? []
+        var words = key.conflicts
+        for (sport, names) in sportNames where sport != key.game.league.sport { words.formUnion(names) }
+        return words.subtracting(own).subtracting(key.leagueWords)
+    }
+
+    /// 3.45: the guide shows only another sport during the game (Sky Sports Main Event UHD with "NFL Football:
+    /// Cowboys at Seahawks" while the Heat play): a network match doesn't count for that channel.
+    static func guideShowsOtherSport(_ channel: Channel, _ key: GameKey, guide: [String: [Programme]]) -> Bool {
+        let progs = (guide[channel.epgID] ?? []).overlapping(key.from, key.to)
+        guard !progs.isEmpty else { return false }
+        let other = otherSportWords(key)
+        return progs.allSatisfy { p in p.words.contains { other.contains($0) } }
+    }
+
     /// For "usually on" guesses: skip a channel whose guide shows something unrelated during the game.
+    /// 3.45: a programme about another sport ("NFL Football" for an NBA game) doesn't count, though it says "football".
     private static func guideAllows(_ channel: Channel, _ key: GameKey, guide: [String: [Programme]]) -> Bool {
         let progs = (guide[channel.epgID] ?? []).overlapping(key.from, key.to)
         guard !progs.isEmpty else { return true }
         let sporty: Set<String> = ["live", "football", "soccer", "hockey", "basketball", "baseball", "match", "game",
                                    "nfl", "nhl", "nba", "mlb", "mls", "premier", "liga", "serie", "bundesliga", "ligue"]
-        let words = sporty.union(key.leagueWords).union(key.triggers)
-        return progs.contains { p in p.words.contains { words.contains($0) } }
+        let other = otherSportWords(key)
+        let words = sporty.union(key.leagueWords).union(key.triggers).subtracting(other)
+        return progs.contains { p in
+            p.words.contains { words.contains($0) } && !p.words.contains { other.contains($0) }
+        }
     }
 
     // MARK: Local affiliates
@@ -606,7 +634,8 @@ enum Matcher {
                     let c = indexedChannel.channel
                     // A network match doesn't count for a channel clearly about another sport or another game.
                     if !named.contains(cid) && !inGuide.contains(cid)
-                        && (aboutOtherSport(indexedChannel, k) || isOtherEvent(indexedChannel)) { continue }
+                        && (aboutOtherSport(indexedChannel, k) || isOtherEvent(indexedChannel)
+                            || guideShowsOtherSport(c, k, guide: guide)) { continue }
                     // A network named for a country only matches channels for that country (or with no country).
                     if let wanted = b.country, let actual = countryOf(c), actual != wanted { continue }
                     if b.confirmed {
