@@ -74,6 +74,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.48", date: "2026-12-07", time: "21:40", title: "Opens on the top sport", changes: [
+            Change(text: "Opening the app now lands on the top sport on the Sports page, with its games beside it, instead of the menu on the left.", apps: tv),
+        ]),
         Release(version: "3.47", date: "2026-12-07", time: "21:10", title: "Top Shelf opens on the game's streams", changes: [
             Change(text: "Opening a game from its Top Shelf score card now lands on the game's first stream, playing in the corner, instead of the menu on the left.", apps: tv),
         ]),
