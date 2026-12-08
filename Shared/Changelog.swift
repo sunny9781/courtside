@@ -74,6 +74,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.50", date: "2026-12-07", time: "22:25", title: "Top Shelf games open full screen", changes: [
+            Change(text: "Picking a game on the Top Shelf now plays its first stream full screen. Back from it lands on that stream in the game's list.", apps: tv),
+        ]),
         Release(version: "3.49", date: "2026-12-07", time: "21:55", title: "TSN 4K at the top for Raptors games", changes: [
             Change(text: "On a Raptors game that TSN or Sportsnet is showing, their 4K channels now sit in the 4K section at the top instead of folded away under local and likely channels, unless the 4K channel's guide shows another sport.", apps: all),
             Change(text: "TSN 4K and Sportsnet 4K channels stay on a game that's on the network's 4K schedule (like Raptors home games), even when the 4K channel's guide shows something else.", apps: all),
