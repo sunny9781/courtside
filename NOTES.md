@@ -2,6 +2,11 @@
 
 Read this at the start of a session. Keep it short and current.
 
+## Handoff docs for other AI tools (2026-12-09)
+- `AGENTS.md` (overview, stack, map, run/test/deploy, gotchas) and `GEMINI.md` (an exact copy: keep them identical),
+  `docs/DECISIONS.md` (settled product rules), `docs/CHANGELOG.md` (one line per release + merged PRs, newest first).
+  When you add a Changelog.swift release, add its line to docs/CHANGELOG.md; when a rule changes, update DECISIONS.md.
+
 ## TipoffTV: the Google Play build (2026-11-29)
 - Android has two product flavors (`android/app/build.gradle.kts`): `sideload` = Courtside (GitHub APK, own updater,
   targetSdk 35) and `play` = TipoffTV (targetSdk 36 as Play requires,

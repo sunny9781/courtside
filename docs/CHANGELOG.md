@@ -1,0 +1,305 @@
+# Changelog
+
+Newest first. Generated from `Shared/Changelog.swift` (the in-app What's new, one entry per release; dates are
+Eastern time) and the repo's pull requests. Each line: version · date · apps (mac, tv = Apple TV, ios = iPhone/iPad,
+android = Android TV/phones/TipoffTV) · title. For the full text of each change, read `Shared/Changelog.swift`.
+
+Most work merges to `main` directly as `--no-ff` merges of `claude/*` branches; only some releases went through
+pull requests (listed separately below).
+
+To add to this file: when you add a release to `Shared/Changelog.swift`, add a matching line at the top of
+"Releases".
+
+## Pull requests (merged)
+
+PR titles keep the version they were opened with; some were renumbered at merge when another release took the
+number (#13 shipped as 3.56, #12 as 3.54 + 3.55, #14 as 3.58).
+
+- [#16](https://github.com/sunny9781/courtside/pull/16) · 2026-12-08 · 3.62: Arena Night on Mac; iPhone films on Chromecast and in PiP
+- [#15](https://github.com/sunny9781/courtside/pull/15) · 2026-12-08 · 3.60: Arena Night colours on phones and tablets
+- [#14](https://github.com/sunny9781/courtside/pull/14) · 2026-12-08 · 3.58: line up Connections and Version in the open TV rail
+- [#13](https://github.com/sunny9781/courtside/pull/13) · 2026-12-08 · 3.54: Back closes folders in Movies and TV Shows
+- [#12](https://github.com/sunny9781/courtside/pull/12) · 2026-12-08 · 3.54 + 3.55: EPG tab renamed Live TV; open TV rail names Connections and Version
+- [#11](https://github.com/sunny9781/courtside/pull/11) · 2026-12-08 · 3.54: rename the EPG tab to Live TV
+- [#10](https://github.com/sunny9781/courtside/pull/10) · 2026-12-08 · 3.51: More games on the Top Shelf
+- [#9](https://github.com/sunny9781/courtside/pull/9) · 2026-12-08 · 3.50: Top Shelf games open full screen
+- [#8](https://github.com/sunny9781/courtside/pull/8) · 2026-12-08 · 3.48: Apple TV opens on the top sport
+- [#7](https://github.com/sunny9781/courtside/pull/7) · 2026-12-08 · 3.47: Top Shelf game card lands on the first stream
+- [#6](https://github.com/sunny9781/courtside/pull/6) · 2026-12-05 · 3.1: Movies & Shows on Android
+- [#5](https://github.com/sunny9781/courtside/pull/5) · 2026-12-04 · iOS: fix wrong fps badges (2.90)
+- [#4](https://github.com/sunny9781/courtside/pull/4) · 2026-12-03 · Android 2.89: refresh rate follows the stream when frames drop
+- [#3](https://github.com/sunny9781/courtside/pull/3) · 2026-12-03 · Android 2.87: crash fix (FocusRequester is not initialized)
+- [#2](https://github.com/sunny9781/courtside/pull/2) · 2026-12-03 · Android 2.86: choppy playback fixes itself
+- [#1](https://github.com/sunny9781/courtside/pull/1) · 2026-11-22 · 2.33: VPN (Android) and proxy (Apple)
+
+## Releases
+
+- **3.62** · 2026-12-08 · mac, ios · Arena Night on Mac, films on Chromecast
+- **3.61** · 2026-12-08 · mac, tv, ios, android · Hide SD streams moved to Hidden
+- **3.60** · 2026-12-08 · ios, android · Arena Night colours on phones and tablets
+- **3.59** · 2026-12-08 · tv, android · Arena Night colours on the TV
+- **3.58** · 2026-12-08 · tv, android · Side menu Connections and Version lined up
+- **3.57** · 2026-12-08 · mac, tv, ios, android · True frame rates
+- **3.56** · 2026-12-07 · tv, android · Back closes folders in Movies and TV Shows
+- **3.55** · 2026-12-07 · tv, android · Open side menu names Connections and Version
+- **3.54** · 2026-12-07 · mac, tv, ios, android · The EPG tab is now called Live TV
+- **3.53** · 2026-12-07 · tv · No black flash leaving full screen
+- **3.52** · 2026-12-07 · android · No black flash leaving full screen, more video stats
+- **3.51** · 2026-12-07 · tv · More games on the Top Shelf
+- **3.50** · 2026-12-07 · tv · Top Shelf games open full screen
+- **3.49** · 2026-12-07 · mac, tv, ios · TSN 4K at the top for Raptors games
+- **3.48** · 2026-12-07 · tv · Opens on the top sport
+- **3.47** · 2026-12-07 · tv · Top Shelf opens on the game's streams
+- **3.46** · 2026-12-07 · mac, tv, ios · Other sports off a game's streams, take two
+- **3.45** · 2026-12-07 · mac, tv, ios · No other sports on a game's streams
+- **3.44** · 2026-12-07 · mac, tv, ios, android · Stalker portal login
+- **3.43** · 2026-12-07 · android · League heading with one league
+- **3.42** · 2026-12-07 · android · Ended shows in grey
+- **3.41** · 2026-12-07 · android · Live shows stand out in the guide
+- **3.40** · 2026-12-07 · android · Multiview on phones, cast films
+- **3.39** · 2026-12-07 · mac, tv, ios, android · Faster and smoother
+- **3.38** · 2026-12-07 · mac, tv, ios, android · Sports tab, side menu names, tidier Tips
+- **3.37** · 2026-12-07 · ios · Smooth turning on iPhone
+- **3.36** · 2026-12-06 · mac, tv, ios · Multiview: up to 4 streams
+- **3.35** · 2026-12-06 · mac, tv, ios · Movies & TV Shows on Apple
+- **3.34** · 2026-12-06 · mac, tv, ios, android · Apple apps catch up: channel folders, accounts, Home
+- **3.33** · 2026-12-06 · tv, android · EPG remembers the channel you flipped to
+- **3.32** · 2026-12-06 · tv, android · No EPG status in the side panel
+- **3.30** · 2026-12-06 · android · Playback stats in one clear panel
+- **3.29** · 2026-12-06 · tv, ios, android · Full screen when you pick a channel
+- **3.28** · 2026-12-06 · mac, tv, android · No EPG time in the side panel
+- **3.27** · 2026-12-06 · android · Shorter category names
+- **3.26** · 2026-12-06 · mac, tv, ios, android · One switch for adult content
+- **3.25** · 2026-12-06 · mac, tv, ios, android · A guide icon for the EPG tab
+- **3.24** · 2026-12-06 · tv · Top Shelf follows your sports
+- **3.23** · 2026-12-06 · mac, tv · Connection check back for multiview
+- **3.22** · 2026-12-06 · android · A sorting dictionary for movie categories
+- **3.21** · 2026-12-06 · android · Sign in with a MAC portal
+- **3.20** · 2026-12-06 · android · Movie categories A–Z
+- **3.19** · 2026-12-06 · mac, tv, ios · Watch alongside opens straight away
+- **3.18** · 2026-12-06 · tv · Score cards on the Top Shelf
+- **3.17** · 2026-12-06 · android · Opens again on TVs
+- **3.16** · 2026-12-06 · android · Multiview streams in your history
+- **3.15** · 2026-12-06 · android · Smarter movie folders, Auto-Group
+- **3.14** · 2026-12-06 · android · Bigger multiview tiles
+- **3.13** · 2026-12-06 · android · Updates download by themselves
+- **3.12** · 2026-12-06 · android · Movie categories by country
+- **3.11** · 2026-12-06 · android · Simpler Home
+- **3.10** · 2026-12-06 · android · Multiview: up to 4 streams
+- **3.9** · 2026-12-06 · android · Instant EPG
+- **3.8** · 2026-12-06 · android · Tidier movie categories
+- **3.7** · 2026-12-06 · android · Channels sorted for any provider
+- **3.6** · 2026-12-06 · android · Faster movies, a TV Shows tab
+- **3.5** · 2026-12-06 · tv · Top Shelf starts
+- **3.4** · 2026-12-06 · tv, android · Tips in panels
+- **3.3** · 2026-12-05 · mac, tv, ios · Tidier iPhone screens, steadier multiview
+- **3.2** · 2026-12-05 · tv · Top Shelf games
+- **3.1** · 2026-12-05 · android · Movies & Shows
+- **3.0** · 2026-12-05 · android · Background closes aren't crashes, on every device
+- **2.99** · 2026-12-05 · android · Background closes aren't crashes
+- **2.98** · 2026-12-04 · mac, tv, ios, android · Smooth exit from multiview
+- **2.97** · 2026-12-04 · ios · Multiview on iPhone
+- **2.96** · 2026-12-04 · mac, tv, ios, android · Sign in with an M3U playlist
+- **2.95** · 2026-12-04 · mac, tv, ios, android · Tips in Settings
+- **2.94** · 2026-12-04 · mac, tv, ios, android · Refresh progress bar
+- **2.93** · 2026-12-04 · mac, tv, ios, android · Scrub the EPG
+- **2.92** · 2026-12-04 · mac, tv, ios, android · More than one account
+- **2.91** · 2026-12-04 · mac, tv, android · Clear the filter in one step
+- **2.90** · 2026-12-03 · ios · Right frame rates on iPhone
+- **2.89** · 2026-12-03 · android · Smooth movies
+- **2.88** · 2026-12-03 · mac, tv, android · Favouriting keeps your place
+- **2.87** · 2026-12-03 · android · Remote crash fixed
+- **2.86** · 2026-12-02 · android · Choppy playback fixes itself
+- **2.85** · 2026-12-02 · mac, tv, ios, android · Stats with the information
+- **2.84** · 2026-12-02 · tv · Full screen info hides again
+- **2.83** · 2026-12-02 · mac, tv, ios, android · Playback stats on screen
+- **2.82** · 2026-12-01 · mac, tv, ios, android · Grey finished games
+- **2.81** · 2026-12-01 · mac, tv, ios, android · Closest finishes first
+- **2.80** · 2026-12-01 · android · Lite mode off by default
+- **2.79** · 2026-12-01 · mac, tv, ios, android · Simpler frame rates
+- **2.78** · 2026-12-01 · tv, android · Smooth 60 fps sports
+- **2.77** · 2026-12-01 · tv, android · Choppy sports test
+- **2.76** · 2026-12-01 · tv, android · Sound details
+- **2.75** · 2026-12-01 · tv, android · Playback details
+- **2.74** · 2026-12-01 · mac, tv, ios, android · Full screen on phones, tidier Fighting
+- **2.73** · 2026-12-01 · android · Sign-in fixes
+- **2.72** · 2026-12-01 · android · Phone sign-in
+- **2.71** · 2026-11-30 · mac, android · Simpler Mac sign-in
+- **2.70** · 2026-11-30 · android · Demo fixes
+- **2.69** · 2026-11-30 · android · Demo games
+- **2.68** · 2026-11-29 · tv, android · Picks go full screen
+- **2.67** · 2026-11-29 · mac, tv, ios, android · Quieter full screen
+- **2.66** · 2026-11-29 · mac, tv, ios, android · Canadian 4K schedules, EPG wraps around
+- **2.66** · 2026-11-29 · tv, android · Up to 10 recent streams
+- **2.65** · 2026-11-29 · tv, android · Bigger recent streams in full screen
+- **2.64** · 2026-11-29 · android · Crash fix
+- **2.63** · 2026-11-29 · mac, tv, ios, android · Raptors home games in 4K
+- **2.62** · 2026-11-29 · tv, android · Finished games back with their league
+- **2.61** · 2026-11-29 · tv, android · Less flicker
+- **2.60** · 2026-11-29 · mac, tv, ios, android · No built-in VPN or proxy
+- **2.59** · 2026-11-29 · tv · Top Shelf checks
+- **2.58** · 2026-11-29 · android · Behind the scenes
+- **2.57** · 2026-11-29 · android · Demo login
+- **2.56** · 2026-11-29 · android · Behind the scenes
+- **2.55** · 2026-11-28 · tv · Top Shelf shows up
+- **2.54** · 2026-11-28 · tv · Top Shelf, lighter
+- **2.53** · 2026-11-28 · tv · Scores on the Home screen
+- **2.52** · 2026-11-28 · mac, tv, ios, android · No show channels on game screens
+- **2.51** · 2026-11-25 · android · Lighter channel updates
+- **2.50** · 2026-11-24 · mac, tv · No more wrong "No sound"
+- **2.49** · 2026-11-24 · mac, tv, ios, android · Updates at set times
+- **2.48** · 2026-11-24 · mac, tv, android · Leagues on their own rows
+- **2.47** · 2026-11-24 · mac, tv, android · Streams line up, better crash reports
+- **2.46** · 2026-11-23 · tv · EPG groups fix
+- **2.45** · 2026-11-23 · mac, tv, ios, android · Finished games get their own entry
+- **2.44** · 2026-11-23 · mac, tv, ios · Multiview on the Mac, smarter refreshes
+- **2.43** · 2026-11-22 · mac, tv, ios, android · Hide leagues, leagues share rows
+- **2.42** · 2026-11-22 · mac, tv, ios, android · Slim RedZone bar
+- **2.41** · 2026-11-22 · mac, tv, ios, android · NFL RedZone gets its own screen
+- **2.40** · 2026-11-22 · tv · The update icon at the bottom of the side menu can't be selected any more (Apple TV update…
+- **2.39** · 2026-11-22 · tv, android · Watch alongside from the EPG
+- **2.38** · 2026-11-22 · tv, android · Side menu: icons only
+- **2.37** · 2026-11-22 · tv, android · Game screen keeps your stream
+- **2.36** · 2026-11-22 · mac, tv, android · Slimmer side menu
+- **2.35** · 2026-11-22 · android · Reliability dot after the tags
+- **2.34** · 2026-11-22 · android · Lighter multiview on Chromecast
+- **2.33** · 2026-11-22 · mac, tv, ios, android · VPN and proxy
+- **2.32** · 2026-11-22 · android · Install update in one press
+- **2.31** · 2026-11-21 · tv · Back from full screen
+- **2.30** · 2026-11-21 · tv, android · Multiview: two games at once
+- **2.29** · 2026-11-21 · tv, android · Snappier EPG
+- **2.28** · 2026-11-21 · tv · Reliability dots in the EPG
+- **2.27** · 2026-11-21 · tv · Smoother EPG categories
+- **2.26** · 2026-11-21 · android · Reliability dots in the EPG
+- **2.25** · 2026-11-21 · android · Android tablets and small touches
+- **2.24** · 2026-11-21 · tv · Navigation from the left
+- **2.23** · 2026-11-21 · android · Smarter refreshes
+- **2.22** · 2026-11-21 · mac, tv, ios, android · Faster matching and guide
+- **2.21** · 2026-11-21 · mac, tv, ios · Catching up with Android
+- **2.20** · 2026-11-21 · android · Smoother moving around
+- **2.19** · 2026-11-21 · android · Stream reliability dots
+- **2.18** · 2026-11-21 · android · Chromecast on Android phones
+- **2.17** · 2026-11-21 · mac, tv, ios, android · No sound tag
+- **2.16** · 2026-11-20 · mac, tv, ios, android · Reconnect button
+- **2.15** · 2026-11-20 · mac, tv, ios, android · HDR and sound count too
+- **2.14** · 2026-11-20 · mac, tv, ios, android · Best quality first
+- **2.13** · 2026-11-20 · tv · HDR player for every channel
+- **2.12** · 2026-11-20 · tv, android · HDR tag
+- **2.11** · 2026-11-20 · tv · No information panel in full screen
+- **2.10** · 2026-11-20 · mac, tv, ios, android · Frozen streams restart after 10 seconds
+- **2.9** · 2026-11-20 · mac · Safer updates
+- **2.8** · 2026-11-20 · mac, tv, ios, android · Clear recent streams
+- **2.7** · 2026-11-20 · android · Navigation from the left
+- **2.6** · 2026-11-20 · android · Set up from your phone
+- **2.5** · 2026-11-20 · mac, tv, ios, android · Streams ride out hiccups
+- **2.4** · 2026-11-20 · mac, tv, ios, android · Flip back to recent streams
+- **2.3** · 2026-11-20 · mac · More games per row
+- **2.2** · 2026-11-20 · mac, tv, ios, android · Later games on Home
+- **2.1** · 2026-11-20 · mac, tv, ios · A tidier EPG
+- **2.0** · 2026-11-20 · android · Courtside on Android phones
+- **1.99** · 2026-11-20 · mac · Home folds and full screen
+- **1.98** · 2026-11-20 · android · Polish
+- **1.98** · 2026-11-20 · mac · More like the TV apps
+- **1.97** · 2026-11-20 · android · EPG tidy-up and a faster app
+- **1.96** · 2026-11-20 · mac, tv, ios, android · Smoother moving around, steady league order
+- **1.95** · 2026-11-19 · mac, tv, ios, android · Score cards, and the Mac and iPhone catch up
+- **1.94** · 2026-11-19 · android · Lite mode, your way
+- **1.93** · 2026-11-18 · android · Android TV catches up with Apple TV
+- **1.92** · 2026-11-18 · tv · Home focus, bigger now-playing bar
+- **1.91** · 2026-11-18 · tv · Game screen: press left on the categories to go back to Home, where you were (same as Back…
+- **1.90** · 2026-11-18 · tv · Stream information
+- **1.89** · 2026-11-18 · tv · Edge shortcuts
+- **1.88** · 2026-11-18 · tv · Home without Live Now
+- **1.87** · 2026-11-18 · tv, android · Real HDR for 4K, one connection
+- **1.86** · 2026-11-18 · tv · EPG: the channel you're on no longer grows taller; every row stays the same size.
+- **1.85** · 2026-11-18 · mac, tv, ios · EPG ready faster
+- **1.84** · 2026-11-18 · tv · Every show in colour
+- **1.83** · 2026-11-18 · tv · Bigger EPG rows, more colour
+- **1.82** · 2026-11-18 · tv · 4K back to one connection
+- **1.81** · 2026-11-18 · tv · New EPG: a timeline
+- **1.80** · 2026-11-18 · tv · Real HDR for 4K
+- **1.79** · 2026-11-18 · mac, tv, ios, android · Live Now by league, NFL RedZone, Apple TV catches up
+- **1.78** · 2026-11-18 · android · Smooth switch to the corner, fixed EPG columns
+- **1.77** · 2026-11-18 · android · One connection at a time, EPG progress
+- **1.76** · 2026-11-18 · mac, tv, ios, android · Every app lined up
+- **1.75** · 2026-11-18 · android · Adult categories in Hidden
+- **1.74** · 2026-11-18 · android · Quicker Home, tags on the game screen
+- **1.73** · 2026-11-17 · android · Sound on Bluetooth headphones, and the sound shown
+- **1.72** · 2026-11-17 · android · Lighter Home and EPG
+- **1.71** · 2026-11-17 · android · Faster moving through lists
+- **1.70** · 2026-11-17 · android · Smooth, clear 4K in full screen
+- **1.69** · 2026-11-17 · android · Installs on older Fire TV Sticks
+- **1.68** · 2026-11-17 · android · More channels for each game
+- **1.67** · 2026-11-17 · tv · Tidier Settings, slimmer now-playing bar, hold Play/Pause for full screen
+- **1.66** · 2026-11-17 · android · Steadier EPG focus, no screensaver mid-game
+- **1.65** · 2026-11-17 · mac, tv, ios, android · Apple TV and Android TV lined up
+- **1.64** · 2026-11-17 · android · Lighter Lite mode
+- **1.63** · 2026-11-17 · tv, android · Room above the now-playing bar
+- **1.62** · 2026-11-17 · mac, tv, ios, android · Apple TV catches up
+- **1.61** · 2026-11-17 · mac, tv, android · Home as a guide, now-playing bar
+- **1.60** · 2026-11-17 · tv, android · What's playing above the player
+- **1.59** · 2026-11-17 · tv, android · Every stream under All
+- **1.58** · 2026-11-17 · mac, tv, ios, android · EPG favourites
+- **1.57** · 2026-11-17 · tv, ios · Apple TV matches Android TV
+- **1.56** · 2026-11-17 · mac, android · Live Now in a grid
+- **1.55** · 2026-11-17 · mac, tv, ios, android · Fighting, channel sports, tidier panels
+- **1.54** · 2026-11-17 · android · Lite mode for less powerful TVs
+- **1.53** · 2026-11-16 · android · Game screen as a mini EPG
+- **1.52** · 2026-11-16 · android · Much faster on Chromecast
+- **1.51** · 2026-11-16 · mac, tv, ios, android · Smaller app, steadier picture
+- **1.50** · 2026-11-16 · android · Clearer update problems
+- **1.49** · 2026-11-16 · android · Player bottom left
+- **1.48** · 2026-11-16 · mac, tv, ios, android · Steadier pickleball cards
+- **1.47** · 2026-11-16 · android · Update screen is back
+- **1.46** · 2026-11-16 · android · Player top left, pages beside it
+- **1.45** · 2026-11-16 · mac, tv, ios, android · One card per pickleball channel
+- **1.44** · 2026-11-16 · android · Install update gets the newest
+- **1.43** · 2026-11-16 · android · Player in the corner
+- **1.42** · 2026-11-16 · android · Back to the smoother player
+- **1.41** · 2026-11-16 · mac, tv, ios, android · Edit your account
+- **1.40** · 2026-11-16 · mac, tv, ios, android · Pickleball channels, version button
+- **1.39** · 2026-11-16 · mac, tv, ios, android · Simpler settings
+- **1.38** · 2026-11-16 · tv, android · Home fits more games
+- **1.37** · 2026-11-15 · ios · Chromecast fixed
+- **1.36** · 2026-11-15 · mac, ios, android · Tidier settings, smoother filter
+- **1.35** · 2026-11-15 · mac, tv, ios, android · Saved channels, steadier filter, Chromecast fix
+- **1.34** · 2026-11-15 · android · Streams play on Android TV
+- **1.33** · 2026-11-15 · android · Android TV works like the Apple TV app
+- **1.32** · 2026-11-15 · android · Courtside for Android TV
+- **1.31** · 2026-11-15 · tv · Even more screen
+- **1.30** · 2026-11-15 · mac, tv, ios · Frozen streams fix themselves
+- **1.29** · 2026-11-15 · ios · Controls in thumb reach
+- **1.28** · 2026-11-15 · mac, tv, ios · No repeated score
+- **1.27** · 2026-11-15 · mac, tv, ios · Picture in Picture and swiping
+- **1.26** · 2026-11-15 · mac, tv, ios · Apple TV focus fixes
+- **1.25** · 2026-11-15 · mac, tv, ios · Tidier player and stream cards
+- **1.24** · 2026-11-15 · tv · More room on the Apple TV
+- **1.23** · 2026-11-15 · tv · Smooth back from full screen
+- **1.22** · 2026-11-15 · mac, tv · Filter in the top bar
+- **1.21** · 2026-11-15 · tv, ios · Apple TV Home tidy-up
+- **1.20** · 2026-11-15 · mac, tv, ios · Filters, tabs and a tidier iPhone
+- **1.19** · 2026-11-15 · mac · Updates from one place
+- **1.18** · 2026-11-15 · mac, tv, ios · More room for what matters
+- **1.17** · 2026-11-15 · mac, tv, ios · Apple TV player strip and less repeated text
+- **1.16** · 2026-11-15 · mac, tv, ios · Score stays with the player
+- **1.15** · 2026-11-15 · mac, tv, ios · French streams
+- **1.14** · 2026-11-15 · mac · Score in the player
+- **1.13** · 2026-11-15 · mac, tv, ios · Player strip everywhere and better updates
+- **1.12** · 2026-11-15 · mac, tv, ios · Tidier game screen and player
+- **1.11** · 2026-11-15 · mac, tv, ios · Game screen streams and a slimmer player
+- **1.10** · 2026-11-15 · mac, tv, ios · What's new and smarter EPG groups
+- **1.9** · 2026-11-15 · mac, tv, ios · Pinned player
+- **1.8** · 2026-11-15 · mac, tv, ios · Score cards that fit
+- **1.7** · 2026-11-15 · mac, tv, ios · Cricket, pickleball, Chromecast and AirPlay
+- **1.6** · 2026-11-15 · ios · iPhone and iPad app
+- **1.5** · 2026-11-15 · mac, tv, ios · Navigation and filters
+- **1.4** · 2026-11-14 · mac, tv, ios · Frame rates and Back everywhere
+- **1.3** · 2026-11-14 · mac, tv · Apple TV redesign
+- **1.2** · 2026-11-14 · mac, tv · Streams and tabs
+- **1.1** · 2026-11-14 · tv · First Apple TV version
+- **1.0** · 2026-11-14 · mac · First Mac version
+
+## Before the version log
+
+- 2026-11-14 · Repo created: Courtside Mac app with automatic GitHub builds and in-app updates (commit `0132465`);
+  shared code split out and the Apple TV target added the same day. Version 1.0 is the first What's new entry.
