@@ -143,7 +143,14 @@ struct XtreamClient {
 
     /// Downloads the provider's full XMLTV guide to a file.
     /// `progress` gets the bytes received and the total (or -1 when the provider doesn't say).
-    func downloadGuide(to destination: URL, progress: @escaping @Sendable (Int64, Int64) -> Void = { _, _ in }) async throws {
+    /// What the provider said about the guide file, to ask "changed since?" next time (3.63).
+    struct GuideValidators { let etag: String?; let lastModified: String? }
+
+    /// Downloads the guide file. With `etag` / `lastModified` from the last download (3.63), the provider can answer
+    /// "not changed" (304): then nothing is downloaded and this returns nil.
+    @discardableResult
+    func downloadGuide(to destination: URL, etag: String? = nil, lastModified: String? = nil,
+                       progress: @escaping @Sendable (Int64, Int64) -> Void = { _, _ in }) async throws -> GuideValidators? {
         let address: URL
         if creds.isM3U {
             // The guide address typed in the account, else the one the playlist names in its header.
@@ -156,11 +163,23 @@ struct XtreamClient {
         }
         var request = URLRequest(url: address)
         request.timeoutInterval = 300
+        // The app asks "changed?" itself, so the system's cache mustn't answer for the provider.
+        request.cachePolicy = .reloadIgnoringLocalCacheData
+        if let etag { request.setValue(etag, forHTTPHeaderField: "If-None-Match") }
+        if let lastModified { request.setValue(lastModified, forHTTPHeaderField: "If-Modified-Since") }
         let watcher = DownloadWatcher(onProgress: progress)
         let (tmp, response) = try await URLSession.shared.download(for: request, delegate: watcher)
+        if let http = response as? HTTPURLResponse, http.statusCode == 304 {
+            try? FileManager.default.removeItem(at: tmp)
+            return nil
+        }
         guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {
             throw XtreamError.guideUnreadable
         }
+        func header(_ name: String) -> String? {
+            (http.value(forHTTPHeaderField: name)?.trimmingCharacters(in: .whitespaces)).flatMap { $0.isEmpty ? nil : $0 }
+        }
+        let validators = GuideValidators(etag: header("ETag"), lastModified: header("Last-Modified"))
         try FileManager.default.createDirectory(at: destination.deletingLastPathComponent(), withIntermediateDirectories: true)
         try? FileManager.default.removeItem(at: destination)
         // M3U guides are often .xml.gz files.
@@ -170,6 +189,39 @@ struct XtreamClient {
         } else {
             try FileManager.default.moveItem(at: tmp, to: destination)
         }
+        return validators
+    }
+
+    /// 3.63: a channel's next few programmes straight from the provider (get_short_epg), for a channel the guide file
+    /// had nothing on now. Titles come base64-encoded; times as Unix seconds. Xtream only.
+    func shortGuide(streamID: Int, limit: Int = 8) async throws -> [Programme] {
+        guard !creds.isM3U, !creds.isStalker else { return [] }
+        var u = try url("/player_api.php", action: "get_short_epg")
+        if var comps = URLComponents(url: u, resolvingAgainstBaseURL: false) {
+            comps.queryItems = (comps.queryItems ?? []) + [URLQueryItem(name: "stream_id", value: String(streamID)),
+                                                           URLQueryItem(name: "limit", value: String(limit))]
+            u = comps.url ?? u
+        }
+        var request = URLRequest(url: u)
+        request.timeoutInterval = 15
+        let (data, response) = try await URLSession.shared.data(for: request)
+        guard let http = response as? HTTPURLResponse, http.statusCode == 200,
+              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let listings = json["epg_listings"] as? [[String: Any]] else { return [] }
+        func seconds(_ v: Any?) -> TimeInterval? {
+            if let s = v as? String { return TimeInterval(s) }
+            if let n = v as? NSNumber { return n.doubleValue }
+            return nil
+        }
+        var out: [Programme] = []
+        for o in listings {
+            guard let start = seconds(o["start_timestamp"]), let stop = seconds(o["stop_timestamp"]), stop > start else { continue }
+            let raw = (o["title"] as? String) ?? ""
+            let decoded = Data(base64Encoded: raw, options: .ignoreUnknownCharacters).flatMap { String(data: $0, encoding: .utf8) }
+            let title = (decoded?.isEmpty == false ? decoded! : raw).trimmingCharacters(in: .whitespacesAndNewlines)
+            out.append(Programme(title: title, start: Date(timeIntervalSince1970: start), end: Date(timeIntervalSince1970: stop)))
+        }
+        return out.sorted { $0.start < $1.start }
     }
 
     /// Reads only the wanted channels and time window out of a guide file.

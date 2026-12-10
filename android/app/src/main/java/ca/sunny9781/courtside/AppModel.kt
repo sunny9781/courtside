@@ -12,6 +12,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.cancelAndJoin
@@ -164,9 +165,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
     /**
-     * When the downloads are due (2.49, Sunny): channels and guide at fixed times, every 6 hours from 3 PM (3 PM,
-     * 9 PM, 3 AM, 9 AM local), also while a stream plays; the guide sooner if the provider's runs out (an hour before
-     * most channels' last programme ends).
+     * When the channel list is due (2.49, Sunny): at fixed times, every 6 hours from 3 PM (3 PM, 9 PM, 3 AM, 9 AM
+     * local), also while a stream plays. Since 3.63 the guide has its own rules (GuideRefresh).
      */
     private val channelsEvery = 6 * 3600_000L
 
@@ -200,35 +200,45 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    private fun guideEnd(g: Map<String, List<Programme>>): Long {
-        val ends = g.values.mapNotNull { it.lastOrNull()?.end }.sorted()
-        return if (ends.isEmpty()) 0L else ends[ends.size / 2]
+    /** The guide's end (GuideRefresh.end), worked out once per guide rather than every minute. */
+    private var endOf: Pair<Map<String, List<Programme>>, Long>? = null
+    private fun guideEnd(g: Map<String, List<Programme>>): Long =
+        endOf?.takeIf { it.first === g }?.second ?: GuideRefresh.end(g).also { endOf = g to it }
+
+    /** Nothing plays: a guide download that's coming up soon can happen now, quietly (3.63). */
+    private val idle get() = nowPlaying == null && pinned == null && !multiview && VodNow.pauseAndSave == null
+
+    /** 3.63: what the guide needs now (GuideRefresh.action): nothing, an "has it changed?" check, or a download. */
+    private fun guideAction(now: Long = System.currentTimeMillis()): GuideRefresh.Action {
+        val creds = credentials ?: return GuideRefresh.Action.NONE
+        val g = guide
+        return GuideRefresh.action(context, creds, guideEnd(g), g.isEmpty(), idle, now)
     }
 
-    private fun guideDue(now: Long = System.currentTimeMillis()): Boolean {
-        val g = guide
-        if (g.isEmpty()) return true
-        if (Cache.guideSavedAt(context) < lastUpdateSlot(now)) return true
-        return now >= guideEnd(g) - 3600_000L
-    }
+    /** The saved guide's file time when this model last read or wrote it: newer means the background job refreshed it. */
+    private var guideFileSeen = 0L
 
     /** The last download this check started, so one that fails is tried again in 15 minutes, not every minute. */
     private var lastAutoRefresh = 0L
 
-    /** Checked every minute while the app is on screen and nothing plays: downloads what's due. */
+    /** Checked every minute while the app is on screen (and when it comes back): downloads or checks what's due. */
     private fun refreshIfDue() {
         if (loading || guideLoading || guideJob?.isActive == true || credentials == null) return
         val now = System.currentTimeMillis()
         if (now - lastAutoRefresh < 15 * 60_000L) return
-        if ((updatedAt ?: 0L) < lastUpdateSlot(now)) { lastAutoRefresh = now; refresh() }
-        else if (guideDue(now)) { lastAutoRefresh = now; credentials?.let { startGuide(XtreamClient(it)) } }
+        if ((updatedAt ?: 0L) < lastUpdateSlot(now)) { lastAutoRefresh = now; refresh(); return }
+        val action = guideAction(now)
+        if (action == GuideRefresh.Action.NONE) return
+        // One that fails is tried again in 15 minutes.
+        lastAutoRefresh = now
+        credentials?.let { startGuide(XtreamClient(it), action) }
     }
 
-    private fun startGuide(client: XtreamClient) {
+    private fun startGuide(client: XtreamClient, action: GuideRefresh.Action = GuideRefresh.Action.DOWNLOAD) {
         guideJob?.cancel()
         guideJob = viewModelScope.launch {
             waitForNoStream()
-            loadGuide(client)
+            loadGuide(client, action)
         }
     }
 
@@ -259,6 +269,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     /** Back on screen: scores right away if they're more than a minute old. */
     fun cameBack() {
         onScreen = true
+        reloadGuideIfNewer()
         refreshIfDue()
         if (System.currentTimeMillis() - lastScores > 60_000 && allGames.isNotEmpty()) {
             lastScores = System.currentTimeMillis()
@@ -606,6 +617,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         Playback.stop()
         Cast.stopMedia()
         Cache.clear(context)
+        GuideRefresh.clear(context)
         rawCategories = emptyList(); rawChannels = emptyList(); categoryTree = emptyList()
         channelsByCategory = emptyMap(); channelById = emptyMap()
         pinned = null
@@ -652,7 +664,10 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                     if (g.isNotEmpty()) { guide = g; matchGuideSports() }
                     loadScores()    // matches today's games with the guide already in place
                     loadBroadcasts()
-                    if (force || g.isEmpty() || guideDue()) startGuide(client)
+                    guideFileSeen = Cache.guideSavedAt(context)
+                    // 3.63: checked on every open: a download when the guide runs low, else an hourly "changed?" check.
+                    val action = if (force) GuideRefresh.Action.DOWNLOAD else guideAction()
+                    if (action != GuideRefresh.Action.NONE) startGuide(client, action)
                     return@launch
                 }
                 // Channels are due again (or you asked): until the new list is in, show the saved channels and guide
@@ -688,7 +703,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 loading = false
                 ConnLog.add(if (changed) "Channel list changed: ${chans.size} channels" else "Channel list unchanged")
                 vod.check()
-                if (force || guideDue()) startGuide(client)
+                val action = if (force) GuideRefresh.Action.DOWNLOAD else guideAction()
+                if (action != GuideRefresh.Action.NONE) startGuide(client, action)
                 // New channels (an event channel added today) are matched straight away, without waiting for the guide.
                 else if (changed) rematch(timed = true)
             } catch (e: Exception) {
@@ -777,36 +793,40 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         matches = matches + ms
     }
 
-    private suspend fun loadGuide(client: XtreamClient) {
+    private suspend fun loadGuide(client: XtreamClient, action: GuideRefresh.Action = GuideRefresh.Action.DOWNLOAD) {
+        val creds = credentials ?: return
         val wanted = channels.mapNotNull { it.epgId.ifEmpty { null } }.toSet()
         if (wanted.isEmpty()) {
-            if (channels.isNotEmpty()) guideStatus = if (credentials?.isM3U == true)
+            if (channels.isNotEmpty()) guideStatus = if (creds.isM3U)
                 "This playlist doesn't link its channels to a guide (no tvg-id)." else "Your provider doesn't link its channels to a guide."
             return
         }
-        val now = System.currentTimeMillis()
         val job = kotlin.coroutines.coroutineContext[kotlinx.coroutines.Job]
-        guideLoading = true
-        guideProgress = null
-        guideMegabytes = 0
+        // A check that finds nothing new shows no progress bar (it's one small request).
+        val download = action == GuideRefresh.Action.DOWNLOAD
+        if (download) { guideLoading = true; guideProgress = null; guideMegabytes = 0 }
+        var changed = false
         try {
             runCatching {
-                // Last hour to the refresh interval ahead (at least 3 hours, for the guide's two and a half hours on
-                // screen) plus 3 hours: only what's needed, light on a 2 GB TV.
-                // Three hours past the next download, so the EPG never runs out before it.
-                val ahead = (6 + 3) * 3600_000L
-                val g = client.guide(wanted, now - 3600_000L, now + ahead) { read, total ->
+                // 3.63: 12 hours ahead (GuideRefresh.AHEAD), only the wanted channels: light on a 2 GB TV.
+                val result = GuideRefresh.fetch(context, creds, wanted, action) { read, total ->
                     // A stream started: stop reading (the download starts again once it's closed).
                     if (job?.isActive == false) throw java.io.InterruptedIOException("paused")
                     viewModelScope.launch {
+                        guideLoading = true
                         guideMegabytes = (read / 1_048_576).toInt()
                         guideProgress = if (total > 0) (read.toFloat() / total).coerceIn(0f, 1f) else null
                     }
                 }
-                guide = g
+                guideFileSeen = Cache.guideSavedAt(context)
                 guideStatus = null
-                updatedAt = System.currentTimeMillis()
-                withContext(Dispatchers.IO) { Cache.saveGuide(context, g) }
+                if (result is GuideRefresh.Result.Fresh) {
+                    updatedAt = System.currentTimeMillis()
+                    // Only the channels whose programmes changed get new lists; nothing changed = nothing redrawn.
+                    val merged = GuideRefresh.merged(guide, result.guide)
+                    if (merged != null) { guide = merged; changed = true; gapTried.clear() }
+                    else ConnLog.add("Guide downloaded: no changes")
+                }
             }.onFailure { e ->
                 // Our own messages only (never an address): no guide address, a guide file that couldn't be read…
                 if (e is XtreamException) { guideStatus = e.message; ConnLog.add("Guide: ${e.message}") }
@@ -814,8 +834,62 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         } finally {
             guideLoading = false
         }
-        if (job?.isActive == false) return
+        if (job?.isActive == false || !changed) return
         rematch(timed = true)
+    }
+
+    /** Back in front: the background job (GuideWorker) may have saved a newer guide while the app was away. */
+    private fun reloadGuideIfNewer() {
+        val saved = Cache.guideSavedAt(context)
+        if (saved <= guideFileSeen || guideLoading || guideJob?.isActive == true || loading) return
+        guideFileSeen = saved
+        viewModelScope.launch {
+            val g = withContext(Dispatchers.IO) { Cache.loadGuide(context) }
+            if (g.isEmpty()) return@launch
+            val merged = GuideRefresh.merged(guide, g) ?: return@launch
+            guide = merged
+            gapTried.clear()
+            ConnLog.add("Guide refreshed in the background")
+            rematch()
+        }
+    }
+
+    /** 3.63: channels already asked about (epg id → when), so a channel the provider has nothing for isn't asked again for half an hour. */
+    private val gapTried = HashMap<String, Long>()
+    private var gapJob: kotlinx.coroutines.Job? = null
+
+    /**
+     * 3.63: channels on screen with nothing on now in the guide file get their next few programmes straight from the
+     * provider (Xtream's short EPG), a few at a time. Not for M3U playlists or portals (no such call).
+     */
+    fun fillGuideGaps(list: List<Channel>) {
+        val creds = credentials ?: return
+        if (creds.isM3U || creds.isStalker || isDemo || gapJob?.isActive == true || guideLoading) return
+        val now = System.currentTimeMillis()
+        val g = guide
+        val todo = list.asSequence()
+            .filter { it.epgId.isNotEmpty() && g[it.epgId]?.on(now) == null && now - (gapTried[it.epgId] ?: 0L) > 30 * 60_000L }
+            .distinctBy { it.epgId }.take(24).toList()
+        if (todo.isEmpty()) return
+        for (c in todo) gapTried[c.epgId] = now
+        gapJob = viewModelScope.launch {
+            val client = XtreamClient(creds)
+            val found = HashMap<String, List<Programme>>()
+            for (pair in todo.chunked(2)) {
+                val got = pair.map { c -> async { c to runCatching { client.shortGuide(c.id) }.getOrDefault(emptyList()) } }.awaitAll()
+                for ((c, progs) in got) {
+                    val upcoming = progs.filter { it.end > now }
+                    if (upcoming.isNotEmpty()) found[c.epgId] = upcoming
+                }
+            }
+            if (found.isEmpty() || credentials != creds) return@launch
+            val current = guide
+            guide = current + found.mapValues { (id, fresh) ->
+                ((current[id] ?: emptyList()) + fresh).distinctBy { it.start }.sortedBy { it.start }
+            }
+            ConnLog.add("Filled in the guide for ${found.size} of ${todo.size} channels from the provider")
+            rematch()
+        }
     }
 
     /** `timed`: after a channel or guide download, the time it took goes in the connection log. */

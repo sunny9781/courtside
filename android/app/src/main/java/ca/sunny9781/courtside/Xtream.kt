@@ -164,10 +164,16 @@ class XtreamClient(private val creds: Credentials) {
      * Reads the provider's guide straight from the download, keeping only the wanted channels and the hours around
      * now, so even a huge guide file stays light on memory (the Chromecast with Google TV has little to spare).
      */
-    suspend fun guide(wanted: Set<String>, from: Long, to: Long, progress: (read: Long, total: Long) -> Unit = { _, _ -> }):
-        Map<String, List<Programme>> = withContext(Dispatchers.IO) {
-        if (Demo.on(creds)) return@withContext Demo.guide(wanted, from, to)
-        if (creds.isStalker) return@withContext Stalker.guide(creds, wanted, from, to).also { progress(1, 1) }
+    class Fetched(val guide: Map<String, List<Programme>>, val etag: String?, val lastModified: String?)
+
+    /**
+     * `etag` / `lastModified` (3.63): from the last download, so the provider can answer "not changed" (304) and
+     * nothing is downloaded; then this returns null.
+     */
+    suspend fun guide(wanted: Set<String>, from: Long, to: Long, etag: String? = null, lastModified: String? = null,
+                      progress: (read: Long, total: Long) -> Unit = { _, _ -> }): Fetched? = withContext(Dispatchers.IO) {
+        if (Demo.on(creds)) return@withContext Fetched(Demo.guide(wanted, from, to), null, null)
+        if (creds.isStalker) return@withContext Fetched(Stalker.guide(creds, wanted, from, to).also { progress(1, 1) }, null, null)
         val address = if (creds.isM3U) {
             // The guide address typed in the account, else the one the playlist names in its header.
             val raw = creds.guide ?: M3U.rememberedGuide(creds)
@@ -182,9 +188,15 @@ class XtreamClient(private val creds: Credentials) {
             setRequestProperty("Accept-Encoding", "gzip")
             // The same name as every other request: some providers refuse Android's default agent.
             setRequestProperty("User-Agent", BuildConfig.APP_NAME)
+            etag?.let { setRequestProperty("If-None-Match", it) }
+            lastModified?.let { setRequestProperty("If-Modified-Since", it) }
+            useCaches = false
         }
         try {
+            if (conn.responseCode == 304) { ConnLog.add("Guide not changed since the last download"); return@withContext null }
             if (conn.responseCode != 200) throw XtreamException("The provider's guide file couldn't be read.")
+            val newEtag = conn.getHeaderField("ETag")?.ifBlank { null }
+            val newModified = conn.getHeaderField("Last-Modified")?.ifBlank { null }
             // Counts what has come in so far, against the size the provider gives (when it gives one).
             val total = conn.contentLengthLong
             val raw: InputStream = object : java.io.FilterInputStream(conn.inputStream) {
@@ -200,10 +212,33 @@ class XtreamClient(private val creds: Credentials) {
             }
             // M3U guides are often .xml.gz files (gzipped whatever the server says): unpacked by their first bytes.
             val input = M3U.unpacked(if (conn.contentEncoding == "gzip") GZIPInputStream(raw) else raw)
-            input.use { parseGuide(it, wanted, from, to) }.also { ConnLog.add("Finished the guide") }
+            Fetched(input.use { parseGuide(it, wanted, from, to) }.also { ConnLog.add("Finished the guide") }, newEtag, newModified)
         } finally {
             conn.disconnect()
         }
+    }
+
+    /**
+     * 3.63: a channel's next few programmes straight from the provider (get_short_epg), for a channel the guide file
+     * had nothing on now. Titles come base64-encoded; times as Unix seconds.
+     */
+    suspend fun shortGuide(streamId: Int, limit: Int = 8): List<Programme> {
+        if (creds.isM3U || creds.isStalker || Demo.on(creds)) return emptyList()
+        val text = get(apiUrl("get_short_epg") + "&stream_id=$streamId&limit=$limit", timeoutMs = 15_000)
+        val listings = runCatching { JSONObject(text).optJSONArray("epg_listings") }.getOrNull() ?: return emptyList()
+        val out = ArrayList<Programme>(listings.length())
+        for (i in 0 until listings.length()) {
+            val o = listings.optJSONObject(i) ?: continue
+            val start = o.flexString("start_timestamp")?.toLongOrNull() ?: continue
+            val stop = o.flexString("stop_timestamp")?.toLongOrNull() ?: continue
+            if (stop <= start) continue
+            val raw = o.optString("title", "")
+            val title = runCatching {
+                String(android.util.Base64.decode(raw, android.util.Base64.DEFAULT), Charsets.UTF_8)
+            }.getOrNull()?.takeIf { it.isNotBlank() && it.none { c -> c == '\uFFFD' } } ?: raw
+            out.add(Programme(title.trim(), start * 1000, stop * 1000))
+        }
+        return out.sortedBy { it.start }
     }
 
     /**

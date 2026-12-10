@@ -181,7 +181,8 @@ conflict in it (a typo there once broke the Mac build).
   "Group Categories" is the `vodGrouped` / auto-group pref, the "Adult content" switch writes `hideAdultContent`
   inverted. Don't rename code identifiers or prefs just to match labels (it breaks saved settings).
 - Scores come from ESPN's public endpoints, polled every minute only while a game is live or starts within 15 min,
-  and skipped behind full screen. Channels and guide refresh at fixed slots (3/9/15/21 h local), even while watching.
+  and skipped behind full screen. Channels refresh at fixed slots (3/9/15/21 h local), even while watching; the guide by need (3.63, see
+  GuideRefresh.kt / GuideRefresh.swift and docs/DECISIONS.md).
 - UI text style: plain, short, friendly English; British-ish spelling in UI ("favourite", "colour").
 - Comments explain *why* and often cite the version that introduced a behaviour ("2.98: ..."). Keep that habit; add
   a NOTES.md section for anything non-obvious you build.

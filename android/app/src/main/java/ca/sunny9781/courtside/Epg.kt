@@ -139,6 +139,12 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
         else model.favoritesFirst((selected?.categories ?: emptyList()).flatMap { model.channelsByCategory[it.id] ?: emptyList() }.distinctBy { it.id })
     }
     LaunchedEffect(selected?.id, searching) { shift = 0 }
+    // 3.63: channels in this category with nothing on now get their next programmes from the provider.
+    LaunchedEffect(channels, model.guide, shown) {
+        if (!shown) return@LaunchedEffect
+        delay(600)
+        model.fillGuideGaps(channels)
+    }
     // Hold the select button on a category or channel: add it to favourites, or take it off.
     var prompt by remember { mutableStateOf<HoldPrompt?>(null) }
     // 2.88: favouriting (or hiding) a channel moves it to the top of the list (or out of it). The selector stays where
@@ -886,7 +892,9 @@ internal fun GuideRow(model: AppModel, channel: Channel, playing: Boolean, start
     // span: how much is laid out (more than shows when the phone's timeline slides it by slideMs, 2.91).
     val end = start + span
     // Cut once per channel and guide window (it moves every half hour), not on every redraw of the row.
-    val programmes = remember(channel.epgId, start, model.guide) { model.guide[channel.epgId].orEmpty().overlapping(start, end) }
+    // 3.63: keyed on this channel's own list, so a guide refresh only re-cuts the rows whose programmes changed.
+    val list = model.guide[channel.epgId]
+    val programmes = remember(list, start) { list.orEmpty().overlapping(start, end) }
     val shape = androidx.compose.foundation.shape.RoundedCornerShape(6.dp)
     TvButton(onClick = onClick, onFocus = onFocus, onLongClick = onLongClick, focusedFill = androidx.compose.ui.graphics.Color.Transparent,
         modifier = modifier.fillMaxWidth().height(Guide.rowHeight)) { focused ->

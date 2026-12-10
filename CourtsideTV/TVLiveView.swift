@@ -162,6 +162,8 @@ struct TVLiveView: View {
             .onDisappear { nav.sideFocused = false; saveSelection() }
             .onAppear { guideChannels = channels }
             .onChange(of: channelsKey) { guideChannels = channels }
+            // 3.63: channels with nothing on now get their next programmes straight from the provider.
+            .task(id: model.gapKey(guideChannels)) { await model.fillGuideGapsSoon(guideChannels) }
             .onChange(of: scenePhase) { if scenePhase != .active { saveSelection() } }
             .onChange(of: focusedCategory) {
                 nav.sideFocused = focusedCategory != nil
