@@ -45,7 +45,75 @@ struct ScheduleClient {
         try await leagueSchedule(league, now: now).games
     }
 
-    private func leagueSchedule(_ league: League, now: Date) async throws -> (games: [Game], logo: URL?) {
+    // MARK: Later days (3.63, Sunny: day tabs on Sports)
+
+    private static var eastern: Calendar {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(identifier: "America/New_York") ?? .current
+        return cal
+    }
+    private static func dayFormatter() -> DateFormatter {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.timeZone = TimeZone(identifier: "America/New_York")
+        f.dateFormat = "yyyyMMdd"
+        return f
+    }
+
+    /// The sports day `offset` days after today's ("yyyyMMdd", Eastern; the day ends at 5 AM), counted on the calendar.
+    static func dayAfter(_ offset: Int, now: Date = Date()) -> String {
+        let f = dayFormatter()
+        let today = f.date(from: f.string(from: now.addingTimeInterval(-5 * 3600))) ?? now
+        return f.string(from: eastern.date(byAdding: .day, value: offset, to: today) ?? today)
+    }
+
+    /// "Thu 10th" for a sports day ("yyyyMMdd").
+    static func dayLabel(_ day: String) -> String {
+        guard let date = dayFormatter().date(from: day) else { return day }
+        let n = eastern.component(.day, from: date)
+        let suffix = (11...13).contains(n) ? "th" : [1: "st", 2: "nd", 3: "rd"][n % 10] ?? "th"
+        let name = DateFormatter()
+        name.timeZone = TimeZone(identifier: "America/New_York")
+        name.setLocalizedDateFormatFromTemplate("EEE")
+        return "\(name.string(from: date)) \(n)\(suffix)"
+    }
+
+    /// Each later day's games by "league|day", kept 30 minutes (only start times until the day comes).
+    @MainActor private static var later: [String: (at: Date, games: [Game])] = [:]
+
+    /// 3.63: every league's games on a later sports day. Cricket only has today's feed, so it's left out.
+    @MainActor
+    func games(on day: String, for leagues: [League], now: Date = Date()) async -> [Game] {
+        var results: [Game] = []
+        var fetch: [League] = []
+        for league in leagues where !league.path.isEmpty && league.id != "cricket" {
+            if let kept = Self.later["\(league.id)|\(day)"], now.timeIntervalSince(kept.at) < 30 * 60 {
+                results += kept.games
+            } else {
+                fetch.append(league)
+            }
+        }
+        let fetched = await withTaskGroup(of: (String, [Game]?).self) { group -> [(String, [Game]?)] in
+            for league in fetch {
+                group.addTask { (league.id, try? await leagueSchedule(league, now: now, day: day).games) }
+            }
+            var out: [(String, [Game]?)] = []
+            for await r in group { out.append(r) }
+            return out
+        }
+        for (id, games) in fetched {
+            let key = "\(id)|\(day)"
+            if let games {
+                Self.later[key] = (now, games)
+                results += games
+            } else if let kept = Self.later[key] {
+                results += kept.games
+            }
+        }
+        return results.sorted { ($0.start ?? .distantFuture) < ($1.start ?? .distantFuture) }
+    }
+
+    private func leagueSchedule(_ league: League, now: Date, day on: String? = nil) async throws -> (games: [Game], logo: URL?) {
         if league.path.isEmpty { return ([], nil) }          // guide-only sports (pickleball)
         if league.id == "cricket" { return try await cricketSchedule(league, now: now) }
         // Treat the "sports day" as ending at 5 AM Eastern, so late West Coast games still show after midnight.
@@ -53,7 +121,7 @@ struct ScheduleClient {
         day.locale = Locale(identifier: "en_US_POSIX")
         day.timeZone = TimeZone(identifier: "America/New_York")
         day.dateFormat = "yyyyMMdd"
-        let dayString = day.string(from: now.addingTimeInterval(-5 * 3600))
+        let dayString = on ?? day.string(from: now.addingTimeInterval(-5 * 3600))
 
         guard let url = URL(string: "https://site.api.espn.com/apis/site/v2/sports/\(league.path)/scoreboard?dates=\(dayString)") else {
             throw ScheduleError.badResponse

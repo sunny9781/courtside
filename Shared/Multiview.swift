@@ -608,7 +608,7 @@ final class Multiview: ObservableObject {
     /// Live games by sport, in Home's sport order (for "Pick another game…" and Add stream).
     func liveGames(model: AppModel) -> [(sport: Sport, games: [Game])] {
         orderedSports(model: model).compactMap { sport in
-            let live = sortedGames(model.games(for: sport).filter { $0.state == .live })
+            let live = sortedGames(model.todayGames(for: sport).filter { $0.state == .live })
             return live.isEmpty ? nil : (sport: sport, games: live)
         }
     }

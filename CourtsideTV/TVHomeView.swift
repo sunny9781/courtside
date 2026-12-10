@@ -175,7 +175,8 @@ struct TVSportList: View {
                         let channelOnly = isChannelSport(sport, model: model)
                         row(.sport(sport), symbol: sport.symbol, name: sport.rawValue,
                             live: channelOnly ? 0 : games.filter { $0.state == .live }.count, total: games.count,
-                            detail: games.isEmpty ? "No games" : (channelOnly ? "Channels" : "\(games.count) today"),
+                            detail: games.isEmpty ? "No games" : (channelOnly ? "Channels"
+                                : model.homeDay > 0 ? "\(games.count) games" : "\(games.count) today"),
                             favorite: favorites.contains(sport))
                             .opacity(games.isEmpty ? 0.5 : 1)
                             // Hold the select button: favourite or hide (switch off) the sport.
@@ -502,9 +503,28 @@ struct TVGamesPane: View {
         .padding(.horizontal, 8)
     }
 
+    /// 3.63 (Sunny): Today, then the next two days ("Thu 10th"). Click to switch.
+    private var dayTabs: some View {
+        HStack(spacing: 16) {
+            ForEach(Array(model.dayTabs.enumerated()), id: \.offset) { i, name in
+                Button { model.showDay(i) } label: {
+                    Text(name).font(.system(size: 22, weight: .semibold))
+                }
+                .buttonStyle(TVChipButtonStyle(selected: model.homeDay == i))
+            }
+            if model.homeDay > 0 && model.dayLoading {
+                Text("Loading…").font(.system(size: 20)).foregroundStyle(Theme.muted)
+            }
+        }
+        .padding(.horizontal, 8)
+        .padding(.bottom, 8)
+        .focusSection()
+    }
+
     private func cardButton(_ game: Game) -> some View {
         Button {
-            nav.homePath.append(game.id)
+            // A later day's game only says when it starts (its streams come on the day).
+            if model.homeDay > 0 { model.notice = model.laterNotice(game) } else { nav.homePath.append(game.id) }
         } label: {
             TVScoreCard(game: game)
         }
@@ -512,7 +532,7 @@ struct TVGamesPane: View {
         .focused(focusedGame, equals: game.id)
         // Hold select (2.30): this game's best stream beside the one playing.
         .contextMenu {
-            if multiviewOn && model.pinned != nil && !model.mainStreams(game.id).isEmpty {
+            if multiviewOn && model.pinned != nil && model.homeDay == 0 && !model.mainStreams(game.id).isEmpty {
                 Button("Watch alongside", systemImage: "rectangle.split.2x1") {
                     TVMultiview.shared.watchAlongside(nil, game: game, model: model)
                 }
@@ -576,6 +596,8 @@ struct TVGamesPane: View {
             // Worked out once per redraw (it was read four times, once more inside the loop).
             let open = self.open
             LazyVStack(alignment: .leading, spacing: 6) {
+                // 3.63 (Sunny): Today and the next two days, above the scores.
+                dayTabs
                 if let redZone {
                     // A slim bar across the whole row (2.42), above the cards.
                     Button { nav.homePath.append(redZone.id) } label: {
@@ -705,6 +727,7 @@ struct TVGamesPane: View {
     }
 
     private var emptyMessage: String {
+        if model.homeDay > 0 { return model.dayLoading ? "Loading…" : "No games on \(model.dayTabs[model.homeDay])." }
         if let error = model.errorMessage { return error }
         if model.isLoading && model.games.isEmpty { return "Loading today's games…" }
         return "No games today."
@@ -868,10 +891,13 @@ struct TVScoreCard: View {
                     .lineLimit(1)
                 Spacer(minLength: 6)
                 if main.contains(where: \.is4K) { TVBadge(text: "4K", fill: Theme.accent, color: Theme.onAccent) }
-                Text(main.isEmpty ? "None" : "\(main.count)")
-                    .font(.system(size: 19, weight: .semibold))
-                    .foregroundStyle(main.isEmpty && !focused ? Theme.danger : (focused ? Theme.bg : Theme.muted))
-                if !main.isEmpty {
+                // A later day (3.63): no streams yet, so no count.
+                if model.homeDay == 0 {
+                    Text(main.isEmpty ? "None" : "\(main.count)")
+                        .font(.system(size: 19, weight: .semibold))
+                        .foregroundStyle(main.isEmpty && !focused ? Theme.danger : (focused ? Theme.bg : Theme.muted))
+                }
+                if model.homeDay == 0 && !main.isEmpty {
                     Image(systemName: "play.tv").font(.system(size: 17)).foregroundStyle(focused ? Theme.bg : Theme.muted)
                 }
             }

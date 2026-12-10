@@ -25,10 +25,15 @@ struct DashboardView: View {
                 } else if let sport = selectedSport {
                     // Like the Apple TV: sports down the left, the sport's leagues across the top.
                     VStack(spacing: 0) {
+                        // 3.63 (Sunny): Today and the next two days, above the scores.
+                        dayTabs
                         if model.leagues(for: sport).count > 1 || model.games(for: sport).contains(where: { $0.state == .finished }) {
                             leagueChips(sport)
                         }
-                        SportView(sport: sport, leagueID: selectedLeague, onOpen: onOpenGame)
+                        SportView(sport: sport, leagueID: selectedLeague) { game in
+                            // A later day's game only says when it starts (its streams come on the day).
+                            if model.homeDay > 0 { model.notice = model.laterNotice(game) } else { onOpenGame(game) }
+                        }
                             .id("\(sport.rawValue)|\(selectedLeague ?? "")")
                     }
                 } else {
@@ -40,6 +45,30 @@ struct DashboardView: View {
         }
         .onAppear { pickStartingSport() }
         .onChange(of: model.games.count) { pickStartingSport() }
+    }
+
+    /// 3.63 (Sunny): Today, then the next two days ("Thu 10th").
+    private var dayTabs: some View {
+        HStack(spacing: 8) {
+            ForEach(Array(model.dayTabs.enumerated()), id: \.offset) { i, name in
+                let on = model.homeDay == i
+                Button { model.showDay(i) } label: {
+                    Text(name)
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(on ? Theme.text : Theme.soft)
+                        .padding(.horizontal, 14)
+                        .frame(height: 28)
+                        .background(Capsule().fill(on ? Theme.selectedFill : AnyShapeStyle(Theme.card)))
+                        .overlay(Capsule().stroke(on ? .clear : Theme.border, lineWidth: 1))
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+            }
+            if model.homeDay > 0 && model.dayLoading { ProgressView().controlSize(.small) }
+            Spacer()
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 12)
     }
 
     /// Home opens on a sport (no Live Now page): a favourite with something live, else any sport with something
@@ -69,7 +98,8 @@ struct DashboardView: View {
                         let games = model.games(for: sport)
                         let channelOnly = isChannelSport(sport, model: model)
                         SportRow(symbol: sport.symbol, name: sport.rawValue,
-                                 detail: games.isEmpty ? "No games" : (channelOnly ? "Channels" : "\(games.count) today"),
+                                 detail: games.isEmpty ? "No games" : (channelOnly ? "Channels"
+                                     : model.homeDay > 0 ? "\(games.count) games" : "\(games.count) today"),
                                  live: channelOnly ? 0 : games.filter { $0.state == .live }.count,
                                  selected: selectedSport == sport,
                                  dimmed: games.isEmpty && !favorites.contains(sport),

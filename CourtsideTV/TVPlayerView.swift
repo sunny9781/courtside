@@ -73,6 +73,12 @@ struct TVPlayerView: View {
             }
             .frame(maxHeight: .infinity, alignment: .bottom)
 
+            // Clutch Alert (3.63): top right; the centre button switches to that game while it shows.
+            ClutchBanner(fullScreen: true)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+                .padding(.top, 50)
+                .padding(.trailing, 60)
+
             if let flipLabel {
                 Text(flipLabel)
                     .font(.system(size: 28, weight: .semibold))
@@ -246,6 +252,11 @@ struct TVPlayerView: View {
     private func toggleDetails() {
         // The release that ends a hold (watch alongside) isn't a click.
         guard !TVRemoteHold.justHeld else { return }
+        // 3.63: while the Clutch Alert banner shows, the centre button switches to that game.
+        if !showDetails, model.clutch != nil {
+            model.watchClutch()
+            return
+        }
         detailsTask?.cancel()
         if showDetails {
             withAnimation(.easeOut(duration: 0.2)) { showDetails = false }

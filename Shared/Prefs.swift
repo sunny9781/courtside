@@ -39,6 +39,14 @@ enum Prefs {
     static let multiviewSelect = "multiviewSelect" // Apple TV multiview, Select on a tile: "big" (make big + sound) | "sound"
     static let vodTab = "vodTab"                 // 3.35: Movies and TV Shows tabs (when the account has them); default on
     static let vodGrouped = "vodGrouped"         // 3.35: Movies / TV Shows categories in folders (Group Categories); default on
+    static let clutchAlert = "clutchAlert"       // 3.63: Clutch Alert banner while watching; default on
+    static let parentalPin = "parentalPin"       // 3.63: asked for when Adult content is turned on; "0000" until changed
+
+    /// 3.63: the parental PIN (0000 until changed).
+    static var pin: String {
+        let saved = UserDefaults.standard.string(forKey: parentalPin) ?? ""
+        return saved.isEmpty ? "0000" : saved
+    }
 
     static func register() {
         UserDefaults.standard.register(defaults: [
@@ -59,7 +67,8 @@ enum Prefs {
             multiview: true,
             multiviewSelect: "big",
             vodTab: true,
-            vodGrouped: true
+            vodGrouped: true,
+            clutchAlert: true
         ])
         let d = UserDefaults.standard
         // 3.26: the Adult content switch starts from the old one (on unless someone had turned adult categories on).

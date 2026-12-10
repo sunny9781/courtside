@@ -8,6 +8,9 @@ struct SettingsView: View {
     @AppStorage(Prefs.guideHours) private var guideHours = 6
     @AppStorage(Prefs.refreshHours) private var refreshHours = 6
     @AppStorage(Prefs.autoSwitch) private var autoSwitch = false
+    @AppStorage(Prefs.clutchAlert) private var clutchAlert = true
+    /// 3.63: the parental PIN question showing, if any.
+    @State private var pinStep: PinStep?
     @AppStorage(Prefs.statsOverlay) private var statsOverlay = false
     @AppStorage(Prefs.guidePreview) private var guidePreview = true
     @AppStorage(Prefs.sportOrder) private var sportOrder = ""
@@ -94,6 +97,7 @@ struct SettingsView: View {
                 .environmentObject(model)
                 .frame(width: 560, height: 480)
         }
+        .parentalPin($pinStep) { hideAdultContent = false; model.adultContentChanged() }
     }
 
     @ViewBuilder
@@ -177,8 +181,11 @@ struct SettingsView: View {
             }
 
             panel("Adult content") {
-                setting("Adult content", "Off (the default) leaves adult categories and channels out of Live TV, game streams, search, Movies and TV Shows. On shows them.") {
+                setting("Adult content", "Off (the default) leaves adult categories and channels out of Live TV, game streams, search, Movies and TV Shows. On shows them, after the parental PIN.") {
                     Toggle("", isOn: adultBinding).toggleStyle(.switch).tint(Theme.accent)
+                }
+                setting("Parental PIN", "Asked for when Adult content is turned on. It's 0000 until you change it.") {
+                    Button("Change…") { pinStep = .checkOld }
                 }
             }
 
@@ -240,6 +247,7 @@ struct SettingsView: View {
                     .frame(width: 260)
                 }
                 toggle("Switch to the next stream when one stalls (USA and Canada first)", $autoSwitch)
+                toggle("Clutch Alert (a banner while you watch when another favourite-sport game is close near the end)", $clutchAlert)
                 toggle("Mini player previews (Live TV and game screens)", $guidePreview)
                 toggle("Playback stats on the player (incoming speed, buffer, stalls, dropped frames)", $statsOverlay)
                 engineNote
@@ -458,7 +466,10 @@ struct SettingsView: View {
     /// 3.26: Settings › Hidden › Adult content (3.37: on = shown, off = hidden; the pref still says "hide");
     /// the lists are filtered again when it changes.
     private var adultBinding: Binding<Bool> {
-        Binding(get: { !hideAdultContent }, set: { hideAdultContent = !$0; model.adultContentChanged() })
+        // 3.63: turning it on asks for the parental PIN first.
+        Binding(get: { !hideAdultContent }, set: { on in
+            if on { pinStep = .unlock } else { hideAdultContent = true; model.adultContentChanged() }
+        })
     }
 
     /// One saved account's panel (3.34, as Android): its name, type and server, On/Off, then what goes with it.

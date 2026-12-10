@@ -79,6 +79,12 @@ struct ShellView: View {
         .animation(.easeInOut(duration: 0.2), value: model.nowPlaying)
         .animation(.easeInOut(duration: 0.2), value: multiview.active)
         .animation(.easeOut(duration: 0.25), value: model.pinned == nil)
+        // Clutch Alert (3.63): top right, over the page or full screen (not over multiview or a film).
+        .overlay(alignment: .topTrailing) {
+            if !multiview.active && vod.playing == nil {
+                ClutchBanner().padding(.top, 54).padding(.trailing, 18)
+            }
+        }
         .overlay(alignment: .bottom) {
             if let notice = model.notice {
                 Text(notice)
