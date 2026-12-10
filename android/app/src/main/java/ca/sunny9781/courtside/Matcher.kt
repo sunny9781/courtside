@@ -407,18 +407,24 @@ object Matcher {
         homeLoc.firstOrNull()?.let(triggers::add)
         val from: Long
         val to: Long
-        when (game.league.sport) {
-            Sport.TENNIS, Sport.GOLF -> { from = now - 3 * 3600_000L; to = now + 12 * 3600_000L }
+        when {
+            game.league.sport == Sport.TENNIS || game.league.sport == Sport.GOLF ||
+                (game.league.sport == Sport.CRICKET && game.state == GameState.LIVE) -> {
+                from = now - 3 * 3600_000L; to = now + 12 * 3600_000L
+            }
             else -> {
                 val start = game.start ?: now
                 val length = when (game.league.sport) {
+                    Sport.CRICKET -> 9 * 3600_000L
                     Sport.BASEBALL, Sport.FOOTBALL -> 4 * 3600_000L
                     Sport.FIGHTING -> 6 * 3600_000L
                     Sport.MOTORSPORT -> 3 * 3600_000L
                     else -> 12_600_000L   // 3.5 hours
                 }
                 from = start - 20 * 60_000L
-                to = start + length
+                val end = start + length
+                // 3.69: a live game running past its expected length (overtime, rain delay) still matches current guide entries.
+                to = if (game.state == GameState.LIVE) maxOf(end, now + 2 * 3600_000L) else end
             }
         }
         return GameKey(game, away, home, awayLoc, homeLoc, game.league.keywords, events, conflicts, triggers, from, to,

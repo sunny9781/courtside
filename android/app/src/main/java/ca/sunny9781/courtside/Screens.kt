@@ -962,10 +962,15 @@ fun HomeScreen(model: AppModel) {
     var firstGame by remember { mutableStateOf<String?>(null) }
     // Live Now isn't listed any more (each sport shows its live games): it stands for the first sport.
     val sports = model.orderedSports()
-    LaunchedEffect(model.homeSelection, sports.firstOrNull()) {
+    val liveCount = model.liveGameCount
+    val live4KCount = model.live4KGameCount
+    LaunchedEffect(model.homeSelection, sports.firstOrNull(), liveCount, live4KCount) {
         val top = sports.firstOrNull() ?: return@LaunchedEffect
         val following = !model.pickedSport && System.currentTimeMillis() - model.openedAt < 90_000
-        if (model.homeSelection == HomeSelection.LiveNow || (following && model.homeSelection is HomeSelection.OfSport && model.homeSelection != HomeSelection.OfSport(top))) {
+        val emptySpecial = (model.homeSelection == HomeSelection.LiveNow && liveCount == 0) ||
+            (model.homeSelection == HomeSelection.Live4K && live4KCount == 0)
+        if (emptySpecial || (!model.pickedSport && model.homeSelection == HomeSelection.LiveNow) ||
+            (following && model.homeSelection is HomeSelection.OfSport && model.homeSelection != HomeSelection.OfSport(top))) {
             model.homeSelection = HomeSelection.OfSport(top)
             // The highlight on the left follows it too.
             if (model.sideFocused) { delay(30); side.focus(top.name) }
@@ -1009,7 +1014,8 @@ fun HomeScreen(model: AppModel) {
 }
 
 private fun sidebarKey(s: HomeSelection): String = when (s) {
-    is HomeSelection.LiveNow -> ""
+    is HomeSelection.LiveNow -> "live"
+    is HomeSelection.Live4K -> "4k"
     is HomeSelection.OfSport -> s.sport.name
     is HomeSelection.OfLeague -> League.all.firstOrNull { it.id == s.leagueId }?.sport?.name ?: ""
     is HomeSelection.Finished -> s.sport.name
@@ -1059,10 +1065,28 @@ private fun SportList(model: AppModel, targets: FocusTargets, compact: Boolean, 
         }
         .verticalScroll(rememberScrollState()).padding(vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(3.dp)) {
-        // Sports with live scores | sports that are channels (pickleball) | sports with nothing today. (No Live Now row:
-        // each sport already shows its live games.)
-        val home = model.home
+        // 3.69: Live Now and 4K at the top (Today only, shown when there are live / live 4K games), then the sports.
+        val liveCount = model.liveGameCount
+        val live4KCount = model.live4KGameCount
         var firstGroup = true
+        if (liveCount > 0 || live4KCount > 0) {
+            if (liveCount > 0) {
+                SportRow(targets, "live", Icons.Filled.Sensors, "Live Now", liveCount, liveCount, "",
+                    compact, selected = model.homeSelection == HomeSelection.LiveNow,
+                    onFocus = { if (model.homeSelection != HomeSelection.LiveNow) choose(HomeSelection.LiveNow, false) else settle.cancel() }) {
+                    if (model.homeSelection != HomeSelection.LiveNow) choose(HomeSelection.LiveNow, true)
+                }
+            }
+            if (live4KCount > 0) {
+                SportRow(targets, "4k", Icons.Filled.HighQuality, "4K", live4KCount, live4KCount, "",
+                    compact, selected = model.homeSelection == HomeSelection.Live4K,
+                    onFocus = { if (model.homeSelection != HomeSelection.Live4K) choose(HomeSelection.Live4K, false) else settle.cancel() }) {
+                    if (model.homeSelection != HomeSelection.Live4K) choose(HomeSelection.Live4K, true)
+                }
+            }
+            firstGroup = false
+        }
+        val home = model.home
         for (group in listOf(home.scoreSports, home.channelSports, home.emptySports)) {
             if (group.isEmpty()) continue
             if (!firstGroup) Box(Modifier.fillMaxWidth().padding(horizontal = if (compact) 6.dp else 10.dp, vertical = 5.dp).height(1.dp).background(Theme.border))
@@ -1142,7 +1166,12 @@ private fun GamesPane(model: AppModel, targets: FocusTargets, onOpen: (String) -
     val sections: List<PaneSection> by remember(selection) { derivedStateOf { when (selection) {
         // Only games that are live right now, under a heading per league (NBA, NCAA, NFL...), like a sport's page.
         is HomeSelection.LiveNow -> model.orderedSports().flatMap { s -> model.leagues(s) }.mapNotNull { l ->
-            val live = model.gamesIn(l.id).filter { it.state == GameState.LIVE }
+            val live = model.gamesIn(l.id).filter { it.state == GameState.LIVE && !it.id.startsWith("guide-") }
+            if (live.isEmpty()) null else PaneSection(l.id, l.name, null, l, sortedGames(live))
+        }
+        // 3.69: live games with at least one matched 4K stream, grouped by league.
+        is HomeSelection.Live4K -> model.orderedSports().flatMap { s -> model.leagues(s) }.mapNotNull { l ->
+            val live = model.gamesIn(l.id).filter { it.state == GameState.LIVE && !it.id.startsWith("guide-") && model.mainStreams(it.id).any { m -> m.is4K } }
             if (live.isEmpty()) null else PaneSection(l.id, l.name, null, l, sortedGames(live))
         }
         is HomeSelection.OfSport -> model.leagues(selection.sport).mapNotNull { l ->
@@ -1338,12 +1367,19 @@ private fun GameCard(game: Game, streams: Int, has4K: Boolean, later: Boolean = 
             } else {
                 val showScore = game.state != GameState.UPCOMING
                 for (team in listOf(game.away, game.home)) {
-                    Row(Modifier.height(22.dp), verticalAlignment = Alignment.CenterVertically,
+                    // 3.69: long scores (like cricket "148/2 (58 ov)") go on a second line under the team name so
+                    // neither the team name nor the score gets cut off.
+                    val longScore = showScore && team.hasLongScore
+                    Row(Modifier.then(if (longScore) Modifier.heightIn(min = 22.dp) else Modifier.height(22.dp)),
+                        verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Logo(team.logo, 20.dp, team.abbr)
-                        Label(team.shortName.ifEmpty { team.name }, size = 13.sp, weight = FontWeight.SemiBold, color = text,
-                            modifier = Modifier.weight(1f))
-                        if (showScore && team.score.isNotEmpty()) Label(team.score, size = 15.sp, weight = FontWeight.Bold,
+                        Column(Modifier.weight(1f)) {
+                            Label(team.shortName.ifEmpty { team.name }, size = 13.sp, weight = FontWeight.SemiBold, color = text)
+                            if (longScore) Label(team.score, size = 11.sp, weight = FontWeight.Bold,
+                                color = if (focused) Theme.bg else scoreColor(game, team), maxLines = 2)
+                        }
+                        if (showScore && !longScore && team.score.isNotEmpty()) Label(team.score, size = 15.sp, weight = FontWeight.Bold,
                             color = if (focused) Theme.bg else scoreColor(game, team))
                     }
                 }

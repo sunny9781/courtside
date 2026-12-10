@@ -1,5 +1,58 @@
 import SwiftUI
 
+/// 3.69: Live Now or 4K games across all sports, grouped into league sections just like SportView.
+struct SpecialGamesView: View {
+    @EnvironmentObject var model: AppModel
+    let only4K: Bool
+    let onOpen: (Game) -> Void
+
+    private var leagueSections: [(league: League, games: [Game])] {
+        orderedSports(model: model).flatMap { model.leagues(for: $0) }.compactMap { league in
+            let g = model.liveGames(inLeague: league.id, only4K: only4K)
+            return g.isEmpty ? nil : (league, g)
+        }
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 32) {
+                if let error = model.errorMessage { Banner(text: error) }
+                if !only4K, let redZone = HomeFolds.redZone(model: model, sport: .football) {
+                    Button { onOpen(redZone) } label: {
+                        HStack(spacing: 12) {
+                            Text("LIVE").font(.system(size: 11, weight: .bold)).foregroundStyle(Theme.accent)
+                            Text(redZone.title).font(.system(size: 14, weight: .bold)).foregroundStyle(Theme.text)
+                            Spacer(minLength: 8)
+                            let n = model.streamCount(redZone.id)
+                            Text(n == 1 ? "1 channel" : "\(n) channels").font(.system(size: 12)).foregroundStyle(Theme.muted)
+                            Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold)).foregroundStyle(Theme.muted)
+                        }
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 10)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(RoundedRectangle(cornerRadius: 10).fill(Theme.card))
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+                let sections = leagueSections
+                if sections.isEmpty {
+                    Text(only4K ? "No live 4K games right now." : "No live games right now.")
+                        .font(.system(size: 15)).foregroundStyle(Theme.muted)
+                } else {
+                    ForEach(sections, id: \.league.id) { item in
+                        LeagueSection(league: item.league, games: item.games, showHeading: true, onOpen: onOpen)
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 40)
+            .padding(.top, 20)
+            .padding(.bottom, 48)
+        }
+    }
+}
+
 /// A sport's games grouped into league sections (logo and name as the heading),
 /// or a single league when one is picked in the left column.
 struct SportView: View {

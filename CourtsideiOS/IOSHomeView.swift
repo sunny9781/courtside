@@ -44,6 +44,20 @@ struct IOSSportSidebar: View {
 
     var body: some View {
         List {
+            let liveCount = model.liveGameCount
+            let live4KCount = model.live4KGameCount
+            if liveCount > 0 || live4KCount > 0 {
+                Section {
+                    if liveCount > 0 {
+                        row(.liveNow, symbol: "dot.radiowaves.left.and.right", name: "Live Now",
+                            live: liveCount, total: liveCount, detail: "")
+                    }
+                    if live4KCount > 0 {
+                        row(.live4K, symbol: "4k.tv.fill", name: "4K",
+                            live: live4KCount, total: live4KCount, detail: "")
+                    }
+                }
+            }
             Section("Sports") {
                 ForEach(sports) { sport in
                     let games = model.games(for: sport)
@@ -68,6 +82,7 @@ struct IOSSportSidebar: View {
             return nav.homeSelection == selection
         }()
         return Button {
+            nav.pickedSport = true
             nav.homeSelection = selection
             nav.homePath = []
         } label: {
@@ -120,8 +135,17 @@ struct IOSGamesList: View {
     private var sections: [GameSection] {
         switch nav.homeSelection {
         case .liveNow:
-            // No Live Now page any more: until today's games are in, nothing is picked.
-            return []
+            return sports.flatMap { model.leagues(for: $0) }.compactMap { league in
+                let games = model.liveGames(inLeague: league.id)
+                return games.isEmpty ? nil
+                    : GameSection(id: league.id, title: league.name, symbol: nil, league: league, games: sortedGames(games))
+            }
+        case .live4K:
+            return sports.flatMap { model.leagues(for: $0) }.compactMap { league in
+                let games = model.liveGames(inLeague: league.id, only4K: true)
+                return games.isEmpty ? nil
+                    : GameSection(id: league.id, title: league.name, symbol: nil, league: league, games: sortedGames(games))
+            }
         // Finished games stay in their league, after the live and upcoming ones (3.3, Sunny: no Finished chip on
         // iPhone/iPad any more).
         case .sport(let sport):
@@ -145,8 +169,8 @@ struct IOSGamesList: View {
 
     private var title: String {
         switch nav.homeSelection {
-        // On iPad "Live Now" is already highlighted in the sidebar, so the title is today's date instead.
-        case .liveNow: return "Courtside"
+        case .liveNow: return "Live Now"
+        case .live4K: return "4K"
         case .sport(let s): return s.rawValue
         case .league(let id): return League.all.first { $0.id == id }?.sport.rawValue ?? ""
         case .finished(let s): return s.rawValue
@@ -270,6 +294,7 @@ struct IOSGamesList: View {
         }
         .onAppear { pickStartingSport() }
         .onChange(of: model.games.count) { pickStartingSport() }
+        .onChange(of: model.homeDay) { pickStartingSport() }
     }
 
     /// "Finished · 6": tap to show or hide them.
@@ -294,7 +319,10 @@ struct IOSGamesList: View {
     /// pick one yourself (2.21, like Android), instead of staying on whichever sport loaded first.
     private func pickStartingSport() {
         guard !model.games.isEmpty else { return }
-        let following = nav.homeSelection == .liveNow
+        let emptySpecial = (nav.homeSelection == .liveNow && model.liveGameCount == 0)
+            || (nav.homeSelection == .live4K && model.live4KGameCount == 0)
+        let following = emptySpecial
+            || (!nav.pickedSport && nav.homeSelection == .liveNow)
             || (autoSport.map { nav.homeSelection == .sport($0) } == true && Date().timeIntervalSince(openedAt) < 30)
         guard following, let sport = startingSport(model: model), nav.homeSelection != .sport(sport) else { return }
         nav.homeSelection = .sport(sport)
@@ -338,7 +366,7 @@ struct IOSGamesList: View {
         ForEach(shown.reversed()) { sport in
             let games = model.games(for: sport)
             let liveCount = games.filter { $0.state == .live }.count
-            IOSChip(selected: nav.selectedSport == sport, action: { nav.homeSelection = .sport(sport) }) {
+            IOSChip(selected: nav.selectedSport == sport, action: { nav.pickedSport = true; nav.homeSelection = .sport(sport) }) {
                 HStack(spacing: 6) {
                     Image(systemName: sport.symbol)
                     if liveCount > 0 {
@@ -350,6 +378,26 @@ struct IOSGamesList: View {
                 .frame(minHeight: 30)
             }
             .accessibilityLabel(sport.rawValue)
+        }
+        if model.live4KGameCount > 0 {
+            IOSChip(selected: nav.homeSelection == .live4K, action: { nav.pickedSport = true; nav.homeSelection = .live4K }) {
+                HStack(spacing: 6) {
+                    Image(systemName: "4k.tv.fill")
+                    IOSBadge(text: "\(model.live4KGameCount)", fill: Theme.accent, color: Theme.onAccent)
+                }
+                .frame(minHeight: 30)
+            }
+            .accessibilityLabel("4K")
+        }
+        if model.liveGameCount > 0 {
+            IOSChip(selected: nav.homeSelection == .liveNow, action: { nav.pickedSport = true; nav.homeSelection = .liveNow }) {
+                HStack(spacing: 6) {
+                    Image(systemName: "dot.radiowaves.left.and.right")
+                    IOSBadge(text: "\(model.liveGameCount)", fill: Theme.accent, color: Theme.onAccent)
+                }
+                .frame(minHeight: 30)
+            }
+            .accessibilityLabel("Live Now")
         }
     }
 

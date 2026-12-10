@@ -12,6 +12,9 @@ struct DashboardView: View {
     @AppStorage(Prefs.hiddenSports) private var hiddenSports = ""
     @Binding var selectedSport: Sport?
     @Binding var selectedLeague: String?
+    /// 3.69: Live Now or 4K selected at the top of the sports list (Today only).
+    enum SpecialMode { case liveNow, live4K }
+    @State private var specialMode: SpecialMode? = nil
     let onOpenGame: (Game) -> Void
 
     var body: some View {
@@ -19,7 +22,13 @@ struct DashboardView: View {
             sportList
             Rectangle().fill(Theme.raised).frame(width: 1)
             Group {
-                if let sport = selectedSport, isChannelSport(sport, model: model) {
+                if let mode = specialMode, model.homeDay == 0 {
+                    VStack(spacing: 0) {
+                        dayTabs
+                        SpecialGamesView(only4K: mode == .live4K, onOpen: onOpenGame)
+                            .id(mode == .live4K ? "4k" : "live")
+                    }
+                } else if let sport = selectedSport, isChannelSport(sport, model: model) {
                     MacSportChannels(sport: sport)
                         .id(sport.rawValue)
                 } else if let sport = selectedSport {
@@ -44,7 +53,13 @@ struct DashboardView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .onAppear { pickStartingSport() }
-        .onChange(of: model.games.count) { pickStartingSport() }
+        .onChange(of: model.games.count) {
+            pickStartingSport()
+            if (specialMode == .liveNow && model.liveGameCount == 0) || (specialMode == .live4K && model.live4KGameCount == 0) {
+                specialMode = nil
+            }
+        }
+        .onChange(of: model.homeDay) { if model.homeDay > 0 { specialMode = nil } }
     }
 
     /// 3.64/3.65 (Sunny): Today, then the next six days ("Thu 10th"…).
@@ -92,6 +107,28 @@ struct DashboardView: View {
     private var sportList: some View {
         ScrollView {
             VStack(spacing: 4) {
+                // 3.69: Live Now and 4K at the top (Today only, shown when non-empty), then the sports.
+                let liveCount = model.liveGameCount
+                let live4KCount = model.live4KGameCount
+                if liveCount > 0 {
+                    SportRow(symbol: "dot.radiowaves.left.and.right", name: "Live Now",
+                             detail: "\(liveCount) live", live: liveCount,
+                             selected: specialMode == .liveNow, dimmed: false, favorite: false,
+                             onToggleFavorite: nil) {
+                        specialMode = .liveNow
+                    }
+                }
+                if live4KCount > 0 {
+                    SportRow(symbol: "4k.tv.fill", name: "4K",
+                             detail: "\(live4KCount) live", live: live4KCount,
+                             selected: specialMode == .live4K, dimmed: false, favorite: false,
+                             onToggleFavorite: nil) {
+                        specialMode = .live4K
+                    }
+                }
+                if liveCount > 0 || live4KCount > 0 {
+                    Rectangle().fill(Theme.raised).frame(height: 1).padding(.horizontal, 12).padding(.vertical, 6)
+                }
                 // Like the TVs: sports with live scores | sports shown as channels (pickleball) | nothing today,
                 // with a line between the groups.
                 ForEach(Array(sportGroups.enumerated()), id: \.offset) { index, group in
@@ -105,10 +142,11 @@ struct DashboardView: View {
                                  detail: games.isEmpty ? "No games" : (channelOnly ? "Channels"
                                      : model.homeDay > 0 ? "\(games.count) games" : "\(games.count) today"),
                                  live: channelOnly ? 0 : games.filter { $0.state == .live }.count,
-                                 selected: selectedSport == sport,
+                                 selected: specialMode == nil && selectedSport == sport,
                                  dimmed: games.isEmpty && !favorites.contains(sport),
                                  favorite: favorites.contains(sport),
                                  onToggleFavorite: { toggleFavorite(sport) }) {
+                            specialMode = nil
                             selectedSport = sport
                             selectedLeague = nil
                         }

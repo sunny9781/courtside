@@ -154,22 +154,25 @@ enum Matcher {
         if let first = homeLoc.first { triggers.insert(first) }
         var from: Date
         var to: Date
-        switch game.league.sport {
-        case .tennis, .golf:
-            // Multi-day tournaments: whatever is on around now.
+        if game.league.sport == .tennis || game.league.sport == .golf ||
+            (game.league.sport == .cricket && game.state == .live) {
+            // Multi-day tournaments / live Test matches: whatever is on around now.
             from = now.addingTimeInterval(-3 * 3600)
             to = now.addingTimeInterval(12 * 3600)
-        default:
+        } else {
             let start = game.start ?? now
             let length: TimeInterval
             switch game.league.sport {
+            case .cricket: length = 9 * 3600
             case .baseball, .football: length = 4 * 3600
             case .fighting: length = 6 * 3600
             case .motorsport: length = 3 * 3600
             default: length = 3.5 * 3600
             }
             from = start.addingTimeInterval(-20 * 60)
-            to = start.addingTimeInterval(length)
+            let end = start.addingTimeInterval(length)
+            // 3.69: a live game running past its expected length still matches current guide entries.
+            to = game.state == .live ? max(end, now.addingTimeInterval(2 * 3600)) : end
         }
         return GameKey(game: game, away: away, home: home, awayLocation: awayLoc, homeLocation: homeLoc,
                        leagueWords: game.league.keywords, eventAliases: events, conflicts: conflicts,
