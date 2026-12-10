@@ -168,6 +168,8 @@ private fun PlaybackSection(model: AppModel) {
     Toggle("Full screen when you pick a channel", "With nothing playing, a channel you pick opens full screen. While the corner player plays, a new pick replaces it there; pick it again for full screen.",
         s.fullScreenOnPick) { s.fullScreenOnPick = it }
     Toggle("Switch to the next stream when one stalls", "USA and Canada streams are tried first.", s.autoSwitch) { s.autoSwitch = it }
+    Toggle("Clutch Alert", "While you watch, a small banner when another game in a favourite sport (NBA and NFL if you have none) is close near the end. Press OK in full screen to switch to it.",
+        s.clutchAlert) { s.clutchAlert = it }
     Toggle("Match frame rate", "Switches your TV to each stream's frame rate (50 or 60 fps) in full screen, for smoother motion.",
         s.matchFrameRate) { s.matchFrameRate = it }
     Toggle("Multiview", "Hold select on a stream or a score card and choose Watch alongside to watch two at once, then Add stream for up to four. Each needs a free connection.",
@@ -315,8 +317,14 @@ private fun Hidden(model: AppModel) {
     val cats = model.hiddenCategoryNames()
     val chans = model.hiddenChannelNames()
     val vodCats = model.vod.hidden.entries.sortedBy { it.value.lowercase() }
-    Toggle("Adult content", "Off (the default) leaves adult categories and channels out of Live TV, game streams, search, Movies and TV Shows. On shows them.",
-        !s.hideAdultContent) { model.setAdultHidden(!it) }
+    // 3.64 (Sunny): turning it on asks for the parental PIN (0000 until changed).
+    var pinStep by remember { mutableStateOf<PinStep?>(null) }
+    ParentalPinFlow(model, pinStep) { pinStep = it }
+    Toggle("Adult content", "Off (the default) leaves adult categories and channels out of Live TV, game streams, search, Movies and TV Shows. On shows them, after the parental PIN.",
+        !s.hideAdultContent) { if (it) pinStep = PinStep.UNLOCK else model.setAdultHidden(true) }
+    Action("Parental PIN", "Asked for when Adult content is turned on. It's 0000 until you change it.", value = "Change") {
+        pinStep = PinStep.CHECK_OLD
+    }
     // 3.60: moved here from General (Sunny).
     Toggle("Hide SD streams", "Most providers have HD versions of the same channels.", s.hideSD) { s.hideSD = it }
     if (sports.isEmpty() && leagues.isEmpty() && cats.isEmpty() && chans.isEmpty() && vodCats.isEmpty()) {

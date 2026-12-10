@@ -95,7 +95,11 @@ struct SportView: View {
 
     @ViewBuilder
     private var emptyState: some View {
-        if model.isLoading {
+        if model.homeDay > 0 {
+            Text(model.dayLoading ? "Loading…" : "No \(league?.name ?? sport.rawValue) games on \(model.dayTabs[model.homeDay]).")
+                .font(.system(size: 15))
+                .foregroundStyle(Theme.muted)
+        } else if model.isLoading {
             HStack(spacing: 12) {
                 ProgressView().controlSize(.small)
                 Text("Loading today's games and your channels…")
@@ -347,8 +351,8 @@ struct LiveGameCard: View {
                             .background(Capsule().fill(Theme.accent))
                             .help("A 4K stream is available")
                     }
-                    // Like the TV cards: how many streams it has, or "None" in red.
-                    if !game.isChannel {
+                    // Like the TV cards: how many streams it has, or "None" in red (a later day, 3.64: none yet).
+                    if !game.isChannel && model.homeDay == 0 {
                         let count = model.mainStreams(game.id).count
                         HStack(spacing: 4) {
                             Text(count == 0 ? "None" : "\(count)")
@@ -372,7 +376,7 @@ struct LiveGameCard: View {
             .padding(20)
         }
         .opacity(game.state == .upcoming ? 0.55 : 1)
-        .help(game.state == .upcoming ? "Starts \(game.statusText). Click to see its streams." : "")
+        .help(model.homeDay > 0 ? "" : game.state == .upcoming ? "Starts \(game.statusText). Click to see its streams." : "")
         // Right-click › Watch alongside (2.44, like the TVs): the best stream of this game beside the one playing.
         .contextMenu {
             if !game.isChannel, game.state != .finished { MacWatchAlongsideButton(game: game) }

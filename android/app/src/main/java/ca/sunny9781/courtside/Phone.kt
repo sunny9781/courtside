@@ -221,6 +221,9 @@ private fun PhoneShell(model: AppModel) {
         }
         if (multi) PhoneMultiview(model)
         if (!pip) model.nowPlaying?.let { if (Cast.connected) CastFullScreen(model, it) else PhoneFullScreen(model, it) }
+        // Clutch Alert (3.64): a small banner at the top; tap Watch to switch to that game.
+        if (!pip && !multi && model.vod.playing == null) ClutchBanner(model, tv = false, fullScreen = full,
+            modifier = Modifier.align(Alignment.TopCenter).windowInsetsPadding(WindowInsets.safeDrawing).padding(top = 8.dp, start = 12.dp, end = 12.dp))
         if (PhoneUi.castPicker) CastPicker { PhoneUi.castPicker = false }
         // The movie player (3.1) covers everything while a film or episode plays.
         model.vod.playing?.let { VodPlayerScreen(model, it) }

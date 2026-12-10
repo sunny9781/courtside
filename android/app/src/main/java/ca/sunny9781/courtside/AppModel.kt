@@ -7,6 +7,7 @@ import androidx.compose.runtime.derivedStateOf
 import android.app.Application
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -408,8 +409,101 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         val main: Map<String, List<StreamMatch>>
     )
 
+    /**
+     * 3.64 (Sunny): the day tabs on Sports. 0 = today (the live list), 1 and 2 = the next two sports days, whose games
+     * (start times only, no streams yet) come from `dayGames`.
+     */
+    var homeDay by mutableIntStateOf(0)
+        private set
+    var dayGames by mutableStateOf<Map<Int, List<Game>>>(emptyMap())
+        private set
+    var dayLoading by mutableStateOf(false)
+        private set
+    private var dayJob: Job? = null
+
+    /** The day tabs' names: Today, then "Thu 10th", "Fri 11th". */
+    fun dayTabs(): List<String> = listOf("Today") + (1..2).map { Espn.dayLabel(Espn.dayAfter(it)) }
+
+    fun showDay(day: Int) {
+        if (day == homeDay) return
+        homeDay = day
+        if (day == 0) return
+        // The demo login has only today's invented games.
+        if (isDemo) { dayGames = dayGames + (day to emptyList()); return }
+        dayJob?.cancel()
+        dayLoading = true
+        dayJob = viewModelScope.launch {
+            try {
+                val list = Espn.scheduleOn(Espn.dayAfter(day), activeLeagues())
+                dayGames = dayGames + (day to visible(list))
+            } finally {
+                dayLoading = false
+            }
+        }
+    }
+
+    // MARK: Clutch Alert (3.64, Sunny)
+
+    /** A close game near its end, shown as a small banner while you watch another stream; null = no banner. */
+    var clutch by mutableStateOf<Game?>(null)
+        private set
+    /** Games already announced, so each one only comes up once. */
+    private val clutchShown = HashSet<String>()
+    private var clutchClear: Job? = null
+
+    /** The leagues Clutch Alert watches: the favourite sports' leagues (NBA and NFL when no sport is a favourite). */
+    private fun clutchLeagues(): List<League> {
+        val favs = settings.favoriteSet
+        return activeLeagues().filter { l ->
+            if (favs.isEmpty()) l.id == "nba" || l.id == "nfl" else l.sport in favs
+        }
+    }
+
+    /** Watching one stream (full screen or the mini player), not multiview, with Clutch Alert on. */
+    private val clutchWanted: Boolean
+        get() = settings.clutchAlert && !multiview && (nowPlaying != null || pinned != null) && !isDemo
+
+    /** Looks for a close game among `list` and shows the banner for the first one found. */
+    private fun checkClutch(list: List<Game>) {
+        if (!clutchWanted || clutch != null) return
+        val watching = nowPlaying ?: pinned ?: return
+        val ids = clutchLeagues().map { it.id }.toSet()
+        val playingGame = gameIdFor(watching)
+        val found = list.filter { g ->
+            g.league.id in ids && g.id !in clutchShown && g.id != playingGame && g.title != watching.gameTitle &&
+                Clutch.isClose(g) && mainStreams(g.id).isNotEmpty()
+        }.maxByOrNull { it.progress } ?: return
+        clutchShown += found.id
+        ConnLog.add("Clutch Alert: ${found.title} (${found.statusText})")
+        clutch = found
+        clutchClear?.cancel()
+        clutchClear = viewModelScope.launch { delay(20_000); clutch = null }
+    }
+
+    /** Behind full screen the scores aren't fetched (2.67): only the watched leagues are, for Clutch Alert. */
+    private suspend fun clutchScores() {
+        if (!clutchWanted) return
+        val leagues = clutchLeagues()
+        if (leagues.isEmpty()) return
+        val (list, _) = runCatching { Espn.schedule(leagues) }.getOrNull() ?: return
+        // Fresh scores for the banner; the full list catches up when full screen closes.
+        checkClutch(list)
+    }
+
+    fun dismissClutch() { clutch = null; clutchClear?.cancel() }
+
+    /** The banner's Watch: that game's best stream, in full screen if you're in full screen, else in the mini player. */
+    fun watchClutch() {
+        val g = clutch ?: return
+        dismissClutch()
+        val main = mainStreams(g.id)
+        val first = main.firstOrNull() ?: run { notice = "No streams found for ${g.title}"; return }
+        val lineup = main.map { it.channel }
+        if (nowPlaying != null) play(first.channel, g.title, lineup) else pin(first.channel, g.title, lineup)
+    }
+
     val home: HomeIndex by derivedStateOf {
-        val list = games
+        val list = if (homeDay == 0) games else dayGames[homeDay] ?: emptyList()
         val m = matches
         val hidden = settings.hiddenSportSet
         val favs = settings.favoriteSet
@@ -725,7 +819,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 refreshIfDue()
                 // 2.67 (Sunny): nothing in full screen (multiview excepted): no scores, no connection count, so the
                 // pages behind the player don't redraw. Caught up the moment full screen closes (below).
-                if (behindFullScreen) { missedWhileFull = true; continue }
+                if (behindFullScreen) { missedWhileFull = true; clutchScores(); continue }
                 val soon = System.currentTimeMillis() + 15 * 60_000L
                 val busy = allGames.any { it.state == GameState.LIVE || (it.state == GameState.UPCOMING && (it.start ?: Long.MAX_VALUE) < soon) }
                 if (!busy && System.currentTimeMillis() - lastScores < 290_000) continue
@@ -765,6 +859,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         // Guide-built events (pickleball) stay put until rematch rebuilds them, so their cards don't blink.
         updateGames(visible(list) + games.filter { it.id.startsWith("guide-") })
         if (!unchanged) rematch()
+        checkClutch(list)
     }
 
     /**
@@ -980,6 +1075,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun leagueFilterChanged() {
+        // A later day's list follows a hidden or shown league too.
+        dayGames = emptyMap()
+        homeDay.takeIf { it > 0 }?.let { homeDay = 0; showDay(it) }
         updateGames(visible(allGames))
         viewModelScope.launch { rematch() }
     }

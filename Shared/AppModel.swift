@@ -36,7 +36,108 @@ final class AppModel: ObservableObject {
     @Published var games: [Game] = [] { didSet { gamesByLeague = Dictionary(grouping: games, by: \.league.id) } }
     /// 3.37: `games` by league, kept with it, so Home's sections don't filter every game once per league per redraw.
     private(set) var gamesByLeague: [String: [Game]] = [:]
-    func games(inLeague id: String) -> [Game] { gamesByLeague[id] ?? [] }
+    /// Home's games for a league: today's, or a later day's when a day tab is picked (3.64).
+    func games(inLeague id: String) -> [Game] {
+        homeDay == 0 ? gamesByLeague[id] ?? [] : (dayGames[homeDay] ?? []).filter { $0.league.id == id }
+    }
+
+    // MARK: Day tabs (3.64, Sunny)
+
+    /// Sports' day tabs: 0 = today (the live list), 1 and 2 = the next two sports days (start times only, no streams).
+    @Published private(set) var homeDay = 0
+    @Published private(set) var dayGames: [Int: [Game]] = [:]
+    @Published private(set) var dayLoading = false
+    private var dayTask: Task<Void, Never>?
+
+    /// Today, then "Thu 10th", "Fri 11th".
+    var dayTabs: [String] { ["Today"] + (1...2).map { ScheduleClient.dayLabel(ScheduleClient.dayAfter($0)) } }
+
+    func showDay(_ day: Int) {
+        guard day != homeDay else { return }
+        homeDay = day
+        guard day > 0 else { return }
+        if DemoData.isOn { dayGames[day] = []; return }   // the demo only has today's invented games
+        dayTask?.cancel()
+        dayLoading = true
+        dayTask = Task { [weak self] in
+            let list = await ScheduleClient().games(on: ScheduleClient.dayAfter(day), for: League.active)
+            guard let self, !Task.isCancelled else { return }
+            self.dayGames[day] = Self.visible(list)
+            self.dayLoading = false
+        }
+    }
+
+    /// A card on a later day: when it starts.
+    func laterNotice(_ game: Game) -> String {
+        let time = game.start.map { $0.formatted(date: .omitted, time: .shortened) } ?? game.statusText
+        return "\(game.title) starts \(dayTabs[homeDay]) at \(time). Its streams show up on the day."
+    }
+
+    // MARK: Clutch Alert (3.64, Sunny)
+
+    /// A close game near its end, shown as a small banner while you watch another stream; nil = no banner.
+    @Published private(set) var clutch: Game?
+    private var clutchShown: Set<String> = []
+    private var clutchClear: Task<Void, Never>?
+
+    /// The leagues Clutch Alert watches: the favourite sports' leagues (NBA and NFL when no sport is a favourite).
+    private var clutchLeagues: [League] {
+        let favs = Set((UserDefaults.standard.string(forKey: Prefs.favoriteSports) ?? "")
+            .split(separator: ",").compactMap { Sport(rawValue: String($0)) })
+        return League.active.filter { favs.isEmpty ? ($0.id == "nba" || $0.id == "nfl") : favs.contains($0.sport) }
+    }
+
+    /// Watching one stream (full screen or the mini player), not multiview, with Clutch Alert on.
+    private var clutchWanted: Bool {
+        UserDefaults.standard.bool(forKey: Prefs.clutchAlert) && !Multiview.shared.active &&
+            (nowPlaying != nil || pinned != nil) && !DemoData.isOn
+    }
+
+    /// Looks for a close game among `list` and shows the banner for the first one found.
+    private func checkClutch(_ list: [Game]) {
+        guard clutchWanted, clutch == nil, let watching = nowPlaying ?? pinned else { return }
+        let ids = Set(clutchLeagues.map(\.id))
+        let watchingID = watching.channel.id
+        let found = list.filter { g in
+            ids.contains(g.league.id) && !clutchShown.contains(g.id) && g.title != watching.gameTitle &&
+                !(matches[g.id] ?? []).contains { $0.channel.id == watchingID } &&
+                Clutch.isClose(g) && !mainStreams(g.id).isEmpty
+        }.max { $0.progress < $1.progress }
+        guard let found else { return }
+        clutchShown.insert(found.id)
+        ConnLog.add("Clutch Alert: \(found.title) (\(found.statusText))")
+        clutch = found
+        clutchClear?.cancel()
+        clutchClear = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(20))
+            guard !Task.isCancelled else { return }
+            self?.clutch = nil
+        }
+    }
+
+    /// Behind full screen the scores aren't fetched (2.67): only the watched leagues are, for Clutch Alert.
+    private func clutchScores() async {
+        guard clutchWanted else { return }
+        let leagues = clutchLeagues
+        guard !leagues.isEmpty, let list = try? await ScheduleClient().games(for: leagues) else { return }
+        checkClutch(list)
+    }
+
+    func dismissClutch() {
+        clutch = nil
+        clutchClear?.cancel()
+    }
+
+    /// The banner's Watch: that game's best stream, full screen if you're in full screen, else in the mini player.
+    func watchClutch() {
+        guard let g = clutch else { return }
+        dismissClutch()
+        let main = mainStreams(g.id)
+        guard let first = main.first else { notice = "No streams found for \(g.title)"; return }
+        let lineup = main.map(\.channel)
+        if nowPlaying != nil { play(first.channel, gameTitle: g.title, lineup: lineup) }
+        else { pin(first.channel, gameTitle: g.title, lineup: lineup) }
+    }
     /// Every game fetched, including leagues switched off in Settings.
     private var allGames: [Game] = []
     @Published var leagueLogos: [String: URL] = [:]
@@ -791,7 +892,7 @@ final class AppModel: ObservableObject {
                 guard !Task.isCancelled, let self else { return }
                 self.refreshIfDue()
                 // 2.67: nothing behind the full-screen player; caught up when it closes (fullScreenChanged).
-                if self.behindFullScreen { self.missedWhileFull = true; continue }
+                if self.behindFullScreen { self.missedWhileFull = true; await self.clutchScores(); continue }
                 let busy = self.allGames.contains { g in
                     g.state == .live || (g.state == .upcoming && (g.start ?? .distantFuture) < Date().addingTimeInterval(15 * 60))
                 }
@@ -816,6 +917,7 @@ final class AppModel: ObservableObject {
             allGames = (kept + fresh).sorted { ($0.start ?? .distantFuture) < ($1.start ?? .distantFuture) }
             games = Self.visible(allGames) + games.filter { $0.id.hasPrefix("guide-") }
             await rematch()
+            checkClutch(fresh)
         }
     }
 
@@ -952,6 +1054,8 @@ final class AppModel: ObservableObject {
     /// A sport or league was hidden or shown: hidden ones are switched off (not fetched, not matched); one shown
     /// again is fetched straight away.
     func sportsChanged() {
+        dayGames = [:]
+        if homeDay > 0 { let d = homeDay; homeDay = 0; showDay(d) }
         games = Self.visible(allGames) + games.filter { $0.id.hasPrefix("guide-") && League.active.contains($0.league) }
         let missing = League.active.filter { !fetchedLeagues.contains($0.id) && !$0.path.isEmpty }
         Task {
@@ -997,6 +1101,8 @@ final class AppModel: ObservableObject {
 
     /// Called when a league is switched on or off in Settings.
     func applyLeagueFilter() {
+        dayGames = [:]
+        if homeDay > 0 { let d = homeDay; homeDay = 0; showDay(d) }
         games = Self.visible(allGames)
         Task { await rematch() }
     }
@@ -1007,7 +1113,13 @@ final class AppModel: ObservableObject {
         return sport.leagues.filter { !hidden.contains($0.id) }
     }
 
+    /// Home's games for a sport: today's, or a later day's when a day tab is picked (3.64).
     func games(for sport: Sport) -> [Game] {
+        (homeDay == 0 ? games : dayGames[homeDay] ?? []).filter { $0.league.sport == sport }
+    }
+
+    /// Today's games for a sport, whatever day Home shows (multiview's picks).
+    func todayGames(for sport: Sport) -> [Game] {
         games.filter { $0.league.sport == sport }
     }
 

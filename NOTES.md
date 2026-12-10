@@ -7,6 +7,23 @@ Read this at the start of a session. Keep it short and current.
   `docs/DECISIONS.md` (settled product rules), `docs/CHANGELOG.md` (one line per release + merged PRs, newest first).
   When you add a Changelog.swift release, add its line to docs/CHANGELOG.md; when a rule changes, update DECISIONS.md.
 
+## 3.64 Day tabs on Sports, parental PIN, Clutch Alert (all apps, Sunny 2026-12-09)
+- Day tabs: `homeDay` (0 = today, 1-2 = next sports days) + `dayGames` on both AppModels; `showDay(i)` fetches
+  `Espn.scheduleOn` / `ScheduleClient.games(on:for:)` (ESPN scoreboard `?dates=`, cached 30 min per league+day, no
+  cricket). Android's `home` index and Apple's `games(for:)` / `games(inLeague:)` read the day's list, so the whole
+  Sports page (sport counts, sections) follows; Apple multiview uses `todayGames(for:)`. Later-day cards show no
+  stream count and only post `laterNotice` ("…starts Thu 10th at 7:30 PM"), no game screen. Labels from
+  `Espn.dayLabel` / `ScheduleClient.dayLabel` ("Thu 10th"). Not persisted: the app opens on Today.
+- Parental PIN: prefs `parentalPin` (empty = "0000"). Turning Adult content ON asks for it (Android `PinDialog` number
+  pad, works with remote digits and touch; Apple `ParentalPinSheet` SecureField). Change = current PIN then new one.
+  Turning it off needs no PIN. Forgotten PIN: clearing the app's data resets it.
+- Clutch Alert: `Clutch.isClose` (Models.kt / Models.swift, same numbers): basketball progress ≥ 0.9 & ≤ 5 pts,
+  football ≥ 0.9 & ≤ 8, hockey ≥ 0.85 & ≤ 1, baseball ≥ 0.77 & ≤ 2, soccer ≥ 0.83 & ≤ 1. Leagues = favourite sports'
+  (NBA + NFL when none). Only while one stream plays (not multiview, not demo), once per game per launch, needs main
+  streams, never the game you're watching; banner clears after 20 s. Behind full screen the normal score poll is off
+  (2.67), so `clutchScores()` fetches only those leagues each minute. TV full screen: centre/OK switches
+  (`watchClutch`: best main stream, full screen if in full screen else mini player). Pref `clutchAlert`, default on.
+  Not device-tested.
 ## 3.63 Guide refreshes by need (all apps, Sunny 2026-12-10: ideas 1-4, not a refresh-interval setting)
 - Rules in `GuideRefresh.kt` / `Shared/GuideRefresh.swift` (keep in step): full download when the median channel has
   < 3 h left (< 5 h while idle = nothing playing), no guide, or a day old; else an hourly conditional GET

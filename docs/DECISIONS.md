@@ -22,7 +22,10 @@ Details and code pointers are in `NOTES.md`.
 - **No server, no AI keys, nothing big on the device** for sorting categories. Reason: the owner rejected user-entered
   AI keys, a ~25 MB on-device model (too big for Chromecast), any Gemini key and server deploys. Instead a
   dictionary Claude writes (`android/sorting_dictionary.py` → `sorting.json`, 19 KB) plus a "Move to folder" menu (3.22).
-- **Adult content:** one Settings › Hidden switch hides or shows it everywhere, hidden by default (3.26, 3.38).
+- **Adult content:** one Settings › Hidden switch hides or shows it everywhere, hidden by default (3.26, 3.38); turning it on asks for a parental PIN, 0000 until changed (3.64).
+- **Sports shows Today plus the next two days** as tabs ("Thu 10th"); later days are start times only (3.64).
+- **Clutch Alert** (3.64): a small, self-dismissing banner while watching when a favourite-sport game is close near the
+  end, with a one-press switch. Favourite sports only (NBA + NFL when none are favourited).
 - **Keep it free:** public repo (free GitHub Actions minutes), free Apple ID signing for Apple TV/iPhone, $0 Actions
   budget. The $99/yr Apple developer account is parked.
 

@@ -60,11 +60,53 @@ object Espn {
             games to logos
         }
 
-    private fun leagueSchedule(league: League, now: Long): Pair<List<Game>, String?> {
+    /**
+     * 3.64 (Sunny): the sports day `offset` days after today's ("yyyyMMdd", Eastern), for the day tabs on Sports.
+     * Counted on the calendar from today's sports day, so it stays right across a clock change.
+     */
+    fun dayAfter(offset: Int, now: Long = System.currentTimeMillis()): String {
+        val f = SimpleDateFormat("yyyyMMdd", Locale.US).apply { timeZone = TimeZone.getTimeZone("America/New_York") }
+        val cal = java.util.Calendar.getInstance(TimeZone.getTimeZone("America/New_York"))
+        cal.time = f.parse(sportsDay(now)) ?: Date(now)
+        cal.add(java.util.Calendar.DAY_OF_MONTH, offset)
+        return f.format(cal.time)
+    }
+
+    /** "Thu 10th" for a sports day ("yyyyMMdd"), as the day tabs show it. */
+    fun dayLabel(day: String): String {
+        val f = SimpleDateFormat("yyyyMMdd", Locale.US).apply { timeZone = TimeZone.getTimeZone("America/New_York") }
+        val date = runCatching { f.parse(day) }.getOrNull() ?: return day
+        val cal = java.util.Calendar.getInstance(TimeZone.getTimeZone("America/New_York")).apply { time = date }
+        val n = cal.get(java.util.Calendar.DAY_OF_MONTH)
+        val suffix = if (n in 11..13) "th" else when (n % 10) { 1 -> "st"; 2 -> "nd"; 3 -> "rd"; else -> "th" }
+        val name = SimpleDateFormat("EEE", Locale.getDefault()).apply { timeZone = TimeZone.getTimeZone("America/New_York") }.format(date)
+        return "$name $n$suffix"
+    }
+
+    /** Each later day's games, kept for 30 minutes (they're only start times until the day comes). */
+    private val later = java.util.concurrent.ConcurrentHashMap<String, Pair<Long, List<Game>>>()
+
+    /**
+     * 3.64: every league's games on a later sports day (`day`, "yyyyMMdd"). Cricket only has today's feed, so it's
+     * left out. A league that fails is skipped.
+     */
+    suspend fun scheduleOn(day: String, leagues: List<League>, now: Long = System.currentTimeMillis()): List<Game> =
+        coroutineScope {
+            leagues.filter { it.path.isNotEmpty() && it.id != "cricket" }.map { league ->
+                async(Dispatchers.IO) {
+                    val key = "${league.id}|$day"
+                    later[key]?.takeIf { now - it.first < 30 * 60_000L }?.let { return@async it.second }
+                    runCatching { leagueSchedule(league, now, day).first }.getOrNull()?.also { later[key] = now to it }
+                        ?: later[key]?.second ?: emptyList()
+                }
+            }.awaitAll().flatten().sortedBy { it.start ?: Long.MAX_VALUE }
+        }
+
+    private fun leagueSchedule(league: League, now: Long, on: String? = null): Pair<List<Game>, String?> {
         if (league.path.isEmpty()) return emptyList<Game>() to null
         if (league.id == "cricket") return cricket(league, now)
         // The "sports day" ends at 5 AM Eastern, so late West Coast games still show after midnight.
-        val day = SimpleDateFormat("yyyyMMdd", Locale.US).apply { timeZone = TimeZone.getTimeZone("America/New_York") }
+        val day = on ?: SimpleDateFormat("yyyyMMdd", Locale.US).apply { timeZone = TimeZone.getTimeZone("America/New_York") }
             .format(Date(now - 5 * 3600_000L))
         val root = JSONObject(fetch("https://site.api.espn.com/apis/site/v2/sports/${league.path}/scoreboard?dates=$day"))
         val events = root.optJSONArray("events") ?: JSONArray()

@@ -34,6 +34,7 @@ number (#13 shipped as 3.56, #12 as 3.54 + 3.55, #14 as 3.58).
 
 ## Releases
 
+- **3.64** · 2026-12-09 · mac, tv, ios, android · Next days on Sports, parental PIN, Clutch Alert
 - **3.63** · 2026-12-09 · mac, tv, ios, android · Smarter guide updates
 - **3.62** · 2026-12-08 · mac, ios · Arena Night on Mac, films on Chromecast
 - **3.61** · 2026-12-08 · mac, tv, ios, android · Hide SD streams moved to Hidden

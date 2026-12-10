@@ -45,6 +45,7 @@ enum Tips {
             tip("Up / Down", "The previous or next stream for the same game (or the next channel in the list)."),
             tip("Click left or right", "Flips back to the stream you watched just before. Click again to flip back. A swipe only shows the info bar."),
             tip("Centre button", "Shows your recent streams. Left and right pick one, the centre button plays it, holding it watches it alongside this one. Left of them: Reconnect (for a stuck stream) and a bin that clears the list."),
+            tip("Centre button during a Clutch Alert", "While the Clutch Alert banner shows (another favourite-sport game close near the end), the centre button switches to that game."),
             tip("Back", "Hides the recent streams first, then goes back to the corner player without reconnecting."),
         ]),
         Group(title: "Sports", tips: [

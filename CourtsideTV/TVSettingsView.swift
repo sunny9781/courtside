@@ -5,6 +5,9 @@ struct TVSettingsView: View {
     @EnvironmentObject var model: AppModel
     @EnvironmentObject var nav: TVNav
     @AppStorage(Prefs.autoSwitch) private var autoSwitch = false
+    @AppStorage(Prefs.clutchAlert) private var clutchAlert = true
+    /// 3.64: the parental PIN question showing, if any.
+    @State private var pinStep: PinStep?
     @AppStorage(Prefs.fullScreenOnPick) private var fullScreenOnPick = true
     @AppStorage(Prefs.matchFrameRate) private var matchFrameRate = true
     @AppStorage(Prefs.statsOverlay) private var statsOverlay = false
@@ -131,6 +134,7 @@ struct TVSettingsView: View {
                 .environmentObject(model)
                 .background(TVPageBackground())
         }
+        .parentalPin($pinStep) { hideAdultContent = false; model.adultContentChanged() }
     }
 
     @ViewBuilder
@@ -192,7 +196,10 @@ struct TVSettingsView: View {
             let cats = model.hiddenCategoryNames
             let chans = model.hiddenChannelNames
             let films = vod.hidden.sorted { NaturalOrder.less($0.value.lowercased(), $1.value.lowercased()) }
-            toggle("Adult content", detail: "Off (the default) leaves adult categories and channels out of Live TV, game streams, search, Movies and TV Shows. On shows them.", adultBinding)
+            toggle("Adult content", detail: "Off (the default) leaves adult categories and channels out of Live TV, game streams, search, Movies and TV Shows. On shows them, after the parental PIN.", adultBinding)
+            action("Parental PIN", detail: "Asked for when Adult content is turned on. It's 0000 until you change it.", value: "Change") {
+                pinStep = .checkOld
+            }
             // 3.60: moved here from General (Sunny).
             toggle("Hide SD streams", detail: "Most providers have HD versions of the same channels.", $hideSD)
                 .padding(.bottom, 14)
@@ -254,6 +261,7 @@ struct TVSettingsView: View {
                    detail: "With nothing playing, a channel you pick opens full screen. While the corner player plays, a new pick replaces it there; pick it again for full screen.",
                    $fullScreenOnPick)
             toggle("Switch to the next stream when one stalls", detail: "USA and Canada streams are tried first.", $autoSwitch)
+            toggle("Clutch Alert", detail: "While you watch, a small banner when another game in a favourite sport (NBA and NFL if you have none) is close near the end. Press select in full screen to switch to it.", $clutchAlert)
             toggle("Match frame rate",
                    detail: !DisplayMatcher.available
                        ? "Not available on this Apple TV's version of tvOS."
@@ -398,7 +406,10 @@ struct TVSettingsView: View {
     /// 3.26: Settings › Hidden › Adult content (3.37: on = shown, off = hidden; the pref still says "hide");
     /// the lists are filtered again when it changes.
     private var adultBinding: Binding<Bool> {
-        Binding(get: { !hideAdultContent }, set: { hideAdultContent = !$0; model.adultContentChanged() })
+        // 3.64: turning it on asks for the parental PIN first.
+        Binding(get: { !hideAdultContent }, set: { on in
+            if on { pinStep = .unlock } else { hideAdultContent = true; model.adultContentChanged() }
+        })
     }
 
     private func toggle(_ title: String, detail: String?, _ value: Binding<Bool>) -> some View {

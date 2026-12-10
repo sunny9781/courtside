@@ -49,7 +49,7 @@ struct IOSSportSidebar: View {
                     let games = model.games(for: sport)
                     row(.sport(sport), symbol: sport.symbol, name: sport.rawValue,
                         live: games.filter { $0.state == .live }.count, total: games.count,
-                        detail: games.isEmpty ? "No games" : "\(games.count) today")
+                        detail: games.isEmpty ? "No games" : model.homeDay > 0 ? "\(games.count) games" : "\(games.count) today")
                         .opacity(games.isEmpty ? 0.5 : 1)
                 }
             }
@@ -157,6 +157,8 @@ struct IOSGamesList: View {
         ScrollView {
             // "Updated" lives in Settings; pull down to refresh.
             VStack(alignment: .leading, spacing: 22) {
+                // 3.64 (Sunny): Today and the next two days, above the scores.
+                IOSDayTabs()
                 // iPhone: sports and leagues are at the bottom, in easy reach of the thumb. iPad: leagues stay here.
                 if !showsSportChips, let sport = nav.selectedSport, hasChips(sport) { leagueChips(sport) }
 
@@ -191,7 +193,8 @@ struct IOSGamesList: View {
                 }
 
                 if sections.isEmpty {
-                    Text(model.isLoading || model.games.isEmpty ? "Loading today's games…" : "No games today.")
+                    Text(model.homeDay > 0 ? (model.dayLoading ? "Loading…" : "No games on \(model.dayTabs[model.homeDay]).")
+                         : model.isLoading || model.games.isEmpty ? "Loading today's games…" : "No games today.")
                         .foregroundStyle(Theme.muted)
                         .padding(.horizontal)
                 }
@@ -210,8 +213,7 @@ struct IOSGamesList: View {
                                     Text(section.title).font(.title3.bold()).foregroundStyle(Theme.text).lineLimit(1)
                                 }
                                 ForEach(section.games) { game in
-                                    NavigationLink(value: game.id) { IOSGameCard(game: game, compact: true) }
-                                        .buttonStyle(.plain)
+                                    IOSCardLink(game: game) { IOSGameCard(game: game, compact: true) }
                                         .contextMenu { if game.state == .live { IOSWatchAlongsideButton(game: game) } }
                                 }
                             }
@@ -242,10 +244,9 @@ struct IOSGamesList: View {
                                       : [GridItem(.adaptive(minimum: width, maximum: width), spacing: 12, alignment: .top)],
                                   alignment: .leading, spacing: showsSportChips ? 10 : 12) {
                             ForEach(shown) { game in
-                                NavigationLink(value: game.id) {
+                                IOSCardLink(game: game) {
                                     IOSGameCard(game: game, compact: showsSportChips)
                                 }
-                                .buttonStyle(.plain)
                                 .contextMenu { if game.state == .live { IOSWatchAlongsideButton(game: game) } }
                             }
                         }
@@ -444,6 +445,46 @@ struct IOSGamesList: View {
 }
 
 /// A game card: status and stream count on top, then both teams with logos and scores.
+/// A score card that opens its game; on a later day (3.64) it only says when the game starts.
+struct IOSCardLink<Label: View>: View {
+    @EnvironmentObject var model: AppModel
+    let game: Game
+    @ViewBuilder let label: () -> Label
+
+    var body: some View {
+        if model.homeDay > 0 {
+            Button { model.notice = model.laterNotice(game) } label: { label() }.buttonStyle(.plain)
+        } else {
+            NavigationLink(value: game.id) { label() }.buttonStyle(.plain)
+        }
+    }
+}
+
+/// 3.64 (Sunny): Today, then the next two days ("Thu 10th"), above the scores.
+struct IOSDayTabs: View {
+    @EnvironmentObject var model: AppModel
+
+    var body: some View {
+        HStack(spacing: 8) {
+            ForEach(Array(model.dayTabs.enumerated()), id: \.offset) { i, name in
+                let on = model.homeDay == i
+                Button { model.showDay(i) } label: {
+                    Text(name)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(on ? Theme.text : Theme.soft)
+                        .padding(.horizontal, 14)
+                        .frame(height: 34)
+                        .background(Capsule().fill(on ? Theme.selectedFill : AnyShapeStyle(Theme.card)))
+                        .overlay(Capsule().stroke(on ? .clear : Theme.border, lineWidth: 1))
+                }
+                .buttonStyle(.plain)
+            }
+            if model.homeDay > 0 && model.dayLoading { ProgressView().controlSize(.small) }
+        }
+        .padding(.horizontal)
+    }
+}
+
 struct IOSGameCard: View {
     @EnvironmentObject var model: AppModel
     let game: Game

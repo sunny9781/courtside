@@ -75,6 +75,14 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.64", date: "2026-12-09", time: "20:20", title: "Next days on Sports, parental PIN, Clutch Alert", changes: [
+            Change(text: "Sports has day tabs above the scores: Today (as before), then the next two days (like \"Thu 10th\" and \"Fri 11th\") with each game's start time. Their streams show up on the day.", apps: everywhere),
+            Change(text: "Parental PIN: turning Adult content on in Settings › Hidden now asks for a PIN. It's 0000 until you change it with Parental PIN › Change.", apps: everywhere),
+            Change(text: "Clutch Alert: while you watch, a small banner when another game in one of your favourite sports (NBA and NFL if you have none) is close near the end, like a 5-point game in the last 5 minutes. Press OK in full screen to switch to it. It goes away by itself after 20 seconds; Settings › Playback turns it off.", apps: tv),
+            Change(text: "Clutch Alert: while you watch, a small banner when another game in one of your favourite sports (NBA and NFL if you have none) is close near the end, like a 5-point game in the last 5 minutes. Tap Watch to switch to it, or ✕. It goes away by itself after 20 seconds; Settings › Playback turns it off.", apps: ios),
+            Change(text: "Clutch Alert: while you watch, a small banner when another game in one of your favourite sports (NBA and NFL if you have none) is close near the end, like a 5-point game in the last 5 minutes. Click Watch to switch to it. It goes away by itself after 20 seconds; Settings › Playback turns it off.", apps: mac),
+            Change(text: "Clutch Alert: while you watch, a small banner when another game in one of your favourite sports (NBA and NFL if you have none) is close near the end, like a 5-point game in the last 5 minutes. On a TV, press OK in full screen to switch to it; on a phone, tap Watch. It goes away by itself after 20 seconds; Settings › Playback turns it off.", apps: android),
+        ]),
         Release(version: "3.63", date: "2026-12-09", time: "20:15", title: "Smarter guide updates", changes: [
             Change(text: "The guide updates when it's actually running low, instead of at fixed times every 6 hours: when most channels have under 3 hours of listings left, or under 5 hours while nothing is playing, so it usually happens quietly before you need it. It now keeps 12 hours ahead.", apps: everywhere),
             Change(text: "Every hour the app asks your provider whether its guide has changed. If it hasn't, nothing is downloaded, so frequent checks cost almost nothing. Providers that can't answer that question just get the update when the guide runs low.", apps: everywhere),

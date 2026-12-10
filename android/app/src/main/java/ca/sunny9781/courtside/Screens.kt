@@ -386,6 +386,9 @@ fun Shell(model: AppModel) {
         if (!full && !multi) NavRail(model)
         if (multi && !full) MultiviewScreen(model)
         model.nowPlaying?.let { FullScreenPlayer(model, it) }
+        // Clutch Alert (3.64): top right, over full screen or the page (not over multiview or a film).
+        if (!multi && model.vod.playing == null) ClutchBanner(model, tv = true, fullScreen = full,
+            modifier = Modifier.align(Alignment.TopEnd).padding(top = 24.dp, end = 30.dp))
         // The movie player (3.1) covers everything while a film or episode plays.
         model.vod.playing?.let { VodPlayerScreen(model, it) }
         model.notice?.let { message ->
@@ -784,6 +787,8 @@ fun FullScreenPlayer(model: AppModel, item: NowPlaying) {
                         Playback.togglePause(); poke++; true
                     }
                     KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> {
+                        // 3.64: while the Clutch Alert banner shows, OK switches to that game.
+                        if (!showDetails && model.clutch != null) { model.watchClutch(); poke++; return@onKeyEvent true }
                         if (showDetails) {
                             // The strip is showing: reconnect, clear the list (the bin), or play the picked stream.
                             showDetails = false
@@ -1066,7 +1071,8 @@ private fun SportList(model: AppModel, targets: FocusTargets, compact: Boolean, 
                 val games = model.games(sport)
                 val channelOnly = sport in home.channelSports
                 SportRow(targets, sport.name, sport.icon, sport.title, if (channelOnly) 0 else games.count { it.state == GameState.LIVE },
-                    games.size, when { games.isEmpty() -> "No games"; channelOnly -> "Channels"; else -> "${games.size} today" },
+                    games.size, when { games.isEmpty() -> "No games"; channelOnly -> "Channels"
+                        model.homeDay > 0 -> "${games.size} games"; else -> "${games.size} today" },
                     compact, selected = open == sport, favorite = sport in favs, dimmed = games.isEmpty(),
                     onHold = {
                         val fav = sport in favs
@@ -1209,20 +1215,22 @@ private fun GamesPane(model: AppModel, targets: FocusTargets, onOpen: (String) -
                 horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 row.forEachIndexed { i, game ->
                     val main = model.mainStreams(game.id)
-                    GameCard(game, main.size, main.any { it.is4K },
+                    GameCard(game, main.size, main.any { it.is4K }, later = model.homeDay > 0,
                         modifier = Modifier.weight(1f).tracked(targets, "game:${game.id}")
                             .then(if (i == row.size - 1) toEpg else Modifier),
                         onHold = { prompt = cardHold(game, alongside && main.isNotEmpty() && game.state != GameState.FINISHED) },
                         onFocus = {
                             onFocusGame(game.id)
                             if (firstRow && (headed || first)) showHeading("$prefix:${row.first().id}", headed, first)
-                        }) { onOpen(game.id) }
+                        }) { if (model.homeDay > 0) model.notice = laterNotice(model, game) else onOpen(game.id) }
                 }
                 repeat(cols - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
     }
     Column(Modifier.fillMaxHeight()) {
+    // 3.64 (Sunny): Today and the next two days, above the scores. Click to switch (moving over them doesn't).
+    DayTabs(model)
     LazyColumn(Modifier.weight(1f), state = model.homeList, verticalArrangement = Arrangement.spacedBy(2.dp),
         contentPadding = PaddingValues(top = 6.dp, bottom = 6.dp + barInset(model))) {
         if (redZone != null) item(key = "rz", contentType = "redzone") {
@@ -1234,6 +1242,8 @@ private fun GamesPane(model: AppModel, targets: FocusTargets, onOpen: (String) -
         if (open.isEmpty()) {
             item(key = "empty") {
                 Label(when {
+                    model.homeDay > 0 && model.dayLoading -> "Loading…"
+                    model.homeDay > 0 -> "No games on ${model.dayTabs()[model.homeDay]}."
                     model.error != null -> model.error!!
                     model.loading && model.games.isEmpty() -> "Loading today's games…"
                     else -> "No games today."
@@ -1266,12 +1276,35 @@ private fun GamesPane(model: AppModel, targets: FocusTargets, onOpen: (String) -
 
 private val CARD_MIN_WIDTH = 200.dp
 
+/** A game on a later day (3.64): when it starts; its streams are found on the day. */
+fun laterNotice(model: AppModel, game: Game): String =
+    "${game.title} starts ${model.dayTabs()[model.homeDay]} at ${game.start?.let { clockTime(it) } ?: game.statusText}. Its streams show up on the day."
+
+/** 3.64 (Sunny): Today, then the next two days ("Thu 10th"), above the scores on Sports. */
+@Composable
+private fun DayTabs(model: AppModel) {
+    val tabs = model.dayTabs()
+    Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 6.dp, bottom = 2.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        tabs.forEachIndexed { i, name ->
+            val on = model.homeDay == i
+            TvButton(onClick = { model.showDay(i) }, selected = on, shape = RoundedCornerShape(16.dp),
+                background = if (on) Theme.raised else Theme.card) { focused ->
+                Label(name, size = 12.sp, weight = FontWeight.SemiBold,
+                    color = if (focused) Theme.bg else if (on) Theme.text else Theme.soft,
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp))
+            }
+        }
+        if (model.homeDay > 0 && model.dayLoading) Label("Loading…", size = 11.sp, color = Theme.muted)
+    }
+}
+
 /**
  * A game as a score card: when (or LIVE and the clock), its 4K tag and number of streams, then each team with its
  * logo and score. Upcoming games are dimmer, so live games stand out. 
  */
 @Composable
-private fun GameCard(game: Game, streams: Int, has4K: Boolean, modifier: Modifier, onFocus: () -> Unit,
+private fun GameCard(game: Game, streams: Int, has4K: Boolean, later: Boolean = false, modifier: Modifier, onFocus: () -> Unit,
                      onHold: (() -> Unit)? = null, onClick: () -> Unit) {
     // Only plain values come in (not the whole app model), so when the scores update, a card whose game didn't
     // change isn't drawn again.
@@ -1291,9 +1324,10 @@ private fun GameCard(game: Game, streams: Int, has4K: Boolean, modifier: Modifie
                     color = if (focused) Theme.bg else if (game.state == GameState.LIVE) Theme.accent else Theme.muted,
                     modifier = Modifier.weight(1f))
                 if (has4K) Badge("4K", fill = Theme.accent, color = Theme.onAccent)
-                Label(if (streams == 0) "None" else "$streams", size = 11.sp, weight = FontWeight.SemiBold,
+                // A later day (3.64): no streams yet, so no count.
+                if (!later) Label(if (streams == 0) "None" else "$streams", size = 11.sp, weight = FontWeight.SemiBold,
                     color = if (streams == 0 && !focused) Theme.losing else if (focused) Theme.bg else Theme.muted)
-                if (streams > 0) Icon(Icons.Filled.LiveTv, null, tint = if (focused) Theme.bg else Theme.muted,
+                if (!later && streams > 0) Icon(Icons.Filled.LiveTv, null, tint = if (focused) Theme.bg else Theme.muted,
                     modifier = Modifier.size(11.dp))
             }
             if (game.isEvent && !game.hasSides) {

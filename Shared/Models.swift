@@ -406,3 +406,22 @@ enum Flex {
         return nil
     }
 }
+
+/// Clutch Alert (3.64, Sunny): a live game that's close near the end, worth switching to. "Near the end" comes from
+/// Game.progress (1 = end of regulation, over 1 = overtime); "close" is a margin one or two scores can cover.
+/// The same numbers as Android's `Clutch`.
+enum Clutch {
+    static func isClose(_ g: Game) -> Bool {
+        guard g.state == .live, !g.isEvent, g.hasSides, g.progress >= 0,
+              let away = Int(g.away.score), let home = Int(g.home.score) else { return false }
+        let path = g.league.path
+        let rule: (late: Double, margin: Int)
+        if path.hasPrefix("basketball") { rule = (0.9, 5) }          // last ~5 minutes (NBA), within 5 points
+        else if path.hasPrefix("football") { rule = (0.9, 8) }       // last 6 minutes, within one score
+        else if path.hasPrefix("hockey") { rule = (0.85, 1) }        // last 9 minutes, within a goal
+        else if path.hasPrefix("baseball") { rule = (0.77, 2) }      // from the 8th inning, within 2 runs
+        else if path.hasPrefix("soccer") { rule = (0.83, 1) }        // from the 75th minute, within a goal
+        else { return false }
+        return g.progress >= rule.late && abs(away - home) <= rule.margin
+    }
+}

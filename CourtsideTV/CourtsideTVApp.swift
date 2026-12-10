@@ -199,6 +199,14 @@ struct TVShell: View {
                     .transition(.opacity)
                     .zIndex(1)
             }
+            // Clutch Alert (3.64) on a page with the mini player (full screen draws its own, with the select hint).
+            if model.nowPlaying == nil && !multiview.active && vod.playing == nil {
+                ClutchBanner()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+                    .padding(.top, 50)
+                    .padding(.trailing, 60)
+                    .zIndex(2)
+            }
             if let message = model.notice {
                 Text(message)
                     .font(.system(size: 26, weight: .semibold))

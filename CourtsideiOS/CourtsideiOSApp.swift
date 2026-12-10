@@ -109,6 +109,12 @@ struct IOSShell: View {
                 }
         }
         .background(PageBackground())
+        // Clutch Alert (3.64): a small banner at the top while the mini player plays (full screen has its own).
+        .overlay(alignment: .top) {
+            if model.nowPlaying == nil && !multiview.active && vod.playing == nil {
+                ClutchBanner().padding(.top, 6).padding(.horizontal, 12)
+            }
+        }
         .animation(.easeOut(duration: 0.25), value: model.pinned == nil)
         .task { await model.refresh() }
         .onChange(of: scenePhase) {
@@ -145,6 +151,8 @@ struct IOSShell: View {
         )) {
             if let item = model.nowPlaying {
                 IOSPlayerView(item: item)
+                    // Clutch Alert (3.64): Watch switches this full screen to that game.
+                    .overlay(alignment: .top) { ClutchBanner().padding(.top, 10).padding(.horizontal, 12) }
                     .environmentObject(model)
             }
         }
