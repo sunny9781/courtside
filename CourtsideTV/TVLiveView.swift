@@ -695,6 +695,8 @@ struct TVChannelRow: View {
         // Fixed columns on every screen (channel, now, next), one line each; on the row you're on, text that doesn't
         // fit scrolls inside its column.
         HStack(spacing: 0) {
+            // 3.69: on the game screen, if a channel has no guide info, let its name take the full width.
+            let expandName = !showNext && now == nil
             HStack(spacing: 16) {
                 TVChannelIcon(url: channel.icon, size: 48)
                 if showNext {
@@ -720,26 +722,29 @@ struct TVChannelRow: View {
                         .foregroundStyle(Theme.accent)
                 }
             }
-            .frame(width: Self.channelWidth, alignment: .leading)
+            .frame(maxWidth: expandName ? .infinity : Self.channelWidth, alignment: .leading)
+            .frame(width: expandName ? nil : Self.channelWidth, alignment: .leading)
             .clipped()
 
-            VStack(alignment: .leading, spacing: 6) {
-                if showNext {
-                    TVScrollingText(text: now?.title ?? "–", font: .system(size: 22, weight: .medium), active: focused)
-                } else {
-                    Text(now?.title ?? "–")
-                        .font(.system(size: 22, weight: .medium))
-                        .lineLimit(2)
-                        .fixedSize(horizontal: false, vertical: true)
+            if !expandName {
+                VStack(alignment: .leading, spacing: 6) {
+                    if showNext {
+                        TVScrollingText(text: now?.title ?? "–", font: .system(size: 22, weight: .medium), active: focused)
+                    } else {
+                        Text(now?.title ?? "–")
+                            .font(.system(size: 22, weight: .medium))
+                            .lineLimit(2)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    if let now {
+                        ProgressView(value: progress(now))
+                    }
                 }
-                if let now {
-                    ProgressView(value: progress(now))
-                }
+                .padding(.horizontal, 24)
+                // Up to its full width, narrower where the screen has less room (the game screen), so a row never runs
+                // off the screen.
+                .frame(minWidth: 0, maxWidth: Self.nowWidth, alignment: .leading)
             }
-            .padding(.horizontal, 24)
-            // Up to its full width, narrower where the screen has less room (the game screen), so a row never runs
-            // off the screen.
-            .frame(minWidth: 0, maxWidth: Self.nowWidth, alignment: .leading)
 
             if showNext {
                 TVScrollingText(text: next.map { "\($0.start.formatted(date: .omitted, time: .shortened))  \($0.title)" } ?? "",

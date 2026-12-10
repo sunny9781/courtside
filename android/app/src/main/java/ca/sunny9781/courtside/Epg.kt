@@ -622,9 +622,8 @@ internal fun ChannelRow(model: AppModel, channel: Channel, playing: Boolean, mod
         if (!showNext) {
             Row(Modifier.padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(COLUMN_GAP)) {
-                // 2.47: the same columns on every row (the name, what's on, then the tags in a fixed slot), so names and
-                // progress bars line up down the list whatever tags a stream has, or whether anything is on.
-                Row(Modifier.weight(0.42f), verticalAlignment = Alignment.CenterVertically,
+                // 3.69: when a channel has no guide info, let its name use the full width instead of sitting cut off beside empty space.
+                Row(Modifier.weight(if (now != null) 0.42f else 1f), verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     ChannelIcon(channel.icon, 24.dp)
                     Label(channel.name, size = 12.sp, weight = FontWeight.SemiBold, color = if (playing && !focused) Theme.accent else color,
@@ -633,12 +632,10 @@ internal fun ChannelRow(model: AppModel, channel: Channel, playing: Boolean, mod
                     if (model.isFavoriteChannel(channel.id))
                         Icon(Icons.Filled.Favorite, null, tint = if (focused) Theme.bg else Theme.accent, modifier = Modifier.size(10.dp))
                 }
-                Column(Modifier.weight(0.58f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    if (now != null) {
-                        Label(now.title, size = 12.sp, color = color, maxLines = 2)
-                        val total = (now.end - now.start).toFloat()
-                        ProgressLine(if (total > 0) (System.currentTimeMillis() - now.start) / total else 0f, focused)
-                    }
+                if (now != null) Column(Modifier.weight(0.58f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Label(now.title, size = 12.sp, color = color, maxLines = 2)
+                    val total = (now.end - now.start).toFloat()
+                    ProgressLine(if (total > 0) (System.currentTimeMillis() - now.start) / total else 0f, focused)
                 }
                 val quality = badge?.takeIf { it.isNotEmpty() } ?: model.measuredQuality[channel.id]
                 val fps = model.measuredFrameRate[channel.id]

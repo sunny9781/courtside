@@ -1367,12 +1367,19 @@ private fun GameCard(game: Game, streams: Int, has4K: Boolean, later: Boolean = 
             } else {
                 val showScore = game.state != GameState.UPCOMING
                 for (team in listOf(game.away, game.home)) {
-                    Row(Modifier.height(22.dp), verticalAlignment = Alignment.CenterVertically,
+                    // 3.69: long scores (like cricket "148/2 (58 ov)") go on a second line under the team name so
+                    // neither the team name nor the score gets cut off.
+                    val longScore = showScore && team.hasLongScore
+                    Row(Modifier.then(if (longScore) Modifier.heightIn(min = 22.dp) else Modifier.height(22.dp)),
+                        verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Logo(team.logo, 20.dp, team.abbr)
-                        Label(team.shortName.ifEmpty { team.name }, size = 13.sp, weight = FontWeight.SemiBold, color = text,
-                            modifier = Modifier.weight(1f))
-                        if (showScore && team.score.isNotEmpty()) Label(team.score, size = 15.sp, weight = FontWeight.Bold,
+                        Column(Modifier.weight(1f)) {
+                            Label(team.shortName.ifEmpty { team.name }, size = 13.sp, weight = FontWeight.SemiBold, color = text)
+                            if (longScore) Label(team.score, size = 11.sp, weight = FontWeight.Bold,
+                                color = if (focused) Theme.bg else scoreColor(game, team), maxLines = 2)
+                        }
+                        if (showScore && !longScore && team.score.isNotEmpty()) Label(team.score, size = 15.sp, weight = FontWeight.Bold,
                             color = if (focused) Theme.bg else scoreColor(game, team))
                     }
                 }

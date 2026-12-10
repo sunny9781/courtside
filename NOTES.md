@@ -13,6 +13,10 @@ Read this at the start of a session. Keep it short and current.
   Shown on Today (`homeDay == 0`) only when there are live games / live games with a matched 4K stream; grouped by
   league just like each sport. Automatically fall back to the top sport when switching to future days or when no
   matching live games remain.
+- Cricket & game-screen polish: `Matcher` (Kotlin & Swift) uses a live `[now - 3h, now + 12h]` window for live
+  cricket matches (covering multi-day Tests) and extends `to` to `now + 2h` for any live game running past its normal
+  length; TV `ChannelRow` / `TVChannelRow` expand the channel name across the full row when `now == nil`; TV `GameCard`
+  / `TVScoreCard` stack long scores (`team.hasLongScore`) under the team name like Mac and phones already do.
 - Android hardware decode-limit notice: `Playback.checkDecodeLimit()` watches for sustained heavy frame drops
   (≥ 100 frames/10 s for 5 s) with a healthy buffer (≥ 2 s) and zero audio underruns on 4K H.264 ≥ 45 fps streams
   (which exceed Amlogic Chromecast's 4K@30 H.264 decoder ceiling), showing a one-time plain-English notice via

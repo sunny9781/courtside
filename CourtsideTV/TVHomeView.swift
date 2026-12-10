@@ -946,15 +946,25 @@ struct TVScoreCard: View {
     }
 
     private func teamLine(_ team: Team, text: Color) -> some View {
-        HStack(spacing: 14) {
+        let longScore = game.state != .upcoming && team.hasLongScore
+        return HStack(spacing: 14) {
             TVTeamLogo(team: team, size: 40)
-            Text(team.shortName.isEmpty ? team.name : team.shortName)
-                .font(.system(size: 24, weight: .semibold))
-                .foregroundStyle(text)
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(team.shortName.isEmpty ? team.name : team.shortName)
+                    .font(.system(size: 24, weight: .semibold))
+                    .foregroundStyle(text)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+                if longScore {
+                    Text(team.score)
+                        .font(.system(size: 20, weight: .bold).monospacedDigit())
+                        .foregroundStyle(focused ? Theme.bg : game.scoreColor(team))
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
             Spacer(minLength: 8)
-            if game.state != .upcoming {
+            if game.state != .upcoming && !longScore {
                 Text(team.score)
                     .font(.system(size: 30, weight: .bold).monospacedDigit())
                     .foregroundStyle(focused ? Theme.bg : game.scoreColor(team))
@@ -962,7 +972,7 @@ struct TVScoreCard: View {
                     .fixedSize()
             }
         }
-        .frame(height: 42)
+        .frame(minHeight: 42)
     }
 }
 
