@@ -302,7 +302,36 @@ class AppModel(app: Application) : AndroidViewModel(app) {
      *  requester while no panel had it crashed the app ("FocusRequester is not initialized"). */
     var leftPanelsShown = 0
 
+    /**
+     * 3.65: keeps the left rail from taking focus for a moment while Sports switches between the score cards and a
+     * game's stream list — otherwise disposing the focused card/stream drops focus onto the rail for a frame, flashing
+     * it open and shut.
+     */
+    var railLocked by mutableStateOf(false)
+        private set
+    private var railUnlockJob: Job? = null
+
+    fun lockRail(ms: Long = 350L) {
+        railLocked = true
+        railUnlockJob?.cancel()
+        railUnlockJob = viewModelScope.launch {
+            delay(ms)
+            railLocked = false
+        }
+    }
+
+    fun unlockRail() {
+        railUnlockJob?.cancel()
+        railLocked = false
+    }
+
+    fun openGame(id: String) {
+        lockRail()
+        openGameId = id
+    }
+
     fun closeGame() {
+        lockRail()
         returnToGame = openGameId
         openGameId = null
     }
@@ -410,8 +439,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     )
 
     /**
-     * 3.64 (Sunny): the day tabs on Sports. 0 = today (the live list), 1 and 2 = the next two sports days, whose games
-     * (start times only, no streams yet) come from `dayGames`.
+     * 3.64 (Sunny), expanded to 6 future days in 3.65: the day tabs on Sports. 0 = today (the live list),
+     * 1..6 = the next six sports days, whose games (start times only, no streams yet) come from `dayGames`.
      */
     var homeDay by mutableIntStateOf(0)
         private set
@@ -421,13 +450,13 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         private set
     private var dayJob: Job? = null
 
-    /** The day tabs' names: Today, then "Thu 10th", "Fri 11th". */
-    fun dayTabs(): List<String> = listOf("Today") + (1..2).map { Espn.dayLabel(Espn.dayAfter(it)) }
+    /** The day tabs' names: Today, then the next six days ("Thu 10th"…). */
+    fun dayTabs(): List<String> = listOf("Today") + (1..6).map { Espn.dayLabel(Espn.dayAfter(it)) }
 
     fun showDay(day: Int) {
         if (day == homeDay) return
         homeDay = day
-        if (day == 0) return
+        if (day == 0) { dayJob?.cancel(); dayLoading = false; return }
         // The demo login has only today's invented games.
         if (isDemo) { dayGames = dayGames + (day to emptyList()); return }
         dayJob?.cancel()

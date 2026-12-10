@@ -439,10 +439,10 @@ private fun openCard(model: AppModel, game: Game) {
     if (model.homeDay > 0) model.notice = laterNotice(model, game) else model.openGameId = game.id
 }
 
-/** 3.64 (Sunny): Today, then the next two days ("Thu 10th"), above the scores. */
+/** 3.64/3.65 (Sunny): Today, then the next six days ("Thu 10th"…), above the scores. */
 @Composable
 private fun PhoneDayTabs(model: AppModel) {
-    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         model.dayTabs().forEachIndexed { i, name ->
             TouchChip(model.homeDay == i, onClick = { model.showDay(i) }) { color ->

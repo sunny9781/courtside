@@ -447,7 +447,7 @@ fun NavRail(model: AppModel) {
         intoPage(changed)
     }
     // The three tabs in the middle of the screen's height (2.36); the status and the update button at the bottom.
-    val open = model.tabsFocused
+    val open = model.tabsFocused && !model.railLocked
     // Closed, the rail shows the page background; open, it covers the page it's drawn over.
     Box(Modifier.width(if (open) RAIL_OPEN else RAIL_WIDTH).fillMaxHeight().background(if (open) Theme.sidebar else Color.Transparent)
         .then(if (open) Modifier.drawBehind {
@@ -455,7 +455,7 @@ fun NavRail(model: AppModel) {
                 size = androidx.compose.ui.geometry.Size(1.dp.toPx(), size.height))
         } else Modifier)
         .onFocusChanged {
-            model.tabsFocused = it.hasFocus
+            model.tabsFocused = it.hasFocus && !model.railLocked
             if (!it.hasFocus) focusedItem = null
         }
         .onPreviewKeyEvent { e ->
@@ -465,13 +465,13 @@ fun NavRail(model: AppModel) {
             open(tab)
             true
         }
-        .enterAt { tabs[model.tab] }
+        .enterAt(blocked = { model.railLocked }) { tabs[model.tab] }
         .padding(horizontal = 8.dp, vertical = Theme.margin)) {
       Column(Modifier.fillMaxWidth().align(Alignment.CenterStart), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         for (tab in Tab.entries.filter { model.showsTab(it) }) {
             TvButton(onClick = { open(tab) }, selected = model.tab == tab,
                 onFocus = { focusedItem = tab },
-                modifier = Modifier.fillMaxWidth().tracked(tabs, tab)) { focused ->
+                modifier = Modifier.fillMaxWidth().focusProperties { canFocus = !model.railLocked }.tracked(tabs, tab)) { focused ->
                 val color = if (focused) Theme.bg else if (model.tab == tab) Theme.accent else Theme.muted
                 val icon = when (tab) { Tab.HOME -> CourtIcon; Tab.EPG -> Icons.AutoMirrored.Filled.ListAlt; Tab.MOVIES -> Icons.Filled.Movie; Tab.SHOWS -> Icons.Filled.VideoLibrary; Tab.SETTINGS -> Icons.Filled.Tune }
                 if (open) Row(Modifier.fillMaxWidth().height(40.dp).padding(start = 10.dp), verticalAlignment = Alignment.CenterVertically,
@@ -508,7 +508,7 @@ fun NavRail(model: AppModel) {
             }
         }, onFocus = { focusedItem = "update" },
             background = if (ready != null || available != null) Theme.accent else Color.Transparent,
-            modifier = Modifier.fillMaxWidth()) { focused ->
+            modifier = Modifier.fillMaxWidth().focusProperties { canFocus = !model.railLocked }) { focused ->
             val color = if (focused) Theme.bg else if (ready != null || available != null) Theme.onAccent else Theme.muted
             val idle = Updater.downloading == null && !busy && ready == null && available == null && !Updater.checking
             // Open rail (3.55): the icon with what it does, or "Version" and the number when there's nothing new.
@@ -986,8 +986,8 @@ fun HomeScreen(model: AppModel) {
         val id = model.returnToGame ?: return@LaunchedEffect
         model.returnToGame = null
         repeat(10) {
-            delay(50)
-            if (pane.focus("game:$id")) return@LaunchedEffect
+            if (it == 0) androidx.compose.runtime.withFrameNanos { } else delay(50)
+            if (pane.focus("game:$id")) { model.unlockRail(); return@LaunchedEffect }
         }
     }
 
@@ -1002,7 +1002,7 @@ fun HomeScreen(model: AppModel) {
                 modifier = Modifier.weight(1f).enterAt { side[sideKey()] })
         }
         Spacer(Modifier.width(16.dp))
-        GamesPane(model, pane, onOpen = { lastGame = it; model.openGameId = it }, onFocusGame = { lastGame = it },
+        GamesPane(model, pane, onOpen = { lastGame = it; model.openGame(it) }, onFocusGame = { lastGame = it },
             onFirst = { firstGame = it },
             modifier = Modifier.weight(1f).enterAt { pane["game:$lastGame"] })
     }
@@ -1280,19 +1280,19 @@ private val CARD_MIN_WIDTH = 200.dp
 fun laterNotice(model: AppModel, game: Game): String =
     "${game.title} starts ${model.dayTabs()[model.homeDay]} at ${game.start?.let { clockTime(it) } ?: game.statusText}. Its streams show up on the day."
 
-/** 3.64 (Sunny): Today, then the next two days ("Thu 10th"), above the scores on Sports. */
+/** 3.64/3.65 (Sunny): Today, then the next six days ("Thu 10th"…), above the scores on Sports. */
 @Composable
 private fun DayTabs(model: AppModel) {
     val tabs = model.dayTabs()
-    Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 6.dp, bottom = 2.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(start = 4.dp, end = 4.dp, top = 6.dp, bottom = 2.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
         tabs.forEachIndexed { i, name ->
             val on = model.homeDay == i
             TvButton(onClick = { model.showDay(i) }, selected = on, shape = RoundedCornerShape(16.dp),
                 background = if (on) Theme.raised else Theme.card) { focused ->
                 Label(name, size = 12.sp, weight = FontWeight.SemiBold,
                     color = if (focused) Theme.bg else if (on) Theme.text else Theme.soft,
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp))
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
             }
         }
         if (model.homeDay > 0 && model.dayLoading) Label("Loading…", size = 11.sp, color = Theme.muted)
@@ -1471,8 +1471,13 @@ fun GameScreen(model: AppModel, gameId: String) {
                 Categories.isUHD(m.channel.name) || Categories.isUHD(m.channel.categoryName))
         } ?: main.firstOrNull())
             ?.let { model.pin(it.channel, game.title, main.map { m -> m.channel }); id = it.channel.id }
-        delay(80)
-        rows.focus("s:${id ?: main.firstOrNull()?.channel?.id}") || cats.focus("cat:All")
+        repeat(6) {
+            if (it == 0) androidx.compose.runtime.withFrameNanos { } else delay(40)
+            if (rows.focus("s:${id ?: main.firstOrNull()?.channel?.id}") || cats.focus("cat:All")) {
+                model.unlockRail()
+                return@LaunchedEffect
+            }
+        }
     }
     // Back from full screen: focus goes back to the stream you were watching.
     AfterFullScreen(model, "game") { rows.focus("s:${model.lastPlayedChannelId}") }

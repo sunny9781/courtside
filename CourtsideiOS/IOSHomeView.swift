@@ -460,28 +460,30 @@ struct IOSCardLink<Label: View>: View {
     }
 }
 
-/// 3.64 (Sunny): Today, then the next two days ("Thu 10th"), above the scores.
+/// 3.64/3.65 (Sunny): Today, then the next six days ("Thu 10th"…), above the scores.
 struct IOSDayTabs: View {
     @EnvironmentObject var model: AppModel
 
     var body: some View {
-        HStack(spacing: 8) {
-            ForEach(Array(model.dayTabs.enumerated()), id: \.offset) { i, name in
-                let on = model.homeDay == i
-                Button { model.showDay(i) } label: {
-                    Text(name)
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(on ? Theme.text : Theme.soft)
-                        .padding(.horizontal, 14)
-                        .frame(height: 34)
-                        .background(Capsule().fill(on ? Theme.selectedFill : AnyShapeStyle(Theme.card)))
-                        .overlay(Capsule().stroke(on ? .clear : Theme.border, lineWidth: 1))
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(Array(model.dayTabs.enumerated()), id: \.offset) { i, name in
+                    let on = model.homeDay == i
+                    Button { model.showDay(i) } label: {
+                        Text(name)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(on ? Theme.text : Theme.soft)
+                            .padding(.horizontal, 14)
+                            .frame(height: 34)
+                            .background(Capsule().fill(on ? Theme.selectedFill : AnyShapeStyle(Theme.card)))
+                            .overlay(Capsule().stroke(on ? .clear : Theme.border, lineWidth: 1))
+                    }
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
+                if model.homeDay > 0 && model.dayLoading { ProgressView().controlSize(.small) }
             }
-            if model.homeDay > 0 && model.dayLoading { ProgressView().controlSize(.small) }
+            .padding(.horizontal)
         }
-        .padding(.horizontal)
     }
 }
 
