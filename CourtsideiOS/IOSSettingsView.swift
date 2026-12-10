@@ -414,6 +414,7 @@ struct IOSSettingsView: View {
         var set = Sport.hidden(hiddenSports)
         if hide { set.insert(sport) } else { set.remove(sport) }
         hiddenSports = Sport.allCases.filter { set.contains($0) }.map(\.rawValue).joined(separator: ",")
+        model.sportsChanged()
     }
 
     private func setLeagueHidden(_ league: League, _ hide: Bool) {

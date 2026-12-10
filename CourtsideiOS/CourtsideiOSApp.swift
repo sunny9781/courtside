@@ -207,11 +207,13 @@ struct IOSShell: View {
                 .tag(IOSTab.epg)
             if showsVod && vod.hasMovies {
                 IOSMoviesView(kind: .movie)
+                    .pinnedPlayerSlot(.movies)
                     .tabItem { Label("Movies", systemImage: "film") }
                     .tag(IOSTab.movies)
             }
             if showsVod && vod.hasShows {
                 IOSMoviesView(kind: .series)
+                    .pinnedPlayerSlot(.shows)
                     .tabItem { Label("TV Shows", systemImage: "tv") }
                     .tag(IOSTab.shows)
             }

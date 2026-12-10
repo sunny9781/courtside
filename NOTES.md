@@ -7,6 +7,18 @@ Read this at the start of a session. Keep it short and current.
   `docs/DECISIONS.md` (settled product rules), `docs/CHANGELOG.md` (one line per release + merged PRs, newest first).
   When you add a Changelog.swift release, add its line to docs/CHANGELOG.md; when a rule changes, update DECISIONS.md.
 
+## 3.68 Heavy-playlist performance & cross-platform polish (all apps, Sunny 2026-12-10)
+- Broadcast & matching efficiency: Android `BroadcastSources.nbaSchedule` streams the download directly to disk and
+  uses `JsonReader` to keep only today's `gameDates` (avoiding a 50–80 MB DOM spike on 2 GB TVs) and hoists HTML tag
+  regex; `Matcher.kt` hoists quality token sets out of per-channel hot loops; `PhoneGame` reuses `listing` instead of
+  running `StreamSections.build` twice. Apple `Matcher.has` uses `elementsEqual` (zero slice allocation),
+  `BroadcastSources.date` uses `Date.ISO8601FormatStyle`, and `VodStore.loadEverything` batches `lists` into one
+  `@Published` update.
+- Parity & polish: Apple `HomeFolds.redZone` and `TVHomeView.redZone` guard `model.homeDay == 0` (and Apple TV locks
+  the rail on RedZone open); iOS `IOSSettingsView.setHidden` calls `model.sportsChanged()`; iPad `IOSMoviesView` tabs
+  carry `.pinnedPlayerSlot`; Mac `PopOutPlayer` dismisses on Multiview start, `PinnedInfo` uses `QuietSchedule`,
+  notice `.task(id: notice)` guards clearing, and `DashboardView` clears `finishedLeagueID` on future day tabs.
+
 ## 3.67 Apple stability, playback, Top Shelf & privacy pass (Mac, Apple TV, iOS, Sunny 2026-12-10)
 - Crash/concurrency fixes: `ScheduleClient.parseDate` uses thread-safe `Date.ISO8601FormatStyle` instead of shared
   `DateFormatter` across concurrent task groups; `ConnLog.add` formats timestamps on the main queue; `M3U.gunzip`
