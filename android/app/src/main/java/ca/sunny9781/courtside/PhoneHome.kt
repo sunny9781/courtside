@@ -89,6 +89,7 @@ fun PhoneHome(model: AppModel) {
     val selection = model.homeSelection
     val sport = phoneSport(selection)
     Column(Modifier.fillMaxSize()) {
+        PhoneDayTabs(model)
         PullToRefresh(model, Modifier.weight(1f).fillMaxWidth()) {
             if (sport != null && sport in model.home.channelSports) SportChannelList(model, sport)
             else GameList(model, selection, sport)
@@ -128,6 +129,7 @@ fun TabletHome(model: AppModel) {
             val open = model.openGameId
             if (open != null) PhoneGame(model, open)
             else {
+                PhoneDayTabs(model)
                 if (sport != null && hasChips(model, sport)) LeagueChips(model, sport)
                 PullToRefresh(model, Modifier.weight(1f).fillMaxWidth()) {
                     if (sport != null && sport in model.home.channelSports) SportChannelList(model, sport)
@@ -164,7 +166,8 @@ private fun TabletSportSidebar(model: AppModel, sport: Sport?) {
                 Icon(s.icon, null, tint = if (on) Theme.accent else Theme.soft, modifier = Modifier.size(22.dp))
                 Column(Modifier.weight(1f)) {
                     Label(s.title, size = 15.sp, weight = FontWeight.SemiBold)
-                    Label(if (games.isEmpty()) "No games" else if (channelOnly) "${games.size} channels" else "${games.size} today",
+                    Label(if (games.isEmpty()) "No games" else if (channelOnly) "${games.size} channels"
+                        else if (model.homeDay > 0) "${games.size} games" else "${games.size} today",
                         size = 12.sp, color = Theme.muted)
                 }
                 if (live > 0) Badge("$live", fill = Theme.accent, color = Theme.onAccent)
@@ -240,7 +243,7 @@ private fun GameList(model: AppModel, selection: HomeSelection, sport: Sport?, c
     fun LazyListScope.cards(games: List<Game>, prefix: String) {
         items(games.chunked(columns), key = { "$prefix:${it.first().id}" }, contentType = { "cards" }) { row ->
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 5.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                for (game in row) PhoneGameCard(model, game, Modifier.weight(1f)) { model.openGameId = game.id }
+                for (game in row) PhoneGameCard(model, game, Modifier.weight(1f)) { openCard(model, game) }
                 repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
@@ -261,7 +264,12 @@ private fun GameList(model: AppModel, selection: HomeSelection, sport: Sport?, c
             }
         }
         if (sections.isEmpty()) item(key = "empty") {
-            Label(if (model.loading || model.games.isEmpty()) "Loading today's games…" else "No games today.",
+            Label(when {
+                model.homeDay > 0 && model.dayLoading -> "Loading…"
+                model.homeDay > 0 -> "No games on ${model.dayTabs()[model.homeDay]}."
+                model.loading || model.games.isEmpty() -> "Loading today's games…"
+                else -> "No games today."
+            },
                 size = 15.sp, color = Theme.muted, modifier = Modifier.padding(16.dp))
         }
         // Leagues with only one game (with two to a row) share a row (2.43), each with its name above its card.
@@ -276,7 +284,7 @@ private fun GameList(model: AppModel, selection: HomeSelection, sport: Sport?, c
                             Label(sec.league.label, size = 20.sp, weight = FontWeight.Bold)
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            for (game in sec.games) PhoneGameCard(model, game, Modifier.weight(1f)) { model.openGameId = game.id }
+                            for (game in sec.games) PhoneGameCard(model, game, Modifier.weight(1f)) { openCard(model, game) }
                         }
                     }
                     val used = pack.sumOf { it.games.size }
@@ -426,6 +434,25 @@ private fun HomeBottomBar(model: AppModel, sport: Sport?) {
     }
 }
 
+/** A card on a later day (3.63) only says when it starts; today's open their game. */
+private fun openCard(model: AppModel, game: Game) {
+    if (model.homeDay > 0) model.notice = laterNotice(model, game) else model.openGameId = game.id
+}
+
+/** 3.63 (Sunny): Today, then the next two days ("Thu 10th"), above the scores. */
+@Composable
+private fun PhoneDayTabs(model: AppModel) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        model.dayTabs().forEachIndexed { i, name ->
+            TouchChip(model.homeDay == i, onClick = { model.showDay(i) }) { color ->
+                Label(name, size = 14.sp, weight = FontWeight.SemiBold, color = color)
+            }
+        }
+        if (model.homeDay > 0 && model.dayLoading) Label("Loading…", size = 12.sp, color = Theme.muted)
+    }
+}
+
 /** A game card: status, 4K and stream count on top, then both teams with logos and scores. Two to a row. */
 @kotlin.OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
@@ -433,7 +460,8 @@ private fun PhoneGameCard(model: AppModel, game: Game, modifier: Modifier, onCli
     val main = model.mainStreams(game.id)
     // Hold (3.40): Watch alongside, while another stream plays (multiview with this game's best stream).
     var menu by remember { mutableStateOf(false) }
-    val alongside = model.canWatchAlongside && main.isNotEmpty() && game.state != GameState.FINISHED
+    val alongside = model.canWatchAlongside && main.isNotEmpty() && game.state != GameState.FINISHED && model.homeDay == 0
+    val later = model.homeDay > 0
     Box(modifier) {
     androidx.compose.material3.DropdownMenu(menu, { menu = false }) {
         androidx.compose.material3.DropdownMenuItem(text = { androidx.compose.material3.Text("Watch alongside") },
@@ -447,7 +475,9 @@ private fun PhoneGameCard(model: AppModel, game: Game, modifier: Modifier, onCli
             Label(cardHeader(game), size = 11.sp, weight = FontWeight.Bold,
                 color = if (game.state == GameState.LIVE) Theme.accent else Theme.soft, modifier = Modifier.weight(1f))
             if (main.any { it.is4K }) Badge("4K", fill = Theme.accent, color = Theme.onAccent)
-            if (main.isEmpty()) Label("None", size = 11.sp, color = Theme.losing)
+            // A later day (3.63): no streams yet, so no count.
+            if (later) Unit
+            else if (main.isEmpty()) Label("None", size = 11.sp, color = Theme.losing)
             else {
                 Label("${main.size}", size = 11.sp, color = Theme.muted)
                 Icon(Icons.Filled.LiveTv, null, tint = Theme.muted, modifier = Modifier.size(11.dp))

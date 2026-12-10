@@ -311,3 +311,31 @@ object GameProgress {
         .thenBy { if (it.state == GameState.LIVE) (if (it.progress >= 0) -it.progress else 1e9) else 0.0 }
         .thenBy { it.start ?: Long.MAX_VALUE }
 }
+
+/**
+ * Clutch Alert (3.63, Sunny): a live game that's close near the end, worth switching to. "Near the end" comes from
+ * Game.progress (1 = end of regulation, over 1 = overtime); "close" is a margin one or two scores can cover.
+ * The same numbers as the Apple apps' `Clutch`.
+ */
+object Clutch {
+    fun isClose(g: Game): Boolean {
+        if (g.state != GameState.LIVE || g.isEvent || !g.hasSides || g.progress < 0) return false
+        val away = g.away.score.toIntOrNull() ?: return false
+        val home = g.home.score.toIntOrNull() ?: return false
+        val path = g.league.path
+        val (late, margin) = when {
+            // Last ~5 minutes (NBA), within 5 points.
+            path.startsWith("basketball") -> 0.9 to 5
+            // Last 6 minutes, within one score (8).
+            path.startsWith("football") -> 0.9 to 8
+            // Last 9 minutes of the third period, within a goal.
+            path.startsWith("hockey") -> 0.85 to 1
+            // From the 8th inning, within 2 runs.
+            path.startsWith("baseball") -> 0.77 to 2
+            // From the 75th minute, within a goal.
+            path.startsWith("soccer") -> 0.83 to 1
+            else -> return false
+        }
+        return g.progress >= late && kotlin.math.abs(away - home) <= margin
+    }
+}

@@ -235,6 +235,9 @@ private fun PlaybackSettings(model: AppModel) {
         Divider()
         Toggle("Switch to the next stream when one stalls", s.autoSwitch) { s.autoSwitch = it }
         Divider()
+        // 3.63: Clutch Alert.
+        Toggle("Clutch Alert", s.clutchAlert, detail = "A banner while you watch when another game in a favourite sport (NBA and NFL if none) is close near the end. Tap Watch to switch.") { s.clutchAlert = it }
+        Divider()
         // 3.40: multiview on phones and tablets.
         Toggle("Multiview (hold a game or channel: Watch alongside)", s.multiview) { s.multiview = it }
         Divider()
@@ -347,8 +350,13 @@ private fun HiddenSection(model: AppModel) {
             }
         }
     }
-    Group("Adult content", footer = "Off: adult categories and channels stay out of Live TV, game streams, search, Movies and TV Shows. On: they show.") {
-        Toggle("Adult content", !s.hideAdultContent) { model.setAdultHidden(!it) }
+    // 3.63 (Sunny): turning it on asks for the parental PIN (0000 until changed).
+    var pinStep by remember { mutableStateOf<PinStep?>(null) }
+    ParentalPinFlow(model, pinStep) { pinStep = it }
+    Group("Adult content", footer = "Off: adult categories and channels stay out of Live TV, game streams, search, Movies and TV Shows. On: they show, after the parental PIN (0000 until you change it).") {
+        Toggle("Adult content", !s.hideAdultContent) { if (it) pinStep = PinStep.UNLOCK else model.setAdultHidden(true) }
+        Divider()
+        Line("Parental PIN", "Change", valueColor = Theme.accent, onClick = { pinStep = PinStep.CHECK_OLD })
     }
     // 3.60: moved here from Playback › Games (Sunny).
     Group("SD streams", footer = "Most providers have HD versions of the same channels.") {

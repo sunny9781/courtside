@@ -75,6 +75,14 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.63", date: "2026-12-09", time: "20:30", title: "Next days on Sports, parental PIN, Clutch Alert", changes: [
+            Change(text: "Sports has day tabs above the scores: Today (as before), then the next two days (like \"Thu 10th\" and \"Fri 11th\") with each game's start time. Their streams show up on the day.", apps: everywhere),
+            Change(text: "Parental PIN: turning Adult content on in Settings › Hidden now asks for a PIN. It's 0000 until you change it with Parental PIN › Change.", apps: everywhere),
+            Change(text: "Clutch Alert: while you watch, a small banner when another game in one of your favourite sports (NBA and NFL if you have none) is close near the end, like a 5-point game in the last 5 minutes. Press OK in full screen to switch to it. It goes away by itself after 20 seconds; Settings › Playback turns it off.", apps: tv),
+            Change(text: "Clutch Alert: while you watch, a small banner when another game in one of your favourite sports (NBA and NFL if you have none) is close near the end, like a 5-point game in the last 5 minutes. Tap Watch to switch to it, or ✕. It goes away by itself after 20 seconds; Settings › Playback turns it off.", apps: ios),
+            Change(text: "Clutch Alert: while you watch, a small banner when another game in one of your favourite sports (NBA and NFL if you have none) is close near the end, like a 5-point game in the last 5 minutes. Click Watch to switch to it. It goes away by itself after 20 seconds; Settings › Playback turns it off.", apps: mac),
+            Change(text: "Clutch Alert: while you watch, a small banner when another game in one of your favourite sports (NBA and NFL if you have none) is close near the end, like a 5-point game in the last 5 minutes. On a TV, press OK in full screen to switch to it; on a phone, tap Watch. It goes away by itself after 20 seconds; Settings › Playback turns it off.", apps: android),
+        ]),
         Release(version: "3.62", date: "2026-12-08", time: "12:20", title: "Arena Night on Mac, films on Chromecast", changes: [
             Change(text: "The Mac gets the new look too: a deep night background with a purple glow, purple-tinted panels, and an orange-to-pink fill on the sport, league, category or row you've picked. Every screen keeps its layout.", apps: mac),
             Change(text: "Movies and episodes play on a Chromecast: tap the Cast button on the film player. The film moves to the TV where you were and the controls drive it there; disconnect and it carries on here. Episodes continue on the TV.", apps: ios),
