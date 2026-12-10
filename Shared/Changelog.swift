@@ -75,6 +75,14 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.67", date: "2026-12-10", time: "12:55", title: "Steadier playback, guide & Top Shelf fixes", changes: [
+            Change(text: "Fixed a thread-safety crash risk when loading sports schedules and logging connections, and moved channel-list saving/loading off the main thread so large playlists don't hitch.", apps: all),
+            Change(text: "Smarter guide updates no longer loop full downloads every 15 minutes on short-window guides, keep overlapping guide refreshes from clobbering each other, and hash account details in saved preferences.", apps: all),
+            Change(text: "Slower movies and episodes now have time to connect before failing, pause cleanly without extra redraws, and resume accurately; Stalker portals no longer block background tasks.", apps: all),
+            Change(text: "Sports' future day tabs stay cached between redraws and stay accurate past the 5 AM day rollover; switching accounts now cancels and clears everything from the old account.", apps: all),
+            Change(text: "iPhone/iPad: backgrounding or locking the phone while Chromecasting no longer interrupts cast state or starts a duplicate local stream on return, and muted multiview tiles stay muted when falling back to VLC.", apps: ios),
+            Change(text: "Apple TV: Top Shelf now decodes logos at thumbnail size in small batches to stay comfortably inside memory limits on busy weekends, and Next episode is reachable even on episodes with one audio track and no subtitles.", apps: tv),
+        ], titleApps: all),
         Release(version: "3.66", date: "2026-12-10", time: "12:35", title: "Faster Live TV, steadier playback and guide fixes", changes: [
             Change(text: "Better 1-connection protection: rapid channel flipping keeps the brief close cooldown, unstable stream reconnects back off cleanly instead of fighting the freeze watcher, and opening a movie while already connected to a Chromecast no longer opens a second stream on the phone first.", apps: android),
             Change(text: "Smoother Live TV and Settings on slower TV boxes: guide rows no longer re-measure or re-colour on every D-pad move, What's new loads lazily, and background minute timers pause during multiview.", apps: android),

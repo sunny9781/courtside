@@ -617,7 +617,9 @@ enum M3U {
                     stream.pointee.dst_size = outSize
                     let status = compression_stream_process(stream, last ? Int32(COMPRESSION_STREAM_FINALIZE.rawValue) : 0)
                     let produced = outSize - stream.pointee.dst_size
-                    if produced > 0 { output.write(Data(bytes: outBuf, count: produced)) }
+                    if produced > 0 {
+                        do { try output.write(contentsOf: Data(bytes: outBuf, count: produced)) } catch { return false }
+                    }
                     if status == COMPRESSION_STATUS_END { finished = true; return true }
                     if status == COMPRESSION_STATUS_ERROR { return false }
                 } while stream.pointee.src_size > 0 || stream.pointee.dst_size == 0

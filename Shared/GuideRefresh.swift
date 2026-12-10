@@ -32,8 +32,9 @@ enum GuideRefresh {
 
     private static let key = "guideRefreshMeta"
 
+    /// 3.67: hashed so M3U login URLs and Stalker MACs are never written plaintext to UserDefaults.
     static func owner(_ creds: XtreamCredentials) -> String {
-        creds.server + "|" + creds.username + "|" + (creds.guide ?? "")
+        String(M3U.stableID(creds.server + "|" + creds.username + "|" + (creds.guide ?? "")))
     }
 
     static func meta(for creds: XtreamCredentials) -> Meta? {
@@ -58,8 +59,10 @@ enum GuideRefresh {
     /// `savedAt`: when the guide on screen was downloaded (stands in before 3.63, when there was no record).
     static func action(creds: XtreamCredentials, guideEnd: Date?, empty: Bool, savedAt: Date?, idle: Bool,
                        now: Date = Date()) -> Action {
-        if empty { return .download }
         let m = meta(for: creds) ?? Meta(owner: owner(creds), savedAt: savedAt ?? .distantPast, checkedAt: .distantPast)
+        // 3.67: providers with a short guide window (< 3–5h) or no matching IDs shouldn't re-download every 15 min.
+        if now.timeIntervalSince(m.savedAt) < checkEvery { return .none }
+        if empty { return .download }
         if (guideEnd ?? .distantPast).timeIntervalSince(now) < (idle ? lowIdle : low) { return .download }
         if now.timeIntervalSince(m.savedAt) > maxAge { return .download }
         if m.canCheck && now.timeIntervalSince(max(m.checkedAt, m.savedAt)) >= checkEvery { return .check }

@@ -150,7 +150,13 @@ final class AVEngine: NSObject, ObservableObject, AVPictureInPictureControllerDe
         if pip?.isPictureInPictureActive == true { pip?.stopPictureInPicture() }
         if let url = currentURL { ConnLog.add("Closed \(ConnLog.stream(url))") }
         audioLookup?.cancel()
+        audioLookup = nil
+        rangeLookup?.cancel()
+        rangeLookup = nil
+        fpsLookup?.cancel()
+        fpsLookup = nil
         audio = ""
+        dynamicRange = ""
         player.pause()
         player.replaceCurrentItem(with: nil)
         currentURL = nil
@@ -426,6 +432,7 @@ final class IOSPlayback: ObservableObject {
     private func startVLC(_ channel: Channel, model: AppModel, bufferMs: Int) {
         guard let url = model.streamURL(for: channel, hls: false) else { return }
         usingVLC = true
+        vlc.setMuted(muted)
         vlc.play(url, bufferMs: bufferMs)
     }
 

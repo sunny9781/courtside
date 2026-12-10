@@ -38,32 +38,42 @@ final class AppModel: ObservableObject {
     private(set) var gamesByLeague: [String: [Game]] = [:]
     /// Home's games for a league: today's, or a later day's when a day tab is picked (3.64).
     func games(inLeague id: String) -> [Game] {
-        homeDay == 0 ? gamesByLeague[id] ?? [] : (dayGames[homeDay] ?? []).filter { $0.league.id == id }
+        homeDay == 0 ? gamesByLeague[id] ?? [] : (dayGames[ScheduleClient.dayAfter(homeDay)] ?? []).filter { $0.league.id == id }
     }
 
     // MARK: Day tabs (3.64, Sunny)
 
     /// Sports' day tabs (3.64, expanded to 6 future days in 3.65): 0 = today (the live list), 1...6 = the next six
-    /// sports days (start times only, no streams).
+    /// sports days (start times only, no streams). Keyed by "yyyyMMdd" (3.67) so crossing 5 AM never shows stale days.
     @Published private(set) var homeDay = 0
-    @Published private(set) var dayGames: [Int: [Game]] = [:]
+    @Published private(set) var dayGames: [String: [Game]] = [:]
     @Published private(set) var dayLoading = false
     private var dayTask: Task<Void, Never>?
+    private var cachedDayTabsKey = ""
+    private var cachedDayTabs: [String] = []
 
-    /// Today, then the next six days ("Thu 10th"…).
-    var dayTabs: [String] { ["Today"] + (1...6).map { ScheduleClient.dayLabel(ScheduleClient.dayAfter($0)) } }
+    /// Today, then the next six days ("Thu 10th"…), cached per sports day so Home redraws don't rebuild DateFormatters.
+    var dayTabs: [String] {
+        let today = ScheduleClient.dayAfter(0)
+        if cachedDayTabsKey != today {
+            cachedDayTabsKey = today
+            cachedDayTabs = ["Today"] + (1...6).map { ScheduleClient.dayLabel(ScheduleClient.dayAfter($0)) }
+        }
+        return cachedDayTabs
+    }
 
     func showDay(_ day: Int) {
         guard day != homeDay else { return }
         homeDay = day
         guard day > 0 else { dayTask?.cancel(); dayLoading = false; return }
-        if DemoData.isOn { dayGames[day] = []; return }   // the demo only has today's invented games
+        let key = ScheduleClient.dayAfter(day)
+        if DemoData.isOn { dayGames[key] = []; return }   // the demo only has today's invented games
         dayTask?.cancel()
         dayLoading = true
         dayTask = Task { [weak self] in
-            let list = await ScheduleClient().games(on: ScheduleClient.dayAfter(day), for: League.active)
+            let list = await ScheduleClient().games(on: key, for: League.active)
             guard let self, !Task.isCancelled else { return }
-            self.dayGames[day] = Self.visible(list)
+            self.dayGames[key] = Self.visible(list)
             self.dayLoading = false
         }
     }
@@ -222,6 +232,7 @@ final class AppModel: ObservableObject {
     private var accountTask: Task<Void, Never>?
     private var accountCheck: Task<Void, Never>?
     private var guideTask: Task<Void, Never>?
+    private var guideGen = 0
     /// Back in front: whatever download is due starts (2.44).
     private var activeObserver: NSObjectProtocol?
 
@@ -479,6 +490,10 @@ final class AppModel: ObservableObject {
         scoreTask?.cancel()
         guideTask?.cancel()
         accountTask?.cancel()
+        gapTask?.cancel()
+        dayTask?.cancel()
+        clutchClear?.cancel()
+        guideGen += 1
         try? FileManager.default.removeItem(at: Self.guideFile)
         try? FileManager.default.removeItem(at: Self.savedGuideFile)
         try? FileManager.default.removeItem(at: Self.channelsFile)
@@ -506,6 +521,16 @@ final class AppModel: ObservableObject {
         errorMessage = nil
         lastRefresh = nil
         guideUpdated = nil
+        homeDay = 0
+        dayGames = [:]
+        dayLoading = false
+        gapTried = [:]
+        watched = []
+        fetchedLeagues = []
+        clutch = nil
+        clutchShown = []
+        measuredAudio = [:]
+        measuredHDR = [:]
     }
 
     // MARK: Refresh
@@ -622,15 +647,18 @@ final class AppModel: ObservableObject {
         }
     }
 
-    /// Saves the channel list (and when) for the next start.
+    /// Saves the channel list (and when) for the next start, off the main thread (3.67).
     private func saveChannels(categories cats: [ChannelCategory], channels list: [Channel]) {
         let now = Date()
         savedAt = now
         let saved = SavedChannels(savedAt: now, account: account, categories: cats, channels: list)
-        if let data = try? JSONEncoder().encode(saved) {
-            try? FileManager.default.createDirectory(at: Self.channelsFile.deletingLastPathComponent(),
-                                                     withIntermediateDirectories: true)
-            try? data.write(to: Self.channelsFile, options: .atomic)
+        let file = Self.channelsFile
+        Task.detached(priority: .utility) {
+            if let data = try? JSONEncoder().encode(saved) {
+                try? FileManager.default.createDirectory(at: file.deletingLastPathComponent(),
+                                                         withIntermediateDirectories: true)
+                try? data.write(to: file, options: .atomic)
+            }
         }
     }
 
@@ -804,13 +832,18 @@ final class AppModel: ObservableObject {
         let fetching = League.active
         async let gamesTask = ScheduleClient().schedule(for: fetching)
 
-        // 1. Saved channels, instantly.
+        // 1. Saved channels, decoded off the main thread (3.67).
         var stale = true
-        if channels.isEmpty, let data = try? Data(contentsOf: Self.channelsFile),
-           let saved = try? JSONDecoder().decode(SavedChannels.self, from: data) {
-            await apply(categories: saved.categories, channels: saved.channels)
-            account = saved.account ?? account
-            savedAt = saved.savedAt
+        if channels.isEmpty {
+            let file = Self.channelsFile
+            if let saved = await Task.detached(priority: .userInitiated, operation: { () -> SavedChannels? in
+                guard let data = try? Data(contentsOf: file) else { return nil }
+                return try? JSONDecoder().decode(SavedChannels.self, from: data)
+            }).value {
+                await apply(categories: saved.categories, channels: saved.channels)
+                account = saved.account ?? account
+                savedAt = saved.savedAt
+            }
         }
         if !force, !downloadChannels, !channels.isEmpty, !dueSince(savedAt) {
             stale = false
@@ -911,8 +944,8 @@ final class AppModel: ObservableObject {
         let active = Set(allGames.filter { $0.state != .finished }.map(\.league)).union(missing)
             .filter { on.contains($0) }
         guard !active.isEmpty else { return }
-        fetchedLeagues.formUnion(missing.map(\.id))
         if let fresh = try? await ScheduleClient().games(for: Array(active)) {
+            fetchedLeagues.formUnion(missing.map(\.id))
             let freshIDs = Set(fresh.map(\.id))
             let kept = allGames.filter { !active.contains($0.league) && !freshIDs.contains($0.id) }
             allGames = (kept + fresh).sorted { ($0.start ?? .distantFuture) < ($1.start ?? .distantFuture) }
@@ -1116,7 +1149,7 @@ final class AppModel: ObservableObject {
 
     /// Home's games for a sport: today's, or a later day's when a day tab is picked (3.64).
     func games(for sport: Sport) -> [Game] {
-        (homeDay == 0 ? games : dayGames[homeDay] ?? []).filter { $0.league.sport == sport }
+        (homeDay == 0 ? games : dayGames[ScheduleClient.dayAfter(homeDay)] ?? []).filter { $0.league.sport == sport }
     }
 
     /// Today's games for a sport, whatever day Home shows (multiview's picks).
@@ -1230,21 +1263,25 @@ final class AppModel: ObservableObject {
         let conditional = onlyIfChanged && (meta?.canCheck ?? false)
         if !conditional { guideStatus = "Updating the guide…" }
         ConnLog.add(conditional ? "Checking whether the guide changed" : "Downloading the guide")
+        guideGen += 1
+        let gen = guideGen
         guideDownloading = !conditional
         guideFetching = true
         guideProgress = nil
         guideMegabytes = 0
         guideReading = false
-        defer { guideFetching = false; guideDownloading = false; guideReading = false }
+        defer { if guideGen == gen { guideFetching = false; guideDownloading = false; guideReading = false } }
         do {
             // 3.44: a Stalker portal's guide is its own (get_epg_info), not an XMLTV file.
             if creds.isStalker {
                 guideReading = true
                 let all = try await Stalker.guide(creds, wanted: wanted, from: from, to: end)
+                guard !Task.isCancelled, guideGen == gen else { return }
                 let fresh = await Task.detached(priority: .utility) { () -> [String: [Programme]] in
                     _ = Self.writeSavedGuide(all, savedAt: Date())
                     return Self.trimmed(all, wanted: wanted, from: from, to: to)
                 }.value
+                guard !Task.isCancelled, guideGen == gen else { return }
                 ConnLog.add("Finished the guide")
                 GuideRefresh.downloaded(creds, etag: nil, lastModified: nil)
                 guideUpdated = Date()
@@ -1256,7 +1293,7 @@ final class AppModel: ObservableObject {
                 to: file, etag: conditional ? meta?.etag : nil, lastModified: conditional ? meta?.lastModified : nil
             ) { read, total in
                 Task { @MainActor [weak self] in
-                    guard let self else { return }
+                    guard let self, self.guideGen == gen else { return }
                     if read > 0, self.guideFetching, !self.guideDownloading { self.guideDownloading = true; self.guideStatus = "Updating the guide…" }
                     // Every chunk reports here: only a new whole MB or percent redraws (was every chunk, every view).
                     let mb = Int(read / 1_048_576)
@@ -1265,6 +1302,7 @@ final class AppModel: ObservableObject {
                     if p != self.guideProgress { self.guideProgress = p }
                 }
             }
+            guard !Task.isCancelled, guideGen == gen else { return }
             guard let validators else {
                 // 304: the provider's guide hasn't changed since the last download.
                 ConnLog.add("Guide unchanged on the provider: nothing downloaded")
@@ -1281,13 +1319,14 @@ final class AppModel: ObservableObject {
                 if Self.writeSavedGuide(all, savedAt: Date()) { try? FileManager.default.removeItem(at: file) }
                 return Self.trimmed(all, wanted: wanted, from: from, to: to)
             }.value
+            guard !Task.isCancelled, guideGen == gen else { return }
             ConnLog.add("Finished the guide")
             GuideRefresh.downloaded(creds, etag: validators.etag, lastModified: validators.lastModified)
             guideUpdated = Date()
             guideStatus = nil
             await publishGuide(fresh)
         } catch {
-            if !Task.isCancelled {
+            if !Task.isCancelled, guideGen == gen {
                 guideStatus = "Couldn't update the guide. \(error.localizedDescription)"
             }
         }
