@@ -64,6 +64,9 @@ Shared/                    Code used by all three Apple apps:
   Multiview.swift          multiview logic (slots 0-3)
   PlaybackController.swift VLC playback, FreezeWatch, reconnects
   Changelog.swift          What's new, one entry per release; ALSO the source of every app's version number
+  ClutchBanner.swift       Clutch Alert banner (3.64); the rule is `Clutch.isClose` in Models.swift
+  ParentalPin.swift        parental PIN sheet for Settings › Hidden › Adult content (3.64; PIN in Prefs.pin, 0000)
+  ScheduleClient.swift     ESPN scores; also later days for Sports' day tabs (`games(on:for:)`, 3.64)
   Tips.swift, Prefs.swift, Palette.swift (theme colours), BroadcastSources.swift, StreamStats.swift, ...
   sorting.json, vod-world.json   data for category sorting (sorting.json must equal Android's copy)
 android/
@@ -72,7 +75,9 @@ android/
                            M3u.kt, Stalker.kt, Espn.kt, Matcher.kt (also holds `Categories`), Guide.kt (EPG folders),
                            Epg.kt (TV guide), Screens.kt (TV shell, NavRail, Home), Phone*.kt (phone/tablet UI),
                            Playback.kt (ExoPlayer), Multiview.kt, Vod*.kt (Movies/Shows), Cast.kt, Demo.kt,
-                           Device.kt (TV vs phone, remote keys), Settings*.kt, Tips.kt, Components.kt (Theme)
+                           Device.kt (TV vs phone, remote keys), Settings*.kt, Tips.kt, Components.kt (Theme),
+                           Clutch.kt (Clutch Alert banner; rule `Clutch` in Models.kt), ParentalPin.kt (PIN pad),
+                           Espn.kt also fetches later days for the day tabs (`scheduleOn`, 3.64)
   app/src/sideload/        Courtside-only: self Updater, install permission, FileProvider
   app/src/play/            TipoffTV-only: no-op Updater, icon, PlayInfo bits
   app/src/main/assets/sorting.json   built by android/sorting_dictionary.py
@@ -186,6 +191,11 @@ conflict in it (a typo there once broke the Mac build).
 - UI text style: plain, short, friendly English; British-ish spelling in UI ("favourite", "colour").
 - Comments explain *why* and often cite the version that introduced a behaviour ("2.98: ..."). Keep that habit; add
   a NOTES.md section for anything non-obvious you build.
+- Sports' day tabs (3.64): `homeDay` 0 = today, 1-2 = later days. Home's lists (Android `home`, Apple `games(for:)` /
+  `games(inLeague:)`) follow the picked day; anything that must stay on today (multiview picks) uses `games` /
+  `todayGames(for:)`. Later-day games have no streams and open no game screen.
+- Clutch Alert (3.64) fetches only the favourite sports' leagues behind full screen (the normal score poll stays off
+  there, 2.67). Keep `Clutch.isClose` thresholds identical on Kotlin and Swift.
 - Commit messages: start with the version and a plain summary, e.g. `3.62: Arena Night on Mac; ...`.
 - Before big layout changes, make a quick mock-up and get the owner's OK; the owner tests on real devices and
   reports by version number.

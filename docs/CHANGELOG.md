@@ -13,8 +13,10 @@ To add to this file: when you add a release to `Shared/Changelog.swift`, add a m
 ## Pull requests (merged)
 
 PR titles keep the version they were opened with; some were renumbered at merge when another release took the
-number (#13 shipped as 3.56, #12 as 3.54 + 3.55, #14 as 3.58).
+number (#13 shipped as 3.56, #12 as 3.54 + 3.55, #14 as 3.58, #18 as 3.64).
 
+- [#18](https://github.com/sunny9781/courtside/pull/18) · 2026-12-09 · 3.64: day tabs on Sports, parental PIN, Clutch Alert
+- [#17](https://github.com/sunny9781/courtside/pull/17) · 2026-12-09 · 3.63: smarter guide refresh (all apps)
 - [#16](https://github.com/sunny9781/courtside/pull/16) · 2026-12-08 · 3.62: Arena Night on Mac; iPhone films on Chromecast and in PiP
 - [#15](https://github.com/sunny9781/courtside/pull/15) · 2026-12-08 · 3.60: Arena Night colours on phones and tablets
 - [#14](https://github.com/sunny9781/courtside/pull/14) · 2026-12-08 · 3.58: line up Connections and Version in the open TV rail
