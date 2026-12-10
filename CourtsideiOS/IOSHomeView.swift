@@ -465,6 +465,8 @@ struct IOSDayTabs: View {
     @EnvironmentObject var model: AppModel
 
     var body: some View {
+        // 3.65: a week of tabs scrolls sideways on iPhone.
+        ScrollView(.horizontal, showsIndicators: false) {
         HStack(spacing: 8) {
             ForEach(Array(model.dayTabs.enumerated()), id: \.offset) { i, name in
                 let on = model.homeDay == i
@@ -482,6 +484,7 @@ struct IOSDayTabs: View {
             if model.homeDay > 0 && model.dayLoading { ProgressView().controlSize(.small) }
         }
         .padding(.horizontal)
+        }
     }
 }
 

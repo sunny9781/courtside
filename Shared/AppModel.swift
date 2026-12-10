@@ -50,7 +50,7 @@ final class AppModel: ObservableObject {
     private var dayTask: Task<Void, Never>?
 
     /// Today, then "Thu 10th", "Fri 11th".
-    var dayTabs: [String] { ["Today"] + (1...2).map { ScheduleClient.dayLabel(ScheduleClient.dayAfter($0)) } }
+    var dayTabs: [String] { ["Today"] + (1...6).map { ScheduleClient.dayLabel(ScheduleClient.dayAfter($0)) } }
 
     func showDay(_ day: Int) {
         guard day != homeDay else { return }

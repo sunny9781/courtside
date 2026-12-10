@@ -7,6 +7,12 @@ Read this at the start of a session. Keep it short and current.
   `docs/DECISIONS.md` (settled product rules), `docs/CHANGELOG.md` (one line per release + merged PRs, newest first).
   When you add a Changelog.swift release, add its line to docs/CHANGELOG.md; when a rule changes, update DECISIONS.md.
 
+## 3.65 Six day tabs, rail flash (Sunny 2026-12-09)
+- `dayTabs` covers 1...6 days ahead (both AppModels); phone/iPhone rows scroll sideways; TV chips a bit narrower.
+- TV rails (Android `NavRail`, Apple `TVRail`) open only after focus has stayed on them 150 ms (`open` / `shownOpen`):
+  while a game screen replaced Home (or back), focus passed through the rail for a frame and flashed it open.
+  `tabsFocused` itself still follows focus at once.
+
 ## 3.64 Day tabs on Sports, parental PIN, Clutch Alert (all apps, Sunny 2026-12-09)
 - Day tabs: `homeDay` (0 = today, 1-2 = next sports days) + `dayGames` on both AppModels; `showDay(i)` fetches
   `Espn.scheduleOn` / `ScheduleClient.games(on:for:)` (ESPN scoreboard `?dates=`, cached 30 min per league+day, no

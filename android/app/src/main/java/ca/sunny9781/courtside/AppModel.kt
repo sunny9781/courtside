@@ -421,8 +421,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         private set
     private var dayJob: Job? = null
 
-    /** The day tabs' names: Today, then "Thu 10th", "Fri 11th". */
-    fun dayTabs(): List<String> = listOf("Today") + (1..2).map { Espn.dayLabel(Espn.dayAfter(it)) }
+    /** The day tabs' names: Today, then "Thu 10th", "Fri 11th"… (3.65, Sunny: six days ahead). */
+    fun dayTabs(): List<String> = listOf("Today") + (1..6).map { Espn.dayLabel(Espn.dayAfter(it)) }
 
     fun showDay(day: Int) {
         if (day == homeDay) return

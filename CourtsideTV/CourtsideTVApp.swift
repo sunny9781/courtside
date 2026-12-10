@@ -398,7 +398,10 @@ struct TVRail: View {
     private let inner = TVLayout.rail - 24
     /// 3.37 (Sunny): while it has focus the rail opens over the page with each tab's name, every row the same width
     /// so Down stays in the rail. The page doesn't move; no animation (it stuttered in 2.36).
-    private var open: Bool { focused != nil }
+    private var open: Bool { shownOpen }
+    /// 3.65 (Sunny): opening a game or going back from one, focus passes through the rail for a moment while the page
+    /// changes, which flashed it open. It opens only once focus has stayed on it for a moment.
+    @State private var shownOpen = false
     private let openWidth: CGFloat = 340
 
     private func symbol(_ tab: TVTab) -> String {
@@ -504,6 +507,14 @@ struct TVRail: View {
         // on, and lands on the page's selected item.
         .onChange(of: focused) {
             nav.tabsFocused = focused != nil
+            if focused == nil {
+                shownOpen = false
+            } else if !shownOpen {
+                Task { @MainActor in
+                    try? await Task.sleep(for: .milliseconds(150))
+                    if focused != nil { shownOpen = true }
+                }
+            }
             guard let focused else {
                 if let waitingTab { NotificationCenter.default.post(name: .tvSwitchTab, object: waitingTab) }
                 waitingTab = nil

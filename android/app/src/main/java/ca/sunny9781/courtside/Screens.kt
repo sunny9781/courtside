@@ -447,7 +447,14 @@ fun NavRail(model: AppModel) {
         intoPage(changed)
     }
     // The three tabs in the middle of the screen's height (2.36); the status and the update button at the bottom.
-    val open = model.tabsFocused
+    // 3.65 (Sunny): opening a game or going back from one, focus passes through the rail for a moment while the page
+    // changes, which flashed it open. It opens only once focus has stayed on it for a moment.
+    var open by remember { mutableStateOf(false) }
+    LaunchedEffect(model.tabsFocused) {
+        if (!model.tabsFocused) { open = false; return@LaunchedEffect }
+        delay(150)
+        open = true
+    }
     // Closed, the rail shows the page background; open, it covers the page it's drawn over.
     Box(Modifier.width(if (open) RAIL_OPEN else RAIL_WIDTH).fillMaxHeight().background(if (open) Theme.sidebar else Color.Transparent)
         .then(if (open) Modifier.drawBehind {
@@ -1285,14 +1292,14 @@ fun laterNotice(model: AppModel, game: Game): String =
 private fun DayTabs(model: AppModel) {
     val tabs = model.dayTabs()
     Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 6.dp, bottom = 2.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
         tabs.forEachIndexed { i, name ->
             val on = model.homeDay == i
             TvButton(onClick = { model.showDay(i) }, selected = on, shape = RoundedCornerShape(16.dp),
                 background = if (on) Theme.raised else Theme.card) { focused ->
                 Label(name, size = 12.sp, weight = FontWeight.SemiBold,
                     color = if (focused) Theme.bg else if (on) Theme.text else Theme.soft,
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp))
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp))
             }
         }
         if (model.homeDay > 0 && model.dayLoading) Label("Loading…", size = 11.sp, color = Theme.muted)
