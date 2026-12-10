@@ -75,6 +75,10 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.65", date: "2026-12-10", time: "09:40", title: "Full week on Sports, steady side menu", changes: [
+            Change(text: "Sports day tabs now show Today plus the next six days (a full week ahead), scrolling cleanly when needed.", apps: everywhere),
+            Change(text: "Opening a game from Sports or going back to the scores no longer briefly flashes the side menu open.", apps: tvAndroid),
+        ], titleApps: tvAndroid),
         Release(version: "3.64", date: "2026-12-09", time: "20:20", title: "Next days on Sports, parental PIN, Clutch Alert", changes: [
             Change(text: "Sports has day tabs above the scores: Today (as before), then the next two days (like \"Thu 10th\" and \"Fri 11th\") with each game's start time. Their streams show up on the day.", apps: everywhere),
             Change(text: "Parental PIN: turning Adult content on in Settings › Hidden now asks for a PIN. It's 0000 until you change it with Parental PIN › Change.", apps: everywhere),

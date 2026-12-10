@@ -191,7 +191,7 @@ conflict in it (a typo there once broke the Mac build).
 - UI text style: plain, short, friendly English; British-ish spelling in UI ("favourite", "colour").
 - Comments explain *why* and often cite the version that introduced a behaviour ("2.98: ..."). Keep that habit; add
   a NOTES.md section for anything non-obvious you build.
-- Sports' day tabs (3.64): `homeDay` 0 = today, 1-2 = later days. Home's lists (Android `home`, Apple `games(for:)` /
+- Sports' day tabs (3.64, expanded 3.65): `homeDay` 0 = today, 1-6 = later days. Home's lists (Android `home`, Apple `games(for:)` /
   `games(inLeague:)`) follow the picked day; anything that must stay on today (multiview picks) uses `games` /
   `todayGames(for:)`. Later-day games have no streams and open no game screen.
 - Clutch Alert (3.64) fetches only the favourite sports' leagues behind full screen (the normal score poll stays off

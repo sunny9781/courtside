@@ -503,28 +503,31 @@ struct TVGamesPane: View {
         .padding(.horizontal, 8)
     }
 
-    /// 3.64 (Sunny): Today, then the next two days ("Thu 10th"). Click to switch.
+    /// 3.64/3.65 (Sunny): Today, then the next six days ("Thu 10th"…). Click to switch.
     private var dayTabs: some View {
-        HStack(spacing: 16) {
-            ForEach(Array(model.dayTabs.enumerated()), id: \.offset) { i, name in
-                Button { model.showDay(i) } label: {
-                    Text(name).font(.system(size: 22, weight: .semibold))
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 14) {
+                ForEach(Array(model.dayTabs.enumerated()), id: \.offset) { i, name in
+                    Button { model.showDay(i) } label: {
+                        Text(name).font(.system(size: 22, weight: .semibold))
+                    }
+                    .buttonStyle(TVChipButtonStyle(selected: model.homeDay == i))
                 }
-                .buttonStyle(TVChipButtonStyle(selected: model.homeDay == i))
+                if model.homeDay > 0 && model.dayLoading {
+                    Text("Loading…").font(.system(size: 20)).foregroundStyle(Theme.muted)
+                }
             }
-            if model.homeDay > 0 && model.dayLoading {
-                Text("Loading…").font(.system(size: 20)).foregroundStyle(Theme.muted)
-            }
+            .padding(.horizontal, 8)
+            .padding(.bottom, 8)
         }
-        .padding(.horizontal, 8)
-        .padding(.bottom, 8)
+        .scrollClipDisabled()
         .focusSection()
     }
 
     private func cardButton(_ game: Game) -> some View {
         Button {
             // A later day's game only says when it starts (its streams come on the day).
-            if model.homeDay > 0 { model.notice = model.laterNotice(game) } else { nav.homePath.append(game.id) }
+            if model.homeDay > 0 { model.notice = model.laterNotice(game) } else { nav.lockRail(); nav.homePath.append(game.id) }
         } label: {
             TVScoreCard(game: game)
         }

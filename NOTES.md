@@ -7,6 +7,17 @@ Read this at the start of a session. Keep it short and current.
   `docs/DECISIONS.md` (settled product rules), `docs/CHANGELOG.md` (one line per release + merged PRs, newest first).
   When you add a Changelog.swift release, add its line to docs/CHANGELOG.md; when a rule changes, update DECISIONS.md.
 
+## 3.65 Full week on Sports, steady side menu (all apps, Sunny 2026-12-10)
+- Day tabs expanded from 2 future days to 6 (`1..6` / `1...6`, 7 tabs total: Today + next 6 days). All day-tab bars
+  scroll horizontally when needed (Android TV `DayTabs` tightened to 12 dp / 6 dp spacing so 7 fit comfortably on 1080p
+  with `horizontalScroll`; Android phone `PhoneDayTabs`, Apple TV `dayTabs` with `.scrollClipDisabled()`, iOS
+  `IOSDayTabs`, Mac `dayTabs` all horizontally scrollable). Switching back to Today cancels any in-flight day fetch.
+- TV side-rail flicker fix: clicking a score card to open the game screen (or going Back to Sports) disposed the
+  focused card/stream before the new screen took focus, causing Compose / tvOS to drop focus onto `NavRail` / `TVRail`
+  for a frame and flash the expanded rail open. Now `AppModel.openGame` / `closeGame` lock the rail (`railLocked`,
+  blocking `canFocus` and `enterAt` on `NavRail`, unlocked as soon as `GameScreen` / `HomeScreen` takes focus or after
+  350 ms) and Apple TV `TVNav.lockRail()` disables `TVRail` for 500 ms across `nav.homePath` push/pop. Not device-tested.
+
 ## 3.64 Day tabs on Sports, parental PIN, Clutch Alert (all apps, Sunny 2026-12-09)
 - Day tabs: `homeDay` (0 = today, 1-2 = next sports days) + `dayGames` on both AppModels; `showDay(i)` fetches
   `Espn.scheduleOn` / `ScheduleClient.games(on:for:)` (ESPN scoreboard `?dates=`, cached 30 min per league+day, no

@@ -100,6 +100,19 @@ final class TVNav: ObservableObject {
     @Published var shelfGame: (id: String, until: Date)?
     /// 3.48: the app just opened. Home puts focus on its top sport once (tvOS otherwise starts on the rail, opened).
     var launchFocus = true
+    /// 3.65: briefly disables the rail while Sports pushes/pops a game screen so tvOS doesn't flash the rail open.
+    @Published var railLocked = false
+    private var railUnlock: Task<Void, Never>?
+
+    func lockRail() {
+        railLocked = true
+        railUnlock?.cancel()
+        railUnlock = Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .milliseconds(500))
+            guard !Task.isCancelled else { return }
+            self?.railLocked = false
+        }
+    }
 
     enum Zone { case tabs, side, page }
     var zone: Zone { tabsFocused ? .tabs : (sideFocused ? .side : .page) }
@@ -273,10 +286,11 @@ struct TVShell: View {
             // the page only while it has focus (3.37).
             TVRail()
                 .frame(maxHeight: .infinity, alignment: .top)
-                // Leaving full screen: focus goes back into the page (the screen you were on, then the stream you
-                // watched), not to the rail, which tvOS sometimes picked first as the screen came back.
-                .disabled(model.nowPlaying != nil || leavingFullScreen || nav.guideScrubbed)
+                // Leaving full screen or switching between Sports and a game (3.65): focus stays inside the page,
+                // not on the rail, which tvOS otherwise picks for a moment and flashes open.
+                .disabled(model.nowPlaying != nil || leavingFullScreen || nav.railLocked || nav.guideScrubbed)
         }
+        .onChange(of: nav.homePath) { nav.lockRail() }
         .onChange(of: model.nowPlaying == nil) {
             guard model.nowPlaying == nil else { return }
             leavingFullScreen = true
@@ -328,7 +342,9 @@ struct TVShell: View {
     /// Back steps out one level at a time: a page (games, channels, a setting) → the selected row on the left →
     /// the tabs → Home's tab → leaves the app. A game screen goes back to its card first.
     private var exitAction: (() -> Void)? {
-        if nav.tab == .home && !nav.homePath.isEmpty && nav.zone != .tabs { return { nav.homePath.removeLast() } }
+        if nav.tab == .home && !nav.homePath.isEmpty && nav.zone != .tabs {
+            return { nav.lockRail(); nav.homePath.removeLast() }
+        }
         // EPG scrubbed later (2.91): Back first goes back to now, staying on the channel.
         if nav.tab == .epg && nav.guideScrubbed && nav.zone == .page {
             return { NotificationCenter.default.post(name: .tvGuideNow, object: nil) }

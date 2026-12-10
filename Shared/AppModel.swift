@@ -43,19 +43,20 @@ final class AppModel: ObservableObject {
 
     // MARK: Day tabs (3.64, Sunny)
 
-    /// Sports' day tabs: 0 = today (the live list), 1 and 2 = the next two sports days (start times only, no streams).
+    /// Sports' day tabs (3.64, expanded to 6 future days in 3.65): 0 = today (the live list), 1...6 = the next six
+    /// sports days (start times only, no streams).
     @Published private(set) var homeDay = 0
     @Published private(set) var dayGames: [Int: [Game]] = [:]
     @Published private(set) var dayLoading = false
     private var dayTask: Task<Void, Never>?
 
-    /// Today, then "Thu 10th", "Fri 11th".
-    var dayTabs: [String] { ["Today"] + (1...2).map { ScheduleClient.dayLabel(ScheduleClient.dayAfter($0)) } }
+    /// Today, then the next six days ("Thu 10th"…).
+    var dayTabs: [String] { ["Today"] + (1...6).map { ScheduleClient.dayLabel(ScheduleClient.dayAfter($0)) } }
 
     func showDay(_ day: Int) {
         guard day != homeDay else { return }
         homeDay = day
-        guard day > 0 else { return }
+        guard day > 0 else { dayTask?.cancel(); dayLoading = false; return }
         if DemoData.isOn { dayGames[day] = []; return }   // the demo only has today's invented games
         dayTask?.cancel()
         dayLoading = true

@@ -78,7 +78,7 @@ struct TVGameView: View {
             if let game {
                 categoryList
                     // Left on the categories (the screen's left edge) goes back, like Back.
-                    .onMoveCommand { if $0 == .left, !nav.homePath.isEmpty { nav.homePath.removeLast() } }
+                    .onMoveCommand { if $0 == .left, !nav.homePath.isEmpty { nav.lockRail(); nav.homePath.removeLast() } }
                     .frame(width: TVLayout.sidebar)
                     .padding(.bottom, model.pinned != nil ? TVLayout.playerInset : TVLayout.margin)
                     .focusSection()
@@ -128,7 +128,7 @@ struct TVGameView: View {
                 selected = focusedCategory
             }
         }
-        .onExitCommand { if !nav.homePath.isEmpty { nav.homePath.removeLast() } }
+        .onExitCommand { if !nav.homePath.isEmpty { nav.lockRail(); nav.homePath.removeLast() } }
         // Back from full screen: focus goes back to the stream you were watching.
         .onChange(of: model.nowPlaying == nil) {
             guard model.nowPlaying == nil, let id = model.lastPlayedChannelID else { return }
