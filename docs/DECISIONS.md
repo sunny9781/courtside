@@ -76,8 +76,12 @@ Details and code pointers are in `NOTES.md`.
 - **Folders for any provider:** own countries (USA, UK, Canada, Australia, NZ, Ireland, Caribbean) at the top level,
   others under Country › Foreign; Sports has 4K, PPV, International, leagues. Swift and Android must place every
   category identically (CI-checked).
-- **Guide and channels refresh at fixed times** (3/9/15/21 h local) and **even while a stream plays** (2.49).
-  Reason: keep the guide fresh for one-connection users; the owner accepted the risk for providers that count API calls.
+- **Channels refresh at fixed times** (3/9/15/21 h local) and **even while a stream plays** (2.49).
+  Reason: keep the lists fresh for one-connection users; the owner accepted the risk for providers that count API calls.
+- **The guide refreshes by need, not by clock** (3.63, GuideRefresh.kt/.swift): a full download when under 3 h is left
+  (5 h while nothing plays), none, or a day old; hourly "changed?" checks (ETag / Last-Modified, 304 = nothing
+  downloaded); empty channels filled from Xtream's get_short_epg; Android also refreshes in the background
+  (WorkManager GuideWorker), Apple on open/resume. The owner picked ideas 1-4 (not a refresh-interval setting).
 - **Back from full screen lands on the channel you flipped to** (3.25/3.33).
 
 ## Game screen and matching

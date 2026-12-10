@@ -97,6 +97,15 @@ struct IOSEPGView: View {
             .padding(.bottom, 30)
         }
         .background(PageBackground())
+        // 3.63: a category's channels with nothing on now get their next programmes straight from the provider.
+        .task(id: gapList(id).map { model.gapKey($0) }) {
+            if let list = gapList(id) { await model.fillGuideGapsSoon(list) }
+        }
+    }
+
+    private func gapList(_ id: String?) -> [Channel]? {
+        guard !searching, let id, id.hasPrefix("cat:") else { return nil }
+        return channels(String(id.dropFirst(4)))
     }
 
     @ViewBuilder
