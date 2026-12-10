@@ -78,6 +78,8 @@ object Playback {
 
     /** Called when a stream keeps freezing even after restarting it, so the app can move to the next stream. */
     var onRepeatedFreezing: (() -> Unit)? = null
+    /** 3.69: one-time plain-English notice from the player (e.g. when the box's decoder can't keep up with 4K H.264). */
+    var onNotice: ((String) -> Unit)? = null
 
     var currentUrl: String? = null
         private set
@@ -127,6 +129,8 @@ object Playback {
     private var choppyFixes = 0
     private var choppyFixAt = 0L
     private var choppySince = 0L
+    private var decodeWarnSince = 0L
+    private var decodeWarned = false
     private var firstFrameAt = 0L
     private var fallbackUrl: String? = null
     private val freeze = FreezeWatch()
@@ -265,6 +269,7 @@ object Playback {
         detectFrames = false
         smoothWorked = false
         choppyFixes = 0; choppyFixAt = 0L; choppySince = 0L
+        decodeWarnSince = 0L; decodeWarned = false
         underruns.clear(); underrunsRecent = 0
         audioDecoder = ""
         audio = ""
@@ -513,6 +518,7 @@ object Playback {
             }
         }
         if (fixChoppy(now)) return
+        checkDecodeLimit(now)
         val fallback = fallbackUrl
         if (!firstFrame && fallback != null && player.playWhenReady && System.currentTimeMillis() - openedAt > 8000) {
             ConnLog.add("No picture after 8 s: trying the other format")
@@ -558,6 +564,11 @@ object Playback {
         val choppy = firstFrame && status == Status.PLAYING && player.playWhenReady &&
             now - firstFrameAt >= 10_000 && droppedRecent >= maxOf(60, (rate * 10 * 0.2f).toInt())
         if (!choppy) { choppySince = 0L; return false }
+        // 3.69: 4K H.264 at 50/60 fps hits the hardware decoder ceiling on Amlogic boxes (Chromecast); reopening won't
+        // help, so let checkDecodeLimit() inform the user instead of interrupting playback.
+        val fmt = player.videoFormat
+        if (resolution == "4K" && fmt?.sampleMimeType == androidx.media3.common.MimeTypes.VIDEO_H264 &&
+            (rate >= 45f || decodedFps >= 45f) && bufferedMs >= 2000L && underrunsRecent == 0) return false
         if (choppySince == 0L) choppySince = now
         if (now - choppySince < 5000) return false
         if (choppyFixes >= MAX_CHOPPY_FIXES || (choppyFixAt != 0L && now - choppyFixAt < 60_000)) return false
@@ -569,6 +580,29 @@ object Playback {
         smoothWorked = false   // if smooth mode shows no picture now, the 5 s rule may switch back (once more)
         open(url)
         return true
+    }
+
+    /**
+     * 3.69: detects when the device's hardware decoder can't keep up with a stream (healthy buffer, zero audio gaps,
+     * sustained heavy frame drops) and lets the user know once per channel open.
+     */
+    private fun checkDecodeLimit(now: Long) {
+        if (decodeWarned || !firstFrame || status != Status.PLAYING || !player.playWhenReady) return
+        if (now - firstFrameAt < 10_000 || bufferedMs < 2000L || underrunsRecent > 0) { decodeWarnSince = 0L; return }
+        val fmt = player.videoFormat
+        val is4KH264HighFps = resolution == "4K" &&
+            fmt?.sampleMimeType == androidx.media3.common.MimeTypes.VIDEO_H264 &&
+            (frameRate >= 45f || decodedFps >= 45f)
+        val struggling = (is4KH264HighFps && droppedRecent >= 100) ||
+            (choppyFixes >= MAX_CHOPPY_FIXES && droppedRecent >= 150)
+        if (!struggling) { decodeWarnSince = 0L; return }
+        if (decodeWarnSince == 0L) { decodeWarnSince = now; return }
+        if (now - decodeWarnSince < 5000) return
+        decodeWarned = true
+        val msg = if (is4KH264HighFps) "This device can't keep up with 4K H.264 — try another stream (HEVC 4K or 1080p)."
+                  else "This device is struggling to decode this stream — try another feed."
+        ConnLog.add("Hardware decode limit ($droppedRecent frames dropped in 10 s, ${fmt?.sampleMimeType ?: "?"} $resolution)")
+        onNotice?.invoke(msg)
     }
 
     private const val MAX_CHOPPY_FIXES = 2

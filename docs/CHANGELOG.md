@@ -36,6 +36,7 @@ number (#13 shipped as 3.56, #12 as 3.54 + 3.55, #14 as 3.58, #18 as 3.64).
 
 ## Releases
 
+- **3.69** · 2026-12-10 · mac, tv, ios, android · Live Now & 4K on Sports, 4K H.264 device notice
 - **3.68** · 2026-12-10 · mac, tv, ios, android · Lighter schedules, faster matching & polish
 - **3.67** · 2026-12-10 · mac, tv, ios · Steadier playback, guide & Top Shelf fixes
 - **3.66** · 2026-12-10 · android · Faster Live TV, steadier playback and guide fixes

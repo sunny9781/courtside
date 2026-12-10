@@ -59,6 +59,8 @@ enum TVTab: String, CaseIterable, Identifiable {
 final class TVNav: ObservableObject {
     enum HomeSelection: Hashable {
         case liveNow
+        /// 3.69: live games with at least one matched 4K stream.
+        case live4K
         case sport(Sport)
         case league(String)
         /// A sport's finished games (2.45): their own entry at the end of the league list, out of the other lists.
@@ -68,7 +70,7 @@ final class TVNav: ObservableObject {
             switch self {
             case .sport(let s), .finished(let s): return s
             case .league(let id): return League.all.first { $0.id == id }?.sport
-            case .liveNow: return nil
+            case .liveNow, .live4K: return nil
             }
         }
     }
@@ -76,6 +78,8 @@ final class TVNav: ObservableObject {
     @Published var tab: TVTab = .home
     @Published var homeSelection: HomeSelection = .liveNow
     @Published var homePath: [String] = []
+    /// 3.69: true once the user explicitly picks Live Now, 4K, or a sport (prevents startup auto-switch from overriding).
+    var pickedSport = false
     /// Focus is on Home / EPG / Settings at the top. The player's video can't take focus then, so pressing down
     /// from the tabs still lands on the page's left column.
     @Published var tabsFocused = false

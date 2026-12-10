@@ -44,10 +44,10 @@ struct TVHomeView: View {
 
     /// The row to land on when coming down from the tabs: the selected sport (or Live Now).
     private var sidebarTarget: TVNav.HomeSelection {
-        // Live Now is no longer listed (the sports already show what's live): it stands for the first sport.
         let first: TVNav.HomeSelection = orderedSports(model: model).first.map { .sport($0) } ?? .liveNow
         switch nav.homeSelection {
-        case .liveNow: return first
+        case .liveNow: return model.liveGameCount > 0 ? .liveNow : first
+        case .live4K: return model.live4KGameCount > 0 ? .live4K : first
         case .sport(let s): return .sport(s)
         case .league(let id): return League.all.first { $0.id == id }.map { .sport($0.sport) } ?? first
         case .finished(let s): return .sport(s)
@@ -164,8 +164,20 @@ struct TVSportList: View {
     var body: some View {
         ScrollView(.vertical) {
             VStack(alignment: .leading, spacing: 6) {
-                // Sports with live scores | sports shown as channels (pickleball) | sports with nothing today.
-                // (No Live Now row: each sport already shows its live games.)
+                // 3.69: Live Now and 4K at the top (Today only, shown when non-empty), then the sports.
+                let liveCount = model.liveGameCount
+                let live4KCount = model.live4KGameCount
+                if liveCount > 0 {
+                    row(.liveNow, symbol: "dot.radiowaves.left.and.right", name: "Live Now",
+                        live: liveCount, total: liveCount, detail: "")
+                }
+                if live4KCount > 0 {
+                    row(.live4K, symbol: "4k.tv.fill", name: "4K",
+                        live: live4KCount, total: live4KCount, detail: "")
+                }
+                if liveCount > 0 || live4KCount > 0 {
+                    Rectangle().fill(Theme.raised).frame(height: 2).padding(.horizontal, 16).padding(.vertical, 8)
+                }
                 ForEach(Array(groups.enumerated()), id: \.offset) { index, group in
                     if index > 0 {
                         Rectangle().fill(Theme.raised).frame(height: 2).padding(.horizontal, 16).padding(.vertical, 8)
@@ -204,17 +216,17 @@ struct TVSportList: View {
         }
         // Use the full width: no Apple TV side insets on top of our own small margin.
         .ignoresSafeArea(.container, edges: .horizontal)
-        // Live Now isn't listed any more: start on (and fall back to) the first sport instead.
-        .onAppear { leaveLiveNow() }
-        .onChange(of: nav.homeSelection) { leaveLiveNow() }
-        .onChange(of: model.games.count) { followTopSport() }
+        .onAppear { ensureValidSelection() }
+        .onChange(of: nav.homeSelection) { ensureValidSelection() }
+        .onChange(of: model.homeDay) { ensureValidSelection() }
+        .onChange(of: model.games.count) { ensureValidSelection(); followTopSport() }
         .onChange(of: focused.wrappedValue) {
             // Moving onto a row shows its games once you stop on it (a quarter second), so passing several sports
             // doesn't draw each one's games. Moving right into the games shows it straight away. Coming back to the
             // sport whose league you picked on the right keeps that league.
             pendingSelection?.cancel()
             guard let focused = focused.wrappedValue else {
-                if let waitingSelection { nav.homeSelection = waitingSelection }
+                if let waitingSelection { nav.pickedSport = true; nav.homeSelection = waitingSelection }
                 waitingSelection = nil
                 return
             }
@@ -225,6 +237,7 @@ struct TVSportList: View {
                 try? await Task.sleep(for: .milliseconds(250))
                 guard !Task.isCancelled else { return }
                 waitingSelection = nil
+                nav.pickedSport = true
                 nav.homeSelection = focused
             }
         }
@@ -241,9 +254,12 @@ struct TVSportList: View {
         return [scored, channels, empty].filter { !$0.isEmpty }
     }
 
-    /// Live games as an orange number; otherwise today's count.
-    private func leaveLiveNow() {
-        if nav.homeSelection == .liveNow, let first = sports.first {
+    /// Opens on the top sport on launch, and falls back to it if Live Now / 4K empties or you switch to a future day.
+    private func ensureValidSelection() {
+        guard let first = sports.first else { return }
+        let emptySpecial = (nav.homeSelection == .liveNow && model.liveGameCount == 0)
+            || (nav.homeSelection == .live4K && model.live4KGameCount == 0)
+        if emptySpecial || (!nav.pickedSport && nav.homeSelection == .liveNow) {
             nav.homeSelection = .sport(first)
             autoSport = first
         }
@@ -265,6 +281,7 @@ struct TVSportList: View {
         Button {
             pendingSelection?.cancel()
             waitingSelection = nil
+            nav.pickedSport = true
             nav.homeSelection = selection
             if case .sport(let sport) = selection, hasLeagueList(sport, model: model) {
                 openLeagues?()
@@ -415,6 +432,12 @@ struct TVGamesPane: View {
                 return live.isEmpty ? nil
                     : PaneSection(id: league.id, title: league.name, symbol: nil, league: league, games: sortedGames(live))
             }
+        case .live4K:
+            return orderedSports(model: model).flatMap { model.leagues(for: $0) }.compactMap { league in
+                let live = model.liveGames(inLeague: league.id, only4K: true)
+                return live.isEmpty ? nil
+                    : PaneSection(id: league.id, title: league.name, symbol: nil, league: league, games: sortedGames(live))
+            }
         case .sport(let sport):
             return model.leagues(for: sport).compactMap { league in
                 let games = model.games(inLeague: league.id)
@@ -438,6 +461,7 @@ struct TVGamesPane: View {
     private var title: String {
         switch nav.homeSelection {
         case .liveNow: return "Live Now"
+        case .live4K: return "4K"
         case .sport(let s): return s.rawValue
         case .league(let id): return League.all.first { $0.id == id }?.sport.rawValue ?? ""
         case .finished(let s): return s.rawValue
@@ -457,6 +481,7 @@ struct TVGamesPane: View {
         let here: Bool
         switch nav.homeSelection {
         case .liveNow: here = true
+        case .live4K: here = false
         case .sport(let s): here = s == .football
         case .league(let id): here = id == "nfl"
         case .finished: here = false

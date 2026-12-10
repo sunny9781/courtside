@@ -75,6 +75,10 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.69", date: "2026-12-10", time: "14:25", title: "Live Now & 4K on Sports, 4K H.264 device notice", changes: [
+            Change(text: "Sports now has two new categories at the top whenever games are live: Live Now (all live games across every sport, grouped by league) and 4K (all live games with a 4K stream, grouped by league).", apps: everywhere),
+            Change(text: "When a TV box's hardware decoder can't keep up with a 4K H.264 50/60 fps stream (healthy buffer, heavy frame drops), the app now shows a brief notice suggesting an HEVC 4K or 1080p feed.", apps: android),
+        ], titleApps: everywhere),
         Release(version: "3.68", date: "2026-12-10", time: "13:15", title: "Lighter schedules, faster matching & polish", changes: [
             Change(text: "Lower memory use and faster stream matching on large playlists: the NBA broadcast schedule streams only today's dates instead of loading the whole season into memory, and matching avoids repeated allocations.", apps: android),
             Change(text: "Faster stream matching and smoother Movies & TV Shows catalog loading; NFL RedZone no longer appears on future day tabs.", apps: all),

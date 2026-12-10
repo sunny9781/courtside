@@ -7,6 +7,17 @@ Read this at the start of a session. Keep it short and current.
   `docs/DECISIONS.md` (settled product rules), `docs/CHANGELOG.md` (one line per release + merged PRs, newest first).
   When you add a Changelog.swift release, add its line to docs/CHANGELOG.md; when a rule changes, update DECISIONS.md.
 
+## 3.69 Live Now & 4K categories on Sports + Android 4K H.264 decode-limit notice (all apps, Sunny 2026-12-10)
+- Sports categories: added **Live Now** (`HomeSelection.LiveNow` / `.liveNow`) and **4K** (`HomeSelection.Live4K` /
+  `.live4K`) at the top of the sports list across Android TV, Android phone/tablet, Apple TV, iPhone/iPad, and Mac.
+  Shown on Today (`homeDay == 0`) only when there are live games / live games with a matched 4K stream; grouped by
+  league just like each sport. Automatically fall back to the top sport when switching to future days or when no
+  matching live games remain.
+- Android hardware decode-limit notice: `Playback.checkDecodeLimit()` watches for sustained heavy frame drops
+  (≥ 100 frames/10 s for 5 s) with a healthy buffer (≥ 2 s) and zero audio underruns on 4K H.264 ≥ 45 fps streams
+  (which exceed Amlogic Chromecast's 4K@30 H.264 decoder ceiling), showing a one-time plain-English notice via
+  `Playback.onNotice` instead of pointlessly reopening the stream via `fixChoppy`.
+
 ## 3.68 Heavy-playlist performance & cross-platform polish (all apps, Sunny 2026-12-10)
 - Broadcast & matching efficiency: Android `BroadcastSources.nbaSchedule` streams the download directly to disk and
   uses `JsonReader` to keep only today's `gameDates` (avoiding a 50–80 MB DOM spike on 2 GB TVs) and hoists HTML tag

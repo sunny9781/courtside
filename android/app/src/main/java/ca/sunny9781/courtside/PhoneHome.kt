@@ -101,11 +101,15 @@ fun PhoneHome(model: AppModel) {
 @Composable
 private fun FollowTopSport(model: AppModel) {
     val sports = model.orderedSports()
-    // Opens on the top sport (no Live Now page), and follows the top sport while everything loads, until you pick one.
-    LaunchedEffect(model.homeSelection, sports.firstOrNull()) {
+    val liveCount = model.liveGameCount
+    val live4KCount = model.live4KGameCount
+    // Opens on the top sport and follows it while everything loads, until you pick one; falls back if Live Now / 4K empties.
+    LaunchedEffect(model.homeSelection, sports.firstOrNull(), liveCount, live4KCount) {
         val top = sports.firstOrNull() ?: return@LaunchedEffect
         val following = !model.pickedSport && System.currentTimeMillis() - model.openedAt < 90_000
-        if (model.homeSelection == HomeSelection.LiveNow ||
+        val emptySpecial = (model.homeSelection == HomeSelection.LiveNow && liveCount == 0) ||
+            (model.homeSelection == HomeSelection.Live4K && live4KCount == 0)
+        if (emptySpecial || (!model.pickedSport && model.homeSelection == HomeSelection.LiveNow) ||
             (following && model.homeSelection is HomeSelection.OfSport && model.homeSelection != HomeSelection.OfSport(top))) {
             model.homeSelection = HomeSelection.OfSport(top)
         }
@@ -148,6 +152,47 @@ private fun TabletSportSidebar(model: AppModel, sport: Sport?) {
         item(key = "title") {
             Label("Sports", size = 12.sp, weight = FontWeight.Bold, color = Theme.muted,
                 modifier = Modifier.padding(start = 18.dp, top = 4.dp, bottom = 8.dp))
+        }
+        val liveCount = model.liveGameCount
+        val live4KCount = model.live4KGameCount
+        if (liveCount > 0) item(key = "live") {
+            val on = model.homeSelection == HomeSelection.LiveNow
+            Row(Modifier.padding(horizontal = 8.dp, vertical = 2.dp).fillMaxWidth().clip(RoundedCornerShape(10.dp))
+                .then(if (on) Modifier.background(Theme.selectedBrush) else Modifier)
+                .clickable {
+                    model.pickedSport = true
+                    if (model.openGameId != null) model.closeGame()
+                    model.homeSelection = HomeSelection.LiveNow
+                }.padding(horizontal = 10.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Icon(Icons.Filled.Sensors, null, tint = if (on) Theme.accent else Theme.soft, modifier = Modifier.size(22.dp))
+                Column(Modifier.weight(1f)) {
+                    Label("Live Now", size = 15.sp, weight = FontWeight.SemiBold)
+                    Label("$liveCount live", size = 12.sp, color = Theme.muted)
+                }
+                Badge("$liveCount", fill = Theme.accent, color = Theme.onAccent)
+            }
+        }
+        if (live4KCount > 0) item(key = "4k") {
+            val on = model.homeSelection == HomeSelection.Live4K
+            Row(Modifier.padding(horizontal = 8.dp, vertical = 2.dp).fillMaxWidth().clip(RoundedCornerShape(10.dp))
+                .then(if (on) Modifier.background(Theme.selectedBrush) else Modifier)
+                .clickable {
+                    model.pickedSport = true
+                    if (model.openGameId != null) model.closeGame()
+                    model.homeSelection = HomeSelection.Live4K
+                }.padding(horizontal = 10.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Icon(Icons.Filled.FourK, null, tint = if (on) Theme.accent else Theme.soft, modifier = Modifier.size(22.dp))
+                Column(Modifier.weight(1f)) {
+                    Label("4K", size = 15.sp, weight = FontWeight.SemiBold)
+                    Label("$live4KCount live", size = 12.sp, color = Theme.muted)
+                }
+                Badge("$live4KCount", fill = Theme.accent, color = Theme.onAccent)
+            }
+        }
+        if (liveCount > 0 || live4KCount > 0) item(key = "sep") {
+            Box(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp).height(1.dp).background(Theme.border))
         }
         items(model.orderedSports(), key = { it.name }) { s ->
             val games = model.games(s)
@@ -222,6 +267,14 @@ private fun LeagueChips(model: AppModel, sport: Sport) {
 @Composable
 private fun GameList(model: AppModel, selection: HomeSelection, sport: Sport?, columns: Int = 2) {
     val sections by remember(selection) { derivedStateOf { when (selection) {
+        is HomeSelection.LiveNow -> model.orderedSports().flatMap { s -> model.leagues(s) }.mapNotNull { l ->
+            val g = model.gamesIn(l.id).filter { it.state == GameState.LIVE && !it.id.startsWith("guide-") }
+            if (g.isEmpty()) null else Sec(l.id, l, phoneSorted(g))
+        }
+        is HomeSelection.Live4K -> model.orderedSports().flatMap { s -> model.leagues(s) }.mapNotNull { l ->
+            val g = model.gamesIn(l.id).filter { it.state == GameState.LIVE && !it.id.startsWith("guide-") && model.mainStreams(it.id).any { m -> m.is4K } }
+            if (g.isEmpty()) null else Sec(l.id, l, phoneSorted(g))
+        }
         // Finished games are under Finished (2.45), not here.
         is HomeSelection.OfSport -> model.leagues(selection.sport).mapNotNull { l ->
             val g = model.gamesIn(l.id).filter { it.state != GameState.FINISHED }
@@ -234,10 +287,9 @@ private fun GameList(model: AppModel, selection: HomeSelection, sport: Sport?, c
             val g = model.gamesIn(l.id).filter { it.state == GameState.FINISHED }
             if (g.isEmpty()) null else Sec(l.id, l, phoneSorted(g))
         }
-        else -> emptyList()
     } } }
     // NFL RedZone (2.41): a card that opens a game screen of its channels, while an NFL game is live.
-    val nflLive = (sport == Sport.FOOTBALL) && model.gamesIn("nfl").any { it.state == GameState.LIVE }
+    val nflLive = (sport == Sport.FOOTBALL || selection == HomeSelection.LiveNow) && model.gamesIn("nfl").any { it.state == GameState.LIVE }
     val redZone = if (nflLive) model.redZoneGame() else null
 
     fun LazyListScope.cards(games: List<Game>, prefix: String) {
@@ -429,6 +481,20 @@ private fun HomeBottomBar(model: AppModel, sport: Sport?) {
                     if (live > 0) Badge("$live", fill = Theme.accent, color = Theme.onAccent)
                     else if (games.isNotEmpty()) Label("${games.size}", size = 13.sp, weight = FontWeight.SemiBold, color = color.copy(alpha = 0.6f))
                 }
+            }
+            val live4KCount = model.live4KGameCount
+            if (live4KCount > 0) TouchChip(selection == HomeSelection.Live4K, onClick = {
+                model.pickedSport = true; model.homeSelection = HomeSelection.Live4K
+            }) { color ->
+                Icon(Icons.Filled.FourK, "4K", tint = color, modifier = Modifier.size(20.dp))
+                Badge("$live4KCount", fill = Theme.accent, color = Theme.onAccent)
+            }
+            val liveCount = model.liveGameCount
+            if (liveCount > 0) TouchChip(selection == HomeSelection.LiveNow, onClick = {
+                model.pickedSport = true; model.homeSelection = HomeSelection.LiveNow
+            }) { color ->
+                Icon(Icons.Filled.Sensors, "Live Now", tint = color, modifier = Modifier.size(20.dp))
+                Badge("$liveCount", fill = Theme.accent, color = Theme.onAccent)
             }
         }
     }

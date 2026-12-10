@@ -41,6 +41,24 @@ final class AppModel: ObservableObject {
         homeDay == 0 ? gamesByLeague[id] ?? [] : (dayGames[ScheduleClient.dayAfter(homeDay)] ?? []).filter { $0.league.id == id }
     }
 
+    /// 3.69: live score games right now (Today only), for the Live Now category.
+    var liveGameCount: Int {
+        homeDay == 0 ? games.filter { $0.state == .live && !$0.id.hasPrefix("guide-") }.count : 0
+    }
+
+    /// 3.69: live games right now with at least one matched 4K stream (Today only), for the 4K category.
+    var live4KGameCount: Int {
+        homeDay == 0 ? games.filter { $0.state == .live && !$0.id.hasPrefix("guide-") && mainStreams($0.id).contains(where: \.is4K) }.count : 0
+    }
+
+    /// 3.69: live games in a league (optionally only 4K ones), for Live Now and 4K categories.
+    func liveGames(inLeague id: String, only4K: Bool = false) -> [Game] {
+        guard homeDay == 0 else { return [] }
+        return (gamesByLeague[id] ?? []).filter { g in
+            g.state == .live && !g.id.hasPrefix("guide-") && (!only4K || mainStreams(g.id).contains(where: \.is4K))
+        }
+    }
+
     // MARK: Day tabs (3.64, Sunny)
 
     /// Sports' day tabs (3.64, expanded to 6 future days in 3.65): 0 = today (the live list), 1...6 = the next six

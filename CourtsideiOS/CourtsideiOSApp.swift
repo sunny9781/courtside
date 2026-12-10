@@ -31,6 +31,8 @@ enum IOSTab: Hashable {
 final class IOSNav: ObservableObject {
     enum HomeSelection: Hashable {
         case liveNow
+        /// 3.69: live games with at least one matched 4K stream.
+        case live4K
         case sport(Sport)
         case league(String)
         /// A sport's finished games (2.45): their own chip after the leagues, out of the other lists.
@@ -40,6 +42,8 @@ final class IOSNav: ObservableObject {
     @Published var tab: IOSTab = .home
     @Published var homeSelection: HomeSelection = .liveNow
     @Published var homePath: [String] = []
+    /// 3.69: true once the user explicitly picks Live Now, 4K, or a sport.
+    var pickedSport = false
 
     init() {
         switch DemoData.screen {
@@ -54,7 +58,7 @@ final class IOSNav: ObservableObject {
     /// The sport a selection belongs to (a league's sport, for league filters).
     var selectedSport: Sport? {
         switch homeSelection {
-        case .liveNow: return nil
+        case .liveNow, .live4K: return nil
         case .sport(let s): return s
         case .league(let id): return League.all.first { $0.id == id }?.sport
         case .finished(let s): return s
