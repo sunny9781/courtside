@@ -75,7 +75,7 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
-        Release(version: "3.63", date: "2026-12-09", time: "20:30", title: "Smarter guide updates", changes: [
+        Release(version: "3.63", date: "2026-12-09", time: "20:15", title: "Smarter guide updates", changes: [
             Change(text: "The guide updates when it's actually running low, instead of at fixed times every 6 hours: when most channels have under 3 hours of listings left, or under 5 hours while nothing is playing, so it usually happens quietly before you need it. It now keeps 12 hours ahead.", apps: everywhere),
             Change(text: "Every hour the app asks your provider whether its guide has changed. If it hasn't, nothing is downloaded, so frequent checks cost almost nothing. Providers that can't answer that question just get the update when the guide runs low.", apps: everywhere),
             Change(text: "Channels that show no information now fill in on their own: the app asks your provider for just that channel's next few programmes. Works with Xtream logins; M3U playlists and Stalker portals don't offer it.", apps: everywhere),
