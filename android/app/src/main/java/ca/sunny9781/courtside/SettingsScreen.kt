@@ -4,6 +4,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -46,6 +48,7 @@ fun SettingsScreen(model: AppModel) {
     // Kept in the model: coming back from another tab lands on the section you were in.
     val section = Section.entries.firstOrNull { it.name == model.settingsSection } ?: Section.ACCOUNT
     val side = remember { FocusTargets() }
+    val settle = rememberSettle()
     // Back from a setting: its section on the left.
     LaunchedEffect(Unit) {
         model.focusMoves.collect { m -> if (m == "side") side.focus(Section.entries.firstOrNull { it.name == model.settingsSection }) }
@@ -53,11 +56,12 @@ fun SettingsScreen(model: AppModel) {
     Row(Modifier.fillMaxSize().padding(end = Theme.margin).enterAt { side[section] },
         horizontalArrangement = Arrangement.spacedBy(24.dp)) {
         Column(Modifier.width(Theme.playerWidth).padding(bottom = topInset(model)).padding(vertical = 8.dp)
-            .leftPanel(model).onFocusChanged { model.sideFocused = it.hasFocus }.enterAt { side[section] },
+            .leftPanel(model).onFocusChanged { model.sideFocused = it.hasFocus }
+            .flushOn(settle, androidx.compose.ui.focus.FocusDirection.Right).enterAt { side[section] },
             verticalArrangement = Arrangement.spacedBy(3.dp)) {
             for (item in Section.entries.filter { (it != Section.MOVIES || model.vod.available) && (!BuildConfig.PLAY || it != Section.CHANGELOG) }) {
-                TvButton(onClick = { model.settingsSection = item.name }, selected = section == item,
-                    onFocus = { model.settingsSection = item.name },
+                TvButton(onClick = { settle.now { model.settingsSection = item.name } }, selected = section == item,
+                    onFocus = { if (model.settingsSection != item.name) settle.later { model.settingsSection = item.name } else settle.cancel() },
                     modifier = Modifier.fillMaxWidth().tracked(side, item)) { focused ->
                     val color = if (focused) Theme.bg else Theme.text
                     Row(Modifier.padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically,
@@ -71,7 +75,10 @@ fun SettingsScreen(model: AppModel) {
         // Runs to the bottom of the screen, under the now-playing bar beside the player.
         val pane = Modifier.weight(1f).widthIn(max = 560.dp).fillMaxHeight()
         BehindPlayerBar(model) {
-        Column(pane.verticalScroll(rememberScrollState())
+        if (section == Section.CHANGELOG) {
+            // 3.66: lazy list so 268+ releases don't freeze slow TV boxes on open.
+            Changelog(model, pane)
+        } else Column(pane.verticalScroll(rememberScrollState())
             .padding(top = 8.dp, bottom = 8.dp + barInset(model)), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             when (section) {
                 Section.ACCOUNT -> Account(model)
@@ -84,7 +91,7 @@ fun SettingsScreen(model: AppModel) {
                 Section.MOVIES -> MoviesSection(model)
                 Section.HIDDEN -> Hidden(model)
                 Section.TIPS -> TipsSection()
-                Section.CHANGELOG -> Changelog(model)
+                Section.CHANGELOG -> Unit
             }
         }
         }
@@ -248,23 +255,26 @@ private fun Updates(model: AppModel) {
 }
 
 @Composable
-private fun Changelog(model: AppModel) {
+private fun Changelog(model: AppModel, modifier: Modifier) {
     // The newest update starts open; click one to open or close it.
     var openIds by remember { mutableStateOf(model.whatsNew.take(1).map { it.version }.toSet()) }
-    model.whatsNew.forEachIndexed { i, r ->
-        val open = r.version in openIds
-        TvButton(onClick = { openIds = if (open) openIds - r.version else openIds + r.version }, modifier = Modifier.fillMaxWidth()) { focused ->
-            val color = if (focused) Theme.bg else Theme.text
-            Column(Modifier.padding(horizontal = 10.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Icon(if (open) Icons.Filled.ExpandMore else Icons.Filled.ChevronRight, null, tint = color, modifier = Modifier.size(14.dp))
-                    Label(r.title.ifEmpty { if (r.changes.size == 1) "1 change" else "${r.changes.size} changes" }, size = 13.sp, weight = FontWeight.SemiBold, color = color, modifier = Modifier.weight(1f))
-                    Label(if (i == 0) "Latest · ${r.label}" else r.label, size = 10.sp, color = color.copy(alpha = 0.6f))
-                }
-                if (open) for (c in r.changes) {
-                    Row(Modifier.padding(start = 22.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Label("•", size = 11.sp, color = color.copy(alpha = 0.85f))
-                        Label(c, size = 11.sp, color = color.copy(alpha = 0.85f), maxLines = 8)
+    LazyColumn(modifier, contentPadding = PaddingValues(top = 8.dp, bottom = 8.dp + barInset(model)),
+        verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        itemsIndexed(model.whatsNew, key = { _, r -> r.version }) { i, r ->
+            val open = r.version in openIds
+            TvButton(onClick = { openIds = if (open) openIds - r.version else openIds + r.version }, modifier = Modifier.fillMaxWidth()) { focused ->
+                val color = if (focused) Theme.bg else Theme.text
+                Column(Modifier.padding(horizontal = 10.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Icon(if (open) Icons.Filled.ExpandMore else Icons.Filled.ChevronRight, null, tint = color, modifier = Modifier.size(14.dp))
+                        Label(r.title.ifEmpty { if (r.changes.size == 1) "1 change" else "${r.changes.size} changes" }, size = 13.sp, weight = FontWeight.SemiBold, color = color, modifier = Modifier.weight(1f))
+                        Label(if (i == 0) "Latest · ${r.label}" else r.label, size = 10.sp, color = color.copy(alpha = 0.6f))
+                    }
+                    if (open) for (c in r.changes) {
+                        Row(Modifier.padding(start = 22.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Label("•", size = 11.sp, color = color.copy(alpha = 0.85f))
+                            Label(c, size = 11.sp, color = color.copy(alpha = 0.85f), maxLines = 8)
+                        }
                     }
                 }
             }

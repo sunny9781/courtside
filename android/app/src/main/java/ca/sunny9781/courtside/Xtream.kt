@@ -69,6 +69,8 @@ class XtreamClient(private val creds: Credentials) {
             // An M3U playlist has no account details: it works if it downloads and has live channels in it.
             val list = M3U.download(creds.server)
             if (list.channels.isEmpty()) throw XtreamException("That playlist has no live channels in it.")
+            // 3.66: keep the fresh result briefly so live() right after sign-in doesn't download the whole file twice.
+            recentM3u = Triple(creds.server, System.currentTimeMillis(), list)
             return AccountInfo.m3u
         }
         val text = get(apiUrl(null))
@@ -89,7 +91,9 @@ class XtreamClient(private val creds: Credentials) {
         if (Demo.on(creds)) return@coroutineScope Demo.categories to Demo.channels
         if (creds.isStalker) return@coroutineScope Stalker.live(creds)
         if (creds.isM3U) {
-            val list = M3U.download(creds.server)
+            val cached = recentM3u?.takeIf { it.first == creds.server && System.currentTimeMillis() - it.second < 30_000L }?.third
+            recentM3u = null
+            val list = cached ?: M3U.download(creds.server)
             M3U.rememberGuide(list.guide, creds)
             M3U.rememberVod(creds.server, list.vod)
             return@coroutineScope list.categories to list.channels
@@ -279,14 +283,19 @@ class XtreamClient(private val creds: Credentials) {
         else if (Demo.on(creds)) Demo.streamUrl(channel) else "$base/live/${enc(creds.username)}/${enc(creds.password)}/${channel.id}.${if (hls) "m3u8" else "ts"}"
 
     companion object {
-        private val withZone = SimpleDateFormat("yyyyMMddHHmmss Z", Locale.US)
-        private val plain = SimpleDateFormat("yyyyMMddHHmmss", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }
+        @Volatile private var recentM3u: Triple<String, Long, M3U.Result>? = null
+        // 3.66: thread-safe formatters, and check for a timezone offset before parsing so plain timestamps don't throw.
+        private val withZone = ThreadLocal.withInitial { SimpleDateFormat("yyyyMMddHHmmss Z", Locale.US) }
+        private val plain = ThreadLocal.withInitial {
+            SimpleDateFormat("yyyyMMddHHmmss", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }
+        }
 
         private fun date(text: String?): Long? {
-            if (text == null) return null
-            return try { withZone.parse(text)?.time } catch (e: Exception) {
-                try { plain.parse(text.take(14))?.time } catch (e: Exception) { null }
+            if (text == null || text.length < 14) return null
+            if (text.length > 14 && (text[14] == ' ' || text[14] == '+' || text[14] == '-')) {
+                try { withZone.get()?.parse(text)?.time?.let { return it } } catch (_: Exception) {}
             }
+            return try { plain.get()?.parse(text.take(14))?.time } catch (_: Exception) { null }
         }
 
         fun parseGuide(input: InputStream, wanted: Set<String>, from: Long, to: Long): Map<String, List<Programme>> {

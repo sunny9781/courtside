@@ -261,7 +261,8 @@ fun MultiviewScreen(model: AppModel) {
         val res = model.slotResolution(t.slot)
         LaunchedEffect(res, t.item.channel.id) { model.recordQuality(t.item.channel.id, res) }
     }
-    if (tiles.none { it.slot == 0 }) model.tileBounds = null
+    val hasSlot0 = tiles.any { it.slot == 0 }
+    LaunchedEffect(hasSlot0) { if (!hasSlot0) model.tileBounds = null }
 
     Box(Modifier.fillMaxSize().onPreviewKeyEvent { e ->
         val k = e.nativeKeyEvent
@@ -296,7 +297,7 @@ fun MultiviewScreen(model: AppModel) {
                 key(tile.slot) {
                     TileView(model, i, tile, r.w, tileFocus[i], canFocus = panel == null,
                         modifier = Modifier.offset(r.x, r.y),
-                        onVideoBounds = { if (tile.slot == 0) model.tileBounds = it else slotBounds[tile.slot] = it },
+                        onVideoBounds = { if (tile.slot == 0) { if (model.tileBounds != it) model.tileBounds = it } else if (slotBounds[tile.slot] != it) slotBounds[tile.slot] = it },
                         onFocus = { focused = i }, onClick = { model.tileSelected(i) },
                         onHold = { panelWanted = i })
                 }
@@ -671,7 +672,8 @@ fun PhoneMultiview(model: AppModel) {
         val res = model.slotResolution(t.slot)
         LaunchedEffect(res, t.item.channel.id) { model.recordQuality(t.item.channel.id, res) }
     }
-    if (tiles.none { it.slot == 0 }) model.tileBounds = null
+    val hasSlot0 = tiles.any { it.slot == 0 }
+    LaunchedEffect(hasSlot0) { if (!hasSlot0) model.tileBounds = null }
     val landscape = isLandscape()
     Box(Modifier.fillMaxSize()) {
         val density = LocalDensity.current
@@ -715,7 +717,7 @@ fun PhoneMultiview(model: AppModel) {
                     val r = rects.getOrNull(i) ?: return@forEachIndexed
                     key(tile.slot) {
                         PhoneTileView(model, i, tile, Modifier.offset(r.x, r.y).width(r.w),
-                            onVideoBounds = { if (tile.slot == 0) model.tileBounds = it else slotBounds[tile.slot] = it },
+                            onVideoBounds = { if (tile.slot == 0) { if (model.tileBounds != it) model.tileBounds = it } else if (slotBounds[tile.slot] != it) slotBounds[tile.slot] = it },
                             onTap = { model.tileSound(i) }, onHold = { panel = MvPanel.TileOptions(i) })
                     }
                 }

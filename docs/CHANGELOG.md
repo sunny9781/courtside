@@ -36,6 +36,7 @@ number (#13 shipped as 3.56, #12 as 3.54 + 3.55, #14 as 3.58, #18 as 3.64).
 
 ## Releases
 
+- **3.66** · 2026-12-10 · android · Faster Live TV, steadier playback and guide fixes
 - **3.65** · 2026-12-10 · mac, tv, ios, android · Full week on Sports, steady side menu
 - **3.64** · 2026-12-09 · mac, tv, ios, android · Next days on Sports, parental PIN, Clutch Alert
 - **3.63** · 2026-12-09 · mac, tv, ios, android · Smarter guide updates

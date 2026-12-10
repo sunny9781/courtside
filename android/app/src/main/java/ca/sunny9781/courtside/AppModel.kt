@@ -393,10 +393,15 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         settings.hiddenCategories = (if (hidden) list + id else list).joinToString("\n")
         filtersChanged()
     }
+    private var rawChannelByIdFor: List<Channel>? = null
+    private var rawChannelByIdCache: Map<Int, Channel> = emptyMap()
     /** Hidden channels with their names, in the order hidden. */
     fun hiddenChannelNames(): List<Pair<Int, String>> {
-        val byId = rawChannels.associateBy { it.id }
-        return hiddenChannelIds.map { it to (byId[it]?.name ?: "Channel $it") }
+        if (rawChannelByIdFor !== rawChannels) {
+            rawChannelByIdFor = rawChannels
+            rawChannelByIdCache = rawChannels.associateBy { it.id }
+        }
+        return hiddenChannelIds.map { it to (rawChannelByIdCache[it]?.name ?: "Channel $it") }
     }
     /** Hidden categories and groups with their names ("Sports › 4K" for a group). */
     fun hiddenCategoryNames(): List<Pair<String, String>> {
@@ -444,7 +449,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
      */
     var homeDay by mutableIntStateOf(0)
         private set
-    var dayGames by mutableStateOf<Map<Int, List<Game>>>(emptyMap())
+    /** 3.66: keyed by sports day ("yyyyMMdd") so crossing 5 AM Eastern never shows yesterday's games under shifted labels. */
+    var dayGames by mutableStateOf<Map<String, List<Game>>>(emptyMap())
         private set
     var dayLoading by mutableStateOf(false)
         private set
@@ -453,22 +459,35 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     /** The day tabs' names: Today, then the next six days ("Thu 10th"…). */
     fun dayTabs(): List<String> = listOf("Today") + (1..6).map { Espn.dayLabel(Espn.dayAfter(it)) }
 
+    private fun invalidateDayGames() {
+        dayGames = emptyMap()
+        if (homeDay > 0) {
+            val d = homeDay
+            homeDay = 0
+            showDay(d)
+        }
+    }
+
     fun showDay(day: Int) {
         if (day == homeDay) return
         homeDay = day
         if (day == 0) { dayJob?.cancel(); dayLoading = false; return }
+        val key = Espn.dayAfter(day)
         // The demo login has only today's invented games.
-        if (isDemo) { dayGames = dayGames + (day to emptyList()); return }
+        if (isDemo) { dayGames = dayGames + (key to emptyList()); return }
         dayJob?.cancel()
         dayLoading = true
-        dayJob = viewModelScope.launch {
+        var self: Job? = null
+        self = viewModelScope.launch {
             try {
-                val list = Espn.scheduleOn(Espn.dayAfter(day), activeLeagues())
-                dayGames = dayGames + (day to visible(list))
+                val list = Espn.scheduleOn(key, activeLeagues())
+                dayGames = dayGames + (key to visible(list))
             } finally {
-                dayLoading = false
+                // 3.66: a cancelled job must not clear dayLoading while a newer day's fetch is in flight.
+                if (dayJob === self) dayLoading = false
             }
         }
+        dayJob = self
     }
 
     // MARK: Clutch Alert (3.64, Sunny)
@@ -532,7 +551,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
     val home: HomeIndex by derivedStateOf {
-        val list = if (homeDay == 0) games else dayGames[homeDay] ?: emptyList()
+        val list = if (homeDay == 0) games else dayGames[Espn.dayAfter(homeDay)] ?: emptyList()
         val m = matches
         val hidden = settings.hiddenSportSet
         val favs = settings.favoriteSet
@@ -592,6 +611,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     /** The provider's own connection count, fetched again (it's only right once the provider has noticed a change). */
     /** Full screen on one stream (not multiview): the app stays quiet behind the player (2.67). */
     val behindFullScreen: Boolean get() = nowPlaying != null && !multiview
+    /** 3.66: full screen OR multiview is covering the pages (stops NowPlayingBar / EPG minute timers behind video). */
+    val pageCovered: Boolean get() = nowPlaying != null || multiview
     private var missedWhileFull = false
 
     /** Leaving full screen: scores and the connection count catch up straight away. */
@@ -736,6 +757,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     private fun clearAccountData() {
         refreshJob?.cancel()
         guideJob?.cancel()
+        dayJob?.cancel()
+        gapJob?.cancel()
+        clutchClear?.cancel()
         stopMultiview()
         Playback.stop()
         Cast.stopMedia()
@@ -749,6 +773,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         guideStatus = null
         extraBroadcasts = emptyMap()
         updatedAt = null
+        homeDay = 0; dayGames = emptyMap(); dayLoading = false
+        gapTried.clear()
+        clutch = null; clutchShown.clear()
     }
 
     // MARK: Loading
@@ -945,7 +972,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 guideFileSeen = Cache.guideSavedAt(context)
                 guideStatus = null
                 if (result is GuideRefresh.Result.Fresh) {
-                    updatedAt = System.currentTimeMillis()
+                    // 3.66: don't bump updatedAt here — updatedAt drives the 6-hour channel-list refresh slots.
                     // Only the channels whose programmes changed get new lists; nothing changed = nothing redrawn.
                     val merged = GuideRefresh.merged(guide, result.guide)
                     if (merged != null) { guide = merged; changed = true; gapTried.clear() }
@@ -1171,12 +1198,14 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     fun setSportHidden(sport: Sport, hidden: Boolean) {
         settings.setHidden(sport, hidden)
         scheduleSignature = ""
+        invalidateDayGames()
         viewModelScope.launch { runCatching { loadScores() } }
     }
 
     fun setLeagueHidden(id: String, hidden: Boolean) {
         settings.setLeagueHidden(id, hidden)
         scheduleSignature = ""
+        invalidateDayGames()
         viewModelScope.launch { runCatching { loadScores() } }
     }
 
@@ -1538,10 +1567,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Your favourite channels, for the top of multiview's channel browser. */
-    fun multiviewFavouriteChannels(): List<Channel> {
-        val byId = channels.associateBy { it.id }
-        return favoriteChannelIds.mapNotNull { byId[it] }
-    }
+    fun multiviewFavouriteChannels(): List<Channel> = favoriteChannelIds.mapNotNull { channelById[it] }
 
     private fun isUhd(m: StreamMatch) = m.is4K || m.quality == "4K" || measuredQuality[m.channel.id] == "4K" ||
         Categories.isUHD(m.channel.name) || Categories.isUHD(m.channel.categoryName)

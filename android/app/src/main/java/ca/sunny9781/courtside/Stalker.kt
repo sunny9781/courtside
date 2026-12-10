@@ -225,14 +225,26 @@ object Stalker {
         return categories to channels.map { ch -> ch.icon?.let { if (it.startsWith("/")) ch.copy(icon = origin + it) else ch } ?: ch }
     }
 
+    /** Peeks the start of a portal stream so an HTTP 200 "Authorization failed" body triggers re-auth (3.66). */
+    private fun checkAuthStream(raw: java.io.InputStream): BufferedInputStream {
+        val stream = BufferedInputStream(raw, 8192)
+        stream.mark(128)
+        val buf = ByteArray(128)
+        val n = stream.read(buf)
+        stream.reset()
+        if (n > 0 && String(buf, 0, n).contains("Authorization failed", ignoreCase = true)) throw AuthFailed()
+        return stream
+    }
+
     private suspend fun allChannels(s: Session, mac: String, names: Map<String, String>): List<Channel> = withContext(Dispatchers.IO) {
         val conn = open(s.endpoint, s.portal, mac, s.token, "type=itv&action=get_all_channels&JsHttpRequest=1-xml", 120_000)
         try {
             if (conn.responseCode == 401 || conn.responseCode == 403) throw AuthFailed()
             if (conn.responseCode != 200) return@withContext emptyList()
+            val stream = checkAuthStream(conn.inputStream)
             val out = ArrayList<Channel>()
             runCatching {
-                JsonReader(conn.inputStream.bufferedReader()).use { r -> into(r, "js") { into(r, "data") { channelArray(r, names, out) } } }
+                JsonReader(stream.bufferedReader()).use { r -> into(r, "js") { into(r, "data") { channelArray(r, names, out) } } }
             }
             out
         } finally { conn.disconnect() }
@@ -304,8 +316,14 @@ object Stalker {
                 try {
                     if (conn.responseCode == 401 || conn.responseCode == 403) throw AuthFailed()
                     if (conn.responseCode != 200) throw XtreamException("The portal's guide couldn't be read.")
+                    val stream = checkAuthStream(conn.inputStream)
                     val out = HashMap<String, MutableList<Programme>>()
-                    runCatching { JsonReader(conn.inputStream.bufferedReader()).use { r -> into(r, "js") { epg(r, wanted, from, to, out) } } }
+                    try {
+                        JsonReader(stream.bufferedReader()).use { r -> into(r, "js") { epg(r, wanted, from, to, out) } }
+                    } catch (e: Exception) {
+                        if (e is AuthFailed) throw e
+                        throw XtreamException("The portal's guide couldn't be read.")
+                    }
                     out
                 } finally { conn.disconnect() }
             }
@@ -384,8 +402,15 @@ object Stalker {
         }
 
         private fun accept(s: ServerSocket) {
+            var failures = 0
             while (!s.isClosed) {
-                val client = runCatching { s.accept() }.getOrNull() ?: continue
+                val client = runCatching { s.accept() }.getOrNull()
+                if (client == null) {
+                    if (++failures > 10) break
+                    runCatching { Thread.sleep(200) }
+                    continue
+                }
+                failures = 0
                 Thread({ runCatching { answer(client) }; runCatching { client.close() } }, "stalker-link").apply { isDaemon = true }.start()
             }
         }

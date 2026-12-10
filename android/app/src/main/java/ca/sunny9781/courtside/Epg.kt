@@ -74,8 +74,8 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
     // Stopped behind the full-screen player (2.67), and brought up to date the moment it closes.
     // Also stopped while the EPG is hidden under another tab (3.9 keeps it composed), so Home and Settings don't
     // re-measure every guide row each minute.
-    LaunchedEffect(model.behindFullScreen, shown) {
-        if (model.behindFullScreen || !shown) return@LaunchedEffect
+    LaunchedEffect(model.pageCovered, shown) {
+        if (model.pageCovered || !shown) return@LaunchedEffect
         now = System.currentTimeMillis()
         while (true) { delay(60_000 - System.currentTimeMillis() % 60_000 + 50); now = System.currentTimeMillis() }
     }
@@ -108,7 +108,7 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
     }
     val favChannels = model.favoriteChannelIds
     val favNodes = remember(tree, model.categories, s.favoriteCategories) { model.favoriteCategoryNodes() }
-    val favEntries = favNodes.map { Entry(if (it.isGroup) "g:${it.id}" else it.id, it.name, it.categories) }
+    val favEntries = remember(favNodes) { favNodes.map { Entry(if (it.isGroup) "g:${it.id}" else it.id, it.name, it.categories) } }
     // The category you're on, kept in memory while you're on the EPG (2.28) and saved when you leave it or the app,
     // instead of writing the setting each time it changes.
     var chosen by remember { mutableStateOf(s.guideCategory) }
@@ -438,7 +438,8 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
                 rows.focus(key)
             }
         }
-        Column(Modifier.weight(1f).fillMaxHeight().padding(bottom = bottomGap).clipToBounds()) { run {
+        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f).fillMaxHeight().padding(bottom = bottomGap).clipToBounds()) {
+            val timelineWidth = (maxWidth - Guide.channelWidth - 4.dp).coerceAtLeast(1.dp)
             LazyColumn(Modifier.fillMaxSize().enterAt { rows[lastRow] }.onPreviewKeyEvent { e ->
                 if (e.type != androidx.compose.ui.input.key.KeyEventType.KeyDown) return@onPreviewKeyEvent false
                 // Scrubbing (2.91): half an hour a press, held keys repeat. Only the shift changes, so the rows on
@@ -478,19 +479,19 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
                         }
                         if (open) items(hit.channels, key = { "h:${hit.id}:${it.id}" }, contentType = { "channel" }) { ch ->
                             val k = "h:${hit.id}:${ch.id}"
-                            GuideRow(model, ch, ch.id == playing?.id, start, now, Modifier.tracked(rows, k), onLongClick = { holdChannel(ch) },
+                            GuideRow(model, ch, ch.id == playing?.id, start, now, timelineWidth, Modifier.tracked(rows, k), onLongClick = { holdChannel(ch) },
                                 onFocus = { focusedChannel = ch.id; lastRow = k }) { click(ch, hit.channels) }
                         }
                     }
                 } else {
                     items(channels, key = { "c:${it.id}" }, contentType = { "channel" }) { ch ->
                         val k = "c:${ch.id}"
-                        GuideRow(model, ch, ch.id == playing?.id, start, now, Modifier.tracked(rows, k), onLongClick = { holdChannel(ch) },
+                        GuideRow(model, ch, ch.id == playing?.id, start, now, timelineWidth, Modifier.tracked(rows, k), onLongClick = { holdChannel(ch) },
                             onFocus = { focusedChannel = ch.id; lastRow = k }) { click(ch, channels) }
                     }
                 }
             }
-        } }
+        }
     }
     prompt?.let { p -> HoldMenu(p) { prompt = null } }
 }
@@ -886,7 +887,8 @@ private fun GuideHeader(title: String, start: Long, now: Long, scrubbed: Boolean
  * by time. Every row is the same height; the one you're on turns its channel and what's on now white.
  */
 @Composable
-internal fun GuideRow(model: AppModel, channel: Channel, playing: Boolean, start: Long, now: Long, modifier: Modifier,
+internal fun GuideRow(model: AppModel, channel: Channel, playing: Boolean, start: Long, now: Long,
+                      timelineWidth: androidx.compose.ui.unit.Dp, modifier: Modifier,
                       onLongClick: (() -> Unit)? = null, span: Long = Guide.SPAN, slideMs: (() -> Long)? = null,
                       onFocus: () -> Unit, onClick: () -> Unit) {
     // span: how much is laid out (more than shows when the phone's timeline slides it by slideMs, 2.91).
@@ -895,7 +897,10 @@ internal fun GuideRow(model: AppModel, channel: Channel, playing: Boolean, start
     // 3.63: keyed on this channel's own list, so a guide refresh only re-cuts the rows whose programmes changed.
     val list = model.guide[channel.epgId]
     val programmes = remember(list, start) { list.orEmpty().overlapping(start, end) }
+    // 3.66: cache sport colours outside the focus lambda so D-pad Up/Down never re-runs Guide.fill per block.
+    val sportColors = remember(programmes, channel.id, model.games) { programmes.map { Guide.fill(it.title, channel, model.games) } }
     val shape = androidx.compose.foundation.shape.RoundedCornerShape(6.dp)
+    val perMs = timelineWidth.value / Guide.SPAN
     TvButton(onClick = onClick, onFocus = onFocus, onLongClick = onLongClick, focusedFill = androidx.compose.ui.graphics.Color.Transparent,
         modifier = modifier.fillMaxWidth().height(Guide.rowHeight)) { focused ->
         Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -916,9 +921,8 @@ internal fun GuideRow(model: AppModel, channel: Channel, playing: Boolean, start
                     // No resolution / frame rate / sound tags here: the now-playing bar shows them.
                 }
             }
-            // The programmes, by time.
-            androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f).fillMaxHeight().clipToBounds()) {
-                val perMs = maxWidth.value / Guide.SPAN
+            // The programmes, by time (3.66: plain Box using parent-measured timelineWidth instead of per-row BoxWithConstraints).
+            Box(Modifier.weight(1f).fillMaxHeight().clipToBounds()) {
                 // The programme on at the left edge when scrubbed later, else what's on now: the one lit on focus.
                 val at = maxOf(now, start)
                 if (programmes.isEmpty()) {
@@ -927,9 +931,9 @@ internal fun GuideRow(model: AppModel, channel: Channel, playing: Boolean, start
                     }
                 }
                 // Everything laid out, moved along by the scrub (only a translation per frame: no new layout).
-                Box(Modifier.wrapContentWidth(Alignment.Start, unbounded = true).requiredWidth(maxWidth * (span.toFloat() / Guide.SPAN))
+                Box(Modifier.wrapContentWidth(Alignment.Start, unbounded = true).requiredWidth(timelineWidth * (span.toFloat() / Guide.SPAN))
                     .fillMaxHeight().then(if (slideMs != null) Modifier.graphicsLayer { translationX = -(slideMs() * perMs).dp.toPx() } else Modifier)) {
-                for (p in programmes) {
+                programmes.forEachIndexed { idx, p ->
                     val s = maxOf(p.start, start)
                     val e = minOf(p.end, end)
                     val width = ((e - s) * perMs - 2f).coerceAtLeast(0f)
@@ -940,7 +944,7 @@ internal fun GuideRow(model: AppModel, channel: Channel, playing: Boolean, start
                     // 3.41 (Sunny): what's on now pops out (full colour, a light edge, bright title); what is still to
                     // come is dulled toward the card colour. 3.42: what has ended stays a full block, in greyscale
                     // (its sport colour's own brightness), so it doesn't read as empty space.
-                    val sport = Guide.fill(p.title, channel, model.games)
+                    val sport = sportColors[idx]
                     val fill = when {
                         lit -> Theme.text
                         isNow -> sport

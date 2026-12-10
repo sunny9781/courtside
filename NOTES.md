@@ -7,6 +7,23 @@ Read this at the start of a session. Keep it short and current.
   `docs/DECISIONS.md` (settled product rules), `docs/CHANGELOG.md` (one line per release + merged PRs, newest first).
   When you add a Changelog.swift release, add its line to docs/CHANGELOG.md; when a rule changes, update DECISIONS.md.
 
+## 3.66 Android reliability, playback & slow-TV speed pass (Android, Sunny 2026-12-10)
+- Playback & Cast: `Playback.open` keeps the 400 ms single-connection cooldown when a previous switch was still pending;
+  `Playback.poll` returns early while `pendingOpen != null` so FreezeWatch can't cancel reconnect backoff; `stop()`,
+  `outputChanged()`, and freeze restarts reset `firstFrame` / stats cleanly. `VodPlayerScreen` skips `player.prepare()`
+  when already Chromecasting and detaches `PlayerView` on release; `Cast.filmLoaded` clears on `load()` and `detach()`.
+- TV speed: `GuideRow` takes a parent-measured `timelineWidth` (no per-row `BoxWithConstraints` SubcomposeLayout) and
+  caches `Guide.fill` colours outside the focus lambda; `SettingsScreen` uses `Settle` and a `LazyColumn` for Changelog;
+  `NowPlayingBar` and EPG timers pause on `pageCovered` (full screen or multiview); `Multiview` fixes snapshot-state
+  writes in composition/layout; `VodStore.favourites()` and `AppModel.hiddenChannelNames()` / `multiviewFavouriteChannels()`
+  avoid per-frame O(N²)/O(N) rebuilds.
+- Data & guide: `VodStore.clearCache()` resets in-memory state and reloads; `Vod.kt` never logs raw Java exception URLs;
+  `GuideWorker` initialises `M3U`, checks stored `guideEnd` in `Meta` before touching `live.json`/`guide.json`;
+  `GuideRefresh` hashes `owner`, throttles short-window re-downloads to 1 h, and deduplicates concurrent downloads;
+  `loadGuide()` no longer overwrites `updatedAt`; `XtreamClient` reuses a fresh M3U download across `login()`→`live()`
+  and uses `ThreadLocal` XMLTV date parsers; `Stalker` detects HTTP 200 auth failures and backs off relay `accept()`
+  errors; `dayGames` keyed by `"yyyyMMdd"` and invalidated on sport/league hide with guarded `dayLoading`.
+
 ## 3.65 Full week on Sports, steady side menu (all apps, Sunny 2026-12-10)
 - Day tabs expanded from 2 future days to 6 (`1..6` / `1...6`, 7 tabs total: Today + next 6 days). All day-tab bars
   scroll horizontally when needed (Android TV `DayTabs` tightened to 12 dp / 6 dp spacing so 7 fit comfortably on 1080p
