@@ -841,7 +841,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     /** Back in front: the background job (GuideWorker) may have saved a newer guide while the app was away. */
     private fun reloadGuideIfNewer() {
         val saved = Cache.guideSavedAt(context)
-        if (saved <= guideFileSeen || guideFileSeen == 0L || guideLoading) return
+        if (saved <= guideFileSeen || guideLoading || guideJob?.isActive == true || loading) return
         guideFileSeen = saved
         viewModelScope.launch {
             val g = withContext(Dispatchers.IO) { Cache.loadGuide(context) }
