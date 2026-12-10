@@ -94,9 +94,9 @@ struct ShellView: View {
                     .padding(.vertical, 12)
                     .background(Capsule().fill(Theme.raised))
                     .padding(.bottom, 24)
-                    .task {
+                    .task(id: notice) {
                         try? await Task.sleep(for: .seconds(4))
-                        model.notice = nil
+                        if model.notice == notice { model.notice = nil }
                     }
             }
         }

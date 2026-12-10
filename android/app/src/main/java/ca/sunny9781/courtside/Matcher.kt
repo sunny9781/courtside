@@ -26,9 +26,11 @@ object Categories {
         return lower.contains("24/7") || lower.contains("24-7") || lower.contains("24x7") || "247" in words(name)
     }
 
+    private val UHD_WORDS = setOf("4k", "uhd", "2160p", "2160")
+
     fun isUHD(name: String): Boolean {
-        val w = words(name).toSet()
-        return w.any { it in setOf("4k", "uhd", "2160p", "2160") } || name.contains("ᵁᴴᴰ") || name.contains("⁴ᴷ")
+        val w = words(name)
+        return w.any { it in UHD_WORDS } || name.contains("ᵁᴴᴰ") || name.contains("⁴ᴷ")
     }
 
     /** Pay-per-view and event categories: Sports › PPV, never a country. */
@@ -622,11 +624,16 @@ object Matcher {
         return false
     }
 
+    private val Q_4K = setOf("4k", "uhd", "2160p", "2160", "ᵁᴴᴰ", "ᵘʰᵈ", "⁴ᴷ", "⁴ᵏ")
+    private val Q_1080 = setOf("fhd", "1080p", "1080", "ᶠᴴᴰ", "ᶠʰᵈ")
+    private val Q_HD = setOf("hd", "720p", "720")
+    private val Q_SD = setOf("sd", "480p")
+
     fun quality(set: Set<String>): Pair<String, Int> = when {
-        set.any { it in setOf("4k", "uhd", "2160p", "2160", "ᵁᴴᴰ", "ᵘʰᵈ", "⁴ᴷ", "⁴ᵏ") } -> "4K" to 4
-        set.any { it in setOf("fhd", "1080p", "1080", "ᶠᴴᴰ", "ᶠʰᵈ") } -> "1080p" to 3
-        set.any { it in setOf("hd", "720p", "720") } -> "HD" to 2
-        set.any { it in setOf("sd", "480p") } -> "SD" to 1
+        set.any { it in Q_4K } -> "4K" to 4
+        set.any { it in Q_1080 } -> "1080p" to 3
+        set.any { it in Q_HD } -> "HD" to 2
+        set.any { it in Q_SD } -> "SD" to 1
         else -> "" to 2
     }
 

@@ -456,7 +456,10 @@ final class VodStore: ObservableObject {
                 let sorted = await Task.detached { vodByRelease(all.filter { ids.contains($0.categoryID) }) }.value
                 guard gen == generation else { return }
                 let byCategory = Dictionary(grouping: sorted, by: \.categoryID)
-                for cat in categoriesOf(k) where lists[cat.key] == nil { lists[cat.key] = byCategory[cat.id] ?? [] }
+                // 3.68: batch dictionary update into a single @Published mutation instead of one per category.
+                var merged = lists
+                for cat in categoriesOf(k) where merged[cat.key] == nil { merged[cat.key] = byCategory[cat.id] ?? [] }
+                lists = merged
                 everything[k] = sorted
             } catch {
                 if gen == generation { ConnLog.add("Full \(k == .movie ? "movie" : "series") list failed: \(error.localizedDescription)") }

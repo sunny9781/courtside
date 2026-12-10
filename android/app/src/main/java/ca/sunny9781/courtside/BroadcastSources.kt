@@ -1,6 +1,8 @@
 package ca.sunny9781.courtside
 
 import android.content.Context
+import android.util.JsonReader
+import android.util.JsonToken
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -114,34 +116,98 @@ object BroadcastSources {
     }
 
     /**
-     * The whole season's schedule is several MB, too much to keep parsed on a 2 GB TV: it's saved to a file and only
-     * today's games are kept from it (the parsed tree is let go straight after).
+     * The whole season's schedule is several MB, too much to keep parsed on a 2 GB TV: it's streamed straight to a file
+     * and read with JsonReader (3.68), skipping every day except today's so we never build a 50+ MB DOM tree.
      */
     private fun nbaSchedule(context: Context, games: List<Game>): Any? {
         val file = File(context.cacheDir, "nba-schedule.json")
         val fresh = file.exists() && System.currentTimeMillis() - file.lastModified() < 12 * 3600_000L
         if (!fresh) runCatching {
-            val text = get("https://cdn.nba.com/static/json/staticData/scheduleLeagueV2.json")
-            if (text != null) {
-                val tmp = File(context.cacheDir, "nba-schedule.json.tmp")
-                tmp.writeText(text)
-                tmp.renameTo(file)
+            val conn = (URL("https://cdn.nba.com/static/json/staticData/scheduleLeagueV2.json").openConnection() as HttpURLConnection).apply {
+                connectTimeout = 10_000; readTimeout = 20_000
+                setRequestProperty("User-Agent", "Mozilla/5.0")
             }
+            try {
+                if (conn.responseCode in 200..299) {
+                    val tmp = File(context.cacheDir, "nba-schedule.json.tmp")
+                    conn.inputStream.use { inp -> tmp.outputStream().use { out -> inp.copyTo(out) } }
+                    tmp.renameTo(file)
+                }
+            } finally { conn.disconnect() }
         }
         if (!file.exists()) return null
-        // Only the days of today's games: the schedule is split into gameDates, each with its games.
         val days = games.mapNotNull { it.start }.flatMap { listOf(it - 12 * 3600_000L, it, it + 12 * 3600_000L) }
             .map { dayFormat("MM/dd/yyyy", "UTC").format(java.util.Date(it)) }.toSet()
+        if (days.isEmpty()) return null
         return runCatching {
-            val root = JSONObject(file.readText())
-            val dates = root.optJSONObject("leagueSchedule")?.optJSONArray("gameDates") ?: return@runCatching root
             val kept = JSONArray()
-            for (i in 0 until dates.length()) {
-                val d = dates.optJSONObject(i) ?: continue
-                if (days.any { d.optString("gameDate").startsWith(it) }) kept.put(d)
+            JsonReader(file.bufferedReader()).use { r ->
+                if (r.peek() != JsonToken.BEGIN_OBJECT) return@use
+                r.beginObject()
+                while (r.hasNext()) {
+                    if (r.nextName() != "leagueSchedule") { r.skipValue(); continue }
+                    r.beginObject()
+                    while (r.hasNext()) {
+                        if (r.nextName() != "gameDates") { r.skipValue(); continue }
+                        r.beginArray()
+                        while (r.hasNext()) {
+                            readMatchingDate(r, days)?.let { kept.put(it) }
+                        }
+                        r.endArray()
+                    }
+                    r.endObject()
+                }
+                r.endObject()
             }
-            if (kept.length() == 0) root else kept
+            kept
         }.getOrNull()
+    }
+
+    private fun readMatchingDate(r: JsonReader, days: Set<String>): JSONObject? {
+        if (r.peek() != JsonToken.BEGIN_OBJECT) { r.skipValue(); return null }
+        var matched = false
+        var gameDate = ""
+        var gamesArr: JSONArray? = null
+        r.beginObject()
+        while (r.hasNext()) {
+            when (r.nextName()) {
+                "gameDate" -> {
+                    gameDate = if (r.peek() == JsonToken.STRING) r.nextString() else { r.skipValue(); "" }
+                    matched = days.any { gameDate.startsWith(it) }
+                }
+                "games" -> if (matched) gamesArr = readJsonArray(r) else r.skipValue()
+                else -> r.skipValue()
+            }
+        }
+        r.endObject()
+        if (!matched || gamesArr == null) return null
+        return JSONObject().put("gameDate", gameDate).put("games", gamesArr)
+    }
+
+    private fun readJsonValue(r: JsonReader): Any = when (r.peek()) {
+        JsonToken.BEGIN_OBJECT -> readJsonObject(r)
+        JsonToken.BEGIN_ARRAY -> readJsonArray(r)
+        JsonToken.STRING -> r.nextString()
+        JsonToken.NUMBER -> r.nextString().let { it.toLongOrNull() ?: it.toDoubleOrNull() ?: it }
+        JsonToken.BOOLEAN -> r.nextBoolean()
+        JsonToken.NULL -> { r.nextNull(); JSONObject.NULL }
+        else -> { r.skipValue(); JSONObject.NULL }
+    }
+
+    private fun readJsonObject(r: JsonReader): JSONObject {
+        val o = JSONObject()
+        r.beginObject()
+        while (r.hasNext()) o.put(r.nextName(), readJsonValue(r))
+        r.endObject()
+        return o
+    }
+
+    private fun readJsonArray(r: JsonReader): JSONArray {
+        val a = JSONArray()
+        r.beginArray()
+        while (r.hasNext()) a.put(readJsonValue(r))
+        r.endArray()
+        return a
     }
 
     // MLB (statsapi.mlb.com)
@@ -227,6 +293,8 @@ object BroadcastSources {
         return out
     }
 
+    private val HTML_TAG = Regex("<[^>]+>")
+
     /** The cells of each table row, tags stripped. */
     fun tableRows(html: String): List<List<String>> {
         val rows = mutableListOf<List<String>>()
@@ -234,7 +302,7 @@ object BroadcastSources {
             val row = chunk.substringBefore("</tr>")
             val cells = row.split("<td").drop(1).map { cell ->
                 val inner = cell.substringBefore("</td>")
-                inner.substringAfter(">", inner).replace(Regex("<[^>]+>"), "")
+                inner.substringAfter(">", inner).replace(HTML_TAG, "")
                     .replace("&nbsp;", " ").replace("&amp;", "&").trim()
             }
             if (cells.isNotEmpty()) rows += cells

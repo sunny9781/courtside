@@ -52,7 +52,7 @@ enum Matcher {
     static func has(_ hay: [String], _ needle: [String], notFollowedBy: [String] = []) -> Bool {
         guard !needle.isEmpty, hay.count >= needle.count else { return false }
         for i in 0...(hay.count - needle.count) where hay[i] == needle[0] {
-            if Array(hay[i..<(i + needle.count)]) == needle {
+            if hay[i..<(i + needle.count)].elementsEqual(needle) {
                 let next = i + needle.count
                 if next < hay.count, notFollowedBy.contains(hay[next]) { continue }
                 return true

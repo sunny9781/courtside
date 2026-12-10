@@ -75,6 +75,12 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.68", date: "2026-12-10", time: "13:15", title: "Lighter schedules, faster matching & polish", changes: [
+            Change(text: "Lower memory use and faster stream matching on large playlists: the NBA broadcast schedule streams only today's dates instead of loading the whole season into memory, and matching avoids repeated allocations.", apps: android),
+            Change(text: "Faster stream matching and smoother Movies & TV Shows catalog loading; NFL RedZone no longer appears on future day tabs.", apps: all),
+            Change(text: "iPhone/iPad: hiding or unhiding a sport in Settings refreshes scores right away, and the iPad mini player stays visible on Movies and TV Shows.", apps: ios),
+            Change(text: "Mac: the pop-out player closes cleanly when Multiview starts, background progress timers pause behind full screen, notice banners don't clear early, and switching to a future day leaves Finished cleanly.", apps: mac),
+        ], titleApps: everywhere),
         Release(version: "3.67", date: "2026-12-10", time: "12:55", title: "Steadier playback, guide & Top Shelf fixes", changes: [
             Change(text: "Fixed a thread-safety crash risk when loading sports schedules and logging connections, and moved channel-list saving/loading off the main thread so large playlists don't hitch.", apps: all),
             Change(text: "Smarter guide updates no longer loop full downloads every 15 minutes on short-window guides, keep overlapping guide refreshes from clobbering each other, and hash account details in saved preferences.", apps: all),

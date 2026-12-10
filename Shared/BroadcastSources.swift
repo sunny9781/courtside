@@ -271,12 +271,12 @@ enum BroadcastSources {
         }
     }
 
+    private static let iso = Date.ISO8601FormatStyle()
+    private static let isoFrac = Date.ISO8601FormatStyle(includingFractionalSeconds: true)
+
     private static func date(_ value: Any?) -> Date? {
         guard let text = value as? String else { return nil }
-        let f = ISO8601DateFormatter()
-        if let d = f.date(from: text) { return d }
-        f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        return f.date(from: text)
+        return (try? iso.parse(text)) ?? (try? isoFrac.parse(text))
     }
 
     /// The sports day in Eastern time, ending at 5 AM, same as the ESPN schedule.

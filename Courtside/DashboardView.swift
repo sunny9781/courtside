@@ -53,7 +53,10 @@ struct DashboardView: View {
             HStack(spacing: 8) {
                 ForEach(Array(model.dayTabs.enumerated()), id: \.offset) { i, name in
                     let on = model.homeDay == i
-                    Button { model.showDay(i) } label: {
+                    Button {
+                        if i > 0 && selectedLeague == finishedLeagueID { selectedLeague = nil }
+                        model.showDay(i)
+                    } label: {
                         Text(name)
                             .font(.system(size: 13, weight: .semibold))
                             .foregroundStyle(on ? Theme.text : Theme.soft)

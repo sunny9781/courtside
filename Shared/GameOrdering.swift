@@ -150,7 +150,7 @@ extension Array where Element == StreamMatch {
 enum HomeFolds {
     /// While an NFL game is live, a RedZone card at the top of Football / NFL (2.41: opens a game screen).
     @MainActor static func redZone(model: AppModel, sport: Sport?) -> Game? {
-        guard sport == .football, model.games.contains(where: { $0.league.id == "nfl" && $0.state == .live }) else { return nil }
+        guard model.homeDay == 0, sport == .football, model.games.contains(where: { $0.league.id == "nfl" && $0.state == .live }) else { return nil }
         return model.redZoneGame
     }
 }

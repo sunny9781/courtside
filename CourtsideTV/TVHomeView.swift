@@ -461,7 +461,7 @@ struct TVGamesPane: View {
         case .league(let id): here = id == "nfl"
         case .finished: here = false
         }
-        guard here, model.games.contains(where: { $0.league.id == "nfl" && $0.state == .live }) else { return nil }
+        guard model.homeDay == 0, here, model.games.contains(where: { $0.league.id == "nfl" && $0.state == .live }) else { return nil }
         return model.redZoneGame
     }
 
@@ -603,7 +603,7 @@ struct TVGamesPane: View {
                 dayTabs
                 if let redZone {
                     // A slim bar across the whole row (2.42), above the cards.
-                    Button { nav.homePath.append(redZone.id) } label: {
+                    Button { nav.lockRail(); nav.homePath.append(redZone.id) } label: {
                         TVRedZoneBar(game: redZone, streams: model.mainStreams(redZone.id).count)
                     }
                     .buttonStyle(TVCardButtonStyle(vertical: 12))

@@ -317,7 +317,7 @@ struct PinnedInfo: View {
                         .font(.system(size: max(10, 11 * scale)))
                         .foregroundStyle(Theme.muted)
                         .fixedSize()
-                    TimelineView(.periodic(from: .now, by: 30)) { context in
+                    TimelineView(QuietSchedule(every: 30, paused: model.behindFullScreen)) { context in
                         let total = max(now.end.timeIntervalSince(now.start), 1)
                         ProgressView(value: min(max(context.date.timeIntervalSince(now.start) / total, 0), 1))
                             .progressViewStyle(.linear)
@@ -357,6 +357,7 @@ struct PopOutPlayer: View {
     }
     @EnvironmentObject var model: AppModel
     @ObservedObject private var controller = PlaybackController.shared
+    @ObservedObject private var multiview = Multiview.shared
     @Environment(\.dismissWindow) private var dismissWindow
     @State private var showInfo = true
 
@@ -405,5 +406,6 @@ struct PopOutPlayer: View {
         }
         .onChange(of: model.pinned == nil) { if model.pinned == nil { dismissWindow(id: Self.windowID) } }
         .onChange(of: model.nowPlaying != nil) { if model.nowPlaying != nil { dismissWindow(id: Self.windowID) } }
+        .onChange(of: multiview.active) { if multiview.active { dismissWindow(id: Self.windowID) } }
     }
 }

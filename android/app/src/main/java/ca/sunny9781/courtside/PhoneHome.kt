@@ -542,8 +542,7 @@ fun PhoneGame(model: AppModel, gameId: String) {
     // Opening a game plays its first stream that isn't 4K, unless one of its streams already plays.
     LaunchedEffect(gameId, all.isNotEmpty()) {
         if (pinnedHere || all.isEmpty()) return@LaunchedEffect
-        val main = StreamSections.build(all, game.league, measured = model.measuredQuality, fps = model.measuredFrameRate,
-            hdr = model.measuredHdr, audio = model.measuredAudio).sections.flatMap { it.streams }
+        val main = listing.sections.flatMap { it.streams }
         (main.firstOrNull { m ->
             !(m.is4K || m.quality == "4K" || model.measuredQuality[m.channel.id] == "4K" ||
                 Categories.isUHD(m.channel.name) || Categories.isUHD(m.channel.categoryName))
