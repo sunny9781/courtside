@@ -75,7 +75,7 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
-        Release(version: "3.65", date: "2026-12-09", time: "21:55", title: "A week ahead on Sports, steadier side menu", changes: [
+        Release(version: "3.65", date: "2026-12-09", time: "21:40", title: "A week ahead on Sports, steadier side menu", changes: [
             Change(text: "The day tabs on Sports now go six days ahead (Today, then the next six days), so you can see the week's games.", apps: everywhere),
             Change(text: "Opening a game from its score card, or going back to the scores, no longer flashes the side menu open for a moment.", apps: tvAndroid),
         ]),
