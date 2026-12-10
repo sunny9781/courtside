@@ -1078,7 +1078,7 @@ private fun SportList(model: AppModel, targets: FocusTargets, compact: Boolean, 
                 }
             }
             if (live4KCount > 0) {
-                SportRow(targets, "4k", Icons.Filled.FourK, "4K", live4KCount, live4KCount, "",
+                SportRow(targets, "4k", Icons.Filled.HighQuality, "4K", live4KCount, live4KCount, "",
                     compact, selected = model.homeSelection == HomeSelection.Live4K,
                     onFocus = { if (model.homeSelection != HomeSelection.Live4K) choose(HomeSelection.Live4K, false) else settle.cancel() }) {
                     if (model.homeSelection != HomeSelection.Live4K) choose(HomeSelection.Live4K, true)

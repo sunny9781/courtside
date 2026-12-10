@@ -183,7 +183,7 @@ private fun TabletSportSidebar(model: AppModel, sport: Sport?) {
                     model.homeSelection = HomeSelection.Live4K
                 }.padding(horizontal = 10.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Icon(Icons.Filled.FourK, null, tint = if (on) Theme.accent else Theme.soft, modifier = Modifier.size(22.dp))
+                Icon(Icons.Filled.HighQuality, null, tint = if (on) Theme.accent else Theme.soft, modifier = Modifier.size(22.dp))
                 Column(Modifier.weight(1f)) {
                     Label("4K", size = 15.sp, weight = FontWeight.SemiBold)
                     Label("$live4KCount live", size = 12.sp, color = Theme.muted)
@@ -486,7 +486,7 @@ private fun HomeBottomBar(model: AppModel, sport: Sport?) {
             if (live4KCount > 0) TouchChip(selection == HomeSelection.Live4K, onClick = {
                 model.pickedSport = true; model.homeSelection = HomeSelection.Live4K
             }) { color ->
-                Icon(Icons.Filled.FourK, "4K", tint = color, modifier = Modifier.size(20.dp))
+                Icon(Icons.Filled.HighQuality, "4K", tint = color, modifier = Modifier.size(20.dp))
                 Badge("$live4KCount", fill = Theme.accent, color = Theme.onAccent)
             }
             val liveCount = model.liveGameCount
