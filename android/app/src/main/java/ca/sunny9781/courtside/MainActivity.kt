@@ -51,6 +51,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         shot(intent)
         Device.detect(this)
+        // 3.63: keeps the guide fresh while the app is closed.
+        GuideWorker.schedule(applicationContext)
         if (Device.tv) {
             requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
         } else {
@@ -254,12 +256,14 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
+        GuideRefresh.appInFront = true
         model.cameBack()
     }
 
     override fun onStop() {
         super.onStop()
         model.onScreen = false
+        GuideRefresh.appInFront = false
         // A film pauses where it is (3.1), and carries on from there when you come back.
         VodNow.pauseAndSave?.invoke()
         // Multiview's second tile stops too (2.30).

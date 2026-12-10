@@ -486,6 +486,8 @@ struct GuideView: View {
                                     .id(ch.id)
                             }
                         }
+                        // 3.63: channels with nothing on now get their next programmes straight from the provider.
+                        .task(id: model.gapKey(list)) { await model.fillGuideGapsSoon(list) }
                         .overlay(alignment: .topLeading) {
                             // Only while now is in view.
                             GuideNowLine(scrub: scrub, x: x(now, windowStart), area: area, slotWidth: slotWidth)

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Clutch Alert (3.63, Sunny): a small banner in a corner while you watch, when another game in a favourite sport is
+/// Clutch Alert (3.64, Sunny): a small banner in a corner while you watch, when another game in a favourite sport is
 /// close near the end. It goes by itself after 20 seconds (AppModel.checkClutch). Apple TV: the remote's centre
 /// button switches to it in full screen (TVPlayerView); on a page it only tells you. iPhone/iPad and Mac: Watch, or ✕.
 struct ClutchBanner: View {

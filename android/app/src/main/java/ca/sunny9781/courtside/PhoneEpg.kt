@@ -70,6 +70,12 @@ fun PhoneEpg(model: AppModel) {
                     model.categories.sortedWith { a, b -> NaturalOrder.compare(a.name, b.name) }
                         .map { CategoryGrouping.Node(it.id, it.name, emptyList(), listOf(it)) }
                 } }
+                // 3.63: channels with nothing on now get their next programmes from the provider.
+                LaunchedEffect(catList, model.guide) {
+                    if (catList.isEmpty()) return@LaunchedEffect
+                    delay(600)
+                    model.fillGuideGaps(catList)
+                }
                 if (id != null && !searching) PageHeader(title(model, id)) { PhoneUi.epgPath = path.dropLast(1) }
                 if (id != null && id.startsWith("cat:") && landscape && !searching) {
                     val list = catList

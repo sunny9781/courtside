@@ -157,7 +157,7 @@ struct IOSGamesList: View {
         ScrollView {
             // "Updated" lives in Settings; pull down to refresh.
             VStack(alignment: .leading, spacing: 22) {
-                // 3.63 (Sunny): Today and the next two days, above the scores.
+                // 3.64 (Sunny): Today and the next two days, above the scores.
                 IOSDayTabs()
                 // iPhone: sports and leagues are at the bottom, in easy reach of the thumb. iPad: leagues stay here.
                 if !showsSportChips, let sport = nav.selectedSport, hasChips(sport) { leagueChips(sport) }
@@ -445,7 +445,7 @@ struct IOSGamesList: View {
 }
 
 /// A game card: status and stream count on top, then both teams with logos and scores.
-/// A score card that opens its game; on a later day (3.63) it only says when the game starts.
+/// A score card that opens its game; on a later day (3.64) it only says when the game starts.
 struct IOSCardLink<Label: View>: View {
     @EnvironmentObject var model: AppModel
     let game: Game
@@ -460,7 +460,7 @@ struct IOSCardLink<Label: View>: View {
     }
 }
 
-/// 3.63 (Sunny): Today, then the next two days ("Thu 10th"), above the scores.
+/// 3.64 (Sunny): Today, then the next two days ("Thu 10th"), above the scores.
 struct IOSDayTabs: View {
     @EnvironmentObject var model: AppModel
 

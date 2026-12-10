@@ -25,7 +25,7 @@ struct DashboardView: View {
                 } else if let sport = selectedSport {
                     // Like the Apple TV: sports down the left, the sport's leagues across the top.
                     VStack(spacing: 0) {
-                        // 3.63 (Sunny): Today and the next two days, above the scores.
+                        // 3.64 (Sunny): Today and the next two days, above the scores.
                         dayTabs
                         if model.leagues(for: sport).count > 1 || model.games(for: sport).contains(where: { $0.state == .finished }) {
                             leagueChips(sport)
@@ -47,7 +47,7 @@ struct DashboardView: View {
         .onChange(of: model.games.count) { pickStartingSport() }
     }
 
-    /// 3.63 (Sunny): Today, then the next two days ("Thu 10th").
+    /// 3.64 (Sunny): Today, then the next two days ("Thu 10th").
     private var dayTabs: some View {
         HStack(spacing: 8) {
             ForEach(Array(model.dayTabs.enumerated()), id: \.offset) { i, name in

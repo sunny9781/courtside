@@ -386,7 +386,7 @@ fun Shell(model: AppModel) {
         if (!full && !multi) NavRail(model)
         if (multi && !full) MultiviewScreen(model)
         model.nowPlaying?.let { FullScreenPlayer(model, it) }
-        // Clutch Alert (3.63): top right, over full screen or the page (not over multiview or a film).
+        // Clutch Alert (3.64): top right, over full screen or the page (not over multiview or a film).
         if (!multi && model.vod.playing == null) ClutchBanner(model, tv = true, fullScreen = full,
             modifier = Modifier.align(Alignment.TopEnd).padding(top = 24.dp, end = 30.dp))
         // The movie player (3.1) covers everything while a film or episode plays.
@@ -787,7 +787,7 @@ fun FullScreenPlayer(model: AppModel, item: NowPlaying) {
                         Playback.togglePause(); poke++; true
                     }
                     KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> {
-                        // 3.63: while the Clutch Alert banner shows, OK switches to that game.
+                        // 3.64: while the Clutch Alert banner shows, OK switches to that game.
                         if (!showDetails && model.clutch != null) { model.watchClutch(); poke++; return@onKeyEvent true }
                         if (showDetails) {
                             // The strip is showing: reconnect, clear the list (the bin), or play the picked stream.
@@ -1229,7 +1229,7 @@ private fun GamesPane(model: AppModel, targets: FocusTargets, onOpen: (String) -
         }
     }
     Column(Modifier.fillMaxHeight()) {
-    // 3.63 (Sunny): Today and the next two days, above the scores. Click to switch (moving over them doesn't).
+    // 3.64 (Sunny): Today and the next two days, above the scores. Click to switch (moving over them doesn't).
     DayTabs(model)
     LazyColumn(Modifier.weight(1f), state = model.homeList, verticalArrangement = Arrangement.spacedBy(2.dp),
         contentPadding = PaddingValues(top = 6.dp, bottom = 6.dp + barInset(model))) {
@@ -1276,11 +1276,11 @@ private fun GamesPane(model: AppModel, targets: FocusTargets, onOpen: (String) -
 
 private val CARD_MIN_WIDTH = 200.dp
 
-/** A game on a later day (3.63): when it starts; its streams are found on the day. */
+/** A game on a later day (3.64): when it starts; its streams are found on the day. */
 fun laterNotice(model: AppModel, game: Game): String =
     "${game.title} starts ${model.dayTabs()[model.homeDay]} at ${game.start?.let { clockTime(it) } ?: game.statusText}. Its streams show up on the day."
 
-/** 3.63 (Sunny): Today, then the next two days ("Thu 10th"), above the scores on Sports. */
+/** 3.64 (Sunny): Today, then the next two days ("Thu 10th"), above the scores on Sports. */
 @Composable
 private fun DayTabs(model: AppModel) {
     val tabs = model.dayTabs()
@@ -1324,7 +1324,7 @@ private fun GameCard(game: Game, streams: Int, has4K: Boolean, later: Boolean = 
                     color = if (focused) Theme.bg else if (game.state == GameState.LIVE) Theme.accent else Theme.muted,
                     modifier = Modifier.weight(1f))
                 if (has4K) Badge("4K", fill = Theme.accent, color = Theme.onAccent)
-                // A later day (3.63): no streams yet, so no count.
+                // A later day (3.64): no streams yet, so no count.
                 if (!later) Label(if (streams == 0) "None" else "$streams", size = 11.sp, weight = FontWeight.SemiBold,
                     color = if (streams == 0 && !focused) Theme.losing else if (focused) Theme.bg else Theme.muted)
                 if (!later && streams > 0) Icon(Icons.Filled.LiveTv, null, tint = if (focused) Theme.bg else Theme.muted,

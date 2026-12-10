@@ -45,7 +45,7 @@ struct ScheduleClient {
         try await leagueSchedule(league, now: now).games
     }
 
-    // MARK: Later days (3.63, Sunny: day tabs on Sports)
+    // MARK: Later days (3.64, Sunny: day tabs on Sports)
 
     private static var eastern: Calendar {
         var cal = Calendar(identifier: .gregorian)
@@ -81,7 +81,7 @@ struct ScheduleClient {
     /// Each later day's games by "league|day", kept 30 minutes (only start times until the day comes).
     @MainActor private static var later: [String: (at: Date, games: [Game])] = [:]
 
-    /// 3.63: every league's games on a later sports day. Cricket only has today's feed, so it's left out.
+    /// 3.64: every league's games on a later sports day. Cricket only has today's feed, so it's left out.
     @MainActor
     func games(on day: String, for leagues: [League], now: Date = Date()) async -> [Game] {
         var results: [Game] = []

@@ -235,7 +235,7 @@ private fun PlaybackSettings(model: AppModel) {
         Divider()
         Toggle("Switch to the next stream when one stalls", s.autoSwitch) { s.autoSwitch = it }
         Divider()
-        // 3.63: Clutch Alert.
+        // 3.64: Clutch Alert.
         Toggle("Clutch Alert", s.clutchAlert, detail = "A banner while you watch when another game in a favourite sport (NBA and NFL if none) is close near the end. Tap Watch to switch.") { s.clutchAlert = it }
         Divider()
         // 3.40: multiview on phones and tablets.
@@ -350,7 +350,7 @@ private fun HiddenSection(model: AppModel) {
             }
         }
     }
-    // 3.63 (Sunny): turning it on asks for the parental PIN (0000 until changed).
+    // 3.64 (Sunny): turning it on asks for the parental PIN (0000 until changed).
     var pinStep by remember { mutableStateOf<PinStep?>(null) }
     ParentalPinFlow(model, pinStep) { pinStep = it }
     Group("Adult content", footer = "Off: adult categories and channels stay out of Live TV, game streams, search, Movies and TV Shows. On: they show, after the parental PIN (0000 until you change it).") {

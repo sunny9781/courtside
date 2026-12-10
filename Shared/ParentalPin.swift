@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 3.63 (Sunny): which parental PIN question is showing. `unlock` turns Adult content on once the PIN is right;
+/// 3.64 (Sunny): which parental PIN question is showing. `unlock` turns Adult content on once the PIN is right;
 /// `checkOld` then `new` changes it. The PIN is 0000 until changed (Prefs.pin).
 enum PinStep { case unlock, checkOld, new }
 

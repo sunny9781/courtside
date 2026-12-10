@@ -31,7 +31,7 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 
 /**
- * 3.63 (Sunny): the parental PIN (0000 until it's changed). Turning Adult content on asks for it; Change PIN asks
+ * 3.64 (Sunny): the parental PIN (0000 until it's changed). Turning Adult content on asks for it; Change PIN asks
  * for the current one, then the new one. A number pad that works with the remote (or its number keys) and by touch.
  */
 @Composable

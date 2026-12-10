@@ -407,7 +407,7 @@ enum Flex {
     }
 }
 
-/// Clutch Alert (3.63, Sunny): a live game that's close near the end, worth switching to. "Near the end" comes from
+/// Clutch Alert (3.64, Sunny): a live game that's close near the end, worth switching to. "Near the end" comes from
 /// Game.progress (1 = end of regulation, over 1 = overtime); "close" is a margin one or two scores can cover.
 /// The same numbers as Android's `Clutch`.
 enum Clutch {

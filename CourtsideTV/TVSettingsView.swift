@@ -6,7 +6,7 @@ struct TVSettingsView: View {
     @EnvironmentObject var nav: TVNav
     @AppStorage(Prefs.autoSwitch) private var autoSwitch = false
     @AppStorage(Prefs.clutchAlert) private var clutchAlert = true
-    /// 3.63: the parental PIN question showing, if any.
+    /// 3.64: the parental PIN question showing, if any.
     @State private var pinStep: PinStep?
     @AppStorage(Prefs.fullScreenOnPick) private var fullScreenOnPick = true
     @AppStorage(Prefs.matchFrameRate) private var matchFrameRate = true
@@ -406,7 +406,7 @@ struct TVSettingsView: View {
     /// 3.26: Settings › Hidden › Adult content (3.37: on = shown, off = hidden; the pref still says "hide");
     /// the lists are filtered again when it changes.
     private var adultBinding: Binding<Bool> {
-        // 3.63: turning it on asks for the parental PIN first.
+        // 3.64: turning it on asks for the parental PIN first.
         Binding(get: { !hideAdultContent }, set: { on in
             if on { pinStep = .unlock } else { hideAdultContent = true; model.adultContentChanged() }
         })

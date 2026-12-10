@@ -36,12 +36,12 @@ final class AppModel: ObservableObject {
     @Published var games: [Game] = [] { didSet { gamesByLeague = Dictionary(grouping: games, by: \.league.id) } }
     /// 3.37: `games` by league, kept with it, so Home's sections don't filter every game once per league per redraw.
     private(set) var gamesByLeague: [String: [Game]] = [:]
-    /// Home's games for a league: today's, or a later day's when a day tab is picked (3.63).
+    /// Home's games for a league: today's, or a later day's when a day tab is picked (3.64).
     func games(inLeague id: String) -> [Game] {
         homeDay == 0 ? gamesByLeague[id] ?? [] : (dayGames[homeDay] ?? []).filter { $0.league.id == id }
     }
 
-    // MARK: Day tabs (3.63, Sunny)
+    // MARK: Day tabs (3.64, Sunny)
 
     /// Sports' day tabs: 0 = today (the live list), 1 and 2 = the next two sports days (start times only, no streams).
     @Published private(set) var homeDay = 0
@@ -73,7 +73,7 @@ final class AppModel: ObservableObject {
         return "\(game.title) starts \(dayTabs[homeDay]) at \(time). Its streams show up on the day."
     }
 
-    // MARK: Clutch Alert (3.63, Sunny)
+    // MARK: Clutch Alert (3.64, Sunny)
 
     /// A close game near its end, shown as a small banner while you watch another stream; nil = no banner.
     @Published private(set) var clutch: Game?
@@ -481,6 +481,7 @@ final class AppModel: ObservableObject {
         try? FileManager.default.removeItem(at: Self.guideFile)
         try? FileManager.default.removeItem(at: Self.savedGuideFile)
         try? FileManager.default.removeItem(at: Self.channelsFile)
+        GuideRefresh.clear()
         savedAt = nil
         account = nil
         categories = []
@@ -545,18 +546,23 @@ final class AppModel: ObservableObject {
         (date ?? .distantPast) < Self.lastUpdateSlot(before: now)
     }
 
-    /// When most channels' guide runs out: the median of their last programme's end.
+    /// When most channels' guide runs out (GuideRefresh.end), worked out once per guide rather than every minute.
+    private var guideEndCache: (count: Int, updated: Date?, end: Date?)?
     private var guideEnd: Date? {
-        let ends = guide.values.compactMap { $0.last?.end }.sorted()
-        return ends.isEmpty ? nil : ends[ends.count / 2]
+        if let c = guideEndCache, c.count == guide.count, c.updated == guideUpdated { return c.end }
+        let end = GuideRefresh.end(of: guide)
+        guideEndCache = (guide.count, guideUpdated, end)
+        return end
     }
 
-    /// The guide is due: none yet, older than Settings › Updates, or within an hour of running out.
-    private func guideDue(_ now: Date = Date()) -> Bool {
-        if guide.isEmpty { return true }
-        if dueSince(guideUpdated, now) { return true }
-        if let end = guideEnd, now >= end.addingTimeInterval(-3600) { return true }
-        return false
+    /// Nothing plays (3.63): a guide download that's coming up soon can happen now, quietly.
+    private var idle: Bool { !streamOpen && !Multiview.shared.active && VodStore.shared.playing == nil }
+
+    /// 3.63: what the guide needs now (see GuideRefresh): nothing, a "has it changed?" check, or a download.
+    private func guideAction(_ now: Date = Date()) -> GuideRefresh.Action {
+        guard let creds = credentials else { return .none }
+        return GuideRefresh.action(creds: creds, guideEnd: guideEnd, empty: guide.isEmpty, savedAt: guideUpdated,
+                                   idle: idle, now: now)
     }
 
     /// The last download the minute check started, so one that fails is tried again in 15 minutes, not every minute.
@@ -573,10 +579,12 @@ final class AppModel: ObservableObject {
         if dueSince(savedAt, now) {
             lastAutoRefresh = now
             Task { await self.checkChannels() }
-        } else if guideDue(now) {
+        } else {
+            let action = guideAction(now)
+            guard action != .none else { return }
             lastAutoRefresh = now
             guideTask?.cancel()
-            guideTask = Task { await self.loadGuide(download: true) }
+            guideTask = Task { await self.loadGuide(download: true, onlyIfChanged: action == .check) }
         }
     }
 
@@ -601,9 +609,10 @@ final class AppModel: ObservableObject {
             } else {
                 ConnLog.add("Channel list unchanged")
             }
-            if guideDue() {
+            let action = guideAction()
+            if action != .none {
                 guideTask?.cancel()
-                guideTask = Task { await self.loadGuide(download: true) }
+                guideTask = Task { await self.loadGuide(download: true, onlyIfChanged: action == .check) }
             } else if changed {
                 await rematch(timed: true)
             }
@@ -864,8 +873,9 @@ final class AppModel: ObservableObject {
             // One is already under way or waiting for the stream to stop.
         } else {
             guideTask?.cancel()
-            let download = force || guideDue()
-            guideTask = Task { await loadGuide(download: download) }
+            // 3.63: checked on every open: a download when the guide runs low, else an hourly "changed?" check.
+            let action: GuideRefresh.Action = force ? .download : guideAction()
+            guideTask = Task { await loadGuide(download: action != .none, onlyIfChanged: action == .check) }
         }
         startScoreUpdates()
         startAccountUpdates()
@@ -1103,7 +1113,7 @@ final class AppModel: ObservableObject {
         return sport.leagues.filter { !hidden.contains($0.id) }
     }
 
-    /// Home's games for a sport: today's, or a later day's when a day tab is picked (3.63).
+    /// Home's games for a sport: today's, or a later day's when a day tab is picked (3.64).
     func games(for sport: Sport) -> [Game] {
         (homeDay == 0 ? games : dayGames[homeDay] ?? []).filter { $0.league.sport == sport }
     }
@@ -1136,11 +1146,11 @@ final class AppModel: ObservableObject {
         let programmes: [String: [Programme]]
     }
 
-    /// From an hour ago to what Settings shows ahead, and at least until 3 hours after the next download is due
-    /// (Settings › Updates, at least 3 hours), so the EPG never goes blank before the next download (2.44).
+    /// From an hour ago to what Settings shows ahead, and at least 12 hours (3.63, GuideRefresh.ahead): a new guide
+    /// downloads when under 3 hours are left, so the EPG never goes blank before it.
     private var guideWindow: (from: Date, to: Date) {
         let hours = Double(max(UserDefaults.standard.integer(forKey: Prefs.guideHours), 2))
-        let ahead = max(hours * 3600, max(refreshInterval, 3 * 3600) + 3 * 3600)
+        let ahead = max(hours * 3600, GuideRefresh.ahead)
         return (Date().addingTimeInterval(-3600), Date().addingTimeInterval(ahead))
     }
 
@@ -1199,7 +1209,8 @@ final class AppModel: ObservableObject {
     }
 
     /// Shows the saved guide instantly, and downloads a fresh one when asked or when there's no saved guide.
-    func loadGuide(download: Bool = true) async {
+    /// `onlyIfChanged` (3.63): asks the provider first and downloads nothing when its guide file hasn't changed.
+    func loadGuide(download: Bool = true, onlyIfChanged: Bool = false) async {
         guard let creds = credentials else { return }
         let wanted = Set(channels.map(\.epgID).filter { !$0.isEmpty })
         guard !wanted.isEmpty else {
@@ -1213,13 +1224,17 @@ final class AppModel: ObservableObject {
         let (from, to) = guideWindow
         let end = savedGuideEnd
         let file = Self.guideFile
-        guideStatus = "Updating the guide…"
-        ConnLog.add("Downloading the guide")
-        guideDownloading = true
+        // A check that finds nothing new shows nothing (it's one small request).
+        let meta = GuideRefresh.meta(for: creds)
+        let conditional = onlyIfChanged && (meta?.canCheck ?? false)
+        if !conditional { guideStatus = "Updating the guide…" }
+        ConnLog.add(conditional ? "Checking whether the guide changed" : "Downloading the guide")
+        guideDownloading = !conditional
+        guideFetching = true
         guideProgress = nil
         guideMegabytes = 0
         guideReading = false
-        defer { guideDownloading = false; guideReading = false }
+        defer { guideFetching = false; guideDownloading = false; guideReading = false }
         do {
             // 3.44: a Stalker portal's guide is its own (get_epg_info), not an XMLTV file.
             if creds.isStalker {
@@ -1230,15 +1245,18 @@ final class AppModel: ObservableObject {
                     return Self.trimmed(all, wanted: wanted, from: from, to: to)
                 }.value
                 ConnLog.add("Finished the guide")
-                guide = fresh
+                GuideRefresh.downloaded(creds, etag: nil, lastModified: nil)
                 guideUpdated = Date()
                 guideStatus = fresh.isEmpty ? "The portal didn't send a guide for these channels." : nil
-                await rematch(timed: true)
+                await publishGuide(fresh)
                 return
             }
-            try await XtreamClient(creds: creds).downloadGuide(to: file) { read, total in
+            let validators = try await XtreamClient(creds: creds).downloadGuide(
+                to: file, etag: conditional ? meta?.etag : nil, lastModified: conditional ? meta?.lastModified : nil
+            ) { read, total in
                 Task { @MainActor [weak self] in
                     guard let self else { return }
+                    if read > 0, self.guideFetching, !self.guideDownloading { self.guideDownloading = true; self.guideStatus = "Updating the guide…" }
                     // Every chunk reports here: only a new whole MB or percent redraws (was every chunk, every view).
                     let mb = Int(read / 1_048_576)
                     let p: Double? = total > 0 ? (min(1, Double(read) / Double(total)) * 100).rounded(.down) / 100 : nil
@@ -1246,6 +1264,14 @@ final class AppModel: ObservableObject {
                     if p != self.guideProgress { self.guideProgress = p }
                 }
             }
+            guard let validators else {
+                // 304: the provider's guide hasn't changed since the last download.
+                ConnLog.add("Guide unchanged on the provider: nothing downloaded")
+                GuideRefresh.checked(creds, savedAt: guideUpdated)
+                guideStatus = nil
+                return
+            }
+            guideDownloading = true
             guideReading = true
             ConnLog.add("Downloaded the guide; reading it")
             let fresh = try await Task.detached(priority: .utility) { () throws -> [String: [Programme]] in
@@ -1255,15 +1281,94 @@ final class AppModel: ObservableObject {
                 return Self.trimmed(all, wanted: wanted, from: from, to: to)
             }.value
             ConnLog.add("Finished the guide")
-            guide = fresh
+            GuideRefresh.downloaded(creds, etag: validators.etag, lastModified: validators.lastModified)
             guideUpdated = Date()
             guideStatus = nil
-            await rematch(timed: true)
+            await publishGuide(fresh)
         } catch {
             if !Task.isCancelled {
                 guideStatus = "Couldn't update the guide. \(error.localizedDescription)"
             }
         }
+    }
+
+    /// 3.63: a new guide only goes on screen when it differs from the one there (an unchanged one redraws and rematches
+    /// nothing). Channels filled in from the provider (fillGuideGaps) are asked again later.
+    private func publishGuide(_ fresh: [String: [Programme]]) async {
+        guard fresh != guide else {
+            ConnLog.add("Guide downloaded: no changes")
+            return
+        }
+        guide = fresh
+        gapTried = [:]
+        await rematch(timed: true)
+    }
+
+    /// 3.63: channels already asked about (epg id → when), so one the provider has nothing for isn't asked again for
+    /// half an hour.
+    private var gapTried: [String: Date] = [:]
+    /// A guide request is under way (a "changed?" check shows no progress until data actually arrives).
+    private var guideFetching = false
+    private var gapTask: Task<Void, Never>?
+
+    /// 3.63: channels on screen with nothing on now in the guide file get their next few programmes straight from the
+    /// provider (Xtream's short EPG), two at a time. Not for M3U playlists or portals (no such call).
+    func fillGuideGaps(_ list: [Channel]) {
+        guard let creds = credentials, !creds.isM3U, !creds.isStalker, !DemoData.isOn,
+              gapTask == nil, !guideDownloading else { return }
+        let now = Date()
+        var seen = Set<String>()
+        var todo: [Channel] = []
+        for c in list where !c.epgID.isEmpty && !seen.contains(c.epgID) {
+            seen.insert(c.epgID)
+            if guide[c.epgID]?.on(now) != nil { continue }
+            if let t = gapTried[c.epgID], now.timeIntervalSince(t) < 30 * 60 { continue }
+            todo.append(c)
+            if todo.count == 24 { break }
+        }
+        guard !todo.isEmpty else { return }
+        for c in todo { gapTried[c.epgID] = now }
+        gapTask = Task { [weak self] in
+            let client = XtreamClient(creds: creds)
+            var found: [String: [Programme]] = [:]
+            var i = 0
+            while i < todo.count {
+                let pair = Array(todo[i..<min(i + 2, todo.count)])
+                i += 2
+                await withTaskGroup(of: (String, [Programme]).self) { group in
+                    for c in pair {
+                        group.addTask { (c.epgID, (try? await client.shortGuide(streamID: c.id)) ?? []) }
+                    }
+                    for await (id, progs) in group {
+                        let upcoming = progs.filter { $0.end > now }
+                        if !upcoming.isEmpty { found[id] = upcoming }
+                    }
+                }
+            }
+            guard let self else { return }
+            self.gapTask = nil
+            guard !found.isEmpty, self.credentials == creds else { return }
+            var g = self.guide
+            for (id, fresh) in found {
+                var seenStart = Set<Date>()
+                g[id] = ((g[id] ?? []) + fresh).filter { seenStart.insert($0.start).inserted }.sorted { $0.start < $1.start }
+            }
+            self.guide = g
+            ConnLog.add("Filled in the guide for \(found.count) of \(todo.count) channels from the provider")
+            await self.rematch()
+        }
+    }
+
+    /// What a list's gap filling is keyed on: its channels and the guide download it's measured against.
+    func gapKey(_ list: [Channel]) -> String {
+        "\(list.count)-\(list.first?.id ?? 0)-\(list.last?.id ?? 0)-\(guideUpdated?.timeIntervalSince1970 ?? 0)"
+    }
+
+    /// Fills the gaps in `list` once the view has settled on it (moving through categories doesn't ask for each).
+    func fillGuideGapsSoon(_ list: [Channel]) async {
+        try? await Task.sleep(for: .milliseconds(600))
+        guard !Task.isCancelled else { return }
+        fillGuideGaps(list)
     }
 
     // MARK: Playback

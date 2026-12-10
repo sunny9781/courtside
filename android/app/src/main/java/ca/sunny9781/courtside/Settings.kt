@@ -48,11 +48,11 @@ class Settings(context: Context) {
     var fullScreenOnPick by Flag("fullScreenOnPick", true)
     var matchFrameRate by Flag("matchFrameRate", true)
     /**
-     * 3.63 Clutch Alert (Sunny): while you watch, a small banner when another game in a favourite sport is close near
+     * 3.64 Clutch Alert (Sunny): while you watch, a small banner when another game in a favourite sport is close near
      * the end, with a way to switch to it.
      */
     var clutchAlert by Flag("clutchAlert", true)
-    /** 3.63 (Sunny): the parental PIN that turning Adult content on asks for. Empty = the default, 0000. */
+    /** 3.64 (Sunny): the parental PIN that turning Adult content on asks for. Empty = the default, 0000. */
     private var parentalPinSaved by Words("parentalPin")
     var parentalPin: String
         get() = parentalPinSaved.ifEmpty { "0000" }

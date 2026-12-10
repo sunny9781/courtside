@@ -24,7 +24,7 @@ import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Icon
 
 /**
- * Clutch Alert (3.63, Sunny): a small banner in a corner while you watch, when another game in a favourite sport is
+ * Clutch Alert (3.64, Sunny): a small banner in a corner while you watch, when another game in a favourite sport is
  * close near the end. Not in the way: it goes by itself after 20 seconds. TV full screen: OK switches to that game
  * (the remote's OK otherwise opens the recent-streams strip). Phones: Watch, or ✕.
  * On a TV page with the mini player, it only tells you (the game is on Sports).

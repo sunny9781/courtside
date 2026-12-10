@@ -317,7 +317,7 @@ private fun Hidden(model: AppModel) {
     val cats = model.hiddenCategoryNames()
     val chans = model.hiddenChannelNames()
     val vodCats = model.vod.hidden.entries.sortedBy { it.value.lowercase() }
-    // 3.63 (Sunny): turning it on asks for the parental PIN (0000 until changed).
+    // 3.64 (Sunny): turning it on asks for the parental PIN (0000 until changed).
     var pinStep by remember { mutableStateOf<PinStep?>(null) }
     ParentalPinFlow(model, pinStep) { pinStep = it }
     Toggle("Adult content", "Off (the default) leaves adult categories and channels out of Live TV, game streams, search, Movies and TV Shows. On shows them, after the parental PIN.",

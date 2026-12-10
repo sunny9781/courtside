@@ -39,10 +39,10 @@ enum Prefs {
     static let multiviewSelect = "multiviewSelect" // Apple TV multiview, Select on a tile: "big" (make big + sound) | "sound"
     static let vodTab = "vodTab"                 // 3.35: Movies and TV Shows tabs (when the account has them); default on
     static let vodGrouped = "vodGrouped"         // 3.35: Movies / TV Shows categories in folders (Group Categories); default on
-    static let clutchAlert = "clutchAlert"       // 3.63: Clutch Alert banner while watching; default on
-    static let parentalPin = "parentalPin"       // 3.63: asked for when Adult content is turned on; "0000" until changed
+    static let clutchAlert = "clutchAlert"       // 3.64: Clutch Alert banner while watching; default on
+    static let parentalPin = "parentalPin"       // 3.64: asked for when Adult content is turned on; "0000" until changed
 
-    /// 3.63: the parental PIN (0000 until changed).
+    /// 3.64: the parental PIN (0000 until changed).
     static var pin: String {
         let saved = UserDefaults.standard.string(forKey: parentalPin) ?? ""
         return saved.isEmpty ? "0000" : saved

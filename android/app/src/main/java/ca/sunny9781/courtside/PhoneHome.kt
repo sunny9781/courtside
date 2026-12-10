@@ -434,12 +434,12 @@ private fun HomeBottomBar(model: AppModel, sport: Sport?) {
     }
 }
 
-/** A card on a later day (3.63) only says when it starts; today's open their game. */
+/** A card on a later day (3.64) only says when it starts; today's open their game. */
 private fun openCard(model: AppModel, game: Game) {
     if (model.homeDay > 0) model.notice = laterNotice(model, game) else model.openGameId = game.id
 }
 
-/** 3.63 (Sunny): Today, then the next two days ("Thu 10th"), above the scores. */
+/** 3.64 (Sunny): Today, then the next two days ("Thu 10th"), above the scores. */
 @Composable
 private fun PhoneDayTabs(model: AppModel) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
@@ -475,7 +475,7 @@ private fun PhoneGameCard(model: AppModel, game: Game, modifier: Modifier, onCli
             Label(cardHeader(game), size = 11.sp, weight = FontWeight.Bold,
                 color = if (game.state == GameState.LIVE) Theme.accent else Theme.soft, modifier = Modifier.weight(1f))
             if (main.any { it.is4K }) Badge("4K", fill = Theme.accent, color = Theme.onAccent)
-            // A later day (3.63): no streams yet, so no count.
+            // A later day (3.64): no streams yet, so no count.
             if (later) Unit
             else if (main.isEmpty()) Label("None", size = 11.sp, color = Theme.losing)
             else {

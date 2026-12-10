@@ -61,7 +61,7 @@ object Espn {
         }
 
     /**
-     * 3.63 (Sunny): the sports day `offset` days after today's ("yyyyMMdd", Eastern), for the day tabs on Sports.
+     * 3.64 (Sunny): the sports day `offset` days after today's ("yyyyMMdd", Eastern), for the day tabs on Sports.
      * Counted on the calendar from today's sports day, so it stays right across a clock change.
      */
     fun dayAfter(offset: Int, now: Long = System.currentTimeMillis()): String {
@@ -87,7 +87,7 @@ object Espn {
     private val later = java.util.concurrent.ConcurrentHashMap<String, Pair<Long, List<Game>>>()
 
     /**
-     * 3.63: every league's games on a later sports day (`day`, "yyyyMMdd"). Cricket only has today's feed, so it's
+     * 3.64: every league's games on a later sports day (`day`, "yyyyMMdd"). Cricket only has today's feed, so it's
      * left out. A league that fails is skipped.
      */
     suspend fun scheduleOn(day: String, leagues: List<League>, now: Long = System.currentTimeMillis()): List<Game> =

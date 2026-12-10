@@ -199,7 +199,7 @@ struct TVShell: View {
                     .transition(.opacity)
                     .zIndex(1)
             }
-            // Clutch Alert (3.63) on a page with the mini player (full screen draws its own, with the select hint).
+            // Clutch Alert (3.64) on a page with the mini player (full screen draws its own, with the select hint).
             if model.nowPlaying == nil && !multiview.active && vod.playing == nil {
                 ClutchBanner()
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)

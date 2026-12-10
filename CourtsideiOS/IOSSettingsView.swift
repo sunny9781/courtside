@@ -4,7 +4,7 @@ struct IOSSettingsView: View {
     @EnvironmentObject var model: AppModel
     @AppStorage(Prefs.autoSwitch) private var autoSwitch = false
     @AppStorage(Prefs.clutchAlert) private var clutchAlert = true
-    /// 3.63: the parental PIN question showing, if any.
+    /// 3.64: the parental PIN question showing, if any.
     @State private var pinStep: PinStep?
     @AppStorage(Prefs.fullScreenOnPick) private var fullScreenOnPick = true
     @AppStorage(Prefs.statsOverlay) private var statsOverlay = false
@@ -52,7 +52,7 @@ struct IOSSettingsView: View {
     /// 3.26: Settings › Hidden › Adult content (3.37: on = shown, off = hidden; the pref still says "hide");
     /// the lists are filtered again when it changes.
     private var adultBinding: Binding<Bool> {
-        // 3.63: turning it on asks for the parental PIN first.
+        // 3.64: turning it on asks for the parental PIN first.
         Binding(get: { !hideAdultContent }, set: { on in
             if on { pinStep = .unlock } else { hideAdultContent = true; model.adultContentChanged() }
         })
@@ -113,7 +113,7 @@ struct IOSSettingsView: View {
                 Section {
                     Toggle("Full screen when you pick a channel", isOn: $fullScreenOnPick)
                     Toggle("Switch to the next stream when one stalls", isOn: $autoSwitch)
-                    // 3.63: a banner when another favourite-sport game is close near the end.
+                    // 3.64: a banner when another favourite-sport game is close near the end.
                     Toggle("Clutch Alert", isOn: $clutchAlert)
                     Toggle("Playback stats on screen", isOn: $statsOverlay)
                     Toggle("Watch alongside (multiview)", isOn: $multiview)

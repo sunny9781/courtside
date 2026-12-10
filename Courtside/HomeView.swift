@@ -351,7 +351,7 @@ struct LiveGameCard: View {
                             .background(Capsule().fill(Theme.accent))
                             .help("A 4K stream is available")
                     }
-                    // Like the TV cards: how many streams it has, or "None" in red (a later day, 3.63: none yet).
+                    // Like the TV cards: how many streams it has, or "None" in red (a later day, 3.64: none yet).
                     if !game.isChannel && model.homeDay == 0 {
                         let count = model.mainStreams(game.id).count
                         HStack(spacing: 4) {

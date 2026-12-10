@@ -75,13 +75,20 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
-        Release(version: "3.63", date: "2026-12-09", time: "20:30", title: "Next days on Sports, parental PIN, Clutch Alert", changes: [
+        Release(version: "3.64", date: "2026-12-09", time: "20:20", title: "Next days on Sports, parental PIN, Clutch Alert", changes: [
             Change(text: "Sports has day tabs above the scores: Today (as before), then the next two days (like \"Thu 10th\" and \"Fri 11th\") with each game's start time. Their streams show up on the day.", apps: everywhere),
             Change(text: "Parental PIN: turning Adult content on in Settings › Hidden now asks for a PIN. It's 0000 until you change it with Parental PIN › Change.", apps: everywhere),
             Change(text: "Clutch Alert: while you watch, a small banner when another game in one of your favourite sports (NBA and NFL if you have none) is close near the end, like a 5-point game in the last 5 minutes. Press OK in full screen to switch to it. It goes away by itself after 20 seconds; Settings › Playback turns it off.", apps: tv),
             Change(text: "Clutch Alert: while you watch, a small banner when another game in one of your favourite sports (NBA and NFL if you have none) is close near the end, like a 5-point game in the last 5 minutes. Tap Watch to switch to it, or ✕. It goes away by itself after 20 seconds; Settings › Playback turns it off.", apps: ios),
             Change(text: "Clutch Alert: while you watch, a small banner when another game in one of your favourite sports (NBA and NFL if you have none) is close near the end, like a 5-point game in the last 5 minutes. Click Watch to switch to it. It goes away by itself after 20 seconds; Settings › Playback turns it off.", apps: mac),
             Change(text: "Clutch Alert: while you watch, a small banner when another game in one of your favourite sports (NBA and NFL if you have none) is close near the end, like a 5-point game in the last 5 minutes. On a TV, press OK in full screen to switch to it; on a phone, tap Watch. It goes away by itself after 20 seconds; Settings › Playback turns it off.", apps: android),
+        Release(version: "3.63", date: "2026-12-09", time: "20:15", title: "Smarter guide updates", changes: [
+            Change(text: "The guide updates when it's actually running low, instead of at fixed times every 6 hours: when most channels have under 3 hours of listings left, or under 5 hours while nothing is playing, so it usually happens quietly before you need it. It now keeps 12 hours ahead.", apps: everywhere),
+            Change(text: "Every hour the app asks your provider whether its guide has changed. If it hasn't, nothing is downloaded, so frequent checks cost almost nothing. Providers that can't answer that question just get the update when the guide runs low.", apps: everywhere),
+            Change(text: "Channels that show no information now fill in on their own: the app asks your provider for just that channel's next few programmes. Works with Xtream logins; M3U playlists and Stalker portals don't offer it.", apps: everywhere),
+            Change(text: "A guide download that finds nothing new no longer redraws the guide, and only the channels whose programmes changed are updated.", apps: everywhere),
+            Change(text: "The guide also stays fresh while the app is closed: Android checks it every couple of hours in the background, so opening the app finds today's listings.", apps: android),
+            Change(text: "The guide check runs as soon as you open the app or come back to it (Apple TV and iPhone/iPad don't let apps work in the background).", apps: tvIOS),
         ]),
         Release(version: "3.62", date: "2026-12-08", time: "12:20", title: "Arena Night on Mac, films on Chromecast", changes: [
             Change(text: "The Mac gets the new look too: a deep night background with a purple glow, purple-tinted panels, and an orange-to-pink fill on the sport, league, category or row you've picked. Every screen keeps its layout.", apps: mac),

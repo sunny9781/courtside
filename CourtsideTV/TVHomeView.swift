@@ -503,7 +503,7 @@ struct TVGamesPane: View {
         .padding(.horizontal, 8)
     }
 
-    /// 3.63 (Sunny): Today, then the next two days ("Thu 10th"). Click to switch.
+    /// 3.64 (Sunny): Today, then the next two days ("Thu 10th"). Click to switch.
     private var dayTabs: some View {
         HStack(spacing: 16) {
             ForEach(Array(model.dayTabs.enumerated()), id: \.offset) { i, name in
@@ -596,7 +596,7 @@ struct TVGamesPane: View {
             // Worked out once per redraw (it was read four times, once more inside the loop).
             let open = self.open
             LazyVStack(alignment: .leading, spacing: 6) {
-                // 3.63 (Sunny): Today and the next two days, above the scores.
+                // 3.64 (Sunny): Today and the next two days, above the scores.
                 dayTabs
                 if let redZone {
                     // A slim bar across the whole row (2.42), above the cards.
@@ -891,7 +891,7 @@ struct TVScoreCard: View {
                     .lineLimit(1)
                 Spacer(minLength: 6)
                 if main.contains(where: \.is4K) { TVBadge(text: "4K", fill: Theme.accent, color: Theme.onAccent) }
-                // A later day (3.63): no streams yet, so no count.
+                // A later day (3.64): no streams yet, so no count.
                 if model.homeDay == 0 {
                     Text(main.isEmpty ? "None" : "\(main.count)")
                         .font(.system(size: 19, weight: .semibold))

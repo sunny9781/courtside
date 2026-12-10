@@ -9,7 +9,7 @@ struct SettingsView: View {
     @AppStorage(Prefs.refreshHours) private var refreshHours = 6
     @AppStorage(Prefs.autoSwitch) private var autoSwitch = false
     @AppStorage(Prefs.clutchAlert) private var clutchAlert = true
-    /// 3.63: the parental PIN question showing, if any.
+    /// 3.64: the parental PIN question showing, if any.
     @State private var pinStep: PinStep?
     @AppStorage(Prefs.statsOverlay) private var statsOverlay = false
     @AppStorage(Prefs.guidePreview) private var guidePreview = true
@@ -466,7 +466,7 @@ struct SettingsView: View {
     /// 3.26: Settings › Hidden › Adult content (3.37: on = shown, off = hidden; the pref still says "hide");
     /// the lists are filtered again when it changes.
     private var adultBinding: Binding<Bool> {
-        // 3.63: turning it on asks for the parental PIN first.
+        // 3.64: turning it on asks for the parental PIN first.
         Binding(get: { !hideAdultContent }, set: { on in
             if on { pinStep = .unlock } else { hideAdultContent = true; model.adultContentChanged() }
         })

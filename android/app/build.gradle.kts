@@ -118,4 +118,6 @@ dependencies {
     // Prepares the app's code for speed when it's installed (the Play Store does this for its apps; sideloaded
     // apps need this library or everything runs slower).
     implementation("androidx.profileinstaller:profileinstaller:1.4.1")
+    // 3.63: keeps the guide fresh in the background while the app is closed (GuideWorker).
+    implementation("androidx.work:work-runtime-ktx:2.10.0")
 }

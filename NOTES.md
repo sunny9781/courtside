@@ -7,7 +7,7 @@ Read this at the start of a session. Keep it short and current.
   `docs/DECISIONS.md` (settled product rules), `docs/CHANGELOG.md` (one line per release + merged PRs, newest first).
   When you add a Changelog.swift release, add its line to docs/CHANGELOG.md; when a rule changes, update DECISIONS.md.
 
-## 3.63 Day tabs on Sports, parental PIN, Clutch Alert (all apps, Sunny 2026-12-09)
+## 3.64 Day tabs on Sports, parental PIN, Clutch Alert (all apps, Sunny 2026-12-09)
 - Day tabs: `homeDay` (0 = today, 1-2 = next sports days) + `dayGames` on both AppModels; `showDay(i)` fetches
   `Espn.scheduleOn` / `ScheduleClient.games(on:for:)` (ESPN scoreboard `?dates=`, cached 30 min per league+day, no
   cricket). Android's `home` index and Apple's `games(for:)` / `games(inLeague:)` read the day's list, so the whole
@@ -24,6 +24,22 @@ Read this at the start of a session. Keep it short and current.
   (2.67), so `clutchScores()` fetches only those leagues each minute. TV full screen: centre/OK switches
   (`watchClutch`: best main stream, full screen if in full screen else mini player). Pref `clutchAlert`, default on.
   Not device-tested.
+## 3.63 Guide refreshes by need (all apps, Sunny 2026-12-10: ideas 1-4, not a refresh-interval setting)
+- Rules in `GuideRefresh.kt` / `Shared/GuideRefresh.swift` (keep in step): full download when the median channel has
+  < 3 h left (< 5 h while idle = nothing playing), no guide, or a day old; else an hourly conditional GET
+  (If-None-Match / If-Modified-Since; 304 = "Guide unchanged" in the connection log, no progress bar). Providers that
+  send neither ETag nor Last-Modified are never "checked", only the 3 h/5 h/24 h rules. Window now 12 h ahead
+  (Apple: max(guideHours, 12 h)). Meta (owner, savedAt, checkedAt, validators): Android prefs "guide-refresh", Apple
+  UserDefaults "guideRefreshMeta". The 3/9/15/21 h slots now only drive the channel list.
+- Gap fill: `fillGuideGaps` asks Xtream `get_short_epg` (base64 titles, Unix-second times) for up to 24 channels on
+  screen with nothing on now, two at a time, each channel at most every 30 min; called from the EPG lists (Android
+  Epg.kt / PhoneEpg.kt, Apple TV TVLiveView, iOS IOSEPGView list, Mac GuideView) after 600 ms. Not M3U/portal/demo.
+- Only changed rows: Android `GuideRefresh.merged` keeps old lists for unchanged channels and GuideRow's cut is keyed
+  on the channel's own list; Apple `publishGuide` skips publishing/rematching an identical guide.
+- Android background: `GuideWorker` (WorkManager 2.10, every ~2 h, network + battery not low) runs the same rules
+  while the app isn't on screen (`GuideRefresh.appInFront`), shares `GuideRefresh.lock`; `cameBack` reloads guide.json
+  when its file time is newer (`guideFileSeen`). Apple TV/iPhone: on open/resume only (didBecomeActive → refreshIfDue);
+  the Mac's minute timer keeps running in the background.
 
 ## TipoffTV: the Google Play build (2026-11-29)
 - Android has two product flavors (`android/app/build.gradle.kts`): `sideload` = Courtside (GitHub APK, own updater,
@@ -517,7 +533,7 @@ Sports IPTV app for Xtream Codes providers. Repo `sunny9781/courtside` (public).
   columns kept even with nothing on, so names and progress bars line up (Sunny, Chromecast). Apple TV `TVChannelRow`
   tags in a 330 pt slot on the game screen; Mac stream rows' what's-on column fixed at 300 pt (bar 260).
 
-## 2.49 Fixed update times (all apps, Sunny)
+## 2.49 Fixed update times (all apps, Sunny) — guide part replaced by 3.63
 - Channels + guide download when the last download is older than the latest slot of 3/9/15/21 h local
   (`AppModel.lastUpdateSlot` Swift static / Kotlin private), checked by the minute timer; the guide also when it's about
   to run out. Settings' refresh-hours choice is gone (pref still stored, unused).
