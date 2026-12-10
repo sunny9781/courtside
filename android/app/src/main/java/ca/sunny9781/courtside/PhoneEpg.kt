@@ -304,11 +304,11 @@ private fun EpgBottomBar(model: AppModel, search: String, setSearch: (String) ->
 @Composable
 private fun PhoneTimeline(model: AppModel, channels: List<Channel>, playing: Int?, onTap: (Channel) -> Unit) {
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    // Stopped behind the full-screen player (2.67), and brought up to date the moment it closes.
-    LaunchedEffect(model.behindFullScreen) {
-        if (model.behindFullScreen) return@LaunchedEffect
+    // Stopped behind the full-screen player or multiview (2.67, 3.66), and brought up to date the moment it closes.
+    LaunchedEffect(model.pageCovered) {
+        if (model.pageCovered) return@LaunchedEffect
         now = System.currentTimeMillis()
-        while (true) { delay(30_000); now = System.currentTimeMillis() }
+        while (true) { delay(60_000 - System.currentTimeMillis() % 60_000 + 50); now = System.currentTimeMillis() }
     }
     // Where the scrub is: the time at the guide's left edge (0 = now). Changes every frame of a drag, but only the
     // half hour it's in (base) recomposes the rows; the rest is a translation inside each row.
@@ -321,7 +321,8 @@ private fun PhoneTimeline(model: AppModel, channels: List<Channel>, playing: Int
     val span = Guide.SPAN + 60 * 60_000L
     val density = androidx.compose.ui.platform.LocalDensity.current
     BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
-        val pxPerMs = with(density) { (maxWidth - Guide.channelWidth - 4.dp).toPx() } / Guide.SPAN
+        val timelineWidth = (maxWidth - Guide.channelWidth - 4.dp).coerceAtLeast(1.dp)
+        val pxPerMs = with(density) { timelineWidth.toPx() } / Guide.SPAN
         var limit by remember { mutableLongStateOf(0L) }
         Column(Modifier.fillMaxSize().pointerInput(channels) {
             detectHorizontalDragGestures(onDragStart = {
@@ -351,7 +352,7 @@ private fun PhoneTimeline(model: AppModel, channels: List<Channel>, playing: Int
             }
             LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(4.dp), contentPadding = PaddingValues(bottom = 20.dp)) {
                 items(channels, key = { it.id }) { ch ->
-                    GuideRow(model, ch, ch.id == playing, base, now, Modifier, span = span, slideMs = slide, onFocus = {}) { onTap(ch) }
+                    GuideRow(model, ch, ch.id == playing, base, now, timelineWidth, Modifier, span = span, slideMs = slide, onFocus = {}) { onTap(ch) }
                 }
             }
         }

@@ -340,9 +340,13 @@ class VodStore(private val context: Context, private val scope: CoroutineScope, 
     /** Forgets the saved lists (Settings › Movies & Shows › Refresh lists). */
     fun clearCache() {
         runCatching { cacheDir().deleteRecursively() }
-        val c = creds
-        setAccount(c)
-        loadCategories()
+        // 3.66: reset in-memory state too (setAccount early-returns when the same account is passed).
+        generation++
+        movieCategories = emptyList(); seriesCategories = emptyList(); categoriesLoaded = false; categoriesLoading = false
+        lists = emptyMap(); listLoading = emptySet(); details = emptyMap(); detail = null; detailError = null
+        selected = null; query = ""; everything = emptyMap(); everythingLoading = emptySet(); error = null; wanted = null
+        m3uFrom = null; m3uMovies = emptyMap(); m3uShows = emptyMap(); m3uEpisodes = emptyMap()
+        loadCategories(force = true)
     }
 
     private fun shown(list: List<VodCategory>) = if (settings.hideAdultContent) list.filterNot { Adult.matches(it.name) } else list
@@ -423,9 +427,17 @@ class VodStore(private val context: Context, private val scope: CoroutineScope, 
      * categories are the favourites.
      */
     private var favouriteKeys by mutableStateOf<Set<String>?>(null)
+    private var defaultFavKey: Pair<List<VodCategory>, List<VodCategory>>? = null
+    private var defaultFavCache: Set<String> = emptySet()
 
-    fun favourites(): Set<String> = favouriteKeys
-        ?: (movieCategories + seriesCategories).filter { VodGrouping.isNewReleases(it.name) }.map { it.key }.toSet()
+    fun favourites(): Set<String> = favouriteKeys ?: run {
+        val k = movieCategories to seriesCategories
+        if (defaultFavKey !== k && (defaultFavKey?.first != k.first || defaultFavKey?.second != k.second)) {
+            defaultFavKey = k
+            defaultFavCache = (k.first + k.second).filter { VodGrouping.isNewReleases(it.name) }.map { it.key }.toSet()
+        }
+        defaultFavCache
+    }
 
     fun isFavourite(cat: VodCategory) = cat.key in favourites()
 
@@ -554,7 +566,9 @@ class VodStore(private val context: Context, private val scope: CoroutineScope, 
                 everything = everything + (k to shown)
             } catch (e: Exception) {
                 // Categories still load one at a time and search uses those; only the connection log says so.
-                if (gen == generation) ConnLog.add("Full ${if (k == VodKind.MOVIE) "movie" else "series"} list failed: ${e.message ?: "error"}")
+                // 3.66: never log raw Java exception messages, which can contain the URL with login credentials.
+                val msg = if (e is XtreamException) e.message else e.javaClass.simpleName
+                if (gen == generation) ConnLog.add("Full ${if (k == VodKind.MOVIE) "movie" else "series"} list failed: ${msg ?: "error"}")
             } finally {
                 if (gen == generation) everythingLoading = everythingLoading - k
             }

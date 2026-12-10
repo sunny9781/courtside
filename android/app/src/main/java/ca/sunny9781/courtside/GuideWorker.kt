@@ -21,14 +21,22 @@ class GuideWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
     override suspend fun doWork(): Result {
         if (GuideRefresh.appInFront) return Result.success()
         val context = applicationContext
+        // 3.66: cold background process has no AppModel, so initialise M3U prefs for url-tvg header guides.
+        M3U.init(context)
         val creds = Prefs.loadCredentials(context) ?: return Result.success()
         if (Demo.on(creds)) return Result.success()
+        // 3.66: check stored guideEnd before loading live.json and guide.json from disk (avoids memory spikes when NONE).
+        val meta = GuideRefresh.meta(context)?.takeIf { it.owner == GuideRefresh.owner(creds) }
+        val action = if (meta != null && meta.guideEnd > 0L) {
+            GuideRefresh.action(context, creds, meta.guideEnd, empty = false, idle = true)
+        } else {
+            val saved = Cache.loadGuide(context)
+            GuideRefresh.action(context, creds, GuideRefresh.end(saved), saved.isEmpty(), idle = true)
+        }
+        if (action == GuideRefresh.Action.NONE) return Result.success()
         val live = Cache.loadLive(context)?.takeIf { it.server == creds.server + "|" + creds.username } ?: return Result.success()
         val wanted = live.channels.mapNotNull { it.epgId.ifEmpty { null } }.toSet()
         if (wanted.isEmpty()) return Result.success()
-        val saved = Cache.loadGuide(context)
-        val action = GuideRefresh.action(context, creds, GuideRefresh.end(saved), saved.isEmpty(), idle = true)
-        if (action == GuideRefresh.Action.NONE) return Result.success()
         return runCatching {
             ConnLog.add(if (action == GuideRefresh.Action.CHECK) "Background: checking the guide" else "Background: downloading the guide")
             GuideRefresh.fetch(context, creds, wanted, action) { _, _ ->

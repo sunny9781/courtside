@@ -75,6 +75,12 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.66", date: "2026-12-10", time: "12:35", title: "Faster Live TV, steadier playback and guide fixes", changes: [
+            Change(text: "Better 1-connection protection: rapid channel flipping keeps the brief close cooldown, unstable stream reconnects back off cleanly instead of fighting the freeze watcher, and opening a movie while already connected to a Chromecast no longer opens a second stream on the phone first.", apps: android),
+            Change(text: "Smoother Live TV and Settings on slower TV boxes: guide rows no longer re-measure or re-colour on every D-pad move, What's new loads lazily, and background minute timers pause during multiview.", apps: android),
+            Change(text: "Fixed Movies & Shows › Refresh lists not reloading, M3U playlists downloading twice on sign-in, M3U background guide updates, and guide refreshes accidentally skipping scheduled channel-list updates.", apps: android),
+            Change(text: "Sports' future day tabs now update right away when hiding or showing sports/leagues and stay accurate past the 5 AM day rollover; background guide checks avoid loading large files when nothing is due.", apps: android),
+        ]),
         Release(version: "3.65", date: "2026-12-10", time: "09:40", title: "Full week on Sports, steady side menu", changes: [
             Change(text: "Sports day tabs now show Today plus the next six days (a full week ahead), scrolling cleanly when needed.", apps: everywhere),
             Change(text: "Opening a game from Sports or going back to the scores no longer briefly flashes the side menu open.", apps: tvAndroid),

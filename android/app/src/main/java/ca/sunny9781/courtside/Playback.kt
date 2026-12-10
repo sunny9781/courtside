@@ -301,7 +301,8 @@ object Playback {
         attempt++
         // One connection at a time: close the old stream first and give the provider a moment to see it gone
         // before opening the next, so switching (or flipping quickly through channels) never counts as two.
-        // Flipping fast only opens the channel you stop on.
+        // Flipping fast only opens the channel you stop on (3.66: also when a previous switch was still waiting).
+        val hadPending = pendingOpen != null
         pendingOpen?.let { mainHandler.removeCallbacks(it) }
         val hadStream = player.mediaItemCount > 0
         if (hadStream) ConnLog.add("Closed ${player.currentMediaItem?.localConfiguration?.uri?.toString()?.let(ConnLog::stream) ?: "stream"}")
@@ -316,7 +317,7 @@ object Playback {
             player.playWhenReady = true
         }
         pendingOpen = run
-        if (hadStream) mainHandler.postDelayed(run, 400) else run.run()
+        if (hadStream || hadPending) mainHandler.postDelayed(run, 400) else run.run()
     }
 
     private var countFrom = 0L
@@ -351,13 +352,22 @@ object Playback {
         StreamStats.end()
         player.stop()
         player.clearMediaItems()
+        firstFrame = false
         currentUrl = null
         fallbackUrl = null
         status = Status.IDLE
         resolution = ""
         frameRate = 0f
+        decodedFps = 0f
+        videoInfo = ""
         audio = ""
         hdr = ""
+        decoder = ""
+        audioDecoder = ""
+        drops.clear(); droppedRecent = 0
+        underruns.clear(); underrunsRecent = 0
+        decodedSamples.clear()
+        bufferedMs = 0L
     }
 
 
@@ -392,9 +402,11 @@ object Playback {
         pendingOpen?.let { mainHandler.removeCallbacks(it) }
         val reopen = Runnable {
             pendingOpen = null
+            openedAt = System.currentTimeMillis()
             player.setMediaSource(source(url, counted = true, detect = detectFrames)); player.prepare(); player.play()
         }
         val close = Runnable {
+            firstFrame = false
             player.stop()
             player.clearMediaItems()
             pendingOpen = reopen
@@ -471,7 +483,7 @@ object Playback {
      * waited out with the connection open (like other IPTV apps); only 10 seconds without progress reopens it.
      */
     private fun poll() {
-        if (!::player.isInitialized || currentUrl == null) return
+        if (!::player.isInitialized || currentUrl == null || pendingOpen != null) return
         measureFrameRate()
         val now = System.currentTimeMillis()
         countDecoded(now)
@@ -517,10 +529,12 @@ object Playback {
                 StreamStats.froze()
                 ConnLog.add("Picture froze: reopening ${ConnLog.stream(url)}")
                 pendingOpen?.let { mainHandler.removeCallbacks(it) }
+                firstFrame = false
                 player.stop()
                 player.clearMediaItems()
                 val run = Runnable {
                     pendingOpen = null
+                    openedAt = System.currentTimeMillis()
                     player.setMediaSource(source(url, counted = true, detect = detectFrames)); player.prepare(); player.play()
                 }
                 pendingOpen = run

@@ -263,8 +263,12 @@ fun VodPlayerScreen(model: AppModel, play: VodPlay) {
     DisposableEffect(player) {
         var retried = false
         player.setMediaItems(listOf(mediaItem(play.url, play.key)) + play.next.map { (e, u) -> mediaItem(u, e.key) }, 0, play.startAt)
-        player.prepare()
-        player.playWhenReady = true
+        // 3.66: if Chromecast is already connected, let LaunchedEffect(casting) send it to the TV without opening a
+        // duplicate connection on the phone first (1-connection plans).
+        if (!casting) {
+            player.prepare()
+            player.playWhenReady = true
+        }
         val listener = object : Player.Listener {
             override fun onPlaybackStateChanged(state: Int) {
                 loading = state == Player.STATE_BUFFERING || state == Player.STATE_IDLE
@@ -439,7 +443,7 @@ fun VodPlayerScreen(model: AppModel, play: VodPlay) {
                 isFocusable = false
                 this.player = player
             }
-        }, update = { it.player = player }, modifier = Modifier.fillMaxSize())
+        }, update = { it.player = player }, onRelease = { if (it.player === player) it.player = null }, modifier = Modifier.fillMaxSize())
         // Casting: the poster and where it's playing, instead of the (stopped) picture.
         if (castIndex != null) Column(Modifier.align(Alignment.Center).padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {

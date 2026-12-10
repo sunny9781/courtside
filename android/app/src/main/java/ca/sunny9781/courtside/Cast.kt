@@ -148,6 +148,7 @@ object Cast {
             .setMetadata(meta)
             .build()
         loaded = true
+        filmLoaded = false
         status = "Loading…"
         ConnLog.add("Chromecast: opening a stream")
         runCatching {
@@ -280,6 +281,7 @@ object Cast {
         val was = deviceName
         deviceName = null
         loaded = false
+        filmLoaded = false
         status = ""
         if (was != null) ConnLog.add("Chromecast: disconnected")
     }

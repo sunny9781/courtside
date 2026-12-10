@@ -626,8 +626,8 @@ fun NowPlayingBar(model: AppModel, item: NowPlaying, modifier: Modifier = Modifi
     val channel = item.channel
     // Moves on each minute (programme, times and progress), but not while full screen covers it.
     var minute by remember { mutableLongStateOf(System.currentTimeMillis() / 60_000) }
-    LaunchedEffect(model.behindFullScreen) {
-        if (model.behindFullScreen) return@LaunchedEffect
+    LaunchedEffect(model.pageCovered) {
+        if (model.pageCovered) return@LaunchedEffect
         while (true) {
             minute = System.currentTimeMillis() / 60_000
             kotlinx.coroutines.delay(60_000 - System.currentTimeMillis() % 60_000 + 50)
