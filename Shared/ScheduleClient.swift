@@ -376,20 +376,13 @@ struct ScheduleClient {
                     })
     }
 
-    /// Made once (a formatter per event was slow with hundreds of games).
-    private static let espnDateFormats: [DateFormatter] = ["yyyy-MM-dd'T'HH:mm'Z'", "yyyy-MM-dd'T'HH:mm:ss'Z'"].map { format in
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "en_US_POSIX")
-        f.timeZone = TimeZone(identifier: "UTC")
-        f.dateFormat = format
-        return f
-    }
+    /// 3.67: thread-safe ISO-8601 parser (shared DateFormatter was unsafe under concurrent withTaskGroup calls).
+    private static let isoFormatter = Date.ISO8601FormatStyle()
 
     private func parseDate(_ text: String?) -> Date? {
         guard let text else { return nil }
-        for f in Self.espnDateFormats {
-            if let d = f.date(from: text) { return d }
-        }
-        return nil
+        // ESPN returns either "2026-12-10T23:30Z" (no seconds) or "2026-12-10T23:30:00Z".
+        let normalized = (text.count == 17 && text.hasSuffix("Z")) ? String(text.dropLast()) + ":00Z" : text
+        return try? Self.isoFormatter.parse(normalized)
     }
 }

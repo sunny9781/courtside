@@ -1,4 +1,5 @@
 import UIKit
+import ImageIO
 
 /// 3.18: a tall score card for the Top Shelf (poster shape, 2:3), drawn with UIKit like the app's score cards:
 /// status at the top, the two teams stacked (logo, name, record, score), the network at the bottom.
@@ -157,16 +158,20 @@ enum ShelfCard {
                        blue: CGFloat(v & 0xFF) / 255, alpha: 1)
     }
 
-    /// A team logo, downloaded and shrunk to 200 px so ten cards fit in the add-on's small memory limit.
+    /// A team logo, downloaded and decoded directly as a 160 px thumbnail (3.67) so busy sports weekends stay well
+    /// inside tvOS's tight Top Shelf memory limit.
     static func logo(_ url: URL) async -> UIImage? {
-        guard let (data, _) = try? await Scores.session.data(from: url), let image = UIImage(data: data) else { return nil }
-        let side: CGFloat = 200
-        let format = UIGraphicsImageRendererFormat()
-        format.scale = 1
-        return UIGraphicsImageRenderer(size: CGSize(width: side, height: side), format: format).image { _ in
-            let scale = min(side / image.size.width, side / image.size.height)
-            let s = CGSize(width: image.size.width * scale, height: image.size.height * scale)
-            image.draw(in: CGRect(x: (side - s.width) / 2, y: (side - s.height) / 2, width: s.width, height: s.height))
+        guard let (data, _) = try? await Scores.session.data(from: url) else { return nil }
+        return autoreleasepool {
+            guard let src = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
+            let opts: [CFString: Any] = [
+                kCGImageSourceCreateThumbnailFromImageAlways: true,
+                kCGImageSourceCreateThumbnailWithTransform: true,
+                kCGImageSourceShouldCacheImmediately: true,
+                kCGImageSourceThumbnailMaxPixelSize: 160
+            ]
+            guard let cg = CGImageSourceCreateThumbnailAtIndex(src, 0, opts as CFDictionary) else { return nil }
+            return UIImage(cgImage: cg)
         }
     }
 }

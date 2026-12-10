@@ -144,6 +144,7 @@ final class VodPlayerController: ObservableObject {
         duration = 0
         resolution = ""
         audioTracks = []; subtitleTracks = []
+        openedAt = Date()
         #if os(iOS) && canImport(VLCKitSPM)
         usingAV = !forceVLC && Self.avPlays(u)
         avView.isHidden = !usingAV
@@ -153,7 +154,8 @@ final class VodPlayerController: ObservableObject {
             try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .moviePlayback)
             try? AVAudioSession.sharedInstance().setActive(true)
             av.replaceCurrentItem(with: AVPlayerItem(url: u))
-            if ms > 0 { av.seek(to: CMTime(value: CMTimeValue(ms), timescale: 1000)) }
+            // 3.67: defer seek until .readyToPlay (avTick) so remote HTTP streams don't drop an early seek.
+            if ms > 0 { pendingSeek = ms }
             av.play()
             startTimer()
             return
@@ -174,6 +176,8 @@ final class VodPlayerController: ObservableObject {
         startTimer()
     }
 
+    private var openedAt = Date.distantPast
+
     private func startTimer() {
         timer?.invalidate()
         timer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in
@@ -191,11 +195,14 @@ final class VodPlayerController: ObservableObject {
         let state = player.state
         let t = Int(player.time.intValue)
         let len = Int(player.media?.length.intValue ?? 0)
-        if len > 0 { duration = len }
-        if t > 0 { position = t }
-        playing = player.isPlaying
-        buffering = state == .opening || state == .buffering && !player.isPlaying
-        if player.isPlaying && !started {
+        // 3.67: only assign @Published properties when values change so paused films don't redraw SwiftUI twice a second.
+        if len > 0 && len != duration { duration = len }
+        if t > 0 && t != position { position = t }
+        let isPlaying = player.isPlaying
+        if isPlaying != playing { playing = isPlaying }
+        let isBuffering = state == .opening || (state == .buffering && !isPlaying)
+        if isBuffering != buffering { buffering = isBuffering }
+        if isPlaying && !started {
             started = true
             readTracks()
             if let s = pendingSeek { pendingSeek = nil; seek(to: s) }
@@ -208,7 +215,8 @@ final class VodPlayerController: ObservableObject {
             finished()
             return
         }
-        if state == .error || (state == .stopped && !started) {
+        // 3.67: VLC often stays .stopped briefly while opening slow streams; give it 5 s before treating as failure.
+        if state == .error || (state == .stopped && !started && Date().timeIntervalSince(openedAt) >= 5) {
             failedToPlay()
             return
         }
@@ -382,6 +390,8 @@ final class VodPlayerController: ObservableObject {
         if castingTo != nil {
             if play != nil { save() }
             castingTo = nil
+            CastManager.shared.onFilmFinished = nil
+            CastManager.shared.onFilmError = nil
             CastManager.shared.stopFilm()
         }
         if pip?.isPictureInPictureActive == true { pip?.stopPictureInPicture() }
@@ -450,16 +460,18 @@ extension VodPlayerController {
     fileprivate func avTick() {
         guard let item = av.currentItem else { return }
         let t = av.currentTime().seconds
-        if t.isFinite && t > 0 { position = Int(t * 1000) }
+        if t.isFinite && t > 0 { let ms = Int(t * 1000); if ms != position { position = ms } }
         let d = item.duration.seconds
-        if d.isFinite && d > 0 { duration = Int(d * 1000) }
-        playing = av.timeControlStatus == .playing
-        buffering = av.timeControlStatus == .waitingToPlayAtSpecifiedRate || item.status == .unknown
+        if d.isFinite && d > 0 { let ms = Int(d * 1000); if ms != duration { duration = ms } }
+        let isPlaying = av.timeControlStatus == .playing
+        if isPlaying != playing { playing = isPlaying }
+        let isBuffering = av.timeControlStatus == .waitingToPlayAtSpecifiedRate || item.status == .unknown
+        if isBuffering != buffering { buffering = isBuffering }
         if item.status == .failed { failedToPlay(); return }
-        if playing && !started {
+        if item.status == .readyToPlay, let s = pendingSeek { pendingSeek = nil; seek(to: s) }
+        if isPlaying && !started {
             started = true
             readAVTracks(item)
-            if let s = pendingSeek { pendingSeek = nil; seek(to: s) }
         }
         if started && resolution.isEmpty {
             let size = item.presentationSize
@@ -547,10 +559,10 @@ extension VodPlayerController {
 
     fileprivate func castTick() {
         let cast = CastManager.shared
-        if cast.filmDuration > 0 { duration = cast.filmDuration }
-        position = cast.filmPosition
-        playing = cast.filmPlaying
-        buffering = cast.filmBuffering
+        if cast.filmDuration > 0 && cast.filmDuration != duration { duration = cast.filmDuration }
+        if cast.filmPosition != position { position = cast.filmPosition }
+        if cast.filmPlaying != playing { playing = cast.filmPlaying }
+        if cast.filmBuffering != buffering { buffering = cast.filmBuffering }
         if Date().timeIntervalSince(lastSaved) >= 10 { save() }
     }
 }

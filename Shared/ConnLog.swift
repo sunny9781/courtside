@@ -14,8 +14,10 @@ final class ConnLog: ObservableObject {
     }()
 
     static func add(_ text: String) {
-        let line = "\(time.string(from: Date()))  \(text)"
+        let now = Date()
+        // 3.67: format on the main queue so DateFormatter is never touched concurrently from background threads.
         DispatchQueue.main.async {
+            let line = "\(time.string(from: now))  \(text)"
             shared.entries.insert(line, at: 0)
             if shared.entries.count > 40 { shared.entries.removeLast(shared.entries.count - 40) }
         }

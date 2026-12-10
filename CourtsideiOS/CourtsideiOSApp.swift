@@ -121,8 +121,9 @@ struct IOSShell: View {
             switch scenePhase {
             case .active:
                 Task { await model.refresh() }
-                // Back in the app after closing Picture in Picture: carry on in the player at the top.
-                if let item = model.pinned, model.nowPlaying == nil, !playback.isActive {
+                // Back in the app after closing Picture in Picture: carry on in the player at the top
+                // (3.67: never open a duplicate local stream while Chromecast is already playing it).
+                if let item = model.pinned, model.nowPlaying == nil, !playback.isActive, !CastManager.shared.isCasting {
                     let buffer = UserDefaults.standard.object(forKey: Prefs.bufferMs) as? Int ?? 2000
                     playback.play(item.channel, model: model, bufferMs: buffer)
                 }
@@ -135,15 +136,15 @@ struct IOSShell: View {
                 // as you swipe up). Checked a moment later so Picture in Picture has time to start.
                 Task {
                     try? await Task.sleep(for: .seconds(1.5))
-                    if scenePhase == .background, !playback.av.pipActive, !playback.av.pipStarting { stopEverything() }
+                    if scenePhase == .background, !playback.av.pipActive, !playback.av.pipStarting, !CastManager.shared.isCasting { stopEverything() }
                 }
             default:
                 break
             }
         }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.protectedDataWillBecomeUnavailableNotification)) { _ in
-            // The phone locked: no sound while locked, not even from Picture in Picture.
-            stopEverything()
+            // The phone locked: no sound while locked, not even from Picture in Picture (Chromecast keeps playing).
+            if !CastManager.shared.isCasting { stopEverything() }
         }
         .fullScreenCover(isPresented: Binding(
             get: { model.nowPlaying != nil },

@@ -528,7 +528,9 @@ struct TVVodPlayerView: View {
             switch d {
             case .left: player.skip(-10)
             case .right: player.skip(30)
-            case .down: choosing = player.subtitleTracks.isEmpty && player.audioTracks.count < 2 ? nil : .audio
+            case .down:
+                let hasMenu = !player.subtitleTracks.isEmpty || player.audioTracks.count >= 2 || player.play?.next.isEmpty == false
+                choosing = hasMenu ? .audio : nil
             default: break
             }
             poke()

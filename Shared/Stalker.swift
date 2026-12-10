@@ -443,6 +443,8 @@ enum Stalker {
                 let client = Darwin.accept(fd, nil, nil)
                 if client < 0 {
                     if errno == EINTR || errno == ECONNABORTED { continue }
+                    // 3.67: transient FD exhaustion shouldn't permanently kill the relay port.
+                    if errno == EMFILE || errno == ENFILE { usleep(100_000); continue }
                     lock.lock()
                     if listening == fd { listening = -1; boundPort = 0 }
                     lock.unlock()
@@ -453,15 +455,17 @@ enum Stalker {
                 setsockopt(client, SOL_SOCKET, SO_NOSIGPIPE, &yes, socklen_t(MemoryLayout<Int32>.size))
                 var tv = timeval(tv_sec: 20, tv_usec: 0)
                 setsockopt(client, SOL_SOCKET, SO_RCVTIMEO, &tv, socklen_t(MemoryLayout<timeval>.size))
-                Task.detached { [weak self] in
-                    await self?.answer(client)
+                setsockopt(client, SOL_SOCKET, SO_SNDTIMEO, &tv, socklen_t(MemoryLayout<timeval>.size))
+                // 3.67: handle blocking BSD socket recv/send on a GCD thread so Swift's cooperative pool never starves.
+                DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+                    self?.answerBlocking(client)
                     close(client)
                 }
             }
         }
 
         /// Reads the request line ("GET /stalker/123.ts HTTP/1.1") and redirects to a fresh link.
-        private func answer(_ client: Int32) async {
+        private func answerBlocking(_ client: Int32) {
             var head = [UInt8]()
             var buffer = [UInt8](repeating: 0, count: 2048)
             while head.count < 16_384 {
@@ -479,13 +483,14 @@ enum Stalker {
             var link: String?
             if let id, let found = lookup(id) {
                 let (c, cmd) = found
-                link = await withTaskGroup(of: String?.self) { group in
-                    group.addTask { await Stalker.link(c, cmd: cmd, hls: hls) }
-                    group.addTask { try? await Task.sleep(nanoseconds: 18_000_000_000); return nil }
-                    let first = await group.next() ?? nil
-                    group.cancelAll()
-                    return first
+                let sem = DispatchSemaphore(value: 0)
+                let box = LinkBox()
+                Task.detached {
+                    box.value = await Stalker.link(c, cmd: cmd, hls: hls)
+                    sem.signal()
                 }
+                _ = sem.wait(timeout: .now() + 18)
+                link = box.value
             }
             let reply: String
             if let link {
@@ -495,7 +500,14 @@ enum Stalker {
                 reply = "HTTP/1.1 502 Bad Gateway\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
             }
             let bytes = Array(reply.utf8)
-            _ = bytes.withUnsafeBytes { send(client, $0.baseAddress, bytes.count, 0) }
+            var sent = 0
+            while sent < bytes.count {
+                let n = bytes.withUnsafeBytes { send(client, $0.baseAddress!.advanced(by: sent), bytes.count - sent, 0) }
+                if n <= 0 { break }
+                sent += n
+            }
         }
+
+        private final class LinkBox: @unchecked Sendable { var value: String? }
     }
 }

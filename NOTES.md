@@ -7,6 +7,23 @@ Read this at the start of a session. Keep it short and current.
   `docs/DECISIONS.md` (settled product rules), `docs/CHANGELOG.md` (one line per release + merged PRs, newest first).
   When you add a Changelog.swift release, add its line to docs/CHANGELOG.md; when a rule changes, update DECISIONS.md.
 
+## 3.67 Apple stability, playback, Top Shelf & privacy pass (Mac, Apple TV, iOS, Sunny 2026-12-10)
+- Crash/concurrency fixes: `ScheduleClient.parseDate` uses thread-safe `Date.ISO8601FormatStyle` instead of shared
+  `DateFormatter` across concurrent task groups; `ConnLog.add` formats timestamps on the main queue; `M3U.gunzip`
+  uses throwing `output.write(contentsOf:)`; `Stalker.Relay` runs blocking BSD socket I/O on a GCD thread instead of
+  Swift's cooperative pool and tolerates transient `EMFILE`/`ENFILE`.
+- Guide & main-thread performance: `GuideRefresh.owner` hashes credentials (no plaintext M3U URLs / Stalker MACs in
+  UserDefaults) and throttles short-window/empty re-downloads to 1 h; `AppModel.loadGuide` guards overlapping tasks
+  with `guideGen` + `Task.isCancelled`; `saveChannels` and cold-start `channels.json` decode run off `@MainActor`;
+  `dayTabs` caches labels per sports day; `dayGames` keyed by `"yyyyMMdd"`; `clearAccountData()` cancels/clears all
+  per-account tasks and caches; `updateScores()` only marks `fetchedLeagues` after success.
+- Playback & platform fixes: `VodPlayerController` gives VLC 5 s before treating `.stopped && !started` as failure,
+  only publishes changed playback state, defers AVPlayer resume seek until `.readyToPlay`, and clears Cast callbacks
+  on `close()`. iOS guards `.background` / `.active` / lock-screen handlers against `CastManager.shared.isCasting`,
+  applies `muted` in `IOSPlayback.startVLC`, and clears `rangeLookup`/`fpsLookup`/`dynamicRange` in `AVEngine.stop()`.
+  Apple TV allows Down to open the menu whenever `next` episodes exist, and Top Shelf decodes 160 px thumbnails via
+  `ImageIO` (max 6 concurrent) to avoid Jetsam kills on busy weekends.
+
 ## 3.66 Android reliability, playback & slow-TV speed pass (Android, Sunny 2026-12-10)
 - Playback & Cast: `Playback.open` keeps the 400 ms single-connection cooldown when a previous switch was still pending;
   `Playback.poll` returns early while `pendingOpen != null` so FreezeWatch can't cancel reconnect backoff; `stop()`,

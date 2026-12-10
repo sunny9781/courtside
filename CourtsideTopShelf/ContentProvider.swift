@@ -44,11 +44,22 @@ final class ContentProvider: TVTopShelfContentProvider {
 
         // 3.18: tall score cards (ShelfCard) as data: addresses; the home team's logo (web address) if drawing fails.
         // (The 2.53/2.54 drawn cards never showed because the add-on itself never started until 3.5.)
-        let logoURLs = Set(games.flatMap { [$0.first.logo, $0.second.logo] }.compactMap { $0 })
+        // 3.67: fetch at most 6 logos concurrently so peak memory stays low on busy weekends (up to 56 logos).
+        let logoURLs = Array(Set(games.flatMap { [$0.first.logo, $0.second.logo] }.compactMap { $0 }))
         let logos = await withTaskGroup(of: (URL, UIImage?).self) { group in
-            for url in logoURLs { group.addTask { (url, await ShelfCard.logo(url)) } }
             var out: [URL: UIImage] = [:]
-            for await (url, image) in group { if let image { out[url] = image } }
+            var next = 0
+            for _ in 0..<min(6, logoURLs.count) {
+                let url = logoURLs[next]; next += 1
+                group.addTask { (url, await ShelfCard.logo(url)) }
+            }
+            for await (url, image) in group {
+                if let image { out[url] = image }
+                if next < logoURLs.count {
+                    let u = logoURLs[next]; next += 1
+                    group.addTask { (u, await ShelfCard.logo(u)) }
+                }
+            }
             return out
         }
         shelfLog.error("CourtsideShelf: \(logos.count, privacy: .public) of \(logoURLs.count, privacy: .public) logos downloaded")
