@@ -283,7 +283,7 @@ class XtreamClient(private val creds: Credentials) {
         else if (Demo.on(creds)) Demo.streamUrl(channel) else "$base/live/${enc(creds.username)}/${enc(creds.password)}/${channel.id}.${if (hls) "m3u8" else "ts"}"
 
     companion object {
-        @Volatile private var recentM3u: Triple<String, Long, M3U.Result>? = null
+        @Volatile private var recentM3u: Triple<String, Long, M3U.Playlist>? = null
         // 3.66: thread-safe formatters, and check for a timezone offset before parsing so plain timestamps don't throw.
         private val withZone = ThreadLocal.withInitial { SimpleDateFormat("yyyyMMddHHmmss Z", Locale.US) }
         private val plain = ThreadLocal.withInitial {
