@@ -8,8 +8,6 @@ struct TVHomeView: View {
     @FocusState private var sidebarFocus: TVNav.HomeSelection?
     /// Focus is on the games (or league chips) on the right: the left column shrinks to icons and counts.
     @State private var inPane = false
-    /// The games on the right (pressing down from the tabs lands on the first one).
-    @FocusState private var gameFocus: String?
     @State private var firstGame: String?
     /// 2.24 (like Android TV): a sport with several leagues lists them beside it. Right from the sport moves into its
     /// leagues and the sports fold to icons; going back onto the sports opens them out again.
@@ -80,7 +78,7 @@ struct TVHomeView: View {
                 // On top of the player in the bottom-left corner (or just the bar in 3.71 backdrop mode).
                 .padding(.bottom, model.pinned != nil && !model.backdropSession ? TVLayout.playerWidth * 9 / 16 + TVLayout.margin : TVLayout.margin)
                 .zIndex(0)
-                TVGamesPane(inPane: $inPane, focusedGame: $gameFocus)
+                TVGamesPane(inPane: $inPane)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                     .focusSection()
                     .zIndex(1)
@@ -411,7 +409,8 @@ struct TVGamesPane: View {
     @EnvironmentObject var nav: TVNav
     /// Set while focus is on a game card or league chip here.
     @Binding var inPane: Bool
-    var focusedGame: FocusState<String?>.Binding
+    /// 3.75: kept inside TVGamesPane (not TVHomeView) so swiping between cards never re-evaluates TVHomeView/TVSportList.
+    @FocusState private var focusedGame: String?
     @AppStorage(Prefs.hiddenSports) private var hiddenSports = ""
     @AppStorage(Prefs.hiddenLeagues) private var hiddenLeagues = ""
     @AppStorage(Prefs.sportOrder) private var sportOrder = ""
@@ -569,7 +568,7 @@ struct TVGamesPane: View {
             TVScoreCard(game: game)
         }
         .buttonStyle(TVCardButtonStyle())
-        .focused(focusedGame, equals: game.id)
+        .focused($focusedGame, equals: game.id)
         // Hold select (2.30): this game's best stream beside the one playing.
         .contextMenu {
             if multiviewOn && model.pinned != nil && model.homeDay == 0 && !model.mainStreams(game.id).isEmpty {
@@ -644,7 +643,7 @@ struct TVGamesPane: View {
                         TVRedZoneBar(game: redZone, streams: model.mainStreams(redZone.id).count)
                     }
                     .buttonStyle(TVCardButtonStyle(vertical: 12))
-                    .focused(focusedGame, equals: redZone.id)
+                    .focused($focusedGame, equals: redZone.id)
                     .padding(.horizontal, 8)
                     .padding(.bottom, 8)
                 }
@@ -684,8 +683,8 @@ struct TVGamesPane: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .onChange(of: nav.homeSelection) { showFinished = true }
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { paneWidth = $0 }
-            .onChange(of: focusedGame.wrappedValue) { if focusedGame.wrappedValue != nil || focusedChip != nil { inPane = true } }
-            .onChange(of: focusedChip) { if focusedGame.wrappedValue != nil || focusedChip != nil { inPane = true } }
+            .onChange(of: focusedGame) { if focusedGame != nil || focusedChip != nil { inPane = true } }
+            .onChange(of: focusedChip) { if focusedGame != nil || focusedChip != nil { inPane = true } }
             .preference(key: TVFirstGameKey.self, value: redZone?.id ?? open.first?.games.first?.id ?? (showFinished ? finished.first?.id : nil))
             .padding(.vertical, 20)
         }
@@ -1028,9 +1027,8 @@ struct TVCardButtonStyle: ButtonStyle {
                 .padding(.vertical, vertical)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(RoundedRectangle(cornerRadius: 18).fill(focused ? Theme.text : Theme.card))
-                .tvFocusGlow(focused)
+                .tvFocusGlow(focused, corner: 18)
                 .scaleEffect(configuration.isPressed ? 0.98 : 1)
-                .animation(.easeOut(duration: 0.15), value: focused)
         }
     }
 }

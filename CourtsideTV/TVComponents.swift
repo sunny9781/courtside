@@ -48,10 +48,9 @@ struct TVRowButtonStyle: ButtonStyle {
                     RoundedRectangle(cornerRadius: 16)
                         .fill(focused ? AnyShapeStyle(Theme.text) : (selected ? Theme.selectedFill : AnyShapeStyle(Color.clear)))
                 )
-                .tvFocusGlow(focused)
+                .tvFocusGlow(focused, corner: 16)
                 // No zoom on the focused row (it pushed the start of the row, a logo or a name, off the left edge).
                 .scaleEffect(configuration.isPressed ? 0.98 : 1)
-                .animation(.easeOut(duration: 0.15), value: focused)
         }
     }
 }
@@ -76,9 +75,8 @@ struct TVTabButtonStyle: ButtonStyle {
                 .frame(height: 70)
                 .foregroundStyle(focused ? Theme.bg : (selected ? Theme.text : Theme.muted))
                 .background(Capsule().fill(focused ? AnyShapeStyle(Theme.text) : (selected ? Theme.selectedFill : AnyShapeStyle(Color.clear))))
-                .tvFocusGlow(focused)
-                .scaleEffect(focused ? 1.06 : 1)
-                .animation(.easeOut(duration: 0.15), value: focused)
+                .tvFocusGlow(focused, corner: 35)
+                .scaleEffect(focused ? 1.04 : 1)
         }
     }
 }
@@ -102,10 +100,9 @@ struct TVChipButtonStyle: ButtonStyle {
                 .frame(height: 58)
                 .foregroundStyle(focused ? Theme.bg : (selected ? Theme.text : Theme.soft))
                 .background(Capsule().fill(focused ? AnyShapeStyle(Theme.text) : (selected ? Theme.selectedFill : AnyShapeStyle(Color.clear))))
-                .tvFocusGlow(focused)
+                .tvFocusGlow(focused, corner: 29)
                 .overlay(Capsule().stroke(selected || focused ? Color.clear : Theme.border, lineWidth: 2))
-                .scaleEffect(focused ? 1.06 : 1)
-                .animation(.easeOut(duration: 0.15), value: focused)
+                .scaleEffect(focused ? 1.04 : 1)
         }
     }
 }
@@ -139,9 +136,8 @@ struct TVPillButtonStyle: ButtonStyle {
                 .frame(height: 60)
                 .foregroundStyle(focused ? Theme.bg : Theme.text)
                 .background(Capsule().fill(focused ? Theme.text : Theme.raised))
-                .tvFocusGlow(focused)
-                .scaleEffect(focused ? 1.06 : 1)
-                .animation(.easeOut(duration: 0.15), value: focused)
+                .tvFocusGlow(focused, corner: 30)
+                .scaleEffect(focused ? 1.04 : 1)
         }
     }
 }
@@ -162,8 +158,7 @@ struct TVQuietButtonStyle: ButtonStyle {
                 .frame(height: 56)
                 .foregroundStyle(focused ? Theme.bg : Theme.muted)
                 .background(Capsule().fill(focused ? Theme.text : Color.clear))
-                .scaleEffect(focused ? 1.05 : 1)
-                .animation(.easeOut(duration: 0.15), value: focused)
+                .scaleEffect(focused ? 1.04 : 1)
         }
     }
 }
@@ -374,8 +369,9 @@ extension View {
 typealias TVPageBackground = PageBackground
 
 extension View {
-    /// Arena Night (3.58): a soft orange-pink glow around the focused item.
-    func tvFocusGlow(_ focused: Bool) -> some View {
-        shadow(color: focused ? Theme.focusGlow : .clear, radius: focused ? 18 : 0, y: focused ? 8 : 0)
+    /// Arena Night (3.58; 3.75: crisp border instead of an 18pt offscreen blur shadow so fast Siri Remote swiping
+    /// stays at 60 fps instead of animating multiple 4K blur passes per frame).
+    func tvFocusGlow(_ focused: Bool, corner: CGFloat = 18) -> some View {
+        overlay(RoundedRectangle(cornerRadius: corner).strokeBorder(focused ? Theme.focusGlow : .clear, lineWidth: 3))
     }
 }
