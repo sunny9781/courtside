@@ -60,7 +60,7 @@ struct TVPinnedStrip: View {
 struct TVNowPlayingBar: View {
     @EnvironmentObject var model: AppModel
     @ObservedObject private var controller = PlaybackController.shared
-    @AppStorage(Prefs.backdropBrowse) private var backdropBrowse = false
+    @AppStorage(Prefs.backdropBrowse) private var backdropBrowse = true
     let item: NowPlaying
 
     var body: some View {

@@ -75,6 +75,11 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.73", date: "2026-12-11", time: "01:22", title: "Dynamic score cards, outline Settings panels & transparent browse default", changes: [
+            Change(text: "Sports with long team names or long scores (like cricket) now use wider 2-card rows and wrap long team names cleanly so names like South Africa Women aren't cut off.", apps: tvAndroid),
+            Change(text: "Browse over full-screen video is now enabled by default on TV.", apps: tvAndroid),
+            Change(text: "Settings panels now show a crisp outline without a tinted fill when transparent browse mode is on (keeping filled panels when using the corner mini player), with bolder centered headers and dedicated panels for Hidden categories.", apps: tvAndroid),
+        ], titleApps: tvAndroid),
         Release(version: "3.72", date: "2026-12-11", time: "00:45", title: "True transparent browse mode & Settings scroll polish", changes: [
             Change(text: "In Browse over full-screen video mode, Sports score cards, Live TV guide rows, the expanded side rail, Settings panels and the bottom now-playing bar are now all genuinely semi-transparent over the live video.", apps: tvAndroid),
             Change(text: "Page content now stops cleanly above the bottom now-playing bar so scrolling panels, score cards and guide rows never bleed behind it.", apps: tvAndroid),

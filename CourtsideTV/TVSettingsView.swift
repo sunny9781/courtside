@@ -8,7 +8,7 @@ struct TVSettingsView: View {
     @AppStorage(Prefs.clutchAlert) private var clutchAlert = true
     /// 3.64: the parental PIN question showing, if any.
     @State private var pinStep: PinStep?
-    @AppStorage(Prefs.backdropBrowse) private var backdropBrowse = false
+    @AppStorage(Prefs.backdropBrowse) private var backdropBrowse = true
     @AppStorage(Prefs.matchFrameRate) private var matchFrameRate = true
     @AppStorage(Prefs.statsOverlay) private var statsOverlay = false
     @AppStorage(Prefs.hdrPlayerFor4K) private var hdrPlayerFor4K = true
@@ -197,13 +197,14 @@ struct TVSettingsView: View {
             let cats = model.hiddenCategoryNames
             let chans = model.hiddenChannelNames
             let films = vod.hidden.sorted { NaturalOrder.less($0.value.lowercased(), $1.value.lowercased()) }
-            toggle("Adult content", detail: "Off (the default) leaves adult categories and channels out of Live TV, game streams, search, Movies and TV Shows. On shows them, after the parental PIN.", adultBinding)
-            action("Parental PIN", detail: "Asked for when Adult content is turned on. It's 0000 until you change it.", value: "Change") {
-                pinStep = .checkOld
+            settingsPanel("Filters & Parental Controls") {
+                toggle("Adult content", detail: "Off (the default) leaves adult categories and channels out of Live TV, game streams, search, Movies and TV Shows. On shows them, after the parental PIN.", adultBinding)
+                action("Parental PIN", detail: "Asked for when Adult content is turned on. It's 0000 until you change it.", value: "Change") {
+                    pinStep = .checkOld
+                }
+                // 3.60: moved here from General (Sunny).
+                toggle("Hide SD streams", detail: "Most providers have HD versions of the same channels.", $hideSD)
             }
-            // 3.60: moved here from General (Sunny).
-            toggle("Hide SD streams", detail: "Most providers have HD versions of the same channels.", $hideSD)
-                .padding(.bottom, 14)
             if sports.isEmpty && leagues.isEmpty && cats.isEmpty && chans.isEmpty && films.isEmpty {
                 Text("Nothing is hidden. Hold the select button on a sport or league on the Sports tab, or a category or channel in Live TV, and choose Hide.")
                     .font(.system(size: 22))
@@ -215,46 +216,60 @@ struct TVSettingsView: View {
                     .foregroundStyle(Theme.muted)
                     .padding(.horizontal, 22)
                     .padding(.bottom, 10)
-                if !sports.isEmpty || !leagues.isEmpty { hiddenHeading("Sports") }
-                ForEach(sports) { sport in
-                    action(sport.rawValue, detail: nil, value: "Show") {
-                        var set = Sport.hidden(hiddenSports)
-                        set.remove(sport)
-                        hiddenSports = Sport.allCases.filter { set.contains($0) }.map(\.rawValue).joined(separator: ",")
-                        model.sportsChanged()
+                if !sports.isEmpty || !leagues.isEmpty {
+                    settingsPanel("Hidden Sports") {
+                        ForEach(sports) { sport in
+                            action(sport.rawValue, detail: nil, value: "Show") {
+                                var set = Sport.hidden(hiddenSports)
+                                set.remove(sport)
+                                hiddenSports = Sport.allCases.filter { set.contains($0) }.map(\.rawValue).joined(separator: ",")
+                                model.sportsChanged()
+                            }
+                        }
+                        ForEach(leagues) { league in
+                            action(league.name, detail: league.sport.rawValue, value: "Show") {
+                                let set = League.hidden(hiddenLeagues).subtracting([league.id])
+                                hiddenLeagues = League.all.filter { set.contains($0.id) }.map(\.id).joined(separator: ",")
+                                model.sportsChanged()
+                            }
+                        }
                     }
                 }
-                ForEach(leagues) { league in
-                    action(league.name, detail: league.sport.rawValue, value: "Show") {
-                        let set = League.hidden(hiddenLeagues).subtracting([league.id])
-                        hiddenLeagues = League.all.filter { set.contains($0.id) }.map(\.id).joined(separator: ",")
-                        model.sportsChanged()
+                if !cats.isEmpty {
+                    settingsPanel("Hidden Categories") {
+                        ForEach(cats, id: \.id) { item in
+                            action(item.name, detail: nil, value: "Show") { model.setCategoryHidden(item.id, false) }
+                        }
                     }
                 }
-                if !cats.isEmpty { hiddenHeading("Categories") }
-                ForEach(cats, id: \.id) { item in
-                    action(item.name, detail: nil, value: "Show") { model.setCategoryHidden(item.id, false) }
+                if !chans.isEmpty {
+                    settingsPanel("Hidden Channels") {
+                        ForEach(chans, id: \.id) { item in
+                            action(item.name, detail: nil, value: "Show") { model.setChannelHidden(item.id, false) }
+                        }
+                    }
                 }
-                if !chans.isEmpty { hiddenHeading("Channels") }
-                ForEach(chans, id: \.id) { item in
-                    action(item.name, detail: nil, value: "Show") { model.setChannelHidden(item.id, false) }
-                }
-                if !films.isEmpty { hiddenHeading("Movie and TV show categories") }
-                ForEach(films, id: \.key) { item in
-                    action(item.value, detail: item.key.hasPrefix("SERIES:") ? "TV Shows" : "Movies", value: "Show") { vod.unhide(item.key) }
+                if !films.isEmpty {
+                    settingsPanel("Hidden Movie & TV Show Categories") {
+                        ForEach(films, id: \.key) { item in
+                            action(item.value, detail: item.key.hasPrefix("SERIES:") ? "TV Shows" : "Movies", value: "Show") { vod.unhide(item.key) }
+                        }
+                    }
                 }
             }
 
         case .movies:
-            toggle("Show Movies and TV Shows",
-                   detail: "Your provider's films and series, in two tabs of their own beside Live TV (only when your account has them).",
-                   $vodTab)
-            action(clearedProgress ? "Cleared" : "Clear Continue watching",
-                   detail: "Forgets where you stopped in every film and episode on this Apple TV.") {
-                vod.clearProgress(); clearedProgress = true
-            }
-            action("Refresh the movie and series lists", detail: "They're kept for a day; this downloads them again now.") {
-                vod.clearCache()
+            settingsPanel("Movies & Shows") {
+                toggle("Show Movies and TV Shows",
+                       detail: "Your provider's films and series, in two tabs of their own beside Live TV (only when your account has them).",
+                       $vodTab)
+                action(clearedProgress ? "Cleared" : "Clear Continue watching",
+                       detail: "Forgets where you stopped in every film and episode on this Apple TV.") {
+                    vod.clearProgress(); clearedProgress = true
+                }
+                action("Refresh the movie and series lists", detail: "They're kept for a day; this downloads them again now.") {
+                    vod.clearCache()
+                }
             }
 
         case .playback:
@@ -395,26 +410,26 @@ struct TVSettingsView: View {
             content()
         }
         .padding(10)
-        .background(RoundedRectangle(cornerRadius: 18).fill(Theme.card))
-        .overlay(RoundedRectangle(cornerRadius: 18).stroke(on ? Theme.accent.opacity(0.55) : Theme.border, lineWidth: 2))
+        .background(RoundedRectangle(cornerRadius: 18).fill(Theme.backdropActive ? Color.clear : Theme.card))
+        .overlay(RoundedRectangle(cornerRadius: 18).stroke(on ? Theme.accent.opacity(0.7) : (Theme.backdropActive ? Color.white.opacity(0.24) : Theme.border), lineWidth: 2))
         .padding(.bottom, 14)
         .focusSection()
     }
 
-    /// 3.71: groups related settings into a clean card panel with an uppercase section heading.
+    /// 3.71/3.73: outline-only in transparent browse mode (normal filled panel when mini player is on); bold centered header.
     private func settingsPanel<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(title.uppercased())
-                .font(.system(size: 18, weight: .bold))
-                .foregroundStyle(Theme.muted)
-                .padding(.horizontal, 22)
+                .font(.system(size: 22, weight: .bold))
+                .foregroundStyle(Theme.text)
+                .frame(maxWidth: .infinity, alignment: .center)
                 .padding(.top, 10)
-                .padding(.bottom, 4)
+                .padding(.bottom, 6)
             content()
         }
         .padding(10)
-        .background(RoundedRectangle(cornerRadius: 18).fill(Theme.card))
-        .overlay(RoundedRectangle(cornerRadius: 18).stroke(Theme.border, lineWidth: 2))
+        .background(RoundedRectangle(cornerRadius: 18).fill(Theme.backdropActive ? Color.clear : Theme.card))
+        .overlay(RoundedRectangle(cornerRadius: 18).stroke(Theme.backdropActive ? Color.white.opacity(0.24) : Theme.border, lineWidth: 2))
         .padding(.bottom, 14)
         .focusSection()
     }
