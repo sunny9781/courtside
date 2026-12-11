@@ -942,12 +942,14 @@ internal fun GuideRow(model: AppModel, channel: Channel, playing: Boolean, start
                     // come is dulled toward the card colour. 3.42: what has ended stays a full block, in greyscale
                     // (its sport colour's own brightness), so it doesn't read as empty space.
                     val sport = sportColors[idx]
-                    val fill = when {
+                    val baseFill = when {
                         lit -> Theme.text
                         isNow -> sport
                         ended -> Guide.greyscale(sport)
                         else -> androidx.compose.ui.graphics.lerp(Theme.card, sport, 0.32f)
                     }
+                    // 3.72: keep EPG cells semi-transparent over live video in backdrop browse mode.
+                    val fill = if (Theme.backdropActive && !lit) baseFill.copy(alpha = 0.56f) else baseFill
                     val sub = when {
                         lit -> androidx.compose.ui.graphics.Color(0xFF4A4F5C)
                         isNow -> androidx.compose.ui.graphics.Color.White.copy(alpha = 0.85f)

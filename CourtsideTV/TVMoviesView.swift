@@ -22,7 +22,7 @@ struct TVMoviesView: View {
         HStack(alignment: .top, spacing: TVLayout.playerGap - 24) {
             sidePanel
                 .frame(width: TVLayout.sidebar)
-                .padding(.bottom, model.pinned != nil ? (UserDefaults.standard.bool(forKey: Prefs.backdropBrowse) ? TVLayout.barHeight + TVLayout.margin : TVLayout.playerInset) : TVLayout.margin)
+                .padding(.bottom, model.pinned != nil && !UserDefaults.standard.bool(forKey: Prefs.backdropBrowse) ? TVLayout.playerWidth * 9 / 16 + TVLayout.margin : TVLayout.margin)
                 .focusSection()
                 .defaultFocus($side, sideTarget, priority: .userInitiated)
             Group {

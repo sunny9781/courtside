@@ -75,6 +75,11 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.72", date: "2026-12-11", time: "00:45", title: "True transparent browse mode & Settings scroll polish", changes: [
+            Change(text: "In Browse over full-screen video mode, Sports score cards, Live TV guide rows, the expanded side rail, Settings panels and the bottom now-playing bar are now all genuinely semi-transparent over the live video.", apps: tvAndroid),
+            Change(text: "Page content now stops cleanly above the bottom now-playing bar so scrolling panels, score cards and guide rows never bleed behind it.", apps: tvAndroid),
+            Change(text: "Fixed Settings scrolling back up to the top of a section cutting off panel headings like Viewing.", apps: tvAndroid),
+        ], titleApps: tvAndroid),
         Release(version: "3.71", date: "2026-12-11", time: "00:10", title: "Transparent browse mode, flipped overlay & grouped settings", changes: [
             Change(text: "New Settings › Playback › Viewing option: Browse over full-screen video — keeps the stream playing full screen behind a semi-transparent overlay while you browse instead of shrinking to the corner player.", apps: tvAndroid),
             Change(text: "Full-screen overlay flipped to the top: channel info now sits at the top with recent streams directly underneath so bottom game scorebugs stay visible.", apps: tvAndroid),

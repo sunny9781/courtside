@@ -40,7 +40,7 @@ enum GuideColour {
 
     /// A programme's block colour: the sport colour, dulled unless it's on now.
     static func shaded(_ colour: Color, _ t: Timing) -> some View {
-        ZStack { Theme.card; colour.opacity(t.strength).grayscale(t == .ended ? 1 : 0) }
+        ZStack { Theme.card; colour.opacity(Theme.backdropActive ? t.strength * 0.62 : t.strength).grayscale(t == .ended ? 1 : 0) }
     }
 
     /// Channels whose sport can't be told still get a colour of their own (the same one every time), like UHF.

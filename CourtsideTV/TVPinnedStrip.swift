@@ -68,8 +68,6 @@ struct TVNowPlayingBar: View {
         let now = model.currentProgramme(channel)
         let title = item.gameTitle ?? (now?.title.isEmpty == false ? now!.title : channel.name)
         VStack(spacing: 0) {
-            // The same gap above the line as between the player and the line, so pages scrolling under it have room.
-            Color.clear.frame(height: TVLayout.margin)
             Rectangle().fill(Theme.raised).frame(height: 2)
             HStack(spacing: 18) {
                 Image(systemName: "speaker.wave.2.fill").font(.system(size: 22)).foregroundStyle(Theme.accent)
@@ -100,10 +98,9 @@ struct TVNowPlayingBar: View {
             // Sits right at the bottom of the screen: a small gap under the text, no more.
             .padding(.bottom, 4)
         }
-        .frame(height: TVLayout.barHeight + TVLayout.margin)
+        .frame(height: TVLayout.barHeight)
         .frame(maxWidth: .infinity)
-        .background(backdropBrowse ? Color.black.opacity(0.72) : Theme.bg)
-        .frame(maxHeight: .infinity, alignment: .bottom)
+        .background(backdropBrowse ? Color(hex: 0x07080D).opacity(0.58) : Theme.bg)
     }
 }
 

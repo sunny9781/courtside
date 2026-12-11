@@ -4,11 +4,13 @@ enum Theme {
     // The "Arena Night" colours (Sunny; same as the Android apps): Apple TV 3.58, iPhone and iPad 3.60, Mac 3.62.
     // A deep night background with a purple glow, purple-tinted solid panels (no blur), and an orange-to-pink fill on
     // what's picked (plus a glow on what's focused on the TV).
+    /// 3.72: true while transparent full-screen browse mode is showing live video behind the TV app.
+    static var backdropActive = false
     static let bg = Color(hex: 0x07080D)
-    static let sidebar = Color(hex: 0x0E0D18)
-    static let card = Color(hex: 0x161527)
+    static var sidebar: Color { backdropActive ? Color(hex: 0x0E0D18).opacity(0.68) : Color(hex: 0x0E0D18) }
+    static var card: Color { backdropActive ? Color(hex: 0x161527).opacity(0.56) : Color(hex: 0x161527) }
     static let cardHover = Color(hex: 0x1D1A31)
-    static let raised = Color(hex: 0x241F3A)
+    static var raised: Color { backdropActive ? Color(hex: 0x241F3A).opacity(0.60) : Color(hex: 0x241F3A) }
     static let border = Color(hex: 0x332D4D)
     static let text = Color(hex: 0xF5F6FA)
     static let soft = Color(hex: 0xD9DBE6)
