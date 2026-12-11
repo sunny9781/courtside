@@ -457,8 +457,8 @@ fun NavRail(model: AppModel) {
     }
     // The three tabs in the middle of the screen's height (2.36); the status and the update button at the bottom.
     val open = model.tabsFocused && !model.railLocked
-    // Closed, the rail shows the page background; open, it covers the page it's drawn over.
-    Box(Modifier.width(if (open) RAIL_OPEN else RAIL_WIDTH).fillMaxHeight().background(if (open) Theme.sidebar else Color.Transparent)
+    // Closed, the rail shows the page background; open, it covers the page cleanly even in transparent mode (3.76).
+    Box(Modifier.width(if (open) RAIL_OPEN else RAIL_WIDTH).fillMaxHeight().background(if (open) Color(0xFF0E0D18).copy(alpha = 0.96f) else Color.Transparent)
         .then(if (open) Modifier.drawBehind {
             drawRect(Theme.border, topLeft = androidx.compose.ui.geometry.Offset(size.width - 1.dp.toPx(), 0f),
                 size = androidx.compose.ui.geometry.Size(1.dp.toPx(), size.height))

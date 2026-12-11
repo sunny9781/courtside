@@ -75,6 +75,10 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.76", date: "2026-12-11", time: "16:28", title: "Live TV Favourites focus fix & readable expanded side menu", changes: [
+            Change(text: "Fixed moving down onto the last channel in Live TV (such as the second channel in Favourites) immediately jumping focus back up to the first channel.", apps: tv),
+            Change(text: "The expanded left side menu now uses a solid dark background in transparent mode so Sports/Live TV categories underneath don't bleed through and make the menu hard to read.", apps: tvAndroid),
+        ], titleApps: tvAndroid),
         Release(version: "3.75", date: "2026-12-11", time: "13:12", title: "Smoother, faster scrolling on Apple TV", changes: [
             Change(text: "Removed the animated 4K blur shadow on focused rows and cards (replaced with a crisp focus border) so sliding fast across the Siri Remote touchpad stays responsive at 60 fps.", apps: tv),
             Change(text: "Live TV guide rows now measure timeline width once per screen instead of per row, cache sport colours, and avoid GPU greyscale filter passes on ended shows.", apps: tv),
