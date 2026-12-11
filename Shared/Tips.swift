@@ -39,14 +39,15 @@ enum Tips {
         Group(title: "Player in the corner", tips: [
             tip("Hold Play/Pause", "The player in the corner goes full screen, from any screen."),
             tip("Press Play/Pause", "Stops the player in the corner and frees the connection. In full screen it pauses instead."),
-            tip("Pick a stream while one plays", "With the corner player open, a stream or channel you pick replaces it in the corner; pick it again for full screen. With nothing playing, it opens full screen (Settings › Playback)."),
+            tip("Pick a stream", "Picking a channel or stream opens it in the corner player first; pick it again for full screen."),
         ]),
         Group(title: "Full screen", tips: [
             tip("Up / Down", "The previous or next stream for the same game (or the next channel in the list)."),
             tip("Click left or right", "Flips back to the stream you watched just before. Click again to flip back. A swipe only shows the info bar."),
             tip("Centre button", "Shows your recent streams. Left and right pick one, the centre button plays it, holding it watches it alongside this one. Left of them: Reconnect (for a stuck stream) and a bin that clears the list."),
             tip("Centre button during a Clutch Alert", "While the Clutch Alert banner shows (another favourite-sport game close near the end), the centre button switches to that game."),
-            tip("Back", "Hides the recent streams first, then goes back to the corner player without reconnecting."),
+            tip("Back", "Hides the recent streams first, then opens the transparent full-screen player so you can browse over the live video."),
+            tip("Hold Play/Pause", "Shrinks straight to the corner player instead (or opens the transparent player if corner is your default in Settings › Playback)."),
         ]),
         Group(title: "Sports", tips: [
             tip("Hold select on a sport", "Favourite it (it moves to the top) or Hide it (switched off: no scores, nothing matched)."),

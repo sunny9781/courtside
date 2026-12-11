@@ -92,7 +92,7 @@ struct TVSettingsView: View {
             }
             .ignoresSafeArea(.container, edges: .horizontal)
             .frame(width: TVLayout.sidebar)
-            .padding(.bottom, model.pinned != nil && !backdropBrowse ? TVLayout.playerWidth * 9 / 16 + TVLayout.margin : TVLayout.margin)
+            .padding(.bottom, model.pinned != nil && !model.backdropSession ? TVLayout.playerWidth * 9 / 16 + TVLayout.margin : TVLayout.margin)
             .focusSection()
 
             ScrollView(.vertical) {
@@ -274,9 +274,9 @@ struct TVSettingsView: View {
 
         case .playback:
             settingsPanel("Viewing") {
-                toggle("Browse over full-screen video",
-                       detail: "Instead of shrinking into the corner player, pressing Back keeps the stream playing full screen behind a see-through overlay while you browse. Hold Play/Pause to return to full screen.",
-                       $backdropBrowse)
+                toggle("Transparent player by default",
+                       detail: "On (default): pressing Back from full screen opens the transparent player, and holding Play/Pause shrinks to the corner player. Off: pressing Back shrinks to the corner player, and holding Play/Pause opens the transparent player.",
+                       Binding(get: { backdropBrowse }, set: { backdropBrowse = $0; if model.pinned != nil { model.backdropSession = $0 } }))
                 toggle("Switch to the next stream when one stalls", detail: "USA and Canada streams are tried first.", $autoSwitch)
                 toggle("Clutch Alert", detail: "While you watch, a small banner when another game in a favourite sport (NBA and NFL if you have none) is close near the end. Press select in full screen to switch to it.", $clutchAlert)
             }

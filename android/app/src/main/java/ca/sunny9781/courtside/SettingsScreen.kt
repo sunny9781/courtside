@@ -224,8 +224,8 @@ private fun SettingsPanel(title: String, isTop: Boolean = false, content: @Compo
 private fun PlaybackSection(model: AppModel) {
     val s = model.settings
     SettingsPanel("Viewing", isTop = true) {
-        Toggle("Browse over full-screen video", "Instead of shrinking into the corner player, pressing Back keeps the stream playing full screen behind a see-through overlay while you browse. Hold Back to return to full screen.",
-            s.backdropBrowse) { s.backdropBrowse = it }
+        Toggle("Transparent player by default", "On (default): pressing Back from full screen opens the transparent player, and holding Back shrinks to the corner player. Off: pressing Back shrinks to the corner player, and holding Back opens the transparent player.",
+            s.backdropBrowse) { s.backdropBrowse = it; if (model.pinned != null) model.backdropSession = it }
         Toggle("Switch to the next stream when one stalls", "USA and Canada streams are tried first.", s.autoSwitch) { s.autoSwitch = it }
         Toggle("Clutch Alert", "While you watch, a small banner when another game in a favourite sport (NBA and NFL if you have none) is close near the end. Press OK in full screen to switch to it.",
             s.clutchAlert) { s.clutchAlert = it }

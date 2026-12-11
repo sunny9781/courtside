@@ -16,7 +16,7 @@ object Tips {
             tip("Hold Back", "The player in the corner goes full screen, from any screen. Clicking the video does too."),
             if (keys.playPause) tip("Press Play/Pause", "Stops the player in the corner and frees the connection. In full screen it pauses instead.")
             else tip("Hold select on the video", "Stops the player in the corner and frees the connection."),
-            tip("Pick a stream while one plays", "With the corner player open, a stream or channel you pick replaces it in the corner; pick it again for full screen. With nothing playing, it opens full screen (Settings › Playback)."),
+            tip("Pick a stream", "Picking a channel or stream opens it in the corner player first; pick it again for full screen."),
         )),
         Group("Full screen", listOf(
             tip("Up / Down", "The previous or next stream for the same game (or the next channel in the list)." +
@@ -25,7 +25,8 @@ object Tips {
             tip("Centre button", "Shows your recent streams. Left and right pick one, the centre button plays it. Left of them: Reconnect (for a stuck stream) and a bin that clears the list."),
             tip("Centre button during a Clutch Alert", "While the Clutch Alert banner shows (another favourite-sport game close near the end), the centre button switches to that game."),
             tip("Hold the centre button on a recent stream", "Watches it alongside the one playing (multiview). Streams you had in multiview are in the recent list too."),
-            tip("Back", "Hides the recent streams first, then goes back to the corner player without reconnecting."),
+            tip("Back", "Hides the recent streams first, then opens the transparent full-screen player so you can browse over the live video."),
+            tip("Hold Back", "Shrinks straight to the corner player instead (or opens the transparent player if corner is your default in Settings › Playback)."),
         )),
         Group("Sports", listOf(
             tip("Hold select on a sport", "Favourite it (it moves to the top) or Hide it (switched off: no scores, nothing matched)."),

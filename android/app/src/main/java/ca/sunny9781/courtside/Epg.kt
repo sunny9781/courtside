@@ -427,7 +427,7 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
         // Measured from the video itself (its bottom edge on screen), so the two line up exactly.
         val view = androidx.compose.ui.platform.LocalView.current
         val density = androidx.compose.ui.platform.LocalDensity.current
-        val bottomGap = model.cornerBounds?.takeIf { model.pinned != null && !model.settings.backdropBrowse }
+        val bottomGap = model.cornerBounds?.takeIf { model.pinned != null && !model.backdropSession }
             ?.let { with(density) { (view.height - it.bottom).coerceAtLeast(0f).toDp() } } ?: barInset(model)
         // 2.66: up on the first channel goes to the last, down on the last to the first.
         val wrapScope = rememberCoroutineScope()

@@ -181,12 +181,21 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    /** Holding Back while something plays in the player at the top opens it full screen. */
+    /**
+     * Holding Back while watching full screen switches to the alternate browse mode (transparent player by default,
+     * or corner player if transparent is the default, 3.74). While browsing, holding Back returns to full screen.
+     */
     override fun onKeyLongPress(keyCode: Int, event: android.view.KeyEvent): Boolean {
-        val item = model.pinned
-        if (keyCode == android.view.KeyEvent.KEYCODE_BACK && model.nowPlaying == null && !model.multiview && item != null) {
-            model.play(item.channel, item.gameTitle, item.lineup, from = "strip")
-            return true
+        if (keyCode == android.view.KeyEvent.KEYCODE_BACK && !model.multiview) {
+            if (model.nowPlaying != null) {
+                model.closePlayer(transparent = !model.settings.backdropBrowse)
+                return true
+            }
+            val item = model.pinned
+            if (item != null) {
+                model.play(item.channel, item.gameTitle, item.lineup, from = "strip")
+                return true
+            }
         }
         return super.onKeyLongPress(keyCode, event)
     }

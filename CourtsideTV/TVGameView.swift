@@ -80,7 +80,7 @@ struct TVGameView: View {
                     // Left on the categories (the screen's left edge) goes back, like Back.
                     .onMoveCommand { if $0 == .left, !nav.homePath.isEmpty { nav.lockRail(); nav.homePath.removeLast() } }
                     .frame(width: TVLayout.sidebar)
-                    .padding(.bottom, model.pinned != nil && !UserDefaults.standard.bool(forKey: Prefs.backdropBrowse) ? TVLayout.playerWidth * 9 / 16 + TVLayout.margin : TVLayout.margin)
+                    .padding(.bottom, model.pinned != nil && !model.backdropSession ? TVLayout.playerWidth * 9 / 16 + TVLayout.margin : TVLayout.margin)
                     .focusSection()
                 channelList(game)
                     .focusSection()

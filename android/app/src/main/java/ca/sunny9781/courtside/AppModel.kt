@@ -341,6 +341,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     /** In the player at the top. */
     /** Where the corner player sits on screen (the shell draws the one video view there). */
     var cornerBounds by mutableStateOf<androidx.compose.ui.geometry.Rect?>(null)
+    /** 3.74: true when the current pinned stream is in transparent full-screen browse mode (rather than the corner player). */
+    var backdropSession by mutableStateOf(false)
     var pinned by mutableStateOf<NowPlaying?>(null)
     /** Full screen. */
     var nowPlaying by mutableStateOf<NowPlaying?>(null)
@@ -1381,8 +1383,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** Plays in the player at the top. */
+    /** Plays in the player at the top (or transparent browse mode if enabled by default, 3.74). */
     fun pin(channel: Channel, gameTitle: String? = null, lineup: List<Channel> = emptyList()) {
+        if (pinned == null) backdropSession = settings.backdropBrowse
         recent.add(channel.id)
         pinned = NowPlaying(channel, gameTitle, lineup.ifEmpty { listOf(channel) })
         noteWatching(pinned!!)
@@ -1409,10 +1412,11 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         startStream(item)
     }
 
-    /** Leaving full screen: the stream carries on in the player at the top. */
-    fun closePlayer() {
+    /** Leaving full screen: carries on in the corner player or transparent full-screen browse mode (3.74). */
+    fun closePlayer(transparent: Boolean? = null) {
         val closing = nowPlaying ?: return
         lastPlayedChannelId = closing.channel.id
+        backdropSession = transparent ?: settings.backdropBrowse
         nowPlaying = null
         pinned = closing
     }
@@ -1421,6 +1425,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         Playback.stop()
         Cast.stopMedia()
         pinned = null
+        backdropSession = false
         checkAccountSoon()
     }
 
