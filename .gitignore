@@ -3,6 +3,7 @@ xcuserdata/
 build/
 DerivedData/
 *.zip
+*.aab
 build-tv/
 build-sim/
 shots/

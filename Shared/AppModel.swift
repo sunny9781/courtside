@@ -196,7 +196,9 @@ final class AppModel: ObservableObject {
         }
     }
     /// What the pinned player at the top is playing (iPhone/iPad and Mac). Nil hides it.
-    @Published var pinned: NowPlaying? { didSet { streamsChanged(); noteWatching() } }
+    @Published var pinned: NowPlaying? { didSet { if pinned == nil { backdropSession = false }; streamsChanged(); noteWatching() } }
+    /// 3.74: true when the current pinned stream is in transparent full-screen browse mode (rather than the corner player).
+    @Published var backdropSession = false
     /// Streams watched before the current one, most recent first (2.4): the full-screen info shows them along the
     /// bottom so you can flip back. A stream only counts once it has played for 5 seconds (flipping past doesn't).
     @Published private(set) var watched: [NowPlaying] = []
@@ -1463,8 +1465,9 @@ final class AppModel: ObservableObject {
         }
     }
 
-    /// Plays a stream in the pinned player at the top.
+    /// Plays a stream in the pinned player at the top (or transparent browse mode if enabled by default, 3.74).
     func pin(_ channel: Channel, gameTitle: String? = nil, lineup: [Channel] = []) {
+        if pinned == nil { backdropSession = UserDefaults.standard.bool(forKey: Prefs.backdropBrowse) }
         remember(channel.id)
         pinned = NowPlaying(channel: channel, gameTitle: gameTitle, lineup: lineup.isEmpty ? [channel] : lineup)
     }
@@ -1523,12 +1526,13 @@ final class AppModel: ObservableObject {
         recentChannelIDs.compactMap { channelByID[$0] }
     }
 
-    func closePlayer() {
+    func closePlayer(transparent: Bool? = nil) {
         lastPlayedChannelID = nowPlaying?.channel.id
         let closing = nowPlaying
         nowPlaying = nil
-        // The stream you were last on carries on in the pinned player.
+        // The stream you were last on carries on in the corner player or transparent browse mode (3.74).
         if let closing {
+            backdropSession = transparent ?? UserDefaults.standard.bool(forKey: Prefs.backdropBrowse)
             pinned = closing
             return
         }

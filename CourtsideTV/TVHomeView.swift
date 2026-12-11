@@ -78,7 +78,7 @@ struct TVHomeView: View {
                 }
                 .frame(width: TVLayout.sidebar, alignment: .leading)
                 // On top of the player in the bottom-left corner (or just the bar in 3.71 backdrop mode).
-                .padding(.bottom, model.pinned != nil && !UserDefaults.standard.bool(forKey: Prefs.backdropBrowse) ? TVLayout.playerWidth * 9 / 16 + TVLayout.margin : TVLayout.margin)
+                .padding(.bottom, model.pinned != nil && !model.backdropSession ? TVLayout.playerWidth * 9 / 16 + TVLayout.margin : TVLayout.margin)
                 .zIndex(0)
                 TVGamesPane(inPane: $inPane, focusedGame: $gameFocus)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)

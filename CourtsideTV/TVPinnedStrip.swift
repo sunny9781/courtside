@@ -60,7 +60,6 @@ struct TVPinnedStrip: View {
 struct TVNowPlayingBar: View {
     @EnvironmentObject var model: AppModel
     @ObservedObject private var controller = PlaybackController.shared
-    @AppStorage(Prefs.backdropBrowse) private var backdropBrowse = true
     let item: NowPlaying
 
     var body: some View {
@@ -100,7 +99,7 @@ struct TVNowPlayingBar: View {
         }
         .frame(height: TVLayout.barHeight)
         .frame(maxWidth: .infinity)
-        .background(backdropBrowse ? Color(hex: 0x07080D).opacity(0.58) : Theme.bg)
+        .background(model.backdropSession ? Color(hex: 0x07080D).opacity(0.58) : Theme.bg)
     }
 }
 

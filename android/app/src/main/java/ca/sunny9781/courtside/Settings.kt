@@ -47,8 +47,8 @@ class Settings(context: Context) {
      */
     var fullScreenOnPick by Flag("fullScreenOnPick", true)
     /**
-     * 3.71/3.73 (Sunny): TiviMate-style browse mode (default on) — pressing Back from full screen keeps the video
-     * playing full screen behind a semi-transparent overlay instead of shrinking it into the corner mini player.
+     * 3.71/3.74 (Sunny): TiviMate-style transparent browse mode. On (default): short Back goes to transparent player,
+     * hold Back goes to corner player. Off: short Back goes to corner player, hold Back goes to transparent player.
      */
     var backdropBrowse by Flag("backdropBrowse", true)
     var matchFrameRate by Flag("matchFrameRate", true)

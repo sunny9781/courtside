@@ -196,7 +196,7 @@ struct TVShell: View {
     @AppStorage(Prefs.backdropBrowse) private var backdropBrowse = true
 
     private var backdrop: Bool {
-        backdropBrowse && model.pinned != nil && model.nowPlaying == nil && !multiview.active && vod.playing == nil
+        model.backdropSession && model.pinned != nil && model.nowPlaying == nil && !multiview.active && vod.playing == nil
     }
 
     var body: some View {
@@ -280,8 +280,8 @@ struct TVShell: View {
                     .ignoresSafeArea(.container, edges: .horizontal)
                     .padding(.leading, TVLayout.rail)
                     .focusSection()
-                    // The player: bottom-left corner right above the now-playing bar (hidden in 3.71 transparent browse mode).
-                    if let item = model.pinned, !backdropBrowse {
+                    // The player: bottom-left corner right above the now-playing bar (hidden in 3.71/3.74 transparent browse mode).
+                    if let item = model.pinned, !model.backdropSession {
                         TVPinnedStrip(item: item, game: nil)
                             .padding(.leading, TVLayout.rail)
                             .padding(.bottom, TVLayout.margin)

@@ -76,8 +76,8 @@ fun CourtsideApp(model: AppModel) {
     // Phones and tablets: the touch app (like the iPhone app).
     if (!Device.tv) { PhoneApp(model); return }
     // Arena Night (3.58): the night background with its purple glow behind every TV page (not behind full screen,
-    // multiview, or 3.71 transparent full-screen browse mode, where the live video fills the background).
-    val backdrop = model.settings.backdropBrowse && model.pinned != null && model.nowPlaying == null && !model.multiview
+    // multiview, or 3.71/3.74 transparent full-screen browse mode, where the live video fills the background).
+    val backdrop = model.backdropSession && model.pinned != null && model.nowPlaying == null && !model.multiview
     Box(Modifier.fillMaxSize().background(if (backdrop) Color.Transparent else Theme.bg).drawWithCache {
         val brush = Theme.pageBrush(size)
         onDrawBehind { if (model.nowPlaying == null && !model.multiview && !backdrop) drawRect(brush) }
@@ -263,8 +263,8 @@ fun Shell(model: AppModel) {
     val full = model.nowPlaying != null
     // Multiview (2.30) covers everything, like full screen; its own Back handler (composed later) wins.
     val multi = model.multiview
-    // 3.71/3.72: transparent browse mode keeps the stream full screen behind the pages instead of the corner mini player.
-    val backdrop = model.settings.backdropBrowse && model.pinned != null && !full && !multi
+    // 3.71/3.74: transparent browse mode keeps the stream full screen behind the pages instead of the corner mini player.
+    val backdrop = model.backdropSession && model.pinned != null && !full && !multi
     SideEffect { Theme.backdropActive = backdrop }
     DisposableEffect(Unit) { onDispose { Theme.backdropActive = false } }
     val strip = remember { FocusTargets() }
@@ -357,8 +357,8 @@ fun Shell(model: AppModel) {
                     Box(Modifier.fillMaxSize().then(if (shown) Modifier else Modifier.notPlaced())) { EpgScreen(model, shown) }
                 }
             }
-            // The player: bottom-left corner, right above the now-playing bar (hidden in 3.71 transparent browse mode).
-            if (!model.settings.backdropBrowse) {
+            // The player: bottom-left corner, right above the now-playing bar (hidden in 3.71/3.74 transparent browse mode).
+            if (!model.backdropSession) {
                 model.pinned?.let { item -> PlayerStrip(model, item, strip, Modifier.align(Alignment.BottomStart).padding(bottom = Theme.margin)) }
             }
             // Channels or the guide refreshing: a bar along the very bottom of the screen (2.94). Its words sit above it
@@ -678,9 +678,9 @@ fun NowPlayingBar(model: AppModel, item: NowPlaying, modifier: Modifier = Modifi
     }
 }
 
-/** Room the left panels leave under them for the corner player (0 in 3.71/3.72 backdrop mode; bar sits below the page). */
+/** Room the left panels leave under them for the corner player (0 in 3.71/3.74 backdrop mode; bar sits below the page). */
 fun topInset(model: AppModel) = when {
-    model.pinned == null || model.settings.backdropBrowse -> 0.dp
+    model.pinned == null || model.backdropSession -> 0.dp
     else -> Theme.playerWidth * 9 / 16 + Theme.margin
 }
 

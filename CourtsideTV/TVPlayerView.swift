@@ -58,6 +58,13 @@ struct TVPlayerView: View {
             TVPlayPauseHold(action: holdInStrip, pressType: .select)
                 .frame(width: 0, height: 0)
 
+            // 3.74 (Sunny): hold Play/Pause in full screen to exit into the alternate browse mode (transparent player
+            // by default, or corner player if transparent is the default; tvOS reserves holding Back for Home).
+            TVPlayPauseHold(action: {
+                model.closePlayer(transparent: !UserDefaults.standard.bool(forKey: Prefs.backdropBrowse))
+            })
+                .frame(width: 0, height: 0)
+
             // 2.66: clicking left/right on the remote (not swiping) flips back to the last stream.
             TVArrowClick { _ in if !showDetails { flipToLast() } }
                 .frame(width: 0, height: 0)

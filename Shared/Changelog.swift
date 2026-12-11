@@ -75,6 +75,10 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.74", date: "2026-12-11", time: "12:25", title: "Press Back for transparent player, hold Back for corner player", changes: [
+            Change(text: "In full screen, pressing Back opens the transparent full-screen player by default, while holding Back (or holding Play/Pause on Apple TV) shrinks straight to the corner player.", apps: tvAndroid),
+            Change(text: "Settings › Playback › Viewing now has Transparent player by default to swap the short press and hold behaviour if you prefer the corner player by default.", apps: tvAndroid),
+        ], titleApps: tvAndroid),
         Release(version: "3.73", date: "2026-12-11", time: "01:22", title: "Dynamic score cards, outline Settings panels & transparent browse default", changes: [
             Change(text: "Sports with long team names or long scores (like cricket) now use wider 2-card rows and wrap long team names cleanly so names like South Africa Women aren't cut off.", apps: tvAndroid),
             Change(text: "Browse over full-screen video is now enabled by default on TV.", apps: tvAndroid),
