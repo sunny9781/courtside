@@ -36,6 +36,7 @@ number (#13 shipped as 3.56, #12 as 3.54 + 3.55, #14 as 3.58, #18 as 3.64).
 
 ## Releases
 
+- **3.75** · 2026-12-11 · tv · Smoother, faster scrolling on Apple TV
 - **3.74** · 2026-12-11 · tv, android · Press Back for transparent player, hold Back for corner player
 - **3.73** · 2026-12-11 · tv, android · Dynamic score cards, outline Settings panels & transparent browse default
 - **3.72** · 2026-12-11 · tv, android · True transparent browse mode & Settings scroll polish

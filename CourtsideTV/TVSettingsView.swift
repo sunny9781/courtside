@@ -531,7 +531,6 @@ struct TVTipPanelStyle: ButtonStyle {
             configuration.label
                 .background(RoundedRectangle(cornerRadius: 24).fill(focused ? Theme.raised : Theme.card))
                 .overlay(RoundedRectangle(cornerRadius: 24).stroke(focused ? Theme.accent : Color.clear, lineWidth: 3))
-                .animation(.easeOut(duration: 0.15), value: focused)
         }
     }
 }

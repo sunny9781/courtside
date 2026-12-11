@@ -75,6 +75,11 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.75", date: "2026-12-11", time: "13:12", title: "Smoother, faster scrolling on Apple TV", changes: [
+            Change(text: "Removed the animated 4K blur shadow on focused rows and cards (replaced with a crisp focus border) so sliding fast across the Siri Remote touchpad stays responsive at 60 fps.", apps: tv),
+            Change(text: "Live TV guide rows now measure timeline width once per screen instead of per row, cache sport colours, and avoid GPU greyscale filter passes on ended shows.", apps: tv),
+            Change(text: "Swiping between score cards on Sports no longer triggers redraws of the sports sidebar.", apps: tv),
+        ], titleApps: tv),
         Release(version: "3.74", date: "2026-12-11", time: "12:25", title: "Press Back for transparent player, hold Back for corner player", changes: [
             Change(text: "In full screen, pressing Back opens the transparent full-screen player by default, while holding Back (or holding Play/Pause on Apple TV) shrinks straight to the corner player.", apps: tvAndroid),
             Change(text: "Settings › Playback › Viewing now has Transparent player by default to swap the short press and hold behaviour if you prefer the corner player by default.", apps: tvAndroid),

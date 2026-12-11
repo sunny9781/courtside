@@ -3,24 +3,35 @@ import SwiftUI
 /// The EPG's colours (all Apple apps): a shade per sport, worked out from a programme's title, a team playing
 /// today, the channel's name or its category; anything else gets its channel's own colour (the same each time).
 enum GuideColour {
-    /// A shade per sport (white text reads on all of them).
-    static func fill(_ sport: Sport) -> Color {
+    /// A shade per sport as RGB hex (white text reads on all of them).
+    static func fillHex(_ sport: Sport) -> UInt32 {
         switch sport {
-        case .basketball: return Color(hex: 0x8A4214)
-        case .hockey: return Color(hex: 0x22508F)
-        case .football: return Color(hex: 0x267040)
-        case .soccer: return Color(hex: 0x177375)
-        case .motorsport: return Color(hex: 0x8A2532)
-        case .cricket: return Color(hex: 0x75600F)
-        case .baseball: return Color(hex: 0x76305A)
-        case .fighting: return Color(hex: 0x6A4A2E)
-        case .tennis: return Color(hex: 0x557018)
-        case .golf: return Color(hex: 0x3A6430)
-        case .rugby: return Color(hex: 0x52408A)
-        case .aussieRules: return Color(hex: 0x7A5016)
-        case .lacrosse: return Color(hex: 0x2E5F7A)
-        case .pickleball: return Color(hex: 0x687A16)
+        case .basketball: return 0x8A4214
+        case .hockey: return 0x22508F
+        case .football: return 0x267040
+        case .soccer: return 0x177375
+        case .motorsport: return 0x8A2532
+        case .cricket: return 0x75600F
+        case .baseball: return 0x76305A
+        case .fighting: return 0x6A4A2E
+        case .tennis: return 0x557018
+        case .golf: return 0x3A6430
+        case .rugby: return 0x52408A
+        case .aussieRules: return 0x7A5016
+        case .lacrosse: return 0x2E5F7A
+        case .pickleball: return 0x687A16
         }
+    }
+
+    static func fill(_ sport: Sport) -> Color { Color(hex: fillHex(sport)) }
+
+    /// Pure-Swift luminance greyscale (3.75: avoids a CoreImage `.grayscale(1)` GPU filter pass on every ended EPG cell).
+    static func greyHex(_ hex: UInt32) -> UInt32 {
+        let r = (hex >> 16) & 0xFF
+        let g = (hex >> 8) & 0xFF
+        let b = hex & 0xFF
+        let l = (r * 77 + g * 150 + b * 29) >> 8
+        return (l << 16) | (l << 8) | l
     }
 
     /// Where a programme is against now (3.41, Sunny): what's on now pops out (full colour, a light edge, white
@@ -38,6 +49,12 @@ enum GuideColour {
         var edge: Color { self == .live ? Color.white.opacity(0.45) : .clear }
     }
 
+    /// A programme's block colour: the sport colour, dulled unless it's on now (3.75: pure-Swift greyscale, no GPU filter).
+    static func shadedHex(_ hex: UInt32, _ t: Timing) -> some View {
+        let shown = Color(hex: t == .ended ? greyHex(hex) : hex)
+        return ZStack { Theme.card; shown.opacity(Theme.backdropActive ? t.strength * 0.62 : t.strength) }
+    }
+
     /// A programme's block colour: the sport colour, dulled unless it's on now.
     static func shaded(_ colour: Color, _ t: Timing) -> some View {
         ZStack { Theme.card; colour.opacity(Theme.backdropActive ? t.strength * 0.62 : t.strength).grayscale(t == .ended ? 1 : 0) }
@@ -45,12 +62,30 @@ enum GuideColour {
 
     /// Channels whose sport can't be told still get a colour of their own (the same one every time), like UHF.
     private static let channelFills: [UInt32] = [0x5B3A8C, 0x2C5D8A, 0x7A3B5E, 0x2F6F6A, 0x6E5320, 0x3E5C2E, 0x803A2A, 0x46508A]
+    @MainActor private static var fillCache: [String: UInt32] = [:]
+    @MainActor private static var fillCacheGamesCount = -1
+
+    @MainActor static func fillHex(title: String, channel: Channel, games: [Game]) -> UInt32 {
+        if fillCacheGamesCount != games.count {
+            fillCache.removeAll(keepingCapacity: true)
+            fillCacheGamesCount = games.count
+        }
+        let key = "\(channel.id)|\(title)"
+        if let hit = fillCache[key] { return hit }
+        let hex: UInt32
+        if let s = sport(title: title, channel: channel, games: games) {
+            hex = fillHex(s)
+        } else {
+            var h: UInt32 = 5381
+            for b in channel.name.utf8 { h = (h &* 33) &+ UInt32(b) }
+            hex = channelFills[Int(h % UInt32(channelFills.count))]
+        }
+        if fillCache.count < 4000 { fillCache[key] = hex }
+        return hex
+    }
 
     @MainActor static func fill(title: String, channel: Channel, games: [Game]) -> Color {
-        if let s = sport(title: title, channel: channel, games: games) { return fill(s) }
-        var h: UInt32 = 5381
-        for b in channel.name.utf8 { h = (h &* 33) &+ UInt32(b) }
-        return Color(hex: channelFills[Int(h % UInt32(channelFills.count))])
+        Color(hex: fillHex(title: title, channel: channel, games: games))
     }
 
     private static let words: [(Sport, [String])] = [

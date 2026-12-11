@@ -523,15 +523,13 @@ struct TVGuideChannels: View, Equatable {
     /// 2.88: favouriting (or hiding) a channel moves it to the top of the list (or out of it), and focus used to go
     /// with it. The selector stays where it was instead: on that channel if it's still there, otherwise on the next
     /// one (the previous one at the end), at the same height on screen.
-    private struct Held { let id: Int; let before: [Int]; let frame: CGRect?; let at: Date }
+    private struct Held { let id: Int; let before: [Int]; let at: Date }
     @State private var held: Held?
-    /// Where each row on screen is (its top, in the scroll view), and the scroll view's height. Not drawn from, so a
-    /// plain box: updating it doesn't redraw the list.
-    private final class Places { var frame: [Int: CGRect] = [:]; var height: CGFloat = 0 }
-    @State private var places = Places()
+    /// 3.75: measured once on the ScrollView instead of a GeometryReader in every EPG row.
+    @State private var timelineWidth: CGFloat = 1000
 
     private func hold(_ id: Int) {
-        held = Held(id: id, before: channels.map(\.id), frame: places.frame[id], at: .now)
+        held = Held(id: id, before: channels.map(\.id), at: .now)
     }
 
     static func == (a: Self, b: Self) -> Bool {
@@ -567,12 +565,11 @@ struct TVGuideChannels: View, Equatable {
                         Button {
                             model.pick(channel, lineup: channels)
                         } label: {
-                            TVGuideRow(channel: channel, playing: channel.id == playingID, start: start, now: now)
+                            TVGuideRow(channel: channel, playing: channel.id == playingID, start: start, now: now, timelineWidth: timelineWidth)
                         }
                         .buttonStyle(TVGuideButtonStyle())
                         .focused($focusedChannel, equals: channel.id)
                         .id(channel.id)
-                        .onGeometryChange(for: CGRect.self) { $0.frame(in: .scrollView) } action: { places.frame[channel.id] = $0 }
                         .contextMenu {
                             WatchAlongsideButton(channel: channel)
                             let on = model.isFavorite(channel: channel.id)
@@ -591,23 +588,19 @@ struct TVGuideChannels: View, Equatable {
                 }
                 .padding(.vertical, 10)
             }
-            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { places.height = $0 }
             // Use the full width: no Apple TV side insets on top of our own small margin.
             .ignoresSafeArea(.container, edges: .horizontal)
             .contentMargins(.bottom, TVLayout.margin, for: .scrollContent)
             // Ends level with the bottom of the corner player (2.21, like Android), not under the now-playing bar.
             .padding(.bottom, model.pinned != nil ? TVLayout.barHeight + TVLayout.margin : 0)
-            // 2.88: after favouriting or hiding a channel, stay on it or its neighbour, at the same height.
+            .onGeometryChange(for: CGFloat.self) { max(0, $0.size.width - TVGuide.channelWidth - TVGuide.gap) } action: { timelineWidth = $0 }
+            // 2.88: after favouriting or hiding a channel, stay on it or its neighbour.
             .onChange(of: channels.map(\.id)) { _, ids in
                 guard let k = held, ids != k.before else { return }
                 held = nil
                 guard Date.now.timeIntervalSince(k.at) < 3,
                       let target = AppModel.stayOn(k.id, before: k.before, after: ids) else { return }
-                // scrollTo lines up the same point of the row and of the screen: this one puts the row's top where
-                // the held row's top was.
-                let anchor: UnitPoint? = k.frame.map { f in
-                    UnitPoint(x: 0, y: min(max(f.minY / max(places.height - f.height, 1), 0), 1))
-                }
+                let anchor: UnitPoint = .center
                 proxy.scrollTo(target, anchor: anchor)
                 focusedChannel = target
                 // The menu closing hands focus back to the row you held, now somewhere else: take it back.
@@ -885,35 +878,37 @@ struct TVGuideRow: View {
     var playing = false
     let start: Date
     let now: Date
+    /// 3.75: measured once by the parent ScrollView to avoid a GeometryReader in every row.
+    var timelineWidth: CGFloat = 1000
 
     var body: some View {
         let end = start.addingTimeInterval(TVGuide.span)
         let programmes = Array((model.guide[channel.epgID] ?? []).overlapping(start, end))
+        let perSecond = timelineWidth / TVGuide.span
         HStack(spacing: TVGuide.gap) {
             tile
-            GeometryReader { geo in
-                let perSecond = geo.size.width / TVGuide.span
-                ZStack(alignment: .topLeading) {
-                    if programmes.isEmpty {
-                        Text("No guide information")
-                            .font(.system(size: 20))
-                            .foregroundStyle(Theme.muted)
-                            .padding(.horizontal, 16)
-                            .frame(width: geo.size.width, height: geo.size.height, alignment: .leading)
-                            .background(RoundedRectangle(cornerRadius: 10).fill(Theme.card))
-                    }
-                    ForEach(programmes, id: \.self) { p in
-                        cell(p, perSecond: perSecond, height: geo.size.height)
-                    }
-                    // The current time, when it's in view (not once scrubbed later, 2.91).
-                    if now >= start && now <= end {
-                        Rectangle()
-                            .fill(Theme.accent)
-                            .frame(width: 3, height: geo.size.height)
-                            .offset(x: now.timeIntervalSince(start) * perSecond - 1)
-                    }
+            ZStack(alignment: .topLeading) {
+                if programmes.isEmpty {
+                    Text("No guide information")
+                        .font(.system(size: 20))
+                        .foregroundStyle(Theme.muted)
+                        .padding(.horizontal, 16)
+                        .frame(width: timelineWidth, height: TVGuide.rowHeight, alignment: .leading)
+                        .background(RoundedRectangle(cornerRadius: 10).fill(Theme.card))
+                }
+                ForEach(programmes, id: \.self) { p in
+                    cell(p, perSecond: perSecond, height: TVGuide.rowHeight)
+                }
+                // The current time, when it's in view (not once scrubbed later, 2.91).
+                if now >= start && now <= end {
+                    Rectangle()
+                        .fill(Theme.accent)
+                        .frame(width: 3, height: TVGuide.rowHeight)
+                        .offset(x: now.timeIntervalSince(start) * perSecond - 1)
                 }
             }
+            .frame(width: timelineWidth, height: TVGuide.rowHeight, alignment: .topLeading)
+            .clipped()
         }
         // The row you're on stays the same height (no growing as you move).
         .frame(height: TVGuide.rowHeight)
@@ -955,12 +950,12 @@ struct TVGuideRow: View {
         let at = max(now, start)
         let isAt = p.start <= at && p.end > at
         let lit = focused && isAt
-        let colour = TVGuide.fill(title: p.title, channel: channel, games: model.games)
+        let colourHex = GuideColour.fillHex(title: p.title, channel: channel, games: model.games)
         let timing = GuideColour.Timing(p, now: now)
         let sub = lit ? Color(hex: 0x4A4F5C) : timing.detail
         let elapsed = min(max(now.timeIntervalSince(s) * perSecond, 0), width)
         ZStack(alignment: .leading) {
-            if lit { RoundedRectangle(cornerRadius: 10).fill(Theme.text) } else { GuideColour.shaded(colour, timing) }
+            if lit { RoundedRectangle(cornerRadius: 10).fill(Theme.text) } else { GuideColour.shadedHex(colourHex, timing) }
             // The part of the live show that's already been on is a shade darker.
             if isNow { Rectangle().fill(Color.black.opacity(lit ? 0.07 : 0.22)).frame(width: elapsed) }
             // Times on top, then the title over up to two lines (three on the row you're on).
