@@ -69,7 +69,8 @@ enum Prefs {
             multiviewSelect: "big",
             vodTab: true,
             vodGrouped: true,
-            clutchAlert: true
+            clutchAlert: true,
+            backdropBrowse: true
         ])
         let d = UserDefaults.standard
         // 3.26: the Adult content switch starts from the old one (on unless someone had turned adult categories on).

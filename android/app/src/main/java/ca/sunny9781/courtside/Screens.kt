@@ -1267,7 +1267,13 @@ private fun GamesPane(model: AppModel, targets: FocusTargets, onOpen: (String) -
         }
     }
     fun LazyListScope.cardRows(games: List<Game>, prefix: String, headed: Boolean = false, first: Boolean = false) {
-        items(games.chunked(cols), key = { "$prefix:${it.first().id}" }, contentType = { "cards" }) { row ->
+        // 3.73: Sports with long team names or long scores (like cricket) use wider 2-card rows so names aren't cut off.
+        val wide = games.any { g ->
+            g.league.sport == Sport.CRICKET ||
+                listOf(g.away, g.home).any { (it.shortName.ifEmpty { it.name }).length >= 14 || it.hasLongScore }
+        }
+        val rowCols = if (wide) minOf(cols, 2) else cols
+        items(games.chunked(rowCols), key = { "$prefix:${it.first().id}" }, contentType = { "cards" }) { row ->
             val firstRow = row.first().id == games.firstOrNull()?.id
             Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1282,7 +1288,7 @@ private fun GamesPane(model: AppModel, targets: FocusTargets, onOpen: (String) -
                             if (firstRow && (headed || first)) showHeading("$prefix:${row.first().id}", headed, first)
                         }) { if (model.homeDay > 0) model.notice = laterNotice(model, game) else onOpen(game.id) }
                 }
-                repeat(cols - row.size) { Spacer(Modifier.weight(1f)) }
+                repeat(rowCols - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
     }
@@ -1396,15 +1402,15 @@ private fun GameCard(game: Game, streams: Int, has4K: Boolean, later: Boolean = 
             } else {
                 val showScore = game.state != GameState.UPCOMING
                 for (team in listOf(game.away, game.home)) {
-                    // 3.69: long scores (like cricket "148/2 (58 ov)") go on a second line under the team name so
-                    // neither the team name nor the score gets cut off.
+                    // 3.69/3.73: long scores (like cricket "148/2 (58 ov)") go on a second line under the team name,
+                    // and team names wrap cleanly up to 2 lines so long names like "South Africa Women" aren't cut off.
                     val longScore = showScore && team.hasLongScore
-                    Row(Modifier.then(if (longScore) Modifier.heightIn(min = 22.dp) else Modifier.height(22.dp)),
+                    Row(Modifier.heightIn(min = 22.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Logo(team.logo, 20.dp, team.abbr)
                         Column(Modifier.weight(1f)) {
-                            Label(team.shortName.ifEmpty { team.name }, size = 13.sp, weight = FontWeight.SemiBold, color = text)
+                            Label(team.shortName.ifEmpty { team.name }, size = 13.sp, weight = FontWeight.SemiBold, color = text, maxLines = 2)
                             if (longScore) Label(team.score, size = 11.sp, weight = FontWeight.Bold,
                                 color = if (focused) Theme.bg else scoreColor(game, team), maxLines = 2)
                         }

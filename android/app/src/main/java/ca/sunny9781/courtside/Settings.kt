@@ -47,10 +47,10 @@ class Settings(context: Context) {
      */
     var fullScreenOnPick by Flag("fullScreenOnPick", true)
     /**
-     * 3.71 (Sunny): TiviMate-style browse mode — pressing Back from full screen keeps the video playing full screen
-     * behind a semi-transparent overlay instead of shrinking it into the corner mini player.
+     * 3.71/3.73 (Sunny): TiviMate-style browse mode (default on) — pressing Back from full screen keeps the video
+     * playing full screen behind a semi-transparent overlay instead of shrinking it into the corner mini player.
      */
-    var backdropBrowse by Flag("backdropBrowse", false)
+    var backdropBrowse by Flag("backdropBrowse", true)
     var matchFrameRate by Flag("matchFrameRate", true)
     /**
      * 3.64 Clutch Alert (Sunny): while you watch, a small banner when another game in a favourite sport is close near

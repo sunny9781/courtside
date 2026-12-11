@@ -179,8 +179,10 @@ private fun AccountPanel(acct: Credentials, on: Boolean, isTop: Boolean = false,
     val header = remember(isTop, scrollToTop) {
         PanelHeaderBringer { if (isTop) scrollToTop?.invoke() else scope.launch { bringer.bringIntoView() } }
     }
-    Column(Modifier.fillMaxWidth().padding(bottom = 6.dp).clip(shape).background(Theme.card)
-        .border(1.dp, if (on) Theme.accent.copy(alpha = 0.55f) else Theme.border, shape).padding(6.dp),
+    val fill = if (Theme.backdropActive) androidx.compose.ui.graphics.Color.Transparent else Theme.card
+    val stroke = if (on) Theme.accent.copy(alpha = 0.7f) else if (Theme.backdropActive) androidx.compose.ui.graphics.Color.White.copy(alpha = 0.24f) else Theme.border
+    Column(Modifier.fillMaxWidth().padding(bottom = 6.dp).clip(shape).background(fill)
+        .border(1.dp, stroke, shape).padding(6.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Row(Modifier.fillMaxWidth().bringIntoViewRequester(bringer).padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -204,11 +206,16 @@ private fun SettingsPanel(title: String, isTop: Boolean = false, content: @Compo
     val header = remember(title, isTop, scrollToTop) {
         PanelHeaderBringer { if (isTop) scrollToTop?.invoke() else scope.launch { bringer.bringIntoView() } }
     }
-    Column(Modifier.fillMaxWidth().padding(bottom = 8.dp).clip(shape).background(Theme.card)
-        .border(1.dp, Theme.border, shape).padding(6.dp),
+    // 3.73: outline-only in transparent browse mode (normal filled panel when mini player is on); bold centered header.
+    val fill = if (Theme.backdropActive) androidx.compose.ui.graphics.Color.Transparent else Theme.card
+    val stroke = if (Theme.backdropActive) androidx.compose.ui.graphics.Color.White.copy(alpha = 0.24f) else Theme.border
+    Column(Modifier.fillMaxWidth().padding(bottom = 8.dp).clip(shape).background(fill)
+        .border(1.dp, stroke, shape).padding(6.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Label(title.uppercase(), size = 10.sp, weight = FontWeight.Bold, color = Theme.muted,
-            modifier = Modifier.bringIntoViewRequester(bringer).padding(start = 10.dp, top = 6.dp, bottom = 4.dp))
+        Box(Modifier.fillMaxWidth().bringIntoViewRequester(bringer).padding(top = 6.dp, bottom = 6.dp),
+            contentAlignment = Alignment.Center) {
+            Label(title.uppercase(), size = 12.sp, weight = FontWeight.Bold, color = Theme.text)
+        }
         CompositionLocalProvider(LocalPanelHeader provides header) { content() }
     }
 }
@@ -397,22 +404,26 @@ private fun Hidden(model: AppModel) {
     }
     Label("Click one to show it again. A hidden sport is switched off: no scores are fetched and nothing is matched for it.", size = 11.sp, maxLines = 3, color = Theme.muted, modifier = Modifier.padding(horizontal = 10.dp))
     if (sports.isNotEmpty() || leagues.isNotEmpty()) {
-        Label("SPORTS", size = 10.sp, weight = FontWeight.Bold, color = Theme.muted, modifier = Modifier.padding(start = 10.dp, top = 8.dp))
-        for (sport in sports) Action(sport.title, null, value = "Show") { model.setSportHidden(sport, false) }
-        for (league in leagues) Action(league.label, sport(league), value = "Show") { model.setLeagueHidden(league.id, false) }
+        SettingsPanel("Hidden Sports") {
+            for (sport in sports) Action(sport.title, null, value = "Show") { model.setSportHidden(sport, false) }
+            for (league in leagues) Action(league.label, sport(league), value = "Show") { model.setLeagueHidden(league.id, false) }
+        }
     }
     if (cats.isNotEmpty()) {
-        Label("CATEGORIES", size = 10.sp, weight = FontWeight.Bold, color = Theme.muted, modifier = Modifier.padding(start = 10.dp, top = 8.dp))
-        for ((id, name) in cats) Action(name, null, value = "Show") { model.setCategoryHidden(id, false) }
+        SettingsPanel("Hidden Categories") {
+            for ((id, name) in cats) Action(name, null, value = "Show") { model.setCategoryHidden(id, false) }
+        }
     }
     if (chans.isNotEmpty()) {
-        Label("CHANNELS", size = 10.sp, weight = FontWeight.Bold, color = Theme.muted, modifier = Modifier.padding(start = 10.dp, top = 8.dp))
-        for ((id, name) in chans) Action(name, null, value = "Show") { model.setChannelHidden(id, false) }
+        SettingsPanel("Hidden Channels") {
+            for ((id, name) in chans) Action(name, null, value = "Show") { model.setChannelHidden(id, false) }
+        }
     }
-    // 3.10: Movies and TV Shows categories hidden with the hold menu.
+    // 3.10/3.73: Movies and TV Shows categories hidden with the hold menu, in their own panel.
     if (vodCats.isNotEmpty()) {
-        Label("MOVIE AND TV SHOW CATEGORIES", size = 10.sp, weight = FontWeight.Bold, color = Theme.muted, modifier = Modifier.padding(start = 10.dp, top = 8.dp))
-        for ((key, name) in vodCats) Action(name, if (key.startsWith("SERIES:")) "TV Shows" else "Movies", value = "Show") { model.vod.unhide(key) }
+        SettingsPanel("Hidden Movie & TV Show Categories") {
+            for ((key, name) in vodCats) Action(name, if (key.startsWith("SERIES:")) "TV Shows" else "Movies", value = "Show") { model.vod.unhide(key) }
+        }
     }
 }
 

@@ -193,7 +193,7 @@ struct TVShell: View {
     @ObservedObject private var vod = VodStore.shared
     @ObservedObject private var vodPlayer = VodPlayerController.shared
     @AppStorage(Prefs.vodTab) private var vodTab = true
-    @AppStorage(Prefs.backdropBrowse) private var backdropBrowse = false
+    @AppStorage(Prefs.backdropBrowse) private var backdropBrowse = true
 
     private var backdrop: Bool {
         backdropBrowse && model.pinned != nil && model.nowPlaying == nil && !multiview.active && vod.playing == nil
