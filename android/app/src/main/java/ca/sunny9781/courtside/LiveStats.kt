@@ -75,15 +75,17 @@ object LiveStats {
         samples.addLast(now to bytes.get())
         while (samples.size > 2 && now - samples.first().first > 60_500) samples.removeFirst()
         val last = samples.last()
-        nowMbps = samples.lastOrNull { now - it.first >= 2000 }?.let { mbps(it, last) } ?: -1f
+        // 3.71: 6-second rolling window smooths out normal HLS/TS buffer bursts instead of flashing 0.0 Mb/s.
+        nowMbps = (samples.lastOrNull { now - it.first >= 6000 } ?: samples.lastOrNull { now - it.first >= 2000 })
+            ?.let { mbps(it, last) } ?: -1f
         val first = samples.first()
         avgMbps = if (last.first - first.first >= 5000) mbps(first, last) else -1f
-        // Lowest 2-second speed in the minute.
+        // Lowest 6-second speed in the minute.
         var low = Float.MAX_VALUE
         var j = 0
         val list = samples.toList()
         for (i in list.indices) {
-            while (j < list.size && list[j].first - list[i].first < 2000) j++
+            while (j < list.size && list[j].first - list[i].first < 6000) j++
             if (j >= list.size) break
             low = minOf(low, mbps(list[i], list[j]))
         }
@@ -113,38 +115,36 @@ object LiveStats {
 @Composable
 fun LiveStatsBox(modifier: Modifier = Modifier, scale: Float = 1f) {
     val amber = Theme.accent
-    val shape = RoundedCornerShape((12 * scale).dp)
-    Column(modifier.clip(shape).background(Color.Black.copy(alpha = 0.82f))
-        .border(1.dp, Color.White.copy(alpha = 0.14f), shape)
-        .padding(horizontal = (14 * scale).dp, vertical = (10 * scale).dp),
-        verticalArrangement = Arrangement.spacedBy((3 * scale).dp)) {
+    val shape = RoundedCornerShape((10 * scale).dp)
+    // 3.71: more compact and semi-transparent so it doesn't overpower the stream.
+    Column(modifier.clip(shape).background(Color.Black.copy(alpha = 0.52f))
+        .border(1.dp, Color.White.copy(alpha = 0.12f), shape)
+        .padding(horizontal = (10 * scale).dp, vertical = (7 * scale).dp),
+        verticalArrangement = Arrangement.spacedBy((2 * scale).dp)) {
         val s = LiveStats
         @Composable fun line(text: String, size: Float, color: Color = Color.White, bold: Boolean = false) =
             Text(text, color = color, fontSize = (size * scale).sp, maxLines = 1,
                 fontWeight = if (bold) FontWeight.SemiBold else FontWeight.Medium,
                 style = TextStyle(fontFeatureSettings = "tnum"))
-        val slow = s.nowMbps >= 0 && s.avgMbps > 0 && s.nowMbps < s.avgMbps * 0.6f
-        line("Incoming ${LiveStats.label(s.nowMbps)} Mb/s", 15f, if (slow) amber else Color.White, bold = true)
-        line("1 min: average ${LiveStats.label(s.avgMbps)} · lowest ${LiveStats.label(s.lowMbps)} Mb/s", 12f,
-            Color.White.copy(alpha = 0.72f))
         val buffer = Playback.bufferedMs / 1000f
-        line("Buffer ${"%.1f".format(buffer)} s", 14f,
-            if (Playback.status == Playback.Status.PLAYING && buffer < 1f) amber else Color.White)
-        line("Stalls ${s.stallCount} in 5 min" + if (s.stallSeconds > 0) " (${s.stallSeconds} s)" else "", 14f,
-            if (s.stallCount > 0) amber else Color.White)
-        line("Dropped ${Playback.droppedRecent} frames in 10 s", 14f,
-            if (Playback.droppedRecent > 0) amber else Color.White)
-        // 3.26: what used to be a grey line at the bottom left of TV full screen (2.75), to tell a slow decoder from a
-        // slow stream: all the numbers in one place, behind the one Settings switch.
-        val hz = (LocalContext.current as? android.app.Activity)?.window?.decorView?.display?.refreshRate ?: 0f
-        // 3.52: the codec, size and exact frame rates, to tell apart two channels that both show "1080p 60 fps".
-        line("Video ${Playback.videoInfo.ifEmpty { "?" }}", 12f, Color.White.copy(alpha = 0.72f))
-        val decoded = if (Playback.decodedFps > 0f) "%.2f".format(Playback.decodedFps) else "…"
-        line("Decoding $decoded fps" + (if (hz > 0) " · screen ${"%.2f".format(hz)} Hz" else ""), 12f,
+        val slow = s.nowMbps >= 0 && s.avgMbps > 0 && s.nowMbps < s.avgMbps * 0.6f && buffer < 3f
+        line("Incoming ${LiveStats.label(s.nowMbps)} Mb/s", 12f, if (slow) amber else Color.White, bold = true)
+        line("1 min: avg ${LiveStats.label(s.avgMbps)} · low ${LiveStats.label(s.lowMbps)} Mb/s", 10.5f,
             Color.White.copy(alpha = 0.72f))
-        line("Decoder ${Playback.decoder.ifEmpty { "?" }}", 12f, Color.White.copy(alpha = 0.72f))
-        line("Sound ${Playback.audio.ifEmpty { "?" }}: ${Playback.audioDecoder.ifEmpty { "?" }}", 12f, Color.White.copy(alpha = 0.72f))
-        line("Sound gaps ${Playback.underrunsRecent} in 10 s", 14f,
+        line("Buffer ${"%.1f".format(buffer)} s", 11.5f,
+            if (Playback.status == Playback.Status.PLAYING && buffer < 1f) amber else Color.White)
+        line("Stalls ${s.stallCount} in 5 min" + if (s.stallSeconds > 0) " (${s.stallSeconds} s)" else "", 11.5f,
+            if (s.stallCount > 0) amber else Color.White)
+        line("Dropped ${Playback.droppedRecent} frames in 10 s", 11.5f,
+            if (Playback.droppedRecent > 0) amber else Color.White)
+        val hz = (LocalContext.current as? android.app.Activity)?.window?.decorView?.display?.refreshRate ?: 0f
+        line("Video ${Playback.videoInfo.ifEmpty { "?" }}", 10.5f, Color.White.copy(alpha = 0.72f))
+        val decoded = if (Playback.decodedFps > 0f) "%.2f".format(Playback.decodedFps) else "…"
+        line("Decoding $decoded fps" + (if (hz > 0) " · screen ${"%.2f".format(hz)} Hz" else ""), 10.5f,
+            Color.White.copy(alpha = 0.72f))
+        line("Decoder ${Playback.decoder.ifEmpty { "?" }}", 10.5f, Color.White.copy(alpha = 0.72f))
+        line("Sound ${Playback.audio.ifEmpty { "?" }}: ${Playback.audioDecoder.ifEmpty { "?" }}", 10.5f, Color.White.copy(alpha = 0.72f))
+        line("Sound gaps ${Playback.underrunsRecent} in 10 s", 11.5f,
             if (Playback.underrunsRecent > 0) amber else Color.White)
     }
 }

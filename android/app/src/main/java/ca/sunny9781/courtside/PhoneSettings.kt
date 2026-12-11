@@ -230,9 +230,7 @@ private fun PlaybackSettings(model: AppModel) {
                 onClick = if (Cast.ready && Cast.routes.isNotEmpty()) ({ PhoneUi.castPicker = true }) else null)
         }
     }
-    Group("Playback", footer = "Full screen when you pick a channel: with nothing playing, a channel opens full screen; while the player at the top plays, a new pick replaces it there and tapping it again goes full screen. USA and Canada streams are tried first when switching. More buffer means fewer stalls but a longer delay behind live (takes effect the next time the app opens).") {
-        Toggle("Full screen when you pick a channel", s.fullScreenOnPick) { s.fullScreenOnPick = it }
-        Divider()
+    Group("Playback", footer = "Picking a channel opens it in the mini player first; tapping it again goes full screen. USA and Canada streams are tried first when switching. More buffer means fewer stalls but a longer delay behind live (takes effect the next time the app opens).") {
         Toggle("Switch to the next stream when one stalls", s.autoSwitch) { s.autoSwitch = it }
         Divider()
         // 3.64: Clutch Alert.

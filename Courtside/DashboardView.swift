@@ -119,7 +119,7 @@ struct DashboardView: View {
                     }
                 }
                 if live4KCount > 0 {
-                    SportRow(symbol: "4k.tv.fill", name: "Live (4K)",
+                    SportRow(symbol: "4k.tv.fill", name: "Live Now (4K)",
                              detail: "\(live4KCount) live", live: live4KCount,
                              selected: specialMode == .live4K, dimmed: false, favorite: false,
                              onToggleFavorite: nil) {

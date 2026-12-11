@@ -1390,17 +1390,13 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
     /**
-     * A channel or stream picked from a list (3.29): the one already in the mini player goes full screen; another one
-     * replaces the mini player's; with nothing playing it opens full screen (Settings › Full screen on pick) or in
-     * the mini player.
+     * A channel or stream picked from a list (3.71): always opens in the corner/mini player first (or backdrop);
+     * picking the same channel again opens full screen.
      */
     fun pick(channel: Channel, gameTitle: String? = null, lineup: List<Channel> = emptyList(), from: String) {
         val p = pinned
-        when {
-            p != null && p.channel.id == channel.id -> play(channel, p.gameTitle ?: gameTitle, p.lineup, from = from)
-            p == null && settings.fullScreenOnPick -> play(channel, gameTitle, lineup, from = from)
-            else -> pin(channel, gameTitle, lineup)
-        }
+        if (p != null && p.channel.id == channel.id) play(channel, p.gameTitle ?: gameTitle, p.lineup, from = from)
+        else pin(channel, gameTitle, lineup)
     }
 
     /** Full screen. */

@@ -6,7 +6,6 @@ struct IOSSettingsView: View {
     @AppStorage(Prefs.clutchAlert) private var clutchAlert = true
     /// 3.64: the parental PIN question showing, if any.
     @State private var pinStep: PinStep?
-    @AppStorage(Prefs.fullScreenOnPick) private var fullScreenOnPick = true
     @AppStorage(Prefs.statsOverlay) private var statsOverlay = false
     @AppStorage(Prefs.hideSD) private var hideSD = true
     @AppStorage(Prefs.hideAdultContent) private var hideAdultContent = true
@@ -111,7 +110,6 @@ struct IOSSettingsView: View {
 
                 if section == .playback {
                 Section {
-                    Toggle("Full screen when you pick a channel", isOn: $fullScreenOnPick)
                     Toggle("Switch to the next stream when one stalls", isOn: $autoSwitch)
                     // 3.64: a banner when another favourite-sport game is close near the end.
                     Toggle("Clutch Alert", isOn: $clutchAlert)

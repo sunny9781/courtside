@@ -193,11 +193,23 @@ struct TVShell: View {
     @ObservedObject private var vod = VodStore.shared
     @ObservedObject private var vodPlayer = VodPlayerController.shared
     @AppStorage(Prefs.vodTab) private var vodTab = true
+    @AppStorage(Prefs.backdropBrowse) private var backdropBrowse = false
+
+    private var backdrop: Bool {
+        backdropBrowse && model.pinned != nil && model.nowPlaying == nil && !multiview.active && vod.playing == nil
+    }
 
     var body: some View {
         // Full screen is drawn on top of everything in this same screen (like the Mac), not as a separate
         // presentation: moving the video between two windows is what left the player at the top black.
         ZStack {
+            // 3.71: transparent full-screen browse mode keeps the live video behind the app with a dark wash.
+            if backdrop {
+                TVVideoSurface(view: PlaybackController.shared.view)
+                    .ignoresSafeArea()
+                Color.black.opacity(0.60)
+                    .ignoresSafeArea()
+            }
             shell
                 .opacity(model.nowPlaying == nil && !multiview.active && vod.playing == nil ? 1 : 0)
                 .disabled(model.nowPlaying != nil || multiview.active || vod.playing != nil)
@@ -270,9 +282,8 @@ struct TVShell: View {
                     .padding(.leading, TVLayout.rail)
                     .allowsHitTesting(false)
             }
-            // The player: bottom-left corner above that line, the same spot on every tab, with each tab's left
-            // panel on top of it. Its left side lines up with the start of the now-playing line.
-            if let item = model.pinned {
+            // The player: bottom-left corner above that line, the same spot on every tab (hidden in 3.71 transparent browse mode).
+            if let item = model.pinned, !backdropBrowse {
                 TVPinnedStrip(item: item, game: nil)
                     .padding(.leading, TVLayout.rail)
                     .padding(.bottom, TVLayout.margin + TVLayout.barHeight)

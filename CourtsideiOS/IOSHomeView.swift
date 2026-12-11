@@ -53,7 +53,7 @@ struct IOSSportSidebar: View {
                             live: liveCount, total: liveCount, detail: "")
                     }
                     if live4KCount > 0 {
-                        row(.live4K, symbol: "4k.tv.fill", name: "Live (4K)",
+                        row(.live4K, symbol: "4k.tv.fill", name: "Live Now (4K)",
                             live: live4KCount, total: live4KCount, detail: "")
                     }
                 }
@@ -170,7 +170,7 @@ struct IOSGamesList: View {
     private var title: String {
         switch nav.homeSelection {
         case .liveNow: return "Live Now"
-        case .live4K: return "Live (4K)"
+        case .live4K: return "Live Now (4K)"
         case .sport(let s): return s.rawValue
         case .league(let id): return League.all.first { $0.id == id }?.sport.rawValue ?? ""
         case .finished(let s): return s.rawValue
@@ -387,7 +387,7 @@ struct IOSGamesList: View {
                 }
                 .frame(minHeight: 30)
             }
-            .accessibilityLabel("Live (4K)")
+            .accessibilityLabel("Live Now (4K)")
         }
         if model.liveGameCount > 0 {
             IOSChip(selected: nav.homeSelection == .liveNow, action: { nav.pickedSport = true; nav.homeSelection = .liveNow }) {

@@ -84,9 +84,11 @@ fun SettingsScreen(model: AppModel) {
                 Section.ACCOUNT -> Account(model)
                 Section.PLAYBACK -> PlaybackSection(model)
                 Section.GENERAL -> {
-                    Updates(model)
-                    ConnectionLog()
-                    LastCrash()
+                    SettingsPanel("Updates & Refresh") { Updates(model) }
+                    SettingsPanel("Diagnostics") {
+                        ConnectionLog()
+                        LastCrash()
+                    }
                 }
                 Section.MOVIES -> MoviesSection(model)
                 Section.HIDDEN -> Hidden(model)
@@ -169,29 +171,47 @@ private fun AccountPanel(acct: Credentials, on: Boolean, content: @Composable Co
     }
 }
 
+/** 3.71: groups related settings into a clean card panel with an uppercase section heading. */
+@Composable
+private fun SettingsPanel(title: String, content: @Composable ColumnScope.() -> Unit) {
+    val shape = RoundedCornerShape(12.dp)
+    Column(Modifier.fillMaxWidth().padding(bottom = 8.dp).clip(shape).background(Theme.card)
+        .border(1.dp, Theme.border, shape).padding(6.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Label(title.uppercase(), size = 10.sp, weight = FontWeight.Bold, color = Theme.muted,
+            modifier = Modifier.padding(start = 10.dp, top = 6.dp, bottom = 4.dp))
+        content()
+    }
+}
+
 @Composable
 private fun PlaybackSection(model: AppModel) {
     val s = model.settings
-    Toggle("Full screen when you pick a channel", "With nothing playing, a channel you pick opens full screen. While the corner player plays, a new pick replaces it there; pick it again for full screen.",
-        s.fullScreenOnPick) { s.fullScreenOnPick = it }
-    Toggle("Switch to the next stream when one stalls", "USA and Canada streams are tried first.", s.autoSwitch) { s.autoSwitch = it }
-    Toggle("Clutch Alert", "While you watch, a small banner when another game in a favourite sport (NBA and NFL if you have none) is close near the end. Press OK in full screen to switch to it.",
-        s.clutchAlert) { s.clutchAlert = it }
-    Toggle("Match frame rate", "Switches your TV to each stream's frame rate (50 or 60 fps) in full screen, for smoother motion.",
-        s.matchFrameRate) { s.matchFrameRate = it }
-    Toggle("Multiview", "Hold select on a stream or a score card and choose Watch alongside to watch two at once, then Add stream for up to four. Each needs a free connection.",
-        s.multiview) { s.multiview = it }
-    if (s.multiview) Action("Select in multiview", "What pressing select on a tile does. Either way, only one tile plays sound.",
-        value = if (s.multiviewMakeBig) "Make big" else "Move sound only") { s.multiviewMakeBig = !s.multiviewMakeBig }
-    Action("Stream format", "Which version of each stream to open first. If it shows no picture within 8 seconds, the other one is tried.",
-        value = if (s.preferHls) "HLS first" else "TS first") { s.preferHls = !s.preferHls }
-    Toggle("Playback stats on screen", "Full screen's information (the centre button) also shows, in a panel at the top right, how fast the stream is arriving, how much is buffered, stalls, dropped frames, the decoder and sound gaps. " +
-        "If the speed falls and the buffer runs out when it stalls, it's the connection; if the speed holds, it's the stream or the box.",
-        s.statsOverlay) { s.statsOverlay = it }
-    Action("Buffer", "More buffer means fewer stalls but a longer delay behind live. Takes effect the next time the app opens.",
-        value = "${s.bufferMs / 1000} s") {
-        val list = listOf(1000, 2000, 3000, 5000)
-        s.bufferMs = list[(list.indexOf(s.bufferMs) + 1) % list.size]
+    SettingsPanel("Viewing") {
+        Toggle("Browse over full-screen video", "Instead of shrinking into the corner player, pressing Back keeps the stream playing full screen behind a see-through overlay while you browse. Hold Back to return to full screen.",
+            s.backdropBrowse) { s.backdropBrowse = it }
+        Toggle("Switch to the next stream when one stalls", "USA and Canada streams are tried first.", s.autoSwitch) { s.autoSwitch = it }
+        Toggle("Clutch Alert", "While you watch, a small banner when another game in a favourite sport (NBA and NFL if you have none) is close near the end. Press OK in full screen to switch to it.",
+            s.clutchAlert) { s.clutchAlert = it }
+    }
+    SettingsPanel("Multiview") {
+        Toggle("Multiview", "Hold select on a stream or a score card and choose Watch alongside to watch two at once, then Add stream for up to four. Each needs a free connection.",
+            s.multiview) { s.multiview = it }
+        if (s.multiview) Action("Select in multiview", "What pressing select on a tile does. Either way, only one tile plays sound.",
+            value = if (s.multiviewMakeBig) "Make big" else "Move sound only") { s.multiviewMakeBig = !s.multiviewMakeBig }
+    }
+    SettingsPanel("Video & Diagnostics") {
+        Toggle("Match frame rate", "Switches your TV to each stream's frame rate (50 or 60 fps) in full screen, for smoother motion.",
+            s.matchFrameRate) { s.matchFrameRate = it }
+        Action("Stream format", "Which version of each stream to open first. If it shows no picture within 8 seconds, the other one is tried.",
+            value = if (s.preferHls) "HLS first" else "TS first") { s.preferHls = !s.preferHls }
+        Toggle("Playback stats on screen", "Full screen's information (the centre button) also shows a compact stats panel with incoming speed, buffer, stalls, dropped frames, decoder and sound gaps.",
+            s.statsOverlay) { s.statsOverlay = it }
+        Action("Buffer", "More buffer means fewer stalls but a longer delay behind live. Takes effect the next time the app opens.",
+            value = "${s.bufferMs / 1000} s") {
+            val list = listOf(1000, 2000, 3000, 5000)
+            s.bufferMs = list[(list.indexOf(s.bufferMs) + 1) % list.size]
+        }
     }
 }
 

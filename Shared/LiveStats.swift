@@ -42,13 +42,15 @@ final class LiveStats: ObservableObject {
             samples.append((now, bytes))
             while samples.count > 2, now.timeIntervalSince(samples[0].t) > 60.5 { samples.removeFirst() }
             let last = samples[samples.count - 1]
-            nowMbps = samples.last(where: { now.timeIntervalSince($0.t) >= 2 }).map { Self.mbps($0, last) }
+            // 3.71: 6-second rolling window smooths out normal HLS/TS buffer bursts instead of flashing 0.0 Mb/s.
+            nowMbps = (samples.last(where: { now.timeIntervalSince($0.t) >= 6 }) ?? samples.last(where: { now.timeIntervalSince($0.t) >= 2 }))
+                .map { Self.mbps($0, last) }
             let first = samples[0]
             avgMbps = last.t.timeIntervalSince(first.t) >= 5 ? Self.mbps(first, last) : nil
             var low: Double?
             var j = 0
             for i in samples.indices {
-                while j < samples.count && samples[j].t.timeIntervalSince(samples[i].t) < 2 { j += 1 }
+                while j < samples.count && samples[j].t.timeIntervalSince(samples[i].t) < 6 { j += 1 }
                 if j >= samples.count { break }
                 let r = Self.mbps(samples[i], samples[j])
                 low = min(low ?? r, r)
@@ -95,38 +97,40 @@ extension LiveStats {
     }
 }
 
-/// The readout in a corner of full screen (2.83).
+/// The readout in a corner of full screen (2.83; 3.71: compact and semi-transparent).
 struct LiveStatsBox: View {
     @ObservedObject var stats: LiveStats
     var scale: CGFloat = 1
 
     var body: some View {
         let amber = Color.orange
-        let slow = (stats.nowMbps ?? 0) > 0 && (stats.avgMbps ?? 0) > 0 && stats.nowMbps! < stats.avgMbps! * 0.6
-        VStack(alignment: .leading, spacing: 3 * scale) {
+        let bufferLow = (stats.bufferSeconds ?? 0) < 3
+        let slow = (stats.nowMbps ?? 0) >= 0 && (stats.avgMbps ?? 0) > 0 && (stats.nowMbps ?? 0) < stats.avgMbps! * 0.6 && bufferLow
+        VStack(alignment: .leading, spacing: 2 * scale) {
             Text("Incoming \(LiveStats.label(stats.nowMbps)) Mb/s")
-                .font(.system(size: 15 * scale, weight: .semibold)).foregroundStyle(slow ? amber : .white)
-            Text("1 min: average \(LiveStats.label(stats.avgMbps)) · lowest \(LiveStats.label(stats.lowMbps)) Mb/s")
-                .font(.system(size: 12 * scale)).foregroundStyle(.white.opacity(0.65))
+                .font(.system(size: 12 * scale, weight: .semibold)).foregroundStyle(slow ? amber : .white)
+            Text("1 min: avg \(LiveStats.label(stats.avgMbps)) · low \(LiveStats.label(stats.lowMbps)) Mb/s")
+                .font(.system(size: 10.5 * scale)).foregroundStyle(.white.opacity(0.68))
             if let buffer = stats.bufferSeconds {
                 Text("Buffer \(String(format: "%.1f", buffer)) s")
-                    .font(.system(size: 15 * scale)).foregroundStyle(buffer < 1 ? amber : .white)
+                    .font(.system(size: 11.5 * scale)).foregroundStyle(buffer < 1 ? amber : .white)
             }
             Text("Stalls \(stats.stallCount) in 5 min" + (stats.stallSeconds > 0 ? " (\(stats.stallSeconds) s)" : ""))
-                .font(.system(size: 15 * scale)).foregroundStyle(stats.stallCount > 0 ? amber : .white)
+                .font(.system(size: 11.5 * scale)).foregroundStyle(stats.stallCount > 0 ? amber : .white)
             if let dropped = stats.droppedRecent {
                 Text("Dropped \(dropped) frames in 10 s")
-                    .font(.system(size: 15 * scale)).foregroundStyle(dropped > 0 ? amber : .white)
+                    .font(.system(size: 11.5 * scale)).foregroundStyle(dropped > 0 ? amber : .white)
             }
             if !stats.video.isEmpty {
                 Text("Video \(stats.video)")
-                    .font(.system(size: 12 * scale)).foregroundStyle(.white.opacity(0.65))
+                    .font(.system(size: 10.5 * scale)).foregroundStyle(.white.opacity(0.68))
             }
         }
         .monospacedDigit()
-        .padding(.horizontal, 14 * scale)
-        .padding(.vertical, 10 * scale)
-        .background(.black.opacity(0.7), in: RoundedRectangle(cornerRadius: 12 * scale))
+        .padding(.horizontal, 10 * scale)
+        .padding(.vertical, 7 * scale)
+        .background(.black.opacity(0.52), in: RoundedRectangle(cornerRadius: 10 * scale))
+        .overlay(RoundedRectangle(cornerRadius: 10 * scale).stroke(.white.opacity(0.12), lineWidth: 1))
         .allowsHitTesting(false)
     }
 }

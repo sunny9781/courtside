@@ -63,6 +63,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
@@ -74,11 +75,12 @@ import kotlinx.coroutines.launch
 fun CourtsideApp(model: AppModel) {
     // Phones and tablets: the touch app (like the iPhone app).
     if (!Device.tv) { PhoneApp(model); return }
-    // Arena Night (3.58): the night background with its purple glow behind every TV page (not behind full screen
-    // or multiview, where the video's edges stay dark).
-    Box(Modifier.fillMaxSize().background(Theme.bg).drawWithCache {
+    // Arena Night (3.58): the night background with its purple glow behind every TV page (not behind full screen,
+    // multiview, or 3.71 transparent full-screen browse mode, where the live video fills the background).
+    val backdrop = model.settings.backdropBrowse && model.pinned != null && model.nowPlaying == null && !model.multiview
+    Box(Modifier.fillMaxSize().background(if (backdrop) Color.Transparent else Theme.bg).drawWithCache {
         val brush = Theme.pageBrush(size)
-        onDrawBehind { if (model.nowPlaying == null && !model.multiview) drawRect(brush) }
+        onDrawBehind { if (model.nowPlaying == null && !model.multiview && !backdrop) drawRect(brush) }
     }) {
         when {
             model.credentials == null -> LoginScreen(model)
@@ -261,14 +263,17 @@ fun Shell(model: AppModel) {
     val full = model.nowPlaying != null
     // Multiview (2.30) covers everything, like full screen; its own Back handler (composed later) wins.
     val multi = model.multiview
+    // 3.71: transparent browse mode keeps the stream full screen behind the pages instead of the corner mini player.
+    val backdrop = model.settings.backdropBrowse && model.pinned != null && !full && !multi
     val strip = remember { FocusTargets() }
     // Back goes up one level at a time: full screen → the player; a game → its card on Home; a page (games, channels,
     // a setting) → its left panel, on the selected item; the left panel → the tab you're on in the rail down the left
-    // edge; the EPG or Settings tab → Home; the Home tab → leaves the app.
-    BackHandler(enabled = full || model.openGameId != null || model.tab != Tab.HOME || !model.tabsFocused) {
+    // edge; the EPG or Settings tab → Home; the Home tab → back to full screen in backdrop mode, else leaves the app.
+    BackHandler(enabled = full || model.openGameId != null || model.tab != Tab.HOME || !model.tabsFocused || backdrop) {
         when {
             model.nowPlaying != null -> model.closePlayer()
             model.tabsFocused && model.tab != Tab.HOME -> { model.tab = Tab.HOME; model.focusMoves.tryEmit("tabs") }
+            model.tabsFocused && backdrop -> model.pinned?.let { model.play(it.channel, it.gameTitle, it.lineup) }
             model.openGameId != null -> model.closeGame()
             // Movies & Shows (3.1): a film's or show's page → back to its poster.
             model.tab.vodKind != null && model.vod.detail != null && !model.sideFocused -> model.vod.closeDetail()
@@ -323,7 +328,8 @@ fun Shell(model: AppModel) {
     ) {
         // No top bar (2.4): the tabs and the status (connections, EPG, version) are in the rail down the left edge, so
         // every page starts at the top of the screen.
-        Column(Modifier.fillMaxSize().padding(start = RAIL_WIDTH, top = Theme.margin).alpha(if (full || multi) 0f else 1f).enterAt({ full || multi }) { FocusRequester.Default }) {
+        if (backdrop) Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.62f)).zIndex(0.5f))
+        Column(Modifier.fillMaxSize().zIndex(if (backdrop) 1f else 0f).padding(start = RAIL_WIDTH, top = Theme.margin).alpha(if (full || multi) 0f else 1f).enterAt({ full || multi }) { FocusRequester.Default }) {
             Box(Modifier.weight(1f).fillMaxWidth()) {
             // Left off the left edge of a page goes to the rail; right off the right edge goes nowhere.
             Box(Modifier.fillMaxSize().focusProperties {
@@ -349,24 +355,25 @@ fun Shell(model: AppModel) {
                     Box(Modifier.fillMaxSize().then(if (shown) Modifier else Modifier.notPlaced())) { EpgScreen(model, shown) }
                 }
             }
-            // The player: bottom-left corner, the same spot on every tab. Each tab's left panel sits on top of it and
-            // the page fills the space to its right.
+            // The player: bottom-left corner, the same spot on every tab (hidden in 3.71 transparent browse mode).
             // Under it, one line across the very bottom: what's playing. Fixed in place; pages scroll under it.
             model.pinned?.let { item -> NowPlayingBar(model, item, Modifier.align(Alignment.BottomStart)) }
-            model.pinned?.let { item -> PlayerStrip(model, item, strip, Modifier.align(Alignment.BottomStart).padding(bottom = Theme.margin + Theme.barHeight)) }
+            if (!model.settings.backdropBrowse) {
+                model.pinned?.let { item -> PlayerStrip(model, item, strip, Modifier.align(Alignment.BottomStart).padding(bottom = Theme.margin + Theme.barHeight)) }
+            }
             // Channels or the guide refreshing: a bar along the very bottom of the screen (2.94). Its words sit above it
             // only with nothing playing; otherwise the now-playing bar says it at its right end.
             RefreshStrip(model, Modifier.align(Alignment.BottomStart), showLabel = model.pinned == null, labelSize = 12.sp)
             }
         }
-        // The video: one view for the corner and full screen, which only changes size. Moving the stream between two
-        // views made some channels flash black, wait, or stop when leaving full screen.
+        // The video: one view for the corner, backdrop and full screen, which only changes size/zIndex. Moving the
+        // stream between two views made some channels flash black, wait, or stop when leaving full screen.
         if (model.nowPlaying != null || model.pinned != null) {
             val b = model.cornerBounds
             val density = androidx.compose.ui.platform.LocalDensity.current
             val t = model.tileBounds
             val place = when {
-                full -> Modifier.fillMaxSize()
+                full || backdrop -> Modifier.fillMaxSize()
                 // Multiview: tile 1 is this same view, in its tile. Handing over to tile 2's stream (2.98): full
                 // screen, under tile 2's video, until it takes over.
                 multi && model.handingOver -> Modifier.fillMaxSize()
@@ -380,19 +387,19 @@ fun Shell(model: AppModel) {
                 }
                 else -> Modifier.size(0.dp)
             }
-            PlayerVideo(place)
+            PlayerVideo(place.zIndex(if (backdrop) 0f else 1f))
         }
         // After the video, so a tab popping out of the rail draws on top of the page.
-        if (!full && !multi) NavRail(model)
-        if (multi && !full) MultiviewScreen(model)
-        model.nowPlaying?.let { FullScreenPlayer(model, it) }
+        if (!full && !multi) Box(Modifier.fillMaxSize().zIndex(2f)) { NavRail(model) }
+        if (multi && !full) Box(Modifier.fillMaxSize().zIndex(3f)) { MultiviewScreen(model) }
+        model.nowPlaying?.let { Box(Modifier.fillMaxSize().zIndex(3f)) { FullScreenPlayer(model, it) } }
         // Clutch Alert (3.64): top right, over full screen or the page (not over multiview or a film).
         if (!multi && model.vod.playing == null) ClutchBanner(model, tv = true, fullScreen = full,
-            modifier = Modifier.align(Alignment.TopEnd).padding(top = 24.dp, end = 30.dp))
+            modifier = Modifier.align(Alignment.TopEnd).zIndex(4f).padding(top = 24.dp, end = 30.dp))
         // The movie player (3.1) covers everything while a film or episode plays.
-        model.vod.playing?.let { VodPlayerScreen(model, it) }
+        model.vod.playing?.let { Box(Modifier.fillMaxSize().zIndex(4f)) { VodPlayerScreen(model, it) } }
         model.notice?.let { message ->
-            Box(Modifier.fillMaxWidth().padding(top = 24.dp), contentAlignment = Alignment.TopCenter) {
+            Box(Modifier.fillMaxWidth().zIndex(5f).padding(top = 24.dp), contentAlignment = Alignment.TopCenter) {
                 Box(Modifier.clip(RoundedCornerShape(20.dp)).background(Color.Black.copy(alpha = 0.8f))
                     .padding(horizontal = 18.dp, vertical = 8.dp)) {
                     Label(message, size = 14.sp, weight = FontWeight.SemiBold)
@@ -636,7 +643,8 @@ fun NowPlayingBar(model: AppModel, item: NowPlaying, modifier: Modifier = Modifi
     val now = remember(channel.id, minute, model.guide) { model.currentProgramme(channel) }
     val title = model.playerTitle(item)
     // The same gap above the line as between the player and the line, so pages scrolling under it have room.
-    Column(modifier.fillMaxWidth().height(Theme.barHeight + Theme.margin).background(Theme.bg)) {
+    val barBg = if (model.settings.backdropBrowse) Color.Black.copy(alpha = 0.72f) else Theme.bg
+    Column(modifier.fillMaxWidth().height(Theme.barHeight + Theme.margin).background(barBg)) {
         Spacer(Modifier.height(Theme.margin - 1.dp))
         Box(Modifier.fillMaxWidth().height(1.dp).background(Theme.border))
         Row(Modifier.fillMaxSize().padding(horizontal = Theme.margin), verticalAlignment = Alignment.CenterVertically,
@@ -669,8 +677,12 @@ fun NowPlayingBar(model: AppModel, item: NowPlaying, modifier: Modifier = Modifi
     }
 }
 
-/** Room the left panels leave under them for the player in the corner. */
-fun topInset(model: AppModel) = if (model.pinned != null) Theme.stripHeight else 0.dp
+/** Room the left panels leave under them for the corner player (or just the now-playing bar in 3.71 backdrop mode). */
+fun topInset(model: AppModel) = when {
+    model.pinned == null -> 0.dp
+    model.settings.backdropBrowse -> Theme.barHeight + Theme.margin
+    else -> Theme.stripHeight
+}
 
 /** Room the pages on the right leave at the bottom for the now-playing bar (they scroll under it). */
 fun barInset(model: AppModel) = if (model.pinned != null) Theme.barHeight + Theme.margin else 0.dp
@@ -835,18 +847,38 @@ fun FullScreenPlayer(model: AppModel, item: NowPlaying) {
                 else -> {}
             }
         }
-        // 2.83: the playback stats readout, when it's turned on in Settings › Playback.
-        if (model.settings.statsOverlay && showDetails) LiveStatsBox(Modifier.align(Alignment.TopEnd).padding(top = 30.dp, end = 30.dp), scale = 1.35f)
+        // 2.83/3.71: compact semi-transparent playback stats readout in bottom-right (opposite the flipped top bar).
+        if (model.settings.statsOverlay && showDetails) LiveStatsBox(Modifier.align(Alignment.BottomEnd).padding(bottom = 24.dp, end = 30.dp), scale = 1.0f)
         flip?.let {
-            Box(Modifier.align(Alignment.TopCenter).padding(top = 30.dp).clip(RoundedCornerShape(20.dp))
+            Box(Modifier.align(Alignment.BottomCenter).padding(bottom = 30.dp).clip(RoundedCornerShape(20.dp))
                 .background(Color.Black.copy(alpha = 0.75f)).padding(horizontal = 16.dp, vertical = 9.dp)) {
                 Label(it, size = 14.sp, weight = FontWeight.SemiBold)
             }
         }
-        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
+        // 3.71 (Sunny): flipped to the top so game scorebugs at the bottom stay unobstructed — channel info at the
+        // very top, recently watched strip directly underneath it.
+        Column(Modifier.align(Alignment.TopCenter).fillMaxWidth()) {
+        if (showInfo || showDetails) {
+            Row(
+                Modifier.fillMaxWidth()
+                    .background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.85f), Color.Transparent)))
+                    .padding(horizontal = 40.dp, vertical = 22.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                ChannelIcon(item.channel.icon, 36.dp)
+                Column(Modifier.weight(1f)) {
+                    Label(model.playerTitle(item), size = 17.sp, weight = FontWeight.Bold)
+                    Label(if (item.lineup.size > 1) "${item.channel.name} · $pos of ${item.lineup.size} · Press up or down to switch"
+                          else item.channel.name, size = 12.sp, color = Theme.soft)
+                }
+                if (Playback.resolution.isNotEmpty()) Badge(Playback.resolution)
+                if (Playback.hdr.isNotEmpty()) Badge(Playback.hdr)
+                if (Playback.frameRate > 0) Badge(Playback.fpsLabel(Playback.frameRate))
+                if (Playback.audio.isNotEmpty()) Badge(Playback.audio)
+            }
+        }
         if (showDetails) {
             Column(Modifier.padding(horizontal = 40.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                // 2.75's decoder / sound line moved into the stats panel at the top right (3.26, Sunny: not twice).
                 Label(when (picked) {
                     -2 -> "RECONNECT TO THIS STREAM · OK"
                     -1 -> "CLEAR RECENT STREAMS · OK"
@@ -873,25 +905,6 @@ fun FullScreenPlayer(model: AppModel, item: NowPlaying) {
                         RecentCard(model, r, picked = i == picked, width = 190.dp)
                     }
                 }
-            }
-        }
-        if (showInfo || showDetails) {
-            Row(
-                Modifier.fillMaxWidth()
-                    .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.85f))))
-                    .padding(horizontal = 40.dp, vertical = 22.dp),
-                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                ChannelIcon(item.channel.icon, 36.dp)
-                Column(Modifier.weight(1f)) {
-                    Label(model.playerTitle(item), size = 17.sp, weight = FontWeight.Bold)
-                    Label(if (item.lineup.size > 1) "${item.channel.name} · $pos of ${item.lineup.size} · Press up or down to switch"
-                          else item.channel.name, size = 12.sp, color = Theme.soft)
-                }
-                if (Playback.resolution.isNotEmpty()) Badge(Playback.resolution)
-                if (Playback.hdr.isNotEmpty()) Badge(Playback.hdr)
-                if (Playback.frameRate > 0) Badge(Playback.fpsLabel(Playback.frameRate))
-                if (Playback.audio.isNotEmpty()) Badge(Playback.audio)
             }
         }
         }
@@ -1094,7 +1107,7 @@ private fun SportList(model: AppModel, targets: FocusTargets, compact: Boolean, 
                 }
             }
             if (live4KCount > 0) key("4k") {
-                SportRow(targets, "4k", Icons.Filled.HighQuality, "Live (4K)", live4KCount, live4KCount, "",
+                SportRow(targets, "4k", Icons.Filled.HighQuality, "Live Now (4K)", live4KCount, live4KCount, "",
                     compact, selected = model.homeSelection == HomeSelection.Live4K,
                     onFocus = { if (model.homeSelection != HomeSelection.Live4K) choose(HomeSelection.Live4K, false) else settle.cancel() }) {
                     if (model.homeSelection != HomeSelection.Live4K) choose(HomeSelection.Live4K, true)

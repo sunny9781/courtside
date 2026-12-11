@@ -46,6 +46,11 @@ class Settings(context: Context) {
      * the mini player already playing, a new pick always replaces it there and picking it again goes full screen.
      */
     var fullScreenOnPick by Flag("fullScreenOnPick", true)
+    /**
+     * 3.71 (Sunny): TiviMate-style browse mode — pressing Back from full screen keeps the video playing full screen
+     * behind a semi-transparent overlay instead of shrinking it into the corner mini player.
+     */
+    var backdropBrowse by Flag("backdropBrowse", false)
     var matchFrameRate by Flag("matchFrameRate", true)
     /**
      * 3.64 Clutch Alert (Sunny): while you watch, a small banner when another game in a favourite sport is close near

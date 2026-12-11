@@ -140,7 +140,7 @@ struct TVLiveView: View {
                     // While the guide is scrubbed later, left steps back in time instead of coming here (2.91).
                     .disabled(nav.guideScrubbed)
                     .frame(width: TVLayout.sidebar)
-                .padding(.bottom, model.pinned != nil ? TVLayout.playerInset : TVLayout.margin)
+                .padding(.bottom, model.pinned != nil ? (UserDefaults.standard.bool(forKey: Prefs.backdropBrowse) ? TVLayout.barHeight + TVLayout.margin : TVLayout.playerInset) : TVLayout.margin)
                 Group {
                     if searching {
                         channelList

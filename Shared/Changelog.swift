@@ -75,6 +75,14 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.71", date: "2026-12-11", time: "00:10", title: "Transparent browse mode, flipped overlay & grouped settings", changes: [
+            Change(text: "New Settings › Playback › Viewing option: Browse over full-screen video — keeps the stream playing full screen behind a semi-transparent overlay while you browse instead of shrinking to the corner player.", apps: tvAndroid),
+            Change(text: "Full-screen overlay flipped to the top: channel info now sits at the top with recent streams directly underneath so bottom game scorebugs stay visible.", apps: tvAndroid),
+            Change(text: "Playback stats panel is smaller, semi-transparent, and sits cleanly in the bottom-right corner; incoming bitrate now uses a smoother 6-second rolling average instead of flashing 0.0 Mb/s between buffer bursts.", apps: everywhere),
+            Change(text: "Settings › Playback and General options are now grouped into clean panels (Viewing, Multiview, Video & Diagnostics).", apps: tvAndroid),
+            Change(text: "Picking a channel now always opens in the corner/mini player first, and a second click opens full screen (removed the old Full screen when you pick a channel toggle).", apps: everywhere),
+            Change(text: "Renamed the 4K Sports category to Live Now (4K).", apps: everywhere),
+        ], titleApps: everywhere),
         Release(version: "3.70", date: "2026-12-10", time: "23:15", title: "Live (4K) label & top-sport startup focus", changes: [
             Change(text: "Renamed the 4K category on Sports to Live (4K).", apps: everywhere),
             Change(text: "Sports now starts and stays on the top sport while schedules load on TV, instead of locking onto an empty sport that happened to focus first.", apps: tvAndroid),

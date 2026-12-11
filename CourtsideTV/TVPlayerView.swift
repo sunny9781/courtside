@@ -46,13 +46,12 @@ struct TVPlayerView: View {
 
             statusOverlay
 
-            // 2.83: the playback stats readout (Settings › Playback › Playback stats on screen); only with the
-            // centre-button information since 2.85 (Sunny).
+            // 2.83/3.71: compact semi-transparent playback stats readout in bottom-right (opposite the flipped top bar).
             if statsOverlay && showDetails {
-                LiveStatsBox(stats: controller.live, scale: 1.6)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
-                    .padding(.top, 50)
-                    .padding(.trailing, 60)
+                LiveStatsBox(stats: controller.live, scale: 1.25)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+                    .padding(.bottom, 40)
+                    .padding(.trailing, 50)
             }
 
             // 3.16: hold select on a recently watched stream in the strip: watch it alongside this one.
@@ -63,15 +62,17 @@ struct TVPlayerView: View {
             TVArrowClick { _ in if !showDetails { flipToLast() } }
                 .frame(width: 0, height: 0)
 
+            // 3.71 (Sunny): flipped to the top so game scorebugs at the bottom stay unobstructed — channel info at
+            // the very top, recently watched strip directly underneath it.
             VStack(spacing: 0) {
+                infoBar
+                    .opacity(showInfo || showDetails ? 1 : 0)
                 if showDetails {
                     recentStrip
                         .transition(.opacity)
                 }
-                infoBar
-                    .opacity(showInfo || showDetails ? 1 : 0)
             }
-            .frame(maxHeight: .infinity, alignment: .bottom)
+            .frame(maxHeight: .infinity, alignment: .top)
 
             // Clutch Alert (3.64): top right; the centre button switches to that game while it shows.
             ClutchBanner(fullScreen: true)
@@ -86,8 +87,8 @@ struct TVPlayerView: View {
                     .padding(.horizontal, 32)
                     .padding(.vertical, 18)
                     .background(Capsule().fill(.black.opacity(0.75)))
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                    .padding(.top, 60)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+                    .padding(.bottom, 50)
                     .transition(.opacity)
             }
         }
@@ -466,7 +467,7 @@ struct TVPlayerView: View {
         .padding(.horizontal, 80)
         .padding(.vertical, 44)
         .background(
-            LinearGradient(colors: [.clear, .black.opacity(0.85)], startPoint: .top, endPoint: .bottom)
+            LinearGradient(colors: [.black.opacity(0.85), .clear], startPoint: .top, endPoint: .bottom)
                 .ignoresSafeArea()
         )
     }

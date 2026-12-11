@@ -8,7 +8,7 @@ struct TVSettingsView: View {
     @AppStorage(Prefs.clutchAlert) private var clutchAlert = true
     /// 3.64: the parental PIN question showing, if any.
     @State private var pinStep: PinStep?
-    @AppStorage(Prefs.fullScreenOnPick) private var fullScreenOnPick = true
+    @AppStorage(Prefs.backdropBrowse) private var backdropBrowse = false
     @AppStorage(Prefs.matchFrameRate) private var matchFrameRate = true
     @AppStorage(Prefs.statsOverlay) private var statsOverlay = false
     @AppStorage(Prefs.hdrPlayerFor4K) private var hdrPlayerFor4K = true
@@ -92,7 +92,7 @@ struct TVSettingsView: View {
             }
             .ignoresSafeArea(.container, edges: .horizontal)
             .frame(width: TVLayout.sidebar)
-            .padding(.bottom, model.pinned != nil ? TVLayout.playerInset : TVLayout.margin)
+            .padding(.bottom, model.pinned != nil ? (backdropBrowse ? TVLayout.barHeight + TVLayout.margin : TVLayout.playerInset) : TVLayout.margin)
             .focusSection()
 
             ScrollView(.vertical) {
@@ -257,59 +257,67 @@ struct TVSettingsView: View {
             }
 
         case .playback:
-            toggle("Full screen when you pick a channel",
-                   detail: "With nothing playing, a channel you pick opens full screen. While the corner player plays, a new pick replaces it there; pick it again for full screen.",
-                   $fullScreenOnPick)
-            toggle("Switch to the next stream when one stalls", detail: "USA and Canada streams are tried first.", $autoSwitch)
-            toggle("Clutch Alert", detail: "While you watch, a small banner when another game in a favourite sport (NBA and NFL if you have none) is close near the end. Press select in full screen to switch to it.", $clutchAlert)
-            toggle("Match frame rate",
-                   detail: !DisplayMatcher.available
-                       ? "Not available on this Apple TV's version of tvOS."
-                       : (DisplayMatcher.systemAllows
-                          ? "Switches your TV to each stream's frame rate (50 or 60 fps) for smoother motion."
-                          : "Also turn on Settings › Video and Audio › Match Content › Match Frame Rate on the Apple TV."),
-                   $matchFrameRate)
-            if PlaybackController.hasHDRPlayer {
-                toggle("4K with the HDR player",
-                       detail: "Real HDR: in full screen the TV switches into HDR, like other IPTV apps. If a 4K channel shows nothing within a few seconds, it plays with VLC instead. Off: 4K plays like everything else, in standard range.",
-                       $hdrPlayerFor4K)
-                if hdrPlayerFor4K {
-                    toggle("HDR player for all channels",
-                           detail: "Every channel plays with the HDR player, so HDR at 1080p or 720p shows as HDR too (and gets its HDR tag). Off: only 4K channels do; the rest play with VLC.",
-                           $hdrPlayerForAll)
+            settingsPanel("Viewing") {
+                toggle("Browse over full-screen video",
+                       detail: "Instead of shrinking into the corner player, pressing Back keeps the stream playing full screen behind a see-through overlay while you browse. Hold Play/Pause to return to full screen.",
+                       $backdropBrowse)
+                toggle("Switch to the next stream when one stalls", detail: "USA and Canada streams are tried first.", $autoSwitch)
+                toggle("Clutch Alert", detail: "While you watch, a small banner when another game in a favourite sport (NBA and NFL if you have none) is close near the end. Press select in full screen to switch to it.", $clutchAlert)
+            }
+            settingsPanel("Multiview") {
+                toggle("Multiview",
+                       detail: "Hold select on a stream or a game and choose Watch alongside: two streams side by side, then Add stream for up to four, when your provider has connections free.",
+                       $multiview)
+                if multiview {
+                    action("Select in multiview",
+                           detail: multiviewSelect == "sound" ? "Select on a tile moves the sound there; the tiles stay the same size."
+                               : "Select on a tile moves the sound there and makes it big; again goes back to side by side.",
+                           value: multiviewSelect == "sound" ? "Move sound only" : "Make big") {
+                        multiviewSelect = multiviewSelect == "sound" ? "big" : "sound"
+                    }
                 }
             }
-            toggle("Playback stats on screen",
-                   detail: "Full screen's information (the centre button) also shows how fast the stream is arriving, how much is buffered, stalls and dropped frames. If the speed falls and the buffer runs out when it stalls, it's the connection; if the speed holds, it's the stream or the Apple TV.",
-                   $statsOverlay)
-            action("Buffer", detail: "More buffer means fewer stalls but a longer delay behind live.",
-                   value: "\(bufferMs / 1000) s") {
-                bufferMs = next(after: bufferMs, in: [1000, 2000, 3000, 5000])
-            }
-            toggle("Multiview",
-                   detail: "Hold select on a stream or a game and choose Watch alongside: two streams side by side, then Add stream for up to four, when your provider has connections free.",
-                   $multiview)
-            if multiview {
-                action("Select in multiview",
-                       detail: multiviewSelect == "sound" ? "Select on a tile moves the sound there; the tiles stay the same size."
-                           : "Select on a tile moves the sound there and makes it big; again goes back to side by side.",
-                       value: multiviewSelect == "sound" ? "Move sound only" : "Make big") {
-                    multiviewSelect = multiviewSelect == "sound" ? "big" : "sound"
+            settingsPanel("Video & Diagnostics") {
+                toggle("Match frame rate",
+                       detail: !DisplayMatcher.available
+                           ? "Not available on this Apple TV's version of tvOS."
+                           : (DisplayMatcher.systemAllows
+                              ? "Switches your TV to each stream's frame rate (50 or 60 fps) for smoother motion."
+                              : "Also turn on Settings › Video and Audio › Match Content › Match Frame Rate on the Apple TV."),
+                       $matchFrameRate)
+                if PlaybackController.hasHDRPlayer {
+                    toggle("4K with the HDR player",
+                           detail: "Real HDR: in full screen the TV switches into HDR, like other IPTV apps. If a 4K channel shows nothing within a few seconds, it plays with VLC instead. Off: 4K plays like everything else, in standard range.",
+                           $hdrPlayerFor4K)
+                    if hdrPlayerFor4K {
+                        toggle("HDR player for all channels",
+                               detail: "Every channel plays with the HDR player, so HDR at 1080p or 720p shows as HDR too (and gets its HDR tag). Off: only 4K channels do; the rest play with VLC.",
+                               $hdrPlayerForAll)
+                    }
+                }
+                toggle("Playback stats on screen",
+                       detail: "Full screen's information (the centre button) also shows a compact stats panel with incoming speed, buffer, stalls and dropped frames.",
+                       $statsOverlay)
+                action("Buffer", detail: "More buffer means fewer stalls but a longer delay behind live.",
+                       value: "\(bufferMs / 1000) s") {
+                    bufferMs = next(after: bufferMs, in: [1000, 2000, 3000, 5000])
                 }
             }
 
         case .general:
-            action("Refresh now", detail: (model.savedAt.map { "Last downloaded \($0.formatted(date: .abbreviated, time: .shortened)). " } ?? "")
-                       + "Channels and guide download at 3 PM, 9 PM, 3 AM and 9 AM (after the stream, if one is playing).",
-                   value: model.refreshWaiting ? "After this stream" : (model.downloadingChannels || model.guideDownloading ? "Refreshing…" : nil)) {
-                Task { await model.refresh(force: true) }
+            settingsPanel("Updates & Refresh") {
+                action("Refresh now", detail: (model.savedAt.map { "Last downloaded \($0.formatted(date: .abbreviated, time: .shortened)). " } ?? "")
+                           + "Channels and guide download at 3 PM, 9 PM, 3 AM and 9 AM (after the stream, if one is playing).",
+                       value: model.refreshWaiting ? "After this stream" : (model.downloadingChannels || model.guideDownloading ? "Refreshing…" : nil)) {
+                    Task { await model.refresh(force: true) }
+                }
+                info("Version", version)
+                Text("To update, double-click \"Update Apple TV and iPhone\" in the Courtside shortcuts folder on your Mac (at least weekly).")
+                    .font(.system(size: 20))
+                    .foregroundStyle(Theme.muted)
+                    .padding(.horizontal, 22)
+                    .padding(.vertical, 6)
             }
-            info("Version", version)
-            Text("To update, double-click \"Update Apple TV and iPhone\" in the Courtside shortcuts folder on your Mac (at least weekly).")
-                .font(.system(size: 20))
-                .foregroundStyle(Theme.muted)
-                .padding(.horizontal, 22)
-                .padding(.top, 6)
 
         case .tips:
             // One panel per screen, like the Mac. Each panel takes focus as a whole (no action), so the remote
@@ -388,6 +396,24 @@ struct TVSettingsView: View {
         .padding(10)
         .background(RoundedRectangle(cornerRadius: 18).fill(Theme.card))
         .overlay(RoundedRectangle(cornerRadius: 18).stroke(on ? Theme.accent.opacity(0.55) : Theme.border, lineWidth: 2))
+        .padding(.bottom, 14)
+        .focusSection()
+    }
+
+    /// 3.71: groups related settings into a clean card panel with an uppercase section heading.
+    private func settingsPanel<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title.uppercased())
+                .font(.system(size: 18, weight: .bold))
+                .foregroundStyle(Theme.muted)
+                .padding(.horizontal, 22)
+                .padding(.top, 10)
+                .padding(.bottom, 4)
+            content()
+        }
+        .padding(10)
+        .background(RoundedRectangle(cornerRadius: 18).fill(Theme.card))
+        .overlay(RoundedRectangle(cornerRadius: 18).stroke(Theme.border, lineWidth: 2))
         .padding(.bottom, 14)
         .focusSection()
     }
