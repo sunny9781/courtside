@@ -528,8 +528,8 @@ struct TVRail: View {
         .padding(.bottom, TVLayout.margin)
         .frame(width: open ? openWidth : TVLayout.rail, alignment: .leading)
         .frame(maxHeight: .infinity, alignment: .top)
-        // Closed, the rail shows the page background; open, it covers the page it's drawn over.
-        .background(open ? Theme.sidebar : Color.clear)
+        // Closed, the rail shows the page background; open, it covers the page cleanly even in transparent mode (3.76).
+        .background(open ? Color(hex: 0x0E0D18).opacity(0.96) : Color.clear)
         .overlay(alignment: .trailing) {
             if open { Rectangle().fill(Theme.border).frame(width: 2) }
         }

@@ -31,6 +31,8 @@ struct TVLiveView: View {
     /// Result groups opened or closed by hand (otherwise they follow Hit.startsOpen).
     @State private var flipped: Set<String> = []
     @FocusState private var focusedChannel: Int?
+    /// 3.76: timestamp of the last focus move so wrap-around in onMoveCommand never fires right after tvOS moves onto first/last.
+    @State private var lastFocusMove = Date.distantPast
 
     struct Entry: Identifiable, Hashable {
         let id: String
@@ -518,6 +520,8 @@ struct TVGuideChannels: View, Equatable {
     /// Held, not watched: the guide mustn't redraw on every focus move elsewhere. Only told when scrubbing turns on/off.
     let nav: TVNav
     @FocusState private var focusedChannel: Int?
+    /// 3.76: timestamp of the last focus move so wrap-around in onMoveCommand never fires right after tvOS moves onto first/last.
+    @State private var lastFocusMove = Date.distantPast
     /// 2.91: how far the timeline is scrubbed past now, in half hours (right +1, left -1, Back = 0).
     @State private var shift = 0
     /// 2.88: favouriting (or hiding) a channel moves it to the top of the list (or out of it), and focus used to go
@@ -627,6 +631,8 @@ struct TVGuideChannels: View, Equatable {
                     setShift(shift - 1)
                     return
                 }
+                // 3.76: ignore wrap-around if tvOS just moved focus onto first/last from this very press.
+                guard Date().timeIntervalSince(lastFocusMove) >= 0.15 else { return }
                 guard channels.count > 1, let first = channels.first?.id, let last = channels.last?.id else { return }
                 let target: Int?
                 switch direction {
@@ -658,6 +664,7 @@ struct TVGuideChannels: View, Equatable {
             }
         }
         // Back on a scrubbed guide: back to now, on the same channel.
+        .onChange(of: focusedChannel) { lastFocusMove = Date() }
         .onReceive(NotificationCenter.default.publisher(for: .tvGuideNow)) { _ in setShift(0) }
         // Another category starts at now; leaving the EPG lets the rail and the categories take focus again.
         .onChange(of: title) { setShift(0) }
