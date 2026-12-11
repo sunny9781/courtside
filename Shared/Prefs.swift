@@ -18,6 +18,7 @@ enum Prefs {
     static let measuredFrameRate = "measuredFrameRate"
     static let matchFrameRate = "matchFrameRate"
     static let statsOverlay = "statsOverlay"       // 2.83: playback stats (speed, buffer, stalls, dropped frames) in full screen; default off
+    static let backdropBrowse = "backdropBrowse"   // 3.71: TiviMate-style full-screen background while browsing (TV); default off
     static let hdrPlayerFor4K = "hdrPlayerFor4K"   // Apple TV: 4K channels play with the HDR player (KSPlayer, real HDR); default on
     static let hdrPlayerForAll = "hdrPlayerForAll" // Apple TV: every channel plays with the HDR player (2.13 test); default on
     static let hideAdult = "hideAdult"             // old "Adult categories" switch: only read once, to start hideAdultContent from it

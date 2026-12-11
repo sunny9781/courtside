@@ -77,8 +77,8 @@ struct TVHomeView: View {
                     }
                 }
                 .frame(width: TVLayout.sidebar, alignment: .leading)
-                // On top of the player in the bottom-left corner.
-                .padding(.bottom, model.pinned != nil ? TVLayout.playerInset : TVLayout.margin)
+                // On top of the player in the bottom-left corner (or just the bar in 3.71 backdrop mode).
+                .padding(.bottom, model.pinned != nil ? (UserDefaults.standard.bool(forKey: Prefs.backdropBrowse) ? TVLayout.barHeight + TVLayout.margin : TVLayout.playerInset) : TVLayout.margin)
                 .zIndex(0)
                 TVGamesPane(inPane: $inPane, focusedGame: $gameFocus)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -172,7 +172,7 @@ struct TVSportList: View {
                         live: liveCount, total: liveCount, detail: "")
                 }
                 if live4KCount > 0 {
-                    row(.live4K, symbol: "4k.tv.fill", name: "Live (4K)",
+                    row(.live4K, symbol: "4k.tv.fill", name: "Live Now (4K)",
                         live: live4KCount, total: live4KCount, detail: "")
                 }
                 if liveCount > 0 || live4KCount > 0 {
@@ -469,7 +469,7 @@ struct TVGamesPane: View {
     private var title: String {
         switch nav.homeSelection {
         case .liveNow: return "Live Now"
-        case .live4K: return "Live (4K)"
+        case .live4K: return "Live Now (4K)"
         case .sport(let s): return s.rawValue
         case .league(let id): return League.all.first { $0.id == id }?.sport.rawValue ?? ""
         case .finished(let s): return s.rawValue
