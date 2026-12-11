@@ -75,6 +75,10 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.70", date: "2026-12-10", time: "23:15", title: "Live (4K) label & top-sport startup focus", changes: [
+            Change(text: "Renamed the 4K category on Sports to Live (4K).", apps: everywhere),
+            Change(text: "Sports now starts and stays on the top sport while schedules load on TV, instead of locking onto an empty sport that happened to focus first.", apps: tvAndroid),
+        ], titleApps: everywhere),
         Release(version: "3.69", date: "2026-12-10", time: "14:30", title: "Live Now & 4K on Sports, cricket & game-screen fixes", changes: [
             Change(text: "Sports now has two new categories at the top whenever games are live: Live Now (all live games across every sport, grouped by league) and 4K (all live games with a 4K stream, grouped by league).", apps: everywhere),
             Change(text: "Multi-day cricket matches (and live games running past their usual length) now match live TV guide entries like Sky Sport 4K.", apps: everywhere),
