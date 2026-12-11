@@ -972,8 +972,12 @@ fun HomeScreen(model: AppModel) {
         if (emptySpecial || (!model.pickedSport && model.homeSelection == HomeSelection.LiveNow) ||
             (following && model.homeSelection is HomeSelection.OfSport && model.homeSelection != HomeSelection.OfSport(top))) {
             model.homeSelection = HomeSelection.OfSport(top)
-            // The highlight on the left follows it too.
-            if (model.sideFocused) { delay(30); side.focus(top.name) }
+            // 3.70: Move the highlight to the top sport whenever it changes while loading, even if
+            // Compose hadn't reported sideFocused yet when the first games arrived.
+            if (model.openGameId == null && !model.tabsFocused) {
+                androidx.compose.runtime.withFrameNanos { }
+                if (!side.focus(top.name)) { delay(50); side.focus(top.name) }
+            }
         }
     }
 
@@ -1039,16 +1043,28 @@ private fun SportList(model: AppModel, targets: FocusTargets, compact: Boolean, 
     // Holding the select button on a sport: favourite or hide it.
     var prompt by remember { mutableStateOf<HoldPrompt?>(null) }
     prompt?.let { p -> HoldMenu(p) { prompt = null } }
+    // 3.70: Only mark pickedSport on explicit user action (click or D-pad key), not passive initial focus while loading.
     fun choose(s: HomeSelection, now: Boolean) {
-        if (model.homeSelection != s) model.pickedSport = true
+        if (!now && !model.pickedSport) return
+        if (now && model.homeSelection != s) model.pickedSport = true
         val apply = { if (model.homeSelection != s) model.homeSelection = s }
         if (now) settle.now(apply) else settle.later(apply)
     }
     val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
     val scope = rememberCoroutineScope()
     Column(modifier.fillMaxHeight().onPreviewKeyEvent { e ->
+            if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+            when (e.key.nativeKeyCode) {
+                KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN -> {
+                    model.pickedSport = true
+                    return@onPreviewKeyEvent false
+                }
+                KeyEvent.KEYCODE_DPAD_RIGHT -> {
+                    model.pickedSport = true
+                }
+                else -> return@onPreviewKeyEvent false
+            }
             // Right: show the sport you stopped on first, then into its leagues (when it has several) or its games.
-            if (e.type != KeyEventType.KeyDown || e.key.nativeKeyCode != KeyEvent.KEYCODE_DPAD_RIGHT) return@onPreviewKeyEvent false
             val flushed = settle.flush()
             when {
                 onRight() -> true
@@ -1065,20 +1081,20 @@ private fun SportList(model: AppModel, targets: FocusTargets, compact: Boolean, 
         }
         .verticalScroll(rememberScrollState()).padding(vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(3.dp)) {
-        // 3.69: Live Now and 4K at the top (Today only, shown when there are live / live 4K games), then the sports.
+        // 3.69/3.70: Live Now and Live (4K) at the top (Today only, shown when there are live / live 4K games), then the sports.
         val liveCount = model.liveGameCount
         val live4KCount = model.live4KGameCount
         var firstGroup = true
         if (liveCount > 0 || live4KCount > 0) {
-            if (liveCount > 0) {
+            if (liveCount > 0) key("live") {
                 SportRow(targets, "live", Icons.Filled.Sensors, "Live Now", liveCount, liveCount, "",
                     compact, selected = model.homeSelection == HomeSelection.LiveNow,
                     onFocus = { if (model.homeSelection != HomeSelection.LiveNow) choose(HomeSelection.LiveNow, false) else settle.cancel() }) {
                     if (model.homeSelection != HomeSelection.LiveNow) choose(HomeSelection.LiveNow, true)
                 }
             }
-            if (live4KCount > 0) {
-                SportRow(targets, "4k", Icons.Filled.HighQuality, "4K", live4KCount, live4KCount, "",
+            if (live4KCount > 0) key("4k") {
+                SportRow(targets, "4k", Icons.Filled.HighQuality, "Live (4K)", live4KCount, live4KCount, "",
                     compact, selected = model.homeSelection == HomeSelection.Live4K,
                     onFocus = { if (model.homeSelection != HomeSelection.Live4K) choose(HomeSelection.Live4K, false) else settle.cancel() }) {
                     if (model.homeSelection != HomeSelection.Live4K) choose(HomeSelection.Live4K, true)
@@ -1091,7 +1107,7 @@ private fun SportList(model: AppModel, targets: FocusTargets, compact: Boolean, 
             if (group.isEmpty()) continue
             if (!firstGroup) Box(Modifier.fillMaxWidth().padding(horizontal = if (compact) 6.dp else 10.dp, vertical = 5.dp).height(1.dp).background(Theme.border))
             firstGroup = false
-            for (sport in group) {
+            for (sport in group) key(sport.name) {
                 val games = model.games(sport)
                 val channelOnly = sport in home.channelSports
                 SportRow(targets, sport.name, sport.icon, sport.title, if (channelOnly) 0 else games.count { it.state == GameState.LIVE },

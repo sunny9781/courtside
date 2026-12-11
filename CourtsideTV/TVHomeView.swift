@@ -172,7 +172,7 @@ struct TVSportList: View {
                         live: liveCount, total: liveCount, detail: "")
                 }
                 if live4KCount > 0 {
-                    row(.live4K, symbol: "4k.tv.fill", name: "4K",
+                    row(.live4K, symbol: "4k.tv.fill", name: "Live (4K)",
                         live: live4KCount, total: live4KCount, detail: "")
                 }
                 if liveCount > 0 || live4KCount > 0 {
@@ -220,14 +220,22 @@ struct TVSportList: View {
         .onChange(of: nav.homeSelection) { ensureValidSelection() }
         .onChange(of: model.homeDay) { ensureValidSelection() }
         .onChange(of: model.games.count) { ensureValidSelection(); followTopSport() }
-        .onChange(of: focused.wrappedValue) {
+        .onChange(of: sports.first) { ensureValidSelection(); followTopSport() }
+        .onChange(of: focused.wrappedValue) { old, new in
             // Moving onto a row shows its games once you stop on it (a quarter second), so passing several sports
             // doesn't draw each one's games. Moving right into the games shows it straight away. Coming back to the
             // sport whose league you picked on the right keeps that league.
             pendingSelection?.cancel()
-            guard let focused = focused.wrappedValue else {
+            guard let focused = new else {
                 if let waitingSelection { nav.pickedSport = true; nav.homeSelection = waitingSelection }
                 waitingSelection = nil
+                return
+            }
+            // 3.70: On initial launch (old == nil), tvOS may place focus on whichever row loaded first before
+            // scores arrived. Snap it back to the top sport instead of locking onto an empty sport.
+            if old == nil && !nav.pickedSport && Date().timeIntervalSince(openedAt) < 10 && focused != nav.homeSelection {
+                waitingSelection = nil
+                self.focused.wrappedValue = nav.homeSelection
                 return
             }
             guard focused != nav.homeSelection else { waitingSelection = nil; return }
@@ -265,13 +273,13 @@ struct TVSportList: View {
         }
     }
 
-    /// While today's games are still coming in (the first 30 seconds), Home keeps moving to the top sport until you
-    /// pick one yourself (2.21, like Android), instead of staying on whichever sport loaded first.
+    /// While today's games are still coming in (the first 90 seconds), Home keeps moving to the top sport until you
+    /// pick one yourself (2.21, 3.70, like Android), instead of staying on whichever sport loaded first.
     private func followTopSport() {
-        guard let auto = autoSport, nav.homeSelection == .sport(auto), Date().timeIntervalSince(openedAt) < 30,
-              let first = sports.first, first != auto else { return }
-        // Focus on the sport that was on top moves with it (3.48: the app opens with focus there).
-        if focused.wrappedValue == .sport(auto) { focused.wrappedValue = .sport(first) }
+        guard !nav.pickedSport, Date().timeIntervalSince(openedAt) < 90,
+              let first = sports.first, nav.homeSelection != .sport(first) else { return }
+        // Focus on the sport list moves with it (3.48/3.70: the app opens with focus at the top sport).
+        if focused.wrappedValue != nil { focused.wrappedValue = .sport(first) }
         nav.homeSelection = .sport(first)
         autoSport = first
     }
@@ -461,7 +469,7 @@ struct TVGamesPane: View {
     private var title: String {
         switch nav.homeSelection {
         case .liveNow: return "Live Now"
-        case .live4K: return "4K"
+        case .live4K: return "Live (4K)"
         case .sport(let s): return s.rawValue
         case .league(let id): return League.all.first { $0.id == id }?.sport.rawValue ?? ""
         case .finished(let s): return s.rawValue
