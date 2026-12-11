@@ -263,8 +263,10 @@ fun Shell(model: AppModel) {
     val full = model.nowPlaying != null
     // Multiview (2.30) covers everything, like full screen; its own Back handler (composed later) wins.
     val multi = model.multiview
-    // 3.71: transparent browse mode keeps the stream full screen behind the pages instead of the corner mini player.
+    // 3.71/3.72: transparent browse mode keeps the stream full screen behind the pages instead of the corner mini player.
     val backdrop = model.settings.backdropBrowse && model.pinned != null && !full && !multi
+    SideEffect { Theme.backdropActive = backdrop }
+    DisposableEffect(Unit) { onDispose { Theme.backdropActive = false } }
     val strip = remember { FocusTargets() }
     // Back goes up one level at a time: full screen → the player; a game → its card on Home; a page (games, channels,
     // a setting) → its left panel, on the selected item; the left panel → the tab you're on in the rail down the left
@@ -328,7 +330,7 @@ fun Shell(model: AppModel) {
     ) {
         // No top bar (2.4): the tabs and the status (connections, EPG, version) are in the rail down the left edge, so
         // every page starts at the top of the screen.
-        if (backdrop) Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.62f)).zIndex(0.5f))
+        if (backdrop) Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)).zIndex(0.5f))
         Column(Modifier.fillMaxSize().zIndex(if (backdrop) 1f else 0f).padding(start = RAIL_WIDTH, top = Theme.margin).alpha(if (full || multi) 0f else 1f).enterAt({ full || multi }) { FocusRequester.Default }) {
             Box(Modifier.weight(1f).fillMaxWidth()) {
             // Left off the left edge of a page goes to the rail; right off the right edge goes nowhere.
@@ -355,16 +357,16 @@ fun Shell(model: AppModel) {
                     Box(Modifier.fillMaxSize().then(if (shown) Modifier else Modifier.notPlaced())) { EpgScreen(model, shown) }
                 }
             }
-            // The player: bottom-left corner, the same spot on every tab (hidden in 3.71 transparent browse mode).
-            // Under it, one line across the very bottom: what's playing. Fixed in place; pages scroll under it.
-            model.pinned?.let { item -> NowPlayingBar(model, item, Modifier.align(Alignment.BottomStart)) }
+            // The player: bottom-left corner, right above the now-playing bar (hidden in 3.71 transparent browse mode).
             if (!model.settings.backdropBrowse) {
-                model.pinned?.let { item -> PlayerStrip(model, item, strip, Modifier.align(Alignment.BottomStart).padding(bottom = Theme.margin + Theme.barHeight)) }
+                model.pinned?.let { item -> PlayerStrip(model, item, strip, Modifier.align(Alignment.BottomStart).padding(bottom = Theme.margin)) }
             }
             // Channels or the guide refreshing: a bar along the very bottom of the screen (2.94). Its words sit above it
             // only with nothing playing; otherwise the now-playing bar says it at its right end.
             RefreshStrip(model, Modifier.align(Alignment.BottomStart), showLabel = model.pinned == null, labelSize = 12.sp)
             }
+            // 3.72: sits below the weighted page area so scrolling pages stop cleanly above it and never bleed behind it.
+            model.pinned?.let { item -> NowPlayingBar(model, item) }
         }
         // The video: one view for the corner, backdrop and full screen, which only changes size/zIndex. Moving the
         // stream between two views made some channels flash black, wait, or stop when leaving full screen.
@@ -642,10 +644,9 @@ fun NowPlayingBar(model: AppModel, item: NowPlaying, modifier: Modifier = Modifi
     }
     val now = remember(channel.id, minute, model.guide) { model.currentProgramme(channel) }
     val title = model.playerTitle(item)
-    // The same gap above the line as between the player and the line, so pages scrolling under it have room.
-    val barBg = if (model.settings.backdropBrowse) Color.Black.copy(alpha = 0.72f) else Theme.bg
-    Column(modifier.fillMaxWidth().height(Theme.barHeight + Theme.margin).background(barBg)) {
-        Spacer(Modifier.height(Theme.margin - 1.dp))
+    // 3.72: sits below the page container (not over it) with a clean divider and translucent fill in backdrop mode.
+    val barBg = if (Theme.backdropActive) Color(0xFF07080D).copy(alpha = 0.58f) else Theme.bg
+    Column(modifier.fillMaxWidth().height(Theme.barHeight).background(barBg)) {
         Box(Modifier.fillMaxWidth().height(1.dp).background(Theme.border))
         Row(Modifier.fillMaxSize().padding(horizontal = Theme.margin), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(9.dp)) {
@@ -677,15 +678,14 @@ fun NowPlayingBar(model: AppModel, item: NowPlaying, modifier: Modifier = Modifi
     }
 }
 
-/** Room the left panels leave under them for the corner player (or just the now-playing bar in 3.71 backdrop mode). */
+/** Room the left panels leave under them for the corner player (0 in 3.71/3.72 backdrop mode; bar sits below the page). */
 fun topInset(model: AppModel) = when {
-    model.pinned == null -> 0.dp
-    model.settings.backdropBrowse -> Theme.barHeight + Theme.margin
-    else -> Theme.stripHeight
+    model.pinned == null || model.settings.backdropBrowse -> 0.dp
+    else -> Theme.playerWidth * 9 / 16 + Theme.margin
 }
 
-/** Room the pages on the right leave at the bottom for the now-playing bar (they scroll under it). */
-fun barInset(model: AppModel) = if (model.pinned != null) Theme.barHeight + Theme.margin else 0.dp
+/** Room the pages on the right leave at the bottom (3.72: NowPlayingBar sits below the page container, so 0). */
+fun barInset(model: AppModel) = 0.dp
 
 /**
  * Full screen. Up/down: previous/next stream for this game (or channel in this category). Any other button shows

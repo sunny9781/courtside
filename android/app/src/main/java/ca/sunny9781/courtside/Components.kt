@@ -57,10 +57,12 @@ import coil.compose.AsyncImage
  * the Apple TV, iPhone and iPad apps.
  */
 object Theme {
+    /** 3.72: true while transparent full-screen browse mode is showing live video behind the app. */
+    var backdropActive by mutableStateOf(false)
     val bg = Color(0xFF07080D)
-    val sidebar = Color(0xFF0E0D18)
-    val card = Color(0xFF161527)
-    val raised = Color(0xFF241F3A)
+    val sidebar: Color get() = if (backdropActive) Color(0xFF0E0D18).copy(alpha = 0.68f) else Color(0xFF0E0D18)
+    val card: Color get() = if (backdropActive) Color(0xFF161527).copy(alpha = 0.56f) else Color(0xFF161527)
+    val raised: Color get() = if (backdropActive) Color(0xFF241F3A).copy(alpha = 0.60f) else Color(0xFF241F3A)
     val border = Color(0xFF332D4D)
     val text = Color(0xFFF5F6FA)
     val soft = Color(0xFFD9DBE6)

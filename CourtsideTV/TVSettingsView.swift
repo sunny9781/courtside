@@ -92,7 +92,7 @@ struct TVSettingsView: View {
             }
             .ignoresSafeArea(.container, edges: .horizontal)
             .frame(width: TVLayout.sidebar)
-            .padding(.bottom, model.pinned != nil ? (backdropBrowse ? TVLayout.barHeight + TVLayout.margin : TVLayout.playerInset) : TVLayout.margin)
+            .padding(.bottom, model.pinned != nil && !backdropBrowse ? TVLayout.playerWidth * 9 / 16 + TVLayout.margin : TVLayout.margin)
             .focusSection()
 
             ScrollView(.vertical) {
@@ -101,11 +101,12 @@ struct TVSettingsView: View {
                 VStack(alignment: .leading, spacing: 6) {
                     content
                 }
-                .padding(.vertical, 20)
+                .padding(.top, 28)
+                .padding(.bottom, 20)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-            // Runs to the bottom of the screen, under the now-playing bar.
-            .contentMargins(.bottom, model.pinned != nil ? TVLayout.barHeight + TVLayout.margin : TVLayout.margin, for: .scrollContent)
+            // Stops cleanly above the now-playing bar (3.72).
+            .contentMargins(.bottom, TVLayout.margin, for: .scrollContent)
             // Use the full width: no Apple TV side insets on top of our own small margin.
             .ignoresSafeArea(.container, edges: .horizontal)
             .focusSection()

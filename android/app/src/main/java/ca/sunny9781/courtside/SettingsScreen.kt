@@ -1,7 +1,10 @@
 package ca.sunny9781.courtside
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -72,28 +75,33 @@ fun SettingsScreen(model: AppModel) {
                 }
             }
         }
-        // Runs to the bottom of the screen, under the now-playing bar beside the player.
+        // Runs to the bottom of the screen, stopping cleanly above the now-playing bar.
         val pane = Modifier.weight(1f).widthIn(max = 560.dp).fillMaxHeight()
+        val scroll = rememberScrollState()
+        val scope = rememberCoroutineScope()
+        LaunchedEffect(section) { scroll.scrollTo(0) }
         BehindPlayerBar(model) {
         if (section == Section.CHANGELOG) {
             // 3.66: lazy list so 268+ releases don't freeze slow TV boxes on open.
             Changelog(model, pane)
-        } else Column(pane.verticalScroll(rememberScrollState())
-            .padding(top = 8.dp, bottom = 8.dp + barInset(model)), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            when (section) {
-                Section.ACCOUNT -> Account(model)
-                Section.PLAYBACK -> PlaybackSection(model)
-                Section.GENERAL -> {
-                    SettingsPanel("Updates & Refresh") { Updates(model) }
-                    SettingsPanel("Diagnostics") {
-                        ConnectionLog()
-                        LastCrash()
+        } else CompositionLocalProvider(LocalScrollToTop provides { scope.launch { scroll.animateScrollTo(0) } }) {
+            Column(pane.verticalScroll(scroll)
+                .padding(top = 8.dp, bottom = 8.dp + barInset(model)), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                when (section) {
+                    Section.ACCOUNT -> Account(model)
+                    Section.PLAYBACK -> PlaybackSection(model)
+                    Section.GENERAL -> {
+                        SettingsPanel("Updates & Refresh", isTop = true) { Updates(model) }
+                        SettingsPanel("Diagnostics") {
+                            ConnectionLog()
+                            LastCrash()
+                        }
                     }
+                    Section.MOVIES -> MoviesSection(model)
+                    Section.HIDDEN -> Hidden(model)
+                    Section.TIPS -> TipsSection()
+                    Section.CHANGELOG -> Unit
                 }
-                Section.MOVIES -> MoviesSection(model)
-                Section.HIDDEN -> Hidden(model)
-                Section.TIPS -> TipsSection()
-                Section.CHANGELOG -> Unit
             }
         }
         }
@@ -108,7 +116,7 @@ private fun Account(model: AppModel) {
     val creds = model.credentials
     // 3.6: each saved account in its own panel. The one that's on comes first with its details, Edit and Sign out;
     // the others (only one is on at a time, 2.91) with Switch and Remove.
-    if (creds != null) AccountPanel(creds, on = true) {
+    if (creds != null) AccountPanel(creds, on = true, isTop = true) {
         if (creds.isStalker) {
             // Stalker portal (3.21): the MAC is the password, so only its first and last parts show.
             Info("MAC address", Stalker.maskedMac(creds.username))
@@ -153,41 +161,62 @@ private fun Account(model: AppModel) {
     Action("Add account", "Save another Xtream Codes login, M3U playlist or Stalker portal. Only one account is on at a time.") { model.addingAccount = true }
 }
 
+/** 3.72: scrolls the Settings pane all the way to the top when the top panel's first item is focused. */
+private val LocalScrollToTop = compositionLocalOf<(() -> Unit)?> { null }
+private class PanelHeaderBringer(val bring: () -> Unit) {
+    var firstKey: Any? = null
+}
+private val LocalPanelHeader = compositionLocalOf<PanelHeaderBringer?> { null }
+
 /** One saved account's panel (3.6): its name, type and server, On/Off, then whatever goes with it. */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun AccountPanel(acct: Credentials, on: Boolean, content: @Composable ColumnScope.() -> Unit) {
+private fun AccountPanel(acct: Credentials, on: Boolean, isTop: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
     val shape = RoundedCornerShape(12.dp)
+    val bringer = remember { BringIntoViewRequester() }
+    val scrollToTop = LocalScrollToTop.current
+    val scope = rememberCoroutineScope()
+    val header = remember(isTop, scrollToTop) {
+        PanelHeaderBringer { if (isTop) scrollToTop?.invoke() else scope.launch { bringer.bringIntoView() } }
+    }
     Column(Modifier.fillMaxWidth().padding(bottom = 6.dp).clip(shape).background(Theme.card)
         .border(1.dp, if (on) Theme.accent.copy(alpha = 0.55f) else Theme.border, shape).padding(6.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().bringIntoViewRequester(bringer).padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Label(acct.title, size = 16.sp, weight = FontWeight.Bold, color = Theme.text)
                 Label("${acct.kindName} · ${acct.host}", size = 11.sp, color = Theme.muted)
             }
             Label(if (on) "On" else "Off", size = 13.sp, weight = FontWeight.Bold, color = if (on) Theme.accent else Theme.muted)
         }
-        content()
+        CompositionLocalProvider(LocalPanelHeader provides header) { content() }
     }
 }
 
-/** 3.71: groups related settings into a clean card panel with an uppercase section heading. */
+/** 3.71/3.72: groups related settings into a clean card panel; keeps its header visible when scrolling back up. */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun SettingsPanel(title: String, content: @Composable ColumnScope.() -> Unit) {
+private fun SettingsPanel(title: String, isTop: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
     val shape = RoundedCornerShape(12.dp)
+    val bringer = remember { BringIntoViewRequester() }
+    val scrollToTop = LocalScrollToTop.current
+    val scope = rememberCoroutineScope()
+    val header = remember(title, isTop, scrollToTop) {
+        PanelHeaderBringer { if (isTop) scrollToTop?.invoke() else scope.launch { bringer.bringIntoView() } }
+    }
     Column(Modifier.fillMaxWidth().padding(bottom = 8.dp).clip(shape).background(Theme.card)
         .border(1.dp, Theme.border, shape).padding(6.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Label(title.uppercase(), size = 10.sp, weight = FontWeight.Bold, color = Theme.muted,
-            modifier = Modifier.padding(start = 10.dp, top = 6.dp, bottom = 4.dp))
-        content()
+            modifier = Modifier.bringIntoViewRequester(bringer).padding(start = 10.dp, top = 6.dp, bottom = 4.dp))
+        CompositionLocalProvider(LocalPanelHeader provides header) { content() }
     }
 }
 
 @Composable
 private fun PlaybackSection(model: AppModel) {
     val s = model.settings
-    SettingsPanel("Viewing") {
+    SettingsPanel("Viewing", isTop = true) {
         Toggle("Browse over full-screen video", "Instead of shrinking into the corner player, pressing Back keeps the stream playing full screen behind a see-through overlay while you browse. Hold Back to return to full screen.",
             s.backdropBrowse) { s.backdropBrowse = it }
         Toggle("Switch to the next stream when one stalls", "USA and Canada streams are tried first.", s.autoSwitch) { s.autoSwitch = it }
@@ -220,12 +249,14 @@ private fun PlaybackSection(model: AppModel) {
 @Composable
 private fun MoviesSection(model: AppModel) {
     val s = model.settings
-    Toggle("Show Movies & Shows", "Your provider's films and series, in two tabs of their own (Movies, TV Shows) beside Live TV.", s.vodTab) { s.vodTab = it }
-    var cleared by remember { mutableStateOf(false) }
-    Action(if (cleared) "Cleared" else "Clear Continue watching", "Forgets where you stopped in every film and episode on this device.") {
-        model.vod.progress.clear(); cleared = true
+    SettingsPanel("Movies & Shows", isTop = true) {
+        Toggle("Show Movies & Shows", "Your provider's films and series, in two tabs of their own (Movies, TV Shows) beside Live TV.", s.vodTab) { s.vodTab = it }
+        var cleared by remember { mutableStateOf(false) }
+        Action(if (cleared) "Cleared" else "Clear Continue watching", "Forgets where you stopped in every film and episode on this device.") {
+            model.vod.progress.clear(); cleared = true
+        }
+        Action("Refresh the movie and series lists", "They're kept for a day; this downloads them again now.") { model.vod.clearCache() }
     }
-    Action("Refresh the movie and series lists", "They're kept for a day; this downloads them again now.") { model.vod.clearCache() }
 }
 
 @Composable
@@ -350,13 +381,15 @@ private fun Hidden(model: AppModel) {
     // 3.64 (Sunny): turning it on asks for the parental PIN (0000 until changed).
     var pinStep by remember { mutableStateOf<PinStep?>(null) }
     ParentalPinFlow(model, pinStep) { pinStep = it }
-    Toggle("Adult content", "Off (the default) leaves adult categories and channels out of Live TV, game streams, search, Movies and TV Shows. On shows them, after the parental PIN.",
-        !s.hideAdultContent) { if (it) pinStep = PinStep.UNLOCK else model.setAdultHidden(true) }
-    Action("Parental PIN", "Asked for when Adult content is turned on. It's 0000 until you change it.", value = "Change") {
-        pinStep = PinStep.CHECK_OLD
+    SettingsPanel("Filters & Parental Controls", isTop = true) {
+        Toggle("Adult content", "Off (the default) leaves adult categories and channels out of Live TV, game streams, search, Movies and TV Shows. On shows them, after the parental PIN.",
+            !s.hideAdultContent) { if (it) pinStep = PinStep.UNLOCK else model.setAdultHidden(true) }
+        Action("Parental PIN", "Asked for when Adult content is turned on. It's 0000 until you change it.", value = "Change") {
+            pinStep = PinStep.CHECK_OLD
+        }
+        // 3.60: moved here from General (Sunny).
+        Toggle("Hide SD streams", "Most providers have HD versions of the same channels.", s.hideSD) { s.hideSD = it }
     }
-    // 3.60: moved here from General (Sunny).
-    Toggle("Hide SD streams", "Most providers have HD versions of the same channels.", s.hideSD) { s.hideSD = it }
     if (sports.isEmpty() && leagues.isEmpty() && cats.isEmpty() && chans.isEmpty() && vodCats.isEmpty()) {
         Label("Nothing is hidden. Hold the select button on a sport or league on the Sports tab, or a category or channel in Live TV, and choose Hide.",
             size = 13.sp, color = Theme.muted, maxLines = 3, modifier = Modifier.padding(10.dp))
@@ -401,7 +434,11 @@ private fun Toggle(title: String, detail: String?, on: Boolean, set: (Boolean) -
 @Composable
 private fun Action(title: String, detail: String?, value: String? = null, destructive: Boolean = false,
                    modifier: Modifier = Modifier, onLongClick: (() -> Unit)? = null, perform: () -> Unit) {
-    TvButton(onClick = perform, modifier = modifier.fillMaxWidth(), onLongClick = onLongClick) { focused ->
+    val panelHeader = LocalPanelHeader.current
+    if (panelHeader != null && panelHeader.firstKey == null) panelHeader.firstKey = title
+    val isFirstInPanel = panelHeader != null && panelHeader.firstKey == title
+    TvButton(onClick = perform, onFocus = { if (isFirstInPanel) panelHeader?.bring?.invoke() },
+        modifier = modifier.fillMaxWidth(), onLongClick = onLongClick) { focused ->
         Row(Modifier.padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {

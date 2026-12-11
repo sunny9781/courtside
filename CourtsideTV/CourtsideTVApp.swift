@@ -200,14 +200,15 @@ struct TVShell: View {
     }
 
     var body: some View {
+        let _ = (Theme.backdropActive = backdrop)
         // Full screen is drawn on top of everything in this same screen (like the Mac), not as a separate
         // presentation: moving the video between two windows is what left the player at the top black.
         ZStack {
-            // 3.71: transparent full-screen browse mode keeps the live video behind the app with a dark wash.
+            // 3.71/3.72: transparent full-screen browse mode keeps the live video behind the app with a light dark wash.
             if backdrop {
                 TVVideoSurface(view: PlaybackController.shared.view)
                     .ignoresSafeArea()
-                Color.black.opacity(0.60)
+                Color.black.opacity(0.45)
                     .ignoresSafeArea()
             }
             shell
@@ -261,42 +262,48 @@ struct TVShell: View {
 
     private var shell: some View {
         ZStack(alignment: .bottomLeading) {
-            // No top bar (2.24, like Android TV 2.7): the tabs and the status are in the rail down the left edge, and
-            // every page starts at the top, just right of the rail.
-            Group {
-                switch nav.tab {
-                case .home: TVHomeView()
-                case .epg: TVLiveView()
-                case .movies: TVMoviesView(kind: .movie)
-                case .shows: TVMoviesView(kind: .series)
-                case .settings: TVSettingsView()
+            // 3.72: VStack keeps all pages cleanly ABOVE TVNowPlayingBar so scrolling content never bleeds behind it.
+            VStack(spacing: 0) {
+                ZStack(alignment: .bottomLeading) {
+                    // No top bar (2.24, like Android TV 2.7): the tabs and the status are in the rail down the left edge, and
+                    // every page starts at the top, just right of the rail.
+                    Group {
+                        switch nav.tab {
+                        case .home: TVHomeView()
+                        case .epg: TVLiveView()
+                        case .movies: TVMoviesView(kind: .movie)
+                        case .shows: TVMoviesView(kind: .series)
+                        case .settings: TVSettingsView()
+                        }
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .ignoresSafeArea(.container, edges: .horizontal)
+                    .padding(.leading, TVLayout.rail)
+                    .focusSection()
+                    // The player: bottom-left corner right above the now-playing bar (hidden in 3.71 transparent browse mode).
+                    if let item = model.pinned, !backdropBrowse {
+                        TVPinnedStrip(item: item, game: nil)
+                            .padding(.leading, TVLayout.rail)
+                            .padding(.bottom, TVLayout.margin)
+                            .focusSection()
+                            // While the EPG is scrubbed, left steps back in time rather than landing on the player.
+                            .disabled(nav.guideScrubbed)
+                            .transition(.opacity)
+                    }
+                    // Channels or the guide refreshing (2.94): a bar along the very bottom of the screen. Its words sit above it
+                    // only with nothing playing; otherwise the now-playing bar says it at its right end.
+                    RefreshStrip(showLabel: model.pinned == nil, labelSize: 22, barHeight: 5)
+                        .padding(.leading, TVLayout.rail)
+                        .animation(.easeOut(duration: 0.2), value: model.refreshState == nil)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .clipped()
+                if let item = model.pinned {
+                    TVNowPlayingBar(item: item)
+                        .padding(.leading, TVLayout.rail)
+                        .allowsHitTesting(false)
                 }
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .ignoresSafeArea(.container, edges: .horizontal)
-            .padding(.leading, TVLayout.rail)
-            .focusSection()
-            // Under everything, one line across the very bottom: what's playing. Pages scroll under it.
-            if let item = model.pinned {
-                TVNowPlayingBar(item: item)
-                    .padding(.leading, TVLayout.rail)
-                    .allowsHitTesting(false)
-            }
-            // The player: bottom-left corner above that line, the same spot on every tab (hidden in 3.71 transparent browse mode).
-            if let item = model.pinned, !backdropBrowse {
-                TVPinnedStrip(item: item, game: nil)
-                    .padding(.leading, TVLayout.rail)
-                    .padding(.bottom, TVLayout.margin + TVLayout.barHeight)
-                    .focusSection()
-                    // While the EPG is scrubbed, left steps back in time rather than landing on the player.
-                    .disabled(nav.guideScrubbed)
-                    .transition(.opacity)
-            }
-            // Channels or the guide refreshing (2.94): a bar along the very bottom of the screen. Its words sit above it
-            // only with nothing playing; otherwise the now-playing bar says it at its right end.
-            RefreshStrip(showLabel: model.pinned == nil, labelSize: 22, barHeight: 5)
-                .padding(.leading, TVLayout.rail)
-                .animation(.easeOut(duration: 0.2), value: model.refreshState == nil)
             // The rail stays slim, icons only (2.38), so the player stays in view; it opens with the tab names over
             // the page only while it has focus (3.37).
             TVRail()
