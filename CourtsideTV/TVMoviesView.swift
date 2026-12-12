@@ -13,8 +13,10 @@ struct TVMoviesView: View {
 
     enum SideItem: Hashable { case grouping, refresh, recent, search, row(String) }
     @FocusState private var side: SideItem?
-    @FocusState private var poster: String?
     @State private var lastPoster: String?
+    /// 3.87: poster @FocusState isolated in TVVodPosterGrid so swiping posters never redraws TVMoviesView or sidePanel.
+    @State private var posterFocusTarget: String?
+    @State private var posterFocusNonce = 0
     /// 3.77: 250ms settle delay so fast scrolling through movie/show categories doesn't reload posters on every row.
     @State private var pendingSide: Task<Void, Never>?
     @State private var waitingSide: SideItem?
@@ -68,7 +70,8 @@ struct TVMoviesView: View {
                 vod.closeDetail()
                 Task { @MainActor in
                     try? await Task.sleep(for: .milliseconds(80))
-                    poster = lastPoster
+                    posterFocusTarget = lastPoster
+                    posterFocusNonce += 1
                 }
             } else {
                 side = sideTarget
@@ -229,7 +232,8 @@ struct TVMoviesView: View {
     private func sideRow(_ item: SideItem, symbol: String, name: String, selected: Bool) -> some View {
         Button {
             pendingSide?.cancel(); waitingSide = nil; applySide(item)
-            poster = firstPosterKey
+            posterFocusTarget = firstPosterKey
+            posterFocusNonce += 1
         } label: {
             HStack(spacing: 14) {
                 Image(systemName: symbol).frame(width: 34)
@@ -245,7 +249,8 @@ struct TVMoviesView: View {
         let fav = vod.isFavourite(cat)
         return Button {
             pendingSide?.cancel(); waitingSide = nil; applySide(.row(cat.key))
-            poster = firstPosterKey
+            posterFocusTarget = firstPosterKey
+            posterFocusNonce += 1
         } label: {
             HStack(spacing: 12) {
                 if fav { Image(systemName: "heart.fill").font(.system(size: 18)).foregroundStyle(Theme.accent) }
@@ -378,26 +383,45 @@ struct TVMoviesView: View {
             } else if items.isEmpty && vod.selected != VodStore.searchKey && vod.selected != nil {
                 Text("Nothing here.").font(.system(size: 24)).foregroundStyle(Theme.muted).padding(22)
             }
-            grid
+            TVVodPosterGrid(kind: kind, items: items, isContinue: vod.selected == VodStore.continueKey,
+                            bottomMargin: model.pinned != nil ? TVLayout.barHeight + TVLayout.margin : TVLayout.margin,
+                            focusTarget: posterFocusTarget, focusNonce: posterFocusNonce,
+                            onPick: { item in
+                                lastPoster = item.key
+                                if vod.selected == VodStore.continueKey, let r = vod.recentOf(kind).first(where: { $0.item.key == item.key }) {
+                                    vod.resume(r)
+                                } else {
+                                    vod.open(item)
+                                }
+                            })
         }
         .padding(.top, 20)
     }
+}
 
-    private var grid: some View {
+/// 3.87: Isolated poster grid so poster @FocusState changes never redraw TVMoviesView or recompute category folders.
+private struct TVVodPosterGrid: View {
+    @EnvironmentObject var model: AppModel
+    @ObservedObject private var vod = VodStore.shared
+    let kind: VodKind
+    let items: [VodItem]
+    let isContinue: Bool
+    let bottomMargin: CGFloat
+    let focusTarget: String?
+    let focusNonce: Int
+    let onPick: (VodItem) -> Void
+    @FocusState private var poster: String?
+
+    private static let columns = Array(repeating: GridItem(.flexible(), spacing: 32, alignment: .top), count: 5)
+
+    var body: some View {
         ScrollView(.vertical) {
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 32, alignment: .top), count: 5),
-                      alignment: .leading, spacing: 40) {
+            LazyVGrid(columns: Self.columns, alignment: .leading, spacing: 40) {
                 ForEach(items) { item in
-                    Button {
-                        lastPoster = item.key
-                        if vod.selected == VodStore.continueKey, let r = vod.recentOf(kind).first(where: { $0.item.key == item.key }) {
-                            vod.resume(r)
-                        } else {
-                            vod.open(item)
-                        }
-                    } label: {
+                    let p = progress(item)
+                    Button { onPick(item) } label: {
                         VStack(alignment: .leading, spacing: 8) {
-                            VodPoster(item: item, progress: progress(item), corner: 12)
+                            VodPoster(item: item, progress: p, corner: 12)
                             Text(item.name).font(.system(size: 20, weight: .semibold)).lineLimit(2)
                                 .foregroundStyle(Theme.text)
                             Text(caption(item)).font(.system(size: 17)).foregroundStyle(Theme.muted).lineLimit(1)
@@ -406,7 +430,7 @@ struct TVMoviesView: View {
                     .buttonStyle(.borderless)
                     .focused($poster, equals: item.key)
                     .contextMenu {
-                        if vod.selected == VodStore.continueKey || progress(item) != nil {
+                        if isContinue || p != nil {
                             Button("Reset watch history", systemImage: "arrow.counterclockwise", role: .destructive) {
                                 vod.removeProgress(for: item)
                                 model.notice = "Reset watch history for \(item.name)."
@@ -418,7 +442,10 @@ struct TVMoviesView: View {
             .padding(.horizontal, 20)
             .padding(.vertical, 20)
         }
-        .contentMargins(.bottom, model.pinned != nil ? TVLayout.barHeight + TVLayout.margin : TVLayout.margin, for: .scrollContent)
+        .contentMargins(.bottom, bottomMargin, for: .scrollContent)
+        .onChange(of: focusNonce) {
+            if let focusTarget { poster = focusTarget }
+        }
     }
 
     private func progress(_ item: VodItem) -> Double? {
@@ -427,7 +454,7 @@ struct TVMoviesView: View {
     }
 
     private func caption(_ item: VodItem) -> String {
-        if vod.selected == VodStore.continueKey, let r = vod.recentOf(kind).first(where: { $0.item.key == item.key }),
+        if isContinue, let r = vod.recentOf(kind).first(where: { $0.item.key == item.key }),
            let label = r.episodeLabel { return label }
         return [item.year, item.rating.map { "★ \($0)" }].compactMap { $0 }.joined(separator: "  ")
     }
