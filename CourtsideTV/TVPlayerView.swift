@@ -50,13 +50,6 @@ struct TVPlayerView: View {
             TVPlayPauseHold(action: holdInStrip, pressType: .select)
                 .frame(width: 0, height: 0)
 
-            // 3.74 (Sunny): hold Play/Pause in full screen to exit into the alternate browse mode (transparent player
-            // by default, or corner player if transparent is the default; tvOS reserves holding Back for Home).
-            TVPlayPauseHold(action: {
-                model.closePlayer(transparent: !UserDefaults.standard.bool(forKey: Prefs.backdropBrowse))
-            })
-                .frame(width: 0, height: 0)
-
             // 2.66: clicking left/right on the remote (not swiping) flips back to the last stream.
             TVArrowClick { _ in if !showDetails { flipToLast() } }
                 .frame(width: 0, height: 0)
@@ -516,6 +509,8 @@ enum DisplayMatcher {
     /// The HDR player switched the TV to HDR: kept active while that stream plays in corner/transparent mode (3.80),
     /// reset when playback stops or switches to a non-HDR channel.
     private(set) static var hdrApplied = false
+    /// 3.83: last applied HDR criteria so switching between two channels with the same HDR format & fps never flickers.
+    private static var lastCriteria: AVDisplayCriteria?
 
     static func match(frameRate fps: Double, height label: String) {
         guard fps > 0, let manager, manager.isDisplayCriteriaMatchingEnabled else { return }
@@ -523,6 +518,7 @@ enum DisplayMatcher {
         // make the TV go black for a difference nobody can see. (3.80: still switch when coming from an HDR stream.)
         if !hdrApplied, lastRate > 0, abs(fps / lastRate - 1) < 0.002 { return }
         hdrApplied = false
+        lastCriteria = nil
         lastRate = fps
         let size: (Int32, Int32) = label == "4K" ? (3840, 2160) : (label == "720p" ? (1280, 720) : (1920, 1080))
         var format: CMVideoFormatDescription?
@@ -534,8 +530,10 @@ enum DisplayMatcher {
 
     static func apply(_ criteria: AVDisplayCriteria) {
         guard let manager, manager.isDisplayCriteriaMatchingEnabled else { return }
+        if hdrApplied, let last = lastCriteria, last.isEqual(criteria) { return }
         manager.preferredDisplayCriteria = criteria
         hdrApplied = true
+        lastCriteria = criteria
         lastRate = 0
     }
 
@@ -548,6 +546,7 @@ enum DisplayMatcher {
 
     static func reset() {
         hdrApplied = false
+        lastCriteria = nil
         lastRate = 0
         guard let manager, manager.preferredDisplayCriteria != nil else { return }
         manager.preferredDisplayCriteria = nil

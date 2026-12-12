@@ -75,6 +75,10 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.83", date: "2026-12-12", time: "00:48", title: "No HDR double-flicker & rock-solid Play/Pause hold toggle on Apple TV", changes: [
+            Change(text: "Removed the early SDR reset when switching channels in transparent/corner mode on Apple TV: switching HDR10 → HLG now switches directly once instead of flickering twice, and HDR10 → HDR10 doesn't flicker at all.", apps: tv),
+            Change(text: "Fixed holding Play/Pause in full screen sometimes failing to toggle into the corner/transparent player, and fixed the video occasionally disappearing (audio-only) after toggling back and forth.", apps: tv),
+        ], titleApps: tv),
         Release(version: "3.82", date: "2026-12-12", time: "00:27", title: "Simplified HDR playback setting on Apple TV", changes: [
             Change(text: "Simplified Settings › Playback › Video & Diagnostics on Apple TV by combining the two HDR player options into one plain-English HDR playback toggle (On by default).", apps: tv),
         ], titleApps: tv),
