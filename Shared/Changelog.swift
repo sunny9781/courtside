@@ -75,6 +75,10 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.80", date: "2026-12-11", time: "22:25", title: "No HDR flicker on Apple TV & top-right playback stats box", changes: [
+            Change(text: "Apple TV now keeps HDR active while an HDR stream stays playing in transparent or corner mode (only switching back to SDR when you stop or change channels), eliminating the black HDMI flicker when moving in and out of full screen.", apps: tv),
+            Change(text: "Moved the full-screen playback stats box up to the top-right under the resolution/fps chips and made it larger and easier to read.", apps: tvAndroid),
+        ], titleApps: tvAndroid),
         Release(version: "3.79", date: "2026-12-11", time: "21:05", title: "Live TV voice search auto-submit, category browsing & cleaner Sports/side menu", changes: [
             Change(text: "Removed the separate Live Now (4K) section on Sports so Live Now stays clean and uncluttered.", apps: everywhere),
             Change(text: "Apple TV's expanded left side menu in transparent mode now spans full height edge-to-edge to match Android TV.", apps: tv),

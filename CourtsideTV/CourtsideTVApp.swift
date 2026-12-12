@@ -343,6 +343,15 @@ struct TVShell: View {
             model.checkConnectionsSoon()
         }))
         .animation(.easeOut(duration: 0.25), value: model.pinned == nil)
+        // 3.80: reset HDR/display mode once playback actually stops (not when shrinking to corner/transparent mode).
+        .onChange(of: model.pinned == nil) {
+            if model.pinned == nil && model.nowPlaying == nil { DisplayMatcher.reset() }
+        }
+        .onChange(of: model.pinned?.channel.id) {
+            // Switching to a different channel while in corner/transparent mode: if we were in HDR, drop back to SDR
+            // (a new HDR channel will re-apply HDR when opened full screen).
+            if model.nowPlaying == nil && DisplayMatcher.hdrApplied { DisplayMatcher.reset() }
+        }
         .task { await model.refresh() }
         .onChange(of: scenePhase) {
             if scenePhase != .active { vodPlayer.pauseAndSave() }
