@@ -12,7 +12,6 @@ struct TVSettingsView: View {
     @AppStorage(Prefs.matchFrameRate) private var matchFrameRate = true
     @AppStorage(Prefs.statsOverlay) private var statsOverlay = false
     @AppStorage(Prefs.hdrPlayerFor4K) private var hdrPlayerFor4K = true
-    @AppStorage(Prefs.hdrPlayerForAll) private var hdrPlayerForAll = true
     @AppStorage(Prefs.guideGrouped) private var grouped = true
     @AppStorage(Prefs.hideSD) private var hideSD = true
     @AppStorage(Prefs.hideAdultContent) private var hideAdultContent = true
@@ -268,18 +267,13 @@ struct TVSettingsView: View {
                        detail: !DisplayMatcher.available
                            ? "Not available on this Apple TV's version of tvOS."
                            : (DisplayMatcher.systemAllows
-                              ? "Switches your TV to each stream's frame rate (50 or 60 fps) for smoother motion."
+                              ? "Switches your TV between 50 and 60 fps for smoother sports motion. Turn off to avoid brief black screens when switching frame rates."
                               : "Also turn on Settings › Video and Audio › Match Content › Match Frame Rate on the Apple TV."),
                        $matchFrameRate)
                 if PlaybackController.hasHDRPlayer {
-                    toggle("4K with the HDR player",
-                           detail: "Real HDR: in full screen the TV switches into HDR, like other IPTV apps. If a 4K channel shows nothing within a few seconds, it plays with VLC instead. Off: 4K plays like everything else, in standard range.",
+                    toggle("HDR playback",
+                           detail: "Plays HDR channels in true HDR on supported TVs (with automatic fallback if a stream won't open). Turn off to keep everything in standard range with no HDR screen flicker.",
                            $hdrPlayerFor4K)
-                    if hdrPlayerFor4K {
-                        toggle("HDR player for all channels",
-                               detail: "Every channel plays with the HDR player, so HDR at 1080p or 720p shows as HDR too (and gets its HDR tag). Off: only 4K channels do; the rest play with VLC.",
-                               $hdrPlayerForAll)
-                    }
                 }
                 toggle("Playback stats on screen",
                        detail: "Full screen's information (the centre button) also shows a compact stats panel with incoming speed, buffer, stalls and dropped frames.",

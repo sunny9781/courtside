@@ -1558,17 +1558,11 @@ final class AppModel: ObservableObject {
     }
     #endif
 
-    /// Apple TV: whether to play a channel with the HDR player (KSPlayer: FFmpeg reads the same TS stream VLC would,
-    /// VideoToolbox decodes, HDR10 / HLG / Dolby Vision reach the TV as HDR). VLCKit 3 turns HDR into a dark standard
-    /// picture. 4K channels only; on by default, Settings › Playback can turn it off.
+    /// Apple TV: whether to play a channel with HDR playback (KSPlayer: FFmpeg reads the same TS stream VLC would,
+    /// VideoToolbox decodes, HDR10 / HLG / Dolby Vision reach the TV as HDR). On by default (3.82: one simple toggle).
     func wantsHDRPlayer(_ channel: Channel) -> Bool {
         #if os(tvOS)
-        guard PlaybackController.hasHDRPlayer,
-              UserDefaults.standard.object(forKey: Prefs.hdrPlayerFor4K) as? Bool ?? true else { return false }
-        // 2.13: every channel, so HDR at 1080p or 720p shows as HDR too (VLC dims it and can't say it's HDR).
-        if UserDefaults.standard.object(forKey: Prefs.hdrPlayerForAll) as? Bool ?? true { return true }
-        return CategoryGrouping.isUHD(channel.name) || CategoryGrouping.isUHD(channel.categoryName)
-            || measuredQuality[channel.id] == "4K"
+        return PlaybackController.hasHDRPlayer && (UserDefaults.standard.object(forKey: Prefs.hdrPlayerFor4K) as? Bool ?? true)
         #else
         return false
         #endif

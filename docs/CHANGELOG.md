@@ -36,6 +36,7 @@ number (#13 shipped as 3.56, #12 as 3.54 + 3.55, #14 as 3.58, #18 as 3.64).
 
 ## Releases
 
+- **3.82** · 2026-12-12 · tv · Simplified HDR playback setting on Apple TV
 - **3.81** · 2026-12-12 · tv, android · Full-screen history strip at bottom & metrics under resolution chips
 - **3.80** · 2026-12-11 · tv, android · No HDR flicker on Apple TV & top-right playback stats box
 - **3.79** · 2026-12-11 · mac, tv, ios, android · Live TV voice search auto-submit, category browsing & cleaner Sports/side menu
