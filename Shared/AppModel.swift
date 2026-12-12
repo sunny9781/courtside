@@ -46,12 +46,7 @@ final class AppModel: ObservableObject {
         homeDay == 0 ? games.filter { $0.state == .live && !$0.id.hasPrefix("guide-") }.count : 0
     }
 
-    /// 3.69: live games right now with at least one matched 4K stream (Today only), for the 4K category.
-    var live4KGameCount: Int {
-        homeDay == 0 ? games.filter { $0.state == .live && !$0.id.hasPrefix("guide-") && mainStreams($0.id).contains(where: \.is4K) }.count : 0
-    }
-
-    /// 3.69: live games in a league (optionally only 4K ones), for Live Now and 4K categories.
+    /// 3.69: live games in a league, for the Live Now category.
     func liveGames(inLeague id: String, only4K: Bool = false) -> [Game] {
         guard homeDay == 0 else { return [] }
         return (gamesByLeague[id] ?? []).filter { g in

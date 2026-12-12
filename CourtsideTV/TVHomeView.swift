@@ -63,7 +63,6 @@ struct TVSportList: View {
         let first: TVNav.HomeSelection = sports.first.map { .sport($0) } ?? .liveNow
         switch nav.homeSelection {
         case .liveNow: return model.liveGameCount > 0 ? .liveNow : first
-        case .live4K: return model.live4KGameCount > 0 ? .live4K : first
         case .sport(let s): return .sport(s)
         case .league(let id): return League.all.first { $0.id == id }.map { .sport($0.sport) } ?? first
         case .finished(let s): return .sport(s)
@@ -83,18 +82,11 @@ struct TVSportList: View {
     var body: some View {
         ScrollView(.vertical) {
             VStack(alignment: .leading, spacing: 6) {
-                // 3.69: Live Now and 4K at the top (Today only, shown when non-empty), then the sports.
+                // 3.69/3.79: Live Now at the top (Today only, shown when non-empty), then the sports.
                 let liveCount = model.liveGameCount
-                let live4KCount = model.live4KGameCount
                 if liveCount > 0 {
                     row(.liveNow, symbol: "dot.radiowaves.left.and.right", name: "Live Now",
                         live: liveCount, total: liveCount, detail: "")
-                }
-                if live4KCount > 0 {
-                    row(.live4K, symbol: "4k.tv.fill", name: "Live Now (4K)",
-                        live: live4KCount, total: live4KCount, detail: "")
-                }
-                if liveCount > 0 || live4KCount > 0 {
                     Rectangle().fill(Theme.raised).frame(height: 2).padding(.horizontal, 16).padding(.vertical, 8)
                 }
                 ForEach(Array(groups.enumerated()), id: \.offset) { index, group in
@@ -206,8 +198,7 @@ struct TVSportList: View {
     /// Opens on the top sport on launch, and falls back to it if Live Now / 4K empties or you switch to a future day.
     private func ensureValidSelection() {
         guard let first = sports.first else { return }
-        let emptySpecial = (nav.homeSelection == .liveNow && model.liveGameCount == 0)
-            || (nav.homeSelection == .live4K && model.live4KGameCount == 0)
+        let emptySpecial = nav.homeSelection == .liveNow && model.liveGameCount == 0
         if emptySpecial || (!nav.pickedSport && nav.homeSelection == .liveNow) {
             nav.homeSelection = .sport(first)
             autoSport = first
@@ -378,12 +369,6 @@ struct TVGamesPane: View {
                 return live.isEmpty ? nil
                     : PaneSection(id: league.id, title: league.name, symbol: nil, league: league, games: sortedGames(live))
             }
-        case .live4K:
-            return orderedSports(model: model).flatMap { model.leagues(for: $0) }.compactMap { league in
-                let live = model.liveGames(inLeague: league.id, only4K: true)
-                return live.isEmpty ? nil
-                    : PaneSection(id: league.id, title: league.name, symbol: nil, league: league, games: sortedGames(live))
-            }
         case .sport(let sport):
             return model.leagues(for: sport).compactMap { league in
                 let games = model.games(inLeague: league.id)
@@ -407,7 +392,6 @@ struct TVGamesPane: View {
     private var title: String {
         switch nav.homeSelection {
         case .liveNow: return "Live Now"
-        case .live4K: return "Live Now (4K)"
         case .sport(let s): return s.rawValue
         case .league(let id): return League.all.first { $0.id == id }?.sport.rawValue ?? ""
         case .finished(let s): return s.rawValue
@@ -427,7 +411,6 @@ struct TVGamesPane: View {
         let here: Bool
         switch nav.homeSelection {
         case .liveNow: here = true
-        case .live4K: here = false
         case .sport(let s): here = s == .football
         case .league(let id): here = id == "nfl"
         case .finished: here = false
@@ -573,8 +556,8 @@ struct TVGamesPane: View {
             // Worked out once per redraw (it was read four times, once more inside the loop).
             let open = self.open
             LazyVStack(alignment: .leading, spacing: 6) {
-                // 3.64 (Sunny): Today and the next six days, above the scores (3.78: hidden on Live Now / Live Now (4K)).
-                if nav.homeSelection != .liveNow && nav.homeSelection != .live4K { dayTabs }
+                // 3.64 (Sunny): Today and the next six days, above the scores (3.78/3.79: hidden on Live Now).
+                if nav.homeSelection != .liveNow { dayTabs }
                 if let redZone {
                     // A slim bar across the whole row (2.42), above the cards.
                     Button { nav.lockRail(); nav.homePath.append(redZone.id) } label: {

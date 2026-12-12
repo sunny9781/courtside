@@ -59,8 +59,6 @@ enum TVTab: String, CaseIterable, Identifiable {
 final class TVNav: ObservableObject {
     enum HomeSelection: Hashable {
         case liveNow
-        /// 3.69: live games with at least one matched 4K stream.
-        case live4K
         case sport(Sport)
         case league(String)
         /// A sport's finished games (2.45): their own entry at the end of the league list, out of the other lists.
@@ -70,7 +68,7 @@ final class TVNav: ObservableObject {
             switch self {
             case .sport(let s), .finished(let s): return s
             case .league(let id): return League.all.first { $0.id == id }?.sport
-            case .liveNow, .live4K: return nil
+            case .liveNow: return nil
             }
         }
     }
@@ -305,10 +303,12 @@ struct TVShell: View {
                         .allowsHitTesting(false)
                 }
             }
-            // The rail stays slim, icons only (2.38), so the player stays in view; it opens with the tab names over
-            // the page only while it has focus (3.37).
+            .padding(.top, TVLayout.margin)
+            // The rail stays slim, icons only (2.38), so the player stays in view; it opens edge-to-edge over
+            // the page only while it has focus (3.37/3.79, matching Android TV's NavRail).
             TVRail()
                 .frame(maxHeight: .infinity, alignment: .top)
+                .zIndex(2)
                 // Leaving full screen or switching between Sports and a game (3.65): focus stays inside the page,
                 // not on the rail, which tvOS otherwise picks for a moment and flashes open.
                 .disabled(model.nowPlaying != nil || leavingFullScreen || nav.railLocked || nav.guideScrubbed)
@@ -325,7 +325,6 @@ struct TVShell: View {
         // Use almost the whole screen: no Apple TV insets at the sides, top or bottom, just our own small margin
         // (the bottom inset left a big empty strip under the now-playing bar).
         .ignoresSafeArea(.container, edges: .all)
-        .padding(.top, TVLayout.margin)
         // Back on EPG or Settings goes to Home; on a game screen it goes back to the Home list (also when focus
         // isn't inside the game screen, e.g. right after full screen); on the Home list it leaves the app, as
         // usual on Apple TV.
@@ -530,11 +529,10 @@ struct TVRail: View {
           .frame(maxHeight: .infinity, alignment: .bottom)
         }
         .padding(.horizontal, 12)
-        .padding(.top, 8)
-        .padding(.bottom, TVLayout.margin)
+        .padding(.vertical, TVLayout.margin)
         .frame(width: open ? openWidth : TVLayout.rail, alignment: .leading)
         .frame(maxHeight: .infinity, alignment: .top)
-        // Closed, the rail shows the page background; open, it covers the page cleanly even in transparent mode (3.76).
+        // Closed, the rail shows the page background; open, full-height dark panel matching Android TV's NavRail (3.76/3.79).
         .background(open ? Color(hex: 0x0E0D18).opacity(0.96) : Color.clear)
         .overlay(alignment: .trailing) {
             if open { Rectangle().fill(Theme.border).frame(width: 2) }

@@ -12,8 +12,8 @@ struct DashboardView: View {
     @AppStorage(Prefs.hiddenSports) private var hiddenSports = ""
     @Binding var selectedSport: Sport?
     @Binding var selectedLeague: String?
-    /// 3.69: Live Now or 4K selected at the top of the sports list (Today only).
-    enum SpecialMode { case liveNow, live4K }
+    /// 3.69/3.79: Live Now selected at the top of the sports list (Today only).
+    enum SpecialMode { case liveNow }
     @State private var specialMode: SpecialMode? = nil
     let onOpenGame: (Game) -> Void
 
@@ -22,9 +22,9 @@ struct DashboardView: View {
             sportList
             Rectangle().fill(Theme.raised).frame(width: 1)
             Group {
-                if let mode = specialMode, model.homeDay == 0 {
-                    SpecialGamesView(only4K: mode == .live4K, onOpen: onOpenGame)
-                        .id(mode == .live4K ? "4k" : "live")
+                if specialMode == .liveNow, model.homeDay == 0 {
+                    SpecialGamesView(only4K: false, onOpen: onOpenGame)
+                        .id("live")
                 } else if let sport = selectedSport, isChannelSport(sport, model: model) {
                     MacSportChannels(sport: sport)
                         .id(sport.rawValue)
@@ -52,7 +52,7 @@ struct DashboardView: View {
         .onAppear { pickStartingSport() }
         .onChange(of: model.games.count) {
             pickStartingSport()
-            if (specialMode == .liveNow && model.liveGameCount == 0) || (specialMode == .live4K && model.live4KGameCount == 0) {
+            if specialMode == .liveNow && model.liveGameCount == 0 {
                 specialMode = nil
             }
         }
@@ -104,9 +104,8 @@ struct DashboardView: View {
     private var sportList: some View {
         ScrollView {
             VStack(spacing: 4) {
-                // 3.69: Live Now and 4K at the top (Today only, shown when non-empty), then the sports.
+                // 3.69/3.79: Live Now at the top (Today only, shown when non-empty), then the sports.
                 let liveCount = model.liveGameCount
-                let live4KCount = model.live4KGameCount
                 if liveCount > 0 {
                     SportRow(symbol: "dot.radiowaves.left.and.right", name: "Live Now",
                              detail: "\(liveCount) live", live: liveCount,
@@ -114,16 +113,6 @@ struct DashboardView: View {
                              onToggleFavorite: nil) {
                         specialMode = .liveNow
                     }
-                }
-                if live4KCount > 0 {
-                    SportRow(symbol: "4k.tv.fill", name: "Live Now (4K)",
-                             detail: "\(live4KCount) live", live: live4KCount,
-                             selected: specialMode == .live4K, dimmed: false, favorite: false,
-                             onToggleFavorite: nil) {
-                        specialMode = .live4K
-                    }
-                }
-                if liveCount > 0 || live4KCount > 0 {
                     Rectangle().fill(Theme.raised).frame(height: 1).padding(.horizontal, 12).padding(.vertical, 6)
                 }
                 // Like the TVs: sports with live scores | sports shown as channels (pickleball) | nothing today,

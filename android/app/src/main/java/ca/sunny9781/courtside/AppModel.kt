@@ -31,11 +31,9 @@ enum class Tab(val title: String, val short: String = title) {
     val vodKind: VodKind? get() = when (this) { MOVIES -> VodKind.MOVIE; SHOWS -> VodKind.SERIES; else -> null }
 }
 
-/** Home's left column: Live Now, 4K, or one sport (optionally narrowed to one league). */
+/** Home's left column: Live Now or one sport (optionally narrowed to one league). */
 sealed class HomeSelection {
     data object LiveNow : HomeSelection()
-    /** 3.69: live games with at least one matched 4K stream. */
-    data object Live4K : HomeSelection()
     data class OfSport(val sport: Sport) : HomeSelection()
     data class OfLeague(val leagueId: String) : HomeSelection()
     /** A sport's finished games (2.45): their own entry at the end of the league list, out of the other lists. */
@@ -475,7 +473,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     fun showDay(day: Int) {
         if (day == homeDay) return
         homeDay = day
-        if (day > 0 && (homeSelection == HomeSelection.LiveNow || homeSelection == HomeSelection.Live4K)) {
+        if (day > 0 && homeSelection == HomeSelection.LiveNow) {
             orderedSports().firstOrNull()?.let { homeSelection = HomeSelection.OfSport(it) }
         }
         if (day == 0) { dayJob?.cancel(); dayLoading = false; return }
@@ -589,11 +587,6 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     /** 3.69: live score games right now (Today only), for the Live Now category. */
     val liveGameCount: Int get() = if (homeDay == 0) games.count { it.state == GameState.LIVE && !it.id.startsWith("guide-") } else 0
-
-    /** 3.69: live games right now with at least one 4K stream (Today only), for the 4K category. */
-    val live4KGameCount: Int get() = if (homeDay == 0) games.count {
-        it.state == GameState.LIVE && !it.id.startsWith("guide-") && mainStreams(it.id).any { m -> m.is4K }
-    } else 0
 
     init {
         Playback.init(app)
