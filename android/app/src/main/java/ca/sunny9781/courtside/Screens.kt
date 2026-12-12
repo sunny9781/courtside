@@ -1293,8 +1293,8 @@ private fun GamesPane(model: AppModel, targets: FocusTargets, onOpen: (String) -
         }
     }
     Column(Modifier.fillMaxHeight()) {
-    // 3.64 (Sunny): Today and the next two days, above the scores. Click to switch (moving over them doesn't).
-    DayTabs(model)
+    // 3.64 (Sunny): Today and the next six days, above the scores (3.78: hidden on Live Now / Live Now (4K)).
+    if (model.homeSelection != HomeSelection.LiveNow && model.homeSelection != HomeSelection.Live4K) DayTabs(model)
     LazyColumn(Modifier.weight(1f), state = model.homeList, verticalArrangement = Arrangement.spacedBy(2.dp),
         contentPadding = PaddingValues(top = 6.dp, bottom = 6.dp + barInset(model))) {
         if (redZone != null) item(key = "rz", contentType = "redzone") {

@@ -181,8 +181,8 @@ struct IOSGamesList: View {
         ScrollView {
             // "Updated" lives in Settings; pull down to refresh.
             VStack(alignment: .leading, spacing: 22) {
-                // 3.64 (Sunny): Today and the next two days, above the scores.
-                IOSDayTabs()
+                // 3.64 (Sunny): Today and the next six days, above the scores (3.78: hidden on Live Now / Live Now (4K)).
+                if nav.homeSelection != .liveNow && nav.homeSelection != .live4K { IOSDayTabs() }
                 // iPhone: sports and leagues are at the bottom, in easy reach of the thumb. iPad: leagues stay here.
                 if !showsSportChips, let sport = nav.selectedSport, hasChips(sport) { leagueChips(sport) }
 

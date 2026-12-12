@@ -23,11 +23,8 @@ struct DashboardView: View {
             Rectangle().fill(Theme.raised).frame(width: 1)
             Group {
                 if let mode = specialMode, model.homeDay == 0 {
-                    VStack(spacing: 0) {
-                        dayTabs
-                        SpecialGamesView(only4K: mode == .live4K, onOpen: onOpenGame)
-                            .id(mode == .live4K ? "4k" : "live")
-                    }
+                    SpecialGamesView(only4K: mode == .live4K, onOpen: onOpenGame)
+                        .id(mode == .live4K ? "4k" : "live")
                 } else if let sport = selectedSport, isChannelSport(sport, model: model) {
                     MacSportChannels(sport: sport)
                         .id(sport.rawValue)
