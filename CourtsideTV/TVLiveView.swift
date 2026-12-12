@@ -27,6 +27,8 @@ struct TVLiveView: View {
     @State private var search = ""
     /// The filter box, so clearing it leaves you on the box rather than wherever focus falls.
     @FocusState private var filterFocused: Bool
+    /// 3.79: auto-submits when voice dictation drops a full phrase into the Filter box.
+    @State private var voiceSubmitTask: Task<Void, Never>?
     @State private var hits: [EPGSearch.Hit] = []
     /// Result groups opened or closed by hand (otherwise they follow Hit.startsOpen).
     @State private var flipped: Set<String> = []
@@ -161,7 +163,7 @@ struct TVLiveView: View {
             .defaultFocus($focusedCategory, categoryTarget, priority: .userInitiated)
             // Back from the channels: to the category you're in on the left.
             .onChange(of: nav.sideRequest) { focusedCategory = categoryTarget }
-            .onDisappear { nav.sideFocused = false; saveSelection() }
+            .onDisappear { pendingCategory?.cancel(); voiceSubmitTask?.cancel(); nav.sideFocused = false; saveSelection() }
             .onAppear { guideChannels = channels }
             .onChange(of: channelsKey) { guideChannels = channels }
             // 3.63: channels with nothing on now get their next programmes straight from the provider.
@@ -174,16 +176,20 @@ struct TVLiveView: View {
                 // A group ("g:" ids) shows all of the group's channels, and clicking it opens it.
                 pendingCategory?.cancel()
                 guard let focusedCategory else {
-                    if let waitingCategory { selectedID = waitingCategory }
+                    if let waitingCategory {
+                        if !search.isEmpty { search = "" }
+                        selectedID = waitingCategory
+                    }
                     waitingCategory = nil
                     return
                 }
-                guard focusedCategory != selectedID else { waitingCategory = nil; return }
+                guard focusedCategory != selectedID || !search.isEmpty else { waitingCategory = nil; return }
                 waitingCategory = focusedCategory
                 pendingCategory = Task { @MainActor in
                     try? await Task.sleep(for: .milliseconds(250))
                     guard !Task.isCancelled else { return }
                     waitingCategory = nil
+                    if !search.isEmpty { search = "" }
                     selectedID = focusedCategory
                 }
             }
@@ -196,7 +202,23 @@ struct TVLiveView: View {
                 }
             }
             // The remote's keyboard hands the text over when you press Done, so search right away.
-            .onChange(of: search) { runSearch() }
+            // 3.79: if voice dictation inserts a whole phrase at once (2+ chars), dismiss the keyboard and jump to results automatically.
+            .onChange(of: search) { old, new in
+                runSearch()
+                voiceSubmitTask?.cancel()
+                guard new.trimmingCharacters(in: .whitespaces).count >= 2, new.count - old.count >= 2 else { return }
+                voiceSubmitTask = Task { @MainActor in
+                    try? await Task.sleep(for: .milliseconds(350))
+                    guard !Task.isCancelled, searching else { return }
+                    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+                    runSearch()
+                    if let first = hits.first?.channels.first?.id {
+                        try? await Task.sleep(for: .milliseconds(150))
+                        guard !Task.isCancelled else { return }
+                        focusedChannel = first
+                    }
+                }
+            }
             .onChange(of: grouped) { runSearch() }
             .onAppear { runSearch() }
         }
@@ -289,6 +311,7 @@ struct TVLiveView: View {
                                          : model.favoritesFirst(levelNodes)) { node in
                         if node.isGroup {
                             Button {
+                                if !search.isEmpty { search = "" }
                                 path.append(node.id)
                             } label: {
                                 HStack(spacing: 14) {
@@ -360,6 +383,7 @@ struct TVLiveView: View {
         return Button {
             pendingCategory?.cancel()
             waitingCategory = nil
+            if !search.isEmpty { search = "" }
             selectedID = entry.id
         } label: {
             HStack(spacing: 14) {

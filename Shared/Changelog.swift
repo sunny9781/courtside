@@ -75,6 +75,12 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.79", date: "2026-12-11", time: "21:05", title: "Live TV voice search auto-submit, category browsing & cleaner Sports/side menu", changes: [
+            Change(text: "Removed the separate Live Now (4K) section on Sports so Live Now stays clean and uncluttered.", apps: everywhere),
+            Change(text: "Apple TV's expanded left side menu in transparent mode now spans full height edge-to-edge to match Android TV.", apps: tv),
+            Change(text: "Browsing categories in Live TV while search results are showing now automatically clears the search filter and opens the category.", apps: tvAndroid),
+            Change(text: "Using voice dictation in the Live TV search box now automatically submits the search and jumps to the results once you finish speaking.", apps: tvAndroid),
+        ], titleApps: everywhere),
         Release(version: "3.78", date: "2026-12-11", time: "20:45", title: "Hide future day tabs on Live Now and Live Now (4K)", changes: [
             Change(text: "The future-day schedule tabs on the Sports screen are now hidden when viewing Live Now or Live Now (4K), since those only show games live right now.", apps: everywhere),
         ], titleApps: everywhere),

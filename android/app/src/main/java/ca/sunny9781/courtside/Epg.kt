@@ -57,15 +57,21 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
     // Searched in the background a moment after you stop typing, so the keyboard never stutters.
     var hits by remember { mutableStateOf<List<EpgSearch.Hit>>(emptyList()) }
     var hitsFor by remember { mutableStateOf("") }
+    var focusFirstHit by remember { mutableStateOf(false) }
     val searching = hitsFor.length >= 2
     LaunchedEffect(search, s.grouped, model.channels, model.guide) {
         val q = search.trim()
-        if (q.length < 2) { hits = emptyList(); hitsFor = ""; return@LaunchedEffect }
+        if (q.length < 2) { hits = emptyList(); hitsFor = ""; focusFirstHit = false; return@LaunchedEffect }
         delay(300)
         val grouped = s.grouped
         val found = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { EpgSearch.run(q, model, grouped) }
         hits = found
         hitsFor = q
+        if (focusFirstHit) {
+            focusFirstHit = false
+            androidx.compose.runtime.withFrameNanos { }
+            found.firstOrNull()?.let { h -> h.channels.firstOrNull()?.let { rows.focus("h:${h.id}:${it.id}") } }
+        }
     }
     var flipped by remember(hits) { mutableStateOf(setOf<String>()) }
     var focusedChannel by remember { mutableStateOf<Int?>(null) }
@@ -236,10 +242,12 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
     // draw (and save) each one. Clicking, or pressing right into the channels, is instant.
     val settle = rememberSettle()
     fun pick(id: String) {
-        if (chosen != id) settle.later { chosen = id } else settle.cancel()
+        // 3.79: browsing categories while search results are showing clears the search so the category opens.
+        if (chosen != id || search.isNotEmpty()) settle.later { search = ""; chosen = id } else settle.cancel()
     }
     fun go(path: List<String>, then: String? = null) {
         settle.cancel()
+        if (search.isNotEmpty()) search = ""
         holding[0] = true
         runCatching { holder.requestFocus() }
         focusAfterMove = then
@@ -353,8 +361,13 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
                 Row(Modifier.width(CATEGORY_WIDTH), verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Box(Modifier.weight(1f).onFocusChanged { filterFocused = it.hasFocus }) {
-                        Field("Filter", search, { search = it }, width = if (search.isEmpty()) CATEGORY_WIDTH else CATEGORY_WIDTH - CLEAR_WIDTH - 6.dp) {
-                            hits.firstOrNull()?.let { h -> h.channels.firstOrNull()?.let { rows.focus("h:${h.id}:${it.id}") } }
+                        Field("Filter", search, { search = it }, width = if (search.isEmpty()) CATEGORY_WIDTH else CATEGORY_WIDTH - CLEAR_WIDTH - 6.dp,
+                            autoSubmitOnVoice = true) {
+                            if (hitsFor == search.trim()) {
+                                hits.firstOrNull()?.let { h -> h.channels.firstOrNull()?.let { rows.focus("h:${h.id}:${it.id}") } }
+                            } else {
+                                focusFirstHit = true
+                            }
                         }
                     }
                     if (search.isNotEmpty()) TvButton(onClick = { clearFilter() },
@@ -375,13 +388,13 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
                 if (favChannels.isNotEmpty()) item(key = "fav") {
                     CategoryRow(cats, "cat:$FAVORITES", Icons.Filled.Favorite, "Favourites", "${favList.size}",
                         selected?.id == FAVORITES, onFocus = { pick(FAVORITES) }) {
-                        settle.now { chosen = FAVORITES }
+                        settle.now { search = ""; chosen = FAVORITES }
                     }
                 }
                 items(favEntries, key = { "fav:${it.id}" }) { e ->
                     CategoryRow(cats, "cat:${e.id}", null, e.name, "${count(e.categories)}", selected?.id == e.id,
                         favorite = true, onLongClick = { holdCategory(e.id, e.name) },
-                        onFocus = { pick(e.id) }) { settle.now { chosen = e.id } }
+                        onFocus = { pick(e.id) }) { settle.now { search = ""; chosen = e.id } }
                 }
                 if (favChannels.isNotEmpty() || favEntries.isNotEmpty()) item(key = "favline") {
                     Box(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 5.dp).height(1.dp)
@@ -409,14 +422,14 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
                     } else {
                         CategoryRow(cats, "cat:$k", null, node.name, "${count(node.categories)}", selected?.id == k,
                             favorite = fav, onLongClick = { holdCategory(k, node.name) },
-                            onFocus = { pick(k) }) { settle.now { chosen = k } }
+                            onFocus = { pick(k) }) { settle.now { search = ""; chosen = k } }
                     }
                 }
             } else {
                 items(entries.filter { !model.isFavoriteCategory(it.id) }, key = { it.id }) { e ->
                     CategoryRow(cats, "cat:${e.id}", null, e.name, "${count(e.categories)}", selected?.id == e.id,
                         onLongClick = { holdCategory(e.id, e.name) },
-                        onFocus = { pick(e.id) }) { settle.now { chosen = e.id } }
+                        onFocus = { pick(e.id) }) { settle.now { search = ""; chosen = e.id } }
                 }
             }
         }

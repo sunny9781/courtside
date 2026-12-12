@@ -225,13 +225,25 @@ fun LoginScreen(model: AppModel, editing: Credentials? = null, adding: Boolean =
  */
 @Composable
 fun Field(hint: String, value: String, onChange: (String) -> Unit, type: KeyboardType = KeyboardType.Text,
-          secret: Boolean = false, width: androidx.compose.ui.unit.Dp = 420.dp, onDone: () -> Unit = {}) {
+          secret: Boolean = false, width: androidx.compose.ui.unit.Dp = 420.dp, autoSubmitOnVoice: Boolean = false,
+          onDone: () -> Unit = {}) {
     var focused by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf(false) }
     val input = remember { FocusRequester() }
     var typing by remember { mutableStateOf(false) }
     val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
+    var voiceTick by remember { mutableIntStateOf(0) }
     LaunchedEffect(editing) { if (editing) runCatching { input.requestFocus() } }
+    // 3.79: voice dictation inserts a full word/phrase at once (2+ chars in a single update); auto-submit after a brief settle.
+    LaunchedEffect(voiceTick) {
+        if (voiceTick == 0 || !autoSubmitOnVoice || !editing) return@LaunchedEffect
+        delay(350)
+        if (editing && value.trim().length >= 2) {
+            keyboard?.hide()
+            editing = false
+            onDone()
+        }
+    }
     TvButton(onClick = { editing = true }, focusedScale = 1f, background = Theme.card,
         modifier = Modifier.width(width).padding(vertical = 5.dp).onFocusChanged { if (it.hasFocus) focused = true else if (!editing) focused = false }) { _ ->
         Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Theme.card)
@@ -239,7 +251,10 @@ fun Field(hint: String, value: String, onChange: (String) -> Unit, type: Keyboar
             .padding(horizontal = 14.dp, vertical = 10.dp)) {
             if (value.isEmpty()) Label(hint, size = 14.sp, color = Theme.muted)
             BasicTextField(
-                value = value, onValueChange = onChange, singleLine = true,
+                value = value, onValueChange = { next ->
+                    if (autoSubmitOnVoice && editing && next.trim().length >= 2 && next.length - value.length >= 2) voiceTick++
+                    onChange(next)
+                }, singleLine = true,
                 textStyle = TextStyle(color = Theme.text, fontSize = 14.sp),
                 cursorBrush = SolidColor(Theme.accent),
                 visualTransformation = if (secret) PasswordVisualTransformation() else VisualTransformation.None,
@@ -976,12 +991,10 @@ fun HomeScreen(model: AppModel) {
     // Live Now isn't listed any more (each sport shows its live games): it stands for the first sport.
     val sports = model.orderedSports()
     val liveCount = model.liveGameCount
-    val live4KCount = model.live4KGameCount
-    LaunchedEffect(model.homeSelection, sports.firstOrNull(), liveCount, live4KCount) {
+    LaunchedEffect(model.homeSelection, sports.firstOrNull(), liveCount) {
         val top = sports.firstOrNull() ?: return@LaunchedEffect
         val following = !model.pickedSport && System.currentTimeMillis() - model.openedAt < 90_000
-        val emptySpecial = (model.homeSelection == HomeSelection.LiveNow && liveCount == 0) ||
-            (model.homeSelection == HomeSelection.Live4K && live4KCount == 0)
+        val emptySpecial = model.homeSelection == HomeSelection.LiveNow && liveCount == 0
         if (emptySpecial || (!model.pickedSport && model.homeSelection == HomeSelection.LiveNow) ||
             (following && model.homeSelection is HomeSelection.OfSport && model.homeSelection != HomeSelection.OfSport(top))) {
             model.homeSelection = HomeSelection.OfSport(top)
@@ -1032,7 +1045,6 @@ fun HomeScreen(model: AppModel) {
 
 private fun sidebarKey(s: HomeSelection): String = when (s) {
     is HomeSelection.LiveNow -> "live"
-    is HomeSelection.Live4K -> "4k"
     is HomeSelection.OfSport -> s.sport.name
     is HomeSelection.OfLeague -> League.all.firstOrNull { it.id == s.leagueId }?.sport?.name ?: ""
     is HomeSelection.Finished -> s.sport.name
@@ -1094,23 +1106,15 @@ private fun SportList(model: AppModel, targets: FocusTargets, compact: Boolean, 
         }
         .verticalScroll(rememberScrollState()).padding(vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(3.dp)) {
-        // 3.69/3.70: Live Now and Live (4K) at the top (Today only, shown when there are live / live 4K games), then the sports.
+        // 3.69/3.79: Live Now at the top (Today only, shown when there are live games), then the sports.
         val liveCount = model.liveGameCount
-        val live4KCount = model.live4KGameCount
         var firstGroup = true
-        if (liveCount > 0 || live4KCount > 0) {
-            if (liveCount > 0) key("live") {
+        if (liveCount > 0) {
+            key("live") {
                 SportRow(targets, "live", Icons.Filled.Sensors, "Live Now", liveCount, liveCount, "",
                     compact, selected = model.homeSelection == HomeSelection.LiveNow,
                     onFocus = { if (model.homeSelection != HomeSelection.LiveNow) choose(HomeSelection.LiveNow, false) else settle.cancel() }) {
                     if (model.homeSelection != HomeSelection.LiveNow) choose(HomeSelection.LiveNow, true)
-                }
-            }
-            if (live4KCount > 0) key("4k") {
-                SportRow(targets, "4k", Icons.Filled.HighQuality, "Live Now (4K)", live4KCount, live4KCount, "",
-                    compact, selected = model.homeSelection == HomeSelection.Live4K,
-                    onFocus = { if (model.homeSelection != HomeSelection.Live4K) choose(HomeSelection.Live4K, false) else settle.cancel() }) {
-                    if (model.homeSelection != HomeSelection.Live4K) choose(HomeSelection.Live4K, true)
                 }
             }
             firstGroup = false
@@ -1196,11 +1200,6 @@ private fun GamesPane(model: AppModel, targets: FocusTargets, onOpen: (String) -
         // Only games that are live right now, under a heading per league (NBA, NCAA, NFL...), like a sport's page.
         is HomeSelection.LiveNow -> model.orderedSports().flatMap { s -> model.leagues(s) }.mapNotNull { l ->
             val live = model.gamesIn(l.id).filter { it.state == GameState.LIVE && !it.id.startsWith("guide-") }
-            if (live.isEmpty()) null else PaneSection(l.id, l.name, null, l, sortedGames(live))
-        }
-        // 3.69: live games with at least one matched 4K stream, grouped by league.
-        is HomeSelection.Live4K -> model.orderedSports().flatMap { s -> model.leagues(s) }.mapNotNull { l ->
-            val live = model.gamesIn(l.id).filter { it.state == GameState.LIVE && !it.id.startsWith("guide-") && model.mainStreams(it.id).any { m -> m.is4K } }
             if (live.isEmpty()) null else PaneSection(l.id, l.name, null, l, sortedGames(live))
         }
         is HomeSelection.OfSport -> model.leagues(selection.sport).mapNotNull { l ->
@@ -1293,8 +1292,8 @@ private fun GamesPane(model: AppModel, targets: FocusTargets, onOpen: (String) -
         }
     }
     Column(Modifier.fillMaxHeight()) {
-    // 3.64 (Sunny): Today and the next six days, above the scores (3.78: hidden on Live Now / Live Now (4K)).
-    if (model.homeSelection != HomeSelection.LiveNow && model.homeSelection != HomeSelection.Live4K) DayTabs(model)
+    // 3.64 (Sunny): Today and the next six days, above the scores (3.78/3.79: hidden on Live Now).
+    if (model.homeSelection != HomeSelection.LiveNow) DayTabs(model)
     LazyColumn(Modifier.weight(1f), state = model.homeList, verticalArrangement = Arrangement.spacedBy(2.dp),
         contentPadding = PaddingValues(top = 6.dp, bottom = 6.dp + barInset(model))) {
         if (redZone != null) item(key = "rz", contentType = "redzone") {

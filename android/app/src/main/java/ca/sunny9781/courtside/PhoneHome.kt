@@ -89,7 +89,7 @@ fun PhoneHome(model: AppModel) {
     val selection = model.homeSelection
     val sport = phoneSport(selection)
     Column(Modifier.fillMaxSize()) {
-        if (selection != HomeSelection.LiveNow && selection != HomeSelection.Live4K) PhoneDayTabs(model)
+        if (selection != HomeSelection.LiveNow) PhoneDayTabs(model)
         PullToRefresh(model, Modifier.weight(1f).fillMaxWidth()) {
             if (sport != null && sport in model.home.channelSports) SportChannelList(model, sport)
             else GameList(model, selection, sport)
@@ -102,13 +102,11 @@ fun PhoneHome(model: AppModel) {
 private fun FollowTopSport(model: AppModel) {
     val sports = model.orderedSports()
     val liveCount = model.liveGameCount
-    val live4KCount = model.live4KGameCount
-    // Opens on the top sport and follows it while everything loads, until you pick one; falls back if Live Now / 4K empties.
-    LaunchedEffect(model.homeSelection, sports.firstOrNull(), liveCount, live4KCount) {
+    // Opens on the top sport and follows it while everything loads, until you pick one; falls back if Live Now empties.
+    LaunchedEffect(model.homeSelection, sports.firstOrNull(), liveCount) {
         val top = sports.firstOrNull() ?: return@LaunchedEffect
         val following = !model.pickedSport && System.currentTimeMillis() - model.openedAt < 90_000
-        val emptySpecial = (model.homeSelection == HomeSelection.LiveNow && liveCount == 0) ||
-            (model.homeSelection == HomeSelection.Live4K && live4KCount == 0)
+        val emptySpecial = model.homeSelection == HomeSelection.LiveNow && liveCount == 0
         if (emptySpecial || (!model.pickedSport && model.homeSelection == HomeSelection.LiveNow) ||
             (following && model.homeSelection is HomeSelection.OfSport && model.homeSelection != HomeSelection.OfSport(top))) {
             model.homeSelection = HomeSelection.OfSport(top)
@@ -133,7 +131,7 @@ fun TabletHome(model: AppModel) {
             val open = model.openGameId
             if (open != null) PhoneGame(model, open)
             else {
-                if (selection != HomeSelection.LiveNow && selection != HomeSelection.Live4K) PhoneDayTabs(model)
+                if (selection != HomeSelection.LiveNow) PhoneDayTabs(model)
                 if (sport != null && hasChips(model, sport)) LeagueChips(model, sport)
                 PullToRefresh(model, Modifier.weight(1f).fillMaxWidth()) {
                     if (sport != null && sport in model.home.channelSports) SportChannelList(model, sport)
@@ -154,45 +152,28 @@ private fun TabletSportSidebar(model: AppModel, sport: Sport?) {
                 modifier = Modifier.padding(start = 18.dp, top = 4.dp, bottom = 8.dp))
         }
         val liveCount = model.liveGameCount
-        val live4KCount = model.live4KGameCount
-        if (liveCount > 0) item(key = "live") {
-            val on = model.homeSelection == HomeSelection.LiveNow
-            Row(Modifier.padding(horizontal = 8.dp, vertical = 2.dp).fillMaxWidth().clip(RoundedCornerShape(10.dp))
-                .then(if (on) Modifier.background(Theme.selectedBrush) else Modifier)
-                .clickable {
-                    model.pickedSport = true
-                    if (model.openGameId != null) model.closeGame()
-                    model.homeSelection = HomeSelection.LiveNow
-                }.padding(horizontal = 10.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Icon(Icons.Filled.Sensors, null, tint = if (on) Theme.accent else Theme.soft, modifier = Modifier.size(22.dp))
-                Column(Modifier.weight(1f)) {
-                    Label("Live Now", size = 15.sp, weight = FontWeight.SemiBold)
-                    Label("$liveCount live", size = 12.sp, color = Theme.muted)
+        if (liveCount > 0) {
+            item(key = "live") {
+                val on = model.homeSelection == HomeSelection.LiveNow
+                Row(Modifier.padding(horizontal = 8.dp, vertical = 2.dp).fillMaxWidth().clip(RoundedCornerShape(10.dp))
+                    .then(if (on) Modifier.background(Theme.selectedBrush) else Modifier)
+                    .clickable {
+                        model.pickedSport = true
+                        if (model.openGameId != null) model.closeGame()
+                        model.homeSelection = HomeSelection.LiveNow
+                    }.padding(horizontal = 10.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Icon(Icons.Filled.Sensors, null, tint = if (on) Theme.accent else Theme.soft, modifier = Modifier.size(22.dp))
+                    Column(Modifier.weight(1f)) {
+                        Label("Live Now", size = 15.sp, weight = FontWeight.SemiBold)
+                        Label("$liveCount live", size = 12.sp, color = Theme.muted)
+                    }
+                    Badge("$liveCount", fill = Theme.accent, color = Theme.onAccent)
                 }
-                Badge("$liveCount", fill = Theme.accent, color = Theme.onAccent)
             }
-        }
-        if (live4KCount > 0) item(key = "4k") {
-            val on = model.homeSelection == HomeSelection.Live4K
-            Row(Modifier.padding(horizontal = 8.dp, vertical = 2.dp).fillMaxWidth().clip(RoundedCornerShape(10.dp))
-                .then(if (on) Modifier.background(Theme.selectedBrush) else Modifier)
-                .clickable {
-                    model.pickedSport = true
-                    if (model.openGameId != null) model.closeGame()
-                    model.homeSelection = HomeSelection.Live4K
-                }.padding(horizontal = 10.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Icon(Icons.Filled.HighQuality, null, tint = if (on) Theme.accent else Theme.soft, modifier = Modifier.size(22.dp))
-                Column(Modifier.weight(1f)) {
-                    Label("Live Now (4K)", size = 15.sp, weight = FontWeight.SemiBold)
-                    Label("$live4KCount live", size = 12.sp, color = Theme.muted)
-                }
-                Badge("$live4KCount", fill = Theme.accent, color = Theme.onAccent)
+            item(key = "sep") {
+                Box(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp).height(1.dp).background(Theme.border))
             }
-        }
-        if (liveCount > 0 || live4KCount > 0) item(key = "sep") {
-            Box(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp).height(1.dp).background(Theme.border))
         }
         items(model.orderedSports(), key = { it.name }) { s ->
             val games = model.games(s)
@@ -269,10 +250,6 @@ private fun GameList(model: AppModel, selection: HomeSelection, sport: Sport?, c
     val sections by remember(selection) { derivedStateOf { when (selection) {
         is HomeSelection.LiveNow -> model.orderedSports().flatMap { s -> model.leagues(s) }.mapNotNull { l ->
             val g = model.gamesIn(l.id).filter { it.state == GameState.LIVE && !it.id.startsWith("guide-") }
-            if (g.isEmpty()) null else Sec(l.id, l, phoneSorted(g))
-        }
-        is HomeSelection.Live4K -> model.orderedSports().flatMap { s -> model.leagues(s) }.mapNotNull { l ->
-            val g = model.gamesIn(l.id).filter { it.state == GameState.LIVE && !it.id.startsWith("guide-") && model.mainStreams(it.id).any { m -> m.is4K } }
             if (g.isEmpty()) null else Sec(l.id, l, phoneSorted(g))
         }
         // Finished games are under Finished (2.45), not here.
@@ -481,13 +458,6 @@ private fun HomeBottomBar(model: AppModel, sport: Sport?) {
                     if (live > 0) Badge("$live", fill = Theme.accent, color = Theme.onAccent)
                     else if (games.isNotEmpty()) Label("${games.size}", size = 13.sp, weight = FontWeight.SemiBold, color = color.copy(alpha = 0.6f))
                 }
-            }
-            val live4KCount = model.live4KGameCount
-            if (live4KCount > 0) TouchChip(selection == HomeSelection.Live4K, onClick = {
-                model.pickedSport = true; model.homeSelection = HomeSelection.Live4K
-            }) { color ->
-                Icon(Icons.Filled.HighQuality, "Live Now (4K)", tint = color, modifier = Modifier.size(20.dp))
-                Badge("$live4KCount", fill = Theme.accent, color = Theme.onAccent)
             }
             val liveCount = model.liveGameCount
             if (liveCount > 0) TouchChip(selection == HomeSelection.LiveNow, onClick = {

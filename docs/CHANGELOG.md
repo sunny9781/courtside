@@ -36,6 +36,7 @@ number (#13 shipped as 3.56, #12 as 3.54 + 3.55, #14 as 3.58, #18 as 3.64).
 
 ## Releases
 
+- **3.79** · 2026-12-11 · mac, tv, ios, android · Live TV voice search auto-submit, category browsing & cleaner Sports/side menu
 - **3.78** · 2026-12-11 · mac, tv, ios, android · Hide future day tabs on Live Now and Live Now (4K)
 - **3.77** · 2026-12-11 · mac, tv, ios · Snappier Apple TV scrolling & quick Sports schedule retry
 - **3.76** · 2026-12-11 · tv, android · Live TV Favourites focus fix & readable expanded side menu
