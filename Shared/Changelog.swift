@@ -75,6 +75,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.78", date: "2026-12-11", time: "20:45", title: "Hide future day tabs on Live Now and Live Now (4K)", changes: [
+            Change(text: "The future-day schedule tabs on the Sports screen are now hidden when viewing Live Now or Live Now (4K), since those only show games live right now.", apps: everywhere),
+        ], titleApps: everywhere),
         Release(version: "3.77", date: "2026-12-11", time: "20:42", title: "Snappier Apple TV scrolling & quick Sports schedule retry", changes: [
             Change(text: "Eliminated full-screen redraws on every remote swipe across Sports, Live TV, Settings, and Movies & TV Shows so fast Siri Remote scrolling feels instant.", apps: tv),
             Change(text: "Added a quarter-second settle delay to Settings and Movies & TV Shows sidebars (matching Android TV) so scrolling past categories doesn't rebuild the right-hand panel on every step.", apps: tv),

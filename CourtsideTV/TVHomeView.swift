@@ -573,8 +573,8 @@ struct TVGamesPane: View {
             // Worked out once per redraw (it was read four times, once more inside the loop).
             let open = self.open
             LazyVStack(alignment: .leading, spacing: 6) {
-                // 3.64 (Sunny): Today and the next two days, above the scores.
-                dayTabs
+                // 3.64 (Sunny): Today and the next six days, above the scores (3.78: hidden on Live Now / Live Now (4K)).
+                if nav.homeSelection != .liveNow && nav.homeSelection != .live4K { dayTabs }
                 if let redZone {
                     // A slim bar across the whole row (2.42), above the cards.
                     Button { nav.lockRail(); nav.homePath.append(redZone.id) } label: {

@@ -89,7 +89,7 @@ fun PhoneHome(model: AppModel) {
     val selection = model.homeSelection
     val sport = phoneSport(selection)
     Column(Modifier.fillMaxSize()) {
-        PhoneDayTabs(model)
+        if (selection != HomeSelection.LiveNow && selection != HomeSelection.Live4K) PhoneDayTabs(model)
         PullToRefresh(model, Modifier.weight(1f).fillMaxWidth()) {
             if (sport != null && sport in model.home.channelSports) SportChannelList(model, sport)
             else GameList(model, selection, sport)
@@ -133,7 +133,7 @@ fun TabletHome(model: AppModel) {
             val open = model.openGameId
             if (open != null) PhoneGame(model, open)
             else {
-                PhoneDayTabs(model)
+                if (selection != HomeSelection.LiveNow && selection != HomeSelection.Live4K) PhoneDayTabs(model)
                 if (sport != null && hasChips(model, sport)) LeagueChips(model, sport)
                 PullToRefresh(model, Modifier.weight(1f).fillMaxWidth()) {
                     if (sport != null && sport in model.home.channelSports) SportChannelList(model, sport)
