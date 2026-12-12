@@ -75,6 +75,10 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.85", date: "2026-12-12", time: "09:53", title: "Transparent Tips panels & cleaner HDR/frame-rate switching", changes: [
+            Change(text: "Made Settings › Tips panels transparent (outline-only) in transparent player mode to match the rest of Settings.", apps: tvAndroid),
+            Change(text: "Added a brief settle before SDR frame-rate matching on Apple TV so switching to a 4K HDR channel never triggers a double SDR → HDR display switch.", apps: tv),
+        ], titleApps: tvAndroid),
         Release(version: "3.84", date: "2026-12-12", time: "09:20", title: "Transparent player fixes, streamlined Settings & smarter reliability dots", changes: [
             Change(text: "Fixed picking another channel while in transparent player mode on Apple TV so the background stream immediately switches to the new feed.", apps: tv),
             Change(text: "Made the bottom stream info banner completely transparent in transparent player mode.", apps: tvAndroid),

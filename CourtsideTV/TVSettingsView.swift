@@ -472,9 +472,11 @@ struct TVTipPanelStyle: ButtonStyle {
         @Environment(\.isFocused) private var focused
 
         var body: some View {
+            let fill = Theme.backdropActive ? (focused ? Color.white.opacity(0.08) : Color.clear) : (focused ? Theme.raised : Theme.card)
+            let stroke = focused ? Theme.accent : (Theme.backdropActive ? Color.white.opacity(0.24) : Color.clear)
             configuration.label
-                .background(RoundedRectangle(cornerRadius: 24).fill(focused ? Theme.raised : Theme.card))
-                .overlay(RoundedRectangle(cornerRadius: 24).stroke(focused ? Theme.accent : Color.clear, lineWidth: 3))
+                .background(RoundedRectangle(cornerRadius: 24).fill(fill))
+                .overlay(RoundedRectangle(cornerRadius: 24).stroke(stroke, lineWidth: focused ? 3 : 2))
         }
     }
 }

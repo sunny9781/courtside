@@ -618,23 +618,35 @@ private struct TVDisplaySync: View {
     @EnvironmentObject var model: AppModel
     @ObservedObject private var controller = PlaybackController.shared
     @AppStorage(Prefs.matchFrameRate) private var matchFrameRate = true
+    @State private var sdrFallbackTask: Task<Void, Never>?
 
     var body: some View {
         Color.clear
             .onChange(of: controller.displayCriteria) {
                 guard model.pinned != nil || model.nowPlaying != nil,
                       let criteria = controller.displayCriteria else { return }
+                sdrFallbackTask?.cancel()
                 DisplayMatcher.apply(criteria)
             }
             .onChange(of: controller.frameRate) {
+                sdrFallbackTask?.cancel()
                 guard model.pinned != nil, model.nowPlaying == nil,
                       controller.displayCriteria == nil, controller.frameRate > 0,
                       DisplayMatcher.hdrApplied else { return }
-                if matchFrameRate {
-                    DisplayMatcher.match(frameRate: controller.frameRate, height: controller.resolution)
-                } else {
-                    DisplayMatcher.reset()
+                let fps = controller.frameRate
+                let res = controller.resolution
+                sdrFallbackTask = Task { @MainActor in
+                    try? await Task.sleep(for: .milliseconds(350))
+                    guard !Task.isCancelled, model.pinned != nil, model.nowPlaying == nil,
+                          controller.displayCriteria == nil, controller.frameRate > 0,
+                          DisplayMatcher.hdrApplied else { return }
+                    if matchFrameRate {
+                        DisplayMatcher.match(frameRate: fps, height: res)
+                    } else {
+                        DisplayMatcher.reset()
+                    }
                 }
             }
+            .onDisappear { sdrFallbackTask?.cancel() }
     }
 }
