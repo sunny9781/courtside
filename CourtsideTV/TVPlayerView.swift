@@ -30,8 +30,6 @@ struct TVPlayerView: View {
     @State private var hideTask: Task<Void, Never>?
     @State private var flipLabel: String?
     @State private var flipTask: Task<Void, Never>?
-    /// 3.85: brief settle before SDR frame-rate match so HDR displayCriteria arrives first (no SDR → HDR double switch).
-    @State private var sdrMatchTask: Task<Void, Never>?
     let item: NowPlaying
 
     private var position: Int {
@@ -153,22 +151,15 @@ struct TVPlayerView: View {
         .onChange(of: controller.dynamicRange) { model.recordHDR(item.channel.id, controller.dynamicRange) }
         .onChange(of: controller.frameRate) {
             model.recordFrameRate(item.channel.id, controller.frameRate)
-            // 3.85: wait briefly before SDR frame-rate match so HDR displayCriteria arrives first (prevents SDR → HDR double switch).
-            sdrMatchTask?.cancel()
-            guard matchFrameRate && controller.displayCriteria == nil && controller.frameRate > 0 else { return }
-            let fps = controller.frameRate
-            let res = controller.resolution
-            sdrMatchTask = Task { @MainActor in
-                try? await Task.sleep(for: .milliseconds(350))
-                guard !Task.isCancelled, controller.displayCriteria == nil, controller.frameRate > 0 else { return }
-                DisplayMatcher.match(frameRate: fps, height: res)
+            // 3.86: displayCriteria is set atomically before frameRate when HDR, so matching immediately here never races HDR.
+            if matchFrameRate && controller.displayCriteria == nil && controller.frameRate > 0 {
+                DisplayMatcher.match(frameRate: controller.frameRate, height: controller.resolution)
             }
         }
         // 4K on the HDR player: switch the TV to the stream's own frame rate and dynamic range (HDR10, Dolby Vision,
         // HLG), like other apps do, so HDR shows as HDR. The Apple TV's Match Content settings still decide.
         .onChange(of: controller.displayCriteria) {
             if let criteria = controller.displayCriteria {
-                sdrMatchTask?.cancel()
                 DisplayMatcher.apply(criteria)
             }
         }
@@ -183,7 +174,6 @@ struct TVPlayerView: View {
         .onDisappear {
             hideTask?.cancel()
             flipTask?.cancel()
-            sdrMatchTask?.cancel()
             // 3.80: keep HDR active while the stream keeps playing in corner/transparent mode so switching back and
             // forth doesn't flicker the TV. Only reset when nothing is playing.
             if model.pinned == nil { DisplayMatcher.reset() }

@@ -18,8 +18,9 @@ final class HDRPlayer: NSObject, KSPlayerLayerDelegate {
     private(set) var openedAt = Date.distantPast
     /// A picture has shown since this stream opened.
     private(set) var hasShownPicture = false
-    /// What the TV should switch to (frame rate and dynamic range), from the stream itself; applied in full screen.
-    var onDisplayCriteria: ((AVDisplayCriteria) -> Void)?
+    /// 3.86: What the TV should switch to (frame rate and dynamic range), delivered immediately when KSPlayer decodes
+    /// the stream header (before video even renders), for both HDR and SDR streams.
+    var onVideoFormat: ((_ fps: Double, _ isHDR: Bool, _ criteria: AVDisplayCriteria?) -> Void)?
 
     private var layer: KSPlayerLayer?
     private var playerView: UIView?
@@ -60,7 +61,7 @@ final class HDRPlayer: NSObject, KSPlayerLayerDelegate {
         options.registerRemoteControll = false
         options.subtitleDisable = true
         options.preferredForwardBufferDuration = max(1, Double(bufferMs) / 1000)
-        options.onDisplayCriteria = { [weak self] criteria in self?.onDisplayCriteria?(criteria) }
+        options.onVideoFormat = { [weak self] fps, isHDR, criteria in self?.onVideoFormat?(fps, isHDR, criteria) }
         state = .opening
         time = 0
         hasShownPicture = false
@@ -224,17 +225,16 @@ final class HDRPlayer: NSObject, KSPlayerLayerDelegate {
 /// Hands the TV switch (frame rate, HDR) to the app instead of KSPlayer doing it right away, so it only happens in
 /// full screen, like the rest of the app's frame-rate matching.
 final class HDROptions: KSOptions {
-    var onDisplayCriteria: (@MainActor (AVDisplayCriteria) -> Void)?
+    var onVideoFormat: (@MainActor (_ fps: Double, _ isHDR: Bool, _ criteria: AVDisplayCriteria?) -> Void)?
 
     @MainActor
     override func updateVideo(refreshRate: Float, isDovi: Bool, formatDescription: CMFormatDescription) {
         guard refreshRate > 0 else { return }
-        // 3.53: only HDR. A standard-range stream's frame rate is matched like VLC's (DisplayMatcher.match: 59.94 and
-        // 60 count as the same, the Match frame rate switch is obeyed, and leaving full screen keeps the TV's rate).
-        // Passing it here made the TV switch back on every exit from full screen, a black flash on some "60 fps"
-        // channels (really 59.94) and not others.
-        guard isDovi || formatDescription.dynamicRange.isHDR else { return }
-        onDisplayCriteria?(AVDisplayCriteria(refreshRate: refreshRate, formatDescription: formatDescription))
+        var fps = Double(refreshRate)
+        if fps > 61 { fps /= 2 }
+        let isHDR = isDovi || formatDescription.dynamicRange.isHDR
+        let criteria = isHDR ? AVDisplayCriteria(refreshRate: refreshRate, formatDescription: formatDescription) : nil
+        onVideoFormat?(fps, isHDR, criteria)
     }
 }
 #endif
