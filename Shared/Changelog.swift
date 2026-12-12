@@ -75,6 +75,10 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.88", date: "2026-12-12", time: "12:56", title: "Smooth EPG return focus & rock-solid transparent/corner handoff on Apple TV", changes: [
+            Change(text: "Fixed the Live TV selector briefly jumping from the category to the channel when pressing Back from full screen on Apple TV.", apps: tv),
+            Change(text: "Fixed the video disappearing (neither transparent nor corner player showing) after switching from corner player back to full screen and pressing Back on Apple TV.", apps: tv),
+        ], titleApps: tv),
         Release(version: "3.87", date: "2026-12-12", time: "11:46", title: "Snappier scrolling across Apple TV", changes: [
             Change(text: "Channel logos, team logos, and movie/TV show posters now download, shrink, and decode in the background with memory and disk caching so scrolling stays smooth.", apps: all),
             Change(text: "Isolated focus state in Live TV and Movies/TV Shows, made Sports score cards skip unnecessary redraws, and simplified Live TV guide cells for snappier scrolling on Apple TV.", apps: tv),

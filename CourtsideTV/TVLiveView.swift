@@ -160,8 +160,8 @@ struct TVLiveView: View {
                 .focusSection()
             }
             .padding(.trailing, TVLayout.margin)
-            // Pressing down from Home / EPG / Settings starts on the category list.
-            .defaultFocus($focusedCategory, categoryTarget, priority: .userInitiated)
+            // Pressing down from Home / EPG / Settings starts on the category list (unless returning from full screen to a channel, 3.88).
+            .defaultFocus($focusedCategory, model.lastPlayedChannelID == nil ? categoryTarget : nil, priority: .userInitiated)
             // Back from the channels: to the category you're in on the left.
             .onChange(of: nav.sideRequest) { focusedCategory = categoryTarget }
             .onDisappear { pendingCategory?.cancel(); voiceSubmitTask?.cancel(); nav.sideFocused = false; saveSelection() }
@@ -683,16 +683,14 @@ struct TVGuideChannels: View, Equatable {
                     focusedChannel = target
                 }
             }
-            // Back from full screen: focus goes back to the channel you were watching, the one you flipped to with
-            // up/down included (3.33: scrolled into view first, since a row far down the list isn't built yet).
+            // Back from full screen: focus goes back to the channel you were watching immediately (3.88: no 250ms jump from category).
             .onChange(of: model.nowPlaying == nil) {
                 guard model.nowPlaying == nil, let id = model.lastPlayedChannelID, channels.contains(where: { $0.id == id }) else { return }
+                proxy.scrollTo(id, anchor: .center)
+                focusedChannel = id
                 Task { @MainActor in
-                    try? await Task.sleep(for: .milliseconds(250))
-                    proxy.scrollTo(id, anchor: .center)
-                    focusedChannel = id
                     for _ in 0..<3 {
-                        try? await Task.sleep(for: .milliseconds(120))
+                        try? await Task.sleep(for: .milliseconds(80))
                         if focusedChannel != id { proxy.scrollTo(id, anchor: .center); focusedChannel = id }
                     }
                 }
