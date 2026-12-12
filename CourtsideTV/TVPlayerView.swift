@@ -61,24 +61,27 @@ struct TVPlayerView: View {
             TVArrowClick { _ in if !showDetails { flipToLast() } }
                 .frame(width: 0, height: 0)
 
-            // 3.71 (Sunny): flipped to the top so game scorebugs at the bottom stay unobstructed — channel info at
-            // the very top, recently watched strip directly underneath it, and playback stats tucked top-right below (3.80).
+            // 3.71/3.81 (Sunny): channel info bar at the top with playback stats directly under the resolution/fps chips
+            // on the top-right; previously watched history strip along the bottom.
             VStack(spacing: 0) {
                 infoBar
                     .opacity(showInfo || showDetails ? 1 : 0)
-                if showDetails {
-                    recentStrip
-                        .transition(.opacity)
-                }
                 if statsOverlay && showDetails {
                     LiveStatsBox(stats: controller.live, scale: 1.55)
                         .frame(maxWidth: .infinity, alignment: .trailing)
-                        .padding(.top, 18)
+                        .padding(.top, 12)
                         .padding(.trailing, 70)
                         .transition(.opacity)
                 }
             }
             .frame(maxHeight: .infinity, alignment: .top)
+
+            if showDetails {
+                recentStrip
+                    .padding(.bottom, 30)
+                    .frame(maxHeight: .infinity, alignment: .bottom)
+                    .transition(.opacity)
+            }
 
             // Clutch Alert (3.64): top right; the centre button switches to that game while it shows.
             ClutchBanner(fullScreen: true)
