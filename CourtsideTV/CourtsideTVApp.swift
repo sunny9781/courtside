@@ -84,9 +84,10 @@ final class TVNav: ObservableObject {
     /// from the tabs still lands on the page's left column.
     @Published var tabsFocused = false
     /// Focus is on a screen's left column (sports, EPG categories, Settings sections).
-    @Published var sideFocused = false
+    /// 3.77: not @Published so moving focus between rows never fires objectWillChange across the whole app.
+    var sideFocused = false
     /// Focus is on Home's league list (beside the folded sports): Back goes to the sport, not the rail.
-    @Published var leaguesFocused = false
+    var leaguesFocused = false
     @Published var sportRequest = 0
     /// Each tab remembers where you were: the Settings section and the EPG groups you'd opened.
     @Published var settingsSection = "Account"
@@ -364,20 +365,25 @@ struct TVShell: View {
     /// Back steps out one level at a time: a page (games, channels, a setting) → the selected row on the left →
     /// the tabs → Home's tab → leaves the app. A game screen goes back to its card first.
     private var exitAction: (() -> Void)? {
-        if nav.tab == .home && !nav.homePath.isEmpty && nav.zone != .tabs {
-            return { nav.lockRail(); nav.homePath.removeLast() }
-        }
-        // EPG scrubbed later (2.91): Back first goes back to now, staying on the channel.
-        if nav.tab == .epg && nav.guideScrubbed && nav.zone == .page {
-            return { NotificationCenter.default.post(name: .tvGuideNow, object: nil) }
-        }
-        switch nav.zone {
-        case .page: return { nav.sideRequest += 1 }
-        case .side where nav.tab == .home && nav.leaguesFocused: return { nav.sportRequest += 1 }
-        case .side: return { nav.tabsRequest += 1 }
-        case .tabs:
-            guard nav.tab != .home || !nav.homePath.isEmpty else { return nil }
-            return {
+        // 3.77: only nil when on the rail at Home's root (lets tvOS exit the app). Reading nav.zone inside the
+        // closure means sideFocused/leaguesFocused never need to be @Published or redraw the whole shell on scroll.
+        if nav.tabsFocused && nav.tab == .home && nav.homePath.isEmpty { return nil }
+        return {
+            if nav.tab == .home && !nav.homePath.isEmpty && nav.zone != .tabs {
+                nav.lockRail()
+                nav.homePath.removeLast()
+                return
+            }
+            // EPG scrubbed later (2.91): Back first goes back to now, staying on the channel.
+            if nav.tab == .epg && nav.guideScrubbed && nav.zone == .page {
+                NotificationCenter.default.post(name: .tvGuideNow, object: nil)
+                return
+            }
+            switch nav.zone {
+            case .page: nav.sideRequest += 1
+            case .side where nav.tab == .home && nav.leaguesFocused: nav.sportRequest += 1
+            case .side: nav.tabsRequest += 1
+            case .tabs:
                 if nav.tab == .home { nav.homePath.removeAll() } else { switchTab(.home) }
                 nav.tabsRequest += 1
             }
@@ -541,7 +547,8 @@ struct TVRail: View {
         // Moving through the tabs doesn't switch the page (2.36); leaving the rail (right) shows the tab you were
         // on, and lands on the page's selected item.
         .onChange(of: focused) {
-            nav.tabsFocused = focused != nil
+            let on = focused != nil
+            if nav.tabsFocused != on { nav.tabsFocused = on }
             guard let focused else {
                 if let waitingTab { NotificationCenter.default.post(name: .tvSwitchTab, object: waitingTab) }
                 waitingTab = nil

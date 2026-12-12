@@ -75,6 +75,11 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.77", date: "2026-12-11", time: "20:42", title: "Snappier Apple TV scrolling & quick Sports schedule retry", changes: [
+            Change(text: "Eliminated full-screen redraws on every remote swipe across Sports, Live TV, Settings, and Movies & TV Shows so fast Siri Remote scrolling feels instant.", apps: tv),
+            Change(text: "Added a quarter-second settle delay to Settings and Movies & TV Shows sidebars (matching Android TV) so scrolling past categories doesn't rebuild the right-hand panel on every step.", apps: tv),
+            Change(text: "If today's sports schedule fails to load on launch or wake (such as right after waking Apple TV), the app now retries in 10 seconds instead of waiting 5 minutes.", apps: [.mac, .tv, .ios]),
+        ], titleApps: [.mac, .tv, .ios]),
         Release(version: "3.76", date: "2026-12-11", time: "16:28", title: "Live TV Favourites focus fix & readable expanded side menu", changes: [
             Change(text: "Fixed moving down onto the last channel in Live TV (such as the second channel in Favourites) immediately jumping focus back up to the first channel.", apps: tv),
             Change(text: "The expanded left side menu now uses a solid dark background in transparent mode so Sports/Live TV categories underneath don't bleed through and make the menu hard to read.", apps: tvAndroid),

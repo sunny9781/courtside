@@ -942,12 +942,15 @@ final class AppModel: ObservableObject {
         scoreTask = Task { [weak self] in
             var last = Date()
             while !Task.isCancelled {
-                try? await Task.sleep(for: .seconds(60))
+                // 3.77: if the initial schedule fetch failed (e.g. Apple TV waking before network is ready),
+                // retry after 10 seconds instead of waiting 5 minutes with an empty Sports screen.
+                let retryEmpty = self?.fetchedLeagues.isEmpty == true
+                try? await Task.sleep(for: .seconds(retryEmpty ? 10 : 60))
                 guard !Task.isCancelled, let self else { return }
                 self.refreshIfDue()
                 // 2.67: nothing behind the full-screen player; caught up when it closes (fullScreenChanged).
                 if self.behindFullScreen { self.missedWhileFull = true; await self.clutchScores(); continue }
-                let busy = self.allGames.contains { g in
+                let busy = self.fetchedLeagues.isEmpty || self.allGames.contains { g in
                     g.state == .live || (g.state == .upcoming && (g.start ?? .distantFuture) < Date().addingTimeInterval(15 * 60))
                 }
                 if !busy && Date().timeIntervalSince(last) < 290 { continue }
@@ -966,6 +969,9 @@ final class AppModel: ObservableObject {
         guard !active.isEmpty else { return }
         if let fresh = try? await ScheduleClient().games(for: Array(active)) {
             fetchedLeagues.formUnion(missing.map(\.id))
+            if errorMessage == "Couldn't load today's schedule. Channels and the guide still work." {
+                errorMessage = nil
+            }
             let freshIDs = Set(fresh.map(\.id))
             let kept = allGames.filter { !active.contains($0.league) && !freshIDs.contains($0.id) }
             allGames = (kept + fresh).sorted { ($0.start ?? .distantFuture) < ($1.start ?? .distantFuture) }

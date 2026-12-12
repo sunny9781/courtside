@@ -15,6 +15,9 @@ struct TVMoviesView: View {
     @FocusState private var side: SideItem?
     @FocusState private var poster: String?
     @State private var lastPoster: String?
+    /// 3.77: 250ms settle delay so fast scrolling through movie/show categories doesn't reload posters on every row.
+    @State private var pendingSide: Task<Void, Never>?
+    @State private var waitingSide: SideItem?
 
     private var g: VodGrouping.Result { vod.groupedOf(kind) }
 
@@ -45,15 +48,18 @@ struct TVMoviesView: View {
         .onChange(of: vod.categoriesLoaded) { if vod.categoriesLoaded { vod.loadEverything(kind) } }
         .onChange(of: side) {
             nav.sideFocused = side != nil
-            // Moving onto a category shows its posters straight away.
-            if case .row(let key) = side, let cat = vod.category(key) {
-                vod.selected = key
-                vod.detail = nil
-                vod.load(cat)
-            } else if side == .recent {
-                vod.selected = VodStore.continueKey; vod.detail = nil
-            } else if side == .search {
-                vod.selected = VodStore.searchKey; vod.detail = nil
+            pendingSide?.cancel()
+            guard let side else {
+                if let waitingSide { applySide(waitingSide) }
+                waitingSide = nil
+                return
+            }
+            waitingSide = side
+            pendingSide = Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(250))
+                guard !Task.isCancelled else { return }
+                waitingSide = nil
+                applySide(side)
             }
         }
         // Back from the page: a film's page closes back to its poster; otherwise to the selected row on the left.
@@ -68,7 +74,25 @@ struct TVMoviesView: View {
                 side = sideTarget
             }
         }
-        .onDisappear { nav.sideFocused = false }
+        .onDisappear { pendingSide?.cancel(); nav.sideFocused = false }
+    }
+
+    private func applySide(_ item: SideItem) {
+        if case .row(let key) = item, let cat = vod.category(key) {
+            if vod.selected != key || vod.detail != nil {
+                vod.selected = key
+                vod.detail = nil
+                vod.load(cat)
+            }
+        } else if item == .recent {
+            if vod.selected != VodStore.continueKey || vod.detail != nil {
+                vod.selected = VodStore.continueKey; vod.detail = nil
+            }
+        } else if item == .search {
+            if vod.selected != VodStore.searchKey || vod.detail != nil {
+                vod.selected = VodStore.searchKey; vod.detail = nil
+            }
+        }
     }
 
     private var sideTarget: SideItem {
@@ -192,6 +216,7 @@ struct TVMoviesView: View {
 
     private func sideRow(_ item: SideItem, symbol: String, name: String, selected: Bool) -> some View {
         Button {
+            pendingSide?.cancel(); waitingSide = nil; applySide(item)
             poster = firstPosterKey
         } label: {
             HStack(spacing: 14) {
@@ -207,6 +232,7 @@ struct TVMoviesView: View {
     private func categoryRow(_ cat: VodCategory, depth: Int) -> some View {
         let fav = vod.isFavourite(cat)
         return Button {
+            pendingSide?.cancel(); waitingSide = nil; applySide(.row(cat.key))
             poster = firstPosterKey
         } label: {
             HStack(spacing: 12) {

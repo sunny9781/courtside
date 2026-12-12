@@ -569,7 +569,11 @@ struct TVGuideChannels: View, Equatable {
                         Button {
                             model.pick(channel, lineup: channels)
                         } label: {
-                            TVGuideRow(channel: channel, playing: channel.id == playingID, start: start, now: now, timelineWidth: timelineWidth)
+                            TVGuideRow(channel: channel, playing: channel.id == playingID, start: start, now: now,
+                                       timelineWidth: timelineWidth,
+                                       guideCount: model.guide[channel.epgID]?.count ?? 0,
+                                       favorite: model.isFavorite(channel: channel.id))
+                                .equatable()
                         }
                         .buttonStyle(TVGuideButtonStyle())
                         .focused($focusedChannel, equals: channel.id)
@@ -878,7 +882,7 @@ struct TVGuideHeader: View {
 
 /// One channel in the timeline guide. The row you're on opens up: two lines per programme, time left on what's
 /// on now, and the stream's tags under the channel's name.
-struct TVGuideRow: View {
+struct TVGuideRow: View, Equatable {
     @EnvironmentObject var model: AppModel
     @Environment(\.isFocused) private var focused
     let channel: Channel
@@ -887,6 +891,14 @@ struct TVGuideRow: View {
     let now: Date
     /// 3.75: measured once by the parent ScrollView to avoid a GeometryReader in every row.
     var timelineWidth: CGFloat = 1000
+    /// 3.77: included in Equatable so swiping through channels skips re-evaluating unfocused rows.
+    var guideCount: Int = 0
+    var favorite: Bool = false
+
+    static func == (a: Self, b: Self) -> Bool {
+        a.channel.id == b.channel.id && a.playing == b.playing && a.start == b.start && a.now == b.now
+            && a.timelineWidth == b.timelineWidth && a.guideCount == b.guideCount && a.favorite == b.favorite
+    }
 
     var body: some View {
         let end = start.addingTimeInterval(TVGuide.span)
