@@ -75,8 +75,8 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
-        Release(version: "3.81", date: "2026-12-12", time: "00:14", title: "Full-screen stats box aligned under reconnect & trash icons", changes: [
-            Change(text: "Aligned the full-screen playback stats panel directly underneath the reconnect and trash icons on the top-left.", apps: tvAndroid),
+        Release(version: "3.81", date: "2026-12-12", time: "00:15", title: "Full-screen history strip at bottom & metrics under resolution chips", changes: [
+            Change(text: "Moved the recently watched channel history strip to the bottom of the full-screen overlay, with the playback stats panel directly underneath the resolution/fps chips on the top-right.", apps: tvAndroid),
         ], titleApps: tvAndroid),
         Release(version: "3.80", date: "2026-12-11", time: "22:25", title: "No HDR flicker on Apple TV & top-right playback stats box", changes: [
             Change(text: "Apple TV now keeps HDR active while an HDR stream stays playing in transparent or corner mode (only switching back to SDR when you stop or change channels), eliminating the black HDMI flicker when moving in and out of full screen.", apps: tv),

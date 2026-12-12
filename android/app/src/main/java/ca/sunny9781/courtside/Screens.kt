@@ -868,8 +868,8 @@ fun FullScreenPlayer(model: AppModel, item: NowPlaying) {
                 Label(it, size = 14.sp, weight = FontWeight.SemiBold)
             }
         }
-        // 3.71 (Sunny): flipped to the top so game scorebugs at the bottom stay unobstructed — channel info at the
-        // very top, recently watched strip directly underneath it.
+        // 3.71/3.81 (Sunny): channel info bar at the top with playback stats directly under the resolution/fps chips
+        // on the top-right; previously watched history strip along the bottom.
         Column(Modifier.align(Alignment.TopCenter).fillMaxWidth()) {
         if (showInfo || showDetails) {
             Row(
@@ -890,8 +890,16 @@ fun FullScreenPlayer(model: AppModel, item: NowPlaying) {
                 if (Playback.audio.isNotEmpty()) Badge(Playback.audio)
             }
         }
+        if (model.settings.statsOverlay && showDetails) {
+            Box(Modifier.fillMaxWidth().padding(top = 6.dp, end = 40.dp), contentAlignment = Alignment.TopEnd) {
+                LiveStatsBox(scale = 1.25f)
+            }
+        }
+        }
         if (showDetails) {
-            Column(Modifier.padding(horizontal = 40.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+                .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.8f))))
+                .padding(horizontal = 40.dp, vertical = 20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Label(when (picked) {
                     -2 -> "RECONNECT TO THIS STREAM · OK"
                     -1 -> "CLEAR RECENT STREAMS · OK"
@@ -919,13 +927,6 @@ fun FullScreenPlayer(model: AppModel, item: NowPlaying) {
                     }
                 }
             }
-        }
-        // 2.83/3.81: semi-transparent playback stats readout directly under the reconnect/trash icons on the left.
-        if (model.settings.statsOverlay && showDetails) {
-            Box(Modifier.fillMaxWidth().padding(top = 12.dp, start = 40.dp), contentAlignment = Alignment.TopStart) {
-                LiveStatsBox(scale = 1.25f)
-            }
-        }
         }
     }
 }
