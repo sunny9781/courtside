@@ -333,11 +333,14 @@ private fun TipsSection() {
     val context = androidx.compose.ui.platform.LocalContext.current
     val groups = remember { Tips.tv(RemoteKeys.of(context)) }
     val shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)
+    val fill = if (Theme.backdropActive) androidx.compose.ui.graphics.Color.Transparent else Theme.card
+    val focusedFill = if (Theme.backdropActive) androidx.compose.ui.graphics.Color.White.copy(alpha = 0.08f) else Theme.raised
+    val idleBorder = if (Theme.backdropActive) androidx.compose.ui.graphics.Color.White.copy(alpha = 0.24f) else androidx.compose.ui.graphics.Color.Transparent
     for (group in groups) {
         TvButton(onClick = {}, modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp), shape = shape,
-            focusedFill = Theme.raised, background = Theme.card) { focused ->
+            focusedFill = focusedFill, background = fill) { focused ->
             Column(Modifier.fillMaxWidth()
-                .border(2.dp, if (focused) Theme.accent else androidx.compose.ui.graphics.Color.Transparent, shape)
+                .border(if (focused) 2.dp else 1.dp, if (focused) Theme.accent else idleBorder, shape)
                 .padding(6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Label(group.title, size = 15.sp, weight = FontWeight.Bold, color = Theme.text,
                     modifier = Modifier.padding(start = 10.dp, top = 4.dp, bottom = 4.dp))
