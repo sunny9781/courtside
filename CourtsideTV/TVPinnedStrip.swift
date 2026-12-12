@@ -31,27 +31,42 @@ struct TVPinnedStrip: View {
         }
         .buttonStyle(.card)
         .disabled(nav.tabsFocused)
-        .task(id: "\(item.channel.id)|\(model.nowPlaying == nil)|\(multiview.active)") {
-            guard model.nowPlaying == nil, !multiview.active, !DemoData.isOn else { return }
-            // Back from full screen this is the same stream, and play() carries on without reconnecting.
-            model.startStream(item.channel, on: controller, bufferMs: bufferMs)
-            model.checkConnectionsSoon()
-        }
-        .onChange(of: controller.resolution) {
-            if model.nowPlaying == nil, !controller.resolution.isEmpty { model.recordQuality(item.channel.id, controller.resolution) }
-        }
-        .onChange(of: controller.frameRate) {
-            if model.nowPlaying == nil { model.recordFrameRate(item.channel.id, controller.frameRate) }
-        }
-        .onChange(of: controller.audio) {
-            if model.nowPlaying == nil { model.recordAudio(item.channel.id, controller.audio) }
-        }
-        .onChange(of: controller.soundHeard) {
-            if model.nowPlaying == nil, controller.soundHeard { model.soundHeard(item.channel.id) }
-        }
-        .onChange(of: controller.dynamicRange) {
-            if model.nowPlaying == nil { model.recordHDR(item.channel.id, controller.dynamicRange) }
-        }
+    }
+}
+
+/// 3.84: Keeps the pinned stream playing and records its quality/fps/audio/HDR in BOTH corner and transparent modes
+/// (previously lived inside TVPinnedStrip, which wasn't mounted in transparent mode so picking a new feed did nothing).
+struct TVPinnedStreamSync: View {
+    @EnvironmentObject var model: AppModel
+    @AppStorage(Prefs.bufferMs) private var bufferMs = 2000
+    @ObservedObject private var controller = PlaybackController.shared
+    @ObservedObject private var multiview = TVMultiview.shared
+    let item: NowPlaying
+
+    var body: some View {
+        Color.clear
+            .frame(width: 0, height: 0)
+            .task(id: "\(item.channel.id)|\(model.nowPlaying == nil)|\(multiview.active)") {
+                guard model.nowPlaying == nil, !multiview.active, !DemoData.isOn else { return }
+                // Back from full screen this is the same stream, and play() carries on without reconnecting.
+                model.startStream(item.channel, on: controller, bufferMs: bufferMs)
+                model.checkConnectionsSoon()
+            }
+            .onChange(of: controller.resolution) {
+                if model.nowPlaying == nil, !controller.resolution.isEmpty { model.recordQuality(item.channel.id, controller.resolution) }
+            }
+            .onChange(of: controller.frameRate) {
+                if model.nowPlaying == nil { model.recordFrameRate(item.channel.id, controller.frameRate) }
+            }
+            .onChange(of: controller.audio) {
+                if model.nowPlaying == nil { model.recordAudio(item.channel.id, controller.audio) }
+            }
+            .onChange(of: controller.soundHeard) {
+                if model.nowPlaying == nil, controller.soundHeard { model.soundHeard(item.channel.id) }
+            }
+            .onChange(of: controller.dynamicRange) {
+                if model.nowPlaying == nil { model.recordHDR(item.channel.id, controller.dynamicRange) }
+            }
     }
 }
 
@@ -67,7 +82,9 @@ struct TVNowPlayingBar: View {
         let now = model.currentProgramme(channel)
         let title = item.gameTitle ?? (now?.title.isEmpty == false ? now!.title : channel.name)
         VStack(spacing: 0) {
-            Rectangle().fill(Theme.raised).frame(height: 2)
+            if !model.backdropSession {
+                Rectangle().fill(Theme.raised).frame(height: 2)
+            }
             HStack(spacing: 18) {
                 Image(systemName: "speaker.wave.2.fill").font(.system(size: 22)).foregroundStyle(Theme.accent)
                 TVChannelIcon(url: channel.icon, size: 44)
@@ -99,7 +116,7 @@ struct TVNowPlayingBar: View {
         }
         .frame(height: TVLayout.barHeight)
         .frame(maxWidth: .infinity)
-        .background(model.backdropSession ? Color(hex: 0x07080D).opacity(0.58) : Theme.bg)
+        .background(model.backdropSession ? Color.clear : Theme.bg)
     }
 }
 

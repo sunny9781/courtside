@@ -445,11 +445,11 @@ struct TVGamesPane: View {
     /// Score cards, as many to a row as fit (each at least `TVScoreCard.minWidth`).
     private var columns: Int { max(1, Int((paneWidth - 16 + 20) / (TVScoreCard.minWidth + 20))) }
 
-    /// A grid of score cards (3.73: wider 2-card rows for cricket or games with long team names / scores).
+    /// A grid of score cards (3.84: wider 2-card rows only for cricket/fighting or long cricket-style scores; 3 per row for everything else).
     private func gameGrid(_ games: [Game]) -> some View {
         let wide = games.contains { g in
-            g.league.sport == .cricket ||
-                [g.away, g.home].contains { ($0.shortName.isEmpty ? $0.name : $0.shortName).count >= 14 || $0.hasLongScore }
+            g.league.sport == .cricket || g.league.sport == .fighting ||
+                [g.away, g.home].contains { $0.hasLongScore }
         }
         let count = wide ? min(columns, 2) : columns
         return LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 20, alignment: .top), count: count),

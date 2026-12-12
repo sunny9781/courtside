@@ -4,7 +4,6 @@ import SwiftUI
 struct TVSettingsView: View {
     @EnvironmentObject var model: AppModel
     @EnvironmentObject var nav: TVNav
-    @AppStorage(Prefs.autoSwitch) private var autoSwitch = false
     @AppStorage(Prefs.clutchAlert) private var clutchAlert = true
     /// 3.64: the parental PIN question showing, if any.
     @State private var pinStep: PinStep?
@@ -22,42 +21,35 @@ struct TVSettingsView: View {
     @AppStorage(Prefs.multiview) private var multiview = true
     @AppStorage(Prefs.multiviewSelect) private var multiviewSelect = "big"
     /// Remembered while you're on other tabs, so coming back lands on the section you were in.
-    private var section: Section { Section(rawValue: nav.settingsSection) ?? .account }
+    private var section: Section { Section(rawValue: nav.settingsSection) ?? .playback }
     @State private var confirmSignOut = false
     @State private var editingAccount = false
     @State private var addingAccount = false
     /// The saved account whose Remove was clicked once (3.34): a second click removes it.
     @State private var removingAccount: String?
     @ObservedObject private var vod = VodStore.shared
-    @AppStorage(Prefs.vodTab) private var vodTab = true
-    @State private var clearedProgress = false
     /// Updates open in What's new (the newest starts open).
     @State private var openReleases: Set<String> = Set(Changelog.forThisApp.prefix(1).map(\.id))
 
     enum Section: String, CaseIterable, Identifiable {
-        case account = "Account"
-        /// How streams play: switching, frame rate, buffer.
+        /// How streams play: background player, clutch alert, multiview, frame rate, buffer.
         case playback = "Playback"
-        /// Channels and guide, updates.
-        case general = "General"
         /// Hidden (switched off) sports, categories and channels, to show them again.
         case hidden = "Hidden"
-        /// 3.35: the Movies and TV Shows tabs, Continue watching, the saved lists.
-        case movies = "Movies & Shows"
         /// Shortcuts that aren't obvious (hold Play/Pause, scrubbing the EPG…).
         case tips = "Tips"
+        /// 3.84: Account moved after Tips; holds saved accounts and Channels & Guide refresh.
+        case account = "Account"
         case changelog = "Changelog"
 
         var id: String { rawValue }
 
         var symbol: String {
             switch self {
-            case .account: return "person.crop.circle"
-            case .hidden: return "eye.slash"
-            case .movies: return "film"
             case .playback: return "play.circle"
-            case .general: return "slider.horizontal.3"
+            case .hidden: return "eye.slash"
             case .tips: return "lightbulb"
+            case .account: return "person.crop.circle"
             case .changelog: return "sparkles"
             }
         }
@@ -159,6 +151,14 @@ struct TVSettingsView: View {
             }
             action("Add account", detail: "Save another Xtream Codes login, M3U playlist or Stalker portal. Only one account is on at a time.") { addingAccount = true }
                 .padding(.top, 8)
+                .padding(.bottom, 14)
+            settingsPanel("Channels & Guide") {
+                action("Refresh now", detail: (model.savedAt.map { "Last downloaded \($0.formatted(date: .abbreviated, time: .shortened)). " } ?? "")
+                           + "Channels update automatically every 6 hours, and the TV guide updates as needed.",
+                       value: model.refreshWaiting ? "After this stream" : (model.downloadingChannels || model.guideDownloading ? "Refreshing…" : nil)) {
+                    Task { await model.refresh(force: true) }
+                }
+            }
 
         case .hidden:
             let sports = Sport.allCases.filter { Sport.hidden(hiddenSports).contains($0) }
@@ -227,26 +227,13 @@ struct TVSettingsView: View {
                 }
             }
 
-        case .movies:
-            settingsPanel("Movies & Shows") {
-                toggle("Show Movies and TV Shows",
-                       detail: "Your provider's films and series, in two tabs of their own beside Live TV (only when your account has them).",
-                       $vodTab)
-                action(clearedProgress ? "Cleared" : "Clear Continue watching",
-                       detail: "Forgets where you stopped in every film and episode on this Apple TV.") {
-                    vod.clearProgress(); clearedProgress = true
-                }
-                action("Refresh the movie and series lists", detail: "They're kept for a day; this downloads them again now.") {
-                    vod.clearCache()
-                }
-            }
-
         case .playback:
             settingsPanel("Viewing") {
-                toggle("Transparent player by default",
-                       detail: "On (default): pressing Back from full screen opens the transparent player, and holding Play/Pause shrinks to the corner player. Off: pressing Back shrinks to the corner player, and holding Play/Pause opens the transparent player.",
+                toggle("Background player",
+                       detail: "On: Transparent player. Off: Corner player. Hold Play/Pause in full screen to switch to the other mode.",
                        Binding(get: { backdropBrowse }, set: { backdropBrowse = $0; if model.pinned != nil { model.backdropSession = $0 } }))
-                toggle("Switch to the next stream when one stalls", detail: "USA and Canada streams are tried first.", $autoSwitch)
+            }
+            settingsPanel("Clutch Alert") {
                 toggle("Clutch Alert", detail: "While you watch, a small banner when another game in a favourite sport (NBA and NFL if you have none) is close near the end. Press select in full screen to switch to it.", $clutchAlert)
             }
             settingsPanel("Multiview") {
@@ -284,21 +271,6 @@ struct TVSettingsView: View {
                 }
             }
 
-        case .general:
-            settingsPanel("Updates & Refresh") {
-                action("Refresh now", detail: (model.savedAt.map { "Last downloaded \($0.formatted(date: .abbreviated, time: .shortened)). " } ?? "")
-                           + "Channels and guide download at 3 PM, 9 PM, 3 AM and 9 AM (after the stream, if one is playing).",
-                       value: model.refreshWaiting ? "After this stream" : (model.downloadingChannels || model.guideDownloading ? "Refreshing…" : nil)) {
-                    Task { await model.refresh(force: true) }
-                }
-                info("Version", version)
-                Text("To update, double-click \"Update Apple TV and iPhone\" in the Courtside shortcuts folder on your Mac (at least weekly).")
-                    .font(.system(size: 20))
-                    .foregroundStyle(Theme.muted)
-                    .padding(.horizontal, 22)
-                    .padding(.vertical, 6)
-            }
-
         case .tips:
             // One panel per screen, like the Mac. Each panel takes focus as a whole (no action), so the remote
             // scrolls a panel at a time instead of line by line (Sunny 3.37).
@@ -322,6 +294,14 @@ struct TVSettingsView: View {
                 .padding(.bottom, 18)
             }
         case .changelog:
+            settingsPanel("Version") {
+                info("Current version", version)
+                Text("To update, double-click \"Update Apple TV and iPhone\" in the Courtside shortcuts folder on your Mac (at least weekly).")
+                    .font(.system(size: 20))
+                    .foregroundStyle(Theme.muted)
+                    .padding(.horizontal, 22)
+                    .padding(.vertical, 6)
+            }
             ForEach(Array(Changelog.forThisApp.enumerated()), id: \.element.id) { index, release in
                 Button {
                     if openReleases.contains(release.id) { openReleases.remove(release.id) } else { openReleases.insert(release.id) }

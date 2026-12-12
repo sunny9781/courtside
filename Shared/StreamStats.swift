@@ -44,6 +44,8 @@ final class StreamStats: ObservableObject {
     private var drops = 0
     private var wasBuffering = false
     private var lastTick = Date()
+    /// 3.84: live recovery checkpoint so a previously red/yellow stream turns green once it plays cleanly for 2+ min.
+    private var liveRecovered = false
 
     private init() {
         if let data = UserDefaults.standard.data(forKey: key),
@@ -67,7 +69,7 @@ final class StreamStats: ObservableObject {
         id = sid
         startedAt = Date()
         lastTick = startedAt
-        startupMs = -1; watchMs = 0; bufferMs = 0; buffers = 0; freezes = 0; drops = 0; wasBuffering = false
+        startupMs = -1; watchMs = 0; bufferMs = 0; buffers = 0; freezes = 0; drops = 0; wasBuffering = false; liveRecovered = false
     }
 
     func froze() { if id != nil { freezes += 1 } }
@@ -87,6 +89,26 @@ final class StreamStats: ObservableObject {
             if !wasBuffering { buffers += 1 }
         }
         wasBuffering = buffering
+        // 3.84: if a previously red/yellow stream has been playing cleanly for 2+ min, recover its dot right away.
+        if !liveRecovered, let sid = id, watchMs >= 120_000, freezes == 0, drops == 0,
+           bufferMs / max(watchMs + bufferMs, 1) < 0.01,
+           let cur = ratings[sid], cur != .good {
+            liveRecovered = true
+            recoverLive(sid)
+        }
+    }
+
+    private func recoverLive(_ sid: Int) {
+        var s = streams[sid] ?? Summary()
+        s.failRate = 0
+        s.rebuffer = min(s.rebuffer * 0.2, 0.005)
+        s.eventsPerHour = min(s.eventsPerHour * 0.2, 2.0)
+        s.startupMs = startupMs > 0 ? startupMs : min(s.startupMs, 3000)
+        s.watchMs = max(s.watchMs, minWatchMs)
+        s.lastAt = Date()
+        streams[sid] = s
+        publish()
+        if let data = try? JSONEncoder().encode(streams) { UserDefaults.standard.set(data, forKey: key) }
     }
 
     /// The stream was stopped (or another one started): folds this viewing into the stream's history and saves.
@@ -99,17 +121,21 @@ final class StreamStats: ObservableObject {
         if failed && Date().timeIntervalSince(startedAt) < 8 { return }
         var s = streams[sid] ?? Summary()
         let first = s.opens == 0
-        func mix(_ old: Double, _ new: Double, _ fresh: Bool) -> Double { fresh ? new : old * (1 - weight) + new * weight }
-        s.failRate = mix(s.failRate, failed ? 1 : 0, first)
+        let total = watchMs + bufferMs
+        let events = Double(buffers + freezes + drops)
+        let cleanWatch = !failed && watchMs >= 120_000 && freezes == 0 && drops == 0 && (bufferMs / max(total, 1)) < 0.01
+        // 3.84: a clean 2+ minute watch recovers an old red/yellow stream quickly instead of needing 5+ sessions.
+        let w = cleanWatch ? 0.75 : weight
+        func mix(_ old: Double, _ new: Double, _ fresh: Bool) -> Double { fresh ? new : old * (1 - w) + new * w }
+        s.failRate = cleanWatch ? 0 : mix(s.failRate, failed ? 1 : 0, first)
         if !failed {
-            let total = watchMs + bufferMs
-            let events = Double(buffers + freezes + drops)
             let fresh = s.watchMs == 0
             s.rebuffer = mix(s.rebuffer, bufferMs / total, fresh)
             s.eventsPerHour = mix(s.eventsPerHour, events / (total / 3_600_000), fresh)
             s.startupMs = mix(s.startupMs, startupMs, fresh)
         }
         s.watchMs += watchMs
+        if cleanWatch { s.watchMs = max(s.watchMs, minWatchMs) }
         s.opens += 1
         s.lastAt = startedAt
         streams[sid] = s

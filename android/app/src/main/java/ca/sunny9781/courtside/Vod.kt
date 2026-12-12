@@ -199,8 +199,23 @@ class VodProgress(context: Context) {
         return if (i >= 0) play.next.getOrNull(i + 1)?.first else null
     }
 
-    fun clear() {
-        spots = emptyMap(); recent = emptyList(); write()
+    fun clear(kind: VodKind? = null) {
+        if (kind == null) {
+            spots = emptyMap(); recent = emptyList(); write(); return
+        }
+        val prefix = if (kind == VodKind.MOVIE) "MOVIE:" else "SERIES:"
+        recent = recent.filterNot { it.item.kind == kind }
+        spots = spots.filterKeys { key ->
+            !key.startsWith(prefix) && !(kind == VodKind.SERIES && key.startsWith("EP:"))
+        }
+        write()
+    }
+
+    /** 3.84: remove a single movie or show from Continue watching and reset its saved spot. */
+    fun remove(item: VodItem, episodeKeys: List<String> = emptyList()) {
+        recent = recent.filterNot { it.item.key == item.key }
+        spots = spots - item.key - episodeKeys.toSet()
+        write()
     }
 
     private fun write() {

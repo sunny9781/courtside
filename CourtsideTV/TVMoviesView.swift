@@ -11,7 +11,7 @@ struct TVMoviesView: View {
     @AppStorage(Prefs.vodGrouped) private var grouped = true
     let kind: VodKind
 
-    enum SideItem: Hashable { case grouping, recent, search, row(String) }
+    enum SideItem: Hashable { case grouping, refresh, recent, search, row(String) }
     @FocusState private var side: SideItem?
     @FocusState private var poster: String?
     @State private var lastPoster: String?
@@ -162,6 +162,18 @@ struct TVMoviesView: View {
                 }
                 .buttonStyle(TVRowButtonStyle())
                 .focused($side, equals: .grouping)
+                Button {
+                    vod.clearCache()
+                    model.notice = kind == .movie ? "Refreshing movies…" : "Refreshing TV shows…"
+                } label: {
+                    HStack {
+                        Image(systemName: "arrow.clockwise").frame(width: 34)
+                        Text("Refresh list").font(.system(size: 24, weight: .semibold))
+                        Spacer()
+                    }
+                }
+                .buttonStyle(TVRowButtonStyle())
+                .focused($side, equals: .refresh)
                 if !vod.recentOf(kind).isEmpty {
                     sideRow(.recent, symbol: "play.circle", name: "Continue watching", selected: vod.selected == VodStore.continueKey)
                 }
@@ -340,6 +352,25 @@ struct TVMoviesView: View {
                         .font(.system(size: 22)).foregroundStyle(Theme.muted).padding(.horizontal, 8)
                 }
             }
+            if vod.selected == VodStore.continueKey && !items.isEmpty {
+                HStack {
+                    Text("Hold select on a title to reset its watch history.")
+                        .font(.system(size: 21)).foregroundStyle(Theme.muted)
+                    Spacer()
+                    Button {
+                        vod.clearProgress(for: kind)
+                        model.notice = kind == .movie ? "Cleared movie watch history." : "Cleared TV show watch history."
+                    } label: {
+                        HStack(spacing: 10) {
+                            Image(systemName: "trash").font(.system(size: 20))
+                            Text("Clear Continue watching").font(.system(size: 22, weight: .semibold))
+                        }
+                        .padding(.horizontal, 18).padding(.vertical, 10)
+                    }
+                    .buttonStyle(TVRowButtonStyle())
+                }
+                .padding(.horizontal, 20)
+            }
             if let key = vod.selected, key != VodStore.searchKey, key != VodStore.continueKey,
                vod.lists[key] == nil {
                 HStack(spacing: 14) { ProgressView(); Text("Loading…").font(.system(size: 24)).foregroundStyle(Theme.muted) }
@@ -374,6 +405,14 @@ struct TVMoviesView: View {
                     }
                     .buttonStyle(.borderless)
                     .focused($poster, equals: item.key)
+                    .contextMenu {
+                        if vod.selected == VodStore.continueKey || progress(item) != nil {
+                            Button("Reset watch history", systemImage: "arrow.counterclockwise", role: .destructive) {
+                                vod.removeProgress(for: item)
+                                model.notice = "Reset watch history for \(item.name)."
+                            }
+                        }
+                    }
                 }
             }
             .padding(.horizontal, 20)

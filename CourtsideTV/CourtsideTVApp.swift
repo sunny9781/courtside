@@ -40,14 +40,13 @@ enum TVTab: String, CaseIterable, Identifiable {
         }
     }
 
-    /// The tabs to show: Movies and TV Shows only while the account has them and the setting is on.
+    /// The tabs to show: Movies and TV Shows whenever the account has them (3.84).
     @MainActor static var shown: [TVTab] {
         let vod = VodStore.shared
-        let on = vod.available && (UserDefaults.standard.object(forKey: Prefs.vodTab) as? Bool ?? true)
         return allCases.filter {
             switch $0 {
-            case .movies: return on && vod.hasMovies
-            case .shows: return on && vod.hasShows
+            case .movies: return vod.available && vod.hasMovies
+            case .shows: return vod.available && vod.hasShows
             default: return true
             }
         }
@@ -88,7 +87,7 @@ final class TVNav: ObservableObject {
     var leaguesFocused = false
     @Published var sportRequest = 0
     /// Each tab remembers where you were: the Settings section and the EPG groups you'd opened.
-    @Published var settingsSection = "Account"
+    @Published var settingsSection = "Playback"
     @Published var guidePath: [String] = []
     /// The EPG timeline is scrubbed later than now (2.91): left steps back in time instead of leaving the guide, so
     /// the rail, the corner player and the category list can't take focus meanwhile. Set only when it turns on or
@@ -231,6 +230,10 @@ struct TVShell: View {
             // 3.83: syncs HDR/SDR display mode cleanly across transparent/corner channel switches without early SDR resets.
             TVDisplaySync()
                 .frame(width: 0, height: 0)
+            // 3.84: starts & tracks the pinned stream in both transparent and corner modes.
+            if let item = model.pinned {
+                TVPinnedStreamSync(item: item)
+            }
             // Clutch Alert (3.64) on a page with the mini player (full screen draws its own, with the select hint).
             if model.nowPlaying == nil && !multiview.active && vod.playing == nil {
                 ClutchBanner()

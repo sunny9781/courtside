@@ -60,6 +60,8 @@ object StreamStats {
     private var drops = 0
     private var wasBuffering = false
     private var lastTick = 0L
+    /** 3.84: live recovery checkpoint so a previously red/yellow stream turns green once it plays cleanly for 2+ min. */
+    private var liveRecovered = false
 
     fun load(context: Context) {
         val f = File(context.filesDir, "stream-stats.json")
@@ -99,7 +101,7 @@ object StreamStats {
         id = idOf(url) ?: return
         startedAt = System.currentTimeMillis()
         lastTick = startedAt
-        startupMs = -1L; watchMs = 0L; bufferMs = 0L; buffers = 0; freezes = 0; drops = 0; wasBuffering = false
+        startupMs = -1L; watchMs = 0L; bufferMs = 0L; buffers = 0; freezes = 0; drops = 0; wasBuffering = false; liveRecovered = false
     }
 
     fun firstPicture() {
@@ -124,6 +126,26 @@ object StreamStats {
             if (!wasBuffering) buffers++
         }
         wasBuffering = buffering
+        // 3.84: if a previously red/yellow stream has been playing cleanly for 2+ min, recover its dot right away.
+        val sid = id
+        if (!liveRecovered && sid != null && watchMs >= 120_000L && freezes == 0 && drops == 0 &&
+            bufferMs.toDouble() / (watchMs + bufferMs).coerceAtLeast(1L) < 0.01 &&
+            ratings[sid].let { it != null && it != Rating.GOOD }) {
+            liveRecovered = true
+            recoverLive(sid)
+        }
+    }
+
+    private fun recoverLive(sid: Int) {
+        val s = streams.getOrPut(sid) { Summary() }
+        s.failRate = 0.0
+        s.rebuffer = minOf(s.rebuffer * 0.2, 0.005)
+        s.eventsPerHour = minOf(s.eventsPerHour * 0.2, 2.0)
+        s.startupMs = if (startupMs > 0) startupMs.toDouble() else minOf(s.startupMs, 3000.0)
+        s.watchMs = maxOf(s.watchMs, MIN_WATCH_MS)
+        s.lastAt = System.currentTimeMillis()
+        publish()
+        save()
     }
 
     /** The stream was stopped (or another one started): folds this session into the stream's history and saves. */
@@ -137,18 +159,22 @@ object StreamStats {
         val session = Session(startedAt, watchMs, bufferMs, buffers, freezes, drops, startupMs.coerceAtLeast(0), failed)
         val s = streams.getOrPut(sid) { Summary() }
         val first = s.opens == 0
-        fun mix(old: Double, new: Double) = if (first) new else old * (1 - WEIGHT) + new * WEIGHT
-        s.failRate = mix(s.failRate, if (failed) 1.0 else 0.0)
+        val total = (watchMs + bufferMs).toDouble()
+        val events = (buffers + freezes + drops).toDouble()
+        val cleanWatch = !failed && watchMs >= 120_000L && freezes == 0 && drops == 0 && (bufferMs / total.coerceAtLeast(1.0)) < 0.01
+        // 3.84: a clean 2+ minute watch recovers an old red/yellow stream quickly instead of needing 5+ sessions.
+        val w = if (cleanWatch) 0.75 else WEIGHT
+        fun mix(old: Double, new: Double) = if (first) new else old * (1 - w) + new * w
+        s.failRate = if (cleanWatch) 0.0 else mix(s.failRate, if (failed) 1.0 else 0.0)
         if (!failed) {
-            val total = (watchMs + bufferMs).toDouble()
-            val events = (buffers + freezes + drops).toDouble()
             val hasWatch = s.watchMs > 0
-            fun mixWatch(old: Double, new: Double) = if (!hasWatch) new else old * (1 - WEIGHT) + new * WEIGHT
+            fun mixWatch(old: Double, new: Double) = if (!hasWatch) new else old * (1 - w) + new * w
             s.rebuffer = mixWatch(s.rebuffer, bufferMs / total)
             s.eventsPerHour = mixWatch(s.eventsPerHour, events / (total / 3_600_000.0))
             s.startupMs = mixWatch(s.startupMs, startupMs.toDouble())
         }
         s.watchMs += watchMs
+        if (cleanWatch) s.watchMs = maxOf(s.watchMs, MIN_WATCH_MS)
         s.opens++
         s.lastAt = session.at
         s.sessions.addFirst(session)
