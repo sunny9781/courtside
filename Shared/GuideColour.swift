@@ -49,10 +49,18 @@ enum GuideColour {
         var edge: Color { self == .live ? Color.white.opacity(0.45) : .clear }
     }
 
-    /// A programme's block colour: the sport colour, dulled unless it's on now (3.75: pure-Swift greyscale, no GPU filter).
-    static func shadedHex(_ hex: UInt32, _ t: Timing) -> some View {
-        let shown = Color(hex: t == .ended ? greyHex(hex) : hex)
-        return ZStack { Theme.card; shown.opacity(Theme.backdropActive ? t.strength * 0.62 : t.strength) }
+    /// A programme's block colour: single pre-blended fill (3.87: avoids a 2-layer alpha-composited ZStack on every EPG cell).
+    static func shadedHex(_ hex: UInt32, _ t: Timing) -> Color {
+        let base = t == .ended ? greyHex(hex) : hex
+        let alpha = Theme.backdropActive ? t.strength * 0.62 : t.strength
+        if Theme.backdropActive {
+            return Color(hex: base).opacity(alpha)
+        }
+        // Blend over Theme.card (#181826) in RGB so each EPG cell draws ONE opaque layer instead of two.
+        let r = Double((base >> 16) & 0xFF) * alpha + 0x18 * (1 - alpha)
+        let g = Double((base >> 8) & 0xFF) * alpha + 0x18 * (1 - alpha)
+        let b = Double(base & 0xFF) * alpha + 0x26 * (1 - alpha)
+        return Color(red: r / 255, green: g / 255, blue: b / 255)
     }
 
     /// A programme's block colour: the sport colour, dulled unless it's on now.

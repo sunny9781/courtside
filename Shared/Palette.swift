@@ -1,4 +1,5 @@
 import SwiftUI
+import ImageIO
 
 enum Theme {
     // The "Arena Night" colours (Sunny; same as the Android apps): Apple TV 3.58, iPhone and iPad 3.60, Mac 3.62.
@@ -121,16 +122,19 @@ final class LogoCache {
     private var failed: [URL: Date] = [:]
     private let session: URLSession = {
         let config = URLSessionConfiguration.default
-        config.urlCache = URLCache(memoryCapacity: 4 << 20, diskCapacity: 30 << 20,
+        config.urlCache = URLCache(memoryCapacity: 8 << 20, diskCapacity: 60 << 20,
                                    directory: FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first?
                                        .appendingPathComponent("Courtside/logos", isDirectory: true))
         // A logo doesn't change: use the saved copy without asking the server again.
         config.requestCachePolicy = .returnCacheDataElseLoad
-        config.httpMaximumConnectionsPerHost = 4
+        config.httpMaximumConnectionsPerHost = 6
         return URLSession(configuration: config)
     }()
 
-    init() { memory.countLimit = 400 }
+    init() {
+        memory.countLimit = 600
+        memory.totalCostLimit = 60 << 20
+    }
 
     func cached(_ url: URL) -> LogoPlatformImage? { memory.object(forKey: url as NSURL) }
     func hasFailed(_ url: URL) -> Bool {
@@ -138,20 +142,50 @@ final class LogoCache {
         return Date().timeIntervalSince(at) < 300
     }
 
-    func load(_ url: URL) async -> LogoPlatformImage? {
+    /// 3.87: downloads, downsamples, and pre-decodes images OFF the main thread (ImageIO thumbnail) so fast
+    /// scrolling on Apple TV never stalls the main UI thread decoding oversized PNG/JPEG logos or posters.
+    nonisolated private static func decodeDownsampled(_ data: Data, maxPixelSize: Int) -> LogoPlatformImage? {
+        let opts: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceShouldCacheImmediately: true,
+            kCGImageSourceThumbnailMaxPixelSize: maxPixelSize
+        ]
+        if let src = CGImageSourceCreateWithData(data as CFData, nil),
+           let cg = CGImageSourceCreateThumbnailAtIndex(src, 0, opts as CFDictionary) {
+            #if canImport(UIKit)
+            return UIImage(cgImage: cg)
+            #else
+            return NSImage(cgImage: cg, size: NSSize(width: cg.width, height: cg.height))
+            #endif
+        }
+        return LogoPlatformImage(data: data)
+    }
+
+    func load(_ url: URL, maxPixelSize: Int = 160) async -> LogoPlatformImage? {
         if let image = cached(url) { return image }
         if hasFailed(url) { return nil }
         if let task = loading[url] { return await task.value }
         let session = self.session
-        let task = Task<LogoPlatformImage?, Never> {
+        let task = Task.detached(priority: .utility) { () -> LogoPlatformImage? in
             guard let (data, response) = try? await session.data(from: url),
                   (response as? HTTPURLResponse)?.statusCode ?? 200 < 400 else { return nil }
-            return LogoPlatformImage(data: data)
+            return Self.decodeDownsampled(data, maxPixelSize: maxPixelSize)
         }
         loading[url] = task
         let image = await task.value
         loading[url] = nil
-        if let image { memory.setObject(image, forKey: url as NSURL); failed[url] = nil } else { failed[url] = Date() }
+        if let image {
+            #if canImport(UIKit)
+            let cost = Int(image.size.width * image.size.height * 4)
+            #else
+            let cost = Int(image.size.width * image.size.height * 4)
+            #endif
+            memory.setObject(image, forKey: url as NSURL, cost: cost)
+            failed[url] = nil
+        } else {
+            failed[url] = Date()
+        }
         return image
     }
 }

@@ -75,6 +75,10 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.87", date: "2026-12-12", time: "11:46", title: "Snappier scrolling across Apple TV", changes: [
+            Change(text: "Channel logos, team logos, and movie/TV show posters now download, shrink, and decode in the background with memory and disk caching so scrolling stays smooth.", apps: all),
+            Change(text: "Isolated focus state in Live TV and Movies/TV Shows, made Sports score cards skip unnecessary redraws, and simplified Live TV guide cells for snappier scrolling on Apple TV.", apps: tv),
+        ], titleApps: tv),
         Release(version: "3.86", date: "2026-12-12", time: "11:40", title: "No late display flicker & smooth EPG category focus on Apple TV", changes: [
             Change(text: "Apple TV now matches frame rate and HDR the instant a stream's video format is read during loading (removing the 2-second delay that caused a second black flicker after playback had already started).", apps: tv),
             Change(text: "Fixed the Live TV category selector briefly jumping up to the Filter bar while browsing or opening category folders on Apple TV.", apps: tv),

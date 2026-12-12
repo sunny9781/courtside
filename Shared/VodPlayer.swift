@@ -652,40 +652,41 @@ struct VodProgressLine: View {
 }
 
 /// A poster with a fallback when there's none (or it doesn't load), and a progress line when you've started it.
+/// 3.87: uses LogoCache (background downsampled + memory/disk cached) instead of uncached AsyncImage, and drops
+/// GeometryReader from the progress bar so Movies & TV Shows grids scroll smoothly at 60 fps.
 struct VodPoster: View {
     let item: VodItem
     var progress: Double? = nil
     var corner: CGFloat = 10
+    @State private var image: LogoPlatformImage?
 
     var body: some View {
+        let shown = image ?? item.posterURL.flatMap { LogoCache.shared.cached($0) }
         ZStack(alignment: .bottom) {
             RoundedRectangle(cornerRadius: corner).fill(Theme.card)
-            if let url = item.posterURL {
-                AsyncImage(url: url) { phase in
-                    if let image = phase.image {
-                        image.resizable().aspectRatio(contentMode: .fill)
-                    } else {
-                        placeholder
-                    }
-                }
+            if let shown {
+                #if canImport(UIKit)
+                Image(uiImage: shown).resizable().aspectRatio(contentMode: .fill)
+                #else
+                Image(nsImage: shown).resizable().aspectRatio(contentMode: .fill)
+                #endif
             } else {
                 placeholder
             }
             if let progress, progress > 0 {
-                GeometryReader { g in
-                    VStack {
-                        Spacer()
-                        ZStack(alignment: .leading) {
-                            Rectangle().fill(Color.black.opacity(0.6))
-                            Rectangle().fill(Theme.accent).frame(width: g.size.width * progress)
-                        }
-                        .frame(height: 5)
-                    }
+                ZStack(alignment: .leading) {
+                    Rectangle().fill(Color.black.opacity(0.6))
+                    Rectangle().fill(Theme.accent).scaleEffect(x: min(max(progress, 0), 1), y: 1, anchor: .leading)
                 }
+                .frame(height: 5)
             }
         }
         .aspectRatio(2 / 3, contentMode: .fit)
         .clipShape(RoundedRectangle(cornerRadius: corner))
+        .task(id: item.posterURL) {
+            guard image == nil, let url = item.posterURL else { return }
+            if let found = await LogoCache.shared.load(url, maxPixelSize: 420) { image = found }
+        }
     }
 
     private var placeholder: some View {

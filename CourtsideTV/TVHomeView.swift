@@ -483,16 +483,18 @@ struct TVGamesPane: View {
     }
 
     private func cardButton(_ game: Game) -> some View {
-        Button {
+        let main = model.homeDay == 0 ? model.mainStreams(game.id) : []
+        return Button {
             // A later day's game only says when it starts (its streams come on the day).
             if model.homeDay > 0 { model.notice = model.laterNotice(game) } else { nav.lockRail(); nav.homePath.append(game.id) }
         } label: {
-            TVScoreCard(game: game)
+            TVScoreCard(game: game, streamCount: main.count, has4K: main.contains(where: \.is4K), isLaterDay: model.homeDay > 0)
+                .equatable()
         }
         .buttonStyle(TVCardButtonStyle())
         // Hold select (2.30): this game's best stream beside the one playing.
         .contextMenu {
-            if multiviewOn && model.pinned != nil && model.homeDay == 0 && !model.mainStreams(game.id).isEmpty {
+            if multiviewOn && model.pinned != nil && model.homeDay == 0 && !main.isEmpty {
                 Button("Watch alongside", systemImage: "rectangle.split.2x1") {
                     TVMultiview.shared.watchAlongside(nil, game: game, model: model)
                 }
@@ -830,14 +832,21 @@ struct TVFirstGameKey: PreferenceKey {
 
 /// A game as a score card: when (or the live clock), its 4K tag and number of streams, then each team with its logo
 /// and score. Upcoming games are dimmer, so live games stand out.
-struct TVScoreCard: View {
-    @EnvironmentObject var model: AppModel
+/// 3.87: Equatable & no @EnvironmentObject so score cards skip redraws on unrelated AppModel updates and don't
+/// recompute mainStreams() on every focus move.
+struct TVScoreCard: View, Equatable {
     @Environment(\.isFocused) private var focused
     let game: Game
+    let streamCount: Int
+    let has4K: Bool
+    let isLaterDay: Bool
     static let minWidth: CGFloat = 400
 
+    static func == (a: Self, b: Self) -> Bool {
+        a.game == b.game && a.streamCount == b.streamCount && a.has4K == b.has4K && a.isLaterDay == b.isLaterDay
+    }
+
     var body: some View {
-        let main = model.mainStreams(game.id)
         let text: Color = focused ? Theme.bg : game.nameColor   // finished: grey (2.82)
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
@@ -846,14 +855,14 @@ struct TVScoreCard: View {
                     .foregroundStyle(focused ? Theme.bg : (game.state == .live ? Theme.accent : Theme.muted))
                     .lineLimit(1)
                 Spacer(minLength: 6)
-                if main.contains(where: \.is4K) { TVBadge(text: "4K", fill: Theme.accent, color: Theme.onAccent) }
+                if has4K { TVBadge(text: "4K", fill: Theme.accent, color: Theme.onAccent) }
                 // A later day (3.64): no streams yet, so no count.
-                if model.homeDay == 0 {
-                    Text(main.isEmpty ? "None" : "\(main.count)")
+                if !isLaterDay {
+                    Text(streamCount == 0 ? "None" : "\(streamCount)")
                         .font(.system(size: 19, weight: .semibold))
-                        .foregroundStyle(main.isEmpty && !focused ? Theme.danger : (focused ? Theme.bg : Theme.muted))
+                        .foregroundStyle(streamCount == 0 && !focused ? Theme.danger : (focused ? Theme.bg : Theme.muted))
                 }
-                if model.homeDay == 0 && !main.isEmpty {
+                if !isLaterDay && streamCount > 0 {
                     Image(systemName: "play.tv").font(.system(size: 17)).foregroundStyle(focused ? Theme.bg : Theme.muted)
                 }
             }
@@ -882,14 +891,12 @@ struct TVScoreCard: View {
                     .font(.system(size: 24, weight: .semibold))
                     .foregroundStyle(text)
                     .lineLimit(2)
-                    .fixedSize(horizontal: false, vertical: true)
                     .minimumScaleFactor(0.8)
                 if longScore {
                     Text(team.score)
                         .font(.system(size: 20, weight: .bold).monospacedDigit())
                         .foregroundStyle(focused ? Theme.bg : game.scoreColor(team))
                         .lineLimit(2)
-                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
             Spacer(minLength: 8)
