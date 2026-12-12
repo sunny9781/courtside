@@ -31,17 +31,14 @@ import java.text.DateFormat
 import java.util.Date
 
 private enum class Section(val title: String, val icon: ImageVector) {
-    ACCOUNT("Account", Icons.Filled.AccountCircle),
-    /** How streams play: switching, frame rate, format, buffer. */
+    /** How streams play: background player, clutch alert, multiview, frame rate, format, buffer. */
     PLAYBACK("Playback", Icons.Filled.PlayCircle),
-    /** Channels and guide, updates. */
-    GENERAL("General", Icons.Filled.Tune),
-    /** Movies & Shows (3.1): only when the account has films or series. */
-    MOVIES("Movies & Shows", Icons.Filled.Movie),
     /** Hidden sports, categories, groups and channels (hold the select button on one to hide it). */
     HIDDEN("Hidden", Icons.Filled.VisibilityOff),
     /** Shortcuts that aren't obvious (hold Back, scrubbing the EPG…). */
     TIPS("Tips", Icons.Filled.Lightbulb),
+    /** 3.84: Account moved after Tips; holds saved accounts and Channels & Guide refresh. */
+    ACCOUNT("Account", Icons.Filled.AccountCircle),
     CHANGELOG("Changelog", Icons.Filled.AutoAwesome)
 }
 
@@ -49,7 +46,7 @@ private enum class Section(val title: String, val icon: ImageVector) {
 @Composable
 fun SettingsScreen(model: AppModel) {
     // Kept in the model: coming back from another tab lands on the section you were in.
-    val section = Section.entries.firstOrNull { it.name == model.settingsSection } ?: Section.ACCOUNT
+    val section = Section.entries.firstOrNull { it.name == model.settingsSection } ?: Section.PLAYBACK
     val side = remember { FocusTargets() }
     val settle = rememberSettle()
     // Back from a setting: its section on the left.
@@ -62,7 +59,7 @@ fun SettingsScreen(model: AppModel) {
             .leftPanel(model).onFocusChanged { model.sideFocused = it.hasFocus }
             .flushOn(settle, androidx.compose.ui.focus.FocusDirection.Right).enterAt { side[section] },
             verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            for (item in Section.entries.filter { (it != Section.MOVIES || model.vod.available) && (!BuildConfig.PLAY || it != Section.CHANGELOG) }) {
+            for (item in Section.entries.filter { !BuildConfig.PLAY || it != Section.CHANGELOG }) {
                 TvButton(onClick = { settle.now { model.settingsSection = item.name } }, selected = section == item,
                     onFocus = { if (model.settingsSection != item.name) settle.later { model.settingsSection = item.name } else settle.cancel() },
                     modifier = Modifier.fillMaxWidth().tracked(side, item)) { focused ->
@@ -88,18 +85,10 @@ fun SettingsScreen(model: AppModel) {
             Column(pane.verticalScroll(scroll)
                 .padding(top = 8.dp, bottom = 8.dp + barInset(model)), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 when (section) {
-                    Section.ACCOUNT -> Account(model)
                     Section.PLAYBACK -> PlaybackSection(model)
-                    Section.GENERAL -> {
-                        SettingsPanel("Updates & Refresh", isTop = true) { Updates(model) }
-                        SettingsPanel("Diagnostics") {
-                            ConnectionLog()
-                            LastCrash()
-                        }
-                    }
-                    Section.MOVIES -> MoviesSection(model)
                     Section.HIDDEN -> Hidden(model)
                     Section.TIPS -> TipsSection()
+                    Section.ACCOUNT -> Account(model)
                     Section.CHANGELOG -> Unit
                 }
             }
@@ -159,6 +148,20 @@ private fun Account(model: AppModel) {
         }
     }
     Action("Add account", "Save another Xtream Codes login, M3U playlist or Stalker portal. Only one account is on at a time.") { model.addingAccount = true }
+    SettingsPanel("Channels & Guide") {
+        Action("Refresh now", (model.updatedAt?.let { "Last downloaded ${DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(it))}. " } ?: "") +
+            "Channels update automatically every 6 hours, and the TV guide updates as needed. Scores update every minute.",
+            value = if (model.refreshWaiting) "After this stream" else if (model.loading || model.guideLoading) "Refreshing…" else null) { model.refresh(force = true) }
+    }
+    if (BuildConfig.PLAY) {
+        SettingsPanel("About") {
+            Info("Version", "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
+            Info("Privacy policy", PlayInfo.PRIVACY)
+            Info("Support", PlayInfo.SUPPORT)
+            Label("TipoffTV is a media player only. It doesn't provide, host or sell any channels or content: it plays the source you sign in with, from a provider you already have.", size = 11.sp, color = Theme.muted, maxLines = 4,
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))
+        }
+    }
 }
 
 /** 3.72: scrolls the Settings pane all the way to the top when the top panel's first item is focused. */
@@ -224,9 +227,10 @@ private fun SettingsPanel(title: String, isTop: Boolean = false, content: @Compo
 private fun PlaybackSection(model: AppModel) {
     val s = model.settings
     SettingsPanel("Viewing", isTop = true) {
-        Toggle("Transparent player by default", "On (default): pressing Back from full screen opens the transparent player, and holding Back shrinks to the corner player. Off: pressing Back shrinks to the corner player, and holding Back opens the transparent player.",
+        Toggle("Background player", "On: Transparent player. Off: Corner player. Hold Back in full screen to switch to the other mode.",
             s.backdropBrowse) { s.backdropBrowse = it; if (model.pinned != null) model.backdropSession = it }
-        Toggle("Switch to the next stream when one stalls", "USA and Canada streams are tried first.", s.autoSwitch) { s.autoSwitch = it }
+    }
+    SettingsPanel("Clutch Alert") {
         Toggle("Clutch Alert", "While you watch, a small banner when another game in a favourite sport (NBA and NFL if you have none) is close near the end. Press OK in full screen to switch to it.",
             s.clutchAlert) { s.clutchAlert = it }
     }
@@ -248,23 +252,12 @@ private fun PlaybackSection(model: AppModel) {
             val list = listOf(1000, 2000, 3000, 5000)
             s.bufferMs = list[(list.indexOf(s.bufferMs) + 1) % list.size]
         }
+        ConnectionLog()
+        LastCrash()
     }
 }
 
 /** What used a connection to the provider, newest first: to see what caused 2/2 when only one thing plays. */
-/** Movies & Shows (3.1): the tab itself, Continue watching and the saved lists. */
-@Composable
-private fun MoviesSection(model: AppModel) {
-    val s = model.settings
-    SettingsPanel("Movies & Shows", isTop = true) {
-        Toggle("Show Movies & Shows", "Your provider's films and series, in two tabs of their own (Movies, TV Shows) beside Live TV.", s.vodTab) { s.vodTab = it }
-        var cleared by remember { mutableStateOf(false) }
-        Action(if (cleared) "Cleared" else "Clear Continue watching", "Forgets where you stopped in every film and episode on this device.") {
-            model.vod.progress.clear(); cleared = true
-        }
-        Action("Refresh the movie and series lists", "They're kept for a day; this downloads them again now.") { model.vod.clearCache() }
-    }
-}
 
 @Composable
 private fun ConnectionLog() {
@@ -280,36 +273,27 @@ private fun ConnectionLog() {
 }
 
 @Composable
-private fun Updates(model: AppModel) {
+private fun VersionAndUpdates() {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val s = model.settings
-    Action("Refresh now", (model.updatedAt?.let { "Last downloaded ${DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(it))}. " } ?: "") +
-        "Channels and guide download at 3 PM, 9 PM, 3 AM and 9 AM. Scores update every minute.",
-        value = if (model.refreshWaiting) "After this stream" else if (model.loading || model.guideLoading) "Refreshing…" else null) { model.refresh(force = true) }
-    val ready = Updater.readyVersion
-    // TipoffTV: Google Play installs the updates, so no update buttons.
-    if (BuildConfig.PLAY) Unit
-    else if (ready != null) {
-        Action("Install version $ready", "Already downloaded. Android's own screen asks you to confirm the install.") { Updater.installNow(context) }
-    } else if (Updater.downloading != null) {
-        Action("Downloading version ${Updater.downloading}", null,
-            value = Updater.downloadProgress?.let { "${(it * 100).toInt()}%" } ?: "…") { }
-    } else if (Updater.availableVersion != null) {
-        Action("Download version ${Updater.availableVersion}", "Then Install update installs it.") {
-            scope.launch { Updater.check(context, userInitiated = true, download = true) }
+    SettingsPanel("Version") {
+        Info("Current version", "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
+        val ready = Updater.readyVersion
+        if (BuildConfig.PLAY) Unit
+        else if (ready != null) {
+            Action("Install version $ready", "Already downloaded. Android's own screen asks you to confirm the install.") { Updater.installNow(context) }
+        } else if (Updater.downloading != null) {
+            Action("Downloading version ${Updater.downloading}", null,
+                value = Updater.downloadProgress?.let { "${(it * 100).toInt()}%" } ?: "…") { }
+        } else if (Updater.availableVersion != null) {
+            Action("Download version ${Updater.availableVersion}", "Then Install update installs it.") {
+                scope.launch { Updater.check(context, userInitiated = true, download = true) }
+            }
+        } else {
+            Action("Check for updates", Updater.status ?: Updater.message ?: "Courtside checks by itself every time it opens.",
+                value = if (Updater.checking) "Checking…" else null) { scope.launch { Updater.check(context, userInitiated = true, download = false) } }
         }
-    } else {
-        Action("Check for updates", Updater.status ?: Updater.message ?: "Courtside checks by itself every time it opens.",
-            value = if (Updater.checking) "Checking…" else null) { scope.launch { Updater.check(context, userInitiated = true, download = false) } }
     }
-    Info("Version", "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
-    if (BuildConfig.PLAY) {
-        Info("Privacy policy", PlayInfo.PRIVACY)
-        Info("Support", PlayInfo.SUPPORT)
-    }
-    if (BuildConfig.PLAY) Label("TipoffTV is a media player only. It doesn't provide, host or sell any channels or content: it plays the source you sign in with, from a provider you already have.", size = 11.sp, color = Theme.muted, maxLines = 4,
-        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))
 }
 
 @Composable
@@ -318,6 +302,7 @@ private fun Changelog(model: AppModel, modifier: Modifier) {
     var openIds by remember { mutableStateOf(model.whatsNew.take(1).map { it.version }.toSet()) }
     LazyColumn(modifier, contentPadding = PaddingValues(top = 8.dp, bottom = 8.dp + barInset(model)),
         verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        item(key = "version-header") { VersionAndUpdates() }
         itemsIndexed(model.whatsNew, key = { _, r -> r.version }) { i, r ->
             val open = r.version in openIds
             TvButton(onClick = { openIds = if (open) openIds - r.version else openIds + r.version }, modifier = Modifier.fillMaxWidth()) { focused ->

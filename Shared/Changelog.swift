@@ -63,18 +63,27 @@ enum Changelog {
     private static let iosAndroid: Set<App> = [.ios, .android]
     private static let everywhere: Set<App> = [.mac, .tv, .ios, .android]
 
-    /// The releases with changes for this app, each holding only this app's changes.
+    /// The most recent 25 releases with changes for this app, each holding only this app's changes (3.84).
     static var forThisApp: [Release] {
         let app = App.current
-        return releases.compactMap { r in
+        return Array(releases.compactMap { r in
             let mine = r.changes.filter { $0.apps.contains(app) }
             // A release that also changed other apps: its title may be about them, so it isn't shown here.
             let title = (r.titleApps?.contains(app) ?? (mine.count == r.changes.count)) ? r.title : ""
             return mine.isEmpty ? nil : Release(version: r.version, date: r.date, time: r.time, title: title, changes: mine)
-        }
+        }.prefix(25))
     }
 
     static let releases: [Release] = [
+        Release(version: "3.84", date: "2026-12-12", time: "09:20", title: "Transparent player fixes, streamlined Settings & smarter reliability dots", changes: [
+            Change(text: "Fixed picking another channel while in transparent player mode on Apple TV so the background stream immediately switches to the new feed.", apps: tv),
+            Change(text: "Made the bottom stream info banner completely transparent in transparent player mode.", apps: tvAndroid),
+            Change(text: "Kept 3 score cards per row for NCAA and other sports; only Cricket and Fighting expand to 2 wider cards per row.", apps: tvAndroid),
+            Change(text: "Reorganized Settings: removed General and Movies & Shows, moved Account after Tips with Channels & Guide refresh, moved Version to the top of Changelog, renamed Background player (On = Transparent, Off = Corner), put Clutch Alert in its own panel, and removed the auto-switch-on-stall option.", apps: tvAndroid),
+            Change(text: "Movies and TV Shows tabs now appear automatically when your service includes them, with Clear Continue watching, press-and-hold per-title history reset, and Refresh list right inside each screen.", apps: tvAndroid),
+            Change(text: "Capped Changelog to the most recent 25 updates for your device.", apps: everywhere),
+            Change(text: "Reliability dots (red/yellow/green) now recover cleanly to green once a stream plays smoothly for 2+ minutes.", apps: everywhere),
+        ], titleApps: everywhere),
         Release(version: "3.83", date: "2026-12-12", time: "00:48", title: "No HDR double-flicker & rock-solid Play/Pause hold toggle on Apple TV", changes: [
             Change(text: "Removed the early SDR reset when switching channels in transparent/corner mode on Apple TV: switching HDR10 → HLG now switches directly once instead of flickering twice, and HDR10 → HDR10 doesn't flicker at all.", apps: tv),
             Change(text: "Fixed holding Play/Pause in full screen sometimes failing to toggle into the corner/transparent player, and fixed the video occasionally disappearing (audio-only) after toggling back and forth.", apps: tv),

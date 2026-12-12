@@ -32,4 +32,4 @@ for m in re.finditer(r"Release\(version: " + STR + r", date: " + STR + r", time:
             shown = len(changes) == len(every)
         title = unescape(m[4]) if shown else ""
         out.append({"version": m[1], "date": m[2], "time": m[3], "title": title, "changes": changes})
-json.dump(out, sys.stdout, ensure_ascii=False, indent=1)
+json.dump(out[:25], sys.stdout, ensure_ascii=False, indent=1)

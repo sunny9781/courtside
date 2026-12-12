@@ -617,9 +617,32 @@ final class VodStore: ObservableObject {
         return play.next[i + 1].0
     }
 
-    /// Settings › Movies & Shows › Clear Continue watching.
-    func clearProgress() {
-        spots = [:]; recent = []; writeProgress()
+    /// Clear Continue watching for everything, or for one tab (Movies or TV Shows, 3.84).
+    func clearProgress(for kind: VodKind? = nil) {
+        guard let kind else { spots = [:]; recent = []; writeProgress(); return }
+        let prefix = kind == .movie ? "MOVIE:" : "SERIES:"
+        let epPrefix = kind == .series ? "EP:" : ""
+        recent = recent.filter { $0.item.kind != kind }
+        spots = spots.filter { key, _ in
+            if key.hasPrefix(prefix) { return false }
+            if !epPrefix.isEmpty && key.hasPrefix(epPrefix) { return false }
+            return true
+        }
+        writeProgress()
+    }
+
+    /// 3.84: remove a single movie or show from Continue watching and reset its saved spot.
+    func removeProgress(for item: VodItem) {
+        let epIDs = recent.filter { $0.item.key == item.key }.compactMap(\.episodeID)
+        recent = recent.filter { $0.item.key != item.key }
+        var all = spots
+        all.removeValue(forKey: item.key)
+        for epID in epIDs { all.removeValue(forKey: "EP:\(epID)") }
+        if let seasons = details[item.key]?.seasons {
+            for ep in seasons.flatMap(\.episodes) { all.removeValue(forKey: ep.key) }
+        }
+        spots = all
+        writeProgress()
     }
 
     private func writeProgress() {

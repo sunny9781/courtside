@@ -65,7 +65,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         }
     }
     /** The Movies & Shows tab is in the rail / tab bar. */
-    val vodTab: Boolean get() = vod.available && settings.vodTab
+    /** 3.84: Movies and TV Shows tabs show automatically whenever the account provides them. */
+    val vodTab: Boolean get() = vod.available
     /** Whether a tab is in the rail / tab bar (Movies and TV Shows each only when the account has them). */
     fun showsTab(t: Tab): Boolean = when (t) {
         Tab.MOVIES -> vodTab && vod.hasMovies
@@ -257,7 +258,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     /** Focus is in a screen's left panel (sports, EPG categories, settings sections, game categories). */
     var sideFocused by mutableStateOf(false)
     /** Settings' section, kept while you visit other tabs (coming back lands where you were). */
-    var settingsSection by mutableStateOf("ACCOUNT")
+    var settingsSection by mutableStateOf("PLAYBACK")
     /**
      * Back moves focus up one level: "side" (from a page to its left panel, onto the selected item) or "tabs" (from a
      * left panel to the tab you're on). Each screen listens and moves focus itself.

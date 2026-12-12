@@ -659,10 +659,10 @@ fun NowPlayingBar(model: AppModel, item: NowPlaying, modifier: Modifier = Modifi
     }
     val now = remember(channel.id, minute, model.guide) { model.currentProgramme(channel) }
     val title = model.playerTitle(item)
-    // 3.72: sits below the page container (not over it) with a clean divider and translucent fill in backdrop mode.
-    val barBg = if (Theme.backdropActive) Color(0xFF07080D).copy(alpha = 0.58f) else Theme.bg
+    // 3.72/3.84: completely transparent in backdrop mode so only text, badges and progress show over the video.
+    val barBg = if (Theme.backdropActive) Color.Transparent else Theme.bg
     Column(modifier.fillMaxWidth().height(Theme.barHeight).background(barBg)) {
-        Box(Modifier.fillMaxWidth().height(1.dp).background(Theme.border))
+        if (!Theme.backdropActive) Box(Modifier.fillMaxWidth().height(1.dp).background(Theme.border))
         Row(Modifier.fillMaxSize().padding(horizontal = Theme.margin), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(9.dp)) {
             Icon(Icons.Filled.GraphicEq, null, tint = Theme.accent, modifier = Modifier.size(13.dp))
@@ -1271,10 +1271,10 @@ private fun GamesPane(model: AppModel, targets: FocusTargets, onOpen: (String) -
         }
     }
     fun LazyListScope.cardRows(games: List<Game>, prefix: String, headed: Boolean = false, first: Boolean = false) {
-        // 3.73: Sports with long team names or long scores (like cricket) use wider 2-card rows so names aren't cut off.
+        // 3.84: Wider 2-card rows only for cricket/fighting or long cricket-style scores; 3 per row for everything else (e.g. NCAA).
         val wide = games.any { g ->
-            g.league.sport == Sport.CRICKET ||
-                listOf(g.away, g.home).any { (it.shortName.ifEmpty { it.name }).length >= 14 || it.hasLongScore }
+            g.league.sport == Sport.CRICKET || g.league.sport == Sport.FIGHTING ||
+                listOf(g.away, g.home).any { it.hasLongScore }
         }
         val rowCols = if (wide) minOf(cols, 2) else cols
         items(games.chunked(rowCols), key = { "$prefix:${it.first().id}" }, contentType = { "cards" }) { row ->

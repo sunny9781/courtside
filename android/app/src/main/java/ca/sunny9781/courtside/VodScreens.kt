@@ -238,6 +238,13 @@ fun MoviesScreen(model: AppModel, kind: VodKind) {
                     model.settings.vodGrouped = !auto
                 }
             }
+            // 3.84: Refresh list lives right inside Movies and TV Shows instead of Settings.
+            item(key = "refresh") {
+                CategoryRow(side, "refresh", Icons.Filled.Refresh, "Refresh list", null, false) {
+                    vod.clearCache()
+                    model.notice = if (kind == VodKind.MOVIE) "Refreshing movies…" else "Refreshing TV shows…"
+                }
+            }
             items(entries, key = { it.key }) { entry ->
                 if (entry is SideEntry.Divider) {
                     Box(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp).height(1.dp).background(Theme.border))
@@ -299,11 +306,48 @@ fun MoviesScreen(model: AppModel, kind: VodKind) {
                     vod.selected == VodStore.SEARCH -> TvSearch(model)
                     vod.selected == VodStore.CONTINUE -> PosterGrid(model, recent.map { it.item }, tv = true,
                         captions = recent.associate { it.item.key to (it.episodeLabel ?: vodClock(it.duration - it.position) + " left") },
-                        progress = recent.associate { it.item.key to it.fraction }) { item ->
+                        progress = recent.associate { it.item.key to it.fraction },
+                        header = {
+                            if (recent.isNotEmpty()) Row(Modifier.fillMaxWidth().padding(bottom = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                                Label("Hold select on a title to reset its watch history.", size = 12.sp, color = Theme.muted)
+                                TvButton(onClick = {
+                                    vod.progress.clear(kind)
+                                    model.notice = if (kind == VodKind.MOVIE) "Cleared movie watch history." else "Cleared TV show watch history."
+                                }) { focused ->
+                                    Row(Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                        Icon(Icons.Filled.DeleteOutline, null, tint = if (focused) Theme.bg else Theme.text, modifier = Modifier.size(16.dp))
+                                        Label("Clear Continue watching", size = 13.sp, weight = FontWeight.SemiBold, color = if (focused) Theme.bg else Theme.text)
+                                    }
+                                }
+                            }
+                        },
+                        onLongClick = { item ->
+                            prompt = HoldPrompt(item.name, listOf(
+                                HoldOption("Reset watch history", Icons.Filled.History) {
+                                    val epKeys = (vod.details[item.key]?.seasons?.flatMap { s -> s.episodes.map { it.key } } ?: emptyList()) +
+                                        recent.filter { it.item.key == item.key }.mapNotNull { it.episodeId?.let { id -> "EP:$id" } }
+                                    vod.progress.remove(item, epKeys)
+                                    model.notice = "Reset watch history for ${item.name}."
+                                }
+                            ))
+                        }) { item ->
                         val r = recent.firstOrNull { it.item.key == item.key }
                         if (item.kind == VodKind.MOVIE && r != null) vod.playMovie(item) else vod.open(item)
                     }
-                    else -> CategoryPosters(model, vod.category(vod.selected), tv = true)
+                    else -> CategoryPosters(model, vod.category(vod.selected), tv = true, onLongClick = { item ->
+                        if (vod.progress.spot(item.key) != null || recent.any { it.item.key == item.key }) {
+                            prompt = HoldPrompt(item.name, listOf(
+                                HoldOption("Reset watch history", Icons.Filled.History) {
+                                    val epKeys = (vod.details[item.key]?.seasons?.flatMap { s -> s.episodes.map { it.key } } ?: emptyList()) +
+                                        recent.filter { it.item.key == item.key }.mapNotNull { it.episodeId?.let { id -> "EP:$id" } }
+                                    vod.progress.remove(item, epKeys)
+                                    model.notice = "Reset watch history for ${item.name}."
+                                }
+                            ))
+                        }
+                    })
                 }
             }
         }
@@ -311,7 +355,7 @@ fun MoviesScreen(model: AppModel, kind: VodKind) {
 }
 
 @Composable
-private fun CategoryPosters(model: AppModel, cat: VodCategory?, tv: Boolean) {
+private fun CategoryPosters(model: AppModel, cat: VodCategory?, tv: Boolean, onLongClick: ((VodItem) -> Unit)? = null) {
     val vod = model.vod
     if (cat == null) {
         Status(vod.error ?: if (vod.categoriesLoading || !vod.categoriesLoaded) null else if (vod.kind == VodKind.MOVIE) "Your provider has no movies." else "Your provider has no TV shows.", loading = vod.categoriesLoading)
@@ -322,7 +366,7 @@ private fun CategoryPosters(model: AppModel, cat: VodCategory?, tv: Boolean) {
     when {
         items == null -> Status(if (cat.key in vod.listLoading) null else vod.error, loading = cat.key in vod.listLoading)
         items.isEmpty() -> Status("Nothing in this category.")
-        else -> PosterGrid(model, items, tv) { vod.open(it) }
+        else -> PosterGrid(model, items, tv, onLongClick = onLongClick) { vod.open(it) }
     }
 }
 
@@ -336,7 +380,8 @@ private fun Status(message: String?, loading: Boolean = false) {
 
 @Composable
 private fun PosterGrid(model: AppModel, items: List<VodItem>, tv: Boolean, captions: Map<String, String> = emptyMap(),
-                       progress: Map<String, Float> = emptyMap(), header: (@Composable () -> Unit)? = null, onClick: (VodItem) -> Unit) {
+                       progress: Map<String, Float> = emptyMap(), header: (@Composable () -> Unit)? = null,
+                       onLongClick: ((VodItem) -> Unit)? = null, onClick: (VodItem) -> Unit) {
     val vod = model.vod
     val targets = remember { FocusTargets() }
     // Back from a page: focus goes back to the poster it was opened from.
@@ -356,14 +401,16 @@ private fun PosterGrid(model: AppModel, items: List<VodItem>, tv: Boolean, capti
         if (header != null) item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) { header() }
         items(items, key = { it.key }) { item ->
             PosterCard(model, item, caption = captions[item.key] ?: item.year, progress = progress[item.key] ?: (model.vod.progress.spot(item.key)
-                ?.takeIf { !it.finished }?.fraction), modifier = Modifier.tracked(targets, item.key)) { onClick(item) }
+                ?.takeIf { !it.finished }?.fraction), modifier = Modifier.tracked(targets, item.key),
+                onLongClick = onLongClick?.let { cb -> { cb(item) } }) { onClick(item) }
         }
     }
 }
 
 @Composable
-private fun PosterCard(model: AppModel, item: VodItem, caption: String?, progress: Float?, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    TvButton(onClick = onClick, modifier = modifier.fillMaxWidth(), shape = RoundedCornerShape(10.dp)) { focused ->
+private fun PosterCard(model: AppModel, item: VodItem, caption: String?, progress: Float?, modifier: Modifier = Modifier,
+                       onLongClick: (() -> Unit)? = null, onClick: () -> Unit) {
+    TvButton(onClick = onClick, onLongClick = onLongClick, modifier = modifier.fillMaxWidth(), shape = RoundedCornerShape(10.dp)) { focused ->
         Column(Modifier.padding(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Poster(model, item, Modifier.fillMaxWidth(), progress)
             Label(item.name, size = 12.sp, weight = FontWeight.SemiBold, maxLines = 2, color = if (focused) Theme.bg else Theme.text)
