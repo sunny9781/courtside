@@ -75,6 +75,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.82", date: "2026-12-12", time: "00:27", title: "Simplified HDR playback setting on Apple TV", changes: [
+            Change(text: "Simplified Settings › Playback › Video & Diagnostics on Apple TV by combining the two HDR player options into one plain-English HDR playback toggle (On by default).", apps: tv),
+        ], titleApps: tv),
         Release(version: "3.81", date: "2026-12-12", time: "00:15", title: "Full-screen history strip at bottom & metrics under resolution chips", changes: [
             Change(text: "Moved the recently watched channel history strip to the bottom of the full-screen overlay, with the playback stats panel directly underneath the resolution/fps chips on the top-right.", apps: tvAndroid),
         ], titleApps: tvAndroid),
