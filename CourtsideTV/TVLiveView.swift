@@ -227,54 +227,57 @@ struct TVLiveView: View {
     // MARK: Categories
 
     private func categoryList(_ currentID: String?) -> some View {
-        ScrollViewReader { proxy in
-        ScrollView(.vertical) {
-            LazyVStack(alignment: .leading, spacing: 4) {
-                // One search for categories and channels; results show on the right.
-                // While something is typed, an X to the right of the box empties it (Back on this list does too).
-                HStack(spacing: 8) {
-                    TextField("Filter", text: $search)
-                        .font(.system(size: 24))
-                        // Done on the keyboard goes to the first result.
-                        .onSubmit {
-                            runSearch()
-                            if let first = hits.first?.channels.first?.id {
-                                Task { @MainActor in
-                                    try? await Task.sleep(for: .milliseconds(150))
-                                    focusedChannel = first
-                                }
+        VStack(alignment: .leading, spacing: 6) {
+            // 3.86: Keep Filter in its own focusSection above the ScrollView so browsing/swapping categories
+            // inside the ScrollView never bounces tvOS focus up to the Filter bar.
+            HStack(spacing: 8) {
+                TextField("Filter", text: $search)
+                    .font(.system(size: 24))
+                    // Done on the keyboard goes to the first result.
+                    .onSubmit {
+                        runSearch()
+                        if let first = hits.first?.channels.first?.id {
+                            Task { @MainActor in
+                                try? await Task.sleep(for: .milliseconds(150))
+                                focusedChannel = first
                             }
                         }
-                        .focused($filterFocused)
-                    if !search.isEmpty {
-                        Button { clearFilter() } label: {
-                            Image(systemName: "xmark")
-                                .font(.system(size: 24, weight: .semibold))
-                                .frame(maxWidth: .infinity)
+                    }
+                    .focused($filterFocused)
+                if !search.isEmpty {
+                    Button { clearFilter() } label: {
+                        Image(systemName: "xmark")
+                            .font(.system(size: 24, weight: .semibold))
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(TVRowButtonStyle())
+                    .frame(width: 84)
+                }
+            }
+            .padding(.top, 20)
+            .focusSection()
+
+            ScrollViewReader { proxy in
+            ScrollView(.vertical) {
+                LazyVStack(alignment: .leading, spacing: 4) {
+                    Button {
+                        grouped.toggle()
+                        path = []
+                    } label: {
+                        HStack(spacing: 14) {
+                            Image(systemName: "square.stack.3d.up")
+                                .font(.system(size: 22))
+                            Text("Group Categories")
+                                .font(.system(size: 22, weight: .medium))
+                            Spacer()
+                            Text(grouped ? "On" : "Off")
+                                .font(.system(size: 21, weight: .semibold))
+                                .opacity(0.75)
                         }
-                        .buttonStyle(TVRowButtonStyle())
-                        .frame(width: 84)
                     }
-                }
-                .id("catTop")
-                .padding(.bottom, 6)
-                Button {
-                    grouped.toggle()
-                    path = []
-                } label: {
-                    HStack(spacing: 14) {
-                        Image(systemName: "square.stack.3d.up")
-                            .font(.system(size: 22))
-                        Text("Group Categories")
-                            .font(.system(size: 22, weight: .medium))
-                        Spacer()
-                        Text(grouped ? "On" : "Off")
-                            .font(.system(size: 21, weight: .semibold))
-                            .opacity(0.75)
-                    }
-                }
-                .buttonStyle(TVRowButtonStyle())
-                .padding(.bottom, 6)
+                    .buttonStyle(TVRowButtonStyle())
+                    .id("catTop")
+                    .padding(.bottom, 6)
 
                 // Favourites first (hold the select button on a category or channel to add or remove one).
                 if path.isEmpty {
@@ -347,16 +350,15 @@ struct TVLiveView: View {
                     }
                 }
             }
-            .padding(.vertical, 20)
+            .padding(.bottom, 20)
         }
         // Use the full width: no Apple TV side insets on top of our own small margin.
         .ignoresSafeArea(.container, edges: .horizontal)
+        .focusSection()
         // Back on the categories inside a group goes up a level; at the top, up to the tabs (TVShell).
         // A typed filter goes first: Back clears it, then works as before.
         .onExitCommand(perform: !search.isEmpty ? { clearFilter() } : path.isEmpty ? nil : { path.removeLast() })
-        // Opening or leaving a group swaps the rows (2.46): the list kept its old scroll position, so a group opened
-        // from far down (Sports › NBA) showed a blank list until you moved. Back to the top, then focus the first
-        // row inside (or, going up, the group you came out of).
+        // Opening or leaving a group swaps the rows (2.46): focus the target immediately (3.86: no 60ms bounce to Filter).
         .onChange(of: nav.guidePath) { old, new in
             proxy.scrollTo("catTop", anchor: .top)
             let target: String?
@@ -368,11 +370,15 @@ struct TVLiveView: View {
             } else {
                 target = nil
             }
-            Task { @MainActor in
-                try? await Task.sleep(for: .milliseconds(60))
-                focusedCategory = target
-                if let target { proxy.scrollTo(target, anchor: .center) }
+            focusedCategory = target
+            if let target {
+                proxy.scrollTo(target, anchor: .center)
+                Task { @MainActor in
+                    try? await Task.sleep(for: .milliseconds(30))
+                    if focusedCategory == nil { focusedCategory = target }
+                }
             }
+        }
         }
         }
     }

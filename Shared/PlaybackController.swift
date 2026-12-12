@@ -212,9 +212,12 @@ final class PlaybackController: ObservableObject {
             self.usesHDRPlayer = self.wantHDR
             self.displayCriteria = nil
             if self.wantHDR {
-                self.hdr.onDisplayCriteria = { [weak self] criteria in
+                self.hdr.onVideoFormat = { [weak self] fps, isHDR, criteria in
                     guard let self, self.usesHDRPlayer else { return }
-                    self.displayCriteria = criteria
+                    // 3.86: set displayCriteria BEFORE frameRate atomically during stream open so the TV switches HDMI
+                    // mode ONCE while loading (never 2+ seconds later after video starts playing).
+                    self.displayCriteria = isHDR ? criteria : nil
+                    if fps > 0 { self.frameRate = fps }
                 }
                 self.hdr.open(playURL, bufferMs: bufferMs, in: self.view)
                 return
@@ -501,7 +504,8 @@ final class PlaybackController: ObservableObject {
         }
         if status == .playing {
             playingPolls += 1
-            if playingPolls >= 4 && frameRate == 0 {
+            // 3.86: KSPlayer's track metadata is safe to read immediately (no 2-second VLC delay).
+            if frameRate == 0 {
                 let fps = hdr.frameRate
                 if fps > 0 { frameRate = fps }
             }

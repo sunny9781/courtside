@@ -75,6 +75,10 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.86", date: "2026-12-12", time: "11:40", title: "No late display flicker & smooth EPG category focus on Apple TV", changes: [
+            Change(text: "Apple TV now matches frame rate and HDR the instant a stream's video format is read during loading (removing the 2-second delay that caused a second black flicker after playback had already started).", apps: tv),
+            Change(text: "Fixed the Live TV category selector briefly jumping up to the Filter bar while browsing or opening category folders on Apple TV.", apps: tv),
+        ], titleApps: tv),
         Release(version: "3.85", date: "2026-12-12", time: "09:53", title: "Transparent Tips panels & cleaner HDR/frame-rate switching", changes: [
             Change(text: "Made Settings › Tips panels transparent (outline-only) in transparent player mode to match the rest of Settings.", apps: tvAndroid),
             Change(text: "Added a brief settle before SDR frame-rate matching on Apple TV so switching to a 4K HDR channel never triggers a double SDR → HDR display switch.", apps: tv),
