@@ -75,6 +75,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.89", date: "2026-12-12", time: "12:58", title: "Readable Live TV guide for short-clip channels", changes: [
+            Change(text: "Channels packed with short clips (like 24/7 music videos) now show a single clean full-width Now & Next card in the Live TV guide instead of dozens of tiny unreadable slivers.", apps: tvAndroid),
+        ], titleApps: tvAndroid),
         Release(version: "3.88", date: "2026-12-12", time: "12:56", title: "Smooth EPG return focus & rock-solid transparent/corner handoff on Apple TV", changes: [
             Change(text: "Fixed the Live TV selector briefly jumping from the category to the channel when pressing Back from full screen on Apple TV.", apps: tv),
             Change(text: "Fixed the video disappearing (neither transparent nor corner player showing) after switching from corner player back to full screen and pressing Back on Apple TV.", apps: tv),
