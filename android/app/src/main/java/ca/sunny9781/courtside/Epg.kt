@@ -907,8 +907,15 @@ internal fun GuideRow(model: AppModel, channel: Channel, playing: Boolean, start
     // 3.63: keyed on this channel's own list, so a guide refresh only re-cuts the rows whose programmes changed.
     val list = model.guide[channel.epgId]
     val programmes = remember(list, start) { list.orEmpty().overlapping(start, end) }
+    // 3.89: channels packed with tiny short clips (e.g. 24/7 music videos, 3–15 min each) collapse into one clean
+    // full-width Now/Next card instead of dozens of unreadable slivers.
+    val dense = remember(programmes) {
+        programmes.size >= 8 && (programmes.sumOf { (it.end - it.start).coerceAtLeast(0L) } / programmes.size) < 20 * 60_000L
+    }
     // 3.66: cache sport colours outside the focus lambda so D-pad Up/Down never re-runs Guide.fill per block.
-    val sportColors = remember(programmes, channel.id, model.games) { programmes.map { Guide.fill(it.title, channel, model.games) } }
+    val sportColors = remember(programmes, channel.id, model.games, dense) {
+        if (dense) emptyList() else programmes.map { Guide.fill(it.title, channel, model.games) }
+    }
     val shape = androidx.compose.foundation.shape.RoundedCornerShape(6.dp)
     val perMs = timelineWidth.value / Guide.SPAN
     TvButton(onClick = onClick, onFocus = onFocus, onLongClick = onLongClick, focusedFill = androidx.compose.ui.graphics.Color.Transparent,
@@ -939,7 +946,51 @@ internal fun GuideRow(model: AppModel, channel: Channel, playing: Boolean, start
                     Box(Modifier.fillMaxSize().background(Theme.card, shape).padding(horizontal = 8.dp), contentAlignment = Alignment.CenterStart) {
                         Label("No guide information", size = 10.sp, color = Theme.muted)
                     }
-                }
+                } else if (dense) {
+                    val idx = programmes.indexOfFirst { it.start <= at && it.end > at }.coerceAtLeast(0)
+                    val p = programmes[idx]
+                    val upNext = programmes.getOrNull(idx + 1)
+                    val isNow = p.start <= now && p.end > now
+                    val ended = p.end <= now
+                    val lit = focused
+                    val sport = remember(p.title, channel.id, model.games) { Guide.fill(p.title, channel, model.games) }
+                    val baseFill = when {
+                        lit -> Theme.text
+                        isNow -> sport
+                        ended -> Guide.greyscale(sport)
+                        else -> androidx.compose.ui.graphics.lerp(Theme.card, sport, 0.32f)
+                    }
+                    val fill = if (Theme.backdropActive && !lit) baseFill.copy(alpha = 0.56f) else baseFill
+                    val sub = when {
+                        lit -> androidx.compose.ui.graphics.Color(0xFF4A4F5C)
+                        isNow -> androidx.compose.ui.graphics.Color.White.copy(alpha = 0.85f)
+                        ended -> Theme.muted
+                        else -> Theme.muted.copy(alpha = 0.8f)
+                    }
+                    val titleColor = when {
+                        lit -> Theme.bg
+                        isNow -> androidx.compose.ui.graphics.Color.White
+                        ended -> Theme.soft.copy(alpha = 0.7f)
+                        else -> Theme.soft.copy(alpha = 0.75f)
+                    }
+                    val edge = when {
+                        lit || (playing && isNow) -> Modifier.border(2.dp, Theme.accent, shape)
+                        isNow -> Modifier.border(1.dp, androidx.compose.ui.graphics.Color.White.copy(alpha = 0.45f), shape)
+                        else -> Modifier
+                    }
+                    val frac = if (isNow) ((now - p.start).toFloat() / (p.end - p.start).coerceAtLeast(1L)).coerceIn(0f, 1f) else 0f
+                    Box(Modifier.fillMaxSize().clip(shape).background(fill).then(edge)) {
+                        if (isNow)
+                            Box(Modifier.fillMaxWidth(frac).fillMaxHeight()
+                                .background(androidx.compose.ui.graphics.Color.Black.copy(alpha = if (lit) 0.07f else 0.22f)))
+                        Column(Modifier.fillMaxHeight().padding(horizontal = 8.dp), verticalArrangement = Arrangement.Center) {
+                            Label("${clockTime(p.start)} – ${clockTime(p.end)}" + if (isNow) "   ${Guide.left(p.end - now)}" else "",
+                                size = 8.sp, color = sub)
+                            Label(p.title, size = 11.sp, weight = FontWeight.Bold, color = titleColor, maxLines = 1)
+                            if (upNext != null) Label("Next: ${upNext.title}", size = 8.sp, color = sub, maxLines = 1)
+                        }
+                    }
+                } else {
                 // Everything laid out, moved along by the scrub (only a translation per frame: no new layout).
                 Box(Modifier.wrapContentWidth(Alignment.Start, unbounded = true).requiredWidth(timelineWidth * (span.toFloat() / Guide.SPAN))
                     .fillMaxHeight().then(if (slideMs != null) Modifier.graphicsLayer { translationX = -(slideMs() * perMs).dp.toPx() } else Modifier)) {
@@ -998,6 +1049,7 @@ internal fun GuideRow(model: AppModel, channel: Channel, playing: Boolean, start
                 }
                 if (now in start..end)
                     Box(Modifier.offset(x = ((now - start) * perMs).dp - 1.dp).width(2.dp).fillMaxHeight().background(Theme.accent))
+                }
                 }
             }
         }

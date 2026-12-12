@@ -933,6 +933,10 @@ struct TVGuideRow: View, Equatable {
     var body: some View {
         let end = start.addingTimeInterval(TVGuide.span)
         let programmes = Array((model.guide[channel.epgID] ?? []).overlapping(start, end))
+        // 3.89: channels packed with tiny short clips (e.g. 24/7 music videos, 3–15 min each) collapse into one clean
+        // full-width Now/Next card instead of dozens of unreadable 15-pixel slivers.
+        let dense = programmes.count >= 8 &&
+            (programmes.reduce(0.0) { $0 + $1.end.timeIntervalSince($1.start) } / Double(programmes.count)) < 1200
         let perSecond = timelineWidth / TVGuide.span
         HStack(spacing: TVGuide.gap) {
             tile
@@ -944,16 +948,19 @@ struct TVGuideRow: View, Equatable {
                         .padding(.horizontal, 16)
                         .frame(width: timelineWidth, height: TVGuide.rowHeight, alignment: .leading)
                         .background(RoundedRectangle(cornerRadius: 10).fill(Theme.card))
-                }
-                ForEach(programmes, id: \.self) { p in
-                    cell(p, perSecond: perSecond, height: TVGuide.rowHeight)
-                }
-                // The current time, when it's in view (not once scrubbed later, 2.91).
-                if now >= start && now <= end {
-                    Rectangle()
-                        .fill(Theme.accent)
-                        .frame(width: 3, height: TVGuide.rowHeight)
-                        .offset(x: now.timeIntervalSince(start) * perSecond - 1)
+                } else if dense {
+                    denseCell(programmes: programmes, height: TVGuide.rowHeight)
+                } else {
+                    ForEach(programmes, id: \.self) { p in
+                        cell(p, perSecond: perSecond, height: TVGuide.rowHeight)
+                    }
+                    // The current time, when it's in view (not once scrubbed later, 2.91).
+                    if now >= start && now <= end {
+                        Rectangle()
+                            .fill(Theme.accent)
+                            .frame(width: 3, height: TVGuide.rowHeight)
+                            .offset(x: now.timeIntervalSince(start) * perSecond - 1)
+                    }
                 }
             }
             .frame(width: timelineWidth, height: TVGuide.rowHeight, alignment: .topLeading)
@@ -987,6 +994,50 @@ struct TVGuideRow: View, Equatable {
         .background(RoundedRectangle(cornerRadius: 10).fill(focused ? Theme.text : Theme.card))
         // What's playing: an orange outline on its channel and the show on now (2.21, like Android; no speaker icon).
         .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(playing ? Theme.accent : .clear, lineWidth: 3))
+    }
+
+    /// 3.89: One full-width readable card for short-clip channels (e.g. 24/7 music videos) showing Now + Next.
+    @ViewBuilder
+    private func denseCell(programmes: [Programme], height: CGFloat) -> some View {
+        let at = max(now, start)
+        let idx = programmes.firstIndex { $0.start <= at && $0.end > at } ?? 0
+        let p = programmes[idx]
+        let upNext = idx + 1 < programmes.count ? programmes[idx + 1] : nil
+        let isNow = p.start <= now && p.end > now
+        let lit = focused
+        let colourHex = GuideColour.fillHex(title: p.title, channel: channel, games: model.games)
+        let timing = GuideColour.Timing(p, now: now)
+        let sub = lit ? Color(hex: 0x4A4F5C) : timing.detail
+        let frac = isNow ? min(max(now.timeIntervalSince(p.start) / max(p.end.timeIntervalSince(p.start), 1), 0), 1) : 0
+        ZStack(alignment: .leading) {
+            if lit { RoundedRectangle(cornerRadius: 10).fill(Theme.text) } else { GuideColour.shadedHex(colourHex, timing) }
+            if isNow { Rectangle().fill(Color.black.opacity(lit ? 0.07 : 0.22)).frame(width: timelineWidth * frac) }
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: 12) {
+                    Text("\(TVGuide.time(p.start)) – \(TVGuide.time(p.end))")
+                    if isNow { Text(TVGuide.left(p.end.timeIntervalSince(now))) }
+                }
+                .font(.system(size: 16))
+                .foregroundStyle(sub)
+                .lineLimit(1)
+                Text(p.title)
+                    .font(.system(size: 21, weight: .bold))
+                    .foregroundStyle(lit ? Theme.bg : timing.title)
+                    .lineLimit(1)
+                if let upNext {
+                    Text("Next: \(upNext.title)")
+                        .font(.system(size: 16))
+                        .foregroundStyle(sub)
+                        .lineLimit(1)
+                }
+            }
+            .padding(.horizontal, 14)
+            .frame(maxHeight: .infinity, alignment: .center)
+        }
+        .frame(width: timelineWidth, height: height, alignment: .leading)
+        .clipShape(RoundedRectangle(cornerRadius: 10))
+        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(lit || (playing && isNow) ? Theme.accent : timing.edge,
+                                                                 lineWidth: lit ? 4 : (playing && isNow) ? 3 : 1.5))
     }
 
     @ViewBuilder
