@@ -46,14 +46,6 @@ struct TVPlayerView: View {
 
             statusOverlay
 
-            // 2.83/3.71: compact semi-transparent playback stats readout in bottom-right (opposite the flipped top bar).
-            if statsOverlay && showDetails {
-                LiveStatsBox(stats: controller.live, scale: 1.25)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
-                    .padding(.bottom, 40)
-                    .padding(.trailing, 50)
-            }
-
             // 3.16: hold select on a recently watched stream in the strip: watch it alongside this one.
             TVPlayPauseHold(action: holdInStrip, pressType: .select)
                 .frame(width: 0, height: 0)
@@ -70,12 +62,19 @@ struct TVPlayerView: View {
                 .frame(width: 0, height: 0)
 
             // 3.71 (Sunny): flipped to the top so game scorebugs at the bottom stay unobstructed — channel info at
-            // the very top, recently watched strip directly underneath it.
+            // the very top, recently watched strip directly underneath it, and playback stats tucked top-right below (3.80).
             VStack(spacing: 0) {
                 infoBar
                     .opacity(showInfo || showDetails ? 1 : 0)
                 if showDetails {
                     recentStrip
+                        .transition(.opacity)
+                }
+                if statsOverlay && showDetails {
+                    LiveStatsBox(stats: controller.live, scale: 1.55)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                        .padding(.top, 18)
+                        .padding(.trailing, 70)
                         .transition(.opacity)
                 }
             }
@@ -178,7 +177,9 @@ struct TVPlayerView: View {
         .onDisappear {
             hideTask?.cancel()
             flipTask?.cancel()
-            DisplayMatcher.leaveFullScreen()
+            // 3.80: keep HDR active while the stream keeps playing in corner/transparent mode so switching back and
+            // forth doesn't flicker the TV. Only reset when nothing is playing.
+            if model.pinned == nil { DisplayMatcher.reset() }
         }
     }
 
@@ -509,14 +510,16 @@ enum DisplayMatcher {
 
     /// The frame rate the TV was last switched to (0 = not switched).
     private static var lastRate: Double = 0
-    /// The HDR player switched the TV to HDR: switch back when leaving full screen.
-    private static var hdrApplied = false
+    /// The HDR player switched the TV to HDR: kept active while that stream plays in corner/transparent mode (3.80),
+    /// reset when playback stops or switches to a non-HDR channel.
+    private(set) static var hdrApplied = false
 
     static func match(frameRate fps: Double, height label: String) {
         guard fps > 0, let manager, manager.isDisplayCriteriaMatchingEnabled else { return }
         // 2.61: 59.94 and 60 (29.97 and 30, 23.976 and 24) count as the same, so flipping between them doesn't
-        // make the TV go black for a difference nobody can see.
-        if lastRate > 0, abs(fps / lastRate - 1) < 0.002 { return }
+        // make the TV go black for a difference nobody can see. (3.80: still switch when coming from an HDR stream.)
+        if !hdrApplied, lastRate > 0, abs(fps / lastRate - 1) < 0.002 { return }
+        hdrApplied = false
         lastRate = fps
         let size: (Int32, Int32) = label == "4K" ? (3840, 2160) : (label == "720p" ? (1280, 720) : (1920, 1080))
         var format: CMVideoFormatDescription?

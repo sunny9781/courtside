@@ -862,8 +862,6 @@ fun FullScreenPlayer(model: AppModel, item: NowPlaying) {
                 else -> {}
             }
         }
-        // 2.83/3.71: compact semi-transparent playback stats readout in bottom-right (opposite the flipped top bar).
-        if (model.settings.statsOverlay && showDetails) LiveStatsBox(Modifier.align(Alignment.BottomEnd).padding(bottom = 24.dp, end = 30.dp), scale = 1.0f)
         flip?.let {
             Box(Modifier.align(Alignment.BottomCenter).padding(bottom = 30.dp).clip(RoundedCornerShape(20.dp))
                 .background(Color.Black.copy(alpha = 0.75f)).padding(horizontal = 16.dp, vertical = 9.dp)) {
@@ -920,6 +918,12 @@ fun FullScreenPlayer(model: AppModel, item: NowPlaying) {
                         RecentCard(model, r, picked = i == picked, width = 190.dp)
                     }
                 }
+            }
+        }
+        // 2.83/3.80: semi-transparent playback stats readout tucked top-right under the resolution/fps chips & recent strip.
+        if (model.settings.statsOverlay && showDetails) {
+            Box(Modifier.fillMaxWidth().padding(top = 12.dp, end = 40.dp), contentAlignment = Alignment.TopEnd) {
+                LiveStatsBox(scale = 1.25f)
             }
         }
         }
