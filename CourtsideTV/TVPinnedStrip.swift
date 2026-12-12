@@ -22,7 +22,8 @@ struct TVPinnedStrip: View {
         } label: {
             ZStack {
                 Color.black
-                if model.nowPlaying == nil && !multiview.active && !DemoData.isOn {
+                // 3.88: also check !model.backdropSession so a corner strip tearing down never steals the video view from transparent mode.
+                if model.nowPlaying == nil && !model.backdropSession && !multiview.active && !DemoData.isOn {
                     TVVideoSurface(view: controller.view)
                 }
             }

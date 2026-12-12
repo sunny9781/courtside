@@ -300,6 +300,15 @@ struct TVVideoSurface: UIViewRepresentable {
 
     final class HostView: UIView {
         weak var hosted: UIView?
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            if window != nil, let hosted, hosted.superview !== self {
+                hosted.removeFromSuperview()
+                hosted.frame = bounds
+                hosted.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+                addSubview(hosted)
+            }
+        }
         override func layoutSubviews() {
             super.layoutSubviews()
             if let hosted, hosted.superview === self {

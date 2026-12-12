@@ -292,7 +292,6 @@ struct TVShell: View {
                             .focusSection()
                             // While the EPG is scrubbed, left steps back in time rather than landing on the player.
                             .disabled(nav.guideScrubbed)
-                            .transition(.opacity)
                     }
                     // Channels or the guide refreshing (2.94): a bar along the very bottom of the screen. Its words sit above it
                     // only with nothing playing; otherwise the now-playing bar says it at its right end.
