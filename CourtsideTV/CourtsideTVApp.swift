@@ -219,8 +219,8 @@ struct TVShell: View {
                     .transition(.opacity)
                     .zIndex(1)
             } else if let item = model.nowPlaying {
+                // 3.83: no opacity transition on TVPlayerView so the shared video view never gets orphaned while fading out.
                 TVPlayerView(item: item)
-                    .transition(.opacity)
                     .zIndex(1)
             } else if multiview.active {
                 // Multiview (2.30): two streams side by side, over everything.
@@ -228,6 +228,9 @@ struct TVShell: View {
                     .transition(.opacity)
                     .zIndex(1)
             }
+            // 3.83: syncs HDR/SDR display mode cleanly across transparent/corner channel switches without early SDR resets.
+            TVDisplaySync()
+                .frame(width: 0, height: 0)
             // Clutch Alert (3.64) on a page with the mini player (full screen draws its own, with the select hint).
             if model.nowPlaying == nil && !multiview.active && vod.playing == nil {
                 ClutchBanner()
@@ -252,7 +255,6 @@ struct TVShell: View {
                     }
             }
         }
-        .animation(.easeOut(duration: 0.2), value: model.nowPlaying == nil)
         .animation(.easeOut(duration: 0.2), value: multiview.active)
     }
 
@@ -329,28 +331,28 @@ struct TVShell: View {
         // isn't inside the game screen, e.g. right after full screen); on the Home list it leaves the app, as
         // usual on Apple TV.
         .onExitCommand(perform: exitAction)
-        // Play/Pause on the remote stops the player at the top (and frees the connection).
-        // Hold Play/Pause: the player in the corner goes full screen (Android TV: hold Back).
-        // Both from the same place, so on every screen a hold is never also taken as a short press (on Home the short
-        // press used to stop the player before the hold could open it).
+        // Play/Pause on the remote:
+        // - Short press outside full screen stops the player (and frees the connection).
+        // - Hold Play/Pause (3.83: ONE single window recognizer so full screen and browse mode never compete!):
+        //   • In full screen: exits into the alternate browse mode (corner if transparent is default, or transparent if corner is default).
+        //   • In transparent/corner mode: opens the pinned stream full screen.
         .background(TVPlayPauseHold(action: {
-            guard model.nowPlaying == nil, !multiview.active, let item = model.pinned else { return }
-            model.play(item.channel, gameTitle: item.gameTitle, lineup: item.lineup)
+            guard !multiview.active, vod.playing == nil else { return }
+            if model.nowPlaying != nil {
+                model.closePlayer(transparent: !UserDefaults.standard.bool(forKey: Prefs.backdropBrowse))
+            } else if let item = model.pinned {
+                model.play(item.channel, gameTitle: item.gameTitle, lineup: item.lineup)
+            }
         }, tap: {
-            guard model.nowPlaying == nil, !multiview.active, model.pinned != nil else { return }
+            guard model.nowPlaying == nil, !multiview.active, vod.playing == nil, model.pinned != nil else { return }
             PlaybackController.shared.stop()
             model.pinned = nil
             model.checkConnectionsSoon()
         }))
         .animation(.easeOut(duration: 0.25), value: model.pinned == nil)
-        // 3.80: reset HDR/display mode once playback actually stops (not when shrinking to corner/transparent mode).
+        // 3.80/3.83: reset HDR/display mode once playback actually stops (not preemptively when switching channels).
         .onChange(of: model.pinned == nil) {
             if model.pinned == nil && model.nowPlaying == nil { DisplayMatcher.reset() }
-        }
-        .onChange(of: model.pinned?.channel.id) {
-            // Switching to a different channel while in corner/transparent mode: if we were in HDR, drop back to SDR
-            // (a new HDR channel will re-apply HDR when opened full screen).
-            if model.nowPlaying == nil && DisplayMatcher.hdrApplied { DisplayMatcher.reset() }
         }
         .task { await model.refresh() }
         .onChange(of: scenePhase) {
@@ -604,5 +606,32 @@ struct TVRail: View {
         }
         .frame(width: open ? openWidth - 24 : inner, alignment: open ? .leading : .center)
         .padding(.bottom, 6)
+    }
+}
+
+/// 3.83: keeps HDR/SDR display mode in sync when switching channels in transparent/corner mode without prematurely
+/// resetting to SDR (eliminates HDR10 → SDR → HLG double-flicker and HDR10 → HDR10 flicker).
+private struct TVDisplaySync: View {
+    @EnvironmentObject var model: AppModel
+    @ObservedObject private var controller = PlaybackController.shared
+    @AppStorage(Prefs.matchFrameRate) private var matchFrameRate = true
+
+    var body: some View {
+        Color.clear
+            .onChange(of: controller.displayCriteria) {
+                guard model.pinned != nil || model.nowPlaying != nil,
+                      let criteria = controller.displayCriteria else { return }
+                DisplayMatcher.apply(criteria)
+            }
+            .onChange(of: controller.frameRate) {
+                guard model.pinned != nil, model.nowPlaying == nil,
+                      controller.displayCriteria == nil, controller.frameRate > 0,
+                      DisplayMatcher.hdrApplied else { return }
+                if matchFrameRate {
+                    DisplayMatcher.match(frameRate: controller.frameRate, height: controller.resolution)
+                } else {
+                    DisplayMatcher.reset()
+                }
+            }
     }
 }

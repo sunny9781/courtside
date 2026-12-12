@@ -298,20 +298,43 @@ struct TVSectionTitle: View {
 struct TVVideoSurface: UIViewRepresentable {
     let view: UIView
 
-    func makeUIView(context: Context) -> UIView {
-        // In a container of its own: when the video moves (full screen and back to the player strip) the place
+    final class HostView: UIView {
+        weak var hosted: UIView?
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            if let hosted, hosted.superview === self {
+                hosted.frame = bounds
+            }
+        }
+    }
+
+    func makeUIView(context: Context) -> HostView {
+        // In a container of its own: when the video moves (full screen, transparent backdrop, corner strip) the place
         // it left can't pull it back out, which left the strip black after closing full screen.
-        let container = UIView()
+        let container = HostView()
         container.backgroundColor = .black
         container.isUserInteractionEnabled = false
+        attach(to: container)
+        return container
+    }
+
+    func updateUIView(_ uiView: HostView, context: Context) {
+        // 3.83: re-attach if another surface temporarily claimed the shared player view during mode toggles.
+        if view.superview !== uiView {
+            attach(to: uiView)
+        } else if view.frame != uiView.bounds {
+            view.frame = uiView.bounds
+        }
+    }
+
+    private func attach(to container: HostView) {
         view.isUserInteractionEnabled = false   // clicks go to the player, which shows the info bar
         view.removeFromSuperview()
         view.frame = container.bounds
         view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         container.addSubview(view)
-        return container
+        container.hosted = view
     }
-    func updateUIView(_ uiView: UIView, context: Context) {}
 }
 
 /// One line of text in a fixed column. On the row you're on (`active`), text too long for the column slides along
