@@ -5,80 +5,20 @@ import SwiftUI
 struct TVHomeView: View {
     @EnvironmentObject var model: AppModel
     @EnvironmentObject var nav: TVNav
-    @FocusState private var sidebarFocus: TVNav.HomeSelection?
-    /// Focus is on the games (or league chips) on the right: the left column shrinks to icons and counts.
-    @State private var inPane = false
-    @State private var firstGame: String?
-    /// 2.24 (like Android TV): a sport with several leagues lists them beside it. Right from the sport moves into its
-    /// leagues and the sports fold to icons; going back onto the sports opens them out again.
-    @State private var folded = false
-    @FocusState private var leagueFocus: TVNav.HomeSelection?
-
-    /// The sport whose leagues can open beside it (more than one league, and not a channel sport).
-    private var leagueSport: Sport? {
-        guard let sport = nav.homeSelection.sport, hasLeagueList(sport, model: model) else { return nil }
-        return sport
-    }
-
-    /// The league row to land on: the selected league, or All.
-    private var leagueTarget: TVNav.HomeSelection? {
-        guard let sport = leagueSport else { return nil }
-        switch nav.homeSelection {
-        case .league, .finished: return nav.homeSelection
-        default: return .sport(sport)
-        }
-    }
-
-    private func focusLeagues() {
-        folded = true
-        Task { @MainActor in
-            for _ in 0..<6 {
-                try? await Task.sleep(for: .milliseconds(50))
-                if leagueFocus != nil { return }
-                leagueFocus = leagueTarget
-            }
-        }
-    }
-
-    /// The row to land on when coming down from the tabs: the selected sport (or Live Now).
-    private var sidebarTarget: TVNav.HomeSelection {
-        let first: TVNav.HomeSelection = orderedSports(model: model).first.map { .sport($0) } ?? .liveNow
-        switch nav.homeSelection {
-        case .liveNow: return model.liveGameCount > 0 ? .liveNow : first
-        case .live4K: return model.live4KGameCount > 0 ? .live4K : first
-        case .sport(let s): return .sport(s)
-        case .league(let id): return League.all.first { $0.id == id }.map { .sport($0.sport) } ?? first
-        case .finished(let s): return .sport(s)
-        }
-    }
 
     var body: some View {
         NavigationStack(path: $nav.homePath) {
             // The games line up with the text beside the player's video (the games pane pads itself by 24).
             // The left column stays lined up with the player above it (it no longer shrinks), so moving across is smooth.
+            // 3.77: sidebar FocusState lives inside TVSportList so swiping down sports never redraws TVHomeView or TVGamesPane.
             HStack(alignment: .top, spacing: TVLayout.playerGap - 24) {
-                HStack(alignment: .top, spacing: 0) {
-                    // Clicking a sport that has several leagues opens them beside it (moving never does).
-                    // 3.34 (as Android 3.11): no league menu beside the sports; a sport lists all its leagues on the
-                    // right, one under the other. (TVLeagueList stays unused, so `folded` never turns on.)
-                    TVSportList(focused: $sidebarFocus, compact: folded)
-                        .frame(width: folded ? 100 : TVLayout.sidebar)
-                        .focusSection()
-                        // Coming back from the games lands on the sport you left, not the row beside it.
-                        .defaultFocus($sidebarFocus, sidebarTarget, priority: .userInitiated)
-                    if folded, let sport = leagueSport {
-                        Rectangle().fill(Theme.raised).frame(width: 2).padding(.vertical, 20)
-                        TVLeagueList(sport: sport, focused: $leagueFocus)
-                            .frame(maxWidth: .infinity)
-                            .focusSection()
-                            .defaultFocus($leagueFocus, leagueTarget, priority: .userInitiated)
-                    }
-                }
-                .frame(width: TVLayout.sidebar, alignment: .leading)
-                // On top of the player in the bottom-left corner (or just the bar in 3.71 backdrop mode).
-                .padding(.bottom, model.pinned != nil && !model.backdropSession ? TVLayout.playerWidth * 9 / 16 + TVLayout.margin : TVLayout.margin)
-                .zIndex(0)
-                TVGamesPane(inPane: $inPane)
+                TVSportList()
+                    .frame(width: TVLayout.sidebar, alignment: .leading)
+                    .focusSection()
+                    // On top of the player in the bottom-left corner (or just the bar in 3.71 backdrop mode).
+                    .padding(.bottom, model.pinned != nil && !model.backdropSession ? TVLayout.playerWidth * 9 / 16 + TVLayout.margin : TVLayout.margin)
+                    .zIndex(0)
+                TVGamesPane()
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                     .focusSection()
                     .zIndex(1)
@@ -87,37 +27,6 @@ struct TVHomeView: View {
             .padding(.trailing, TVLayout.margin)
             // The navigation container adds wide side margins of its own; use the full width instead.
             .ignoresSafeArea(.container, edges: .horizontal)
-            .onChange(of: sidebarFocus) {
-                nav.sideFocused = sidebarFocus != nil || leagueFocus != nil
-                if sidebarFocus != nil { inPane = false; folded = false }
-            }
-            .onChange(of: leagueFocus) {
-                nav.sideFocused = sidebarFocus != nil || leagueFocus != nil
-                nav.leaguesFocused = leagueFocus != nil
-                if leagueFocus != nil { inPane = false }
-            }
-            .onChange(of: leagueSport) { if leagueSport == nil { folded = false } }
-            // Back from the games (or the rail): to the league you're in when they're out, otherwise the sport.
-            .onChange(of: nav.sideRequest) {
-                guard nav.homePath.isEmpty else { return }
-                if folded, let leagueTarget { leagueFocus = leagueTarget } else { sidebarFocus = sidebarTarget }
-            }
-            // Back from a league: its sport (the sports open out again).
-            .onChange(of: nav.sportRequest) { if nav.homePath.isEmpty { sidebarFocus = sidebarTarget } }
-            .onDisappear { nav.sideFocused = false; nav.leaguesFocused = false }
-            // 3.48 (Sunny): opening the app lands on the top sport (its games beside it), not the rail. Tried for two
-            // seconds while tvOS settles; a Top Shelf game or the player opening first wins.
-            .task {
-                guard nav.launchFocus else { return }
-                nav.launchFocus = false
-                for _ in 0..<20 {
-                    try? await Task.sleep(for: .milliseconds(100))
-                    guard !Task.isCancelled, nav.tab == .home, nav.homePath.isEmpty, model.nowPlaying == nil else { return }
-                    if sidebarFocus != nil { return }
-                    sidebarFocus = sidebarTarget
-                }
-            }
-            .onPreferenceChange(TVFirstGameKey.self) { firstGame = $0 }
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: String.self) { gameID in
                 TVGameView(gameID: gameID)
@@ -136,7 +45,7 @@ struct TVSportList: View {
     @AppStorage(Prefs.sportOrder) private var sportOrder = ""
     @AppStorage(Prefs.hiddenSports) private var hiddenSports = ""
     @AppStorage(Prefs.favoriteSports) private var favoriteSports = ""
-    var focused: FocusState<TVNav.HomeSelection?>.Binding
+    @FocusState private var focused: TVNav.HomeSelection?
     /// A selection waiting for you to stop on that row.
     @State private var pendingSelection: Task<Void, Never>?
     /// The sport Home picked by itself (not you), and when Home opened.
@@ -148,6 +57,18 @@ struct TVSportList: View {
     /// Clicking a sport with several leagues: open its leagues beside it (2.39: no longer on moving, since an
     /// invisible strip that opened them was picked up by pressing up on the top sport).
     var openLeagues: (() -> Void)? = nil
+
+    /// The row to land on when coming down from the tabs or back from the games: the selected sport (or Live Now).
+    private var sidebarTarget: TVNav.HomeSelection {
+        let first: TVNav.HomeSelection = sports.first.map { .sport($0) } ?? .liveNow
+        switch nav.homeSelection {
+        case .liveNow: return model.liveGameCount > 0 ? .liveNow : first
+        case .live4K: return model.live4KGameCount > 0 ? .live4K : first
+        case .sport(let s): return .sport(s)
+        case .league(let id): return League.all.first { $0.id == id }.map { .sport($0.sport) } ?? first
+        case .finished(let s): return .sport(s)
+        }
+    }
 
     private var sports: [Sport] {
         _ = (sportOrder, hiddenSports, favoriteSports)
@@ -214,12 +135,34 @@ struct TVSportList: View {
         }
         // Use the full width: no Apple TV side insets on top of our own small margin.
         .ignoresSafeArea(.container, edges: .horizontal)
+        .defaultFocus($focused, sidebarTarget, priority: .userInitiated)
         .onAppear { ensureValidSelection() }
+        .onDisappear { pendingSelection?.cancel(); nav.sideFocused = false }
         .onChange(of: nav.homeSelection) { ensureValidSelection() }
         .onChange(of: model.homeDay) { ensureValidSelection() }
         .onChange(of: model.games.count) { ensureValidSelection(); followTopSport() }
         .onChange(of: sports.first) { ensureValidSelection(); followTopSport() }
-        .onChange(of: focused.wrappedValue) { old, new in
+        .onChange(of: nav.sideRequest) {
+            guard nav.homePath.isEmpty else { return }
+            focused = sidebarTarget
+        }
+        .onChange(of: nav.sportRequest) {
+            if nav.homePath.isEmpty { focused = sidebarTarget }
+        }
+        // 3.48 (Sunny): opening the app lands on the top sport (its games beside it), not the rail. Tried for two
+        // seconds while tvOS settles; a Top Shelf game or the player opening first wins.
+        .task {
+            guard nav.launchFocus else { return }
+            nav.launchFocus = false
+            for _ in 0..<20 {
+                try? await Task.sleep(for: .milliseconds(100))
+                guard !Task.isCancelled, nav.tab == .home, nav.homePath.isEmpty, model.nowPlaying == nil else { return }
+                if focused != nil { return }
+                focused = sidebarTarget
+            }
+        }
+        .onChange(of: focused) { old, new in
+            nav.sideFocused = new != nil
             // Moving onto a row shows its games once you stop on it (a quarter second), so passing several sports
             // doesn't draw each one's games. Moving right into the games shows it straight away. Coming back to the
             // sport whose league you picked on the right keeps that league.
@@ -233,7 +176,7 @@ struct TVSportList: View {
             // scores arrived. Snap it back to the top sport instead of locking onto an empty sport.
             if old == nil && !nav.pickedSport && Date().timeIntervalSince(openedAt) < 10 && focused != nav.homeSelection {
                 waitingSelection = nil
-                self.focused.wrappedValue = nav.homeSelection
+                self.focused = nav.homeSelection
                 return
             }
             guard focused != nav.homeSelection else { waitingSelection = nil; return }
@@ -277,7 +220,7 @@ struct TVSportList: View {
         guard !nav.pickedSport, Date().timeIntervalSince(openedAt) < 90,
               let first = sports.first, nav.homeSelection != .sport(first) else { return }
         // Focus on the sport list moves with it (3.48/3.70: the app opens with focus at the top sport).
-        if focused.wrappedValue != nil { focused.wrappedValue = .sport(first) }
+        if focused != nil { focused = .sport(first) }
         nav.homeSelection = .sport(first)
         autoSport = first
     }
@@ -324,7 +267,7 @@ struct TVSportList: View {
             }
         }
         .buttonStyle(TVRowButtonStyle(selected: isSelected(selection)))
-        .focused(focused, equals: selection)
+        .focused($focused, equals: selection)
     }
 
     private func isSelected(_ selection: TVNav.HomeSelection) -> Bool {
@@ -407,10 +350,6 @@ struct TVLeagueList: View {
 struct TVGamesPane: View {
     @EnvironmentObject var model: AppModel
     @EnvironmentObject var nav: TVNav
-    /// Set while focus is on a game card or league chip here.
-    @Binding var inPane: Bool
-    /// 3.75: kept inside TVGamesPane (not TVHomeView) so swiping between cards never re-evaluates TVHomeView/TVSportList.
-    @FocusState private var focusedGame: String?
     @AppStorage(Prefs.hiddenSports) private var hiddenSports = ""
     @AppStorage(Prefs.hiddenLeagues) private var hiddenLeagues = ""
     @AppStorage(Prefs.sportOrder) private var sportOrder = ""
@@ -568,7 +507,6 @@ struct TVGamesPane: View {
             TVScoreCard(game: game)
         }
         .buttonStyle(TVCardButtonStyle())
-        .focused($focusedGame, equals: game.id)
         // Hold select (2.30): this game's best stream beside the one playing.
         .contextMenu {
             if multiviewOn && model.pinned != nil && model.homeDay == 0 && !model.mainStreams(game.id).isEmpty {
@@ -643,7 +581,6 @@ struct TVGamesPane: View {
                         TVRedZoneBar(game: redZone, streams: model.mainStreams(redZone.id).count)
                     }
                     .buttonStyle(TVCardButtonStyle(vertical: 12))
-                    .focused($focusedGame, equals: redZone.id)
                     .padding(.horizontal, 8)
                     .padding(.bottom, 8)
                 }
@@ -683,9 +620,6 @@ struct TVGamesPane: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .onChange(of: nav.homeSelection) { showFinished = true }
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { paneWidth = $0 }
-            .onChange(of: focusedGame) { if focusedGame != nil || focusedChip != nil { inPane = true } }
-            .onChange(of: focusedChip) { if focusedGame != nil || focusedChip != nil { inPane = true } }
-            .preference(key: TVFirstGameKey.self, value: redZone?.id ?? open.first?.games.first?.id ?? (showFinished ? finished.first?.id : nil))
             .padding(.vertical, 20)
         }
         // Runs to the bottom of the screen, under the now-playing bar (the last row can scroll clear of it).

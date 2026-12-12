@@ -32,7 +32,6 @@ struct TVSettingsView: View {
     @ObservedObject private var vod = VodStore.shared
     @AppStorage(Prefs.vodTab) private var vodTab = true
     @State private var clearedProgress = false
-    @FocusState private var focusedSection: Section?
     /// Updates open in What's new (the newest starts open).
     @State private var openReleases: Set<String> = Set(Changelog.forThisApp.prefix(1).map(\.id))
 
@@ -68,32 +67,12 @@ struct TVSettingsView: View {
     var body: some View {
         HStack(alignment: .top, spacing: TVLayout.playerGap - 24) {
             // Built like the left column on Home and the EPG (same list, spacing and insets), so the three screens
-            // line up when you switch tabs.
-            ScrollView(.vertical) {
-            VStack(alignment: .leading, spacing: 6) {
-                ForEach(Section.allCases) { item in
-                    Button {
-                        nav.settingsSection = item.rawValue
-                    } label: {
-                        HStack(spacing: 18) {
-                            Image(systemName: item.symbol)
-                                .font(.system(size: 26))
-                                .frame(width: 40)
-                            Text(item.rawValue)
-                                .font(.system(size: 28, weight: .semibold))
-                            Spacer()
-                        }
-                    }
-                    .buttonStyle(TVRowButtonStyle(selected: section == item))
-                    .focused($focusedSection, equals: item)
-                }
-            }
-            .padding(.vertical, 20)
-            }
-            .ignoresSafeArea(.container, edges: .horizontal)
-            .frame(width: TVLayout.sidebar)
-            .padding(.bottom, model.pinned != nil && !model.backdropSession ? TVLayout.playerWidth * 9 / 16 + TVLayout.margin : TVLayout.margin)
-            .focusSection()
+            // line up when you switch tabs. 3.77: its own view with 250ms settle delay so fast scrolling never
+            // redraws the right-hand settings pane on every row.
+            TVSettingsSidebar(section: section)
+                .frame(width: TVLayout.sidebar)
+                .padding(.bottom, model.pinned != nil && !model.backdropSession ? TVLayout.playerWidth * 9 / 16 + TVLayout.margin : TVLayout.margin)
+                .focusSection()
 
             ScrollView(.vertical) {
                 // The section is highlighted on the left, so its name isn't repeated here. Rows are the same height
@@ -112,15 +91,6 @@ struct TVSettingsView: View {
             .focusSection()
         }
         .padding(.trailing, TVLayout.margin)
-        // Pressing down from Home / EPG / Settings starts on the section list.
-        .defaultFocus($focusedSection, section, priority: .userInitiated)
-        .onChange(of: focusedSection) {
-            nav.sideFocused = focusedSection != nil
-            if let focusedSection { nav.settingsSection = focusedSection.rawValue }
-        }
-        // Back from a setting: to its section on the left.
-        .onChange(of: nav.sideRequest) { focusedSection = section }
-        .onDisappear { nav.sideFocused = false }
         .confirmationDialog("Sign out of Courtside?", isPresented: $confirmSignOut) {
             Button("Sign out", role: .destructive) { model.signOut() }
             Button("Cancel", role: .cancel) {}
@@ -561,5 +531,64 @@ struct TVSettingRow: View {
             }
         }
         .padding(.vertical, 10)
+    }
+}
+
+/// 3.77: Settings left sidebar isolated in its own view with a 250ms settle delay (like Android's rememberSettle),
+/// so swiping quickly through Settings sections never redraws the right-hand settings pane until you stop or press Right.
+private struct TVSettingsSidebar: View {
+    @EnvironmentObject var nav: TVNav
+    let section: TVSettingsView.Section
+    @FocusState private var focusedSection: TVSettingsView.Section?
+    @State private var pendingSection: Task<Void, Never>?
+    @State private var waitingSection: TVSettingsView.Section?
+
+    var body: some View {
+        ScrollView(.vertical) {
+            VStack(alignment: .leading, spacing: 6) {
+                ForEach(TVSettingsView.Section.allCases) { item in
+                    Button {
+                        pendingSection?.cancel()
+                        waitingSection = nil
+                        if nav.settingsSection != item.rawValue { nav.settingsSection = item.rawValue }
+                    } label: {
+                        HStack(spacing: 18) {
+                            Image(systemName: item.symbol)
+                                .font(.system(size: 26))
+                                .frame(width: 40)
+                            Text(item.rawValue)
+                                .font(.system(size: 28, weight: .semibold))
+                            Spacer()
+                        }
+                    }
+                    .buttonStyle(TVRowButtonStyle(selected: section == item))
+                    .focused($focusedSection, equals: item)
+                }
+            }
+            .padding(.vertical, 20)
+        }
+        .ignoresSafeArea(.container, edges: .horizontal)
+        .defaultFocus($focusedSection, section, priority: .userInitiated)
+        .onChange(of: focusedSection) {
+            nav.sideFocused = focusedSection != nil
+            pendingSection?.cancel()
+            guard let focusedSection else {
+                if let waitingSection, nav.settingsSection != waitingSection.rawValue {
+                    nav.settingsSection = waitingSection.rawValue
+                }
+                waitingSection = nil
+                return
+            }
+            guard focusedSection.rawValue != nav.settingsSection else { waitingSection = nil; return }
+            waitingSection = focusedSection
+            pendingSection = Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(250))
+                guard !Task.isCancelled else { return }
+                waitingSection = nil
+                if nav.settingsSection != focusedSection.rawValue { nav.settingsSection = focusedSection.rawValue }
+            }
+        }
+        .onChange(of: nav.sideRequest) { focusedSection = section }
+        .onDisappear { pendingSection?.cancel(); nav.sideFocused = false }
     }
 }
