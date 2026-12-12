@@ -72,9 +72,9 @@ struct TVPlayerView: View {
                 }
                 if statsOverlay && showDetails {
                     LiveStatsBox(stats: controller.live, scale: 1.55)
-                        .frame(maxWidth: .infinity, alignment: .trailing)
-                        .padding(.top, 18)
-                        .padding(.trailing, 70)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.top, 14)
+                        .padding(.leading, 86)
                         .transition(.opacity)
                 }
             }

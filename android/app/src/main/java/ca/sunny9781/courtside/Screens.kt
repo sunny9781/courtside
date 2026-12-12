@@ -920,9 +920,9 @@ fun FullScreenPlayer(model: AppModel, item: NowPlaying) {
                 }
             }
         }
-        // 2.83/3.80: semi-transparent playback stats readout tucked top-right under the resolution/fps chips & recent strip.
+        // 2.83/3.81: semi-transparent playback stats readout directly under the reconnect/trash icons on the left.
         if (model.settings.statsOverlay && showDetails) {
-            Box(Modifier.fillMaxWidth().padding(top = 12.dp, end = 40.dp), contentAlignment = Alignment.TopEnd) {
+            Box(Modifier.fillMaxWidth().padding(top = 12.dp, start = 40.dp), contentAlignment = Alignment.TopStart) {
                 LiveStatsBox(scale = 1.25f)
             }
         }
