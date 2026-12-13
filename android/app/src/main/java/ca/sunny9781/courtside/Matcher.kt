@@ -607,9 +607,9 @@ object Matcher {
         return progs.any { p -> p.words.any { it in words } && p.words.none { it in other } }
     }
 
-    /** 3.48: the Raptors' Canadian networks (TSN, Sportsnet), as a broadcaster label ("TSN", "Sportsnet (Canada)"). */
+    /** 3.48/3.91: the Raptors' Canadian networks (TSN, Sportsnet) for HOME games only (away games aren't produced in 4K unless confirmed). */
     private fun isRaptorsNetwork(game: Game, network: String): Boolean {
-        if (game.league.id != "nba" || listOf(game.home, game.away).none { it.name.lowercase().contains("raptors") }) return false
+        if (game.league.id != "nba" || !game.home.name.lowercase().contains("raptors")) return false
         val n = network.lowercase()
         return n.startsWith("tsn") || n.startsWith("sportsnet")
     }

@@ -75,6 +75,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.91", date: "2026-12-13", time: "17:06", title: "Raptors 4K matching for home games only", changes: [
+            Change(text: "Fixed the Raptors 4K rule so TSN 4K and Sportsnet 4K are only automatically promoted for Raptors home games, not away games.", apps: everywhere),
+        ], titleApps: everywhere),
         Release(version: "3.90", date: "2026-12-13", time: "10:35", title: "Clean wake-up from sleep on Apple TV", changes: [
             Change(text: "Leaving the app or putting Apple TV to sleep now cleanly stops any live stream and resets HDR, so waking up later never leaves a dead black screen covering the purple gradient background.", apps: tv),
         ], titleApps: tv),
