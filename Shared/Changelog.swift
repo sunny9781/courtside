@@ -75,6 +75,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.90", date: "2026-12-13", time: "10:35", title: "Clean wake-up from sleep on Apple TV", changes: [
+            Change(text: "Leaving the app or putting Apple TV to sleep now cleanly stops any live stream and resets HDR, so waking up later never leaves a dead black screen covering the purple gradient background.", apps: tv),
+        ], titleApps: tv),
         Release(version: "3.89", date: "2026-12-12", time: "12:58", title: "Readable Live TV guide for short-clip channels", changes: [
             Change(text: "Channels packed with short clips (like 24/7 music videos) now show a single clean full-width Now & Next card in the Live TV guide instead of dozens of tiny unreadable slivers.", apps: tvAndroid),
         ], titleApps: tvAndroid),
