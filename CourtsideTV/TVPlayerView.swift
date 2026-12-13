@@ -30,6 +30,8 @@ struct TVPlayerView: View {
     @State private var hideTask: Task<Void, Never>?
     @State private var flipLabel: String?
     @State private var flipTask: Task<Void, Never>?
+    /// 3.92: in full screen with Clutch Alert visible, Left/Right toggles between Watch (false) and X dismiss (true).
+    @State private var clutchDismissSelected = false
     let item: NowPlaying
 
     private var position: Int {
@@ -51,7 +53,11 @@ struct TVPlayerView: View {
                 .frame(width: 0, height: 0)
 
             // 2.66: clicking left/right on the remote (not swiping) flips back to the last stream.
-            TVArrowClick { _ in if !showDetails { flipToLast() } }
+            TVArrowClick { dir in
+                if !showDetails {
+                    if model.clutch != nil { clutchDismissSelected = dir > 0 } else { flipToLast() }
+                }
+            }
                 .frame(width: 0, height: 0)
 
             // 3.71/3.81 (Sunny): channel info bar at the top with playback stats directly under the resolution/fps chips
@@ -76,11 +82,12 @@ struct TVPlayerView: View {
                     .transition(.opacity)
             }
 
-            // Clutch Alert (3.64): top right; the centre button switches to that game while it shows.
-            ClutchBanner(fullScreen: true)
+            // Clutch Alert (3.64/3.92): top right; Select watches (or dismisses when X is highlighted via Right).
+            ClutchBanner(fullScreen: true, dismissSelected: clutchDismissSelected)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
                 .padding(.top, 50)
                 .padding(.trailing, 60)
+                .onChange(of: model.clutch?.id) { clutchDismissSelected = false }
 
             if let flipLabel {
                 Text(flipLabel)
@@ -105,6 +112,10 @@ struct TVPlayerView: View {
                 moveInStrip(-1)
             case .right where showDetails:
                 moveInStrip(1)
+            case .left where !showDetails && model.clutch != nil:
+                clutchDismissSelected = false
+            case .right where !showDetails && model.clutch != nil:
+                clutchDismissSelected = true
             default: poke()
             }
         }
@@ -258,9 +269,10 @@ struct TVPlayerView: View {
     private func toggleDetails() {
         // The release that ends a hold (watch alongside) isn't a click.
         guard !TVRemoteHold.justHeld else { return }
-        // 3.64: while the Clutch Alert banner shows, the centre button switches to that game.
+        // 3.64/3.92: while the Clutch Alert banner shows, Select watches (or dismisses if X is selected via Right).
         if !showDetails, model.clutch != nil {
-            model.watchClutch()
+            if clutchDismissSelected { model.dismissClutch() } else { model.watchClutch() }
+            clutchDismissSelected = false
             return
         }
         detailsTask?.cancel()

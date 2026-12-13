@@ -234,9 +234,10 @@ struct TVShell: View {
             if let item = model.pinned {
                 TVPinnedStreamSync(item: item)
             }
-            // Clutch Alert (3.64) on a page with the mini player (full screen draws its own, with the select hint).
+            // Clutch Alert (3.64/3.92) on a page with the mini/transparent player (temporary 10s in Settings).
             if model.nowPlaying == nil && !multiview.active && vod.playing == nil {
-                ClutchBanner()
+                ClutchBanner(inSettings: nav.tab == .settings)
+                    .focusSection()
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
                     .padding(.top, 50)
                     .padding(.trailing, 60)

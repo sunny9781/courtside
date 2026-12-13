@@ -14,6 +14,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Whatshot
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -22,19 +27,28 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Icon
+import kotlinx.coroutines.delay
 
 /**
- * Clutch Alert (3.64, Sunny): a small banner in a corner while you watch, when another game in a favourite sport is
- * close near the end. Not in the way: it goes by itself after 20 seconds. TV full screen: OK switches to that game
- * (the remote's OK otherwise opens the recent-streams strip). Phones: Watch, or ✕.
- * On a TV page with the mini player, it only tells you (the game is on Sports).
+ * Clutch Alert (3.64, Sunny; 3.92 persistent with X dismiss + temporary 10s in Settings): a small banner in a corner
+ * while you watch, when another game in a favourite sport is close near the end. Stays until watched, dismissed, or
+ * the game stops being close — except in Settings, where it alerts temporarily for 10 seconds so it never blocks controls.
  */
 @Composable
-fun ClutchBanner(model: AppModel, tv: Boolean, fullScreen: Boolean, modifier: Modifier = Modifier) {
+fun ClutchBanner(model: AppModel, tv: Boolean, fullScreen: Boolean, inSettings: Boolean = false, modifier: Modifier = Modifier) {
     val g = model.clutch ?: return
+    var hiddenInSettings by remember(inSettings, g.id) { mutableStateOf(false) }
+    LaunchedEffect(inSettings, g.id) {
+        hiddenInSettings = false
+        if (inSettings) {
+            delay(10_000)
+            hiddenInSettings = true
+        }
+    }
+    if (inSettings && hiddenInSettings) return
     val score = "${g.away.abbr.ifEmpty { g.away.shortName }} ${g.away.score} – ${g.home.score} ${g.home.abbr.ifEmpty { g.home.shortName }}"
     val shape = RoundedCornerShape(14.dp)
-    Row(modifier.widthIn(max = 420.dp).clip(shape).background(Color.Black.copy(alpha = 0.82f))
+    Row(modifier.widthIn(max = 460.dp).clip(shape).background(Color.Black.copy(alpha = 0.84f))
         .border(1.dp, Theme.accent.copy(alpha = 0.7f), shape)
         .then(if (tv) Modifier else Modifier.clickable { model.watchClutch() })
         .padding(horizontal = 14.dp, vertical = 10.dp),
@@ -45,10 +59,29 @@ fun ClutchBanner(model: AppModel, tv: Boolean, fullScreen: Boolean, modifier: Mo
             Label(score, size = 15.sp, weight = FontWeight.Bold, maxLines = 1)
             Label(g.statusText, size = 11.sp, color = Theme.soft, maxLines = 1)
         }
-        if (tv) Label(if (fullScreen) "OK to watch" else "On Sports", size = 11.sp, weight = FontWeight.SemiBold,
-            color = Theme.text, modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(Theme.raised)
-                .padding(horizontal = 10.dp, vertical = 5.dp))
-        else {
+        if (tv && fullScreen) {
+            val dismiss = model.clutchDismissSelected
+            Label("Watch", size = 11.sp, weight = FontWeight.Bold,
+                color = if (!dismiss) Theme.onAccent else Theme.text,
+                modifier = Modifier.clip(RoundedCornerShape(10.dp))
+                    .background(if (!dismiss) Theme.accent else Theme.raised)
+                    .padding(horizontal = 10.dp, vertical = 5.dp))
+            Icon(Icons.Filled.Close, "Dismiss",
+                tint = if (dismiss) Theme.onAccent else Theme.muted,
+                modifier = Modifier.size(26.dp).clip(RoundedCornerShape(13.dp))
+                    .background(if (dismiss) Theme.accent else Theme.raised).padding(5.dp))
+        } else if (tv) {
+            TvButton(onClick = { model.watchClutch() }, shape = RoundedCornerShape(10.dp), background = Theme.raised) { focused ->
+                Label("Watch", size = 11.sp, weight = FontWeight.Bold,
+                    color = if (focused) Theme.bg else Theme.text,
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp))
+            }
+            TvButton(onClick = { model.dismissClutch() }, shape = RoundedCornerShape(13.dp), background = Theme.raised) { focused ->
+                Icon(Icons.Filled.Close, "Dismiss",
+                    tint = if (focused) Theme.bg else Theme.muted,
+                    modifier = Modifier.size(26.dp).padding(5.dp))
+            }
+        } else {
             Label("Watch", size = 13.sp, weight = FontWeight.Bold, color = Theme.onAccent,
                 modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(Theme.accent)
                     .clickable { model.watchClutch() }.padding(horizontal = 12.dp, vertical = 6.dp))

@@ -1,15 +1,20 @@
 import SwiftUI
 
-/// Clutch Alert (3.64, Sunny): a small banner in a corner while you watch, when another game in a favourite sport is
-/// close near the end. It goes by itself after 20 seconds (AppModel.checkClutch). Apple TV: the remote's centre
-/// button switches to it in full screen (TVPlayerView); on a page it only tells you. iPhone/iPad and Mac: Watch, or ✕.
+/// Clutch Alert (3.64, Sunny; 3.92 persistent with X dismiss + temporary 10s in Settings): a small banner in a corner
+/// while you watch, when another game in a favourite sport is close near the end. Stays until dismissed, watched, or
+/// the game stops being close — except in Settings, where it alerts temporarily for 10 seconds so it never blocks controls.
 struct ClutchBanner: View {
     @EnvironmentObject var model: AppModel
-    /// Apple TV: whether full screen is showing (the centre button switches there).
+    /// Apple TV: whether full screen is showing (Select watches, Right + Select dismisses).
     var fullScreen = false
+    /// 3.92: in Settings, show temporarily for 10 seconds then hide so it doesn't block settings panels.
+    var inSettings = false
+    /// 3.92 (Apple TV full screen): true when the X dismiss button is highlighted (Right), false when Watch is highlighted.
+    var dismissSelected = false
+    @State private var hiddenInSettings = false
 
     var body: some View {
-        if let g = model.clutch {
+        if let g = model.clutch, !(inSettings && hiddenInSettings) {
             let away = g.away.abbr.isEmpty ? g.away.shortName : g.away.abbr
             let home = g.home.abbr.isEmpty ? g.home.shortName : g.home.abbr
             HStack(spacing: s(12)) {
@@ -21,10 +26,29 @@ struct ClutchBanner: View {
                     Text(g.statusText).font(.system(size: s(12))).foregroundStyle(Theme.soft).lineLimit(1)
                 }
                 #if os(tvOS)
-                Text(fullScreen ? "Press select to watch" : "On Sports")
-                    .font(.system(size: s(12), weight: .semibold)).foregroundStyle(Theme.text)
-                    .padding(.horizontal, s(10)).padding(.vertical, s(5))
-                    .background(Capsule().fill(Theme.raised))
+                if fullScreen {
+                    Text("Watch")
+                        .font(.system(size: s(12), weight: .bold))
+                        .foregroundStyle(!dismissSelected ? Theme.onAccent : Theme.text)
+                        .padding(.horizontal, s(11)).padding(.vertical, s(5))
+                        .background(Capsule().fill(!dismissSelected ? Theme.accent : Theme.raised))
+                    Image(systemName: "xmark")
+                        .font(.system(size: s(12), weight: .bold))
+                        .foregroundStyle(dismissSelected ? Theme.onAccent : Theme.muted)
+                        .frame(width: s(26), height: s(26))
+                        .background(Circle().fill(dismissSelected ? Theme.accent : Theme.raised))
+                } else {
+                    Button { model.watchClutch() } label: {
+                        Text("Watch").font(.system(size: s(12), weight: .bold))
+                            .padding(.horizontal, s(10)).padding(.vertical, s(4))
+                    }
+                    .buttonStyle(TVPillButtonStyle())
+                    Button { model.dismissClutch() } label: {
+                        Image(systemName: "xmark").font(.system(size: s(12), weight: .bold))
+                            .frame(width: s(24), height: s(24))
+                    }
+                    .buttonStyle(TVPillButtonStyle())
+                }
                 #else
                 Button("Watch") { model.watchClutch() }
                     .font(.system(size: 13, weight: .bold))
@@ -41,9 +65,16 @@ struct ClutchBanner: View {
             }
             .padding(.horizontal, s(14))
             .padding(.vertical, s(10))
-            .background(RoundedRectangle(cornerRadius: s(14)).fill(.black.opacity(0.82)))
+            .background(RoundedRectangle(cornerRadius: s(14)).fill(.black.opacity(0.84)))
             .overlay(RoundedRectangle(cornerRadius: s(14)).stroke(Theme.accent.opacity(0.7), lineWidth: 1))
             .transition(.opacity)
+            .task(id: "\(inSettings)|\(g.id)") {
+                hiddenInSettings = false
+                guard inSettings else { return }
+                try? await Task.sleep(for: .seconds(10))
+                guard !Task.isCancelled else { return }
+                hiddenInSettings = true
+            }
         }
     }
 

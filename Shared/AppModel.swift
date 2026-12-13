@@ -118,8 +118,19 @@ final class AppModel: ObservableObject {
     }
 
     /// Looks for a close game among `list` and shows the banner for the first one found.
+    /// 3.92: stays on screen (updating its live score/clock) until dismissed, watched, or no longer close/live.
     private func checkClutch(_ list: [Game]) {
-        guard clutchWanted, clutch == nil, let watching = nowPlaying ?? pinned else { return }
+        guard clutchWanted, let watching = nowPlaying ?? pinned else {
+            if clutch != nil { dismissClutch() }
+            return
+        }
+        // Keep an already-shown banner's score/clock fresh, or clear it once the game ends / stops being close.
+        if let current = clutch {
+            if let updated = list.first(where: { $0.id == current.id }) {
+                if Clutch.isClose(updated) { clutch = updated } else { dismissClutch() }
+            }
+            return
+        }
         let ids = Set(clutchLeagues.map(\.id))
         let watchingID = watching.channel.id
         let found = list.filter { g in
@@ -131,12 +142,6 @@ final class AppModel: ObservableObject {
         clutchShown.insert(found.id)
         ConnLog.add("Clutch Alert: \(found.title) (\(found.statusText))")
         clutch = found
-        clutchClear?.cancel()
-        clutchClear = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(20))
-            guard !Task.isCancelled else { return }
-            self?.clutch = nil
-        }
     }
 
     /// Behind full screen the scores aren't fetched (2.67): only the watched leagues are, for Clutch Alert.
