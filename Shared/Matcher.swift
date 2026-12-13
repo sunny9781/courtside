@@ -424,10 +424,10 @@ enum Matcher {
         }
     }
 
-    /// 3.48: the Raptors' Canadian networks (TSN, Sportsnet), as a broadcaster label ("TSN", "Sportsnet (Canada)").
+    /// 3.48/3.91: the Raptors' Canadian networks (TSN, Sportsnet) for HOME games only (away games aren't produced in 4K unless confirmed).
     static func isRaptorsNetwork(_ game: Game, _ network: String) -> Bool {
         guard game.league.id == "nba",
-              [game.home, game.away].contains(where: { $0.name.lowercased().contains("raptors") }) else { return false }
+              game.home.name.lowercased().contains("raptors") else { return false }
         let n = network.lowercased()
         return n.hasPrefix("tsn") || n.hasPrefix("sportsnet")
     }
