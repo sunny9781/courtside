@@ -360,8 +360,17 @@ struct TVShell: View {
         .onChange(of: scenePhase) {
             if scenePhase != .active { vodPlayer.pauseAndSave() }
             if scenePhase == .active { Task { await model.refresh() } }
-            // Leaving the app: multiview's second stream closes; the first stays as normal playback does.
-            if scenePhase == .background { multiview.end(model: model) }
+            // Leaving the app or Apple TV going to sleep (3.90): stop any active/pinned live stream and reset HDR so
+            // waking up later never leaves a dead black backdrop covering the purple gradient or holds a stale connection.
+            if scenePhase == .background {
+                multiview.end(model: model)
+                if model.nowPlaying != nil || model.pinned != nil {
+                    PlaybackController.shared.stop()
+                    model.nowPlaying = nil
+                    model.pinned = nil
+                    DisplayMatcher.reset()
+                }
+            }
         }
         .onReceive(NotificationCenter.default.publisher(for: .tvSwitchTab)) { note in
             if let tab = note.object as? TVTab { switchTab(tab) }
