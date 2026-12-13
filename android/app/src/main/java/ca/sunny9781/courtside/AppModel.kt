@@ -501,6 +501,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     /** A close game near its end, shown as a small banner while you watch another stream; null = no banner. */
     var clutch by mutableStateOf<Game?>(null)
         private set
+    /** 3.92: in TV full screen with Clutch Alert visible, Left/Right toggles between Watch (false) and X dismiss (true). */
+    var clutchDismissSelected by mutableStateOf(false)
     /** Games already announced, so each one only comes up once. */
     private val clutchShown = HashSet<String>()
     private var clutchClear: Job? = null
@@ -517,10 +519,24 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     private val clutchWanted: Boolean
         get() = settings.clutchAlert && !multiview && (nowPlaying != null || pinned != null) && !isDemo
 
-    /** Looks for a close game among `list` and shows the banner for the first one found. */
+    /**
+     * Looks for a close game among `list` and shows the banner for the first one found.
+     * 3.92: stays on screen (updating its live score/clock) until dismissed, watched, or no longer close/live.
+     */
     private fun checkClutch(list: List<Game>) {
-        if (!clutchWanted || clutch != null) return
-        val watching = nowPlaying ?: pinned ?: return
+        val watching = nowPlaying ?: pinned
+        if (!clutchWanted || watching == null) {
+            if (clutch != null) dismissClutch()
+            return
+        }
+        val current = clutch
+        if (current != null) {
+            val updated = list.firstOrNull { it.id == current.id }
+            if (updated != null) {
+                if (Clutch.isClose(updated)) clutch = updated else dismissClutch()
+            }
+            return
+        }
         val ids = clutchLeagues().map { it.id }.toSet()
         val playingGame = gameIdFor(watching)
         val found = list.filter { g ->
@@ -529,9 +545,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         }.maxByOrNull { it.progress } ?: return
         clutchShown += found.id
         ConnLog.add("Clutch Alert: ${found.title} (${found.statusText})")
+        clutchDismissSelected = false
         clutch = found
-        clutchClear?.cancel()
-        clutchClear = viewModelScope.launch { delay(20_000); clutch = null }
     }
 
     /** Behind full screen the scores aren't fetched (2.67): only the watched leagues are, for Clutch Alert. */
@@ -544,7 +559,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         checkClutch(list)
     }
 
-    fun dismissClutch() { clutch = null; clutchClear?.cancel() }
+    fun dismissClutch() { clutch = null; clutchDismissSelected = false; clutchClear?.cancel() }
 
     /** The banner's Watch: that game's best stream, in full screen if you're in full screen, else in the mini player. */
     fun watchClutch() {

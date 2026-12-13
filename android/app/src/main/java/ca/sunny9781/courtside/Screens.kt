@@ -410,8 +410,9 @@ fun Shell(model: AppModel) {
         if (!full && !multi) Box(Modifier.fillMaxSize().zIndex(2f)) { NavRail(model) }
         if (multi && !full) Box(Modifier.fillMaxSize().zIndex(3f)) { MultiviewScreen(model) }
         model.nowPlaying?.let { Box(Modifier.fillMaxSize().zIndex(3f)) { FullScreenPlayer(model, it) } }
-        // Clutch Alert (3.64): top right, over full screen or the page (not over multiview or a film).
+        // Clutch Alert (3.64/3.92): top right, persistent with X dismiss (temporary 10s when in Settings).
         if (!multi && model.vod.playing == null) ClutchBanner(model, tv = true, fullScreen = full,
+            inSettings = !full && model.tab == Tab.SETTINGS,
             modifier = Modifier.align(Alignment.TopEnd).zIndex(4f).padding(top = 24.dp, end = 30.dp))
         // The movie player (3.1) covers everything while a film or episode plays.
         model.vod.playing?.let { Box(Modifier.fillMaxSize().zIndex(4f)) { VodPlayerScreen(model, it) } }
@@ -814,8 +815,11 @@ fun FullScreenPlayer(model: AppModel, item: NowPlaying) {
                         Playback.togglePause(); poke++; true
                     }
                     KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> {
-                        // 3.64: while the Clutch Alert banner shows, OK switches to that game.
-                        if (!showDetails && model.clutch != null) { model.watchClutch(); poke++; return@onKeyEvent true }
+                        // 3.64/3.92: while Clutch Alert shows, OK watches (or dismisses if X is selected via Right).
+                        if (!showDetails && model.clutch != null) {
+                            if (model.clutchDismissSelected) model.dismissClutch() else model.watchClutch()
+                            poke++; return@onKeyEvent true
+                        }
                         if (showDetails) {
                             // The strip is showing: reconnect, clear the list (the bin), or play the picked stream.
                             showDetails = false
@@ -835,6 +839,9 @@ fun FullScreenPlayer(model: AppModel, item: NowPlaying) {
                             val d = if (e.key.nativeKeyCode == KeyEvent.KEYCODE_DPAD_LEFT) -1 else 1
                             recentIndex = stripItems[(stripItems.indexOf(picked) + d).coerceIn(0, stripItems.size - 1)]
                             detailsTick++
+                        } else if (model.clutch != null) {
+                            // 3.92: Left highlights Watch, Right highlights X dismiss on the Clutch Alert banner.
+                            model.clutchDismissSelected = e.key.nativeKeyCode == KeyEvent.KEYCODE_DPAD_RIGHT
                         } else if (e.nativeKeyEvent.repeatCount == 0) {
                             // 2.65: left or right flips straight back to the stream watched just before (press again
                             // to flip back). Held keys don't repeat it, so the one connection opens one stream at a time.
