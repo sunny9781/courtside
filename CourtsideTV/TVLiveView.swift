@@ -706,7 +706,7 @@ struct TVGuideChannels: View, Equatable {
             let on = model.isFavorite(channel: channel.id)
             Button(on ? "Remove from Favourites" : "Add to Favourites", systemImage: on ? "heart.slash" : "heart") {
                 hold(channel.id)
-                model.toggleFavorite(channel.id)
+                model.toggleFavorite(channel: channel.id)
             }
             Button("Hide", systemImage: "eye.slash") {
                 hold(channel.id)
