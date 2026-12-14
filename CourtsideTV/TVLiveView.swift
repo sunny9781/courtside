@@ -710,7 +710,7 @@ struct TVGuideChannels: View, Equatable {
             }
             Button("Hide", systemImage: "eye.slash") {
                 hold(channel.id)
-                if model.isFavorite(channel.id) { model.toggleFavorite(channel.id) }
+                if model.isFavorite(channel: channel.id) { model.toggleFavorite(channel: channel.id) }
                 model.setChannelHidden(channel.id, true)
                 model.notice = "\(channel.name) is hidden. Settings › Hidden brings it back."
             }
