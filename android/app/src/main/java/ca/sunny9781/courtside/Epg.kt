@@ -453,54 +453,55 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
         }
         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f).fillMaxHeight().padding(bottom = bottomGap).clipToBounds()) {
             val timelineWidth = (maxWidth - Guide.channelWidth - 4.dp).coerceAtLeast(1.dp)
-            LazyColumn(Modifier.fillMaxSize().enterAt { rows[lastRow] }.onPreviewKeyEvent { e ->
-                if (e.type != androidx.compose.ui.input.key.KeyEventType.KeyDown) return@onPreviewKeyEvent false
-                // Scrubbing (2.91): half an hour a press, held keys repeat. Only the shift changes, so the rows on
-                // screen just move their programmes along (no new list, no focus change).
-                when (e.key.nativeKeyCode) {
-                    android.view.KeyEvent.KEYCODE_DPAD_RIGHT -> {
-                        val shown = if (searching) hits.flatMap { it.channels } else channels
-                        val most = ((Guide.latestStart(model, shown, now) - Guide.windowStart(now)) / Guide.STEP).toInt()
-                        if (shift < most) shift++
-                        return@onPreviewKeyEvent true
-                    }
-                    android.view.KeyEvent.KEYCODE_DPAD_LEFT -> if (shift > 0) { shift--; return@onPreviewKeyEvent true }
-                }
-                if (searching || channels.size < 2) return@onPreviewKeyEvent false
-                when {
-                    e.key.nativeKeyCode == android.view.KeyEvent.KEYCODE_DPAD_UP && focusedChannel == channels.first().id -> {
-                        wrapTo(channels.size, "c:${channels.last().id}"); true   // index 0 is the header
-                    }
-                    e.key.nativeKeyCode == android.view.KeyEvent.KEYCODE_DPAD_DOWN && focusedChannel == channels.last().id -> {
-                        wrapTo(0, "c:${channels.first().id}"); true
-                    }
-                    else -> false
-                }
-            }, state = listState, verticalArrangement = Arrangement.spacedBy(3.dp),
-                contentPadding = PaddingValues(top = 6.dp, bottom = 0.dp)) {
-                item(key = "header") {
-                    GuideHeader(if (searching) "Results for “$hitsFor”" else (selected?.name ?: ""), start, now, scrubbed = shift > 0)
-                }
-                if (searching) {
-                    if (hits.isEmpty()) item(key = "none") {
-                        Label("Nothing matches \"$hitsFor\".", size = 14.sp, color = Theme.muted, modifier = Modifier.padding(10.dp))
-                    }
-                    for (hit in hits) {
-                        val open = hit.startsOpen(hits.size) != (hit.id in flipped)
-                        item(key = "hit:${hit.id}") {
-                            HitHeader(hit, open) { flipped = if (hit.id in flipped) flipped - hit.id else flipped + hit.id }
+            Column(Modifier.fillMaxSize().padding(top = 6.dp)) {
+                // 3.93: Keep the time bar fixed at the top while channels scroll underneath.
+                GuideHeader(if (searching) "Results for “$hitsFor”" else (selected?.name ?: ""), start, now, scrubbed = shift > 0)
+                LazyColumn(Modifier.weight(1f).fillMaxWidth().enterAt { rows[lastRow] }.onPreviewKeyEvent { e ->
+                    if (e.type != androidx.compose.ui.input.key.KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                    // Scrubbing (2.91): half an hour a press, held keys repeat. Only the shift changes, so the rows on
+                    // screen just move their programmes along (no new list, no focus change).
+                    when (e.key.nativeKeyCode) {
+                        android.view.KeyEvent.KEYCODE_DPAD_RIGHT -> {
+                            val shown = if (searching) hits.flatMap { it.channels } else channels
+                            val most = ((Guide.latestStart(model, shown, now) - Guide.windowStart(now)) / Guide.STEP).toInt()
+                            if (shift < most) shift++
+                            return@onPreviewKeyEvent true
                         }
-                        if (open) items(hit.channels, key = { "h:${hit.id}:${it.id}" }, contentType = { "channel" }) { ch ->
-                            val k = "h:${hit.id}:${ch.id}"
+                        android.view.KeyEvent.KEYCODE_DPAD_LEFT -> if (shift > 0) { shift--; return@onPreviewKeyEvent true }
+                    }
+                    if (searching || channels.size < 2) return@onPreviewKeyEvent false
+                    when {
+                        e.key.nativeKeyCode == android.view.KeyEvent.KEYCODE_DPAD_UP && focusedChannel == channels.first().id -> {
+                            wrapTo(channels.size - 1, "c:${channels.last().id}"); true
+                        }
+                        e.key.nativeKeyCode == android.view.KeyEvent.KEYCODE_DPAD_DOWN && focusedChannel == channels.last().id -> {
+                            wrapTo(0, "c:${channels.first().id}"); true
+                        }
+                        else -> false
+                    }
+                }, state = listState, verticalArrangement = Arrangement.spacedBy(3.dp),
+                    contentPadding = PaddingValues(top = 3.dp, bottom = 0.dp)) {
+                    if (searching) {
+                        if (hits.isEmpty()) item(key = "none") {
+                            Label("Nothing matches \"$hitsFor\".", size = 14.sp, color = Theme.muted, modifier = Modifier.padding(10.dp))
+                        }
+                        for (hit in hits) {
+                            val open = hit.startsOpen(hits.size) != (hit.id in flipped)
+                            item(key = "hit:${hit.id}") {
+                                HitHeader(hit, open) { flipped = if (hit.id in flipped) flipped - hit.id else flipped + hit.id }
+                            }
+                            if (open) items(hit.channels, key = { "h:${hit.id}:${it.id}" }, contentType = { "channel" }) { ch ->
+                                val k = "h:${hit.id}:${ch.id}"
+                                GuideRow(model, ch, ch.id == playing?.id, start, now, timelineWidth, Modifier.tracked(rows, k), onLongClick = { holdChannel(ch) },
+                                    onFocus = { focusedChannel = ch.id; lastRow = k }) { click(ch, hit.channels) }
+                            }
+                        }
+                    } else {
+                        items(channels, key = { "c:${it.id}" }, contentType = { "channel" }) { ch ->
+                            val k = "c:${ch.id}"
                             GuideRow(model, ch, ch.id == playing?.id, start, now, timelineWidth, Modifier.tracked(rows, k), onLongClick = { holdChannel(ch) },
-                                onFocus = { focusedChannel = ch.id; lastRow = k }) { click(ch, hit.channels) }
+                                onFocus = { focusedChannel = ch.id; lastRow = k }) { click(ch, channels) }
                         }
-                    }
-                } else {
-                    items(channels, key = { "c:${it.id}" }, contentType = { "channel" }) { ch ->
-                        val k = "c:${ch.id}"
-                        GuideRow(model, ch, ch.id == playing?.id, start, now, timelineWidth, Modifier.tracked(rows, k), onLongClick = { holdChannel(ch) },
-                            onFocus = { focusedChannel = ch.id; lastRow = k }) { click(ch, channels) }
                     }
                 }
             }
