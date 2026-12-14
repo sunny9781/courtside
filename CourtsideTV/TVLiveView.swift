@@ -459,17 +459,21 @@ struct TVLiveView: View {
         TimelineView(QuietSchedule(paused: model.behindFullScreen)) { context in
             let now = context.date
             let start = TVGuide.windowStart(now)
-            ScrollView(.vertical) {
-                LazyVStack(alignment: .leading, spacing: 6) {
-                    TVGuideHeader(title: "Results for \u{201C}\(search.trimmingCharacters(in: .whitespaces))\u{201D}",
-                                  start: start, now: now)
-                    searchResults(start: start, now: now)
+            VStack(alignment: .leading, spacing: 6) {
+                // 3.93: Keep the time bar fixed at the top while search results scroll underneath.
+                TVGuideHeader(title: "Results for \u{201C}\(search.trimmingCharacters(in: .whitespaces))\u{201D}",
+                              start: start, now: now)
+                    .padding(.top, 10)
+                ScrollView(.vertical) {
+                    LazyVStack(alignment: .leading, spacing: 6) {
+                        searchResults(start: start, now: now)
+                    }
+                    .padding(.bottom, 10)
                 }
-                .padding(.vertical, 10)
+                .contentMargins(.bottom, TVLayout.margin, for: .scrollContent)
             }
             // Use the full width: no Apple TV side insets on top of our own small margin.
             .ignoresSafeArea(.container, edges: .horizontal)
-            .contentMargins(.bottom, TVLayout.margin, for: .scrollContent)
             // Ends level with the bottom of the corner player (2.21, like Android), not under the now-playing bar.
             .padding(.bottom, model.pinned != nil ? TVLayout.barHeight + TVLayout.margin : 0)
         }
@@ -594,46 +598,25 @@ struct TVGuideChannels: View, Equatable {
             let now = context.date
             let start = TVGuide.windowStart(now).addingTimeInterval(Double(shift) * 1800)
             ScrollViewReader { proxy in
-            ScrollView(.vertical) {
-                LazyVStack(alignment: .leading, spacing: 6) {
-                    TVGuideHeader(title: title, start: start, now: now, scrubbed: shift > 0)
-                    ForEach(channels) { channel in
-                        Button {
-                            model.pick(channel, lineup: channels)
-                        } label: {
-                            TVGuideRow(channel: channel, playing: channel.id == playingID, start: start, now: now,
-                                       timelineWidth: timelineWidth,
-                                       guideCount: model.guide[channel.epgID]?.count ?? 0,
-                                       favorite: model.isFavorite(channel: channel.id))
-                                .equatable()
-                        }
-                        .buttonStyle(TVGuideButtonStyle())
-                        .focused($focusedChannel, equals: channel.id)
-                        .id(channel.id)
-                        .contextMenu {
-                            WatchAlongsideButton(channel: channel)
-                            let on = model.isFavorite(channel: channel.id)
-                            Button(on ? "Remove from Favourites" : "Add to Favourites", systemImage: on ? "heart.slash" : "heart") {
-                                hold(channel.id)
-                                model.toggleFavorite(channel: channel.id)
-                            }
-                            Button("Hide", systemImage: "eye.slash") {
-                                hold(channel.id)
-                                if model.isFavorite(channel: channel.id) { model.toggleFavorite(channel: channel.id) }
-                                model.setChannelHidden(channel.id, true)
-                                model.notice = "\(channel.name) is hidden. Settings › Hidden brings it back."
-                            }
+            VStack(alignment: .leading, spacing: 6) {
+                // 3.93: Keep the time bar fixed at the top while channels scroll underneath.
+                TVGuideHeader(title: title, start: start, now: now, scrubbed: shift > 0)
+                    .padding(.top, 10)
+                ScrollView(.vertical) {
+                    LazyVStack(alignment: .leading, spacing: 6) {
+                        ForEach(channels) { channel in
+                            channelRow(channel, start: start, now: now)
                         }
                     }
+                    .padding(.bottom, 10)
                 }
-                .padding(.vertical, 10)
+                .contentMargins(.bottom, TVLayout.margin, for: .scrollContent)
+                .onGeometryChange(for: CGFloat.self) { max(0, $0.size.width - TVGuide.channelWidth - TVGuide.gap) } action: { timelineWidth = $0 }
             }
             // Use the full width: no Apple TV side insets on top of our own small margin.
             .ignoresSafeArea(.container, edges: .horizontal)
-            .contentMargins(.bottom, TVLayout.margin, for: .scrollContent)
             // Ends level with the bottom of the corner player (2.21, like Android), not under the now-playing bar.
             .padding(.bottom, model.pinned != nil ? TVLayout.barHeight + TVLayout.margin : 0)
-            .onGeometryChange(for: CGFloat.self) { max(0, $0.size.width - TVGuide.channelWidth - TVGuide.gap) } action: { timelineWidth = $0 }
             // 2.88: after favouriting or hiding a channel, stay on it or its neighbour.
             .onChange(of: channels.map(\.id)) { _, ids in
                 guard let k = held, ids != k.before else { return }
@@ -703,6 +686,35 @@ struct TVGuideChannels: View, Equatable {
         // Another category starts at now; leaving the EPG lets the rail and the categories take focus again.
         .onChange(of: title) { setShift(0) }
         .onDisappear { setShift(0) }
+    }
+
+    private func channelRow(_ channel: Channel, start: Date, now: Date) -> some View {
+        Button {
+            model.pick(channel, lineup: channels)
+        } label: {
+            TVGuideRow(channel: channel, playing: channel.id == playingID, start: start, now: now,
+                       timelineWidth: timelineWidth,
+                       guideCount: model.guide[channel.epgID]?.count ?? 0,
+                       favorite: model.isFavorite(channel: channel.id))
+                .equatable()
+        }
+        .buttonStyle(TVGuideButtonStyle())
+        .focused($focusedChannel, equals: channel.id)
+        .id(channel.id)
+        .contextMenu {
+            WatchAlongsideButton(channel: channel)
+            let on = model.isFavorite(channel: channel.id)
+            Button(on ? "Remove from Favourites" : "Add to Favourites", systemImage: on ? "heart.slash" : "heart") {
+                hold(channel.id)
+                model.toggleFavorite(channel: channel.id)
+            }
+            Button("Hide", systemImage: "eye.slash") {
+                hold(channel.id)
+                if model.isFavorite(channel: channel.id) { model.toggleFavorite(channel: channel.id) }
+                model.setChannelHidden(channel.id, true)
+                model.notice = "\(channel.name) is hidden. Settings › Hidden brings it back."
+            }
+        }
     }
 }
 

@@ -75,6 +75,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.93", date: "2026-12-14", time: "12:28", title: "Fixed time bar on Live TV guide", changes: [
+            Change(text: "Pinned the time bar at the top of the Live TV guide so it stays visible while you scroll down through channels.", apps: tvAndroid),
+        ], titleApps: tvAndroid),
         Release(version: "3.92", date: "2026-12-13", time: "17:27", title: "Persistent Clutch Alert with X dismiss & Settings auto-hide", changes: [
             Change(text: "Clutch Alert now stays on screen with live score updates until you watch it, dismiss it with the new X button, or the game stops being close (in full screen on TV, press Select to Watch or Right + Select to dismiss).", apps: everywhere),
             Change(text: "When you're in Settings, Clutch Alert only appears temporarily for 10 seconds so it never blocks settings panels.", apps: tvAndroid),
