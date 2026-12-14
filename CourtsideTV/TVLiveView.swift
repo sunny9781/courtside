@@ -605,32 +605,7 @@ struct TVGuideChannels: View, Equatable {
                 ScrollView(.vertical) {
                     LazyVStack(alignment: .leading, spacing: 6) {
                         ForEach(channels) { channel in
-                            Button {
-                                model.pick(channel, lineup: channels)
-                            } label: {
-                                TVGuideRow(channel: channel, playing: channel.id == playingID, start: start, now: now,
-                                           timelineWidth: timelineWidth,
-                                           guideCount: model.guide[channel.epgID]?.count ?? 0,
-                                           favorite: model.isFavorite(channel: channel.id))
-                                    .equatable()
-                            }
-                            .buttonStyle(TVGuideButtonStyle())
-                            .focused($focusedChannel, equals: channel.id)
-                            .id(channel.id)
-                            .contextMenu {
-                                WatchAlongsideButton(channel: channel)
-                                let on = model.isFavorite(channel: channel.id)
-                                Button(on ? "Remove from Favourites" : "Add to Favourites", systemImage: on ? "heart.slash" : "heart") {
-                                    hold(channel.id)
-                                    model.toggleFavorite(channel: channel.id)
-                                }
-                                Button("Hide", systemImage: "eye.slash") {
-                                    hold(channel.id)
-                                    if model.isFavorite(channel: channel.id) { model.toggleFavorite(channel.id) }
-                                    model.setChannelHidden(channel.id, true)
-                                    model.notice = "\(channel.name) is hidden. Settings › Hidden brings it back."
-                                }
-                            }
+                            channelRow(channel, start: start, now: now)
                         }
                     }
                     .padding(.bottom, 10)
@@ -711,6 +686,35 @@ struct TVGuideChannels: View, Equatable {
         // Another category starts at now; leaving the EPG lets the rail and the categories take focus again.
         .onChange(of: title) { setShift(0) }
         .onDisappear { setShift(0) }
+    }
+
+    private func channelRow(_ channel: Channel, start: Date, now: Date) -> some View {
+        Button {
+            model.pick(channel, lineup: channels)
+        } label: {
+            TVGuideRow(channel: channel, playing: channel.id == playingID, start: start, now: now,
+                       timelineWidth: timelineWidth,
+                       guideCount: model.guide[channel.epgID]?.count ?? 0,
+                       favorite: model.isFavorite(channel: channel.id))
+                .equatable()
+        }
+        .buttonStyle(TVGuideButtonStyle())
+        .focused($focusedChannel, equals: channel.id)
+        .id(channel.id)
+        .contextMenu {
+            WatchAlongsideButton(channel: channel)
+            let on = model.isFavorite(channel: channel.id)
+            Button(on ? "Remove from Favourites" : "Add to Favourites", systemImage: on ? "heart.slash" : "heart") {
+                hold(channel.id)
+                model.toggleFavorite(channel.id)
+            }
+            Button("Hide", systemImage: "eye.slash") {
+                hold(channel.id)
+                if model.isFavorite(channel.id) { model.toggleFavorite(channel.id) }
+                model.setChannelHidden(channel.id, true)
+                model.notice = "\(channel.name) is hidden. Settings › Hidden brings it back."
+            }
+        }
     }
 }
 
