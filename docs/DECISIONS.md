@@ -24,8 +24,10 @@ Details and code pointers are in `NOTES.md`.
   dictionary Claude writes (`android/sorting_dictionary.py` → `sorting.json`, 19 KB) plus a "Move to folder" menu (3.22).
 - **Adult content:** one Settings › Hidden switch hides or shows it everywhere, hidden by default (3.26, 3.38); turning it on asks for a parental PIN, 0000 until changed (3.64).
 - **Sports shows Today plus the next six days** as tabs ("Thu 10th"…); later days are start times only (3.64, expanded 3.65).
-- **Clutch Alert** (3.64): a small, self-dismissing banner while watching when a favourite-sport game is close near the
-  end, with a one-press switch. Favourite sports only (NBA + NFL when none are favourited).
+- **Clutch Alert** (3.64, updated 3.92): a small banner while watching when a favourite-sport game is close near the
+  end, with a one-press switch. Stays on screen with live score updates until watched, dismissed (`✕` button;
+  Right + Select in TV full screen), or the game stops being close; auto-hides after 10 s when on the Settings tab.
+  Favourite sports only (NBA + NFL when none are favourited).
 - **Keep it free:** public repo (free GitHub Actions minutes), free Apple ID signing for Apple TV/iPhone, $0 Actions
   budget. The $99/yr Apple developer account is parked.
 
@@ -61,9 +63,24 @@ Details and code pointers are in `NOTES.md`.
 - **League chips in a fixed popularity order,** not by favourites (1.96).
 - **Finished games** go under a "Finished" entry (2.45) on TVs, Mac and Android phone; iPhone/iPad puts them back in
   their league, sorted last (3.3).
-- **Corner mini player on TVs,** at the top on the Mac; iPhone/Android phone pin it above the tabs.
-- **Full screen when you pick a channel** (toggle, on by default, 3.29); a pick while the mini player plays replaces
-  it there. Mac excluded: click = mini player, double-click = full screen.
+- **Background player / Transparent browse mode (3.71–3.88):** Enabled by default (`Background player` in Settings ›
+  Playback: On = Transparent, Off = Corner). In full screen on TV, press Back → Transparent backdrop; press-hold Back
+  (Android) / press-hold Play-Pause (Apple TV) → Corner mini player; press Play/Pause to return to full screen.
+  Transparent mode renders outline-only cards and Settings panels (including Tips), a readable side menu, and a fully
+  transparent bottom now-playing bar (3.84–3.85).
+- **Corner mini player** (when Background player is Off) on TVs, at the top on the Mac; iPhone/Android phone pin it
+  above the tabs.
+- **Channel click opens mini/background player first** (3.70+): removed the "full screen when you pick a channel"
+  setting; first click plays in the corner/background player, second click goes full screen. Mac: click = mini player,
+  double-click = full screen.
+- **Settings structure (3.84):** Tabs ordered `Playback → Hidden → Tips → Account → Changelog`. Removed `General` and
+  `Movies & Shows` tabs. `Channels & Guide` (including `Refresh now`) lives under `Account`; Version sits at the top of
+  `Changelog` (or `Account` on TipoffTV). Movies & Shows tabs always appear when the provider has VOD, with in-screen
+  `Refresh list`, `Clear Continue watching`, and press-hold per-title watch history reset. `Changelog` shows only the
+  last 25 entries relevant to the current device.
+- **Sports & score cards (3.69–3.84):** Removed `Live (4K)` section; `Live` / `Live Now` have no future day tabs.
+  Score cards stay 3 per row by default (including NCAA); only Cricket and Fighting widen to 2 cards per row for long
+  team/fighter names.
 - **Phones get touch-first designs** (portrait, holds, swipes), modelled on the iPhone app; tablets get a sidebar.
 - **Phone sign-in by QR code** only on the TV apps (Mac and phones have keyboards).
 - **Look: "Arena Night" colours on every app** (TVs 3.59, phones/tablets 3.60, Mac 3.62) with **layouts unchanged**.
@@ -85,7 +102,14 @@ Details and code pointers are in `NOTES.md`.
   (5 h while nothing plays), none, or a day old; hourly "changed?" checks (ETag / Last-Modified, 304 = nothing
   downloaded); empty channels filled from Xtream's get_short_epg; Android also refreshes in the background
   (WorkManager GuideWorker), Apple on open/resume. The owner picked ideas 1-4 (not a refresh-interval setting).
-- **Back from full screen lands on the channel you flipped to** (3.25/3.33).
+- **Back from full screen lands on the channel you flipped to** (3.25/3.33), with immediate channel focus return on
+  Apple TV (3.88) and a focus-isolated Filter bar above categories (3.86).
+- **Sticky guide time bar** (3.93): Live TV guide time header stays pinned at the top while scrolling channels and search
+  results on TVs.
+- **Short-clip channels collapse** (3.89): dense channels (8+ clips averaging <20 min in a 3 h window, e.g. 24/7 music
+  videos) collapse into one readable full-width Now & Next card.
+- **Voice search & category browsing** (3.79): voice dictation auto-submits when speech finishes; browsing category
+  folders clears active search results.
 
 ## Game screen and matching
 
@@ -93,11 +117,13 @@ Details and code pointers are in `NOTES.md`.
   5.1 > stereo), then matcher order (2.14/2.15). "No sound" streams go last.
 - **Wrong-sport feeds are dropped:** a channel whose guide shows another sport at the game's time (NFL on an NBA game)
   isn't listed (3.45/3.46). Reason: Sky Sports showing NFL appeared on an NBA game.
-- **Raptors:** TSN 4K / Sportsnet 4K go in the top 4K section on games those networks show (3.48/3.49); TSN's
-  published 4K schedule beats the channel's guide.
+- **Raptors:** TSN 4K / Sportsnet 4K go in the top 4K section on Raptors **home** games only (`Matcher.isRaptorsNetwork`,
+  3.48/3.49, restricted to `game.home` in 3.91); TSN's published 4K schedule beats the channel's guide.
 - **NFL RedZone** is a slim full-width bar on Home while NFL is live, opening a normal game screen (2.41/2.42).
-- **Auto-switching to another stream on failure is off by default** (opt-in). Stalls keep the connection; frozen
-  pictures reopen the same stream, never another one.
+- **No auto-switch on stall** (removed in 3.84): stalls keep the connection; frozen pictures reopen the same stream,
+  never another one.
+- **Reliability dots** (`StreamStats`, 3.84): red/yellow dots recover cleanly to green once a stream plays smoothly for
+  2+ minutes (including live streams).
 - **Hide SD streams** lives in Settings › Hidden (3.61).
 
 ## Playback
@@ -105,8 +131,13 @@ Details and code pointers are in `NOTES.md`.
 - **Frame-rate badges show the true rate** (59.94, 29.97, 23.98), whole numbers only when exact (3.57; undoes 2.79).
 - **Refresh-rate matching:** a black blink only when entering full screen with a different rate is accepted; a fix
   that switched rate in the mini player was dropped. Don't redo it unless asked.
-- **Playback stats:** one top-right panel, toggle-only (Android 3.30), shown with the centre-button info on TVs.
-- **Apple TV 4K uses the HDR player (KSPlayer),** falling back to VLC if no picture in 7 s; VLC for everything else.
+- **Playback stats & full-screen overlay** (3.80–3.81): channel info, resolution/fps chips, and compact stream metrics sit
+  at the top; recent channel history sits along the bottom. Playback stats are toggle-only on Android (3.30), shown with
+  the centre-button info on TVs.
+- **Apple TV 4K & HDR** (3.82, 3.85–3.86, 3.90): simplified to a single HDR/frame-rate toggle; KSPlayer handles 4K HDR,
+  falling back to VLC if no picture in 7 s. `HDROptions.updateVideo` reports HDR and SDR immediately during stream open
+  (no 2 s `pollHDR` delay) to avoid double flicker. Leaving/sleeping Apple TV (`scenePhase == .background`) stops any
+  active/pinned live stream and calls `DisplayMatcher.reset()` so waking overnight never leaves a black backdrop.
 - **Android full screen always uses SurfaceView;** the TV's own Match content setting decides HDR.
 - **Multiview:** up to 4 tiles (Android 3.10, Apple 3.36), tiles fill the screen with no header (3.14), the stream with
   sound carries on seamlessly when leaving (2.98). iPhone stacks tiles vertically. "Select" behaviour is a setting.
@@ -118,8 +149,14 @@ Details and code pointers are in `NOTES.md`.
 
 - **Every user-visible release gets a `Shared/Changelog.swift` entry** (next version, Eastern time, tagged per app);
   it feeds Settings › Updates › What's new in each app and sets the build's version.
-- **Run the build checks, then merge to main without asking** once they pass. Reason: the owner wants releases to go
-  out automatically; merging to main is the release.
+- **Plain, simple English in user replies:** avoid code jargon, symbol names, or file paths unless asked; include a
+  brief time breakdown after completing tasks.
+- **Run the build checks, then merge (`--no-ff`) and push to `main` without asking** once they pass. Reason: the owner
+  wants releases to go out automatically; merging to main is the release.
+- **Clean local build caches** (`build-tv`, `build-mac`, `build-ios`) after local `xcodebuild` checks, and save the latest
+  TipoffTV `.aab` into `shortcuts/` (replacing the previous version) after Android releases.
+- **Keep handoff docs in sync:** `AGENTS.md`, `GEMINI.md` (identical copy), `CLAUDE.md`, `NOTES.md`, `docs/DECISIONS.md`,
+  and `docs/CHANGELOG.md`.
 - **Build features on Android first, then port to Apple apps in one batch.** Reason: saves time and credits.
 - **Batch requests into one release;** for big multi-app batches, work on the apps in parallel.
 - **Mock up big layout changes first.**

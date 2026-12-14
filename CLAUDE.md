@@ -8,4 +8,13 @@
   tagged with the apps it applies to: mac, tv, ios, android). It shows in
   Settings › Updates › What's new, filtered to that app.
 - Never log or share stream URLs (they contain the Xtream username and password).
-- Check builds with `gh workflow run check.yml --ref <branch>` before merging to main.
+- Check builds with `gh workflow run check.yml --ref <branch>` (and `android.yml -f publish=false` for Android changes)
+  before merging to main.
+- Sunny's workflow preferences:
+  - Reply in plain, simple English (no code jargon) and include a brief time breakdown when a task finishes.
+  - Standing permission to run git commits, `--no-ff` merges, pushes, and CI checks automatically without asking.
+    Never commit `tipofftv-upload.jks` or touch unrelated local files.
+  - Clean local `build-tv`/`build-mac`/`build-ios` caches after local `xcodebuild` checks, and save the latest
+    TipoffTV `.aab` into `shortcuts/` (replacing the previous one) after Android releases.
+  - Keep `docs/CHANGELOG.md`, `docs/DECISIONS.md`, `NOTES.md`, `AGENTS.md`, and `GEMINI.md` (an exact copy of
+    `AGENTS.md`) up to date.

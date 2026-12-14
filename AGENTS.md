@@ -151,12 +151,16 @@ Merging to `main` is a release. Each app has its own path:
    update themselves. To republish by hand: `gh workflow run mac.yml --ref main`.
 4. **Android:** `android.yml` builds on push to main touching `android/**`: publishes `Courtside.apk` + `android.json`
    on the `android` release (installed apps update; TVs auto-download only while nothing plays), and keeps
-   `TipoffTV-<version>-<build>.aab` as a 30-day workflow artifact for manual upload to Google Play. It fails if the
-   Play bundle contains `REQUEST_INSTALL_PACKAGES` or a VPN service.
+   `TipoffTV-<version>-<build>.aab` as a 30-day workflow artifact for manual upload to Google Play. After the workflow
+   finishes, download the `.aab` into `shortcuts/` (replacing the previous `.aab` there) so the owner has it ready.
+   It fails if the Play bundle contains `REQUEST_INSTALL_PACKAGES` or a VPN service.
 5. **Apple TV / iPhone:** no store. The owner runs the "Update Apple TV and iPhone" shortcut on their Mac
-   (`shortcuts/` → `scripts/device-install.sh`), which builds from `main` and installs with free signing.
-6. Secrets live only in GitHub Actions secrets (Android keystore + password, Play upload keystore + password, a
-   legacy releases token). Never commit a keystore or print a secret.
+   (`shortcuts/` → `scripts/device-install.sh`), which builds from `main` and installs with free signing. Clean up
+   local `build-tv`, `build-mac`, and `build-ios` caches after any local `xcodebuild` check.
+6. **Handoff docs:** keep `Shared/Changelog.swift`, `docs/CHANGELOG.md`, `docs/DECISIONS.md`, `NOTES.md`, `AGENTS.md`,
+   `GEMINI.md` (must stay an exact copy of `AGENTS.md`), and `CLAUDE.md` in sync.
+7. Secrets live only in GitHub Actions secrets (Android keystore + password, Play upload keystore + password, a
+   legacy releases token). Never commit a keystore (`tipofftv-upload.jks`, etc.) or print a secret.
 
 Many branches merge to main in quick succession: re-fetch `main` right before merging and renumber your
 Changelog entry if someone else took your version number. Re-check `Changelog.swift` after resolving any merge
@@ -194,8 +198,19 @@ conflict in it (a typo there once broke the Mac build).
 - Sports' day tabs (3.64, expanded 3.65): `homeDay` 0 = today, 1-6 = later days. Home's lists (Android `home`, Apple `games(for:)` /
   `games(inLeague:)`) follow the picked day; anything that must stay on today (multiview picks) uses `games` /
   `todayGames(for:)`. Later-day games have no streams and open no game screen.
-- Clutch Alert (3.64) fetches only the favourite sports' leagues behind full screen (the normal score poll stays off
-  there, 2.67). Keep `Clutch.isClose` thresholds identical on Kotlin and Swift.
+- Clutch Alert (3.64, updated 3.92) fetches only the favourite sports' leagues behind full screen (the normal score poll
+  stays off there, 2.67). Keep `Clutch.isClose` thresholds identical on Kotlin and Swift. It stays on screen with live
+  score updates until watched, dismissed (`✕` / Right + Select on TV full screen), or no longer close, and auto-hides
+  after 10 s on Settings.
+- Background player & Settings (3.71–3.88): `Background player` is On by default (Transparent browse mode; Off = Corner
+  mini player). Settings tabs are `Playback → Hidden → Tips → Account → Changelog`; `Changelog` is capped at the 25 most
+  recent updates for the current device.
+- Live TV, matching & Apple TV polish (3.89–3.93): `TVGuideHeader` / `GuideHeader` time bar stays pinned at top while
+  scrolling (3.93); dense short-clip EPG channels collapse to one Now & Next card (3.89); `Matcher.isRaptorsNetwork`
+  only promotes 4K on Raptors **home** games (3.91); Apple TV `scenePhase == .background` stops active/pinned live
+  streams and calls `DisplayMatcher.reset()` so waking overnight never leaves a black backdrop (3.90).
+- Owner workflow & communication: reply in plain, simple English (no code jargon) with a short time breakdown at the
+  end of each completed task; auto-run git commits/merges (`--no-ff`)/pushes and CI checks without prompting.
 - Commit messages: start with the version and a plain summary, e.g. `3.62: Arena Night on Mac; ...`.
 - Before big layout changes, make a quick mock-up and get the owner's OK; the owner tests on real devices and
   reports by version number.

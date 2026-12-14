@@ -7,6 +7,43 @@ Read this at the start of a session. Keep it short and current.
   `docs/DECISIONS.md` (settled product rules), `docs/CHANGELOG.md` (one line per release + merged PRs, newest first).
   When you add a Changelog.swift release, add its line to docs/CHANGELOG.md; when a rule changes, update DECISIONS.md.
 
+## 3.70–3.93 Transparent browse, Settings reorg, Apple TV speed/HDR, EPG & Clutch polish (2026-12-10 to 2026-12-14)
+- **Transparent browse mode & Background player (3.71–3.88):** Enabled by default (`Background player`: On = Transparent,
+  Off = Corner). Press Back in full screen → Transparent backdrop; press-hold Back (Android) / Play-Pause (Apple TV) →
+  Corner mini player; Play/Pause → full screen. Fixed Apple TV channel switching in transparent mode
+  (`TVPinnedStreamSync`), made bottom stream info banner (`TVNowPlayingBar` / `NowPlayingBar`) fully transparent,
+  made Settings › Tips panels outline-only in transparent mode (3.85), and guarded `TVPinnedStrip` video surface on
+  `!model.backdropSession` + `TVVideoSurface.HostView.didMoveToWindow()` so Corner → Full Screen → Back never loses video (3.88).
+- **Settings & VOD reorganization (3.84):** Tabs ordered `Playback → Hidden → Tips → Account → Changelog` (removed
+  `General` and `Movies & Shows`). `Channels & Guide` (`Refresh now`) moved under `Account`; Version moved to top of
+  `Changelog` (or `Account` on TipoffTV); removed stall auto-switch; `Changelog` capped to last 25 entries per device.
+  Movies & Shows tabs always show when available with in-screen `Refresh list`, `Clear Continue watching`, and
+  press-hold per-title watch history reset.
+- **Apple TV scrolling & rendering speed (3.75–3.87):** `LogoCache` and `VodPoster` decode/downsample off main thread
+  via `ImageIO` (`CGImageSourceCreateThumbnailAtIndex`) with 60 MB memory/disk cache; isolated `TVVodPosterGrid` focus
+  state; `TVScoreCard` made `Equatable` without `@EnvironmentObject`; pre-blended `GuideColour.shadedHex`; non-`@State`
+  `FocusClock` in `TVGuideChannels`.
+- **Apple TV HDR, overlay & wake-up (3.80–3.86, 3.90):** Full-screen overlay puts channel info + resolution/fps chips +
+  compact stream metrics at top and recent channel history along bottom. Simplified Apple TV video settings to one
+  HDR/frame-rate toggle; `HDROptions.updateVideo` reports HDR & SDR immediately on open (`onVideoFormat`) and removed
+  the 2 s `playingPolls >= 4` delay in `pollHDR()` to eliminate late second black flicker. On `scenePhase == .background`
+  (sleep/exit), Apple TV stops any active/pinned live stream and calls `DisplayMatcher.reset()` so waking overnight never
+  leaves a dead black backdrop over the purple gradient (3.90).
+- **Live TV / EPG polish (3.79, 3.86, 3.88–3.89, 3.93):** Pinned `TVGuideHeader` / `GuideHeader` time bar fixed at top
+  while scrolling channels and search results (3.93). Dense short-clip channels (8+ clips averaging <20 min in 3 h,
+  e.g. 24/7 music videos) collapse into one readable Now & Next card (3.89). Isolated Filter bar in its own
+  `.focusSection()` above categories (3.86); immediate channel focus return on Back from full screen (3.88); voice
+  search auto-submits when speech finishes and category browsing clears active search results (3.79).
+- **Sports, Matching, Clutch & Reliability (3.78–3.84, 3.91–3.92):** Removed `Live (4K)` section and hid future day tabs
+  on `Live Now`; kept 3 score cards per row for NCAA/most sports (only Cricket & Fighting widen to 2). Restricted
+  `Matcher.isRaptorsNetwork` 4K matching to Raptors **home** games only (`game.home`, 3.91). `StreamStats` recovers
+  red/yellow dots to green after 2+ min of clean playback (3.84). Clutch Alert stays on screen with live score updates
+  until watched, dismissed (`✕` button; Right + Select in TV full screen), or game stops being close, and auto-hides
+  after 10 s on Settings (3.92).
+- **Owner workflow preferences:** Plain, simple English in replies (no code jargon) + concise time breakdown; auto-run
+  git/CI without asking; clean local `build-tv`/`build-mac`/`build-ios` caches; save latest TipoffTV `.aab` to
+  `shortcuts/` replacing the previous one.
+
 ## 3.69 Live Now & 4K categories on Sports + Android 4K H.264 decode-limit notice (all apps, Sunny 2026-12-10)
 - Sports categories: added **Live Now** (`HomeSelection.LiveNow` / `.liveNow`) and **4K** (`HomeSelection.Live4K` /
   `.live4K`) at the top of the sports list across Android TV, Android phone/tablet, Apple TV, iPhone/iPad, and Mac.

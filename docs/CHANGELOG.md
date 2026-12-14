@@ -36,6 +36,16 @@ number (#13 shipped as 3.56, #12 as 3.54 + 3.55, #14 as 3.58, #18 as 3.64).
 
 ## Releases
 
+- **3.93** · 2026-12-14 · tv, android · Fixed time bar on Live TV guide
+- **3.92** · 2026-12-13 · mac, tv, ios, android · Persistent Clutch Alert with X dismiss & Settings auto-hide
+- **3.91** · 2026-12-13 · mac, tv, ios, android · Raptors 4K matching for home games only
+- **3.90** · 2026-12-13 · tv · Clean wake-up from sleep on Apple TV
+- **3.89** · 2026-12-12 · tv, android · Readable Live TV guide for short-clip channels
+- **3.88** · 2026-12-12 · tv · Smooth EPG return focus & rock-solid transparent/corner handoff on Apple TV
+- **3.87** · 2026-12-12 · tv, mac, ios · Snappier scrolling across Apple TV
+- **3.86** · 2026-12-12 · tv · No late display flicker & smooth EPG category focus on Apple TV
+- **3.85** · 2026-12-12 · tv, android · Transparent Tips panels & cleaner HDR/frame-rate switching
+- **3.84** · 2026-12-12 · mac, tv, ios, android · Transparent player fixes, streamlined Settings & smarter reliability dots
 - **3.83** · 2026-12-12 · tv · No HDR double-flicker & rock-solid Play/Pause hold toggle on Apple TV
 - **3.82** · 2026-12-12 · tv · Simplified HDR playback setting on Apple TV
 - **3.81** · 2026-12-12 · tv, android · Full-screen history strip at bottom & metrics under resolution chips
