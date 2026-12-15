@@ -8,9 +8,19 @@ enum ScheduleError: LocalizedError {
     }
 }
 
-/// Today's games from ESPN's public scoreboard feed.
+struct ScheduleResult {
+    let games: [Game]
+    let logos: [String: URL]
+    let failedLeagues: Set<String>
+    let usedFallback: Bool
+}
+
+/// Today's games from ESPN's public scoreboard feed, with official league fallbacks and disk caching (3.94).
 /// Everything is parsed defensively because the feed is unofficial and can change.
 struct ScheduleClient {
+    private static let userAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+    private static let maxConcurrent = 4
+
     /// All leagues at once. A league that fails is skipped; it throws only if every league fails.
     func games(for leagues: [League], now: Date = Date()) async throws -> [Game] {
         try await schedule(for: leagues, now: now).games
@@ -18,31 +28,71 @@ struct ScheduleClient {
 
     /// Games plus each league's logo (the version made for dark backgrounds when ESPN has one).
     func schedule(for leagues: [League], now: Date = Date()) async throws -> (games: [Game], logos: [String: URL]) {
+        let res = await scheduleDetailed(for: leagues, now: now)
+        let activeCount = leagues.filter { !$0.path.isEmpty }.count
+        if activeCount > 0 && res.failedLeagues.count >= activeCount && res.games.isEmpty {
+            throw ScheduleError.badResponse
+        }
+        return (res.games, res.logos)
+    }
+
+    /// 3.94: Fetches leagues in small batches (favourite/top sports first), retries on ESPN's backup host, and
+    /// falls back to official NBA/NHL/MLB schedules if ESPN is blocked or unreachable.
+    func scheduleDetailed(for leagues: [League], now: Date = Date()) async -> ScheduleResult {
+        let ordered = orderedByUserPreference(leagues)
+        let today = Self.dayAfter(0, now: now)
         var results: [Game] = []
         var logos: [String: URL] = [:]
-        var failures = 0
-        await withTaskGroup(of: (String, [Game], URL?)?.self) { group in
-            for league in leagues {
-                group.addTask {
-                    guard let r = try? await leagueSchedule(league, now: now) else { return nil }
-                    return (league.id, r.games, r.logo)
+        var failed: Set<String> = []
+        var usedFallback = false
+
+        await withTaskGroup(of: (String, [Game], URL?, Bool, Bool).self) { group in
+            var next = 0
+            func enqueueNext() {
+                while next < ordered.count {
+                    let league = ordered[next]
+                    next += 1
+                    if league.path.isEmpty { continue }
+                    group.addTask {
+                        if let r = try? await leagueSchedule(league, now: now) {
+                            return (league.id, r.games, r.logo, false, false)
+                        }
+                        let fallback = await BroadcastSources.fallbackGames(for: league, day: today, now: now)
+                        if !fallback.isEmpty {
+                            return (league.id, fallback, nil, false, true)
+                        }
+                        return (league.id, [], nil, true, false)
+                    }
+                    break
                 }
             }
-            for await item in group {
-                if let item {
-                    results += item.1
-                    if let logo = item.2 { logos[item.0] = logo }
+            for _ in 0..<Self.maxConcurrent { enqueueNext() }
+            for await (id, games, logo, isFailed, fb) in group {
+                if isFailed {
+                    failed.insert(id)
                 } else {
-                    failures += 1
+                    results += games
+                    if let logo { logos[id] = logo }
+                    if fb { usedFallback = true }
                 }
+                enqueueNext()
             }
         }
-        if failures == leagues.count && !leagues.isEmpty { throw ScheduleError.badResponse }
-        return (results.sorted { ($0.start ?? .distantFuture) < ($1.start ?? .distantFuture) }, logos)
+        return ScheduleResult(
+            games: results.sorted { ($0.start ?? .distantFuture) < ($1.start ?? .distantFuture) },
+            logos: logos,
+            failedLeagues: failed,
+            usedFallback: usedFallback
+        )
     }
 
     func games(for league: League, now: Date = Date()) async throws -> [Game] {
         try await leagueSchedule(league, now: now).games
+    }
+
+    private func orderedByUserPreference(_ leagues: [League]) -> [League] {
+        let rank = Dictionary(uniqueKeysWithValues: Sport.savedOrder.enumerated().map { ($1, $0) })
+        return leagues.sorted { (rank[$0.sport] ?? 999) < (rank[$1.sport] ?? 999) }
     }
 
     // MARK: Later days (3.64, Sunny: day tabs on Sports)
@@ -94,23 +144,63 @@ struct ScheduleClient {
             }
         }
         let fetched = await withTaskGroup(of: (String, [Game]?).self) { group -> [(String, [Game]?)] in
-            for league in fetch {
-                group.addTask { (league.id, try? await leagueSchedule(league, now: now, day: day).games) }
+            let ordered = orderedByUserPreference(fetch)
+            var next = 0
+            func enqueueNext() {
+                guard next < ordered.count else { return }
+                let league = ordered[next]
+                next += 1
+                group.addTask {
+                    if let r = try? await leagueSchedule(league, now: now, day: day) {
+                        return (league.id, r.games)
+                    }
+                    let fb = await BroadcastSources.fallbackGames(for: league, day: day, now: now)
+                    return (league.id, fb.isEmpty ? nil : fb)
+                }
             }
+            for _ in 0..<Self.maxConcurrent { enqueueNext() }
             var out: [(String, [Game]?)] = []
-            for await r in group { out.append(r) }
+            for await r in group {
+                out.append(r)
+                enqueueNext()
+            }
             return out
         }
+        var diskFallback: [Game]? = nil
+        var freshGames: [Game] = []
         for (id, games) in fetched {
             let key = "\(id)|\(day)"
             if let games {
                 Self.later[key] = (now, games)
                 results += games
+                freshGames += games
             } else if let kept = Self.later[key] {
                 results += kept.games
+            } else {
+                if diskFallback == nil { diskFallback = ScheduleCache.load(day: day, now: now).games }
+                results += (diskFallback ?? []).filter { $0.league.id == id }
             }
         }
+        if !freshGames.isEmpty {
+            let toSave = freshGames
+            Task.detached(priority: .utility) { ScheduleCache.save(day: day, games: toSave, logos: [:]) }
+        }
         return results.sorted { ($0.start ?? .distantFuture) < ($1.start ?? .distantFuture) }
+    }
+
+    private func fetchESPN(path: String) async throws -> Data {
+        for host in ["https://site.api.espn.com/", "https://site.web.api.espn.com/"] {
+            guard let url = URL(string: host + path) else { continue }
+            var request = URLRequest(url: url)
+            request.timeoutInterval = 12
+            request.setValue(Self.userAgent, forHTTPHeaderField: "User-Agent")
+            request.setValue("application/json", forHTTPHeaderField: "Accept")
+            if let (data, resp) = try? await URLSession.shared.data(for: request),
+               let http = resp as? HTTPURLResponse, (200...299).contains(http.statusCode) {
+                return data
+            }
+        }
+        throw ScheduleError.badResponse
     }
 
     private func leagueSchedule(_ league: League, now: Date, day on: String? = nil) async throws -> (games: [Game], logo: URL?) {
@@ -123,12 +213,7 @@ struct ScheduleClient {
         day.dateFormat = "yyyyMMdd"
         let dayString = on ?? day.string(from: now.addingTimeInterval(-5 * 3600))
 
-        guard let url = URL(string: "https://site.api.espn.com/apis/site/v2/sports/\(league.path)/scoreboard?dates=\(dayString)") else {
-            throw ScheduleError.badResponse
-        }
-        var request = URLRequest(url: url)
-        request.timeoutInterval = 20
-        let (data, _) = try await URLSession.shared.data(for: request)
+        let data = try await fetchESPN(path: "apis/site/v2/sports/\(league.path)/scoreboard?dates=\(dayString)")
         guard let root = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
               let events = root["events"] as? [[String: Any]] else {
             throw ScheduleError.badResponse
@@ -146,12 +231,7 @@ struct ScheduleClient {
 
     /// Cricket: ESPN's live list of current matches across every series, keeping the major ones.
     private func cricketSchedule(_ league: League, now: Date) async throws -> (games: [Game], logo: URL?) {
-        guard let url = URL(string: "https://site.api.espn.com/apis/personalized/v2/scoreboard/header?sport=cricket") else {
-            throw ScheduleError.badResponse
-        }
-        var request = URLRequest(url: url)
-        request.timeoutInterval = 20
-        let (data, _) = try await URLSession.shared.data(for: request)
+        let data = try await fetchESPN(path: "apis/personalized/v2/scoreboard/header?sport=cricket")
         guard let root = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
               let sports = root["sports"] as? [[String: Any]], let sport = sports.first else {
             throw ScheduleError.badResponse
@@ -384,5 +464,114 @@ struct ScheduleClient {
         // ESPN returns either "2026-12-10T23:30Z" (no seconds) or "2026-12-10T23:30:00Z".
         let normalized = (text.count == 17 && text.hasSuffix("Z")) ? String(text.dropLast()) + ":00Z" : text
         return try? Self.isoFormatter.parse(normalized)
+    }
+}
+
+/// 3.94: Disk cache for daily schedules so game cards appear immediately on launch and survive ESPN/VPN blocks.
+enum ScheduleCache {
+    private struct CachedTeam: Codable {
+        let name: String
+        let nickname: String
+        let shortName: String
+        let location: String
+        let abbr: String
+        let score: String
+        let logo: String?
+        let record: String
+        let linescores: [String]
+    }
+
+    private struct CachedGame: Codable {
+        let id: String
+        let leagueID: String
+        let start: Date?
+        let state: String
+        let statusText: String
+        let away: CachedTeam
+        let home: CachedTeam
+        let broadcasters: [String]
+        let isEvent: Bool
+        let eventTitle: String
+        let eventDetail: String
+        let venue: String
+    }
+
+    private struct Store: Codable {
+        var days: [String: [CachedGame]] = [:]
+        var logos: [String: String] = [:]
+    }
+
+    private static let lock = NSLock()
+
+    private static var fileURL: URL {
+        let appSupport = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        return appSupport.appendingPathComponent("Courtside", isDirectory: true).appendingPathComponent("schedule-cache.json")
+    }
+
+    static func load(day: String, now: Date = Date()) -> (games: [Game], logos: [String: URL]) {
+        lock.lock()
+        let url = fileURL
+        let data = try? Data(contentsOf: url)
+        lock.unlock()
+        guard let data, let store = try? JSONDecoder().decode(Store.self, from: data) else {
+            return ([], [:])
+        }
+        let byID = Dictionary(uniqueKeysWithValues: League.all.map { ($0.id, $0) })
+        let raw = store.days[day] ?? []
+        let games = raw.compactMap { c -> Game? in
+            guard let league = byID[c.leagueID] else { return nil }
+            let rawState = Game.State(rawValue: c.state) ?? .upcoming
+            // Promote cached upcoming games whose start time has arrived so Live Now & matching still work offline.
+            var state = rawState
+            var status = c.statusText
+            if rawState == .upcoming, let start = c.start,
+               now.timeIntervalSince(start) >= 0, now.timeIntervalSince(start) < 3.5 * 3600 {
+                state = .live
+                status = "Live (scheduled)"
+            }
+            func team(_ t: CachedTeam) -> Team {
+                Team(name: t.name, nickname: t.nickname, shortName: t.shortName, location: t.location,
+                     abbr: t.abbr, score: t.score, logo: t.logo.flatMap(URL.init(string:)),
+                     record: t.record, linescores: t.linescores)
+            }
+            return Game(id: c.id, league: league, start: c.start, state: state, statusText: status,
+                        away: team(c.away), home: team(c.home), broadcasters: c.broadcasters,
+                        isEvent: c.isEvent, eventTitle: c.eventTitle, eventDetail: c.eventDetail, venue: c.venue)
+        }.sorted { ($0.start ?? .distantFuture) < ($1.start ?? .distantFuture) }
+        var logos: [String: URL] = [:]
+        for (k, v) in store.logos {
+            if let u = URL(string: v) { logos[k] = u }
+        }
+        return (games, logos)
+    }
+
+    /// Merges `games` by leagueID for `day` so a partial failure never wipes other cached leagues for that day.
+    static func save(day: String, games: [Game], logos: [String: URL], now: Date = Date()) {
+        lock.lock()
+        defer { lock.unlock() }
+        let url = fileURL
+        var store = (try? Data(contentsOf: url)).flatMap { try? JSONDecoder().decode(Store.self, from: $0) } ?? Store()
+        let keepFrom = ScheduleClient.dayAfter(-1, now: now)
+        store.days = store.days.filter { $0.key >= keepFrom }
+
+        func encodeTeam(_ t: Team) -> CachedTeam {
+            CachedTeam(name: t.name, nickname: t.nickname, shortName: t.shortName, location: t.location,
+                       abbr: t.abbr, score: t.score, logo: t.logo?.absoluteString,
+                       record: t.record, linescores: t.linescores)
+        }
+        let encoded = games.filter { !$0.id.hasPrefix("guide-") }.map { g in
+            CachedGame(id: g.id, leagueID: g.league.id, start: g.start, state: g.state.rawValue, statusText: g.statusText,
+                       away: encodeTeam(g.away), home: encodeTeam(g.home), broadcasters: g.broadcasters,
+                       isEvent: g.isEvent, eventTitle: g.eventTitle, eventDetail: g.eventDetail, venue: g.venue)
+        }
+        let updatedLeagues = Set(encoded.map(\.leagueID))
+        let kept = (store.days[day] ?? []).filter { !updatedLeagues.contains($0.leagueID) }
+        store.days[day] = kept + encoded
+        for (k, v) in logos { store.logos[k] = v.absoluteString }
+
+        if let data = try? JSONEncoder().encode(store) {
+            try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try? data.write(to: url, options: .atomic)
+        }
     }
 }

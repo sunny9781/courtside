@@ -93,7 +93,7 @@ enum Matcher {
 
     private static let proLeagueWords: [Sport: Set<String>] = [
         .basketball: ["nba", "wnba", "ncaab"],
-        .football: ["nfl", "ncaaf", "cfl"],
+        .football: ["nfl", "ncaaf", "cfl", "mnf", "tnf", "snf"],
         .hockey: ["nhl"],
         .baseball: ["mlb"],
         .soccer: ["epl", "mls", "ucl"],
@@ -358,8 +358,9 @@ enum Matcher {
     }
 
     static func aboutOtherSport(_ c: IndexedChannel, _ key: GameKey) -> Bool {
-        if !c.tokenSet.isDisjoint(with: key.conflicts) { return true }
-        return !Set(tokens(c.channel.categoryName)).isDisjoint(with: key.conflicts)
+        let other = otherSportWords(key)
+        if !c.tokenSet.isDisjoint(with: other) { return true }
+        return !Set(tokens(c.channel.categoryName)).isDisjoint(with: other)
     }
 
     /// An event channel for one specific matchup ("NBA LP 08 | Knicks @ Pacers"). If it didn't match this game's
@@ -633,6 +634,24 @@ enum Matcher {
             byEPG[c.channel.epgID, default: []].append(c.channel.id)
         }
 
+        let byKey = Dictionary(uniqueKeysWithValues: keys.map { ($0.game.id, $0) })
+        var claimedChannel: [Int: [GameKey]] = [:]
+        for (gid, cids) in nameHits {
+            guard let gk = byKey[gid] else { continue }
+            for cid in cids { claimedChannel[cid, default: []].append(gk) }
+        }
+        var claimedEPG: [String: [GameKey]] = [:]
+        for (gid, epgs) in guideHits {
+            guard let gk = byKey[gid] else { continue }
+            for epg in epgs { claimedEPG[epg, default: []].append(gk) }
+        }
+        func claimedByOtherGame(_ cid: Int, _ epgID: String, _ k: GameKey) -> Bool {
+            let overlaps: (GameKey) -> Bool = { $0.game.id != k.game.id && $0.from < k.to && k.from < $0.to }
+            if claimedChannel[cid]?.contains(where: overlaps) == true { return true }
+            if !epgID.isEmpty, claimedEPG[epgID]?.contains(where: overlaps) == true { return true }
+            return false
+        }
+
         for k in keys {
             let id = k.game.id
             let named = nameHits[id] ?? []
@@ -652,6 +671,7 @@ enum Matcher {
                     // A network match doesn't count for a channel clearly about another sport or another game.
                     if !named.contains(cid) && !inGuide.contains(cid)
                         && (aboutOtherSport(indexedChannel, k) || isOtherEvent(indexedChannel)
+                            || claimedByOtherGame(cid, c.epgID, k)
                             || (!is4KBroadcaster(b.name) && guideShowsOtherSport(c, k, guide: guide))) { continue }
                     // A network named for a country only matches channels for that country (or with no country).
                     if let wanted = b.country, let actual = countryOf(c), actual != wanted { continue }

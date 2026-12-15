@@ -7,7 +7,16 @@ Read this at the start of a session. Keep it short and current.
   `docs/DECISIONS.md` (settled product rules), `docs/CHANGELOG.md` (one line per release + merged PRs, newest first).
   When you add a Changelog.swift release, add its line to docs/CHANGELOG.md; when a rule changes, update DECISIONS.md.
 
-## 3.70–3.93 Transparent browse, Settings reorg, Apple TV speed/HDR, EPG & Clutch polish (2026-12-10 to 2026-12-14)
+## 3.70–3.94 Transparent browse, Settings reorg, Apple TV speed/HDR, EPG, Clutch & Resilient Schedules (2026-12-10 to 2026-12-14)
+- **Resilient schedules & 4K wrong-game fix (3.94):** `ScheduleClient.swift` / `Espn.kt` use browser `User-Agent`/`Accept`
+  headers, retry `site.api.espn.com` → `site.web.api.espn.com`, cap concurrency to 4 in-flight requests ordered by user
+  sport preference, and fall back to `BroadcastSources.fallbackGames` (official NBA/NHL/MLB schedules) or
+  `Matcher.guideEvents` when ESPN is blocked (e.g. VPN). `ScheduleCache` (`schedule-cache.json`) / `Cache.kt`
+  (`schedule.json`) persist today + 3 prefetched future days per league, promoting scheduled games within
+  `[now - 3.5h, now]` to `.live` `"Live (scheduled)"`, and showing a non-blocking notice (`"Live scores unavailable —
+  showing scheduled games"` / `"showing games from TV guide"`). `Matcher.swift` / `Matcher.kt` also add
+  `claimedByOtherGame` + `otherSportWords` in `aboutOtherSport` + `mnf`/`tnf`/`snf` so broadcaster/4K matches never
+  attach a channel already claimed by another overlapping game or another sport.
 - **Transparent browse mode & Background player (3.71–3.88):** Enabled by default (`Background player`: On = Transparent,
   Off = Corner). Press Back in full screen → Transparent backdrop; press-hold Back (Android) / Play-Pause (Apple TV) →
   Corner mini player; Play/Pause → full screen. Fixed Apple TV channel switching in transparent mode

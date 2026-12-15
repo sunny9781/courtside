@@ -115,8 +115,15 @@ Details and code pointers are in `NOTES.md`.
 
 - **First non-4K stream autoplays.** Streams sorted by measured quality, then fps, HDR, sound (Atmos > Dolby+ >
   5.1 > stereo), then matcher order (2.14/2.15). "No sound" streams go last.
-- **Wrong-sport feeds are dropped:** a channel whose guide shows another sport at the game's time (NFL on an NBA game)
-  isn't listed (3.45/3.46). Reason: Sky Sports showing NFL appeared on an NBA game.
+- **Wrong-sport & wrong-game feeds are dropped:** a channel whose guide shows another sport at the game's time
+  (NFL on an NBA game) or whose name/guide is already claimed by another overlapping game isn't listed via
+  broadcaster/4K matching (3.45/3.46, strengthened 3.94). Reason: Sky Sports / 4K feeds showing NFL appeared on NBA
+  games.
+- **Resilient schedules (game cards first, live scores second, 3.94):** ESPN requests use browser headers, gentle
+  batching (max 4), and a backup host retry. Today + the next 3 days are saved on disk (`schedule-cache.json` /
+  `schedule.json`) so game cards appear instantly even if ESPN is blocked by a VPN; official NBA/NHL/MLB schedules
+  and TV-guide event matching serve as automatic fallbacks, with a quiet non-blocking notice if live scores can't be
+  updated.
 - **Raptors:** TSN 4K / Sportsnet 4K go in the top 4K section on Raptors **home** games only (`Matcher.isRaptorsNetwork`,
   3.48/3.49, restricted to `game.home` in 3.91); TSN's published 4K schedule beats the channel's guide.
 - **NFL RedZone** is a slim full-width bar on Home while NFL is live, opening a normal game screen (2.41/2.42).

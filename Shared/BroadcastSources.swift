@@ -235,10 +235,200 @@ enum BroadcastSources {
 
     private static func getJSON(_ url: URL) async -> Any? {
         var request = URLRequest(url: url)
-        request.timeoutInterval = 20
+        request.timeoutInterval = 15
+        request.setValue("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+                         forHTTPHeaderField: "User-Agent")
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
         guard let result = try? await URLSession.shared.data(for: request),
-              (result.1 as? HTTPURLResponse)?.statusCode == 200 else { return nil }
+              let http = result.1 as? HTTPURLResponse, (200...299).contains(http.statusCode) else { return nil }
         return try? JSONSerialization.jsonObject(with: result.0)
+    }
+
+    // MARK: 3.94 Official league fallbacks when ESPN is blocked or unreachable
+
+    /// Builds `Game` cards directly from official NBA, NHL, or MLB schedules for `day` ("yyyyMMdd", Eastern).
+    static func fallbackGames(for league: League, day: String, now: Date = Date()) async -> [Game] {
+        switch league.id {
+        case "nba": return await nbaFallback(league: league, day: day, now: now)
+        case "nhl": return await nhlFallback(league: league, day: day)
+        case "mlb": return await mlbFallback(league: league, day: day)
+        default: return []
+        }
+    }
+
+    private static func isoDay(from yyyymmdd: String) -> String? {
+        guard yyyymmdd.count == 8 else { return nil }
+        let y = yyyymmdd.prefix(4), m = yyyymmdd.dropFirst(4).prefix(2), d = yyyymmdd.suffix(2)
+        return "\(y)-\(m)-\(d)"
+    }
+
+    private static func slashDay(from yyyymmdd: String) -> String? {
+        guard yyyymmdd.count == 8 else { return nil }
+        let y = yyyymmdd.prefix(4), m = yyyymmdd.dropFirst(4).prefix(2), d = yyyymmdd.suffix(2)
+        return "\(m)/\(d)/\(y)"
+    }
+
+    private static func nbaFallback(league: League, day: String, now: Date) async -> [Game] {
+        if day == sportsDay(now, format: "yyyyMMdd"),
+           let url = URL(string: "https://cdn.nba.com/static/json/liveData/scoreboard/todaysScoreboard_00.json"),
+           let root = await getJSON(url) as? [String: Any],
+           let board = root["scoreboard"] as? [String: Any],
+           let rawGames = board["games"] as? [[String: Any]], !rawGames.isEmpty {
+            let parsed = rawGames.compactMap { g -> Game? in
+                guard let id = Flex.string(g["gameId"]),
+                      let awayRaw = g["awayTeam"] as? [String: Any],
+                      let homeRaw = g["homeTeam"] as? [String: Any] else { return nil }
+                let statusCode = Flex.int(g["gameStatus"]) ?? 1
+                let state: Game.State = statusCode == 2 ? .live : (statusCode == 3 ? .finished : .upcoming)
+                let start = date(g["gameTimeUTC"])
+                let statusText = fallbackStatus(state: state, raw: (g["gameStatusText"] as? String) ?? "", start: start)
+                func side(_ t: [String: Any]) -> Team? {
+                    let nick = (t["teamName"] as? String) ?? ""
+                    let city = (t["teamCity"] as? String) ?? ""
+                    let abbr = (t["teamTricode"] as? String) ?? ""
+                    let full = [city, nick].filter { !$0.isEmpty }.joined(separator: " ")
+                    guard !full.isEmpty else { return nil }
+                    let scoreInt = Flex.int(t["score"])
+                    let score = (state == .upcoming && (scoreInt ?? 0) == 0) ? "" : (scoreInt.map(String.init) ?? "")
+                    return Team(name: full, nickname: nick.isEmpty ? full : nick, shortName: nick.isEmpty ? full : nick,
+                                location: city, abbr: abbr, score: score, logo: nil)
+                }
+                guard let away = side(awayRaw), let home = side(homeRaw) else { return nil }
+                return Game(id: "nba-\(id)", league: league, start: start, state: state, statusText: statusText,
+                            away: away, home: home, broadcasters: [])
+            }
+            if !parsed.isEmpty { return parsed }
+        }
+
+        // Fall back to the cached season schedule (already downloaded for NBA broadcaster matching).
+        guard let target = slashDay(from: day),
+              let root = await nbaSchedule() as? [String: Any],
+              let sched = root["leagueSchedule"] as? [String: Any],
+              let dates = sched["gameDates"] as? [[String: Any]] else { return [] }
+        let matched = dates.first { (($0["gameDate"] as? String) ?? "").hasPrefix(target) }
+        guard let rawGames = matched?["games"] as? [[String: Any]] else { return [] }
+        let bKeys = ["nationalTvBroadcasters", "nationalBroadcasters", "homeTvBroadcasters", "awayTvBroadcasters",
+                     "intlTvBroadcasters", "nationalOttBroadcasters", "homeOttBroadcasters", "awayOttBroadcasters"]
+        return rawGames.compactMap { g -> Game? in
+            guard let id = Flex.string(g["gameId"]),
+                  let awayRaw = g["awayTeam"] as? [String: Any],
+                  let homeRaw = g["homeTeam"] as? [String: Any] else { return nil }
+            let statusCode = Flex.int(g["gameStatus"]) ?? 1
+            let state: Game.State = statusCode == 2 ? .live : (statusCode == 3 ? .finished : .upcoming)
+            let start = date(g["gameDateTimeUTC"])
+            let statusText = fallbackStatus(state: state, raw: (g["gameStatusText"] as? String) ?? "", start: start)
+            func side(_ t: [String: Any]) -> Team? {
+                let nick = (t["teamName"] as? String) ?? ""
+                let city = (t["teamCity"] as? String) ?? ""
+                let abbr = (t["teamTricode"] as? String) ?? ""
+                let full = [city, nick].filter { !$0.isEmpty }.joined(separator: " ")
+                guard !full.isEmpty else { return nil }
+                let scoreInt = Flex.int(t["score"])
+                let score = (state == .upcoming && (scoreInt ?? 0) == 0) ? "" : (scoreInt.map(String.init) ?? "")
+                return Team(name: full, nickname: nick.isEmpty ? full : nick, shortName: nick.isEmpty ? full : nick,
+                            location: city, abbr: abbr, score: score, logo: nil)
+            }
+            guard let away = side(awayRaw), let home = side(homeRaw) else { return nil }
+            var names: [String] = []
+            var seen = Set<String>()
+            if let b = g["broadcasters"] as? [String: Any] {
+                for k in bKeys {
+                    for e in (b[k] as? [[String: Any]]) ?? [] {
+                        let name = (e["broadcasterDisplay"] as? String) ?? (e["broadcasterAbbreviation"] as? String) ?? ""
+                        if !name.isEmpty, seen.insert(name.lowercased()).inserted { names.append(name) }
+                    }
+                }
+            }
+            return Game(id: "nba-\(id)", league: league, start: start, state: state, statusText: statusText,
+                        away: away, home: home, broadcasters: names)
+        }
+    }
+
+    private static func nhlFallback(league: League, day: String) async -> [Game] {
+        guard let isoDay = isoDay(from: day),
+              let url = URL(string: "https://api-web.nhle.com/v1/schedule/\(isoDay)"),
+              let root = await getJSON(url) as? [String: Any],
+              let week = root["gameWeek"] as? [[String: Any]],
+              let dayNode = week.first(where: { ($0["date"] as? String) == isoDay }),
+              let rawGames = dayNode["games"] as? [[String: Any]] else { return [] }
+        return rawGames.compactMap { g -> Game? in
+            guard let id = Flex.string(g["id"]),
+                  let awayRaw = g["awayTeam"] as? [String: Any],
+                  let homeRaw = g["homeTeam"] as? [String: Any] else { return nil }
+            let rawState = ((g["gameState"] as? String) ?? "").uppercased()
+            let state: Game.State = (rawState == "LIVE" || rawState == "CRIT") ? .live
+                : ((rawState == "OFF" || rawState == "FINAL") ? .finished : .upcoming)
+            let start = date(g["startTimeUTC"])
+            let statusText = fallbackStatus(state: state, raw: "", start: start)
+            func side(_ t: [String: Any]) -> Team? {
+                let place = ((t["placeName"] as? [String: Any])?["default"] as? String) ?? ""
+                let common = ((t["commonName"] as? [String: Any])?["default"] as? String) ?? ""
+                let abbr = (t["abbrev"] as? String) ?? ""
+                let full = [place, common].filter { !$0.isEmpty }.joined(separator: " ")
+                guard !full.isEmpty else { return nil }
+                let scoreInt = Flex.int(t["score"])
+                let score = (state == .upcoming && scoreInt == nil) ? "" : (scoreInt.map(String.init) ?? "")
+                return Team(name: full, nickname: common.isEmpty ? full : common,
+                            shortName: common.isEmpty ? full : common, location: place, abbr: abbr, score: score, logo: nil)
+            }
+            guard let away = side(awayRaw), let home = side(homeRaw) else { return nil }
+            var names: [String] = []
+            var seen = Set<String>()
+            for tv in (g["tvBroadcasts"] as? [[String: Any]]) ?? [] {
+                guard let code = (tv["network"] as? String)?.trimmingCharacters(in: .whitespaces), !code.isEmpty else { continue }
+                let mapped = nhlNames[code] ?? code
+                if seen.insert(mapped.lowercased()).inserted { names.append(mapped) }
+            }
+            return Game(id: "nhl-\(id)", league: league, start: start, state: state, statusText: statusText,
+                        away: away, home: home, broadcasters: names)
+        }
+    }
+
+    private static func mlbFallback(league: League, day: String) async -> [Game] {
+        guard let isoDay = isoDay(from: day),
+              let url = URL(string: "https://statsapi.mlb.com/api/v1/schedule?sportId=1&date=\(isoDay)&hydrate=linescore,broadcasts(all)"),
+              let root = await getJSON(url) as? [String: Any],
+              let dates = root["dates"] as? [[String: Any]] else { return [] }
+        var out: [Game] = []
+        for dateNode in dates {
+            for g in (dateNode["games"] as? [[String: Any]]) ?? [] {
+                guard let id = Flex.string(g["gamePk"]),
+                      let teams = g["teams"] as? [String: Any],
+                      let awayNode = teams["away"] as? [String: Any],
+                      let homeNode = teams["home"] as? [String: Any] else { continue }
+                let statusNode = g["status"] as? [String: Any]
+                let abstract = (statusNode?["abstractGameState"] as? String) ?? ""
+                let state: Game.State = abstract == "Live" ? .live : (abstract == "Final" ? .finished : .upcoming)
+                let start = date(g["gameDate"])
+                let statusText = fallbackStatus(state: state, raw: (statusNode?["detailedState"] as? String) ?? "", start: start)
+                func side(_ node: [String: Any]) -> Team? {
+                    let t = node["team"] as? [String: Any]
+                    let full = (t?["name"] as? String) ?? ""
+                    guard !full.isEmpty else { return nil }
+                    let nick = full.split(separator: " ").last.map(String.init) ?? full
+                    let scoreInt = Flex.int(node["score"])
+                    let score = (state == .upcoming && scoreInt == nil) ? "" : (scoreInt.map(String.init) ?? "")
+                    return Team(name: full, nickname: nick, shortName: nick, location: "", abbr: "", score: score, logo: nil)
+                }
+                guard let away = side(awayNode), let home = side(homeNode) else { continue }
+                var names: [String] = []
+                var seen = Set<String>()
+                for b in (g["broadcasts"] as? [[String: Any]]) ?? [] where (b["type"] as? String)?.uppercased() == "TV" {
+                    if let name = b["name"] as? String, !name.isEmpty, seen.insert(name.lowercased()).inserted { names.append(name) }
+                }
+                out.append(Game(id: "mlb-\(id)", league: league, start: start, state: state, statusText: statusText,
+                                away: away, home: home, broadcasters: names))
+            }
+        }
+        return out
+    }
+
+    private static func fallbackStatus(state: Game.State, raw: String, start: Date?) -> String {
+        switch state {
+        case .live: return raw.isEmpty ? "Live" : raw
+        case .finished: return raw.isEmpty ? "Final" : raw
+        case .upcoming: return start?.formatted(date: .omitted, time: .shortened) ?? raw
+        }
     }
 
     /// Every dictionary in the JSON that passes the test, wherever it sits, so small format changes don't break it.

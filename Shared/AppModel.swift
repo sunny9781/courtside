@@ -244,6 +244,11 @@ final class AppModel: ObservableObject {
         (UserDefaults.standard.string(forKey: Prefs.hiddenCategories) ?? "").split(separator: "\n").map(String.init)
     /// Leagues whose games have been fetched today (a sport shown again is fetched on the next minute's update).
     private var fetchedLeagues: Set<String> = []
+    /// 3.94: Leagues that failed both ESPN and official fallbacks on the latest fetch, so rematch can build TV guide cards.
+    private var failedScheduleLeagues: Set<String> = []
+    private var prefetchedFutureDay = ""
+    private static let scoresNotice = "Live scores unavailable — showing scheduled games"
+    private static let guideNotice = "Live scores unavailable — showing games from TV guide"
     @Published private(set) var favoriteCategories: [String] =
         (UserDefaults.standard.string(forKey: Prefs.favoriteCategories) ?? "").split(separator: "\n").map(String.init)
 
@@ -850,7 +855,7 @@ final class AppModel: ObservableObject {
 
         // Today's scores start downloading straight away; nothing below waits for them until step 3.
         let fetching = League.active
-        async let gamesTask = ScheduleClient().schedule(for: fetching)
+        async let gamesTask = ScheduleClient().scheduleDetailed(for: fetching)
 
         // 1. Saved channels, decoded off the main thread (3.67).
         var stale = true
@@ -871,6 +876,19 @@ final class AppModel: ObservableObject {
 
         // The saved guide right after the saved channels, so the EPG fills in without waiting for today's scores.
         if guide.isEmpty, !channels.isEmpty { await loadSavedGuide() }
+
+        // 3.94: Load today's cached schedule immediately so game cards appear even if ESPN is slow or VPN-blocked.
+        let todayKey = ScheduleClient.dayAfter(0)
+        if allGames.isEmpty {
+            let cached = await Task.detached(priority: .userInitiated) {
+                ScheduleCache.load(day: todayKey)
+            }.value
+            if !cached.games.isEmpty {
+                allGames = cached.games
+                games = Self.visible(allGames) + games.filter { $0.id.hasPrefix("guide-") }
+                leagueLogos.merge(cached.logos) { _, new in new }
+            }
+        }
 
         // 2. Channels from the provider when the saved copy is from before the last update time (or you asked), also
         // while a stream plays (2.49).
@@ -900,16 +918,38 @@ final class AppModel: ObservableObject {
             }
         }
 
-        // 3. Scores, always.
-        do {
-            let result = try await gamesTask
-            allGames = result.games
-            fetchedLeagues = Set(fetching.map(\.id))
-            // Guide-built events (pickleball) stay put until rematch rebuilds them, so their cards don't blink.
-            games = Self.visible(allGames) + games.filter { $0.id.hasPrefix("guide-") }
-            leagueLogos.merge(result.logos) { _, new in new }
-        } catch {
-            errorMessage = "Couldn't load today's schedule. Channels and the guide still work."
+        // 3. Scores, always — keeping cached cards if a league fails (3.94).
+        let result = await gamesTask
+        let succeeded = Set(fetching.map(\.id)).subtracting(result.failedLeagues)
+        let keptCached = allGames.filter { result.failedLeagues.contains($0.league.id) && !$0.id.hasPrefix("guide-") }
+        allGames = (result.games + keptCached).sorted { ($0.start ?? .distantFuture) < ($1.start ?? .distantFuture) }
+        fetchedLeagues.formUnion(succeeded)
+        failedScheduleLeagues = result.failedLeagues
+        // Guide-built events (pickleball or guide-fallback sports) stay put until rematch rebuilds them.
+        games = Self.visible(allGames) + games.filter { $0.id.hasPrefix("guide-") }
+        leagueLogos.merge(result.logos) { _, new in new }
+        let saveGames = allGames
+        let saveLogos = result.logos
+        Task.detached(priority: .utility) { ScheduleCache.save(day: todayKey, games: saveGames, logos: saveLogos) }
+
+        if result.failedLeagues.isEmpty {
+            if errorMessage == Self.scoresNotice || errorMessage == Self.guideNotice ||
+                errorMessage == "Couldn't load today's schedule. Channels and the guide still work." {
+                errorMessage = nil
+            }
+            // Prefetch the next 3 sports days once per day so a 4-day cushion is cached on disk if VPN blocks ESPN later.
+            if prefetchedFutureDay != todayKey {
+                prefetchedFutureDay = todayKey
+                let prefetchLeagues = fetching
+                Task.detached(priority: .utility) {
+                    for offset in 1...3 {
+                        let key = ScheduleClient.dayAfter(offset)
+                        _ = await ScheduleClient().games(on: key, for: prefetchLeagues)
+                    }
+                }
+            }
+        } else {
+            errorMessage = allGames.isEmpty ? Self.guideNotice : Self.scoresNotice
         }
 
         await rematch(timed: stale)
@@ -967,17 +1007,30 @@ final class AppModel: ObservableObject {
         let active = Set(allGames.filter { $0.state != .finished }.map(\.league)).union(missing)
             .filter { on.contains($0) }
         guard !active.isEmpty else { return }
-        if let fresh = try? await ScheduleClient().games(for: Array(active)) {
-            fetchedLeagues.formUnion(missing.map(\.id))
-            if errorMessage == "Couldn't load today's schedule. Channels and the guide still work." {
-                errorMessage = nil
-            }
-            let freshIDs = Set(fresh.map(\.id))
-            let kept = allGames.filter { !active.contains($0.league) && !freshIDs.contains($0.id) }
-            allGames = (kept + fresh).sorted { ($0.start ?? .distantFuture) < ($1.start ?? .distantFuture) }
+        let result = await ScheduleClient().scheduleDetailed(for: Array(active))
+        let succeeded = Set(active.map(\.id)).subtracting(result.failedLeagues)
+        fetchedLeagues.formUnion(succeeded)
+        failedScheduleLeagues.subtract(succeeded)
+        failedScheduleLeagues.formUnion(result.failedLeagues)
+
+        if !result.games.isEmpty {
+            let freshIDs = Set(result.games.map(\.id))
+            let kept = allGames.filter { (!succeeded.contains($0.league.id) || result.failedLeagues.contains($0.league.id)) && !freshIDs.contains($0.id) }
+            allGames = (kept + result.games).sorted { ($0.start ?? .distantFuture) < ($1.start ?? .distantFuture) }
             games = Self.visible(allGames) + games.filter { $0.id.hasPrefix("guide-") }
+            let todayKey = ScheduleClient.dayAfter(0)
+            let toSave = result.games
+            let logos = result.logos
+            Task.detached(priority: .utility) { ScheduleCache.save(day: todayKey, games: toSave, logos: logos) }
+        }
+        if result.failedLeagues.isEmpty,
+           errorMessage == Self.scoresNotice || errorMessage == Self.guideNotice ||
+           errorMessage == "Couldn't load today's schedule. Channels and the guide still work." {
+            errorMessage = nil
+        }
+        if !result.games.isEmpty || !result.failedLeagues.isEmpty {
             await rematch()
-            checkClutch(fresh)
+            if !result.games.isEmpty { checkClutch(result.games) }
         }
     }
 
@@ -1041,9 +1094,10 @@ final class AppModel: ObservableObject {
         }.value
         var allMatches = result.matches
 
-        // Sports with no schedule feed: events from the guide.
+        // Sports with no schedule feed, or whose schedule failed with no cached games: events from the TV guide (3.94).
+        let scheduledLeagues = Set(gs.map(\.league.id))
         var guideGames: [Game] = []
-        for league in League.active where league.path.isEmpty {
+        for league in League.active where league.path.isEmpty || (failedScheduleLeagues.contains(league.id) && !scheduledLeagues.contains(league.id)) {
             let found = await Task.detached(priority: .utility) {
                 Matcher.guideEvents(league: league, words: [league.name.lowercased()] + Array(league.keywords), channels: idx, guide: gd,
                                     measured: measured, now: now)

@@ -350,7 +350,7 @@ object Matcher {
 
     private val proLeagueWords: Map<Sport, Set<String>> = mapOf(
         Sport.BASKETBALL to setOf("nba", "wnba", "ncaab"),
-        Sport.FOOTBALL to setOf("nfl", "ncaaf", "cfl"),
+        Sport.FOOTBALL to setOf("nfl", "ncaaf", "cfl", "mnf", "tnf", "snf"),
         Sport.HOCKEY to setOf("nhl"),
         Sport.BASEBALL to setOf("mlb"),
         Sport.SOCCER to setOf("epl", "mls", "ucl"),
@@ -553,8 +553,10 @@ object Matcher {
     /** A network's 4K feed as a broadcaster name ("TSN 4K", "Sportsnet 4K"), from BroadcastSources (2.66). */
     private fun is4KBroadcaster(name: String) = name.lowercase().endsWith(" 4k")
 
-    private fun aboutOtherSport(c: Indexed, key: GameKey): Boolean =
-        c.tokenSet.any { it in key.conflicts } || tokens(c.channel.categoryName).any { it in key.conflicts }
+    private fun aboutOtherSport(c: Indexed, key: GameKey): Boolean {
+        val other = otherSportWords(key)
+        return c.tokenSet.any { it in other } || tokens(c.channel.categoryName).any { it in other }
+    }
 
     /** Channels looping shows or films ("Apple TV+ Series 10") carry a broadcaster's name but not its sport (2.52). */
     private val showWords = setOf("series", "movie", "movies", "film", "films", "cinema", "kids", "boxset", "vod")
@@ -715,6 +717,24 @@ object Matcher {
         val byEpg = HashMap<String, MutableList<Int>>()
         for (c in live) if (c.channel.epgId.isNotEmpty()) byEpg.getOrPut(c.channel.epgId) { mutableListOf() }.add(c.channel.id)
 
+        val byKey = keys.associateBy { it.game.id }
+        val claimedChannel = HashMap<Int, MutableList<GameKey>>()
+        for ((gid, cids) in nameHits) {
+            val gk = byKey[gid] ?: continue
+            for (cid in cids) claimedChannel.getOrPut(cid) { mutableListOf() }.add(gk)
+        }
+        val claimedEpg = HashMap<String, MutableList<GameKey>>()
+        for ((gid, epgs) in guideHits) {
+            val gk = byKey[gid] ?: continue
+            for (epg in epgs) claimedEpg.getOrPut(epg) { mutableListOf() }.add(gk)
+        }
+        fun claimedByOtherGame(cid: Int, epgId: String, k: GameKey): Boolean {
+            fun overlaps(other: GameKey) = other.game.id != k.game.id && other.from < k.to && k.from < other.to
+            if (claimedChannel[cid]?.any(::overlaps) == true) return true
+            if (epgId.isNotEmpty() && claimedEpg[epgId]?.any(::overlaps) == true) return true
+            return false
+        }
+
         val result = HashMap<String, List<StreamMatch>>()
         for (k in keys) {
             val id = k.game.id
@@ -733,6 +753,7 @@ object Matcher {
                     if (cid in broadcast) continue
                     val ic = byId[cid] ?: continue
                     if (cid !in named && cid !in inGuide && (aboutOtherSport(ic, k) || isOtherEvent(ic) ||
+                            claimedByOtherGame(cid, ic.channel.epgId, k) ||
                             (!is4KBroadcaster(b.name) && guideShowsOtherSport(ic.channel, k, guide)))) continue
                     // A network named for a country only matches channels for that country (or with no country).
                     val actual = countryOf(ic.channel)
