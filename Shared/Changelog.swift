@@ -75,6 +75,11 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.95", date: "2026-12-14", time: "21:35", title: "Clutch Alert Settings tab, 30s live score delay & Top Shelf VPN fallbacks", changes: [
+            Change(text: "Added a dedicated Clutch Alert tab in Settings so you can turn each sport (or individual leagues like NBA, NCAA, NFL, NHL, MLB, Premier League) on or off independently of your favourite sports.", apps: everywhere),
+            Change(text: "Added Delay live scores (30s) in Settings › Playback (On by default) so live score updates wait about 30 seconds instead of spoiling delayed streams.", apps: everywhere),
+            Change(text: "Apple TV Top Shelf now uses VPN-friendly ESPN requests, a backup ESPN address, and official NBA/NHL/MLB fallbacks so game cards still show on the Home screen when a VPN blocks ESPN.", apps: tv),
+        ], titleApps: everywhere),
         Release(version: "3.94", date: "2026-12-14", time: "20:20", title: "Game cards first (VPN fallbacks) & smarter 4K stream filtering", changes: [
             Change(text: "Sports game cards are now saved on your device (today plus the next 3 days) so cards and matched streams appear right away even if ESPN is slow or blocked by a VPN.", apps: everywhere),
             Change(text: "Schedule requests now use browser-friendly headers, a backup ESPN address, and gentle batching, and automatically fall back to official NBA/NHL/MLB schedules or your TV guide when ESPN can't be reached (with a quiet notice when live scores are unavailable).", apps: everywhere),

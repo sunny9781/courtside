@@ -9,6 +9,8 @@ struct SettingsView: View {
     @AppStorage(Prefs.refreshHours) private var refreshHours = 6
     @AppStorage(Prefs.autoSwitch) private var autoSwitch = false
     @AppStorage(Prefs.clutchAlert) private var clutchAlert = true
+    @AppStorage(Prefs.clutchLeagues) private var clutchLeaguesRaw = "nba,nfl"
+    @AppStorage(Prefs.scoreDelay) private var scoreDelay = true
     /// 3.64: the parental PIN question showing, if any.
     @State private var pinStep: PinStep?
     @AppStorage(Prefs.statsOverlay) private var statsOverlay = false
@@ -32,6 +34,7 @@ struct SettingsView: View {
         // The same sections as on the TVs.
         case account = "Account"
         case playback = "Playback"
+        case clutch = "Clutch Alert"
         case general = "General"
         /// Sports and leagues switched off, and hidden categories and channels.
         case hidden = "Hidden"
@@ -47,6 +50,7 @@ struct SettingsView: View {
             switch self {
             case .account: return "person.crop.circle"
             case .playback: return "play.rectangle"
+            case .clutch: return "flame.fill"
             case .general: return "slider.horizontal.3"
             case .hidden: return "eye.slash"
             case .movies: return "film"
@@ -247,7 +251,8 @@ struct SettingsView: View {
                     .frame(width: 260)
                 }
                 toggle("Switch to the next stream when one stalls (USA and Canada first)", $autoSwitch)
-                toggle("Clutch Alert (a banner while you watch when another favourite-sport game is close near the end)", $clutchAlert)
+                toggle("Delay live scores (30s) so scores don't spoil delayed streams",
+                       Binding(get: { scoreDelay }, set: { scoreDelay = $0; model.refreshScoreDelay() }))
                 toggle("Mini player previews (Live TV and game screens)", $guidePreview)
                 toggle("Playback stats on the player (incoming speed, buffer, stalls, dropped frames)", $statsOverlay)
                 engineNote
@@ -266,6 +271,42 @@ struct SettingsView: View {
                         }
                         .pickerStyle(.segmented)
                         .frame(width: 260)
+                    }
+                }
+            }
+
+        case .clutch:
+            let selected = Clutch.selectedLeagues(from: clutchLeaguesRaw)
+            panel("Clutch Alert") {
+                toggle("Clutch Alert (a banner while you watch when another selected-league game is close near the end)", $clutchAlert)
+            }
+            if clutchAlert {
+                ForEach(Clutch.supportedSports) { sport in
+                    let leagues = Clutch.leagues(for: sport)
+                    if !leagues.isEmpty {
+                        panel(sport.rawValue) {
+                            if leagues.count > 1 {
+                                let ids = Set(leagues.map(\.id))
+                                toggle("All \(sport.rawValue)", Binding(
+                                    get: { ids.isSubset(of: selected) },
+                                    set: { on in
+                                        var next = selected
+                                        if on { next.formUnion(ids) } else { next.subtract(ids) }
+                                        clutchLeaguesRaw = Clutch.encode(next)
+                                    }
+                                ))
+                            }
+                            ForEach(leagues) { league in
+                                toggle(league.name, Binding(
+                                    get: { selected.contains(league.id) },
+                                    set: { on in
+                                        var next = selected
+                                        if on { next.insert(league.id) } else { next.remove(league.id) }
+                                        clutchLeaguesRaw = Clutch.encode(next)
+                                    }
+                                ))
+                            }
+                        }
                     }
                 }
             }

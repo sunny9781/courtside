@@ -24,10 +24,11 @@ Details and code pointers are in `NOTES.md`.
   dictionary Claude writes (`android/sorting_dictionary.py` → `sorting.json`, 19 KB) plus a "Move to folder" menu (3.22).
 - **Adult content:** one Settings › Hidden switch hides or shows it everywhere, hidden by default (3.26, 3.38); turning it on asks for a parental PIN, 0000 until changed (3.64).
 - **Sports shows Today plus the next six days** as tabs ("Thu 10th"…); later days are start times only (3.64, expanded 3.65).
-- **Clutch Alert** (3.64, updated 3.92): a small banner while watching when a favourite-sport game is close near the
-  end, with a one-press switch. Stays on screen with live score updates until watched, dismissed (`✕` button;
-  Right + Select in TV full screen), or the game stops being close; auto-hides after 10 s when on the Settings tab.
-  Favourite sports only (NBA + NFL when none are favourited).
+- **Clutch Alert** (3.64, updated 3.92 & 3.95): a small banner while watching when a watched league's game is close
+  near the end, with a one-press switch. Stays on screen with live score updates until watched, dismissed (`✕`
+  button; Right + Select in TV full screen), or the game stops being close; auto-hides after 10 s when on the Settings
+  tab. Configured in its own **Clutch Alert** Settings tab with whole-sport and individual league toggles (NBA and NFL
+  on by default, independent of favourite sports).
 - **Keep it free:** public repo (free GitHub Actions minutes), free Apple ID signing for Apple TV/iPhone, $0 Actions
   budget. The $99/yr Apple developer account is parked.
 
@@ -73,11 +74,11 @@ Details and code pointers are in `NOTES.md`.
 - **Channel click opens mini/background player first** (3.70+): removed the "full screen when you pick a channel"
   setting; first click plays in the corner/background player, second click goes full screen. Mac: click = mini player,
   double-click = full screen.
-- **Settings structure (3.84):** Tabs ordered `Playback → Hidden → Tips → Account → Changelog`. Removed `General` and
-  `Movies & Shows` tabs. `Channels & Guide` (including `Refresh now`) lives under `Account`; Version sits at the top of
-  `Changelog` (or `Account` on TipoffTV). Movies & Shows tabs always appear when the provider has VOD, with in-screen
-  `Refresh list`, `Clear Continue watching`, and press-hold per-title watch history reset. `Changelog` shows only the
-  last 25 entries relevant to the current device.
+- **Settings structure (3.84, updated 3.95):** TV tabs ordered `Playback → Clutch Alert → Hidden → Tips → Account →
+  Changelog`. Removed `General` and `Movies & Shows` tabs. `Channels & Guide` (including `Refresh now`) lives under
+  `Account`; Version sits at the top of `Changelog` (or `Account` on TipoffTV). Movies & Shows tabs always appear when
+  the provider has VOD, with in-screen `Refresh list`, `Clear Continue watching`, and press-hold per-title watch
+  history reset. `Changelog` shows only the last 25 entries relevant to the current device.
 - **Sports & score cards (3.69–3.84):** Removed `Live (4K)` section; `Live` / `Live Now` have no future day tabs.
   Score cards stay 3 per row by default (including NCAA); only Cricket and Fighting widen to 2 cards per row for long
   team/fighter names.
@@ -138,6 +139,8 @@ Details and code pointers are in `NOTES.md`.
 - **Frame-rate badges show the true rate** (59.94, 29.97, 23.98), whole numbers only when exact (3.57; undoes 2.79).
 - **Refresh-rate matching:** a black blink only when entering full screen with a different rate is accepted; a fix
   that switched rate in the mini player was dropped. Don't redo it unless asked.
+- **Live score delay (3.95):** `Delay live scores (30s)` in Settings › Playback (On by default) holds live score
+  updates for about 30 seconds so scores don't spoil delayed streams.
 - **Playback stats & full-screen overlay** (3.80–3.81): channel info, resolution/fps chips, and compact stream metrics sit
   at the top; recent channel history sits along the bottom. Playback stats are toggle-only on Android (3.30), shown with
   the centre-button info on TVs.

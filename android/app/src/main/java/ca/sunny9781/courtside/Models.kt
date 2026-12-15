@@ -318,6 +318,15 @@ object GameProgress {
  * The same numbers as the Apple apps' `Clutch`.
  */
 object Clutch {
+    /** 3.95: Sports with close-game rules supported by Clutch Alert. */
+    val supportedSports = listOf(Sport.BASKETBALL, Sport.FOOTBALL, Sport.HOCKEY, Sport.BASEBALL, Sport.SOCCER)
+
+    fun leagues(sport: Sport) = League.all.filter { it.sport == sport && !it.isEvent && it.path.isNotEmpty() }
+
+    fun selectedLeagues(raw: String): Set<String> = raw.split(",").filter { it.isNotEmpty() }.toSet()
+
+    fun encode(ids: Set<String>): String = ids.sorted().joinToString(",")
+
     fun isClose(g: Game): Boolean {
         if (g.state != GameState.LIVE || g.isEvent || !g.hasSides || g.progress < 0) return false
         val away = g.away.score.toIntOrNull() ?: return false

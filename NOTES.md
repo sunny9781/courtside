@@ -7,7 +7,14 @@ Read this at the start of a session. Keep it short and current.
   `docs/DECISIONS.md` (settled product rules), `docs/CHANGELOG.md` (one line per release + merged PRs, newest first).
   When you add a Changelog.swift release, add its line to docs/CHANGELOG.md; when a rule changes, update DECISIONS.md.
 
-## 3.70–3.94 Transparent browse, Settings reorg, Apple TV speed/HDR, EPG, Clutch & Resilient Schedules (2026-12-10 to 2026-12-14)
+## 3.70–3.95 Transparent browse, Settings reorg, Apple TV speed/HDR, EPG, Clutch & Resilient Schedules (2026-12-10 to 2026-12-14)
+- **Clutch Alert tab, 30s live score delay & Top Shelf VPN fallbacks (3.95):** Added dedicated `Clutch Alert` Settings
+  tab (`Playback → Clutch Alert → Hidden → Tips → Account → Changelog` on TV) backed by `Prefs.clutchLeagues` /
+  `Settings.clutchLeagues` (default `"nba,nfl"`), with whole-sport (`All <Sport>`) and per-league toggles independent
+  of `favoriteSports`. Added `scoreDelay` (`Delay live scores (30s)`, default On in Playback) buffering live score
+  snapshots for 30s in `AppModel.recordAndDelay` so scores don't spoil delayed streams. Updated
+  `CourtsideTopShelf/Scores.swift` with browser headers, bounded concurrency (max 6, favourites first), ESPN backup
+  host retry, and official NBA/NHL/MLB fallbacks.
 - **Resilient schedules & 4K wrong-game fix (3.94):** `ScheduleClient.swift` / `Espn.kt` use browser `User-Agent`/`Accept`
   headers, retry `site.api.espn.com` → `site.web.api.espn.com`, cap concurrency to 4 in-flight requests ordered by user
   sport preference, and fall back to `BroadcastSources.fallbackGames` (official NBA/NHL/MLB schedules) or

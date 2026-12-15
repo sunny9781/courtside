@@ -27,6 +27,7 @@ import java.util.Date
 
 private enum class PhoneSection(val title: String, val icon: ImageVector) {
     ACCOUNT("Account", Icons.Filled.AccountCircle), PLAYBACK("Playback", Icons.Filled.Slideshow),
+    CLUTCH("Clutch Alert", Icons.Filled.Whatshot),
     GENERAL("General", Icons.Filled.Tune), MOVIES("Movies & Shows", Icons.Filled.Movie), HIDDEN("Hidden", Icons.Filled.VisibilityOff),
     TIPS("Tips", Icons.Filled.Lightbulb), CHANGELOG("Changelog", Icons.Filled.AutoAwesome)
 }
@@ -41,6 +42,7 @@ fun PhoneSettings(model: AppModel) {
             when (section) {
                 PhoneSection.ACCOUNT -> AccountSection(model)
                 PhoneSection.PLAYBACK -> PlaybackSettings(model)
+                PhoneSection.CLUTCH -> ClutchSettings(model)
                 PhoneSection.GENERAL -> GeneralSection(model)
                 PhoneSection.MOVIES -> MoviesSection(model)
                 PhoneSection.HIDDEN -> HiddenSection(model)
@@ -233,8 +235,9 @@ private fun PlaybackSettings(model: AppModel) {
     Group("Playback", footer = "Picking a channel opens it in the mini player first; tapping it again goes full screen. USA and Canada streams are tried first when switching. More buffer means fewer stalls but a longer delay behind live (takes effect the next time the app opens).") {
         Toggle("Switch to the next stream when one stalls", s.autoSwitch) { s.autoSwitch = it }
         Divider()
-        // 3.64: Clutch Alert.
-        Toggle("Clutch Alert", s.clutchAlert, detail = "A banner while you watch when another game in a favourite sport (NBA and NFL if none) is close near the end. Tap Watch to switch.") { s.clutchAlert = it }
+        Toggle("Delay live scores (30s)", s.scoreDelay, detail = "Holds live score updates for about 30 seconds so scores don't spoil delayed streams.") {
+            s.scoreDelay = it; model.refreshScoreDelay()
+        }
         Divider()
         // 3.40: multiview on phones and tablets.
         Toggle("Multiview (hold a game or channel: Watch alongside)", s.multiview) { s.multiview = it }
@@ -244,6 +247,38 @@ private fun PlaybackSettings(model: AppModel) {
         Choice("Stream format", listOf(false to "TS", true to "HLS"), s.preferHls) { s.preferHls = it }
         Divider()
         Toggle("Playback stats on screen", s.statsOverlay) { s.statsOverlay = it }
+    }
+}
+
+@Composable
+private fun ClutchSettings(model: AppModel) {
+    val s = model.settings
+    val selected = Clutch.selectedLeagues(s.clutchLeagues)
+    Group("Clutch Alert", footer = "A banner while you watch when another game in a selected league is close near the end. Tap Watch to switch.") {
+        Toggle("Clutch Alert", s.clutchAlert) { s.clutchAlert = it }
+    }
+    if (s.clutchAlert) {
+        for (sport in Clutch.supportedSports) {
+            val leagues = Clutch.leagues(sport)
+            if (leagues.isEmpty()) continue
+            Group(sport.title) {
+                if (leagues.size > 1) {
+                    val ids = leagues.map { it.id }.toSet()
+                    Toggle("All ${sport.title}", ids.all { it in selected }) { on ->
+                        val next = if (on) selected + ids else selected - ids
+                        s.clutchLeagues = Clutch.encode(next)
+                    }
+                    Divider()
+                }
+                leagues.forEachIndexed { idx, league ->
+                    if (idx > 0) Divider()
+                    Toggle(league.label, league.id in selected) { on ->
+                        val next = if (on) selected + league.id else selected - league.id
+                        s.clutchLeagues = Clutch.encode(next)
+                    }
+                }
+            }
+        }
     }
 }
 

@@ -411,6 +411,22 @@ enum Flex {
 /// Game.progress (1 = end of regulation, over 1 = overtime); "close" is a margin one or two scores can cover.
 /// The same numbers as Android's `Clutch`.
 enum Clutch {
+    /// 3.95: Sports with close-game rules supported by Clutch Alert.
+    static let supportedSports: [Sport] = [.basketball, .football, .hockey, .baseball, .soccer]
+
+    static func leagues(for sport: Sport) -> [League] {
+        sport.leagues.filter { !$0.isEvent && !$0.path.isEmpty }
+    }
+
+    static func selectedLeagues(from raw: String?) -> Set<String> {
+        guard let raw else { return ["nba", "nfl"] }
+        return Set(raw.split(separator: ",").map(String.init).filter { !$0.isEmpty })
+    }
+
+    static func encode(_ ids: Set<String>) -> String {
+        ids.sorted().joined(separator: ",")
+    }
+
     static func isClose(_ g: Game) -> Bool {
         guard g.state == .live, !g.isEvent, g.hasSides, g.progress >= 0,
               let away = Int(g.away.score), let home = Int(g.home.score) else { return false }

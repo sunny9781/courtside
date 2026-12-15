@@ -31,8 +31,10 @@ import java.text.DateFormat
 import java.util.Date
 
 private enum class Section(val title: String, val icon: ImageVector) {
-    /** How streams play: background player, clutch alert, multiview, frame rate, format, buffer. */
+    /** How streams play: background player, score delay, multiview, frame rate, format, buffer. */
     PLAYBACK("Playback", Icons.Filled.PlayCircle),
+    /** 3.95: Clutch Alert master toggle and per-sport / per-league selection. */
+    CLUTCH("Clutch Alert", Icons.Filled.Whatshot),
     /** Hidden sports, categories, groups and channels (hold the select button on one to hide it). */
     HIDDEN("Hidden", Icons.Filled.VisibilityOff),
     /** Shortcuts that aren't obvious (hold Back, scrubbing the EPG…). */
@@ -86,6 +88,7 @@ fun SettingsScreen(model: AppModel) {
                 .padding(top = 8.dp, bottom = 8.dp + barInset(model)), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 when (section) {
                     Section.PLAYBACK -> PlaybackSection(model)
+                    Section.CLUTCH -> ClutchSection(model)
                     Section.HIDDEN -> Hidden(model)
                     Section.TIPS -> TipsSection()
                     Section.ACCOUNT -> Account(model)
@@ -229,10 +232,8 @@ private fun PlaybackSection(model: AppModel) {
     SettingsPanel("Viewing", isTop = true) {
         Toggle("Background player", "On: Transparent player. Off: Corner player. Hold Back in full screen to switch to the other mode.",
             s.backdropBrowse) { s.backdropBrowse = it; if (model.pinned != null) model.backdropSession = it }
-    }
-    SettingsPanel("Clutch Alert") {
-        Toggle("Clutch Alert", "While you watch, a small banner when another game in a favourite sport (NBA and NFL if you have none) is close near the end. Press OK in full screen to switch to it.",
-            s.clutchAlert) { s.clutchAlert = it }
+        Toggle("Delay live scores (30s)", "Holds live score updates for about 30 seconds so scores don't spoil delayed streams.",
+            s.scoreDelay) { s.scoreDelay = it; model.refreshScoreDelay() }
     }
     SettingsPanel("Multiview") {
         Toggle("Multiview", "Hold select on a stream or a score card and choose Watch alongside to watch two at once, then Add stream for up to four. Each needs a free connection.",
@@ -254,6 +255,38 @@ private fun PlaybackSection(model: AppModel) {
         }
         ConnectionLog()
         LastCrash()
+    }
+}
+
+@Composable
+private fun ClutchSection(model: AppModel) {
+    val s = model.settings
+    val selected = Clutch.selectedLeagues(s.clutchLeagues)
+    SettingsPanel("Clutch Alert", isTop = true) {
+        Toggle("Clutch Alert", "While you watch, a small banner appears when another game in a selected league is close near the end. Press OK in full screen to switch to it.",
+            s.clutchAlert) { s.clutchAlert = it }
+    }
+    if (s.clutchAlert) {
+        for (sport in Clutch.supportedSports) {
+            val leagues = Clutch.leagues(sport)
+            if (leagues.isEmpty()) continue
+            SettingsPanel(sport.title) {
+                if (leagues.size > 1) {
+                    val ids = leagues.map { it.id }.toSet()
+                    Toggle("All ${sport.title}", "Watch every ${sport.title.lowercase()} league below for close finishes.",
+                        ids.all { it in selected }) { on ->
+                        val next = if (on) selected + ids else selected - ids
+                        s.clutchLeagues = Clutch.encode(next)
+                    }
+                }
+                for (league in leagues) {
+                    Toggle(league.label, null, league.id in selected) { on ->
+                        val next = if (on) selected + league.id else selected - league.id
+                        s.clutchLeagues = Clutch.encode(next)
+                    }
+                }
+            }
+        }
     }
 }
 

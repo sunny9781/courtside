@@ -34,9 +34,13 @@ enum Scores {
     /// Short time limits: tvOS gives the Top Shelf only a few seconds before it shows the plain picture instead.
     static let session: URLSession = {
         let c = URLSessionConfiguration.ephemeral
-        c.timeoutIntervalForRequest = 4
-        c.timeoutIntervalForResource = 5
+        c.timeoutIntervalForRequest = 6
+        c.timeoutIntervalForResource = 8
         c.urlCache = nil
+        c.httpAdditionalHeaders = [
+            "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+            "Accept": "application/json"
+        ]
         return URLSession(configuration: c)
     }()
 
@@ -105,7 +109,15 @@ enum Scores {
         let favs = Set(prefs.list("favoriteSports"))
         shelfLog.error("CourtsideShelf: favourites \(favs.sorted().joined(separator: ","), privacy: .public) (settings \(prefs.found ? "found" : "not shared yet", privacy: .public))")
         let shown = Set(order)
-        let all = await fetch(leagues.filter { shown.contains($0.sport) && !hiddenLeagues.contains($0.id) })
+        let sportRank = Dictionary(uniqueKeysWithValues: order.enumerated().map { ($1, $0) })
+        let wanted = leagues
+            .filter { shown.contains($0.sport) && !hiddenLeagues.contains($0.id) }
+            .sorted {
+                let aFav = favs.contains($0.sport), bFav = favs.contains($1.sport)
+                if aFav != bFav { return aFav }
+                return (sportRank[$0.sport] ?? 999) < (sportRank[$1.sport] ?? 999)
+            }
+        let all = await fetch(wanted)
         func games(_ sport: String) -> [ShelfGame] {
             let ids = Set(leagues.filter { $0.sport == sport }.map(\.id))
             return all.filter { ids.contains(String($0.id.prefix { $0 != "-" })) }
@@ -137,30 +149,146 @@ enum Scores {
         }
     }
 
-    /// All the leagues' scoreboards for today, at the same time.
+    /// Bounded batches (max 6 concurrent) so VPNs don't rate-limit a 23-request burst.
     static func fetch(_ leagues: [League]) async -> [ShelfGame] {
         await withTaskGroup(of: [ShelfGame].self) { group in
-            for league in leagues { group.addTask { await fetch(league) } }
+            var next = 0
+            func enqueue() {
+                guard next < leagues.count else { return }
+                let league = leagues[next]; next += 1
+                group.addTask { await fetch(league) }
+            }
+            for _ in 0..<min(6, leagues.count) { enqueue() }
             var all: [ShelfGame] = []
-            for await games in group { all += games }
+            for await games in group {
+                all += games
+                enqueue()
+            }
             return all
         }
     }
 
     static func fetch(_ league: League) async -> [ShelfGame] {
         let games = await fetchGames(league)
-        shelfLog.error("CourtsideShelf: ESPN \(league.name, privacy: .public): \(games.count, privacy: .public) games")
+        shelfLog.error("CourtsideShelf: \(league.name, privacy: .public): \(games.count, privacy: .public) games")
         return games
     }
 
+    private static func sportsDay(format: String) -> String {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.timeZone = TimeZone(identifier: "America/New_York")
+        f.dateFormat = format
+        return f.string(from: Date().addingTimeInterval(-5 * 3600))
+    }
+
     private static func fetchGames(_ league: League) async -> [ShelfGame] {
-        let day = DateFormatter()
-        day.dateFormat = "yyyyMMdd"
-        guard let url = URL(string: "https://site.api.espn.com/apis/site/v2/sports/\(league.path)/scoreboard?dates=\(day.string(from: Date()))"),
-              let (data, _) = try? await session.data(from: url),
-              let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let events = root["events"] as? [[String: Any]] else { return [] }
-        return events.compactMap { parse($0, league: league) }
+        let day = sportsDay(format: "yyyyMMdd")
+        for host in ["https://site.api.espn.com/", "https://site.web.api.espn.com/"] {
+            if let url = URL(string: "\(host)apis/site/v2/sports/\(league.path)/scoreboard?dates=\(day)"),
+               let (data, resp) = try? await session.data(from: url),
+               let http = resp as? HTTPURLResponse, (200...299).contains(http.statusCode),
+               let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+               let events = root["events"] as? [[String: Any]] {
+                return events.compactMap { parse($0, league: league) }
+            }
+        }
+        // 3.95: When ESPN is blocked by a VPN, fall back to official NBA / NHL / MLB schedules.
+        switch league.id {
+        case "nba": return await nbaFallback()
+        case "nhl": return await nhlFallback()
+        case "mlb": return await mlbFallback()
+        default: return []
+        }
+    }
+
+    private static func getJSON(_ urlString: String) async -> [String: Any]? {
+        guard let url = URL(string: urlString),
+              let (data, resp) = try? await session.data(from: url),
+              let http = resp as? HTTPURLResponse, (200...299).contains(http.statusCode) else { return nil }
+        return try? JSONSerialization.jsonObject(with: data) as? [String: Any]
+    }
+
+    private static func nbaFallback() async -> [ShelfGame] {
+        guard let root = await getJSON("https://cdn.nba.com/static/json/liveData/scoreboard/todaysScoreboard_00.json"),
+              let board = root["scoreboard"] as? [String: Any],
+              let games = board["games"] as? [[String: Any]] else { return [] }
+        return games.compactMap { g -> ShelfGame? in
+            guard let id = string(g["gameId"]),
+                  let away = g["awayTeam"] as? [String: Any],
+                  let home = g["homeTeam"] as? [String: Any] else { return nil }
+            let code = (g["gameStatus"] as? Int) ?? 1
+            let state: ShelfGame.State = code == 2 ? .live : (code == 3 ? .finished : .upcoming)
+            func side(_ t: [String: Any], other: [String: Any]) -> ShelfTeam {
+                let s1 = (t["score"] as? Int) ?? 0
+                let s2 = (other["score"] as? Int) ?? 0
+                let score = (state == .upcoming && s1 == 0) ? "" : String(s1)
+                return ShelfTeam(name: (t["teamName"] as? String) ?? (t["teamTricode"] as? String) ?? "",
+                                 record: "", score: score, color: "", logo: nil,
+                                 winner: state == .finished && s1 > s2)
+            }
+            return ShelfGame(id: "nba-\(id)", leagueName: "NBA", start: date(g["gameTimeUTC"] as? String),
+                             state: state, detail: (g["gameStatusText"] as? String) ?? "",
+                             first: side(away, other: home), second: side(home, other: away), network: "")
+        }
+    }
+
+    private static func nhlFallback() async -> [ShelfGame] {
+        let iso = sportsDay(format: "yyyy-MM-dd")
+        guard let root = await getJSON("https://api-web.nhle.com/v1/schedule/\(iso)"),
+              let week = root["gameWeek"] as? [[String: Any]],
+              let dayNode = week.first(where: { ($0["date"] as? String) == iso }),
+              let games = dayNode["games"] as? [[String: Any]] else { return [] }
+        return games.compactMap { g -> ShelfGame? in
+            guard let id = string(g["id"]),
+                  let away = g["awayTeam"] as? [String: Any],
+                  let home = g["homeTeam"] as? [String: Any] else { return nil }
+            let raw = ((g["gameState"] as? String) ?? "").uppercased()
+            let state: ShelfGame.State = (raw == "LIVE" || raw == "CRIT") ? .live
+                : ((raw == "OFF" || raw == "FINAL") ? .finished : .upcoming)
+            func side(_ t: [String: Any], other: [String: Any]) -> ShelfTeam {
+                let name = ((t["commonName"] as? [String: Any])?["default"] as? String) ?? (t["abbrev"] as? String) ?? ""
+                let s1 = t["score"] as? Int
+                let s2 = other["score"] as? Int
+                let score = (state == .upcoming && s1 == nil) ? "" : (s1.map(String.init) ?? "")
+                return ShelfTeam(name: name, record: "", score: score, color: "", logo: nil,
+                                 winner: state == .finished && (s1 ?? 0) > (s2 ?? 0))
+            }
+            return ShelfGame(id: "nhl-\(id)", leagueName: "NHL", start: date(g["startTimeUTC"] as? String),
+                             state: state, detail: state == .live ? "Live" : (state == .finished ? "Final" : ""),
+                             first: side(away, other: home), second: side(home, other: away), network: "")
+        }
+    }
+
+    private static func mlbFallback() async -> [ShelfGame] {
+        let iso = sportsDay(format: "yyyy-MM-dd")
+        guard let root = await getJSON("https://statsapi.mlb.com/api/v1/schedule?sportId=1&date=\(iso)&hydrate=linescore"),
+              let dates = root["dates"] as? [[String: Any]] else { return [] }
+        var out: [ShelfGame] = []
+        for dateNode in dates {
+            for g in (dateNode["games"] as? [[String: Any]]) ?? [] {
+                guard let id = string(g["gamePk"]),
+                      let teams = g["teams"] as? [String: Any],
+                      let away = teams["away"] as? [String: Any],
+                      let home = teams["home"] as? [String: Any] else { continue }
+                let status = g["status"] as? [String: Any]
+                let abstract = (status?["abstractGameState"] as? String) ?? ""
+                let state: ShelfGame.State = abstract == "Live" ? .live : (abstract == "Final" ? .finished : .upcoming)
+                func side(_ node: [String: Any], other: [String: Any]) -> ShelfTeam {
+                    let full = ((node["team"] as? [String: Any])?["name"] as? String) ?? ""
+                    let nick = full.split(separator: " ").last.map(String.init) ?? full
+                    let s1 = node["score"] as? Int
+                    let s2 = other["score"] as? Int
+                    let score = (state == .upcoming && s1 == nil) ? "" : (s1.map(String.init) ?? "")
+                    return ShelfTeam(name: nick, record: "", score: score, color: "", logo: nil,
+                                     winner: state == .finished && (s1 ?? 0) > (s2 ?? 0))
+                }
+                out.append(ShelfGame(id: "mlb-\(id)", leagueName: "MLB", start: date(g["gameDate"] as? String),
+                                     state: state, detail: (status?["detailedState"] as? String) ?? "",
+                                     first: side(away, other: home), second: side(home, other: away), network: ""))
+            }
+        }
+        return out
     }
 
     private static func parse(_ event: [String: Any], league: League) -> ShelfGame? {
