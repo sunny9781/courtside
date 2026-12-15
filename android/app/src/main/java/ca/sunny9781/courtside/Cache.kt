@@ -170,5 +170,175 @@ object Cache {
         liveFile(context).delete()
         guideFile(context).delete()
         matchesFile(context).delete()
+        scheduleFile(context).delete()
+    }
+
+    // 3.94: Disk cache for daily schedules so game cards appear immediately on launch and survive ESPN/VPN blocks.
+    data class SavedSchedule(val games: List<Game>, val logos: Map<String, String>)
+
+    private val scheduleLock = Any()
+    private fun scheduleFile(context: Context) = File(context.filesDir, "schedule.json")
+
+    fun saveSchedule(
+        context: Context,
+        day: String,
+        games: List<Game>,
+        logos: Map<String, String>,
+        now: Long = System.currentTimeMillis()
+    ) = synchronized(scheduleLock) {
+        runCatching {
+            val file = scheduleFile(context)
+            val existingDays = HashMap<String, List<Game>>()
+            val existingLogos = HashMap<String, String>()
+            if (file.exists()) {
+                readScheduleRaw(file, existingDays, existingLogos)
+            }
+            val keepFrom = Espn.dayAfter(-1, now)
+            val pruned = existingDays.filterKeys { it >= keepFrom }.toMutableMap()
+            val cleanGames = games.filter { !it.id.startsWith("guide-") }
+            val updatedLeagues = cleanGames.map { it.league.id }.toSet()
+            val keptForDay = (pruned[day] ?: emptyList()).filter { it.league.id !in updatedLeagues }
+            pruned[day] = keptForDay + cleanGames
+            existingLogos.putAll(logos)
+
+            val tmp = File(context.filesDir, "schedule.tmp")
+            JsonWriter(tmp.bufferedWriter()).use { w ->
+                w.beginObject()
+                w.name("logos").beginObject()
+                for ((k, v) in existingLogos) w.name(k).value(v)
+                w.endObject()
+                w.name("days").beginObject()
+                for ((d, list) in pruned) {
+                    w.name(d).beginArray()
+                    for (g in list) writeGame(w, g)
+                    w.endArray()
+                }
+                w.endObject()
+                w.endObject()
+            }
+            tmp.renameTo(file)
+        }
+    }
+
+    fun loadSchedule(
+        context: Context,
+        day: String,
+        now: Long = System.currentTimeMillis()
+    ): SavedSchedule = synchronized(scheduleLock) {
+        runCatching {
+            val file = scheduleFile(context)
+            if (!file.exists()) return@runCatching SavedSchedule(emptyList(), emptyMap())
+            val days = HashMap<String, List<Game>>()
+            val logos = HashMap<String, String>()
+            readScheduleRaw(file, days, logos)
+            val raw = days[day] ?: emptyList()
+            val adjusted = raw.map { g ->
+                val start = g.start
+                if (g.state == GameState.UPCOMING && start != null &&
+                    now - start >= 0 && now - start < (3.5 * 3600_000L).toLong()
+                ) {
+                    g.copy(state = GameState.LIVE, statusText = "Live (scheduled)")
+                } else g
+            }.sortedBy { it.start ?: Long.MAX_VALUE }
+            SavedSchedule(adjusted, logos)
+        }.getOrDefault(SavedSchedule(emptyList(), emptyMap()))
+    }
+
+    private fun readScheduleRaw(
+        file: File,
+        daysOut: MutableMap<String, List<Game>>,
+        logosOut: MutableMap<String, String>
+    ) {
+        val byId = League.all.associateBy { it.id }
+        JsonReader(file.bufferedReader()).use { r ->
+            r.beginObject()
+            while (r.hasNext()) {
+                when (r.nextName()) {
+                    "logos" -> {
+                        r.beginObject()
+                        while (r.hasNext()) logosOut[r.nextName()] = r.nextString()
+                        r.endObject()
+                    }
+                    "days" -> {
+                        r.beginObject()
+                        while (r.hasNext()) {
+                            val d = r.nextName()
+                            val list = ArrayList<Game>()
+                            r.beginArray()
+                            while (r.hasNext()) readGame(r, byId)?.let { list.add(it) }
+                            r.endArray()
+                            daysOut[d] = list
+                        }
+                        r.endObject()
+                    }
+                    else -> r.skipValue()
+                }
+            }
+            r.endObject()
+        }
+    }
+
+    private fun writeTeam(w: JsonWriter, t: Team) {
+        w.beginArray()
+            .value(t.name).value(t.nickname).value(t.shortName).value(t.location)
+            .value(t.abbr).value(t.score).value(t.logo ?: "").value(t.record)
+        w.beginArray()
+        for (l in t.linescores) w.value(l)
+        w.endArray()
+        w.endArray()
+    }
+
+    private fun readTeam(r: JsonReader): Team {
+        r.beginArray()
+        val name = r.nextString()
+        val nick = r.nextString()
+        val short = r.nextString()
+        val loc = r.nextString()
+        val abbr = r.nextString()
+        val score = r.nextString()
+        val logo = r.nextString().ifEmpty { null }
+        val record = r.nextString()
+        val lines = ArrayList<String>()
+        r.beginArray()
+        while (r.hasNext()) lines.add(r.nextString())
+        r.endArray()
+        r.endArray()
+        return Team(name, nick, short, loc, abbr, score, logo, record, lines)
+    }
+
+    private fun writeGame(w: JsonWriter, g: Game) {
+        w.beginArray()
+            .value(g.id).value(g.league.id).value(g.start ?: -1L).value(g.state.name)
+            .value(g.statusText)
+        writeTeam(w, g.away)
+        writeTeam(w, g.home)
+        w.beginArray()
+        for (b in g.broadcasters) w.value(b)
+        w.endArray()
+        w.value(g.isEvent).value(g.eventTitle).value(g.eventDetail).value(g.venue)
+        w.endArray()
+    }
+
+    private fun readGame(r: JsonReader, byId: Map<String, League>): Game? {
+        r.beginArray()
+        val id = r.nextString()
+        val leagueId = r.nextString()
+        val startRaw = r.nextLong()
+        val start = startRaw.takeIf { it >= 0L }
+        val state = runCatching { GameState.valueOf(r.nextString()) }.getOrDefault(GameState.UPCOMING)
+        val status = r.nextString()
+        val away = readTeam(r)
+        val home = readTeam(r)
+        val bcast = ArrayList<String>()
+        r.beginArray()
+        while (r.hasNext()) bcast.add(r.nextString())
+        r.endArray()
+        val isEvent = r.nextBoolean()
+        val eventTitle = r.nextString()
+        val eventDetail = r.nextString()
+        val venue = r.nextString()
+        r.endArray()
+        val league = byId[leagueId] ?: return null
+        return Game(id, league, start, state, status, away, home, bcast, isEvent, eventTitle, eventDetail, venue)
     }
 }

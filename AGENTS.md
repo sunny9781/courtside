@@ -205,10 +205,13 @@ conflict in it (a typo there once broke the Mac build).
 - Background player & Settings (3.71–3.88): `Background player` is On by default (Transparent browse mode; Off = Corner
   mini player). Settings tabs are `Playback → Hidden → Tips → Account → Changelog`; `Changelog` is capped at the 25 most
   recent updates for the current device.
-- Live TV, matching & Apple TV polish (3.89–3.93): `TVGuideHeader` / `GuideHeader` time bar stays pinned at top while
+- Live TV, matching & Apple TV polish (3.89–3.94): `TVGuideHeader` / `GuideHeader` time bar stays pinned at top while
   scrolling (3.93); dense short-clip EPG channels collapse to one Now & Next card (3.89); `Matcher.isRaptorsNetwork`
-  only promotes 4K on Raptors **home** games (3.91); Apple TV `scenePhase == .background` stops active/pinned live
-  streams and calls `DisplayMatcher.reset()` so waking overnight never leaves a black backdrop (3.90).
+  only promotes 4K on Raptors **home** games (3.91); `Matcher` filters out broadcaster/4K channels already claimed by
+  another overlapping game or sport (3.94); `ScheduleCache` / `Cache.kt` save today + 3 future days on disk with
+  official NBA/NHL/MLB and TV-guide fallbacks when ESPN is blocked by a VPN (3.94); Apple TV `scenePhase == .background`
+  stops active/pinned live streams and calls `DisplayMatcher.reset()` so waking overnight never leaves a black
+  backdrop (3.90).
 - Owner workflow & communication: reply in plain, simple English (no code jargon) with a short time breakdown at the
   end of each completed task; auto-run git commits/merges (`--no-ff`)/pushes and CI checks without prompting.
 - Commit messages: start with the version and a plain summary, e.g. `3.62: Arena Night on Mac; ...`.

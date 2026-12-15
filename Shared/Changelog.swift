@@ -75,6 +75,11 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.94", date: "2026-12-14", time: "20:20", title: "Game cards first (VPN fallbacks) & smarter 4K stream filtering", changes: [
+            Change(text: "Sports game cards are now saved on your device (today plus the next 3 days) so cards and matched streams appear right away even if ESPN is slow or blocked by a VPN.", apps: everywhere),
+            Change(text: "Schedule requests now use browser-friendly headers, a backup ESPN address, and gentle batching, and automatically fall back to official NBA/NHL/MLB schedules or your TV guide when ESPN can't be reached (with a quiet notice when live scores are unavailable).", apps: everywhere),
+            Change(text: "Fixed 4K and network matching so channels whose name or TV guide shows a different game or sport (like an NFL game during an NBA game) are never listed on the wrong game card.", apps: everywhere),
+        ], titleApps: everywhere),
         Release(version: "3.93", date: "2026-12-14", time: "12:28", title: "Fixed time bar on Live TV guide", changes: [
             Change(text: "Pinned the time bar at the top of the Live TV guide so it stays visible while you scroll down through channels.", apps: tvAndroid),
         ], titleApps: tvAndroid),

@@ -107,6 +107,11 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         games = next
     }
     private var allGames: List<Game> = emptyList()
+    /** 3.94: Leagues that failed both ESPN and official fallbacks on the latest fetch, so rematch can build TV guide cards. */
+    private var failedScheduleLeagues: Set<String> = emptySet()
+    private var prefetchedFutureDay: String = ""
+    private val scoresNotice = "Live scores unavailable — showing scheduled games"
+    private val guideNotice = "Live scores unavailable — showing games from TV guide"
     /** Canadian, UK and European broadcasters from the official schedules and the rights table (BroadcastSources). */
     private var extraBroadcasts: Map<String, List<Broadcast>> = emptyMap()
     private var broadcastsJob: Job? = null
@@ -486,7 +491,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         var self: Job? = null
         self = viewModelScope.launch {
             try {
-                val list = Espn.scheduleOn(key, activeLeagues())
+                val list = Espn.scheduleOn(key, activeLeagues(), context = context)
                 dayGames = dayGames + (key to visible(list))
             } finally {
                 // 3.66: a cancelled job must not clear dayLoading while a newer day's fetch is in flight.
@@ -825,12 +830,19 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                     // The saved guide is read alongside the channels and shown before today's scores come in (which
                     // can take a while on a slower TV), so the EPG is there straight away after an update or reopen.
                     val savedGuide = async(Dispatchers.IO) { Cache.loadGuide(context) }
+                    val savedSched = async(Dispatchers.IO) { Cache.loadSchedule(context, Espn.sportsDay()) }
                     rawCategories = saved.categories
                     rawChannels = saved.channels
                     applyFilters()
                     // Last time's streams, shown straight away while today's scores load and matching runs again.
                     val lastMatches = withContext(Dispatchers.IO) { Cache.loadMatches(context, channelById) }
                     if (matches.isEmpty() && lastMatches.isNotEmpty()) matches = lastMatches
+                    val cachedSched = savedSched.await()
+                    if (allGames.isEmpty() && cachedSched.games.isNotEmpty()) {
+                        allGames = cachedSched.games
+                        leagueLogos = cachedSched.logos
+                        updateGames(visible(allGames) + games.filter { it.id.startsWith("guide-") })
+                    }
                     updatedAt = saved.savedAt
                     loading = false
                     if (creds.isM3U) account = AccountInfo.m3u else launch { runCatching { account = client.login() } }
@@ -849,9 +861,16 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 // (when there are any), so the EPG isn't empty while the provider's list downloads.
                 if (stored != null && rawChannels.isEmpty()) {
                     val savedGuide = async(Dispatchers.IO) { Cache.loadGuide(context) }
+                    val savedSched = async(Dispatchers.IO) { Cache.loadSchedule(context, Espn.sportsDay()) }
                     rawCategories = stored.categories
                     rawChannels = stored.channels
                     applyFilters()
+                    val cachedSched = savedSched.await()
+                    if (allGames.isEmpty() && cachedSched.games.isNotEmpty()) {
+                        allGames = cachedSched.games
+                        leagueLogos = cachedSched.logos
+                        updateGames(visible(allGames) + games.filter { it.id.startsWith("guide-") })
+                    }
                     val g = savedGuide.await()
                     if (g.isNotEmpty() && guide.isEmpty()) { guide = g; matchGuideSports() }
                 }
@@ -930,17 +949,52 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     private suspend fun loadScores() {
         // Hidden sports and leagues are switched off: no scores fetched, nothing matched.
         // The demo login (Play's reviewers, store screenshots) gets invented games instead of today's real ones.
-        val (list, logos) = if (isDemo) Demo.schedule() else Espn.schedule(activeLeagues())
-        allGames = list
-        leagueLogos = logos
+        if (isDemo) {
+            val (list, logos) = Demo.schedule()
+            allGames = list
+            leagueLogos = logos
+            val signature = list.joinToString("|") { it.id + it.state.name }
+            val unchanged = signature == scheduleSignature && matches.isNotEmpty()
+            scheduleSignature = signature
+            updateGames(visible(list) + games.filter { it.id.startsWith("guide-") })
+            if (!unchanged) rematch()
+            checkClutch(list)
+            return
+        }
+        val active = activeLeagues()
+        val res = Espn.scheduleDetailed(context, active)
+        failedScheduleLeagues = res.failedLeagues
+        val keptCached = allGames.filter { it.league.id in res.failedLeagues && !it.id.startsWith("guide-") }
+        val merged = (res.games + keptCached).sortedBy { it.start ?: Long.MAX_VALUE }
+        allGames = merged
+        if (res.logos.isNotEmpty()) leagueLogos = leagueLogos + res.logos
+
+        val today = Espn.sportsDay()
+        viewModelScope.launch(Dispatchers.IO) {
+            Cache.saveSchedule(context, today, merged, res.logos)
+        }
+        if (res.failedLeagues.isEmpty()) {
+            if (error == scoresNotice || error == guideNotice) error = null
+            if (prefetchedFutureDay != today) {
+                prefetchedFutureDay = today
+                viewModelScope.launch(Dispatchers.IO) {
+                    for (offset in 1..3) {
+                        runCatching { Espn.scheduleOn(Espn.dayAfter(offset), active, context = context) }
+                    }
+                }
+            }
+        } else {
+            error = if (merged.isEmpty()) guideNotice else scoresNotice
+        }
+
         // Nothing changed since last minute (same games, same states, only scores ticking): just update the cards.
-        val signature = list.joinToString("|") { it.id + it.state.name }
+        val signature = merged.joinToString("|") { it.id + it.state.name } + "|" + res.failedLeagues.sorted().joinToString(",")
         val unchanged = signature == scheduleSignature && matches.isNotEmpty()
         scheduleSignature = signature
-        // Guide-built events (pickleball) stay put until rematch rebuilds them, so their cards don't blink.
-        updateGames(visible(list) + games.filter { it.id.startsWith("guide-") })
+        // Guide-built events (pickleball or guide-fallback sports) stay put until rematch rebuilds them.
+        updateGames(visible(merged) + games.filter { it.id.startsWith("guide-") })
         if (!unchanged) rematch()
-        checkClutch(list)
+        if (res.games.isNotEmpty()) checkClutch(res.games)
     }
 
     /**
@@ -1080,11 +1134,14 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         val now = System.currentTimeMillis()
         val active = activeLeagues().map { it.id }.toSet()
         val (found, guideGames) = withContext(background) {
-            val m = Matcher.matchAll(g.filter { !it.id.startsWith("guide-") }, ch, gd, measured, rec, now, extras).toMutableMap()
-            // Sports with no schedule feed (pickleball): events and channels from the guide.
+            val scheduled = g.filter { !it.id.startsWith("guide-") }
+            val scheduledLeagues = scheduled.map { it.league.id }.toSet()
+            val m = Matcher.matchAll(scheduled, ch, gd, measured, rec, now, extras).toMutableMap()
+            // Sports with no schedule feed, or whose schedule failed with no cached games: events from the TV guide (3.94).
             val extra = mutableListOf<Game>()
             for (league in League.all) {
-                if (league.path.isNotEmpty() || league.id !in active) continue
+                if (league.id !in active) continue
+                if (league.path.isNotEmpty() && !(league.id in failedScheduleLeagues && league.id !in scheduledLeagues)) continue
                 val (gs, ms) = Matcher.guideEvents(league, ch, gd, measured, now)
                 extra += gs
                 m.putAll(ms)

@@ -1,9 +1,12 @@
 package ca.sunny9781.courtside
 
+import android.content.Context
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
@@ -15,12 +18,24 @@ import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
 
-/** Today's games from ESPN's public scoreboard feed, parsed defensively (the feed is unofficial). */
+/** Today's games from ESPN's public scoreboard feed, with official league fallbacks and disk caching (3.94). */
 object Espn {
-    private fun fetch(url: String): String {
+    private const val USER_AGENT =
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+
+    data class ScheduleResult(
+        val games: List<Game>,
+        val logos: Map<String, String>,
+        val failedLeagues: Set<String>,
+        val usedFallback: Boolean
+    )
+
+    private fun fetchOnce(url: String): String {
         val conn = (URL(url).openConnection() as HttpURLConnection).apply {
-            connectTimeout = 15_000
-            readTimeout = 20_000
+            connectTimeout = 12_000
+            readTimeout = 15_000
+            setRequestProperty("User-Agent", USER_AGENT)
+            setRequestProperty("Accept", "application/json")
         }
         try {
             return conn.inputStream.bufferedReader().use { it.readText() }
@@ -29,16 +44,29 @@ object Espn {
         }
     }
 
+    private fun fetch(url: String): String {
+        return try {
+            fetchOnce(url)
+        } catch (first: Exception) {
+            if (url.startsWith("https://site.api.espn.com/")) {
+                fetchOnce(url.replaceFirst("https://site.api.espn.com/", "https://site.web.api.espn.com/"))
+            } else {
+                throw first
+            }
+        }
+    }
+
     /** Each league's last download: when, for which sports day, and what came back. */
     private val recent = java.util.concurrent.ConcurrentHashMap<String, Triple<Long, String, Pair<List<Game>, String?>>>()
 
-    private fun sportsDay(now: Long): String = SimpleDateFormat("yyyyMMdd", Locale.US)
+    internal fun sportsDay(now: Long = System.currentTimeMillis()): String = SimpleDateFormat("yyyyMMdd", Locale.US)
         .apply { timeZone = TimeZone.getTimeZone("America/New_York") }.format(Date(now - 5 * 3600_000L))
 
     /** Every league at once; a league that fails keeps its last result for the day (else it's skipped). Also returns each league's logo. */
     suspend fun schedule(leagues: List<League>, now: Long = System.currentTimeMillis()): Pair<List<Game>, Map<String, String>> =
         coroutineScope {
             val day = sportsDay(now)
+            val gate = Semaphore(4)
             val results = leagues.map { league ->
                 async(Dispatchers.IO) {
                     // A quiet league (nothing live or starting within 15 min) is reused for up to 5 min, so the
@@ -49,7 +77,9 @@ object Espn {
                         }
                     }
                     if (kept != null) return@async league.id to kept.third
-                    runCatching { leagueSchedule(league, now) }.getOrNull()?.let {
+                    gate.withPermit {
+                        runCatching { leagueSchedule(league, now) }.getOrNull()
+                    }?.let {
                         recent[league.id] = Triple(now, day, it)
                         league.id to it
                     } ?: recent[league.id]?.takeIf { it.second == day }?.let { league.id to it.third }
@@ -59,6 +89,50 @@ object Espn {
             val logos = results.mapNotNull { (id, r) -> r.second?.let { id to it } }.toMap()
             games to logos
         }
+
+    /**
+     * 3.94: Fetches leagues in small batches (max 4 concurrent), retries on ESPN's backup host, and falls back to
+     * official NBA/NHL/MLB schedules if ESPN is blocked or unreachable.
+     */
+    suspend fun scheduleDetailed(
+        context: Context,
+        leagues: List<League>,
+        now: Long = System.currentTimeMillis()
+    ): ScheduleResult = coroutineScope {
+        val day = sportsDay(now)
+        val gate = Semaphore(4)
+        val outcomes = leagues.filter { it.path.isNotEmpty() }.map { league ->
+            async(Dispatchers.IO) {
+                val kept = recent[league.id]?.takeIf { (at, d, r) ->
+                    d == day && now - at < 290_000 && r.first.none { g ->
+                        g.state == GameState.LIVE || (g.state == GameState.UPCOMING && (g.start ?: Long.MAX_VALUE) < now + 15 * 60_000L)
+                    }
+                }
+                if (kept != null) return@async Triple(league.id, kept.third, false to false)
+                val fetched = gate.withPermit { runCatching { leagueSchedule(league, now) }.getOrNull() }
+                if (fetched != null) {
+                    recent[league.id] = Triple(now, day, fetched)
+                    return@async Triple(league.id, fetched, false to false)
+                }
+                val fallback = gate.withPermit { runCatching { BroadcastSources.fallbackGames(context, league, day, now) }.getOrDefault(emptyList()) }
+                if (fallback.isNotEmpty()) {
+                    val pair = fallback to recent[league.id]?.second?.let { _ -> recent[league.id]?.third?.second }
+                    return@async Triple(league.id, pair, false to true)
+                }
+                val staleSameDay = recent[league.id]?.takeIf { it.second == day }?.third
+                if (staleSameDay != null) {
+                    return@async Triple(league.id, staleSameDay, true to false)
+                }
+                Triple(league.id, emptyList<Game>() to null, true to false)
+            }
+        }.awaitAll()
+
+        val games = outcomes.flatMap { it.second.first }.sortedBy { it.start ?: Long.MAX_VALUE }
+        val logos = outcomes.mapNotNull { (id, r, _) -> r.second?.let { id to it } }.toMap()
+        val failed = outcomes.filter { it.third.first }.map { it.first }.toSet()
+        val usedFallback = outcomes.any { it.third.second }
+        ScheduleResult(games, logos, failed, usedFallback)
+    }
 
     /**
      * 3.64 (Sunny): the sports day `offset` days after today's ("yyyyMMdd", Eastern), for the day tabs on Sports.
@@ -90,16 +164,34 @@ object Espn {
      * 3.64: every league's games on a later sports day (`day`, "yyyyMMdd"). Cricket only has today's feed, so it's
      * left out. A league that fails is skipped.
      */
-    suspend fun scheduleOn(day: String, leagues: List<League>, now: Long = System.currentTimeMillis()): List<Game> =
+    suspend fun scheduleOn(
+        day: String,
+        leagues: List<League>,
+        now: Long = System.currentTimeMillis(),
+        context: Context? = null
+    ): List<Game> =
         coroutineScope {
-            leagues.filter { it.path.isNotEmpty() && it.id != "cricket" }.map { league ->
+            val gate = Semaphore(4)
+            val fetched = leagues.filter { it.path.isNotEmpty() && it.id != "cricket" }.map { league ->
                 async(Dispatchers.IO) {
                     val key = "${league.id}|$day"
-                    later[key]?.takeIf { now - it.first < 30 * 60_000L }?.let { return@async it.second }
-                    runCatching { leagueSchedule(league, now, day).first }.getOrNull()?.also { later[key] = now to it }
-                        ?: later[key]?.second ?: emptyList()
+                    later[key]?.takeIf { now - it.first < 30 * 60_000L }?.let { return@async league.id to it.second }
+                    val res = gate.withPermit {
+                        runCatching { leagueSchedule(league, now, day).first }.getOrNull()
+                            ?: context?.let { ctx ->
+                                runCatching { BroadcastSources.fallbackGames(ctx, league, day, now) }.getOrNull()?.takeIf { it.isNotEmpty() }
+                            }
+                    }
+                    res?.also { later[key] = now to it }
+                    league.id to (res ?: later[key]?.second)
                 }
-            }.awaitAll().flatten().sortedBy { it.start ?: Long.MAX_VALUE }
+            }.awaitAll()
+            val fresh = fetched.mapNotNull { it.second }.flatten()
+            if (context != null && fresh.isNotEmpty()) {
+                Cache.saveSchedule(context, day, fresh, emptyMap(), now)
+            }
+            val disk = if (context != null && fetched.any { it.second == null }) Cache.loadSchedule(context, day, now).games else emptyList()
+            fetched.flatMap { (id, list) -> list ?: disk.filter { it.league.id == id } }.sortedBy { it.start ?: Long.MAX_VALUE }
         }
 
     private fun leagueSchedule(league: League, now: Long, on: String? = null): Pair<List<Game>, String?> {
