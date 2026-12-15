@@ -5,6 +5,8 @@ struct TVSettingsView: View {
     @EnvironmentObject var model: AppModel
     @EnvironmentObject var nav: TVNav
     @AppStorage(Prefs.clutchAlert) private var clutchAlert = true
+    @AppStorage(Prefs.clutchLeagues) private var clutchLeaguesRaw = "nba,nfl"
+    @AppStorage(Prefs.scoreDelay) private var scoreDelay = true
     /// 3.64: the parental PIN question showing, if any.
     @State private var pinStep: PinStep?
     @AppStorage(Prefs.backdropBrowse) private var backdropBrowse = true
@@ -32,8 +34,10 @@ struct TVSettingsView: View {
     @State private var openReleases: Set<String> = Set(Changelog.forThisApp.prefix(1).map(\.id))
 
     enum Section: String, CaseIterable, Identifiable {
-        /// How streams play: background player, clutch alert, multiview, frame rate, buffer.
+        /// How streams play: background player, score delay, multiview, frame rate, buffer.
         case playback = "Playback"
+        /// 3.95: Clutch Alert master toggle and per-sport / per-league selection.
+        case clutch = "Clutch Alert"
         /// Hidden (switched off) sports, categories and channels, to show them again.
         case hidden = "Hidden"
         /// Shortcuts that aren't obvious (hold Play/Pause, scrubbing the EPG…).
@@ -47,6 +51,7 @@ struct TVSettingsView: View {
         var symbol: String {
             switch self {
             case .playback: return "play.circle"
+            case .clutch: return "flame.fill"
             case .hidden: return "eye.slash"
             case .tips: return "lightbulb"
             case .account: return "person.crop.circle"
@@ -232,9 +237,9 @@ struct TVSettingsView: View {
                 toggle("Background player",
                        detail: "On: Transparent player. Off: Corner player. Hold Play/Pause in full screen to switch to the other mode.",
                        Binding(get: { backdropBrowse }, set: { backdropBrowse = $0; if model.pinned != nil { model.backdropSession = $0 } }))
-            }
-            settingsPanel("Clutch Alert") {
-                toggle("Clutch Alert", detail: "While you watch, a small banner when another game in a favourite sport (NBA and NFL if you have none) is close near the end. Press select in full screen to switch to it.", $clutchAlert)
+                toggle("Delay live scores (30s)",
+                       detail: "Holds live score updates for about 30 seconds so scores don't spoil delayed streams.",
+                       Binding(get: { scoreDelay }, set: { scoreDelay = $0; model.refreshScoreDelay() }))
             }
             settingsPanel("Multiview") {
                 toggle("Multiview",
@@ -270,6 +275,9 @@ struct TVSettingsView: View {
                     bufferMs = next(after: bufferMs, in: [1000, 2000, 3000, 5000])
                 }
             }
+
+        case .clutch:
+            clutchSection
 
         case .tips:
             // One panel per screen, like the Mac. Each panel takes focus as a whole (no action), so the remote
@@ -358,6 +366,50 @@ struct TVSettingsView: View {
         .overlay(RoundedRectangle(cornerRadius: 18).stroke(on ? Theme.accent.opacity(0.7) : (Theme.backdropActive ? Color.white.opacity(0.24) : Theme.border), lineWidth: 2))
         .padding(.bottom, 14)
         .focusSection()
+    }
+
+    @ViewBuilder
+    private var clutchSection: some View {
+        let selected = Clutch.selectedLeagues(from: clutchLeaguesRaw)
+        settingsPanel("Clutch Alert") {
+            toggle("Clutch Alert",
+                   detail: "While you watch, a small banner appears when another game in a selected league is close near the end. Press select in full screen to switch to it.",
+                   $clutchAlert)
+        }
+        if clutchAlert {
+            ForEach(Clutch.supportedSports) { sport in
+                let leagues = Clutch.leagues(for: sport)
+                if !leagues.isEmpty {
+                    settingsPanel(sport.rawValue) {
+                        if leagues.count > 1 {
+                            let ids = Set(leagues.map(\.id))
+                            toggle("All \(sport.rawValue)",
+                                   detail: "Watch every \(sport.rawValue.lowercased()) league below for close finishes.",
+                                   Binding(
+                                    get: { ids.isSubset(of: selected) },
+                                    set: { on in
+                                        var next = selected
+                                        if on { next.formUnion(ids) } else { next.subtract(ids) }
+                                        clutchLeaguesRaw = Clutch.encode(next)
+                                    }
+                                   ))
+                        }
+                        ForEach(leagues) { league in
+                            toggle(league.name,
+                                   detail: nil,
+                                   Binding(
+                                    get: { selected.contains(league.id) },
+                                    set: { on in
+                                        var next = selected
+                                        if on { next.insert(league.id) } else { next.remove(league.id) }
+                                        clutchLeaguesRaw = Clutch.encode(next)
+                                    }
+                                   ))
+                        }
+                    }
+                }
+            }
+        }
     }
 
     /// 3.71/3.73: outline-only in transparent browse mode (normal filled panel when mini player is on); bold centered header.

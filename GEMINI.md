@@ -198,13 +198,14 @@ conflict in it (a typo there once broke the Mac build).
 - Sports' day tabs (3.64, expanded 3.65): `homeDay` 0 = today, 1-6 = later days. Home's lists (Android `home`, Apple `games(for:)` /
   `games(inLeague:)`) follow the picked day; anything that must stay on today (multiview picks) uses `games` /
   `todayGames(for:)`. Later-day games have no streams and open no game screen.
-- Clutch Alert (3.64, updated 3.92) fetches only the favourite sports' leagues behind full screen (the normal score poll
-  stays off there, 2.67). Keep `Clutch.isClose` thresholds identical on Kotlin and Swift. It stays on screen with live
-  score updates until watched, dismissed (`✕` / Right + Select on TV full screen), or no longer close, and auto-hides
-  after 10 s on Settings.
-- Background player & Settings (3.71–3.88): `Background player` is On by default (Transparent browse mode; Off = Corner
-  mini player). Settings tabs are `Playback → Hidden → Tips → Account → Changelog`; `Changelog` is capped at the 25 most
-  recent updates for the current device.
+- Clutch Alert (3.64, updated 3.92 & 3.95) fetches only the leagues configured in Settings › Clutch Alert (`clutchLeagues`,
+  default `nba,nfl`, independent of favourite sports) behind full screen (the normal score poll stays off there, 2.67).
+  Keep `Clutch.isClose` thresholds identical on Kotlin and Swift. It stays on screen with live score updates until
+  watched, dismissed (`✕` / Right + Select on TV full screen), or no longer close, and auto-hides after 10 s on Settings.
+- Background player, Live score delay & Settings (3.71–3.95): `Background player` is On by default (Transparent browse
+  mode; Off = Corner mini player). `Delay live scores (30s)` is On by default in Playback (`scoreDelay`). Settings tabs
+  are `Playback → Clutch Alert → Hidden → Tips → Account → Changelog`; `Changelog` is capped at the 25 most recent
+  updates for the current device.
 - Live TV, matching & Apple TV polish (3.89–3.94): `TVGuideHeader` / `GuideHeader` time bar stays pinned at top while
   scrolling (3.93); dense short-clip EPG channels collapse to one Now & Next card (3.89); `Matcher.isRaptorsNetwork`
   only promotes 4K on Raptors **home** games (3.91); `Matcher` filters out broadcaster/4K channels already claimed by

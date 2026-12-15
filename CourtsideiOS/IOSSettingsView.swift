@@ -4,6 +4,8 @@ struct IOSSettingsView: View {
     @EnvironmentObject var model: AppModel
     @AppStorage(Prefs.autoSwitch) private var autoSwitch = false
     @AppStorage(Prefs.clutchAlert) private var clutchAlert = true
+    @AppStorage(Prefs.clutchLeagues) private var clutchLeaguesRaw = "nba,nfl"
+    @AppStorage(Prefs.scoreDelay) private var scoreDelay = true
     /// 3.64: the parental PIN question showing, if any.
     @State private var pinStep: PinStep?
     @AppStorage(Prefs.statsOverlay) private var statsOverlay = false
@@ -34,12 +36,13 @@ struct IOSSettingsView: View {
 
     enum SettingsSection: String, CaseIterable, Identifiable {
         // The same sections as on the TVs.
-        case account = "Account", playback = "Playback", general = "General", hidden = "Hidden", tips = "Tips", changelog = "Changelog"
+        case account = "Account", playback = "Playback", clutch = "Clutch Alert", general = "General", hidden = "Hidden", tips = "Tips", changelog = "Changelog"
         var id: String { rawValue }
         var symbol: String {
             switch self {
             case .account: return "person.crop.circle"
             case .playback: return "play.rectangle"
+            case .clutch: return "flame.fill"
             case .general: return "slider.horizontal.3"
             case .hidden: return "eye.slash"
             case .tips: return "lightbulb"
@@ -111,8 +114,7 @@ struct IOSSettingsView: View {
                 if section == .playback {
                 Section {
                     Toggle("Switch to the next stream when one stalls", isOn: $autoSwitch)
-                    // 3.64: a banner when another favourite-sport game is close near the end.
-                    Toggle("Clutch Alert", isOn: $clutchAlert)
+                    Toggle("Delay live scores (30s)", isOn: Binding(get: { scoreDelay }, set: { scoreDelay = $0; model.refreshScoreDelay() }))
                     Toggle("Playback stats on screen", isOn: $statsOverlay)
                     Toggle("Watch alongside (multiview)", isOn: $multiview)
                     if UserDefaults.standard.bool(forKey: CastManager.disabledKey) {
@@ -138,6 +140,45 @@ struct IOSSettingsView: View {
 
                 }
 
+                if section == .clutch {
+                let selected = Clutch.selectedLeagues(from: clutchLeaguesRaw)
+                Section {
+                    Toggle("Clutch Alert", isOn: $clutchAlert)
+                } footer: {
+                    Text("A banner while you watch when another game in a selected league is close near the end. Tap Watch to switch.")
+                }
+                if clutchAlert {
+                    ForEach(Clutch.supportedSports) { sport in
+                        let leagues = Clutch.leagues(for: sport)
+                        if !leagues.isEmpty {
+                            Section(sport.rawValue) {
+                                if leagues.count > 1 {
+                                    let ids = Set(leagues.map(\.id))
+                                    Toggle("All \(sport.rawValue)", isOn: Binding(
+                                        get: { ids.isSubset(of: selected) },
+                                        set: { on in
+                                            var next = selected
+                                            if on { next.formUnion(ids) } else { next.subtract(ids) }
+                                            clutchLeaguesRaw = Clutch.encode(next)
+                                        }
+                                    ))
+                                }
+                                ForEach(leagues) { league in
+                                    Toggle(league.name, isOn: Binding(
+                                        get: { selected.contains(league.id) },
+                                        set: { on in
+                                            var next = selected
+                                            if on { next.insert(league.id) } else { next.remove(league.id) }
+                                            clutchLeaguesRaw = Clutch.encode(next)
+                                        }
+                                    ))
+                                }
+                            }
+                        }
+                    }
+                }
+                }
+
                 if section == .hidden {
                 Section {
                     ForEach(Sport.ordered(sportOrderPref)) { sport in
@@ -147,6 +188,45 @@ struct IOSSettingsView: View {
                     Text("Sports")
                 } footer: {
                     Text("Tap a sport for its leagues. Switch one off to hide it; the heart keeps it first on the Sports tab.")
+                }
+                }
+
+                if section == .clutch {
+                let selected = Clutch.selectedLeagues(from: clutchLeaguesRaw)
+                Section {
+                    Toggle("Clutch Alert", isOn: $clutchAlert)
+                } footer: {
+                    Text("A banner while you watch when another game in a selected league is close near the end. Tap Watch to switch.")
+                }
+                if clutchAlert {
+                    ForEach(Clutch.supportedSports) { sport in
+                        let leagues = Clutch.leagues(for: sport)
+                        if !leagues.isEmpty {
+                            Section(sport.rawValue) {
+                                if leagues.count > 1 {
+                                    let ids = Set(leagues.map(\.id))
+                                    Toggle("All \(sport.rawValue)", isOn: Binding(
+                                        get: { ids.isSubset(of: selected) },
+                                        set: { on in
+                                            var next = selected
+                                            if on { next.formUnion(ids) } else { next.subtract(ids) }
+                                            clutchLeaguesRaw = Clutch.encode(next)
+                                        }
+                                    ))
+                                }
+                                ForEach(leagues) { league in
+                                    Toggle(league.name, isOn: Binding(
+                                        get: { selected.contains(league.id) },
+                                        set: { on in
+                                            var next = selected
+                                            if on { next.insert(league.id) } else { next.remove(league.id) }
+                                            clutchLeaguesRaw = Clutch.encode(next)
+                                        }
+                                    ))
+                                }
+                            }
+                        }
+                    }
                 }
                 }
 

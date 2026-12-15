@@ -41,6 +41,8 @@ enum Prefs {
     static let vodTab = "vodTab"                 // 3.35: Movies and TV Shows tabs (when the account has them); default on
     static let vodGrouped = "vodGrouped"         // 3.35: Movies / TV Shows categories in folders (Group Categories); default on
     static let clutchAlert = "clutchAlert"       // 3.64: Clutch Alert banner while watching; default on
+    static let clutchLeagues = "clutchLeagues"   // 3.95: comma-separated League ids watched by Clutch Alert; default nba,nfl
+    static let scoreDelay = "scoreDelay"         // 3.95: ~30s live score delay so scores don't spoil delayed streams; default on
     static let parentalPin = "parentalPin"       // 3.64: asked for when Adult content is turned on; "0000" until changed
 
     /// 3.64: the parental PIN (0000 until changed).
@@ -70,6 +72,8 @@ enum Prefs {
             vodTab: true,
             vodGrouped: true,
             clutchAlert: true,
+            clutchLeagues: "nba,nfl",
+            scoreDelay: true,
             backdropBrowse: true
         ])
         let d = UserDefaults.standard

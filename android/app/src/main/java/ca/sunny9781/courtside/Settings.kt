@@ -31,8 +31,8 @@ class Settings(context: Context) {
         }
     }
 
-    private inner class Words(val key: String) : ReadWriteProperty<Any?, String> {
-        private var state by mutableStateOf(p.getString(key, "") ?: "")
+    private inner class Words(val key: String, def: String = "") : ReadWriteProperty<Any?, String> {
+        private var state by mutableStateOf(p.getString(key, def) ?: def)
         override fun getValue(thisRef: Any?, property: KProperty<*>) = state
         override fun setValue(thisRef: Any?, property: KProperty<*>, value: String) {
             state = value; p.edit().putString(key, value).apply()
@@ -53,10 +53,13 @@ class Settings(context: Context) {
     var backdropBrowse by Flag("backdropBrowse", true)
     var matchFrameRate by Flag("matchFrameRate", true)
     /**
-     * 3.64 Clutch Alert (Sunny): while you watch, a small banner when another game in a favourite sport is close near
-     * the end, with a way to switch to it.
+     * 3.64 Clutch Alert (Sunny): while you watch, a small banner when another game in a watched league is close near
+     * the end, with a way to switch to it. 3.95: configurable per sport/league in Settings › Clutch Alert.
      */
     var clutchAlert by Flag("clutchAlert", true)
+    var clutchLeagues by Words("clutchLeagues", "nba,nfl")
+    /** 3.95 (Sunny): hold live score updates for ~30s so scores don't spoil delayed streams. */
+    var scoreDelay by Flag("scoreDelay", true)
     /** 3.64 (Sunny): the parental PIN that turning Adult content on asks for. Empty = the default, 0000. */
     private var parentalPinSaved by Words("parentalPin")
     var parentalPin: String
