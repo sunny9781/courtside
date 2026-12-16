@@ -174,3 +174,40 @@ enum GuideColour {
     }
 
 }
+
+/// 3.96 (Sunny): the game screen as a mini Live TV guide of the game's streams. Same rules as Android
+/// (`Guide.gameWindowStart`, `rememberGameMarks` in Epg.kt).
+enum GameGuide {
+    static let span: TimeInterval = 150 * 60
+    static let step: TimeInterval = 1800
+
+    static func halfHour(_ d: Date) -> Date {
+        Date(timeIntervalSinceReferenceDate: (d.timeIntervalSinceReferenceDate / step).rounded(.down) * step)
+    }
+
+    /// Where the mini guide starts: the half hour before tip-off, so the pre-game and the game are in view; once the
+    /// game has run past most of that window, an hour before now instead.
+    static func windowStart(_ game: Game, now: Date) -> Date {
+        guard let tip = game.start else { return halfHour(now) }
+        let s = halfHour(tip.addingTimeInterval(-step))
+        return now < s.addingTimeInterval(span - step) ? s : halfHour(now).addingTimeInterval(-2 * step)
+    }
+
+    /// What tells this game's programmes apart from the rest on its streams, or nil (nothing dulled) when no stream's
+    /// guide names the game in this window: a channel-type "game" like RedZone, or a guide that only says
+    /// "NBA Basketball".
+    static func key(_ game: Game, streams: [StreamMatch], guide: [String: [Programme]], start: Date) -> Matcher.GameKey? {
+        let key = Matcher.key(for: game, now: start)
+        let end = start.addingTimeInterval(span * 2)
+        let named = streams.contains { m in
+            (guide[m.channel.epgID] ?? []).contains { $0.end > start && $0.start < end && Matcher.isGame($0.title, key) }
+        }
+        return named ? key : nil
+    }
+
+    /// How far right it scrubs: until the window's end reaches the last programme of these channels (half hours, up to 12).
+    static func maxShift(_ channels: [Channel], guide: [String: [Programme]], base: Date) -> Int {
+        let last = channels.compactMap { guide[$0.epgID]?.last?.end }.max() ?? base
+        return min(12, max(0, Int(last.timeIntervalSince(base.addingTimeInterval(span)) / step) + 1))
+    }
+}

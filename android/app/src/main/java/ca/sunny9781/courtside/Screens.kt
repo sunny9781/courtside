@@ -1644,7 +1644,6 @@ fun GameScreen(model: AppModel, gameId: String) {
             }
         }
         }
-        }
         } } }
     }
 }
