@@ -3,6 +3,7 @@ import SwiftUI
 /// Settings, laid out like the Mac: sections down the left, the selected section on the right.
 struct TVSettingsView: View {
     @EnvironmentObject var model: AppModel
+    @Environment(\.backdropActive) private var backdrop   // 3.96: redraw panels when the transparent player turns on/off
     @EnvironmentObject var nav: TVNav
     @AppStorage(Prefs.clutchAlert) private var clutchAlert = true
     @AppStorage(Prefs.clutchLeagues) private var clutchLeaguesRaw = "nba,nfl"
@@ -61,6 +62,7 @@ struct TVSettingsView: View {
     }
 
     var body: some View {
+        let _ = backdrop
         HStack(alignment: .top, spacing: TVLayout.playerGap - 24) {
             // Built like the left column on Home and the EPG (same list, spacing and insets), so the three screens
             // line up when you switch tabs. 3.77: its own view with 250ms settle delay so fast scrolling never
@@ -522,8 +524,10 @@ struct TVTipPanelStyle: ButtonStyle {
     private struct Panel: View {
         let configuration: ButtonStyleConfiguration
         @Environment(\.isFocused) private var focused
+        @Environment(\.backdropActive) private var backdrop   // 3.96: redraw when the transparent player turns on/off
 
         var body: some View {
+            let _ = backdrop
             let fill = Theme.backdropActive ? (focused ? Color.white.opacity(0.08) : Color.clear) : (focused ? Theme.raised : Theme.card)
             let stroke = focused ? Theme.accent : (Theme.backdropActive ? Color.white.opacity(0.24) : Color.clear)
             configuration.label

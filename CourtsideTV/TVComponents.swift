@@ -129,8 +129,10 @@ struct TVPillButtonStyle: ButtonStyle {
     private struct Pill: View {
         let configuration: ButtonStyleConfiguration
         @Environment(\.isFocused) private var focused
+        @Environment(\.backdropActive) private var backdrop   // 3.96: redraw when the transparent player turns on/off
 
         var body: some View {
+            let _ = backdrop
             configuration.label
                 .padding(.horizontal, 28)
                 .frame(height: 60)

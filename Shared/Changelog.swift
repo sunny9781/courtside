@@ -75,6 +75,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.96", date: "2026-12-15", time: "21:45", title: "Score panels turn see-through straight away with the transparent player", changes: [
+            Change(text: "Fixed Sports score panels (and Live TV rows and Settings panels) staying dark when the transparent player came on, until you moved over them.", apps: tv),
+        ]),
         Release(version: "3.95", date: "2026-12-14", time: "21:35", title: "Clutch Alert Settings tab, 30s live score delay & Top Shelf VPN fallbacks", changes: [
             Change(text: "Added a dedicated Clutch Alert tab in Settings so you can turn each sport (or individual leagues like NBA, NCAA, NFL, NHL, MLB, Premier League) on or off independently of your favourite sports.", apps: everywhere),
             Change(text: "Added Delay live scores (30s) in Settings › Playback (On by default) so live score updates wait about 30 seconds instead of spoiling delayed streams.", apps: everywhere),

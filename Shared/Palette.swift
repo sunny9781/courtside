@@ -6,6 +6,8 @@ enum Theme {
     // A deep night background with a purple glow, purple-tinted solid panels (no blur), and an orange-to-pink fill on
     // what's picked (plus a glow on what's focused on the TV).
     /// 3.72: true while transparent full-screen browse mode is showing live video behind the TV app.
+    /// 3.96: a plain static that SwiftUI can't watch, so views that paint panels also read
+    /// `@Environment(\.backdropActive)` (set by TVShell) to redraw the moment it flips.
     static var backdropActive = false
     static let bg = Color(hex: 0x07080D)
     static var sidebar: Color { backdropActive ? Color(hex: 0x0E0D18).opacity(0.68) : Color(hex: 0x0E0D18) }
@@ -232,5 +234,16 @@ extension View {
                 await MainActor.run { action() }
             }
         }
+    }
+}
+
+/// 3.96: the transparent player is showing behind the pages. Views that use `Theme.card`/`raised`/`backdropActive`
+/// read this so they redraw when it changes (otherwise score panels stayed dark until focus moved over them).
+private struct BackdropActiveKey: EnvironmentKey { static let defaultValue = false }
+
+extension EnvironmentValues {
+    var backdropActive: Bool {
+        get { self[BackdropActiveKey.self] }
+        set { self[BackdropActiveKey.self] = newValue }
     }
 }
