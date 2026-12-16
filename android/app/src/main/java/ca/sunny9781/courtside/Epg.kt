@@ -744,6 +744,16 @@ internal object Guide {
     const val STEP = 30 * 60_000L
 
     /**
+     * 3.96: where a game screen's mini guide starts: the half hour before tip-off, so the pre-game and the game itself
+     * are in view; once the game has run past most of that window, an hour before now instead (like Live TV).
+     */
+    fun gameWindowStart(game: Game, now: Long): Long {
+        val tip = game.start ?: return windowStart(now)
+        val s = windowStart(tip - STEP)
+        return if (now < s + SPAN - STEP) s else windowStart(now) - 2 * STEP
+    }
+
+    /**
      * How far the guide can be scrubbed, as a start time: until its right edge reaches the last programme of these
      * channels. Worked out when a scrub starts or steps, never per frame.
      */
@@ -866,7 +876,7 @@ internal object Guide {
 
 /** Times along the top of the guide, with the current time in a pill over the line (when it's in view). */
 @Composable
-private fun GuideHeader(title: String, start: Long, now: Long, scrubbed: Boolean = false) {
+internal fun GuideHeader(title: String, start: Long, now: Long, scrubbed: Boolean = false, tipOff: Long? = null) {
     Row(Modifier.fillMaxWidth().height(18.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(Modifier.width(Guide.channelWidth), verticalAlignment = Alignment.CenterVertically) {
             Label(title, size = 10.sp, weight = FontWeight.Bold, color = Theme.muted, maxLines = 1, modifier = Modifier.weight(1f))
@@ -876,6 +886,12 @@ private fun GuideHeader(title: String, start: Long, now: Long, scrubbed: Boolean
         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f).fillMaxHeight()) {
             val perMs = maxWidth.value / Guide.SPAN
             val day = Guide.dayIfNotToday(start, now)
+            // 3.96: the game screen's mini guide shades the time bar from tip-off on.
+            if (tipOff != null && tipOff < start + Guide.SPAN) {
+                val from = maxOf(tipOff, start)
+                Box(Modifier.offset(x = ((from - start) * perMs).dp).width(((start + Guide.SPAN - from) * perMs).dp).fillMaxHeight()
+                    .background(androidx.compose.ui.graphics.Color(0xFF3A2614), androidx.compose.foundation.shape.RoundedCornerShape(4.dp)))
+            }
             for (i in 0 until 5) {
                 val t = start + i * Guide.STEP
                 Label(if (i == 0 && day.isNotEmpty()) "$day ${clockTime(t)}" else clockTime(t), size = 10.sp, color = Theme.muted,
@@ -901,7 +917,10 @@ private fun GuideHeader(title: String, start: Long, now: Long, scrubbed: Boolean
 internal fun GuideRow(model: AppModel, channel: Channel, playing: Boolean, start: Long, now: Long,
                       timelineWidth: androidx.compose.ui.unit.Dp, modifier: Modifier,
                       onLongClick: (() -> Unit)? = null, span: Long = Guide.SPAN, slideMs: (() -> Long)? = null,
+                      tags: String? = null, isGame: ((Programme) -> Boolean)? = null,
                       onFocus: () -> Unit, onClick: () -> Unit) {
+    // 3.96 (game screen mini guide): tags = the stream's quality, shown with its other measured tags under the name;
+    // isGame = which programmes are this game: the rest are dulled and marked "not this game".
     // span: how much is laid out (more than shows when the phone's timeline slides it by slideMs, 2.91).
     val end = start + span
     // Cut once per channel and guide window (it moves every half hour), not on every redraw of the row.
@@ -917,6 +936,7 @@ internal fun GuideRow(model: AppModel, channel: Channel, playing: Boolean, start
     val sportColors = remember(programmes, channel.id, model.games, dense) {
         if (dense) emptyList() else programmes.map { Guide.fill(it.title, channel, model.games) }
     }
+    val others = remember(programmes, isGame) { if (isGame == null) null else programmes.map { !isGame(it) } }
     val shape = androidx.compose.foundation.shape.RoundedCornerShape(6.dp)
     val perMs = timelineWidth.value / Guide.SPAN
     TvButton(onClick = onClick, onFocus = onFocus, onLongClick = onLongClick, focusedFill = androidx.compose.ui.graphics.Color.Transparent,
@@ -930,13 +950,17 @@ internal fun GuideRow(model: AppModel, channel: Channel, playing: Boolean, start
                 ChannelIcon(channel.icon, 30.dp)
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Label(channel.name, size = 13.sp, weight = FontWeight.SemiBold, color = color, maxLines = 3,
+                        if (tags != null) Label(channel.name, size = 12.sp, weight = FontWeight.SemiBold, color = color,
+                            scroll = focused, modifier = Modifier.weight(1f, fill = false))
+                        else Label(channel.name, size = 13.sp, weight = FontWeight.SemiBold, color = color, maxLines = 3,
                             modifier = Modifier.weight(1f, fill = false))
                         ReliabilityDot(channel.id, bare = true)
                         if (model.isFavoriteChannel(channel.id))
                             Icon(Icons.Filled.Favorite, null, tint = if (focused) Theme.bg else Theme.accent, modifier = Modifier.size(8.dp))
                     }
-                    // No resolution / frame rate / sound tags here: the now-playing bar shows them.
+                    // No resolution / frame rate / sound tags here (the now-playing bar shows them), except on the game
+                    // screen, where they're how you pick a stream (3.96).
+                    if (tags != null) StreamTags(model, channel.id, tags, focused)
                 }
             }
             // The programmes, by time (3.66: plain Box using parent-measured timelineWidth instead of per-row BoxWithConstraints).
@@ -999,7 +1023,8 @@ internal fun GuideRow(model: AppModel, channel: Channel, playing: Boolean, start
                     val s = maxOf(p.start, start)
                     val e = minOf(p.end, end)
                     val width = ((e - s) * perMs - 2f).coerceAtLeast(0f)
-                    val isNow = p.start <= now && p.end > now
+                    val other = others?.get(idx) == true
+                    val isNow = p.start <= now && p.end > now && !other
                     val ended = p.end <= now
                     val lit = focused && p.start <= at && p.end > at
                     val elapsed = ((now - s) * perMs).coerceIn(0f, width)
@@ -1040,8 +1065,8 @@ internal fun GuideRow(model: AppModel, channel: Channel, playing: Boolean, start
                             Box(Modifier.width(elapsed.dp).fillMaxHeight()
                                 .background(androidx.compose.ui.graphics.Color.Black.copy(alpha = if (lit) 0.07f else 0.22f)))
                         Column(Modifier.fillMaxHeight().padding(horizontal = 6.dp), verticalArrangement = Arrangement.Center) {
-                            Label(if (lit) "${clockTime(p.start)} – ${clockTime(p.end)}   ${if (isNow) Guide.left(p.end - now) else Guide.until(p.start - now)}"
-                                  else clockTime(p.start),
+                            Label(if (lit) "${clockTime(p.start)} – ${clockTime(p.end)}   ${if (p.start <= now && p.end > now) Guide.left(p.end - now) else if (ended) "ended" else Guide.until(p.start - now)}"
+                                  else if (other) "${clockTime(p.start)} · not this game" else clockTime(p.start),
                                 size = 8.sp, color = sub)
                             Label(p.title, size = 10.sp, weight = if (lit || isNow) FontWeight.Bold else FontWeight.Medium,
                                 color = titleColor, maxLines = 2)
@@ -1054,5 +1079,40 @@ internal fun GuideRow(model: AppModel, channel: Channel, playing: Boolean, start
                 }
             }
         }
+    }
+}
+
+/** 3.96: a stream's quality, frame rate, sound and HDR tags in one small row (the game screen's mini guide). */
+@Composable
+internal fun StreamTags(model: AppModel, channelId: Int, badge: String, focused: Boolean) {
+    val quality = badge.takeIf { it.isNotEmpty() } ?: model.measuredQuality[channelId]
+    val fps = model.measuredFrameRate[channelId]
+    val sound = model.measuredAudio[channelId]
+    val hdr = model.measuredHdr[channelId]
+    if (quality.isNullOrEmpty() && (fps == null || fps <= 0) && sound.isNullOrEmpty() && hdr.isNullOrEmpty()) return
+    val plain = if (focused) Theme.soft else Theme.raised
+    val plainText = if (focused) Theme.bg else Theme.soft
+    Row(horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (!quality.isNullOrEmpty()) Badge(quality, fill = if (quality == "4K") Theme.accent else plain,
+            color = if (quality == "4K") Theme.onAccent else plainText)
+        if (fps != null && fps > 0) Badge(Playback.fpsLabel(fps), fill = plain, color = plainText)
+        if (!sound.isNullOrEmpty()) Badge(sound, fill = plain, color = plainText)
+        if (!hdr.isNullOrEmpty()) Badge(hdr, fill = plain, color = plainText)
+    }
+}
+
+/**
+ * 3.96: which programmes on a game's streams are the game itself (Matcher.isGame), for the mini guide on its screen.
+ * Null (nothing dulled) when no stream's guide names the game in this window, e.g. a channel-type "game" like
+ * RedZone, or a provider whose guide just says "NBA Basketball".
+ */
+@Composable
+internal fun rememberGameMarks(model: AppModel, game: Game, streams: List<StreamMatch>, start: Long): ((Programme) -> Boolean)? {
+    val guide = model.guide
+    return remember(game.id, game.start, streams, guide, start) {
+        val key = Matcher.key(game, start)
+        val end = start + Guide.SPAN * 2
+        val named = streams.any { m -> guide[m.channel.epgId].orEmpty().any { it.end > start && it.start < end && Matcher.isGame(it.title, key) } }
+        if (!named) null else ({ p: Programme -> Matcher.isGame(p.title, key) })
     }
 }

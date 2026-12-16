@@ -39,6 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.focus.FocusDirection
@@ -1536,8 +1537,6 @@ fun GameScreen(model: AppModel, gameId: String) {
     var selected by remember(gameId) { mutableStateOf("All") }
     val catSettle = rememberSettle()
     val current = categories.firstOrNull { it.first == selected }?.second ?: everything
-    // Names on one line: as wide as the longest one needs (within reason), the same for every row so columns line up.
-    val nameWidth = nameWidthFor(current.map { it.channel })
     val lineup = current.map { it.channel }
     val pinnedHere = model.pinnedIsFrom(gameId)
     val previewId = if (pinnedHere) model.pinned?.channel?.id else null
@@ -1563,6 +1562,18 @@ fun GameScreen(model: AppModel, gameId: String) {
     }
     // Back from full screen: focus goes back to the stream you were watching.
     AfterFullScreen(model, "game") { rows.focus("s:${model.lastPlayedChannelId}") }
+
+    // 3.96: the mini guide's clock (a minute at a time, stopped behind full screen, like Live TV) and its window.
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(model.pageCovered) {
+        if (model.pageCovered) return@LaunchedEffect
+        now = System.currentTimeMillis()
+        while (true) { delay(60_000 - System.currentTimeMillis() % 60_000 + 50); now = System.currentTimeMillis() }
+    }
+    var shift by remember(gameId) { mutableIntStateOf(0) }
+    val baseStart = Guide.gameWindowStart(game, now)
+    val guideStart = baseStart + shift * Guide.STEP
+    val isGame = rememberGameMarks(model, game, all, baseStart)
 
     fun select(m: StreamMatch) {
         model.pick(m.channel, game.title, lineup, from = "game")
@@ -1590,10 +1601,26 @@ fun GameScreen(model: AppModel, gameId: String) {
                 }
             }
         }
-        // The channels in that category, like the EPG: what's on now and next, and the stream's quality.
+        // 3.96 (Sunny): the channels in that category as a mini Live TV guide: each stream's programmes by time from the
+        // half hour before tip-off (the game in its sport colour, other shows dulled), its quality tags under its name.
+        // Right moves the guide on half an hour at a time, Left moves it back (then on to the categories).
         Box(Modifier.weight(1f).fillMaxHeight()) { BehindPlayerBar(model) {
-        LazyColumn(Modifier.fillMaxSize().enterAt { rows[lastRow ?: "s:$previewId"] },
-            verticalArrangement = Arrangement.spacedBy(2.dp), contentPadding = PaddingValues(top = 6.dp, bottom = 6.dp + barInset(model))) {
+        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().clipToBounds()) {
+        val timelineWidth = (maxWidth - Guide.channelWidth - 4.dp).coerceAtLeast(1.dp)
+        Column(Modifier.fillMaxSize().padding(top = 6.dp)) {
+        GuideHeader(game.start?.let { "Tip-off ${clockTime(it)}" } ?: "", guideStart, now, scrubbed = shift > 0, tipOff = game.start)
+        LazyColumn(Modifier.weight(1f).fillMaxWidth().enterAt { rows[lastRow ?: "s:$previewId"] }.onPreviewKeyEvent { e ->
+            if (e.type != androidx.compose.ui.input.key.KeyEventType.KeyDown) return@onPreviewKeyEvent false
+            when (e.key.nativeKeyCode) {
+                android.view.KeyEvent.KEYCODE_DPAD_RIGHT -> {
+                    val most = ((Guide.latestStart(model, lineup, now) - baseStart) / Guide.STEP).toInt().coerceAtMost(12)
+                    if (shift < most) shift++
+                    true
+                }
+                android.view.KeyEvent.KEYCODE_DPAD_LEFT -> if (shift > 0) { shift--; true } else false
+                else -> false
+            }
+        }, verticalArrangement = Arrangement.spacedBy(3.dp), contentPadding = PaddingValues(top = 3.dp, bottom = 6.dp + barInset(model))) {
             if (current.isEmpty()) item(key = "none") {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(10.dp)) {
                     Label(if (model.channels.isEmpty()) "Channels are still loading…" else "No streams found for this game yet.",
@@ -1606,15 +1633,18 @@ fun GameScreen(model: AppModel, gameId: String) {
             for ((name, streams) in shownGroups) {
                 if (selected == "All" && streams.isNotEmpty()) item(key = "h:$name") {
                     Label(name.uppercase(), size = 10.sp, weight = FontWeight.Bold, color = Theme.muted,
-                        modifier = Modifier.padding(start = 10.dp, top = 16.dp, bottom = 4.dp))
+                        modifier = Modifier.padding(start = 6.dp, top = 10.dp, bottom = 2.dp))
                 }
                 items(streams, key = { "$name:${it.channel.id}" }, contentType = { "stream" }) { m ->
                     val k = "s:${m.channel.id}"
-                    ChannelRow(model, m.channel, m.channel.id == previewId, Modifier.tracked(rows, k),
-                        badge = model.measuredQuality[m.channel.id] ?: m.quality, nameWidth = nameWidth, showNext = false,
-                        onLongClick = hold(m), onFocus = { lastRow = k }) { select(m) }
+                    GuideRow(model, m.channel, m.channel.id == previewId, guideStart, now, timelineWidth, Modifier.tracked(rows, k),
+                        onLongClick = hold(m), tags = model.measuredQuality[m.channel.id] ?: m.quality, isGame = isGame,
+                        onFocus = { lastRow = k }) { select(m) }
                 }
             }
+        }
+        }
+        }
         } } }
     }
 }
