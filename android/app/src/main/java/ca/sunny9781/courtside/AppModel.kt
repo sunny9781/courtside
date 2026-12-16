@@ -347,6 +347,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     var cornerBounds by mutableStateOf<androidx.compose.ui.geometry.Rect?>(null)
     /** 3.74: true when the current pinned stream is in transparent full-screen browse mode (rather than the corner player). */
     var backdropSession by mutableStateOf(false)
+    private var firstPinDone = false
     var pinned by mutableStateOf<NowPlaying?>(null)
     /** Full screen. */
     var nowPlaying by mutableStateOf<NowPlaying?>(null)
@@ -1475,7 +1476,11 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     /** Plays in the player at the top (or transparent browse mode if enabled by default, 3.74). */
     fun pin(channel: Channel, gameTitle: String? = null, lineup: List<Channel> = emptyList()) {
-        if (pinned == null) backdropSession = settings.backdropBrowse
+        if (pinned == null) {
+            // 3.102: the first stream since the app opened starts in the corner player, not transparent.
+            backdropSession = if (firstPinDone) settings.backdropBrowse else false
+            firstPinDone = true
+        }
         recent.add(channel.id)
         pinned = NowPlaying(channel, gameTitle, lineup.ifEmpty { listOf(channel) })
         noteWatching(pinned!!)

@@ -25,6 +25,8 @@ Read this at the start of a session. Keep it short and current.
 
 ## 3.70–3.95 Transparent browse, Settings reorg, Apple TV speed/HDR, EPG, Clutch & Resilient Schedules (2026-12-10 to 2026-12-14)
 ## 3.70–3.96 Transparent browse, Settings reorg, Apple TV speed/HDR, EPG, Clutch & Resilient Schedules (2026-12-10 to 2026-12-15)
+- **3.102 (Sunny 2026-12-16):** the first `pin` since app launch always starts in the corner player (`firstPinDone`);
+  later pins follow `backdropBrowse` as before. Not device-tested.
 - **3.101 (Sunny 2026-12-16):** Score sources moved to its own Settings tab on every app (after Tips); rows grouped
   (ESPN main+backup / NBA+NHL+MLB official / saved schedule) with VPN off and on side by side (`SourceCheck.groups`).
 - **3.100 (Sunny 2026-12-16):** the TV guide is a permanent extra game source on Sports, all apps (`Matcher.guideEvents` with
