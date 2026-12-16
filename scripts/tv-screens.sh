@@ -33,7 +33,7 @@ xcrun simctl boot "$SIM" 2>/dev/null || true
 xcrun simctl bootstatus "$SIM" -b >/dev/null
 
 xcodebuild -project Courtside.xcodeproj -scheme CourtsideTV -configuration Debug \
-  -destination "id=$SIM" -derivedDataPath build-sim CODE_SIGNING_ALLOWED=NO build > shots/build.log 2>&1 \
+  -destination "id=$SIM" -derivedDataPath build-sim -clonedSourcePackagesDirPath "$PWD/build-packages" CODE_SIGNING_ALLOWED=NO build > shots/build.log 2>&1 \
   || { grep -E "error:" shots/build.log | sort -u | head -40; exit 1; }
 xcrun simctl install "$SIM" build-sim/Build/Products/Debug-appletvsimulator/CourtsideTV.app
 

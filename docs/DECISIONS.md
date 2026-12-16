@@ -144,8 +144,10 @@ Details and code pointers are in `NOTES.md`.
 - **Frame-rate badges show the true rate** (59.94, 29.97, 23.98), whole numbers only when exact (3.57; undoes 2.79).
 - **Refresh-rate matching:** a black blink only when entering full screen with a different rate is accepted; a fix
   that switched rate in the mini player was dropped. Don't redo it unless asked.
-- **Live score delay (3.95):** `Delay live scores (30s)` in Settings › Playback (On by default) holds live score
-  updates for about 30 seconds so scores don't spoil delayed streams.
+- **No live score delay (3.98, Sunny):** the 3.95 `Delay live scores (30s)` setting and its logic were removed on all apps;
+  scores always show as soon as they arrive. Don't bring it back as a setting that flips behaviour.
+- **Clutch Alert on TV full screen (3.98, Sunny):** OK switches to the alert's game; Back opens that game's screen
+  (feed list / mini guide) instead of the old Back. The banner clears once you are watching that game.
 - **Playback stats & full-screen overlay** (3.80–3.81): channel info, resolution/fps chips, and compact stream metrics sit
   at the top; recent channel history sits along the bottom. Playback stats are toggle-only on Android (3.30), shown with
   the centre-button info on TVs.
@@ -168,6 +170,8 @@ Details and code pointers are in `NOTES.md`.
   brief time breakdown after completing tasks.
 - **Run the build checks, then merge (`--no-ff`) and push to `main` without asking** once they pass. Reason: the owner
   wants releases to go out automatically; merging to main is the release.
+- **One shared Swift packages folder** (`build-packages/`) for all local Apple builds (2026-12-15). Reason: each build
+  folder kept its own ~6.4 GB copy of VLCKit/FFmpegKit/KSPlayer. Keep it when cleaning build caches.
 - **Clean local build caches** (`build-tv`, `build-mac`, `build-ios`) after local `xcodebuild` checks, and save the latest
   TipoffTV `.aab` into `shortcuts/` (replacing the previous version) after Android releases.
 - **Keep handoff docs in sync:** `AGENTS.md`, `GEMINI.md` (identical copy), `CLAUDE.md`, `NOTES.md`, `docs/DECISIONS.md`,

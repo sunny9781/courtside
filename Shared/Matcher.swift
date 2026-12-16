@@ -641,7 +641,8 @@ enum Matcher {
             byEPG[c.channel.epgID, default: []].append(c.channel.id)
         }
 
-        let byKey = Dictionary(uniqueKeysWithValues: keys.map { ($0.game.id, $0) })
+        // 3.98: the same game can appear twice in the list; uniqueKeysWithValues crashed on that. Last one wins, as on Android (`associateBy`).
+        let byKey = Dictionary(keys.map { ($0.game.id, $0) }, uniquingKeysWith: { _, new in new })
         var claimedChannel: [Int: [GameKey]] = [:]
         for (gid, cids) in nameHits {
             guard let gk = byKey[gid] else { continue }

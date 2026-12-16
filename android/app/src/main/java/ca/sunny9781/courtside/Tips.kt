@@ -23,7 +23,7 @@ object Tips {
                 if (keys.channel) " Channel up/down too." else ""),
             tip("Left or Right", "Flips back to the stream you watched just before. Press again to flip back."),
             tip("Centre button", "Shows your recent streams. Left and right pick one, the centre button plays it. Left of them: Reconnect (for a stuck stream) and a bin that clears the list."),
-            tip("Centre button during a Clutch Alert", "While the Clutch Alert banner shows (another favourite-sport game close near the end), the centre button switches to that game."),
+            tip("Centre button during a Clutch Alert", "While the Clutch Alert banner shows (another favourite-sport game close near the end), the centre button switches to that game, and Back opens that game's screen (its streams) instead."),
             tip("Hold the centre button on a recent stream", "Watches it alongside the one playing (multiview). Streams you had in multiview are in the recent list too."),
             tip("Back", "Hides the recent streams first, then opens the transparent full-screen player so you can browse over the live video."),
             tip("Hold Back", "Shrinks straight to the corner player instead (or opens the transparent player if corner is your default in Settings › Playback)."),

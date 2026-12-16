@@ -289,6 +289,8 @@ fun Shell(model: AppModel) {
     // edge; the EPG or Settings tab → Home; the Home tab → back to full screen in backdrop mode, else leaves the app.
     BackHandler(enabled = full || model.openGameId != null || model.tab != Tab.HOME || !model.tabsFocused || backdrop) {
         when {
+            // 3.98 (Sunny): Back with the Clutch Alert showing opens that game's feed screen (OK switches to it).
+            model.nowPlaying != null && model.clutch != null -> model.showClutchGame()
             model.nowPlaying != null -> model.closePlayer()
             model.tabsFocused && model.tab != Tab.HOME -> { model.tab = Tab.HOME; model.focusMoves.tryEmit("tabs") }
             model.tabsFocused && backdrop -> model.pinned?.let { model.play(it.channel, it.gameTitle, it.lineup) }

@@ -155,8 +155,10 @@ Merging to `main` is a release. Each app has its own path:
    finishes, download the `.aab` into `shortcuts/` (replacing the previous `.aab` there) so the owner has it ready.
    It fails if the Play bundle contains `REQUEST_INSTALL_PACKAGES` or a VPN service.
 5. **Apple TV / iPhone:** no store. The owner runs the "Update Apple TV and iPhone" shortcut on their Mac
-   (`shortcuts/` → `scripts/device-install.sh`), which builds from `main` and installs with free signing. Clean up
-   local `build-tv`, `build-mac`, and `build-ios` caches after any local `xcodebuild` check.
+   (`shortcuts/` → `scripts/device-install.sh`), which builds from `main` and installs with free signing. All local builds (tv, ios, mac,
+   tv-screens) share one Swift packages folder, `build-packages/` (`-clonedSourcePackagesDirPath`, git-ignored,
+   ~6.4 GB), so VLCKit/FFmpegKit are stored once. Clean up local `build-tv`, `build-mac`, and `build-ios` caches after
+   any local `xcodebuild` check; keep `build-packages/` (deleting it means a one-time 6 GB re-download).
 6. **Handoff docs:** keep `Shared/Changelog.swift`, `docs/CHANGELOG.md`, `docs/DECISIONS.md`, `NOTES.md`, `AGENTS.md`,
    `GEMINI.md` (must stay an exact copy of `AGENTS.md`), and `CLAUDE.md` in sync.
 7. Secrets live only in GitHub Actions secrets (Android keystore + password, Play upload keystore + password, a
@@ -202,8 +204,11 @@ conflict in it (a typo there once broke the Mac build).
   default `nba,nfl`, independent of favourite sports) behind full screen (the normal score poll stays off there, 2.67).
   Keep `Clutch.isClose` thresholds identical on Kotlin and Swift. It stays on screen with live score updates until
   watched, dismissed (`✕` / Right + Select on TV full screen), or no longer close, and auto-hides after 10 s on Settings.
-- Background player, Live score delay & Settings (3.71–3.95): `Background player` is On by default (Transparent browse
-  mode; Off = Corner mini player). `Delay live scores (30s)` is On by default in Playback (`scoreDelay`). Settings tabs
+  3.98: on TV full screen OK switches to the alert's game and Back opens that game's screen (`takeClutchForBack` /
+  `showClutchGame`); the banner also clears the moment you are already watching that game.
+- Background player & Settings (3.71–3.98): `Background player` is On by default (Transparent browse
+  mode; Off = Corner mini player). The 30s live score delay was removed in 3.98 (no setting, no delay logic; the old
+  `scoreDelay` pref is deleted at launch). Settings tabs
   are `Playback → Clutch Alert → Hidden → Tips → Account → Changelog`; `Changelog` is capped at the 25 most recent
   updates for the current device.
 - Apple TV see-through redraw (3.96): `Theme.backdropActive` is a plain static SwiftUI can't watch, so panels drawn

@@ -15,9 +15,19 @@ BUILD=${TAG#mac-}
 case "$BUILD" in ''|*[!0-9]*) BUILD=2 ;; esac
 echo "Building Courtside $VERSION (build $BUILD) for this Mac…"
 
-# The Swift packages (VLCKit, KSPlayer…) Apple TV builds already downloaded are reused, so they aren't fetched twice.
-PACKAGES=()
-[ -d build-tv/SourcePackages ] && PACKAGES=(-clonedSourcePackagesDirPath build-tv/SourcePackages)
+# The Swift packages (VLCKit, KSPlayer…) live in one shared folder, build-packages, also used by the Apple TV and
+# iPhone builds, so they are downloaded and stored only once.
+PACKAGES_DIR="$PWD/build-packages"
+# One time: move an older copy into the shared folder instead of downloading it again.
+if [ ! -d "$PACKAGES_DIR" ]; then
+  for old in build-tv/SourcePackages build-ios/SourcePackages build-mac/SourcePackages; do
+    [ -d "$old" ] || continue
+    mv "$old" "$PACKAGES_DIR"
+    # The package list remembers where its downloads were; point it at the new place.
+    sed -i '' "s#$PWD/$old#$PACKAGES_DIR#g" "$PACKAGES_DIR/workspace-state.json" 2>/dev/null || true
+    break
+  done
+fi
 
 xcodebuild \
   -project Courtside.xcodeproj \
@@ -25,7 +35,7 @@ xcodebuild \
   -configuration Release \
   -destination 'platform=macOS,arch=arm64' \
   -derivedDataPath build-mac \
-  "${PACKAGES[@]}" \
+  -clonedSourcePackagesDirPath "$PACKAGES_DIR" \
   ARCHS=arm64 ONLY_ACTIVE_ARCH=YES \
   CODE_SIGN_IDENTITY="-" \
   CURRENT_PROJECT_VERSION="$BUILD" \

@@ -75,6 +75,11 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.98", date: "2026-12-15", time: "22:45", title: "Clutch Alert Back button, no more score delay & a matching crash fix", changes: [
+            Change(text: "Removed Delay live scores (30s) from Settings › Playback: scores now always show as soon as they arrive, with no setting to flip.", apps: everywhere),
+            Change(text: "On Apple TV and Android TV full screen, while a Clutch Alert shows, OK switches to that game and Back opens that game's screen with its streams. The banner now also clears as soon as you are watching that game.", apps: [.tv, .android]),
+            Change(text: "Fixed a crash on Apple devices when the same game showed up twice in the schedule while matching streams.", apps: [.mac, .tv, .ios]),
+        ], titleApps: everywhere),
         Release(version: "3.97", date: "2026-12-15", time: "21:50", title: "Game screen is now a mini guide", changes: [
             Change(text: "A game's streams now show as a mini Live TV guide: each feed's shows by time from half an hour before tip-off, with the game in its sport colour so you can see which feeds really carry it.", apps: everywhere),
             Change(text: "Shows on a feed that aren't this game (pre-game shows, other programmes) are dimmed and marked \"not this game\", and the time bar is shaded from tip-off on.", apps: everywhere),

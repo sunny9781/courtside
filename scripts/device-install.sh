@@ -103,11 +103,21 @@ fi
 
 # The build cache remembers where this folder was; if it has moved, start the cache fresh.
 if [ -f $BUILD_DIR/.location ] && [ "$(cat $BUILD_DIR/.location)" != "$PWD" ]; then
-  echo "This folder moved, so clearing the old build cache (the next build re-downloads the video player library)…"
+  echo "This folder moved, so clearing the old build cache (the shared Swift packages are kept)…"
   rm -rf "$BUILD_DIR"
 elif [ -d "$BUILD_DIR" ] && [ ! -f $BUILD_DIR/.location ]; then
-  echo "Starting the build cache fresh (one time; re-downloads the video player library)…"
+  echo "Starting the build cache fresh (one time)…"
   rm -rf "$BUILD_DIR"
+fi
+
+# Swift packages (VLCKit, FFmpegKit, KSPlayer…, about 6 GB) live in one shared folder, build-packages, used by the
+# Apple TV, iPhone and Mac builds, so they are downloaded and stored only once.
+PACKAGES_DIR="$PWD/build-packages"
+# One time: move an older per-build copy into the shared folder instead of downloading it again.
+if [ ! -d "$PACKAGES_DIR" ] && [ -d "$BUILD_DIR/SourcePackages" ]; then
+  mv "$BUILD_DIR/SourcePackages" "$PACKAGES_DIR"
+  # The package list remembers where its downloads were; point it at the new place.
+  sed -i '' "s#$PWD/$BUILD_DIR/SourcePackages#$PACKAGES_DIR#g" "$PACKAGES_DIR/workspace-state.json" 2>/dev/null || true
 fi
 
 # 4. Build and sign.
@@ -126,6 +136,7 @@ xcodebuild \
   -configuration Release \
   -destination "$DEST" \
   -derivedDataPath "$BUILD_DIR" \
+  -clonedSourcePackagesDirPath "$PACKAGES_DIR" \
   -allowProvisioningUpdates \
   -allowProvisioningDeviceRegistration \
   DEVELOPMENT_TEAM="$TEAM_ID" \
