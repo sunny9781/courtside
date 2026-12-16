@@ -25,14 +25,20 @@ Read this at the start of a session. Keep it short and current.
 
 ## 3.70–3.95 Transparent browse, Settings reorg, Apple TV speed/HDR, EPG, Clutch & Resilient Schedules (2026-12-10 to 2026-12-14)
 ## 3.70–3.96 Transparent browse, Settings reorg, Apple TV speed/HDR, EPG, Clutch & Resilient Schedules (2026-12-10 to 2026-12-15)
+- **3.98 (Sunny 2026-12-15):** Removed the 30s live score delay completely (setting, `recordAndDelay`/`refreshScoreDelay`
+  and score history on Apple and Android; saved `scoreDelay` pref deleted at launch). Clutch Alert on TV full screen:
+  OK switches to the game (as before); Back now closes full screen (old stream keeps playing in the mini player) and opens
+  that game's screen (Apple `AppModel.takeClutchForBack` + `TVPlayerView` sets `nav.homePath`; Android
+  `AppModel.showClutchGame` from the Screens.kt BackHandler). Banner clears when you're already on that game
+  (`clearClutchIfWatching`, also on stream change). Apple `Matcher` no longer crashes when the same game is listed twice
+  (`Dictionary(uniquingKeysWith:)`, last wins like Android `associateBy`). Not device-tested yet.
 - **Apple TV see-through redraw (3.96):** `Theme.backdropActive` is a plain static SwiftUI can't watch, so panels drawn
   before it flipped stayed dark until focus moved. `TVShell` now also sets `.environment(\.backdropActive, …)`; any TV
   view painting `Theme.card`/`raised`/`backdropActive` must read `@Environment(\.backdropActive)` (see `TVCardButtonStyle`).
 - **Clutch Alert tab, 30s live score delay & Top Shelf VPN fallbacks (3.95):** Added dedicated `Clutch Alert` Settings
   tab (`Playback → Clutch Alert → Hidden → Tips → Account → Changelog` on TV) backed by `Prefs.clutchLeagues` /
   `Settings.clutchLeagues` (default `"nba,nfl"`), with whole-sport (`All <Sport>`) and per-league toggles independent
-  of `favoriteSports`. Added `scoreDelay` (`Delay live scores (30s)`, default On in Playback) buffering live score
-  snapshots for 30s in `AppModel.recordAndDelay` so scores don't spoil delayed streams. Updated
+  of `favoriteSports`. (The 30s score delay added here was removed in 3.98.) Updated
   `CourtsideTopShelf/Scores.swift` with browser headers, bounded concurrency (max 6, favourites first), ESPN backup
   host retry, and official NBA/NHL/MLB fallbacks.
 - **Resilient schedules & 4K wrong-game fix (3.94):** `ScheduleClient.swift` / `Espn.kt` use browser `User-Agent`/`Accept`
@@ -77,7 +83,8 @@ Read this at the start of a session. Keep it short and current.
   until watched, dismissed (`✕` button; Right + Select in TV full screen), or game stops being close, and auto-hides
   after 10 s on Settings (3.92).
 - **Owner workflow preferences:** Plain, simple English in replies (no code jargon) + concise time breakdown; auto-run
-  git/CI without asking; clean local `build-tv`/`build-mac`/`build-ios` caches; save latest TipoffTV `.aab` to
+  git/CI without asking; clean local `build-tv`/`build-mac`/`build-ios` caches (keep the shared `build-packages/`
+  Swift packages folder, 2026-12-15); save latest TipoffTV `.aab` to
   `shortcuts/` replacing the previous one.
 
 ## 3.69 Live Now & 4K categories on Sports + Android 4K H.264 decode-limit notice (all apps, Sunny 2026-12-10)
@@ -774,7 +781,7 @@ Sports IPTV app for Xtream Codes providers. Repo `sunny9781/courtside` (public).
   controls). Stalls also count a picture frozen >1.2 s while the player says playing (HDR player did that).
 - 1.87 Apple TV HDR player (KSPlayer): HDR badge confirmed on the TV in full screen. Still to confirm: 1/2 connections,
   4K <-> normal switching, fps/sound tags. First build after 1.87 downloads KSPlayer + FFmpegKit git history (~2.5 GB,
-  one time; later builds reuse build-tv/SourcePackages).
+  one time; later builds reuse the shared build-packages/ folder).
 - 1.83 Apple TV EPG: rows 124/176 pt, wrapped titles, sport colour also from today's team names and the channel's
   category. Builds (check.yml passed); look on the TV not yet confirmed. Note: gh only works once the repo is attached
   to the session (add_repo, push).
@@ -787,7 +794,7 @@ Sports IPTV app for Xtream Codes providers. Repo `sunny9781/courtside` (public).
 - `LeagueSummary` (logo 24 + name + "2 live · 9 coming up"): at the right end of the chip row when one league is on
   screen (DashboardView `leagueChips`), otherwise a compact heading per league (SportView `showHeading`).
 - Local Mac build: `shortcuts/Update Mac app.command` → `scripts/mac-install.sh` (xcodebuild Release arm64 into
-  build-mac, reuses build-tv/SourcePackages, build number = newest mac-N release so GitHub releases still update it,
+  build-mac, reuses the shared build-packages/ folder, build number = newest mac-N release so GitHub releases still update it,
   replaces the installed copy and opens it, prints the time). Kept, but NOT the normal flow: Sunny doesn't want to
   double-click for Mac builds (2026-11-20). Keep the GitHub check + GitHub Mac release; don't merge Mac changes with
   `[skip ci]` expecting a local build (2.3 was, then published with `gh workflow run mac.yml --ref main`).
