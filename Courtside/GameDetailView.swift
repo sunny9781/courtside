@@ -7,6 +7,9 @@ struct GameDetailView: View {
     @Binding var search: String
     /// The category picked on the left ("All", 4K, USA…, Foreign, Local and likely), like the TVs' game screen.
     @State private var selected = "All"
+    /// 3.96: the mini guide: how far it's moved on past its start (half hours) and the width its timeline has.
+    @State private var shift = 0
+    @State private var area: CGFloat = 600
     let game: Game
     let onBack: () -> Void
 
@@ -108,7 +111,22 @@ struct GameDetailView: View {
     private var streamList: some View {
         // "All": each group's name above its streams (just a heading).
         let shown = selected == "All" ? groups : [(name: selected, streams: current)]
-        return TimelineView(QuietSchedule(paused: model.behindFullScreen)) { _ in
+        // 3.96 (Sunny): the streams as a mini Live TV guide, from the half hour before tip-off: the game in its sport
+        // colour, other shows dulled, each stream's tags under its name. The arrows move it along half an hour.
+        return TimelineView(QuietSchedule(paused: model.behindFullScreen)) { context in
+            let now = context.date
+            let base = GameGuide.windowStart(game, now: now)
+            let start = base.addingTimeInterval(Double(shift) * GameGuide.step)
+            let key = GameGuide.key(game, streams: allStreams, guide: model.guide, start: base)
+            let limit = GameGuide.maxShift(current.map(\.channel), guide: model.guide, base: base)
+            VStack(alignment: .leading, spacing: 0) {
+            if !current.isEmpty {
+                GameGuideHeader(title: game.start.map { "Tip-off \($0.formatted(date: .omitted, time: .shortened))" } ?? "",
+                                start: start, now: now, tipOff: game.start, area: area,
+                                back: shift > 0 ? { shift -= 1 } : nil, on: shift < limit ? { shift += 1 } : nil)
+                    .padding(.horizontal, 28)
+                    .padding(.top, 12)
+            }
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 6) {
                     if current.isEmpty {
@@ -132,15 +150,19 @@ struct GameDetailView: View {
                                                if match.channel.id == previewChannel?.id { watch(match.channel) }
                                                else { preview(match.channel) }
                                            },
-                                           onWatch: { watch(match.channel) }, game: game)
+                                           onWatch: { watch(match.channel) }, game: game,
+                                           start: start, now: now, area: area, gameKey: key)
                         }
                     }
                 }
                 .padding(.horizontal, 28)
-                .padding(.top, 10)
+                .padding(.top, 6)
                 .padding(.bottom, 40)
+                .onGeometryChange(for: CGFloat.self) { max($0.size.width - 56 - GameStreamLine.channelWidth - 8, 240) } action: { area = $0 }
+            }
             }
         }
+        .onChange(of: selected) { shift = 0 }
     }
 
     /// The score and game info. The player is in the strip under the top bar, like on every other screen.
@@ -157,72 +179,167 @@ struct GameDetailView: View {
     }
 }
 
-/// A stream on the game screen, like the TVs' rows: logo, name, what's on now with its progress, and the stream's
-/// quality, frame rate and sound. Click plays it in the mini player (again for full screen); double-click goes full
-/// screen.
+/// A stream on the game screen (3.96: as a mini Live TV guide row, like the TVs): logo, name and the stream's quality,
+/// frame rate and sound, then its programmes by time, the game in its sport colour and other shows dulled. Click plays
+/// it in the mini player (again for full screen); double-click goes full screen.
 struct GameStreamLine: View {
     @EnvironmentObject var model: AppModel
+    static let channelWidth: CGFloat = 300
     let match: StreamMatch
     let playing: Bool
     let onSelect: () -> Void
     let onWatch: () -> Void
     /// The game it's for (Watch alongside keeps the tile with its game).
     var game: Game? = nil
+    let start: Date
+    let now: Date
+    let area: CGFloat
+    let gameKey: Matcher.GameKey?
+    private let rowHeight: CGFloat = 56
 
     var body: some View {
         let channel = match.channel
-        let now = model.currentProgramme(channel)
         let quality = model.measuredQuality[channel.id] ?? (match.quality.isEmpty ? nil : match.quality)
         let tags = [quality, model.measuredHDR[channel.id], model.measuredFrameRate[channel.id].map(PlaybackController.fpsLabel),
                     model.measuredAudio[channel.id]].compactMap { $0 }.filter { !$0.isEmpty }
         CardButton(radius: 10, action: onSelect) {
-            HStack(spacing: 12) {
-                SmallLogoImage(url: channel.icon, size: 64) {
-                    Text(String(channel.name.prefix(3)).uppercased())
-                        .font(.system(size: 10, weight: .bold))
-                        .foregroundStyle(Theme.muted)
-                }
-                .padding(4)
-                .frame(width: 52, height: 34)
-                .background(RoundedRectangle(cornerRadius: 6).fill(Theme.raised))
-                HStack(spacing: 6) {
-                    Text(channel.name)
-                        .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(playing ? Theme.accent : Theme.text)
-                        .lineLimit(2)
-                    if playing {
-                        Image(systemName: "speaker.wave.2.fill").font(.system(size: 11)).foregroundStyle(Theme.accent)
+            HStack(spacing: 8) {
+                HStack(spacing: 10) {
+                    SmallLogoImage(url: channel.icon, size: 64) {
+                        Text(String(channel.name.prefix(3)).uppercased())
+                            .font(.system(size: 10, weight: .bold))
+                            .foregroundStyle(Theme.muted)
+                    }
+                    .padding(4)
+                    .frame(width: 46, height: 32)
+                    .background(RoundedRectangle(cornerRadius: 6).fill(Theme.raised))
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack(spacing: 6) {
+                            Text(channel.name)
+                                .font(.system(size: 13, weight: .semibold))
+                                .foregroundStyle(playing ? Theme.accent : Theme.text)
+                                .lineLimit(1)
+                            if playing {
+                                Image(systemName: "speaker.wave.2.fill").font(.system(size: 10)).foregroundStyle(Theme.accent)
+                            }
+                        }
+                        HStack(spacing: 4) {
+                            ForEach(tags, id: \.self) { Badge(text: $0) }
+                            ReliabilityDot(channelID: channel.id, size: 7, bare: true)
+                        }
+                        .fixedSize()
                     }
                 }
-                .frame(width: 280, alignment: .leading)
-                VStack(alignment: .leading, spacing: 5) {
-                    Text(now?.title.isEmpty == false ? now!.title : "–")
-                        .font(.system(size: 13))
-                        .foregroundStyle(Theme.soft)
-                        .lineLimit(2)
-                    if let now {
-                        let total = max(now.end.timeIntervalSince(now.start), 1)
-                        ProgressView(value: min(max(Date().timeIntervalSince(now.start) / total, 0), 1))
-                            .progressViewStyle(.linear)
-                            .tint(Theme.accent)
-                            .frame(width: 260)
-                    }
-                }
-                // As wide on every stream (2.47): the progress bars used to follow the programme title's length.
-                .frame(width: 300, alignment: .leading)
-                Spacer(minLength: 8)
-                ForEach(tags, id: \.self) { Badge(text: $0) }
-                ReliabilityDot(channelID: channel.id)
+                .padding(.horizontal, 8)
+                .frame(width: Self.channelWidth, height: rowHeight, alignment: .leading)
+                .clipped()
+                timeline(channel)
             }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 6)
-            .frame(minHeight: 52)
             .overlay(RoundedRectangle(cornerRadius: 10).stroke(playing ? Theme.accent : Color.clear, lineWidth: 1.5))
         }
         .simultaneousGesture(TapGesture(count: 2).onEnded { onWatch() })
         // Right-click › Watch alongside (2.44, like the TVs): this stream beside the one playing.
         .contextMenu { MacWatchAlongsideButton(channel: channel, game: game) }
         .help("\(channel.name)\(channel.categoryName.isEmpty ? "" : " · \(channel.categoryName)") — click to play in the mini player, double-click for full screen")
+    }
+
+    private func timeline(_ channel: Channel) -> some View {
+        let end = start.addingTimeInterval(GameGuide.span)
+        let perSecond = area / GameGuide.span
+        let programmes = Array((model.guide[channel.epgID] ?? []).overlapping(start, end))
+        return ZStack(alignment: .leading) {
+            RoundedRectangle(cornerRadius: 6).fill(Theme.card)
+            if programmes.isEmpty {
+                Text("No guide information").font(.system(size: 12)).foregroundStyle(Theme.muted).padding(.horizontal, 10)
+            }
+            ForEach(programmes, id: \.self) { p in
+                let s = max(p.start, start)
+                let e = min(p.end, end)
+                let width = max(e.timeIntervalSince(s) * perSecond - 3, 2)
+                let onNow = p.start <= now && p.end > now
+                let other = gameKey.map { !Matcher.isGame(p.title, $0) } ?? false
+                let raw = GuideColour.Timing(p, now: now)
+                let timing: GuideColour.Timing = other && raw == .live ? .upcoming : raw
+                let hex = GuideColour.fillHex(title: p.title, channel: channel, games: model.games)
+                ZStack(alignment: .leading) {
+                    GuideColour.shadedHex(hex, timing)
+                    if timing == .live {
+                        Rectangle().fill(Color.black.opacity(0.22))
+                            .frame(width: min(max(now.timeIntervalSince(s) * perSecond, 0), width))
+                    }
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(other ? "\(p.start.formatted(date: .omitted, time: .shortened)) · not this game"
+                             : "\(p.start.formatted(date: .omitted, time: .shortened)) – \(p.end.formatted(date: .omitted, time: .shortened))")
+                            .font(.system(size: 10))
+                            .foregroundStyle(timing.detail)
+                            .lineLimit(1)
+                        Text(p.title.isEmpty ? "Untitled" : p.title)
+                            .font(.system(size: 12, weight: timing == .live ? .bold : .medium))
+                            .foregroundStyle(timing.title)
+                            .lineLimit(2)
+                    }
+                    .padding(.horizontal, 8)
+                }
+                .frame(width: width, height: rowHeight)
+                .clipShape(RoundedRectangle(cornerRadius: 6))
+                .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(playing && onNow ? Theme.accent : timing.edge,
+                                                                       lineWidth: playing && onNow ? 2 : 1))
+                .offset(x: s.timeIntervalSince(start) * perSecond)
+            }
+            if now >= start && now <= end {
+                Rectangle().fill(Theme.accent).frame(width: 2).offset(x: now.timeIntervalSince(start) * perSecond - 1)
+            }
+        }
+        .frame(width: area, height: rowHeight, alignment: .leading)
+        .clipped()
+    }
+}
+
+/// 3.96: the time bar over the game screen's mini guide, shaded from tip-off on, with arrows to move it along.
+struct GameGuideHeader: View {
+    let title: String
+    let start: Date
+    let now: Date
+    let tipOff: Date?
+    let area: CGFloat
+    let back: (() -> Void)?
+    let on: (() -> Void)?
+
+    var body: some View {
+        let perSecond = area / GameGuide.span
+        HStack(spacing: 8) {
+            HStack(spacing: 6) {
+                Text(title).font(.system(size: 12, weight: .bold)).foregroundStyle(Theme.muted).lineLimit(1)
+                Spacer(minLength: 4)
+                Button { back?() } label: { Image(systemName: "chevron.left") }
+                    .buttonStyle(.borderless).disabled(back == nil).help("Earlier")
+                Button { on?() } label: { Image(systemName: "chevron.right") }
+                    .buttonStyle(.borderless).disabled(on == nil).help("Later")
+            }
+            .padding(.horizontal, 8)
+            .frame(width: GameStreamLine.channelWidth, height: 26)
+            ZStack(alignment: .leading) {
+                if let tipOff, tipOff < start.addingTimeInterval(GameGuide.span) {
+                    let from = max(tipOff, start)
+                    RoundedRectangle(cornerRadius: 5).fill(Theme.matchBG)
+                        .frame(width: start.addingTimeInterval(GameGuide.span).timeIntervalSince(from) * perSecond, height: 24)
+                        .offset(x: from.timeIntervalSince(start) * perSecond)
+                }
+                ForEach(0..<5, id: \.self) { i in
+                    let t = start.addingTimeInterval(Double(i) * GameGuide.step)
+                    Text(t.formatted(date: .omitted, time: .shortened))
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(Theme.muted)
+                        .fixedSize()
+                        .offset(x: CGFloat(i) * GameGuide.step * perSecond + 5)
+                }
+                if now >= start && now <= start.addingTimeInterval(GameGuide.span) {
+                    Rectangle().fill(Theme.accent).frame(width: 2, height: 24).offset(x: now.timeIntervalSince(start) * perSecond - 1)
+                }
+            }
+            .frame(width: area, height: 26, alignment: .leading)
+            .clipped()
+        }
     }
 }
 
