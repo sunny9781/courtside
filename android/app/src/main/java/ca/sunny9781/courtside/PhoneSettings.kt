@@ -323,6 +323,18 @@ private fun GeneralSection(model: AppModel) {
             for (line in ConnLog.entries) Label(line, size = 12.sp, color = Theme.soft, maxLines = 3)
         }
     }
+    val srcRunning = SourceCheck.running
+    Group("Score sources", footer = "Turn your VPN off or on, then tap the matching test. Shows whether ESPN, its backup address, the official NBA / NHL / MLB feeds and the saved schedule work. There is no official NFL source.") {
+        Line("Test with VPN off", value = if (srcRunning == "off") "Testing…" else null, color = Theme.accent,
+            onClick = { scope.launch { SourceCheck.run(context, "off") } })
+        Divider()
+        Line("Test with VPN on", value = if (srcRunning == "on") "Testing…" else null, color = Theme.accent,
+            onClick = { scope.launch { SourceCheck.run(context, "on") } })
+        for (src in SourceCheck.sources) {
+            Divider()
+            Line(src.title, detail = "VPN off: ${SourceCheck.text(src.id, "off")}\nVPN on: ${SourceCheck.text(src.id, "on")}")
+        }
+    }
     val crash = remember { runCatching { java.io.File(context.filesDir, "crash-last.txt").readText() }.getOrNull() }
     if (crash != null) Group("Last crash") {
         Label(crash.lines().take(6).joinToString("\n"), size = 11.sp, color = Theme.muted, maxLines = 6, modifier = Modifier.padding(14.dp))

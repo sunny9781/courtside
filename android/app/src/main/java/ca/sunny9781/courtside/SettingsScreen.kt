@@ -252,6 +252,7 @@ private fun PlaybackSection(model: AppModel) {
             s.bufferMs = list[(list.indexOf(s.bufferMs) + 1) % list.size]
         }
         ConnectionLog()
+        ScoreSources()
         LastCrash()
     }
 }
@@ -289,6 +290,27 @@ private fun ClutchSection(model: AppModel) {
 }
 
 /** What used a connection to the provider, newest first: to see what caused 2/2 when only one thing plays. */
+
+/** 3.99: tests each score source with the VPN off and on (see SourceCheck). */
+@Composable
+private fun ScoreSources() {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val running = SourceCheck.running
+    Action("Test score sources (VPN off)", "Turn your VPN off, then run this. Tests ESPN, its backup address and the official NBA, NHL and MLB feeds.",
+        value = if (running == "off") "Testing…" else null) { scope.launch { SourceCheck.run(context, "off") } }
+    Action("Test score sources (VPN on)", "Turn your VPN on, then run this. Results sit side by side below.",
+        value = if (running == "on") "Testing…" else null) { scope.launch { SourceCheck.run(context, "on") } }
+    SourceCheck.sources.forEach { src ->
+        Column(Modifier.padding(horizontal = 10.dp, vertical = 3.dp)) {
+            Label(src.title, size = 13.sp, weight = FontWeight.SemiBold, color = Theme.text)
+            Label("VPN off: ${SourceCheck.text(src.id, "off")}", size = 11.sp, color = Theme.soft)
+            Label("VPN on: ${SourceCheck.text(src.id, "on")}", size = 11.sp, color = Theme.soft)
+        }
+    }
+    Label("There is no official NFL source: if ESPN is blocked, NFL games come from the saved schedule or the TV guide.",
+        size = 10.sp, color = Theme.muted, maxLines = 3, modifier = Modifier.padding(horizontal = 10.dp, vertical = 2.dp))
+}
 
 @Composable
 private fun ConnectionLog() {

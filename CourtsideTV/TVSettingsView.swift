@@ -33,6 +33,8 @@ struct TVSettingsView: View {
     /// Updates open in What's new (the newest starts open).
     @State private var openReleases: Set<String> = Set(Changelog.forThisApp.prefix(1).map(\.id))
 
+    @ObservedObject private var sourceCheck = SourceCheck.shared
+
     enum Section: String, CaseIterable, Identifiable {
         /// How streams play: background player, multiview, frame rate, buffer.
         case playback = "Playback"
@@ -272,6 +274,23 @@ struct TVSettingsView: View {
                        value: "\(bufferMs / 1000) s") {
                     bufferMs = next(after: bufferMs, in: [1000, 2000, 3000, 5000])
                 }
+            }
+            // 3.99: tests each score source with the VPN off and on.
+            settingsPanel("Score sources") {
+                action("Test score sources (VPN off)", detail: "Turn your VPN off, then run this. Tests ESPN, its backup address and the official NBA, NHL and MLB feeds.",
+                       value: sourceCheck.running == "off" ? "Testing…" : nil) { Task { await sourceCheck.run(vpn: "off") } }
+                action("Test score sources (VPN on)", detail: "Turn your VPN on, then run this. Results sit side by side below.",
+                       value: sourceCheck.running == "on" ? "Testing…" : nil) { Task { await sourceCheck.run(vpn: "on") } }
+                ForEach(SourceCheck.sources) { src in
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(src.title).font(.system(size: 24, weight: .semibold)).foregroundStyle(Theme.text)
+                        Text("VPN off: \(SourceCheck.line(sourceCheck.result(src.id, vpn: "off")))").font(.system(size: 20)).foregroundStyle(Theme.soft)
+                        Text("VPN on: \(SourceCheck.line(sourceCheck.result(src.id, vpn: "on")))").font(.system(size: 20)).foregroundStyle(Theme.soft)
+                    }
+                    .padding(.horizontal, 22).padding(.vertical, 6)
+                }
+                Text("There is no official NFL source: if ESPN is blocked, NFL games come from the saved schedule or the TV guide.")
+                    .font(.system(size: 19)).foregroundStyle(Theme.muted).padding(.horizontal, 22)
             }
 
         case .clutch:

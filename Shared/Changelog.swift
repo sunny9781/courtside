@@ -75,6 +75,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.99", date: "2026-12-16", time: "16:00", title: "Score sources test in Settings", changes: [
+            Change(text: "New Score sources panel (Apple TV: Settings › Playback; iPhone/iPad and Android phone: General; Mac and Android TV: General / Video & Diagnostics): press Test with VPN off or Test with VPN on to check ESPN, its backup address, the official NBA, NHL and MLB feeds and the saved schedule, and see which work with the VPN off and on side by side.", apps: everywhere),
+        ], titleApps: everywhere),
         Release(version: "3.98", date: "2026-12-15", time: "22:45", title: "Clutch Alert Back button, no more score delay & a matching crash fix", changes: [
             Change(text: "Removed Delay live scores (30s) from Settings › Playback: scores now always show as soon as they arrive, with no setting to flip.", apps: everywhere),
             Change(text: "On Apple TV and Android TV full screen, while a Clutch Alert shows, OK switches to that game and Back opens that game's screen with its streams. The banner now also clears as soon as you are watching that game.", apps: [.tv, .android]),
