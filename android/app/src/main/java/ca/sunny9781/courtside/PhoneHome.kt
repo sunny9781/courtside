@@ -20,6 +20,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -598,6 +600,18 @@ fun PhoneGame(model: AppModel, gameId: String) {
     fun tap(m: StreamMatch) {
         model.pick(m.channel, game.title, lineup, from = "game")
     }
+    // 3.97 (Sunny): the streams as a mini Live TV guide, from the half hour before tip-off; drag sideways to move it.
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(model.pageCovered) {
+        if (model.pageCovered) return@LaunchedEffect
+        now = System.currentTimeMillis()
+        while (true) { delay(60_000 - System.currentTimeMillis() % 60_000 + 50); now = System.currentTimeMillis() }
+    }
+    var shift by remember(gameId) { mutableIntStateOf(0) }
+    val baseStart = Guide.gameWindowStart(game, now)
+    val guideStart = baseStart + shift * Guide.STEP
+    val isGame = rememberGameMarks(model, game, all, baseStart)
+    var timelineWidth by remember { mutableStateOf(200.dp) }
 
     fun LazyListScope.section(sec: StreamSections.Section, header: Boolean = true) {
         val open = !header || sec.name !in folded
@@ -611,15 +625,36 @@ fun PhoneGame(model: AppModel, gameId: String) {
             }
         }
         if (open) items(sec.streams, key = { "${sec.name}:${it.channel.id}" }, contentType = { "stream" }) { m ->
-            StreamRow(model, m, m.channel.id == previewId, Modifier.padding(horizontal = 16.dp, vertical = 5.dp)) { tap(m) }
+            GuideRow(model, m.channel, m.channel.id == previewId, guideStart, now, timelineWidth,
+                Modifier.padding(horizontal = 16.dp, vertical = 2.dp), tags = model.measuredQuality[m.channel.id] ?: m.quality,
+                isGame = isGame, onFocus = {}) { tap(m) }
         }
     }
 
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = 8.dp, bottom = 30.dp)) {
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
+    val fits = (maxWidth - 32.dp - Guide.channelWidth - 4.dp).coerceAtLeast(1.dp)
+    if (timelineWidth != fits) timelineWidth = fits
+    val stepPx = with(density) { (timelineWidth * (Guide.STEP.toFloat() / Guide.SPAN)).toPx() }
+    LazyColumn(Modifier.fillMaxSize().pointerInput(gameId, stepPx) {
+        var dragged = 0f
+        detectHorizontalDragGestures(onDragStart = { dragged = 0f }) { change, dx ->
+            change.consume()
+            dragged += dx
+            // Dragging left moves the guide on, half an hour per step; right moves it back (not before its start).
+            while (dragged <= -stepPx) { dragged += stepPx; if (shift < 12) shift++ }
+            while (dragged >= stepPx) { dragged -= stepPx; if (shift > 0) shift-- }
+        }
+    }, contentPadding = PaddingValues(top = 8.dp, bottom = 30.dp)) {
         if (!pinnedHere) item(key = "score") { ScoreCard(model, game) }
         if (all.count { !it.hidden } > 10 || search.isNotEmpty()) item(key = "filter") {
             TouchField("Filter", search, { search = it }, height = 40.dp, leading = Icons.Filled.Search,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+        }
+        if (sections.isNotEmpty()) item(key = "times") {
+            Box(Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 2.dp)) {
+                GuideHeader(game.start?.let { "Tip-off ${clockTime(it)}" } ?: "", guideStart, now, scrubbed = shift > 0, tipOff = game.start)
+            }
         }
         if (sections.isEmpty()) item(key = "none") {
             Label(when {
@@ -637,6 +672,7 @@ fun PhoneGame(model: AppModel, gameId: String) {
             item(key = "local") { GroupHeader("Local stations and likely channels", listing.extras.size, showLocal) { showLocal = !showLocal } }
             if (showLocal) section(StreamSections.Section("Local and likely", listing.extras), header = false)
         }
+    }
     }
 }
 

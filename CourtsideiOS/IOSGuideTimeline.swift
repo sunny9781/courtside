@@ -178,10 +178,13 @@ private struct IOSGuideStrip: View, Equatable {
     let width: CGFloat
     let perSecond: CGFloat
     let rowHeight: CGFloat
+    /// 3.97 (game screen mini guide): which programmes are this game; the rest are dulled and marked "not this game".
+    var gameKey: Matcher.GameKey? = nil
 
     static func == (a: Self, b: Self) -> Bool {
         a.channel.id == b.channel.id && a.channel.epgID == b.channel.epgID && a.playing == b.playing
             && a.base == b.base && a.now == b.now && a.width == b.width && a.rowHeight == b.rowHeight
+            && a.gameKey?.game.id == b.gameKey?.game.id
     }
 
     private func x(_ date: Date) -> CGFloat { CGFloat(date.timeIntervalSince(base)) * perSecond }
@@ -208,7 +211,10 @@ private struct IOSGuideStrip: View, Equatable {
 
     private func cell(_ p: Programme, width: CGFloat, from: CGFloat) -> some View {
         let colour = GuideColour.fill(title: p.title, channel: channel, games: model.games)
-        let timing = GuideColour.Timing(p, now: now)
+        // 3.97: on the game screen, shows that aren't this game never pop out as live.
+        let other = gameKey.map { !Matcher.isGame(p.title, $0) } ?? false
+        let raw = GuideColour.Timing(p, now: now)
+        let timing: GuideColour.Timing = other && raw == .live ? .upcoming : raw
         // The part of the live show that's already been on is darker.
         let past = timing == .live ? min(max(x(now) - from, 0), width) : 0
         return ZStack(alignment: .leading) {
@@ -219,7 +225,8 @@ private struct IOSGuideStrip: View, Equatable {
                     .font(.caption.weight(timing == .live ? .bold : .medium))
                     .foregroundStyle(timing.title)
                     .lineLimit(2)
-                Text("\(p.start.formatted(date: .omitted, time: .shortened)) – \(p.end.formatted(date: .omitted, time: .shortened))")
+                Text(other ? "\(p.start.formatted(date: .omitted, time: .shortened)) · not this game"
+                     : "\(p.start.formatted(date: .omitted, time: .shortened)) – \(p.end.formatted(date: .omitted, time: .shortened))")
                     .font(.caption2)
                     .foregroundStyle(timing.detail)
                     .lineLimit(1)
@@ -229,5 +236,113 @@ private struct IOSGuideStrip: View, Equatable {
         .frame(width: width, height: rowHeight)
         .clipShape(RoundedRectangle(cornerRadius: 6))
         .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(timing.edge, lineWidth: 1))
+    }
+}
+
+/// 3.97 (Sunny): the game screen as a mini Live TV guide. The time bar over its streams, shaded from tip-off on.
+struct IOSGameGuideHeader: View {
+    let title: String
+    let start: Date
+    let now: Date
+    let tipOff: Date?
+    let area: CGFloat
+    let scrubbed: Bool
+    let onNow: () -> Void
+
+    var body: some View {
+        let perSecond = area / GameGuide.span
+        HStack(spacing: 8) {
+            HStack(spacing: 6) {
+                Text(title).font(.caption2.weight(.semibold)).foregroundStyle(Theme.muted).lineLimit(1)
+                if scrubbed {
+                    Button(action: onNow) {
+                        Text("Back")
+                            .font(.caption2.weight(.bold))
+                            .foregroundStyle(Theme.onAccent)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 3)
+                            .background(Capsule().fill(Theme.accent))
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .frame(width: IOSGameGuideRow.channelWidth, height: 24, alignment: .leading)
+            ZStack(alignment: .leading) {
+                if let tipOff, tipOff < start.addingTimeInterval(GameGuide.span) {
+                    let from = max(tipOff, start)
+                    RoundedRectangle(cornerRadius: 5).fill(Theme.matchBG)
+                        .frame(width: start.addingTimeInterval(GameGuide.span).timeIntervalSince(from) * perSecond, height: 22)
+                        .offset(x: from.timeIntervalSince(start) * perSecond)
+                }
+                ForEach(0..<5, id: \.self) { i in
+                    let t = start.addingTimeInterval(Double(i) * GameGuide.step)
+                    Text(t.formatted(date: .omitted, time: .shortened))
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(Theme.muted)
+                        .fixedSize()
+                        .offset(x: CGFloat(i) * GameGuide.step * perSecond + 4)
+                }
+            }
+            .frame(width: area, height: 24, alignment: .leading)
+            .clipped()
+        }
+    }
+}
+
+/// 3.97: one of a game's streams in its mini guide: logo, name and the stream's tags, then its programmes by time.
+struct IOSGameGuideRow: View {
+    @EnvironmentObject var model: AppModel
+    static let channelWidth: CGFloat = 150
+    let match: StreamMatch
+    let quality: String
+    let playing: Bool
+    let start: Date
+    let now: Date
+    let area: CGFloat
+    let gameKey: Matcher.GameKey?
+    private let rowHeight: CGFloat = 52
+
+    var body: some View {
+        let id = match.channel.id
+        HStack(spacing: 8) {
+            HStack(spacing: 6) {
+                IOSChannelIcon(url: match.channel.icon, size: 24)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(match.channel.name)
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(playing ? Theme.accent : Theme.text)
+                        .lineLimit(1)
+                    HStack(spacing: 3) {
+                        if !quality.isEmpty {
+                            IOSBadge(text: quality, fill: quality == "4K" ? Theme.accent : Theme.raised,
+                                     color: quality == "4K" ? Theme.onAccent : Theme.soft)
+                        }
+                        if let fps = model.measuredFrameRate[id] { IOSBadge(text: PlaybackController.fpsLabel(fps)) }
+                        if let audio = model.measuredAudio[id], !audio.isEmpty { IOSBadge(text: audio) }
+                        ReliabilityDot(channelID: id, size: 6, bare: true)
+                    }
+                    .fixedSize()
+                }
+            }
+            .padding(.horizontal, 6)
+            .frame(width: Self.channelWidth, height: rowHeight, alignment: .leading)
+            .clipped()
+            .background(RoundedRectangle(cornerRadius: 6).fill(Theme.card))
+            .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(playing ? Theme.accent : .clear, lineWidth: 2))
+
+            ZStack(alignment: .leading) {
+                RoundedRectangle(cornerRadius: 6).fill(Theme.card)
+                if model.guide[match.channel.epgID]?.isEmpty ?? true {
+                    Text("No guide information").font(.caption2).foregroundStyle(Theme.muted).padding(.horizontal, 8)
+                } else {
+                    IOSGuideStrip(channel: match.channel, playing: playing, base: start, now: now, width: area,
+                                  perSecond: area / GameGuide.span, rowHeight: rowHeight, gameKey: gameKey)
+                        .equatable()
+                }
+            }
+            .frame(width: area, height: rowHeight, alignment: .leading)
+            .clipped()
+        }
+        .contentShape(Rectangle())
     }
 }

@@ -1,8 +1,9 @@
 import SwiftUI
 
 /// A game as a mini EPG (like the Android TV app): its stream categories on the left ("All" first, then each
-/// section, Foreign, and Local), sitting on top of the player, and that category's channels on the right with what's
-/// on now and next and each stream's quality. Click a channel to play it in the player, again for full screen.
+/// section, Foreign, and Local), sitting on top of the player, and that category's channels on the right as a Live TV
+/// timeline from the half hour before tip-off (3.97: the game in its sport colour, other shows dulled, each stream's
+/// quality under its name; right/left move it along). Click a channel to play it in the player, again for full screen.
 struct TVGameView: View {
     @EnvironmentObject var model: AppModel
     @EnvironmentObject var nav: TVNav
@@ -13,6 +14,9 @@ struct TVGameView: View {
     @State private var pendingCategory: Task<Void, Never>?
     @State private var waitingCategory: String?
     @FocusState private var focusedStream: Int?
+    /// 3.97: how far the mini guide is scrubbed past its start, in half hours (right +1, left -1, Back = 0).
+    @State private var shift = 0
+    @State private var timelineWidth: CGFloat = 900
     let gameID: String
 
     private var game: Game? { model.game(gameID) }
@@ -81,6 +85,8 @@ struct TVGameView: View {
                     .onMoveCommand { if $0 == .left, !nav.homePath.isEmpty { nav.lockRail(); nav.homePath.removeLast() } }
                     .frame(width: TVLayout.sidebar)
                     .padding(.bottom, model.pinned != nil && !model.backdropSession ? TVLayout.playerWidth * 9 / 16 + TVLayout.margin : TVLayout.margin)
+                    // While the guide is scrubbed, left on a stream moves it back instead of jumping to the categories.
+                    .disabled(shift > 0)
                     .focusSection()
                 channelList(game)
                     .focusSection()
@@ -128,7 +134,11 @@ struct TVGameView: View {
                 selected = focusedCategory
             }
         }
-        .onExitCommand { if !nav.homePath.isEmpty { nav.lockRail(); nav.homePath.removeLast() } }
+        .onExitCommand {
+            // Back on a scrubbed guide: back to its start first.
+            if shift > 0 { shift = 0; return }
+            if !nav.homePath.isEmpty { nav.lockRail(); nav.homePath.removeLast() }
+        }
         // Back from full screen: focus goes back to the stream you were watching.
         .onChange(of: model.nowPlaying == nil) {
             guard model.nowPlaying == nil, let id = model.lastPlayedChannelID else { return }
@@ -166,56 +176,77 @@ struct TVGameView: View {
 
     private func channelList(_ game: Game) -> some View {
         let list = current
-        // Names on one line: as wide as the longest one needs (within reason), the same for every row.
-        let nameWidth = TVLayout.nameWidth(list.map(\.channel))
         // "All": each group's name above its streams (just a heading).
         let shown = selected == "All" ? groups : [(name: selected, streams: list)]
-        return ScrollView(.vertical) {
-            LazyVStack(spacing: 6) {
-                if list.isEmpty {
-                    VStack(alignment: .leading, spacing: 20) {
-                        Text(model.channels.isEmpty ? "Channels are still loading…" : "No streams found for this game yet.")
-                            .font(.system(size: 26))
-                            .foregroundStyle(Theme.muted)
-                        Button("Back to the games") { if !nav.homePath.isEmpty { nav.homePath.removeLast() } }
-                            .font(.system(size: 22, weight: .semibold))
-                            .buttonStyle(TVPillButtonStyle())
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.leading, 22)
-                }
-                ForEach(shown, id: \.name) { group in
-                    if selected == "All" && !group.streams.isEmpty {
-                        Text(group.name.uppercased())
-                            .font(.system(size: 19, weight: .bold))
-                            .foregroundStyle(Theme.muted)
+        return TimelineView(QuietSchedule(paused: model.behindFullScreen)) { context in
+            let now = context.date
+            let base = GameGuide.windowStart(game, now: now)
+            let start = base.addingTimeInterval(Double(shift) * GameGuide.step)
+            let key = GameGuide.key(game, streams: allStreams, guide: model.guide, start: base)
+            VStack(alignment: .leading, spacing: 6) {
+                TVGuideHeader(title: game.start.map { "Tip-off \(TVGuide.time($0))" } ?? "", start: start, now: now,
+                              scrubbed: shift > 0, tipOff: game.start)
+                    .padding(.top, 10)
+                ScrollView(.vertical) {
+                    LazyVStack(alignment: .leading, spacing: 6) {
+                        if list.isEmpty {
+                            VStack(alignment: .leading, spacing: 20) {
+                                Text(model.channels.isEmpty ? "Channels are still loading…" : "No streams found for this game yet.")
+                                    .font(.system(size: 26))
+                                    .foregroundStyle(Theme.muted)
+                                Button("Back to the games") { if !nav.homePath.isEmpty { nav.homePath.removeLast() } }
+                                    .font(.system(size: 22, weight: .semibold))
+                                    .buttonStyle(TVPillButtonStyle())
+                            }
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(.leading, 22)
-                            .padding(.top, 28)
-                            .padding(.bottom, 4)
-                    }
-                    ForEach(group.streams) { match in
-                        Button { select(match, game: game) } label: {
-                            TVChannelRow(channel: match.channel, playing: match.channel.id == previewChannel?.id,
-                                         badge: model.measuredQuality[match.channel.id] ?? match.quality, nameWidth: nameWidth,
-                                         showNext: false)
                         }
-                        .buttonStyle(TVRowButtonStyle())
-                        .focused($focusedStream, equals: match.channel.id)
-                        // Hold select (2.30): this stream beside the one playing.
-                        .contextMenu {
-                            if multiviewOn && model.pinned != nil && match.channel.id != model.pinned?.channel.id {
-                                Button("Watch alongside", systemImage: "rectangle.split.2x1") {
-                                    TVMultiview.shared.watchAlongside(match.channel, game: game, model: model)
+                        ForEach(shown, id: \.name) { group in
+                            if selected == "All" && !group.streams.isEmpty {
+                                Text(group.name.uppercased())
+                                    .font(.system(size: 19, weight: .bold))
+                                    .foregroundStyle(Theme.muted)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .padding(.leading, 12)
+                                    .padding(.top, 18)
+                            }
+                            ForEach(group.streams) { match in
+                                Button { select(match, game: game) } label: {
+                                    TVGuideRow(channel: match.channel, playing: match.channel.id == previewChannel?.id,
+                                               start: start, now: now, timelineWidth: timelineWidth,
+                                               guideCount: model.guide[match.channel.epgID]?.count ?? 0,
+                                               favorite: model.isFavorite(channel: match.channel.id),
+                                               tags: model.measuredQuality[match.channel.id] ?? match.quality, gameKey: key)
+                                        .equatable()
+                                }
+                                .buttonStyle(TVGuideButtonStyle())
+                                .focused($focusedStream, equals: match.channel.id)
+                                // Hold select (2.30): this stream beside the one playing.
+                                .contextMenu {
+                                    if multiviewOn && model.pinned != nil && match.channel.id != model.pinned?.channel.id {
+                                        Button("Watch alongside", systemImage: "rectangle.split.2x1") {
+                                            TVMultiview.shared.watchAlongside(match.channel, game: game, model: model)
+                                        }
+                                    }
                                 }
                             }
                         }
                     }
+                    .padding(.bottom, 10)
+                }
+                // Runs to the bottom of the screen, under the now-playing bar (the last row can scroll clear of it).
+                .contentMargins(.bottom, model.pinned != nil ? TVLayout.barHeight + TVLayout.margin : TVLayout.margin, for: .scrollContent)
+                .onGeometryChange(for: CGFloat.self) { max(0, $0.size.width - TVGuide.channelWidth - TVGuide.gap) } action: { timelineWidth = $0 }
+            }
+            // Right moves the guide on half an hour (nothing is focusable to the right), left back (2.91, like Live TV).
+            .onMoveCommand { direction in
+                if direction == .right, focusedStream != nil {
+                    if shift < GameGuide.maxShift(list.map(\.channel), guide: model.guide, base: base) { shift += 1 }
+                } else if direction == .left, shift > 0 {
+                    shift -= 1
                 }
             }
-            .padding(.vertical, 20)
         }
-        // Runs to the bottom of the screen, under the now-playing bar (the last row can scroll clear of it).
-        .contentMargins(.bottom, model.pinned != nil ? TVLayout.barHeight + TVLayout.margin : TVLayout.margin, for: .scrollContent)
+        .onChange(of: selected) { shift = 0 }
     }
 }

@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// A game: the mini player pinned at the top, the score, then every stream (4K, PPV for fights, then by country).
+/// A game: the mini player pinned at the top, the score, then every stream (4K, PPV for fights, then by country),
+/// as a mini Live TV guide from the half hour before tip-off (3.97; drag sideways to move it along).
 /// Tap a stream to play it in the mini player; tap it again, double-tap the player, or turn the phone sideways
 /// for full screen.
 struct IOSGameView: View {
@@ -11,6 +12,11 @@ struct IOSGameView: View {
     @AppStorage(Prefs.showForeignStreams) private var showForeign = false
     @State private var search = ""
     @State private var folded: Set<String> = []
+    /// 3.97: the mini guide: how far it's moved on (half hours), the width its timeline has, and a sideways drag.
+    @State private var shift = 0
+    @State private var area: CGFloat = 200
+    @State private var dragFrom: Int?
+    @State private var sideways: Bool?
     let gameID: String
 
     private var game: Game? { model.game(gameID) }
@@ -43,55 +49,8 @@ struct IOSGameView: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    // No score here (3.3, Sunny): Home's cards already show it.
-                    // Only worth a filter when there are more than 10 streams (or one is already typed).
-                    if allStreams.filter({ !$0.hidden }).count > 10 || !search.isEmpty {
-                    HStack(spacing: 8) {
-                        HStack(spacing: 6) {
-                            Image(systemName: "magnifyingglass").foregroundStyle(Theme.muted)
-                            TextField("Filter", text: $search)
-                                .textInputAutocapitalization(.never)
-                                .autocorrectionDisabled()
-                            if !search.isEmpty {
-                                Button { search = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Theme.muted) }
-                            }
-                        }
-                        .padding(.horizontal, 10)
-                        .frame(height: 38)
-                        .background(RoundedRectangle(cornerRadius: 10).fill(Theme.card))
-                    }
-                    }
-
-                    if sections.isEmpty {
-                        Text(model.channels.isEmpty ? "Channels are still loading…"
-                             : (search.isEmpty ? "No streams found for this game yet." : "No streams match \"\(search)\"."))
-                            .foregroundStyle(Theme.muted)
-                    }
-
-                    ForEach(sections) { sectionView($0) }
-
-                    // Foreign-language countries, folded into one group.
-                    if !listing.foreign.isEmpty {
-                        groupHeader("Foreign streams", count: listing.foreignCount, open: showForeign) { showForeign.toggle() }
-                        if showForeign {
-                            ForEach(listing.foreign) { sectionView($0) }
-                        }
-                    }
-
-                    // Local stations and "usually on" guesses, at the very bottom.
-                    if !listing.extras.isEmpty {
-                        groupHeader("Local stations and likely channels", count: listing.extras.count, open: showLocal) { showLocal.toggle() }
-                        if showLocal {
-                            sectionView(StreamSections.Section(name: "Local and likely", streams: listing.extras), header: false)
-                        }
-                    }
-                }
-                .padding(.horizontal)
-                .padding(.bottom, 30)
-            }
+        TimelineView(QuietSchedule(every: 30, paused: model.behindFullScreen)) { context in
+            page(now: context.date)
         }
         .background(PageBackground())
         .navigationTitle(game?.league.name ?? "")
@@ -116,8 +75,86 @@ struct IOSGameView: View {
         }
     }
 
+    private func page(now: Date) -> some View {
+        let base = game.map { GameGuide.windowStart($0, now: now) } ?? GameGuide.halfHour(now)
+        let start = base.addingTimeInterval(Double(shift) * GameGuide.step)
+        let key = game.flatMap { GameGuide.key($0, streams: allStreams, guide: model.guide, start: base) }
+        return VStack(spacing: 0) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    // No score here (3.3, Sunny): Home's cards already show it.
+                    // Only worth a filter when there are more than 10 streams (or one is already typed).
+                    if allStreams.filter({ !$0.hidden }).count > 10 || !search.isEmpty {
+                    HStack(spacing: 8) {
+                        HStack(spacing: 6) {
+                            Image(systemName: "magnifyingglass").foregroundStyle(Theme.muted)
+                            TextField("Filter", text: $search)
+                                .textInputAutocapitalization(.never)
+                                .autocorrectionDisabled()
+                            if !search.isEmpty {
+                                Button { search = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Theme.muted) }
+                            }
+                        }
+                        .padding(.horizontal, 10)
+                        .frame(height: 38)
+                        .background(RoundedRectangle(cornerRadius: 10).fill(Theme.card))
+                    }
+                    }
+
+                    if !sections.isEmpty {
+                        IOSGameGuideHeader(title: game?.start.map { "Tip-off \($0.formatted(date: .omitted, time: .shortened))" } ?? "",
+                                           start: start, now: now, tipOff: game?.start, area: area, scrubbed: shift > 0) { shift = 0 }
+                    }
+
+                    if sections.isEmpty {
+                        Text(model.channels.isEmpty ? "Channels are still loading…"
+                             : (search.isEmpty ? "No streams found for this game yet." : "No streams match \"\(search)\"."))
+                            .foregroundStyle(Theme.muted)
+                    }
+
+                    ForEach(sections) { sectionView($0, start: start, now: now, key: key) }
+
+                    // Foreign-language countries, folded into one group.
+                    if !listing.foreign.isEmpty {
+                        groupHeader("Foreign streams", count: listing.foreignCount, open: showForeign) { showForeign.toggle() }
+                        if showForeign {
+                            ForEach(listing.foreign) { sectionView($0, start: start, now: now, key: key) }
+                        }
+                    }
+
+                    // Local stations and "usually on" guesses, at the very bottom.
+                    if !listing.extras.isEmpty {
+                        groupHeader("Local stations and likely channels", count: listing.extras.count, open: showLocal) { showLocal.toggle() }
+                        if showLocal {
+                            sectionView(StreamSections.Section(name: "Local and likely", streams: listing.extras), header: false,
+                                        start: start, now: now, key: key)
+                        }
+                    }
+                }
+                .padding(.horizontal)
+                .padding(.bottom, 30)
+                .onGeometryChange(for: CGFloat.self) { max($0.size.width - 32 - IOSGameGuideRow.channelWidth - 8, 120) } action: { area = $0 }
+            }
+            // Sideways drags move the guide along half an hour at a time; up and down drags are left to the list.
+            .simultaneousGesture(DragGesture(minimumDistance: 12)
+                .onChanged { v in
+                    if sideways == nil {
+                        sideways = abs(v.translation.width) > abs(v.translation.height)
+                        dragFrom = shift
+                    }
+                    guard sideways == true, let from = dragFrom else { return }
+                    let steps = Int((-v.translation.width / (area * GameGuide.step / GameGuide.span)).rounded())
+                    let limit = GameGuide.maxShift(lineup, guide: model.guide, base: base)
+                    let to = min(max(from + steps, 0), max(limit, from))
+                    if to != shift { shift = to }
+                }
+                .onEnded { _ in sideways = nil; dragFrom = nil })
+        }
+    }
+
     /// header: false for a list already under its own heading (Local stations and likely channels).
-    private func sectionView(_ section: StreamSections.Section, header: Bool = true) -> some View {
+    private func sectionView(_ section: StreamSections.Section, header: Bool = true, start: Date, now: Date,
+                             key: Matcher.GameKey?) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             if header {
             Button {
@@ -139,14 +176,10 @@ struct IOSGameView: View {
             .buttonStyle(.plain)
             }
             if !header || !folded.contains(section.name) {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 320), spacing: 10)], spacing: 10) {
+                LazyVStack(spacing: 4) {
                     ForEach(section.streams) { match in
-                        IOSStreamRow(match: match,
-                                     quality: model.measuredQuality[match.channel.id] ?? match.quality,
-                                     frameRate: model.measuredFrameRate[match.channel.id],
-                                     audio: model.measuredAudio[match.channel.id],
-                                     hdr: model.measuredHDR[match.channel.id],
-                                     previewing: match.channel.id == previewID)
+                        IOSGameGuideRow(match: match, quality: model.measuredQuality[match.channel.id] ?? match.quality,
+                                        playing: match.channel.id == previewID, start: start, now: now, area: area, gameKey: key)
                             .onTapGesture { tap(match) }
                             .contextMenu { IOSWatchAlongsideButton(channel: match.channel, game: game) }
                     }

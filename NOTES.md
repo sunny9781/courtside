@@ -7,6 +7,23 @@ Read this at the start of a session. Keep it short and current.
   `docs/DECISIONS.md` (settled product rules), `docs/CHANGELOG.md` (one line per release + merged PRs, newest first).
   When you add a Changelog.swift release, add its line to docs/CHANGELOG.md; when a rule changes, update DECISIONS.md.
 
+## 3.97 Game screen as a mini guide (all apps, Sunny 2026-12-16)
+- Sunny asked to "standardize" the game feed screen with the Live TV guide; picked "full timeline, all apps" from a
+  mockup (canvas https://claude.ai/artifact/D7cNmZ4FKPae2PKtvKKyZt). Categories (All, 4K, Canada, USA…, Foreign,
+  Local and likely) stay on TVs/Mac; phones keep folding sections. Not device-tested.
+- Rows reuse the Live TV timeline: Android `GuideRow` (Epg.kt) gained `tags` (quality badges under the name via
+  `StreamTags`) and `isGame` (other shows dulled, never "live", labelled "not this game"); Apple TV `TVGuideRow`
+  gained `tags` / `gameKey`; iPhone `IOSGameGuideRow` + `IOSGameGuideHeader` (IOSGuideTimeline.swift, reuse
+  `IOSGuideStrip`); Mac `GameStreamLine` is now a timeline row + `GameGuideHeader` (GameDetailView.swift).
+- Window: `Guide.gameWindowStart` (Kotlin) = `GameGuide.windowStart` (Swift, in GuideColour.swift): half hour before
+  tip-off; once now is past start + 2 h, an hour before now. Time bar shaded (matchBG) from tip-off.
+- Which shows are the game: `Matcher.isGame(title, key)` on both sides (= `matches`: both teams, the event name, or
+  league word + both cities). If no stream's guide names the game in the window (RedZone, bare "NBA Basketball"
+  guides), nothing is dulled (`rememberGameMarks` / `GameGuide.key` return nil).
+- Moving it: TVs right/left half an hour (Back resets on Apple TV; categories disabled while scrubbed so left
+  scrubs back); phones drag sideways (half-hour steps); Mac arrows by the time bar. Max 12 steps, to the last guide entry.
+
+## 3.70–3.95 Transparent browse, Settings reorg, Apple TV speed/HDR, EPG, Clutch & Resilient Schedules (2026-12-10 to 2026-12-14)
 ## 3.70–3.96 Transparent browse, Settings reorg, Apple TV speed/HDR, EPG, Clutch & Resilient Schedules (2026-12-10 to 2026-12-15)
 - **Apple TV see-through redraw (3.96):** `Theme.backdropActive` is a plain static SwiftUI can't watch, so panels drawn
   before it flipped stayed dark until focus moved. `TVShell` now also sets `.environment(\.backdropActive, …)`; any TV

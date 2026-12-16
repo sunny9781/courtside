@@ -75,6 +75,14 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.97", date: "2026-12-15", time: "21:50", title: "Game screen is now a mini guide", changes: [
+            Change(text: "A game's streams now show as a mini Live TV guide: each feed's shows by time from half an hour before tip-off, with the game in its sport colour so you can see which feeds really carry it.", apps: everywhere),
+            Change(text: "Shows on a feed that aren't this game (pre-game shows, other programmes) are dimmed and marked \"not this game\", and the time bar is shaded from tip-off on.", apps: everywhere),
+            Change(text: "Each stream's quality, frame rate and sound now sit under its name in the guide.", apps: everywhere),
+            Change(text: "Press right on a stream to move the game's guide on half an hour, left to move it back (Back returns to the start).", apps: [.tv, .android]),
+            Change(text: "Drag sideways over the streams to move the game's guide along.", apps: [.ios, .android]),
+            Change(text: "Use the arrows by the time bar to move the game's guide along.", apps: [.mac]),
+        ], titleApps: everywhere),
         Release(version: "3.96", date: "2026-12-15", time: "21:45", title: "Score panels turn see-through straight away with the transparent player", changes: [
             Change(text: "Fixed Sports score panels (and Live TV rows and Settings panels) staying dark when the transparent player came on, until you moved over them.", apps: tv),
         ]),
