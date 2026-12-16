@@ -218,6 +218,7 @@ final class AppModel: ObservableObject {
     @Published var pinned: NowPlaying? { didSet { if pinned == nil { backdropSession = false }; streamsChanged(); noteWatching(); clearClutchIfWatching() } }
     /// 3.74: true when the current pinned stream is in transparent full-screen browse mode (rather than the corner player).
     @Published var backdropSession = false
+    private var firstPinDone = false
     /// Streams watched before the current one, most recent first (2.4): the full-screen info shows them along the
     /// bottom so you can flip back. A stream only counts once it has played for 5 seconds (flipping past doesn't).
     @Published private(set) var watched: [NowPlaying] = []
@@ -1548,7 +1549,11 @@ final class AppModel: ObservableObject {
 
     /// Plays a stream in the pinned player at the top (or transparent browse mode if enabled by default, 3.74).
     func pin(_ channel: Channel, gameTitle: String? = nil, lineup: [Channel] = []) {
-        if pinned == nil { backdropSession = UserDefaults.standard.bool(forKey: Prefs.backdropBrowse) }
+        if pinned == nil {
+            // 3.102: the first stream since the app opened starts in the corner player, not transparent.
+            backdropSession = firstPinDone ? UserDefaults.standard.bool(forKey: Prefs.backdropBrowse) : false
+            firstPinDone = true
+        }
         remember(channel.id)
         pinned = NowPlaying(channel: channel, gameTitle: gameTitle, lineup: lineup.isEmpty ? [channel] : lineup)
     }

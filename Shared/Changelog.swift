@@ -75,6 +75,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.102", date: "2026-12-16", time: "18:00", title: "Corner player first after opening the app", changes: [
+            Change(text: "The first game feed or channel you pick after opening the app now starts in the corner player, even with Transparent browse on. Later picks follow your Background player setting as before.", apps: [.tv, .ios, .android]),
+        ], titleApps: [.tv, .ios, .android]),
         Release(version: "3.101", date: "2026-12-16", time: "17:45", title: "Score sources in its own Settings tab", changes: [
             Change(text: "Score sources is now its own tab in Settings on every Courtside app, not in TipoffTV (it was at the bottom of General / Playback). Each row groups related feeds: ESPN with its backup address, then NBA, NHL and MLB official together, then the saved schedule, with the VPN off and VPN on results side by side.", apps: everywhere),
         ], titleApps: everywhere),
