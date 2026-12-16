@@ -63,7 +63,7 @@ fun SettingsScreen(model: AppModel) {
             .leftPanel(model).onFocusChanged { model.sideFocused = it.hasFocus }
             .flushOn(settle, androidx.compose.ui.focus.FocusDirection.Right).enterAt { side[section] },
             verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            for (item in Section.entries.filter { !BuildConfig.PLAY || it != Section.CHANGELOG }) {
+            for (item in Section.entries.filter { !BuildConfig.PLAY || (it != Section.CHANGELOG && it != Section.SCORES) }) {
                 TvButton(onClick = { settle.now { model.settingsSection = item.name } }, selected = section == item,
                     onFocus = { if (model.settingsSection != item.name) settle.later { model.settingsSection = item.name } else settle.cancel() },
                     modifier = Modifier.fillMaxWidth().tracked(side, item)) { focused ->

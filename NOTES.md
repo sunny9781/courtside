@@ -29,7 +29,7 @@ Read this at the start of a session. Keep it short and current.
   (ESPN main+backup / NBA+NHL+MLB official / saved schedule) with VPN off and on side by side (`SourceCheck.groups`).
 - **3.99 (Sunny 2026-12-16):** Settings › Score sources panel on every app (`Shared/SourceCheck.swift`, android `SourceCheck.kt`):
   Test with VPN off / on probes ESPN, ESPN backup host, NBA/NHL/MLB official feeds and the saved schedule, results kept
-  side by side in memory (not saved across restarts). (Since 3.100 it is its own tab.)
+  side by side in memory (not saved across restarts). (Since 3.100 it is its own tab; hidden in the TipoffTV Play flavor via `BuildConfig.PLAY`, like Changelog.)
   Keep its URLs in step with `ScheduleClient`/`BroadcastSources` if the fallback sources change.
 - **3.98 (Sunny 2026-12-15):** Removed the 30s live score delay completely (setting, `recordAndDelay`/`refreshScoreDelay`
   and score history on Apple and Android; saved `scoreDelay` pref deleted at launch). Clutch Alert on TV full screen:

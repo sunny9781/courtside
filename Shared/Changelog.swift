@@ -76,7 +76,7 @@ enum Changelog {
 
     static let releases: [Release] = [
         Release(version: "3.100", date: "2026-12-16", time: "17:30", title: "Score sources in its own Settings tab", changes: [
-            Change(text: "Score sources is now its own tab in Settings on every app (it was at the bottom of General / Playback). Each row groups related feeds: ESPN with its backup address, then NBA, NHL and MLB official together, then the saved schedule, with the VPN off and VPN on results side by side.", apps: everywhere),
+            Change(text: "Score sources is now its own tab in Settings on every Courtside app, not in TipoffTV (it was at the bottom of General / Playback). Each row groups related feeds: ESPN with its backup address, then NBA, NHL and MLB official together, then the saved schedule, with the VPN off and VPN on results side by side.", apps: everywhere),
         ], titleApps: everywhere),
         Release(version: "3.99", date: "2026-12-16", time: "16:00", title: "Score sources test in Settings", changes: [
             Change(text: "New Score sources panel (Apple TV: Settings › Playback; iPhone/iPad and Android phone: General; Mac and Android TV: General / Video & Diagnostics): press Test with VPN off or Test with VPN on to check ESPN, its backup address, the official NBA, NHL and MLB feeds and the saved schedule, and see which work with the VPN off and on side by side.", apps: everywhere),

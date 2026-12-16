@@ -53,7 +53,7 @@ fun PhoneSettings(model: AppModel) {
         }
         Column(Modifier.fillMaxWidth().background(Theme.sidebar.copy(alpha = 0.96f)).padding(vertical = 8.dp)) {
             TrailingRow {
-                for (item in PhoneSection.entries.reversed().filter { (!BuildConfig.PLAY || it != PhoneSection.CHANGELOG) && (it != PhoneSection.MOVIES || model.vod.available) }) {
+                for (item in PhoneSection.entries.reversed().filter { (!BuildConfig.PLAY || (it != PhoneSection.CHANGELOG && it != PhoneSection.SCORES)) && (it != PhoneSection.MOVIES || model.vod.available) }) {
                     TouchChip(section == item, onClick = { section = item; model.settingsSection = item.name }) { color ->
                         Icon(item.icon, item.title, tint = color, modifier = Modifier.size(20.dp))
                         if (section == item) Label(item.title, size = 14.sp, weight = FontWeight.SemiBold, color = color)
