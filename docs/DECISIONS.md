@@ -114,6 +114,10 @@ Details and code pointers are in `NOTES.md`.
 
 ## Game screen and matching
 
+- **The game screen is a mini Live TV guide** (3.96, Sunny): the matched streams as timeline rows from the half hour
+  before tip-off, the game's own programmes in the sport colour and other shows dulled ("not this game"), quality
+  tags under each channel name. Reason: one look across Live TV and games, and the guide shows which feeds really
+  carry the game.
 - **First non-4K stream autoplays.** Streams sorted by measured quality, then fps, HDR, sound (Atmos > Dolby+ >
   5.1 > stereo), then matcher order (2.14/2.15). "No sound" streams go last.
 - **Wrong-sport & wrong-game feeds are dropped:** a channel whose guide shows another sport at the game's time

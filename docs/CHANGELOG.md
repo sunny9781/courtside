@@ -36,6 +36,7 @@ number (#13 shipped as 3.56, #12 as 3.54 + 3.55, #14 as 3.58, #18 as 3.64).
 
 ## Releases
 
+- **3.96** · 2026-12-15 · mac, tv, ios, android · Game screen is now a mini guide
 - **3.95** · 2026-12-14 · mac, tv, ios, android · Clutch Alert Settings tab, 30s live score delay & Top Shelf VPN fallbacks
 - **3.94** · 2026-12-14 · mac, tv, ios, android · Game cards first (VPN fallbacks) & smarter 4K stream filtering
 - **3.93** · 2026-12-14 · tv, android · Fixed time bar on Live TV guide

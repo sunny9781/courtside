@@ -213,6 +213,9 @@ conflict in it (a typo there once broke the Mac build).
   official NBA/NHL/MLB and TV-guide fallbacks when ESPN is blocked by a VPN (3.94); Apple TV `scenePhase == .background`
   stops active/pinned live streams and calls `DisplayMatcher.reset()` so waking overnight never leaves a black
   backdrop (3.90).
+- Game screen mini guide (3.96): game screens draw their streams with the Live TV timeline rows (Android `GuideRow`
+  with `tags`/`isGame`; Apple `TVGuideRow`, `IOSGameGuideRow`, Mac `GameStreamLine`). Window and "is this the game"
+  rules are `Guide.gameWindowStart` / `GameGuide.windowStart` and `Matcher.isGame`; keep Kotlin and Swift in step.
 - Owner workflow & communication: reply in plain, simple English (no code jargon) with a short time breakdown at the
   end of each completed task; auto-run git commits/merges (`--no-ff`)/pushes and CI checks without prompting.
 - Commit messages: start with the version and a plain summary, e.g. `3.62: Arena Night on Mac; ...`.
