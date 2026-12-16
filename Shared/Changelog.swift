@@ -75,6 +75,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.101", date: "2026-12-16", time: "17:45", title: "Score sources in its own Settings tab", changes: [
+            Change(text: "Score sources is now its own tab in Settings on every Courtside app, not in TipoffTV (it was at the bottom of General / Playback). Each row groups related feeds: ESPN with its backup address, then NBA, NHL and MLB official together, then the saved schedule, with the VPN off and VPN on results side by side.", apps: everywhere),
+        ], titleApps: everywhere),
         Release(version: "3.100", date: "2026-12-16", time: "17:00", title: "TV guide as an extra game source", changes: [
             Change(text: "Sports now also looks in your TV guide for games, not only when ESPN fails. A guide listing like \"Packers at Bears\" shows up as a game card with its channels, so NFL still appears when ESPN is blocked. A game that ESPN or the league feed already lists is not shown twice, and ESPN still supplies the scores.", apps: everywhere),
         ], titleApps: everywhere),

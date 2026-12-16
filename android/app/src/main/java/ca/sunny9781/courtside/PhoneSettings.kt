@@ -29,7 +29,7 @@ private enum class PhoneSection(val title: String, val icon: ImageVector) {
     ACCOUNT("Account", Icons.Filled.AccountCircle), PLAYBACK("Playback", Icons.Filled.Slideshow),
     CLUTCH("Clutch Alert", Icons.Filled.Whatshot),
     GENERAL("General", Icons.Filled.Tune), MOVIES("Movies & Shows", Icons.Filled.Movie), HIDDEN("Hidden", Icons.Filled.VisibilityOff),
-    TIPS("Tips", Icons.Filled.Lightbulb), CHANGELOG("Changelog", Icons.Filled.AutoAwesome)
+    TIPS("Tips", Icons.Filled.Lightbulb), SCORES("Score sources", Icons.Filled.NetworkCheck), CHANGELOG("Changelog", Icons.Filled.AutoAwesome)
 }
 
 /** Settings: the same sections as the TVs, switched with chips along the bottom so nothing needs long scrolling. */
@@ -47,12 +47,13 @@ fun PhoneSettings(model: AppModel) {
                 PhoneSection.MOVIES -> MoviesSection(model)
                 PhoneSection.HIDDEN -> HiddenSection(model)
                 PhoneSection.TIPS -> TipsSection()
+                PhoneSection.SCORES -> ScoreSourcesSection()
                 PhoneSection.CHANGELOG -> ChangelogSection(model)
             }
         }
         Column(Modifier.fillMaxWidth().background(Theme.sidebar.copy(alpha = 0.96f)).padding(vertical = 8.dp)) {
             TrailingRow {
-                for (item in PhoneSection.entries.reversed().filter { (!BuildConfig.PLAY || it != PhoneSection.CHANGELOG) && (it != PhoneSection.MOVIES || model.vod.available) }) {
+                for (item in PhoneSection.entries.reversed().filter { (!BuildConfig.PLAY || (it != PhoneSection.CHANGELOG && it != PhoneSection.SCORES)) && (it != PhoneSection.MOVIES || model.vod.available) }) {
                     TouchChip(section == item, onClick = { section = item; model.settingsSection = item.name }) { color ->
                         Icon(item.icon, item.title, tint = color, modifier = Modifier.size(20.dp))
                         if (section == item) Label(item.title, size = 14.sp, weight = FontWeight.SemiBold, color = color)
@@ -323,21 +324,34 @@ private fun GeneralSection(model: AppModel) {
             for (line in ConnLog.entries) Label(line, size = 12.sp, color = Theme.soft, maxLines = 3)
         }
     }
-    val srcRunning = SourceCheck.running
-    if (!BuildConfig.PLAY) Group("Score sources", footer = "Turn your VPN off or on, then tap the matching test. Shows whether ESPN, its backup address, the official NBA / NHL / MLB feeds and the saved schedule work. There is no official NFL source.") {
-        Line("Test with VPN off", value = if (srcRunning == "off") "Testing…" else null, color = Theme.accent,
-            onClick = { scope.launch { SourceCheck.run(context, "off") } })
-        Divider()
-        Line("Test with VPN on", value = if (srcRunning == "on") "Testing…" else null, color = Theme.accent,
-            onClick = { scope.launch { SourceCheck.run(context, "on") } })
-        for (src in SourceCheck.sources) {
-            Divider()
-            Line(src.title, detail = "VPN off: ${SourceCheck.text(src.id, "off")}\nVPN on: ${SourceCheck.text(src.id, "on")}")
-        }
-    }
     val crash = remember { runCatching { java.io.File(context.filesDir, "crash-last.txt").readText() }.getOrNull() }
     if (crash != null) Group("Last crash") {
         Label(crash.lines().take(6).joinToString("\n"), size = 11.sp, color = Theme.muted, maxLines = 6, modifier = Modifier.padding(14.dp))
+    }
+}
+
+/** 3.99: tests each score source with the VPN off and on. One row per group, off and on side by side. */
+@Composable
+private fun ScoreSourcesSection() {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val running = SourceCheck.running
+    Group("Score sources", footer = "Turn your VPN off or on, then tap the matching test. There is no official NFL source: if ESPN is blocked, NFL games come from the saved schedule or the TV guide.") {
+        Line("Test with VPN off", value = if (running == "off") "Testing…" else null, color = Theme.accent,
+            onClick = { scope.launch { SourceCheck.run(context, "off") } })
+        Divider()
+        Line("Test with VPN on", value = if (running == "on") "Testing…" else null, color = Theme.accent,
+            onClick = { scope.launch { SourceCheck.run(context, "on") } })
+        for (group in SourceCheck.groups) {
+            Divider()
+            Column(Modifier.padding(horizontal = 14.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Label(group.title, size = 15.sp, color = Theme.text, maxLines = 2)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Label("VPN off: ${SourceCheck.summary(group, "off")}", size = 12.sp, color = Theme.muted, maxLines = 4, modifier = Modifier.weight(1f))
+                    Label("VPN on: ${SourceCheck.summary(group, "on")}", size = 12.sp, color = Theme.muted, maxLines = 4, modifier = Modifier.weight(1f))
+                }
+            }
+        }
     }
 }
 

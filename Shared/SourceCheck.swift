@@ -27,6 +27,27 @@ final class SourceCheck: ObservableObject {
         Source(id: "disk", title: "Saved schedule", note: "Last good games kept on this device"),
     ]
 
+    /// One row each in Settings › Score sources: ESPN's two addresses together, the three official feeds together.
+    struct Group: Identifiable {
+        let id: String
+        let title: String
+        let parts: [(id: String, label: String?)]
+    }
+    static let groups: [Group] = [
+        Group(id: "espn", title: "ESPN (first choice for every sport)", parts: [("espn", "main"), ("espn2", "backup")]),
+        Group(id: "official", title: "NBA, NHL and MLB official (used if ESPN fails)", parts: [("nba", "NBA"), ("nhl", "NHL"), ("mlb", "MLB")]),
+        Group(id: "disk", title: "Saved schedule (last good games on this device)", parts: [("disk", nil)]),
+    ]
+
+    /// "main ✓ 0.4 s · backup ✗ timed out", for one row and one VPN setting; "not tested" before a run.
+    func summary(_ group: Group, vpn: String) -> String {
+        group.parts.map { part in
+            let r = result(part.id, vpn: vpn)
+            let text = r.map { "\($0.ok ? "✓" : "✗") \($0.detail)" } ?? "not tested"
+            return part.label.map { "\($0) \(text)" } ?? text
+        }.joined(separator: " · ")
+    }
+
     /// Results by source id, for a run made with the VPN off ("off") and on ("on").
     @Published private(set) var results: [String: [String: Result]] = [:]
     @Published private(set) var running: String? = nil     // "off" / "on" while a test runs

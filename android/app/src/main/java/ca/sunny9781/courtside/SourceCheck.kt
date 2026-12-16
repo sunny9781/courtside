@@ -38,6 +38,21 @@ object SourceCheck {
         Source("saved", "Saved schedule", "Last good games kept on this device"),
     )
 
+    /** One row each in Settings › Score sources: ESPN's two addresses together, the three official feeds together. */
+    class Group(val title: String, val parts: List<Pair<String, String?>>)
+    val groups = listOf(
+        Group("ESPN (first choice for every sport)", listOf("espn" to "main", "espn2" to "backup")),
+        Group("NBA, NHL and MLB official (used if ESPN fails)", listOf("nba" to "NBA", "nhl" to "NHL", "mlb" to "MLB")),
+        Group("Saved schedule (last good games on this device)", listOf("saved" to null)),
+    )
+
+    /** "main ✓ 0.4 s · backup ✗ timed out" for one row and one VPN setting; "not tested" before a run. */
+    fun summary(group: Group, vpn: String): String = group.parts.joinToString(" · ") { (id, label) ->
+        val r = result(id, vpn)
+        val text = if (r == null) "not tested" else "${if (r.ok) "✓" else "✗"} ${r.detail}"
+        if (label != null) "$label $text" else text
+    }
+
     /** Keyed "source|off" or "source|on". */
     val results = mutableStateMapOf<String, Result>()
     var running by mutableStateOf<String?>(null)

@@ -39,6 +39,8 @@ private enum class Section(val title: String, val icon: ImageVector) {
     HIDDEN("Hidden", Icons.Filled.VisibilityOff),
     /** Shortcuts that aren't obvious (hold Back, scrubbing the EPG…). */
     TIPS("Tips", Icons.Filled.Lightbulb),
+    /** 3.99: tests ESPN and the official score feeds with the VPN off and on. */
+    SCORES("Score sources", Icons.Filled.NetworkCheck),
     /** 3.84: Account moved after Tips; holds saved accounts and Channels & Guide refresh. */
     ACCOUNT("Account", Icons.Filled.AccountCircle),
     CHANGELOG("Changelog", Icons.Filled.AutoAwesome)
@@ -61,7 +63,7 @@ fun SettingsScreen(model: AppModel) {
             .leftPanel(model).onFocusChanged { model.sideFocused = it.hasFocus }
             .flushOn(settle, androidx.compose.ui.focus.FocusDirection.Right).enterAt { side[section] },
             verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            for (item in Section.entries.filter { !BuildConfig.PLAY || it != Section.CHANGELOG }) {
+            for (item in Section.entries.filter { !BuildConfig.PLAY || (it != Section.CHANGELOG && it != Section.SCORES) }) {
                 TvButton(onClick = { settle.now { model.settingsSection = item.name } }, selected = section == item,
                     onFocus = { if (model.settingsSection != item.name) settle.later { model.settingsSection = item.name } else settle.cancel() },
                     modifier = Modifier.fillMaxWidth().tracked(side, item)) { focused ->
@@ -91,6 +93,7 @@ fun SettingsScreen(model: AppModel) {
                     Section.CLUTCH -> ClutchSection(model)
                     Section.HIDDEN -> Hidden(model)
                     Section.TIPS -> TipsSection()
+                    Section.SCORES -> ScoreSourcesSection()
                     Section.ACCOUNT -> Account(model)
                     Section.CHANGELOG -> Unit
                 }
@@ -252,7 +255,6 @@ private fun PlaybackSection(model: AppModel) {
             s.bufferMs = list[(list.indexOf(s.bufferMs) + 1) % list.size]
         }
         ConnectionLog()
-        if (!BuildConfig.PLAY) ScoreSources()   // 3.100: Courtside only, not TipoffTV
         LastCrash()
     }
 }
@@ -291,25 +293,29 @@ private fun ClutchSection(model: AppModel) {
 
 /** What used a connection to the provider, newest first: to see what caused 2/2 when only one thing plays. */
 
-/** 3.99: tests each score source with the VPN off and on (see SourceCheck). */
+/** 3.99: tests each score source with the VPN off and on (see SourceCheck). One row per group, off and on side by side. */
 @Composable
-private fun ScoreSources() {
+private fun ScoreSourcesSection() {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val running = SourceCheck.running
-    Action("Test score sources (VPN off)", "Turn your VPN off, then run this. Tests ESPN, its backup address and the official NBA, NHL and MLB feeds.",
-        value = if (running == "off") "Testing…" else null) { scope.launch { SourceCheck.run(context, "off") } }
-    Action("Test score sources (VPN on)", "Turn your VPN on, then run this. Results sit side by side below.",
-        value = if (running == "on") "Testing…" else null) { scope.launch { SourceCheck.run(context, "on") } }
-    SourceCheck.sources.forEach { src ->
-        Column(Modifier.padding(horizontal = 10.dp, vertical = 3.dp)) {
-            Label(src.title, size = 13.sp, weight = FontWeight.SemiBold, color = Theme.text)
-            Label("VPN off: ${SourceCheck.text(src.id, "off")}", size = 11.sp, color = Theme.soft)
-            Label("VPN on: ${SourceCheck.text(src.id, "on")}", size = 11.sp, color = Theme.soft)
+    SettingsPanel("Score sources", isTop = true) {
+        Action("Test with VPN off", "Turn your VPN off, then run this. Tests ESPN, its backup address, the official NBA, NHL and MLB feeds and the saved schedule.",
+            value = if (running == "off") "Testing…" else null) { scope.launch { SourceCheck.run(context, "off") } }
+        Action("Test with VPN on", "Turn your VPN on, then run this. Results sit side by side below.",
+            value = if (running == "on") "Testing…" else null) { scope.launch { SourceCheck.run(context, "on") } }
+        SourceCheck.groups.forEach { group ->
+            Column(Modifier.padding(horizontal = 10.dp, vertical = 4.dp)) {
+                Label(group.title, size = 13.sp, weight = FontWeight.SemiBold, color = Theme.text)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Label("VPN off: ${SourceCheck.summary(group, "off")}", size = 11.sp, color = Theme.soft, maxLines = 3, modifier = Modifier.weight(1f))
+                    Label("VPN on: ${SourceCheck.summary(group, "on")}", size = 11.sp, color = Theme.soft, maxLines = 3, modifier = Modifier.weight(1f))
+                }
+            }
         }
+        Label("There is no official NFL source: if ESPN is blocked, NFL games come from the saved schedule or the TV guide.",
+            size = 10.sp, color = Theme.muted, maxLines = 3, modifier = Modifier.padding(horizontal = 10.dp, vertical = 2.dp))
     }
-    Label("There is no official NFL source: if ESPN is blocked, NFL games come from the saved schedule or the TV guide.",
-        size = 10.sp, color = Theme.muted, maxLines = 3, modifier = Modifier.padding(horizontal = 10.dp, vertical = 2.dp))
 }
 
 @Composable

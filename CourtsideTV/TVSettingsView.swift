@@ -44,6 +44,8 @@ struct TVSettingsView: View {
         case hidden = "Hidden"
         /// Shortcuts that aren't obvious (hold Play/Pause, scrubbing the EPG…).
         case tips = "Tips"
+        /// 3.99: tests ESPN and the official score feeds with the VPN off and on.
+        case scores = "Score sources"
         /// 3.84: Account moved after Tips; holds saved accounts and Channels & Guide refresh.
         case account = "Account"
         case changelog = "Changelog"
@@ -56,6 +58,7 @@ struct TVSettingsView: View {
             case .clutch: return "flame.fill"
             case .hidden: return "eye.slash"
             case .tips: return "lightbulb"
+            case .scores: return "network"
             case .account: return "person.crop.circle"
             case .changelog: return "sparkles"
             }
@@ -275,17 +278,29 @@ struct TVSettingsView: View {
                     bufferMs = next(after: bufferMs, in: [1000, 2000, 3000, 5000])
                 }
             }
-            // 3.99: tests each score source with the VPN off and on.
+
+        case .scores:
+            // 3.99: tests each score source with the VPN off and on (one row per group, off and on side by side).
             settingsPanel("Score sources") {
-                action("Test score sources (VPN off)", detail: "Turn your VPN off, then run this. Tests ESPN, its backup address and the official NBA, NHL and MLB feeds.",
+                action("Test with VPN off", detail: "Turn your VPN off, then run this. Tests ESPN, its backup address, the official NBA, NHL and MLB feeds and the saved schedule.",
                        value: sourceCheck.running == "off" ? "Testing…" : nil) { Task { await sourceCheck.run(vpn: "off") } }
-                action("Test score sources (VPN on)", detail: "Turn your VPN on, then run this. Results sit side by side below.",
+                action("Test with VPN on", detail: "Turn your VPN on, then run this. Results sit side by side below.",
                        value: sourceCheck.running == "on" ? "Testing…" : nil) { Task { await sourceCheck.run(vpn: "on") } }
-                ForEach(SourceCheck.sources) { src in
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(src.title).font(.system(size: 24, weight: .semibold)).foregroundStyle(Theme.text)
-                        Text("VPN off: \(SourceCheck.line(sourceCheck.result(src.id, vpn: "off")))").font(.system(size: 20)).foregroundStyle(Theme.soft)
-                        Text("VPN on: \(SourceCheck.line(sourceCheck.result(src.id, vpn: "on")))").font(.system(size: 20)).foregroundStyle(Theme.soft)
+                ForEach(SourceCheck.groups) { group in
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(group.title).font(.system(size: 24, weight: .semibold)).foregroundStyle(Theme.text)
+                        HStack(alignment: .top, spacing: 30) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("VPN off").font(.system(size: 18, weight: .bold)).foregroundStyle(Theme.muted)
+                                Text(sourceCheck.summary(group, vpn: "off")).font(.system(size: 20)).foregroundStyle(Theme.soft)
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("VPN on").font(.system(size: 18, weight: .bold)).foregroundStyle(Theme.muted)
+                                Text(sourceCheck.summary(group, vpn: "on")).font(.system(size: 20)).foregroundStyle(Theme.soft)
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        }
                     }
                     .padding(.horizontal, 22).padding(.vertical, 6)
                 }

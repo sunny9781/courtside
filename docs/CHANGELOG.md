@@ -36,7 +36,10 @@ number (#13 shipped as 3.56, #12 as 3.54 + 3.55, #14 as 3.58, #18 as 3.64).
 
 ## Releases
 
+- **3.101** · 2026-12-16 · mac, tv, ios, android · Score sources in its own Settings tab (Courtside only)
+
 - **3.100** · 2026-12-16 · mac, tv, ios, android · TV guide as a permanent extra game source on Sports (deduped against ESPN/league games); Score sources panel hidden in TipoffTV
+
 - **3.99** · 2026-12-16 · mac, tv, ios, android · Score sources test in Settings (VPN off/on)
 
 - *(build tooling, no app change)* · 2026-12-15 · Local Apple TV, iPhone and Mac builds share one Swift packages

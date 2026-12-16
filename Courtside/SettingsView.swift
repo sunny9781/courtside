@@ -41,6 +41,8 @@ struct SettingsView: View {
         case movies = "Movies & Shows"
         /// Shortcuts that aren't obvious (right-click menus, keys, scrubbing the EPG…).
         case tips = "Tips"
+        /// 3.99: tests ESPN and the official score feeds with the VPN off and on.
+        case scores = "Score sources"
         case changelog = "Changelog"
 
         var id: String { rawValue }
@@ -54,6 +56,7 @@ struct SettingsView: View {
             case .hidden: return "eye.slash"
             case .movies: return "film"
             case .tips: return "lightbulb"
+            case .scores: return "network"
             case .changelog: return "sparkles"
             }
         }
@@ -339,8 +342,10 @@ struct SettingsView: View {
                 }
             }
             ConnectionLogPanel()
-            ScoreSourcesPanel()
             AppVersionPanel()
+
+        case .scores:
+            ScoreSourcesPanel()
 
         case .tips:
             ForEach(Tips.forThisApp) { group in
@@ -693,13 +698,16 @@ struct ScoreSourcesPanel: View {
                     .buttonStyle(GhostButtonStyle())
             }
             .disabled(check.running != nil)
-            ForEach(SourceCheck.sources) { src in
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(src.title).font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.text)
-                    Text("VPN off: \(SourceCheck.line(check.result(src.id, vpn: "off")))")
-                        .font(.system(size: 12).monospacedDigit()).foregroundStyle(Theme.soft)
-                    Text("VPN on: \(SourceCheck.line(check.result(src.id, vpn: "on")))")
-                        .font(.system(size: 12).monospacedDigit()).foregroundStyle(Theme.soft)
+            ForEach(SourceCheck.groups) { group in
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(group.title).font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.text)
+                    HStack(alignment: .top, spacing: 24) {
+                        Text("VPN off: \(check.summary(group, vpn: "off"))")
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        Text("VPN on: \(check.summary(group, vpn: "on"))")
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .font(.system(size: 12).monospacedDigit()).foregroundStyle(Theme.soft)
                 }
             }
         }
