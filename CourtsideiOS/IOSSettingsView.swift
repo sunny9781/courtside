@@ -5,7 +5,6 @@ struct IOSSettingsView: View {
     @AppStorage(Prefs.autoSwitch) private var autoSwitch = false
     @AppStorage(Prefs.clutchAlert) private var clutchAlert = true
     @AppStorage(Prefs.clutchLeagues) private var clutchLeaguesRaw = "nba,nfl"
-    @AppStorage(Prefs.scoreDelay) private var scoreDelay = true
     /// 3.64: the parental PIN question showing, if any.
     @State private var pinStep: PinStep?
     @AppStorage(Prefs.statsOverlay) private var statsOverlay = false
@@ -114,7 +113,6 @@ struct IOSSettingsView: View {
                 if section == .playback {
                 Section {
                     Toggle("Switch to the next stream when one stalls", isOn: $autoSwitch)
-                    Toggle("Delay live scores (30s)", isOn: Binding(get: { scoreDelay }, set: { scoreDelay = $0; model.refreshScoreDelay() }))
                     Toggle("Playback stats on screen", isOn: $statsOverlay)
                     Toggle("Watch alongside (multiview)", isOn: $multiview)
                     if UserDefaults.standard.bool(forKey: CastManager.disabledKey) {
@@ -311,6 +309,7 @@ struct IOSSettingsView: View {
                     Text("Your provider's films and series, in two tabs of their own (only when your account has them). The lists are kept for a day.")
                 }
                 IOSConnectionLogSection()
+                IOSScoreSourcesSection()
 
                 }
 
@@ -688,6 +687,31 @@ struct IOSConnectionLogSection: View {
             }
         } footer: {
             Text("Streams opened and closed, downloads, and what the provider said was in use.")
+        }
+    }
+}
+
+/// 3.99: tests each score source with the VPN off and on (see SourceCheck).
+struct IOSScoreSourcesSection: View {
+    @ObservedObject private var check = SourceCheck.shared
+
+    var body: some View {
+        Section {
+            Button(check.running == "off" ? "Testing…" : "Test with VPN off") { Task { await check.run(vpn: "off") } }
+                .disabled(check.running != nil)
+            Button(check.running == "on" ? "Testing…" : "Test with VPN on") { Task { await check.run(vpn: "on") } }
+                .disabled(check.running != nil)
+            ForEach(SourceCheck.sources) { src in
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(src.title)
+                    Text("VPN off: \(SourceCheck.line(check.result(src.id, vpn: "off")))").font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                    Text("VPN on: \(SourceCheck.line(check.result(src.id, vpn: "on")))").font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                }
+            }
+        } header: {
+            Text("Score sources")
+        } footer: {
+            Text("Turn your VPN off or on, then tap the matching test. There is no official NFL source: if ESPN is blocked, NFL games come from the saved schedule or the TV guide.")
         }
     }
 }

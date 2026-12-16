@@ -877,6 +877,8 @@ struct TVGuideHeader: View {
     let now: Date
     /// Scrubbed later than now (2.91): a "◀ Now" hint (Back), and the day before the first time when it's not today.
     var scrubbed = false
+    /// 3.97: the game screen's mini guide shades the time bar from tip-off on.
+    var tipOff: Date? = nil
 
     var body: some View {
         HStack(spacing: TVGuide.gap) {
@@ -895,6 +897,13 @@ struct TVGuideHeader: View {
                 let perSecond = geo.size.width / TVGuide.span
                 let otherDay = !Calendar.current.isDate(start, inSameDayAs: now)
                 ZStack(alignment: .topLeading) {
+                    if let tipOff, tipOff < start.addingTimeInterval(TVGuide.span) {
+                        let from = max(tipOff, start)
+                        RoundedRectangle(cornerRadius: 6)
+                            .fill(Theme.matchBG)
+                            .frame(width: start.addingTimeInterval(TVGuide.span).timeIntervalSince(from) * perSecond, height: 30)
+                            .offset(x: from.timeIntervalSince(start) * perSecond, y: -2)
+                    }
                     ForEach(0..<5, id: \.self) { i in
                         let t = start.addingTimeInterval(Double(i) * 1800)
                         Text(i == 0 && otherDay ? "\(t.formatted(.dateTime.weekday(.abbreviated))) \(TVGuide.time(t))" : TVGuide.time(t))
@@ -927,6 +936,7 @@ struct TVGuideHeader: View {
 struct TVGuideRow: View, Equatable {
     @EnvironmentObject var model: AppModel
     @Environment(\.isFocused) private var focused
+    @Environment(\.backdropActive) private var backdrop   // 3.96: redraw when the transparent player turns on/off
     let channel: Channel
     var playing = false
     let start: Date
@@ -936,13 +946,19 @@ struct TVGuideRow: View, Equatable {
     /// 3.77: included in Equatable so swiping through channels skips re-evaluating unfocused rows.
     var guideCount: Int = 0
     var favorite: Bool = false
+    /// 3.97 (game screen mini guide): the stream's quality, shown with its other measured tags under its name.
+    var tags: String? = nil
+    /// 3.97: which programmes are this game; the rest are dulled and marked "not this game".
+    var gameKey: Matcher.GameKey? = nil
 
     static func == (a: Self, b: Self) -> Bool {
         a.channel.id == b.channel.id && a.playing == b.playing && a.start == b.start && a.now == b.now
             && a.timelineWidth == b.timelineWidth && a.guideCount == b.guideCount && a.favorite == b.favorite
+            && a.tags == b.tags && a.gameKey?.game.id == b.gameKey?.game.id
     }
 
     var body: some View {
+        let _ = backdrop
         let end = start.addingTimeInterval(TVGuide.span)
         let programmes = Array((model.guide[channel.epgID] ?? []).overlapping(start, end))
         // 3.89: channels packed with tiny short clips (e.g. 24/7 music videos, 3–15 min each) collapse into one clean
@@ -997,7 +1013,9 @@ struct TVGuideRow: View, Equatable {
                         Image(systemName: "heart.fill").font(.system(size: 15)).foregroundStyle(Theme.accent)
                     }
                 }
-                // No resolution / frame rate / sound tags here: the now-playing bar shows them.
+                // No resolution / frame rate / sound tags here (the now-playing bar shows them), except on the game
+                // screen, where they're how you pick a stream (3.97).
+                if let tags { streamTags(tags) }
             }
         }
         .padding(.horizontal, 10)
@@ -1006,6 +1024,22 @@ struct TVGuideRow: View, Equatable {
         .background(RoundedRectangle(cornerRadius: 10).fill(focused ? Theme.text : Theme.card))
         // What's playing: an orange outline on its channel and the show on now (2.21, like Android; no speaker icon).
         .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(playing ? Theme.accent : .clear, lineWidth: 3))
+    }
+
+    private func streamTags(_ badge: String) -> some View {
+        let quality = badge.isEmpty ? model.measuredQuality[channel.id] : badge
+        let fps = model.measuredFrameRate[channel.id] ?? 0
+        let plain = focused ? Theme.soft : Theme.raised
+        let plainText = focused ? Theme.bg : Theme.soft
+        return HStack(spacing: 6) {
+            if let quality, !quality.isEmpty {
+                TVBadge(text: quality, fill: quality == "4K" ? Theme.accent : plain, color: quality == "4K" ? Theme.onAccent : plainText)
+            }
+            if let range = model.measuredHDR[channel.id] { TVBadge(text: range, fill: plain, color: plainText) }
+            if fps > 0 { TVBadge(text: PlaybackController.fpsLabel(fps), fill: plain, color: plainText) }
+            if let sound = model.measuredAudio[channel.id] { TVBadge(text: sound, fill: plain, color: plainText) }
+        }
+        .fixedSize()
     }
 
     /// 3.89: One full-width readable card for short-clip channels (e.g. 24/7 music videos) showing Now + Next.
@@ -1057,13 +1091,16 @@ struct TVGuideRow: View, Equatable {
         let s = max(p.start, start)
         let e = min(p.end, start.addingTimeInterval(TVGuide.span))
         let width = max(e.timeIntervalSince(s) * perSecond - TVGuide.gap / 2, 0)
-        let isNow = p.start <= now && p.end > now
+        let onNow = p.start <= now && p.end > now
+        // 3.97: on the game screen, shows that aren't this game never pop out as live.
+        let other = gameKey.map { !Matcher.isGame(p.title, $0) } ?? false
+        let isNow = onNow && !other
         // The row you're on lights what's on at the left edge of the window (now, or later once scrubbed, 2.91).
         let at = max(now, start)
         let isAt = p.start <= at && p.end > at
         let lit = focused && isAt
         let colourHex = GuideColour.fillHex(title: p.title, channel: channel, games: model.games)
-        let timing = GuideColour.Timing(p, now: now)
+        let timing: GuideColour.Timing = other && onNow ? .upcoming : GuideColour.Timing(p, now: now)
         let sub = lit ? Color(hex: 0x4A4F5C) : timing.detail
         let elapsed = min(max(now.timeIntervalSince(s) * perSecond, 0), width)
         ZStack(alignment: .leading) {
@@ -1073,9 +1110,9 @@ struct TVGuideRow: View, Equatable {
             // Times on top, then the title over up to two lines (three on the row you're on).
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 12) {
-                    Text(lit ? "\(TVGuide.time(p.start)) – \(TVGuide.time(p.end))" : TVGuide.time(p.start))
+                    Text(lit ? "\(TVGuide.time(p.start)) – \(TVGuide.time(p.end))" : other ? "\(TVGuide.time(p.start)) · not this game" : TVGuide.time(p.start))
                     if lit {
-                        Text(isNow ? TVGuide.left(p.end.timeIntervalSince(now)) : TVGuide.until(p.start.timeIntervalSince(now)))
+                        Text(onNow ? TVGuide.left(p.end.timeIntervalSince(now)) : p.end <= now ? "ended" : TVGuide.until(p.start.timeIntervalSince(now)))
                     }
                 }
                 .font(.system(size: 16))

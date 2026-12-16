@@ -518,81 +518,6 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         return activeLeagues().filter { it.id in ids }
     }
 
-    // 3.95: ~30s live score delay buffer so scores don't spoil delayed streams.
-    private data class ScoreSnapshot(
-        val fetchedAt: Long,
-        val state: GameState,
-        val statusText: String,
-        val awayScore: String,
-        val homeScore: String,
-        val progress: Double,
-        val awayLinescores: List<String>,
-        val homeLinescores: List<String>
-    )
-
-    private val scoreHistory = HashMap<String, MutableList<ScoreSnapshot>>()
-    private var scoreDelayJob: Job? = null
-    private val scoreDelayMs = 30_000L
-
-    private fun recordAndDelay(list: List<Game>, now: Long = System.currentTimeMillis()): List<Game> {
-        for (g in list) {
-            if (g.state == GameState.UPCOMING) continue
-            val snap = ScoreSnapshot(
-                now, g.state, g.statusText, g.away.score, g.home.score, g.progress,
-                g.away.linescores, g.home.linescores
-            )
-            val hist = scoreHistory.getOrPut(g.id) { mutableListOf() }
-            val last = hist.lastOrNull()
-            if (last == null || last.state != snap.state || last.statusText != snap.statusText ||
-                last.awayScore != snap.awayScore || last.homeScore != snap.homeScore
-            ) {
-                hist += snap
-            }
-            val cutoff = now - 5 * 60_000L
-            val baseline = hist.lastOrNull { now - it.fetchedAt >= scoreDelayMs } ?: hist.firstOrNull()
-            hist.removeAll { it.fetchedAt < cutoff && it.fetchedAt != baseline?.fetchedAt }
-        }
-        if (!settings.scoreDelay) {
-            scoreDelayJob?.cancel()
-            return list
-        }
-        var nextRelease: Long? = null
-        val delayed = list.map { g ->
-            if (g.state == GameState.UPCOMING) return@map g
-            val hist = scoreHistory[g.id]
-            if (hist.isNullOrEmpty()) return@map g
-            val mature = hist.lastOrNull { now - it.fetchedAt >= scoreDelayMs }
-            val newest = hist.last()
-            if (now - newest.fetchedAt < scoreDelayMs) {
-                val wait = scoreDelayMs - (now - newest.fetchedAt) + 300L
-                nextRelease = minOf(nextRelease ?: wait, wait)
-            }
-            val chosen = mature ?: hist.first()
-            g.copy(
-                state = chosen.state,
-                statusText = chosen.statusText,
-                away = g.away.copy(score = chosen.awayScore, linescores = chosen.awayLinescores),
-                home = g.home.copy(score = chosen.homeScore, linescores = chosen.homeLinescores),
-                progress = chosen.progress
-            )
-        }
-        scoreDelayJob?.cancel()
-        nextRelease?.let { wait ->
-            scoreDelayJob = viewModelScope.launch {
-                delay(maxOf(500L, wait))
-                refreshScoreDelay()
-            }
-        }
-        return delayed
-    }
-
-    fun refreshScoreDelay() {
-        val updated = recordAndDelay(allGames)
-        allGames = updated
-        updateGames(visible(updated) + games.filter { it.id.startsWith("guide-") })
-        checkClutch(updated)
-    }
-
     /** Watching one stream (full screen or the mini player), not multiview, with Clutch Alert on. */
     private val clutchWanted: Boolean
         get() = settings.clutchAlert && !multiview && (nowPlaying != null || pinned != null) && !isDemo
@@ -609,6 +534,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         }
         val current = clutch
         if (current != null) {
+            if (isWatchingGame(current, watching)) { dismissClutch(); return }
             val updated = list.firstOrNull { it.id == current.id }
             if (updated != null) {
                 if (Clutch.isClose(updated)) clutch = updated else dismissClutch()
@@ -627,6 +553,31 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         clutch = found
     }
 
+    /** 3.98: true when `watching` is already a stream of game `g` (so its Clutch Alert has nothing left to offer). */
+    private fun isWatchingGame(g: Game, watching: NowPlaying): Boolean =
+        watching.gameTitle == g.title || matches[g.id].orEmpty().any { it.channel.id == watching.channel.id }
+
+    /** 3.98: the banner clears as soon as you're on that game, however you got there. */
+    private fun clearClutchIfWatching() {
+        val g = clutch ?: return
+        val watching = nowPlaying ?: pinned ?: return
+        if (isWatchingGame(g, watching)) dismissClutch()
+    }
+
+    /**
+     * 3.98 (Sunny): Back in TV full screen with the banner showing leaves full screen and opens that game's feed
+     * screen (game screen / mini guide); the stream you were on carries on in the mini player. OK switches instead.
+     */
+    fun showClutchGame() {
+        val g = clutch ?: return
+        dismissClutch()
+        closePlayer()
+        tab = Tab.HOME
+        homeSelection = HomeSelection.OfLeague(g.league.id)
+        homeDay = 0
+        openGame(g.id)
+    }
+
     /** Behind full screen the scores aren't fetched (2.67): only the watched leagues are, for Clutch Alert. */
     private suspend fun clutchScores() {
         if (!clutchWanted) return
@@ -634,7 +585,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         if (leagues.isEmpty()) return
         val (list, _) = runCatching { Espn.schedule(leagues) }.getOrNull() ?: return
         // Fresh scores for the banner; the full list catches up when full screen closes.
-        checkClutch(recordAndDelay(list))
+        checkClutch(list)
     }
 
     fun dismissClutch() { clutch = null; clutchDismissSelected = false; clutchClear?.cancel() }
@@ -879,7 +830,6 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         homeDay = 0; dayGames = emptyMap(); dayLoading = false
         gapTried.clear()
         clutch = null; clutchShown.clear()
-        scoreHistory.clear(); scoreDelayJob?.cancel()
     }
 
     // MARK: Loading
@@ -1040,8 +990,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         failedScheduleLeagues = res.failedLeagues
         val keptCached = allGames.filter { it.league.id in res.failedLeagues && !it.id.startsWith("guide-") }
         val merged = (res.games + keptCached).sortedBy { it.start ?: Long.MAX_VALUE }
-        val delayed = recordAndDelay(merged)
-        allGames = delayed
+        allGames = merged
         if (res.logos.isNotEmpty()) leagueLogos = leagueLogos + res.logos
 
         val today = Espn.sportsDay()
@@ -1063,13 +1012,13 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         }
 
         // Nothing changed since last minute (same games, same states, only scores ticking): just update the cards.
-        val signature = delayed.joinToString("|") { it.id + it.state.name } + "|" + res.failedLeagues.sorted().joinToString(",")
+        val signature = merged.joinToString("|") { it.id + it.state.name } + "|" + res.failedLeagues.sorted().joinToString(",")
         val unchanged = signature == scheduleSignature && matches.isNotEmpty()
         scheduleSignature = signature
         // Guide-built events (pickleball or guide-fallback sports) stay put until rematch rebuilds them.
-        updateGames(visible(delayed) + games.filter { it.id.startsWith("guide-") })
+        updateGames(visible(merged) + games.filter { it.id.startsWith("guide-") })
         if (!unchanged) rematch()
-        if (res.games.isNotEmpty()) checkClutch(delayed)
+        if (res.games.isNotEmpty()) checkClutch(merged)
     }
 
     /**
@@ -1530,6 +1479,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         recent.add(channel.id)
         pinned = NowPlaying(channel, gameTitle, lineup.ifEmpty { listOf(channel) })
         noteWatching(pinned!!)
+        clearClutchIfWatching()
         startStream(pinned!!)
     }
 
@@ -1549,6 +1499,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         fullScreenFrom = from
         val item = NowPlaying(channel, gameTitle, lineup.ifEmpty { listOf(channel) })
         nowPlaying = item
+        clearClutchIfWatching()
         noteWatching(item)
         startStream(item)
     }

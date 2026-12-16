@@ -11,3 +11,4 @@ crashlogs/
 build-ios/
 build-mac/
 build-mac.log
+build-packages/

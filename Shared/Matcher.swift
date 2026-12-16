@@ -190,6 +190,13 @@ enum Matcher {
         return false
     }
 
+    /// 3.97: whether a guide programme's title is this game (both teams, or the event's name), for the game screen's
+    /// mini guide. Same as Android's `Matcher.isGame`.
+    static func isGame(_ title: String, _ key: GameKey) -> Bool {
+        let t = tokens(title)
+        return matches(t, Set(t), key)
+    }
+
     // MARK: Broadcasters
 
     /// Words that mark a channel looping shows or films ("Apple TV+ Series 10", "Prime Video Movies", "Netflix 24/7"):
@@ -634,7 +641,8 @@ enum Matcher {
             byEPG[c.channel.epgID, default: []].append(c.channel.id)
         }
 
-        let byKey = Dictionary(uniqueKeysWithValues: keys.map { ($0.game.id, $0) })
+        // 3.98: the same game can appear twice in the list; uniqueKeysWithValues crashed on that. Last one wins, as on Android (`associateBy`).
+        let byKey = Dictionary(keys.map { ($0.game.id, $0) }, uniquingKeysWith: { _, new in new })
         var claimedChannel: [Int: [GameKey]] = [:]
         for (gid, cids) in nameHits {
             guard let gk = byKey[gid] else { continue }

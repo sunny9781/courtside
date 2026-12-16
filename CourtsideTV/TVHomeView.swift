@@ -944,8 +944,10 @@ struct TVCardButtonStyle: ButtonStyle {
         let configuration: ButtonStyleConfiguration
         let vertical: CGFloat
         @Environment(\.isFocused) private var focused
+        @Environment(\.backdropActive) private var backdrop   // 3.96: redraw when the transparent player turns on/off
 
         var body: some View {
+            let _ = backdrop
             configuration.label
                 .padding(.horizontal, 20)
                 .padding(.vertical, vertical)

@@ -3,10 +3,10 @@ import SwiftUI
 /// Settings, laid out like the Mac: sections down the left, the selected section on the right.
 struct TVSettingsView: View {
     @EnvironmentObject var model: AppModel
+    @Environment(\.backdropActive) private var backdrop   // 3.96: redraw panels when the transparent player turns on/off
     @EnvironmentObject var nav: TVNav
     @AppStorage(Prefs.clutchAlert) private var clutchAlert = true
     @AppStorage(Prefs.clutchLeagues) private var clutchLeaguesRaw = "nba,nfl"
-    @AppStorage(Prefs.scoreDelay) private var scoreDelay = true
     /// 3.64: the parental PIN question showing, if any.
     @State private var pinStep: PinStep?
     @AppStorage(Prefs.backdropBrowse) private var backdropBrowse = true
@@ -33,8 +33,10 @@ struct TVSettingsView: View {
     /// Updates open in What's new (the newest starts open).
     @State private var openReleases: Set<String> = Set(Changelog.forThisApp.prefix(1).map(\.id))
 
+    @ObservedObject private var sourceCheck = SourceCheck.shared
+
     enum Section: String, CaseIterable, Identifiable {
-        /// How streams play: background player, score delay, multiview, frame rate, buffer.
+        /// How streams play: background player, multiview, frame rate, buffer.
         case playback = "Playback"
         /// 3.95: Clutch Alert master toggle and per-sport / per-league selection.
         case clutch = "Clutch Alert"
@@ -61,6 +63,7 @@ struct TVSettingsView: View {
     }
 
     var body: some View {
+        let _ = backdrop
         HStack(alignment: .top, spacing: TVLayout.playerGap - 24) {
             // Built like the left column on Home and the EPG (same list, spacing and insets), so the three screens
             // line up when you switch tabs. 3.77: its own view with 250ms settle delay so fast scrolling never
@@ -237,9 +240,6 @@ struct TVSettingsView: View {
                 toggle("Background player",
                        detail: "On: Transparent player. Off: Corner player. Hold Play/Pause in full screen to switch to the other mode.",
                        Binding(get: { backdropBrowse }, set: { backdropBrowse = $0; if model.pinned != nil { model.backdropSession = $0 } }))
-                toggle("Delay live scores (30s)",
-                       detail: "Holds live score updates for about 30 seconds so scores don't spoil delayed streams.",
-                       Binding(get: { scoreDelay }, set: { scoreDelay = $0; model.refreshScoreDelay() }))
             }
             settingsPanel("Multiview") {
                 toggle("Multiview",
@@ -274,6 +274,23 @@ struct TVSettingsView: View {
                        value: "\(bufferMs / 1000) s") {
                     bufferMs = next(after: bufferMs, in: [1000, 2000, 3000, 5000])
                 }
+            }
+            // 3.99: tests each score source with the VPN off and on.
+            settingsPanel("Score sources") {
+                action("Test score sources (VPN off)", detail: "Turn your VPN off, then run this. Tests ESPN, its backup address and the official NBA, NHL and MLB feeds.",
+                       value: sourceCheck.running == "off" ? "Testing…" : nil) { Task { await sourceCheck.run(vpn: "off") } }
+                action("Test score sources (VPN on)", detail: "Turn your VPN on, then run this. Results sit side by side below.",
+                       value: sourceCheck.running == "on" ? "Testing…" : nil) { Task { await sourceCheck.run(vpn: "on") } }
+                ForEach(SourceCheck.sources) { src in
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(src.title).font(.system(size: 24, weight: .semibold)).foregroundStyle(Theme.text)
+                        Text("VPN off: \(SourceCheck.line(sourceCheck.result(src.id, vpn: "off")))").font(.system(size: 20)).foregroundStyle(Theme.soft)
+                        Text("VPN on: \(SourceCheck.line(sourceCheck.result(src.id, vpn: "on")))").font(.system(size: 20)).foregroundStyle(Theme.soft)
+                    }
+                    .padding(.horizontal, 22).padding(.vertical, 6)
+                }
+                Text("There is no official NFL source: if ESPN is blocked, NFL games come from the saved schedule or the TV guide.")
+                    .font(.system(size: 19)).foregroundStyle(Theme.muted).padding(.horizontal, 22)
             }
 
         case .clutch:
@@ -522,8 +539,10 @@ struct TVTipPanelStyle: ButtonStyle {
     private struct Panel: View {
         let configuration: ButtonStyleConfiguration
         @Environment(\.isFocused) private var focused
+        @Environment(\.backdropActive) private var backdrop   // 3.96: redraw when the transparent player turns on/off
 
         var body: some View {
+            let _ = backdrop
             let fill = Theme.backdropActive ? (focused ? Color.white.opacity(0.08) : Color.clear) : (focused ? Theme.raised : Theme.card)
             let stroke = focused ? Theme.accent : (Theme.backdropActive ? Color.white.opacity(0.24) : Color.clear)
             configuration.label

@@ -235,10 +235,6 @@ private fun PlaybackSettings(model: AppModel) {
     Group("Playback", footer = "Picking a channel opens it in the mini player first; tapping it again goes full screen. USA and Canada streams are tried first when switching. More buffer means fewer stalls but a longer delay behind live (takes effect the next time the app opens).") {
         Toggle("Switch to the next stream when one stalls", s.autoSwitch) { s.autoSwitch = it }
         Divider()
-        Toggle("Delay live scores (30s)", s.scoreDelay, detail = "Holds live score updates for about 30 seconds so scores don't spoil delayed streams.") {
-            s.scoreDelay = it; model.refreshScoreDelay()
-        }
-        Divider()
         // 3.40: multiview on phones and tablets.
         Toggle("Multiview (hold a game or channel: Watch alongside)", s.multiview) { s.multiview = it }
         Divider()
@@ -325,6 +321,18 @@ private fun GeneralSection(model: AppModel) {
         if (logOpen) Column(Modifier.padding(horizontal = 14.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             if (ConnLog.entries.isEmpty()) Label("Nothing yet.", size = 12.sp, color = Theme.muted)
             for (line in ConnLog.entries) Label(line, size = 12.sp, color = Theme.soft, maxLines = 3)
+        }
+    }
+    val srcRunning = SourceCheck.running
+    Group("Score sources", footer = "Turn your VPN off or on, then tap the matching test. Shows whether ESPN, its backup address, the official NBA / NHL / MLB feeds and the saved schedule work. There is no official NFL source.") {
+        Line("Test with VPN off", value = if (srcRunning == "off") "Testing…" else null, color = Theme.accent,
+            onClick = { scope.launch { SourceCheck.run(context, "off") } })
+        Divider()
+        Line("Test with VPN on", value = if (srcRunning == "on") "Testing…" else null, color = Theme.accent,
+            onClick = { scope.launch { SourceCheck.run(context, "on") } })
+        for (src in SourceCheck.sources) {
+            Divider()
+            Line(src.title, detail = "VPN off: ${SourceCheck.text(src.id, "off")}\nVPN on: ${SourceCheck.text(src.id, "on")}")
         }
     }
     val crash = remember { runCatching { java.io.File(context.filesDir, "crash-last.txt").readText() }.getOrNull() }

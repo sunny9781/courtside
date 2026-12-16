@@ -110,83 +110,6 @@ final class AppModel: ObservableObject {
         return League.active.filter { ids.contains($0.id) }
     }
 
-    // MARK: 30s live score delay (3.95)
-
-    private struct ScoreSnapshot {
-        let fetchedAt: Date
-        let state: Game.State
-        let statusText: String
-        let awayScore: String
-        let homeScore: String
-        let progress: Double
-        let awayLinescores: [String]
-        let homeLinescores: [String]
-    }
-
-    private var scoreHistory: [String: [ScoreSnapshot]] = [:]
-    private var scoreDelayTask: Task<Void, Never>?
-    private static let scoreDelaySeconds: TimeInterval = 30
-
-    private func recordAndDelay(_ list: [Game], now: Date = Date()) -> [Game] {
-        for g in list where g.state != .upcoming {
-            let snap = ScoreSnapshot(
-                fetchedAt: now, state: g.state, statusText: g.statusText,
-                awayScore: g.away.score, homeScore: g.home.score, progress: g.progress,
-                awayLinescores: g.away.linescores, homeLinescores: g.home.linescores
-            )
-            var hist = scoreHistory[g.id] ?? []
-            if let last = hist.last, last.state == snap.state, last.statusText == snap.statusText,
-               last.awayScore == snap.awayScore, last.homeScore == snap.homeScore {
-                // Unchanged score; keep existing timestamps so it ages toward 30s cleanly.
-            } else {
-                hist.append(snap)
-            }
-            let cutoff = now.addingTimeInterval(-5 * 60)
-            let baseline = hist.last(where: { now.timeIntervalSince($0.fetchedAt) >= Self.scoreDelaySeconds }) ?? hist.first
-            scoreHistory[g.id] = hist.filter { $0.fetchedAt >= cutoff || $0.fetchedAt == baseline?.fetchedAt }
-        }
-        guard UserDefaults.standard.bool(forKey: Prefs.scoreDelay) else {
-            scoreDelayTask?.cancel()
-            return list
-        }
-        var nextRelease: TimeInterval?
-        let delayed = list.map { g -> Game in
-            guard g.state != .upcoming, let hist = scoreHistory[g.id], !hist.isEmpty else { return g }
-            let mature = hist.last(where: { now.timeIntervalSince($0.fetchedAt) >= Self.scoreDelaySeconds })
-            if let newest = hist.last, now.timeIntervalSince(newest.fetchedAt) < Self.scoreDelaySeconds {
-                let wait = Self.scoreDelaySeconds - now.timeIntervalSince(newest.fetchedAt) + 0.3
-                nextRelease = min(nextRelease ?? wait, wait)
-            }
-            guard let chosen = mature ?? hist.first else { return g }
-            let away = Team(name: g.away.name, nickname: g.away.nickname, shortName: g.away.shortName,
-                            location: g.away.location, abbr: g.away.abbr, score: chosen.awayScore,
-                            logo: g.away.logo, record: g.away.record, linescores: chosen.awayLinescores)
-            let home = Team(name: g.home.name, nickname: g.home.nickname, shortName: g.home.shortName,
-                            location: g.home.location, abbr: g.home.abbr, score: chosen.homeScore,
-                            logo: g.home.logo, record: g.home.record, linescores: chosen.homeLinescores)
-            return Game(id: g.id, league: g.league, start: g.start, state: chosen.state, statusText: chosen.statusText,
-                        away: away, home: home, broadcasters: g.broadcasters, progress: chosen.progress,
-                        isEvent: g.isEvent, eventTitle: g.eventTitle, eventDetail: g.eventDetail,
-                        venue: g.venue, isChannel: g.isChannel)
-        }
-        scoreDelayTask?.cancel()
-        if let wait = nextRelease {
-            scoreDelayTask = Task { [weak self] in
-                try? await Task.sleep(for: .seconds(max(0.5, wait)))
-                guard !Task.isCancelled, let self else { return }
-                self.refreshScoreDelay()
-            }
-        }
-        return delayed
-    }
-
-    func refreshScoreDelay() {
-        let updated = recordAndDelay(allGames)
-        allGames = updated
-        games = Self.visible(updated) + games.filter { $0.id.hasPrefix("guide-") }
-        checkClutch(updated)
-    }
-
     /// Watching one stream (full screen or the mini player), not multiview, with Clutch Alert on.
     private var clutchWanted: Bool {
         UserDefaults.standard.bool(forKey: Prefs.clutchAlert) && !Multiview.shared.active &&
@@ -202,6 +125,7 @@ final class AppModel: ObservableObject {
         }
         // Keep an already-shown banner's score/clock fresh, or clear it once the game ends / stops being close.
         if let current = clutch {
+            if isWatching(current, watching) { dismissClutch(); return }
             if let updated = list.first(where: { $0.id == current.id }) {
                 if Clutch.isClose(updated) { clutch = updated } else { dismissClutch() }
             }
@@ -220,12 +144,31 @@ final class AppModel: ObservableObject {
         clutch = found
     }
 
+    /// 3.98: true when `watching` is already a stream of game `g` (so its Clutch Alert has nothing left to offer).
+    private func isWatching(_ g: Game, _ watching: NowPlaying) -> Bool {
+        watching.gameTitle == g.title || (matches[g.id] ?? []).contains { $0.channel.id == watching.channel.id }
+    }
+
+    /// 3.98: the banner clears as soon as you're on that game, however you got there (not only on the next score update).
+    private func clearClutchIfWatching() {
+        guard let g = clutch, let watching = nowPlaying ?? pinned, isWatching(g, watching) else { return }
+        dismissClutch()
+    }
+
+    /// 3.98 (Sunny): Back on Apple TV full screen with the banner showing leaves full screen and hands back that game,
+    /// so the screen can open its feed (game screen). nil = no banner.
+    func takeClutchForBack() -> Game? {
+        guard let g = clutch else { return nil }
+        dismissClutch()
+        return g
+    }
+
     /// Behind full screen the scores aren't fetched (2.67): only the watched leagues are, for Clutch Alert.
     private func clutchScores() async {
         guard clutchWanted else { return }
         let leagues = clutchLeagues
         guard !leagues.isEmpty, let list = try? await ScheduleClient().games(for: leagues) else { return }
-        checkClutch(recordAndDelay(list))
+        checkClutch(list)
     }
 
     func dismissClutch() {
@@ -255,7 +198,7 @@ final class AppModel: ObservableObject {
     @Published var isLoading = false
     @Published var errorMessage: String?
     @Published var lastRefresh: Date?
-    @Published var nowPlaying: NowPlaying? { didSet { streamsChanged(); noteWatching(); fullScreenChanged() } }
+    @Published var nowPlaying: NowPlaying? { didSet { streamsChanged(); noteWatching(); fullScreenChanged(); clearClutchIfWatching() } }
 
     /// Full screen on one stream (not multiview): the app stays quiet behind the player (2.67, Sunny): no scores,
     /// no connection count, guide clocks paused, so the pages behind it don't redraw.
@@ -272,7 +215,7 @@ final class AppModel: ObservableObject {
         }
     }
     /// What the pinned player at the top is playing (iPhone/iPad and Mac). Nil hides it.
-    @Published var pinned: NowPlaying? { didSet { if pinned == nil { backdropSession = false }; streamsChanged(); noteWatching() } }
+    @Published var pinned: NowPlaying? { didSet { if pinned == nil { backdropSession = false }; streamsChanged(); noteWatching(); clearClutchIfWatching() } }
     /// 3.74: true when the current pinned stream is in transparent full-screen browse mode (rather than the corner player).
     @Published var backdropSession = false
     /// Streams watched before the current one, most recent first (2.4): the full-screen info shows them along the
@@ -630,8 +573,6 @@ final class AppModel: ObservableObject {
         fetchedLeagues = []
         clutch = nil
         clutchShown = []
-        scoreHistory = [:]
-        scoreDelayTask?.cancel()
         measuredAudio = [:]
         measuredHDR = [:]
     }
@@ -1001,7 +942,7 @@ final class AppModel: ObservableObject {
         let succeeded = Set(fetching.map(\.id)).subtracting(result.failedLeagues)
         let keptCached = allGames.filter { result.failedLeagues.contains($0.league.id) && !$0.id.hasPrefix("guide-") }
         let merged = (result.games + keptCached).sorted { ($0.start ?? .distantFuture) < ($1.start ?? .distantFuture) }
-        allGames = recordAndDelay(merged)
+        allGames = merged
         fetchedLeagues.formUnion(succeeded)
         failedScheduleLeagues = result.failedLeagues
         // Guide-built events (pickleball or guide-fallback sports) stay put until rematch rebuilds them.
@@ -1095,8 +1036,7 @@ final class AppModel: ObservableObject {
         if !result.games.isEmpty {
             let freshIDs = Set(result.games.map(\.id))
             let kept = allGames.filter { (!succeeded.contains($0.league.id) || result.failedLeagues.contains($0.league.id)) && !freshIDs.contains($0.id) }
-            let delayedFresh = recordAndDelay(result.games)
-            allGames = (kept + delayedFresh).sorted { ($0.start ?? .distantFuture) < ($1.start ?? .distantFuture) }
+            allGames = (kept + result.games).sorted { ($0.start ?? .distantFuture) < ($1.start ?? .distantFuture) }
             games = Self.visible(allGames) + games.filter { $0.id.hasPrefix("guide-") }
             let todayKey = ScheduleClient.dayAfter(0)
             let toSave = result.games
@@ -1110,7 +1050,7 @@ final class AppModel: ObservableObject {
         }
         if !result.games.isEmpty || !result.failedLeagues.isEmpty {
             await rematch()
-            if !result.games.isEmpty { checkClutch(recordAndDelay(result.games)) }
+            if !result.games.isEmpty { checkClutch(result.games) }
         }
     }
 

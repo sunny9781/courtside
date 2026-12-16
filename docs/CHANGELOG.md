@@ -36,6 +36,14 @@ number (#13 shipped as 3.56, #12 as 3.54 + 3.55, #14 as 3.58, #18 as 3.64).
 
 ## Releases
 
+- **3.99** · 2026-12-16 · mac, tv, ios, android · Score sources test in Settings (VPN off/on)
+
+- *(build tooling, no app change)* · 2026-12-15 · Local Apple TV, iPhone and Mac builds share one Swift packages
+  folder (`build-packages/`) instead of a 6.4 GB copy each
+
+- **3.98** · 2026-12-15 · mac, tv, ios, android · Clutch Alert Back button, no more score delay & a matching crash fix
+- **3.97** · 2026-12-15 · mac, tv, ios, android · Game screen is now a mini guide
+- **3.96** · 2026-12-15 · tv · Score panels turn see-through straight away with the transparent player
 - **3.95** · 2026-12-14 · mac, tv, ios, android · Clutch Alert Settings tab, 30s live score delay & Top Shelf VPN fallbacks
 - **3.94** · 2026-12-14 · mac, tv, ios, android · Game cards first (VPN fallbacks) & smarter 4K stream filtering
 - **3.93** · 2026-12-14 · tv, android · Fixed time bar on Live TV guide

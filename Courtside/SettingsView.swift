@@ -10,7 +10,6 @@ struct SettingsView: View {
     @AppStorage(Prefs.autoSwitch) private var autoSwitch = false
     @AppStorage(Prefs.clutchAlert) private var clutchAlert = true
     @AppStorage(Prefs.clutchLeagues) private var clutchLeaguesRaw = "nba,nfl"
-    @AppStorage(Prefs.scoreDelay) private var scoreDelay = true
     /// 3.64: the parental PIN question showing, if any.
     @State private var pinStep: PinStep?
     @AppStorage(Prefs.statsOverlay) private var statsOverlay = false
@@ -251,8 +250,6 @@ struct SettingsView: View {
                     .frame(width: 260)
                 }
                 toggle("Switch to the next stream when one stalls (USA and Canada first)", $autoSwitch)
-                toggle("Delay live scores (30s) so scores don't spoil delayed streams",
-                       Binding(get: { scoreDelay }, set: { scoreDelay = $0; model.refreshScoreDelay() }))
                 toggle("Mini player previews (Live TV and game screens)", $guidePreview)
                 toggle("Playback stats on the player (incoming speed, buffer, stalls, dropped frames)", $statsOverlay)
                 engineNote
@@ -342,6 +339,7 @@ struct SettingsView: View {
                 }
             }
             ConnectionLogPanel()
+            ScoreSourcesPanel()
             AppVersionPanel()
 
         case .tips:
@@ -664,6 +662,44 @@ struct ConnectionLogPanel: View {
                         .font(.system(size: 12).monospacedDigit())
                         .foregroundStyle(Theme.soft)
                         .textSelection(.enabled)
+                }
+            }
+        }
+        .padding(24)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 16).fill(Theme.card))
+    }
+}
+
+/// 3.99: tests each score source (ESPN, its backup address, official NBA / NHL / MLB, the saved schedule) with the
+/// VPN off and on, to see what works and what doesn't.
+struct ScoreSourcesPanel: View {
+    @ObservedObject private var check = SourceCheck.shared
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Score sources")
+                    .font(Theme.display(18))
+                    .foregroundStyle(Theme.text)
+                Text("Turn your VPN off or on, then press the matching test. There is no official NFL source: if ESPN is blocked, NFL games come from the saved schedule or the TV guide.")
+                    .font(.system(size: 12))
+                    .foregroundStyle(Theme.muted)
+            }
+            HStack {
+                Button(check.running == "off" ? "Testing…" : "Test with VPN off") { Task { await check.run(vpn: "off") } }
+                    .buttonStyle(GhostButtonStyle())
+                Button(check.running == "on" ? "Testing…" : "Test with VPN on") { Task { await check.run(vpn: "on") } }
+                    .buttonStyle(GhostButtonStyle())
+            }
+            .disabled(check.running != nil)
+            ForEach(SourceCheck.sources) { src in
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(src.title).font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.text)
+                    Text("VPN off: \(SourceCheck.line(check.result(src.id, vpn: "off")))")
+                        .font(.system(size: 12).monospacedDigit()).foregroundStyle(Theme.soft)
+                    Text("VPN on: \(SourceCheck.line(check.result(src.id, vpn: "on")))")
+                        .font(.system(size: 12).monospacedDigit()).foregroundStyle(Theme.soft)
                 }
             }
         }

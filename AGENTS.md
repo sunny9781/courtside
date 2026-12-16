@@ -155,8 +155,10 @@ Merging to `main` is a release. Each app has its own path:
    finishes, download the `.aab` into `shortcuts/` (replacing the previous `.aab` there) so the owner has it ready.
    It fails if the Play bundle contains `REQUEST_INSTALL_PACKAGES` or a VPN service.
 5. **Apple TV / iPhone:** no store. The owner runs the "Update Apple TV and iPhone" shortcut on their Mac
-   (`shortcuts/` → `scripts/device-install.sh`), which builds from `main` and installs with free signing. Clean up
-   local `build-tv`, `build-mac`, and `build-ios` caches after any local `xcodebuild` check.
+   (`shortcuts/` → `scripts/device-install.sh`), which builds from `main` and installs with free signing. All local builds (tv, ios, mac,
+   tv-screens) share one Swift packages folder, `build-packages/` (`-clonedSourcePackagesDirPath`, git-ignored,
+   ~6.4 GB), so VLCKit/FFmpegKit are stored once. Clean up local `build-tv`, `build-mac`, and `build-ios` caches after
+   any local `xcodebuild` check; keep `build-packages/` (deleting it means a one-time 6 GB re-download).
 6. **Handoff docs:** keep `Shared/Changelog.swift`, `docs/CHANGELOG.md`, `docs/DECISIONS.md`, `NOTES.md`, `AGENTS.md`,
    `GEMINI.md` (must stay an exact copy of `AGENTS.md`), and `CLAUDE.md` in sync.
 7. Secrets live only in GitHub Actions secrets (Android keystore + password, Play upload keystore + password, a
@@ -202,10 +204,16 @@ conflict in it (a typo there once broke the Mac build).
   default `nba,nfl`, independent of favourite sports) behind full screen (the normal score poll stays off there, 2.67).
   Keep `Clutch.isClose` thresholds identical on Kotlin and Swift. It stays on screen with live score updates until
   watched, dismissed (`✕` / Right + Select on TV full screen), or no longer close, and auto-hides after 10 s on Settings.
-- Background player, Live score delay & Settings (3.71–3.95): `Background player` is On by default (Transparent browse
-  mode; Off = Corner mini player). `Delay live scores (30s)` is On by default in Playback (`scoreDelay`). Settings tabs
+  3.98: on TV full screen OK switches to the alert's game and Back opens that game's screen (`takeClutchForBack` /
+  `showClutchGame`); the banner also clears the moment you are already watching that game.
+- Background player & Settings (3.71–3.98): `Background player` is On by default (Transparent browse
+  mode; Off = Corner mini player). The 30s live score delay was removed in 3.98 (no setting, no delay logic; the old
+  `scoreDelay` pref is deleted at launch). Settings tabs
   are `Playback → Clutch Alert → Hidden → Tips → Account → Changelog`; `Changelog` is capped at the 25 most recent
   updates for the current device.
+- Apple TV see-through redraw (3.96): `Theme.backdropActive` is a plain static SwiftUI can't watch, so panels drawn
+  before it flipped stayed dark until focus moved. `TVShell` now also sets `.environment(\.backdropActive, …)`; any TV
+  view painting `Theme.card`/`raised`/`backdropActive` must read `@Environment(\.backdropActive)` (see `TVCardButtonStyle`).
 - Live TV, matching & Apple TV polish (3.89–3.94): `TVGuideHeader` / `GuideHeader` time bar stays pinned at top while
   scrolling (3.93); dense short-clip EPG channels collapse to one Now & Next card (3.89); `Matcher.isRaptorsNetwork`
   only promotes 4K on Raptors **home** games (3.91); `Matcher` filters out broadcaster/4K channels already claimed by
@@ -213,6 +221,9 @@ conflict in it (a typo there once broke the Mac build).
   official NBA/NHL/MLB and TV-guide fallbacks when ESPN is blocked by a VPN (3.94); Apple TV `scenePhase == .background`
   stops active/pinned live streams and calls `DisplayMatcher.reset()` so waking overnight never leaves a black
   backdrop (3.90).
+- Game screen mini guide (3.97): game screens draw their streams with the Live TV timeline rows (Android `GuideRow`
+  with `tags`/`isGame`; Apple `TVGuideRow`, `IOSGameGuideRow`, Mac `GameStreamLine`). Window and "is this the game"
+  rules are `Guide.gameWindowStart` / `GameGuide.windowStart` and `Matcher.isGame`; keep Kotlin and Swift in step.
 - Owner workflow & communication: reply in plain, simple English (no code jargon) with a short time breakdown at the
   end of each completed task; auto-run git commits/merges (`--no-ff`)/pushes and CI checks without prompting.
 - Commit messages: start with the version and a plain summary, e.g. `3.62: Arena Night on Mac; ...`.
