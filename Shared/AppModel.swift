@@ -1115,12 +1115,13 @@ final class AppModel: ObservableObject {
         var allMatches = result.matches
 
         // Sports with no schedule feed, or whose schedule failed with no cached games: events from the TV guide (3.94).
-        let scheduledLeagues = Set(gs.map(\.league.id))
         var guideGames: [Game] = []
-        for league in League.active where league.path.isEmpty || (failedScheduleLeagues.contains(league.id) && !scheduledLeagues.contains(league.id)) {
+        // 3.100: the guide is now an extra source for every sport, next to ESPN, the league feeds and the saved schedule.
+        for league in League.active where !(league.isEvent && !league.path.isEmpty) {   // fights, tennis, racing, golf keep their own feeds
+            let leagueGames = gs.filter { $0.league.id == league.id }
             let found = await Task.detached(priority: .utility) {
                 Matcher.guideEvents(league: league, words: [league.name.lowercased()] + Array(league.keywords), channels: idx, guide: gd,
-                                    measured: measured, now: now)
+                                    measured: measured, now: now, scheduled: leagueGames)
             }.value
             guideGames += found.games
             allMatches.merge(found.matches) { _, new in new }

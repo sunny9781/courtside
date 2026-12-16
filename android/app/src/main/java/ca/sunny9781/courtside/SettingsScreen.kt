@@ -252,7 +252,7 @@ private fun PlaybackSection(model: AppModel) {
             s.bufferMs = list[(list.indexOf(s.bufferMs) + 1) % list.size]
         }
         ConnectionLog()
-        ScoreSources()
+        if (!BuildConfig.PLAY) ScoreSources()   // 3.100: Courtside only, not TipoffTV
         LastCrash()
     }
 }

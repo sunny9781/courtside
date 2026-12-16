@@ -1159,14 +1159,14 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         val active = activeLeagues().map { it.id }.toSet()
         val (found, guideGames) = withContext(background) {
             val scheduled = g.filter { !it.id.startsWith("guide-") }
-            val scheduledLeagues = scheduled.map { it.league.id }.toSet()
             val m = Matcher.matchAll(scheduled, ch, gd, measured, rec, now, extras).toMutableMap()
             // Sports with no schedule feed, or whose schedule failed with no cached games: events from the TV guide (3.94).
             val extra = mutableListOf<Game>()
             for (league in League.all) {
                 if (league.id !in active) continue
-                if (league.path.isNotEmpty() && !(league.id in failedScheduleLeagues && league.id !in scheduledLeagues)) continue
-                val (gs, ms) = Matcher.guideEvents(league, ch, gd, measured, now)
+                // 3.100: the guide is an extra source for every sport; fights, tennis, racing and golf keep their own feeds.
+                if (league.isEvent && league.path.isNotEmpty()) continue
+                val (gs, ms) = Matcher.guideEvents(league, ch, gd, measured, now, scheduled.filter { it.league.id == league.id })
                 extra += gs
                 m.putAll(ms)
             }

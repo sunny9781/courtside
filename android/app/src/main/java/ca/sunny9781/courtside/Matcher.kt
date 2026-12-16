@@ -828,15 +828,44 @@ object Matcher {
 
     private fun rank(label: String) = when (label) { "4K" -> 4; "1080p" -> 3; "720p", "HD" -> 2; else -> 1 }
 
+    /** "Packers at Bears", "Celtics vs. Raptors", "Rangers @ Bruins": a guide title that names two sides. */
+    fun looksLikeMatchup(lower: String): Boolean =
+        listOf(" vs ", " vs. ", " v ", " at ", " @ ", " versus ").any { lower.contains(it) }
+
+    /**
+     * True when a guide title is a game the schedule already has: both teams named, or one team named and the start
+     * within an hour of the scheduled one. Team names are tried as full name, nickname, short name, city, abbreviation.
+     */
+    fun duplicatesScheduled(lower: String, start: Long, games: List<Game>): Boolean {
+        val hay = " " + lower.map { if (it.isLetterOrDigit()) it else ' ' }.joinToString("") + " "
+        fun named(t: Team): Boolean = listOf(t.name, t.nickname, t.shortName, t.location, t.abbr).any { raw ->
+            val w = raw.lowercase().filter { it.isLetterOrDigit() || it == ' ' }
+            w.length >= 3 && hay.contains(" $w ")
+        }
+        for (g in games) {
+            if (g.isEvent) continue
+            val a = named(g.away); val h = named(g.home)
+            if (a && h) return true
+            val gs = g.start
+            if ((a || h) && gs != null && kotlin.math.abs(gs - start) <= 3600_000L) return true
+        }
+        return false
+    }
+
     /**
      * Sports with no schedule feed (pickleball): events built from what the guide says is on now or in the next six
      * hours (anything on a channel named for the sport, or titled with its words anywhere), with the channels showing
      * them as the streams. The sport's own channels follow as entries of their own, after the events.
      */
     fun guideEvents(league: League, channels: List<Indexed>, guide: Map<String, List<Programme>>,
-                    measured: Map<Int, String>, now: Long): Pair<List<Game>, Map<String, List<StreamMatch>>> {
+                    measured: Map<Int, String>, now: Long,
+                    scheduled: List<Game> = emptyList()): Pair<List<Game>, Map<String, List<StreamMatch>>> {
+        // 3.100: for a sport that has a schedule feed (NFL, NBA…) the guide is an extra source, not the only one: only
+        // titles that name two sides ("A at B", "A vs B") become cards, a game that ESPN or the league feed already lists
+        // isn't added a second time, and the sport's channels aren't listed as cards.
+        val hasFeed = league.path.isNotEmpty()
         data class Found(val title: String, val start: Long, val end: Long, val channels: MutableList<Indexed>)
-        val words = league.keywords + league.name.lowercase()
+        val words = if (hasFeed) setOf(league.name.lowercase()) else league.keywords + league.name.lowercase()
         val sportName = league.name.lowercase()
         val own = channels.filter { it.channel.name.lowercase().contains(sportName) }
         val ownIds = own.map { it.channel.id }.toSet()
@@ -855,6 +884,7 @@ object Matcher {
             for (p in (guide[c.channel.epgId] ?: continue).overlapping(now, until)) {
                 val lower = p.title.lowercase()
                 if (p.words.none { it in words } && !lower.contains(sportName)) continue
+                if (hasFeed && (!looksLikeMatchup(lower) || duplicatesScheduled(lower, p.start, scheduled))) continue
                 val key = lower.filter { it.isLetterOrDigit() } + "-" + (p.start / 900_000L)
                 found.getOrPut(key) { Found(p.title, p.start, p.end, mutableListOf()) }.channels.add(c)
             }
@@ -875,7 +905,7 @@ object Matcher {
             matches[id] = f.channels.map { streamFor(it, "In the guide") }.sortedByDescending { it.qualityRank }
         }
         games.sortBy { it.start ?: Long.MAX_VALUE }
-        for (c in own.sortedBy { it.channel.name }) {
+        for (c in (if (hasFeed) emptyList() else own).sortedBy { it.channel.name }) {
             val id = "guide-${league.id}-ch-${c.channel.id}"
             val current = guide[c.channel.epgId]?.on(now)
             games.add(Game(id, league, null, GameState.UPCOMING, "Channel", Team.none, Team.none, emptyList(),
