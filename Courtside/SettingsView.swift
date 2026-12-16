@@ -10,7 +10,6 @@ struct SettingsView: View {
     @AppStorage(Prefs.autoSwitch) private var autoSwitch = false
     @AppStorage(Prefs.clutchAlert) private var clutchAlert = true
     @AppStorage(Prefs.clutchLeagues) private var clutchLeaguesRaw = "nba,nfl"
-    @AppStorage(Prefs.scoreDelay) private var scoreDelay = true
     /// 3.64: the parental PIN question showing, if any.
     @State private var pinStep: PinStep?
     @AppStorage(Prefs.statsOverlay) private var statsOverlay = false
@@ -251,8 +250,6 @@ struct SettingsView: View {
                     .frame(width: 260)
                 }
                 toggle("Switch to the next stream when one stalls (USA and Canada first)", $autoSwitch)
-                toggle("Delay live scores (30s) so scores don't spoil delayed streams",
-                       Binding(get: { scoreDelay }, set: { scoreDelay = $0; model.refreshScoreDelay() }))
                 toggle("Mini player previews (Live TV and game screens)", $guidePreview)
                 toggle("Playback stats on the player (incoming speed, buffer, stalls, dropped frames)", $statsOverlay)
                 engineNote

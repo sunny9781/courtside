@@ -58,8 +58,6 @@ class Settings(context: Context) {
      */
     var clutchAlert by Flag("clutchAlert", true)
     var clutchLeagues by Words("clutchLeagues", "nba,nfl")
-    /** 3.95 (Sunny): hold live score updates for ~30s so scores don't spoil delayed streams. */
-    var scoreDelay by Flag("scoreDelay", true)
     /** 3.64 (Sunny): the parental PIN that turning Adult content on asks for. Empty = the default, 0000. */
     private var parentalPinSaved by Words("parentalPin")
     var parentalPin: String
@@ -81,6 +79,8 @@ class Settings(context: Context) {
     var refreshHours by Number("refreshHours", 6)
 
     init {
+        // 3.98: the 30s live score delay setting is gone; drop the saved choice.
+        if (p.contains("scoreDelay")) p.edit().remove("scoreDelay").apply()
         // The refresh default went back to 6 hours: move anyone on the 12-hour default over, once.
         if (!p.getBoolean("refreshHours6", false)) {
             if (p.getInt("refreshHours", 6) == 12) refreshHours = 6

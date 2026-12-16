@@ -7,7 +7,6 @@ struct TVSettingsView: View {
     @EnvironmentObject var nav: TVNav
     @AppStorage(Prefs.clutchAlert) private var clutchAlert = true
     @AppStorage(Prefs.clutchLeagues) private var clutchLeaguesRaw = "nba,nfl"
-    @AppStorage(Prefs.scoreDelay) private var scoreDelay = true
     /// 3.64: the parental PIN question showing, if any.
     @State private var pinStep: PinStep?
     @AppStorage(Prefs.backdropBrowse) private var backdropBrowse = true
@@ -35,7 +34,7 @@ struct TVSettingsView: View {
     @State private var openReleases: Set<String> = Set(Changelog.forThisApp.prefix(1).map(\.id))
 
     enum Section: String, CaseIterable, Identifiable {
-        /// How streams play: background player, score delay, multiview, frame rate, buffer.
+        /// How streams play: background player, multiview, frame rate, buffer.
         case playback = "Playback"
         /// 3.95: Clutch Alert master toggle and per-sport / per-league selection.
         case clutch = "Clutch Alert"
@@ -239,9 +238,6 @@ struct TVSettingsView: View {
                 toggle("Background player",
                        detail: "On: Transparent player. Off: Corner player. Hold Play/Pause in full screen to switch to the other mode.",
                        Binding(get: { backdropBrowse }, set: { backdropBrowse = $0; if model.pinned != nil { model.backdropSession = $0 } }))
-                toggle("Delay live scores (30s)",
-                       detail: "Holds live score updates for about 30 seconds so scores don't spoil delayed streams.",
-                       Binding(get: { scoreDelay }, set: { scoreDelay = $0; model.refreshScoreDelay() }))
             }
             settingsPanel("Multiview") {
                 toggle("Multiview",

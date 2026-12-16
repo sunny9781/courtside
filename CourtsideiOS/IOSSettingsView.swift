@@ -5,7 +5,6 @@ struct IOSSettingsView: View {
     @AppStorage(Prefs.autoSwitch) private var autoSwitch = false
     @AppStorage(Prefs.clutchAlert) private var clutchAlert = true
     @AppStorage(Prefs.clutchLeagues) private var clutchLeaguesRaw = "nba,nfl"
-    @AppStorage(Prefs.scoreDelay) private var scoreDelay = true
     /// 3.64: the parental PIN question showing, if any.
     @State private var pinStep: PinStep?
     @AppStorage(Prefs.statsOverlay) private var statsOverlay = false
@@ -114,7 +113,6 @@ struct IOSSettingsView: View {
                 if section == .playback {
                 Section {
                     Toggle("Switch to the next stream when one stalls", isOn: $autoSwitch)
-                    Toggle("Delay live scores (30s)", isOn: Binding(get: { scoreDelay }, set: { scoreDelay = $0; model.refreshScoreDelay() }))
                     Toggle("Playback stats on screen", isOn: $statsOverlay)
                     Toggle("Watch alongside (multiview)", isOn: $multiview)
                     if UserDefaults.standard.bool(forKey: CastManager.disabledKey) {

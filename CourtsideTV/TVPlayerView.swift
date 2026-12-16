@@ -12,6 +12,7 @@ import CoreMedia
 /// A stream that fails, stops, or buffers for 10 seconds switches to the next one (USA and Canada first).
 struct TVPlayerView: View {
     @EnvironmentObject var model: AppModel
+    @EnvironmentObject var nav: TVNav
     @AppStorage(Prefs.bufferMs) private var bufferMs = 2000
     @AppStorage(Prefs.autoSwitch) private var autoSwitch = false
     @AppStorage(Prefs.matchFrameRate) private var matchFrameRate = true
@@ -130,6 +131,13 @@ struct TVPlayerView: View {
             if showDetails {
                 detailsTask?.cancel()
                 withAnimation(.easeOut(duration: 0.2)) { showDetails = false }
+            } else if let g = model.takeClutchForBack() {
+                // 3.98 (Sunny): Back with the Clutch Alert showing opens that game's feed screen (the stream you
+                // were on carries on in the mini player); OK is what switches to it.
+                model.closePlayer()
+                nav.tab = .home
+                nav.homeSelection = .league(g.league.id)
+                nav.homePath = [g.id]
             } else {
                 model.closePlayer()
             }

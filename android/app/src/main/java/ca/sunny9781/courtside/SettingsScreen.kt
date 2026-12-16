@@ -31,7 +31,7 @@ import java.text.DateFormat
 import java.util.Date
 
 private enum class Section(val title: String, val icon: ImageVector) {
-    /** How streams play: background player, score delay, multiview, frame rate, format, buffer. */
+    /** How streams play: background player, multiview, frame rate, format, buffer. */
     PLAYBACK("Playback", Icons.Filled.PlayCircle),
     /** 3.95: Clutch Alert master toggle and per-sport / per-league selection. */
     CLUTCH("Clutch Alert", Icons.Filled.Whatshot),
@@ -232,8 +232,6 @@ private fun PlaybackSection(model: AppModel) {
     SettingsPanel("Viewing", isTop = true) {
         Toggle("Background player", "On: Transparent player. Off: Corner player. Hold Back in full screen to switch to the other mode.",
             s.backdropBrowse) { s.backdropBrowse = it; if (model.pinned != null) model.backdropSession = it }
-        Toggle("Delay live scores (30s)", "Holds live score updates for about 30 seconds so scores don't spoil delayed streams.",
-            s.scoreDelay) { s.scoreDelay = it; model.refreshScoreDelay() }
     }
     SettingsPanel("Multiview") {
         Toggle("Multiview", "Hold select on a stream or a score card and choose Watch alongside to watch two at once, then Add stream for up to four. Each needs a free connection.",

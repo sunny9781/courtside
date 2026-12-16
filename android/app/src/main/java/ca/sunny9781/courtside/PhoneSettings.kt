@@ -235,10 +235,6 @@ private fun PlaybackSettings(model: AppModel) {
     Group("Playback", footer = "Picking a channel opens it in the mini player first; tapping it again goes full screen. USA and Canada streams are tried first when switching. More buffer means fewer stalls but a longer delay behind live (takes effect the next time the app opens).") {
         Toggle("Switch to the next stream when one stalls", s.autoSwitch) { s.autoSwitch = it }
         Divider()
-        Toggle("Delay live scores (30s)", s.scoreDelay, detail = "Holds live score updates for about 30 seconds so scores don't spoil delayed streams.") {
-            s.scoreDelay = it; model.refreshScoreDelay()
-        }
-        Divider()
         // 3.40: multiview on phones and tablets.
         Toggle("Multiview (hold a game or channel: Watch alongside)", s.multiview) { s.multiview = it }
         Divider()
