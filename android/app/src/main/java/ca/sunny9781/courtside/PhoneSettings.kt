@@ -324,7 +324,7 @@ private fun GeneralSection(model: AppModel) {
         }
     }
     val srcRunning = SourceCheck.running
-    Group("Score sources", footer = "Turn your VPN off or on, then tap the matching test. Shows whether ESPN, its backup address, the official NBA / NHL / MLB feeds and the saved schedule work. There is no official NFL source.") {
+    if (!BuildConfig.PLAY) Group("Score sources", footer = "Turn your VPN off or on, then tap the matching test. Shows whether ESPN, its backup address, the official NBA / NHL / MLB feeds and the saved schedule work. There is no official NFL source.") {
         Line("Test with VPN off", value = if (srcRunning == "off") "Testing…" else null, color = Theme.accent,
             onClick = { scope.launch { SourceCheck.run(context, "off") } })
         Divider()

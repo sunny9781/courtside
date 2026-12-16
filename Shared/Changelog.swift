@@ -75,6 +75,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.100", date: "2026-12-16", time: "17:00", title: "TV guide as an extra game source", changes: [
+            Change(text: "Sports now also looks in your TV guide for games, not only when ESPN fails. A guide listing like \"Packers at Bears\" shows up as a game card with its channels, so NFL still appears when ESPN is blocked. A game that ESPN or the league feed already lists is not shown twice, and ESPN still supplies the scores.", apps: everywhere),
+        ], titleApps: everywhere),
         Release(version: "3.99", date: "2026-12-16", time: "16:00", title: "Score sources test in Settings", changes: [
             Change(text: "New Score sources panel (Apple TV: Settings › Playback; iPhone/iPad and Android phone: General; Mac and Android TV: General / Video & Diagnostics): press Test with VPN off or Test with VPN on to check ESPN, its backup address, the official NBA, NHL and MLB feeds and the saved schedule, and see which work with the VPN off and on side by side.", apps: everywhere),
         ], titleApps: everywhere),

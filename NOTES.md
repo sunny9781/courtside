@@ -25,6 +25,12 @@ Read this at the start of a session. Keep it short and current.
 
 ## 3.70–3.95 Transparent browse, Settings reorg, Apple TV speed/HDR, EPG, Clutch & Resilient Schedules (2026-12-10 to 2026-12-14)
 ## 3.70–3.96 Transparent browse, Settings reorg, Apple TV speed/HDR, EPG, Clutch & Resilient Schedules (2026-12-10 to 2026-12-15)
+- **3.100 (Sunny 2026-12-16):** the TV guide is a permanent extra game source on Sports, all apps (`Matcher.guideEvents` with
+  `scheduled:`; Swift `AppModel.rematch`, Kotlin `AppModel.rematch`). For sports with a schedule feed (not fights/tennis/racing/golf)
+  only guide titles that name two sides ("A at B", "A vs B", "@") become cards, and only if the title has the league name
+  (NFL etc.; not the loose keywords like "college"). A card is dropped if a scheduled game already has both teams in the
+  title, or one team and a start within an hour. Sport channel cards are not added for these. Not device-tested.
+  Score sources panel is hidden in TipoffTV (Android `play` flavor); Courtside only. (Apple apps are all Courtside.)
 - **3.99 (Sunny 2026-12-16):** Settings › Score sources panel on every app (`Shared/SourceCheck.swift`, android `SourceCheck.kt`):
   Test with VPN off / on probes ESPN, ESPN backup host, NBA/NHL/MLB official feeds and the saved schedule, results kept
   side by side in memory (not saved across restarts). Apple TV: Settings › Playback; Mac/Android TV: General; phones: General.
