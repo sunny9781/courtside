@@ -210,6 +210,7 @@ struct TVShell: View {
                     .ignoresSafeArea()
             }
             shell
+                .environment(\.backdropActive, backdrop)
                 .opacity(model.nowPlaying == nil && !multiview.active && vod.playing == nil ? 1 : 0)
                 .disabled(model.nowPlaying != nil || multiview.active || vod.playing != nil)
             if vod.playing != nil {

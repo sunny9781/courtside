@@ -68,7 +68,8 @@ Details and code pointers are in `NOTES.md`.
   Playback: On = Transparent, Off = Corner). In full screen on TV, press Back → Transparent backdrop; press-hold Back
   (Android) / press-hold Play-Pause (Apple TV) → Corner mini player; press Play/Pause to return to full screen.
   Transparent mode renders outline-only cards and Settings panels (including Tips), a readable side menu, and a fully
-  transparent bottom now-playing bar (3.84–3.85).
+  transparent bottom now-playing bar (3.84–3.85). On Apple TV these views must read `@Environment(\.backdropActive)`
+  so they turn see-through the moment the transparent player starts (3.96).
 - **Corner mini player** (when Background player is Off) on TVs, at the top on the Mac; iPhone/Android phone pin it
   above the tabs.
 - **Channel click opens mini/background player first** (3.70+): removed the "full screen when you pick a channel"

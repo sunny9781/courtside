@@ -927,6 +927,7 @@ struct TVGuideHeader: View {
 struct TVGuideRow: View, Equatable {
     @EnvironmentObject var model: AppModel
     @Environment(\.isFocused) private var focused
+    @Environment(\.backdropActive) private var backdrop   // 3.96: redraw when the transparent player turns on/off
     let channel: Channel
     var playing = false
     let start: Date
@@ -943,6 +944,7 @@ struct TVGuideRow: View, Equatable {
     }
 
     var body: some View {
+        let _ = backdrop
         let end = start.addingTimeInterval(TVGuide.span)
         let programmes = Array((model.guide[channel.epgID] ?? []).overlapping(start, end))
         // 3.89: channels packed with tiny short clips (e.g. 24/7 music videos, 3–15 min each) collapse into one clean
