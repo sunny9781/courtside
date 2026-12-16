@@ -35,7 +35,7 @@ struct IOSSettingsView: View {
 
     enum SettingsSection: String, CaseIterable, Identifiable {
         // The same sections as on the TVs.
-        case account = "Account", playback = "Playback", clutch = "Clutch Alert", general = "General", hidden = "Hidden", tips = "Tips", changelog = "Changelog"
+        case account = "Account", playback = "Playback", clutch = "Clutch Alert", general = "General", hidden = "Hidden", tips = "Tips", scores = "Score sources", changelog = "Changelog"
         var id: String { rawValue }
         var symbol: String {
             switch self {
@@ -45,6 +45,7 @@ struct IOSSettingsView: View {
             case .general: return "slider.horizontal.3"
             case .hidden: return "eye.slash"
             case .tips: return "lightbulb"
+            case .scores: return "network"
             case .changelog: return "sparkles"
             }
         }
@@ -309,8 +310,11 @@ struct IOSSettingsView: View {
                     Text("Your provider's films and series, in two tabs of their own (only when your account has them). The lists are kept for a day.")
                 }
                 IOSConnectionLogSection()
-                IOSScoreSourcesSection()
 
+                }
+
+                if section == .scores {
+                    IOSScoreSourcesSection()
                 }
 
                 if section == .tips {
@@ -701,11 +705,14 @@ struct IOSScoreSourcesSection: View {
                 .disabled(check.running != nil)
             Button(check.running == "on" ? "Testing…" : "Test with VPN on") { Task { await check.run(vpn: "on") } }
                 .disabled(check.running != nil)
-            ForEach(SourceCheck.sources) { src in
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(src.title)
-                    Text("VPN off: \(SourceCheck.line(check.result(src.id, vpn: "off")))").font(.caption.monospacedDigit()).foregroundStyle(.secondary)
-                    Text("VPN on: \(SourceCheck.line(check.result(src.id, vpn: "on")))").font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+            ForEach(SourceCheck.groups) { group in
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(group.title)
+                    HStack(alignment: .top, spacing: 12) {
+                        Text("VPN off: \(check.summary(group, vpn: "off"))").frame(maxWidth: .infinity, alignment: .leading)
+                        Text("VPN on: \(check.summary(group, vpn: "on"))").frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
                 }
             }
         } header: {

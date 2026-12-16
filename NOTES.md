@@ -25,9 +25,11 @@ Read this at the start of a session. Keep it short and current.
 
 ## 3.70–3.95 Transparent browse, Settings reorg, Apple TV speed/HDR, EPG, Clutch & Resilient Schedules (2026-12-10 to 2026-12-14)
 ## 3.70–3.96 Transparent browse, Settings reorg, Apple TV speed/HDR, EPG, Clutch & Resilient Schedules (2026-12-10 to 2026-12-15)
+- **3.100 (Sunny 2026-12-16):** Score sources moved to its own Settings tab on every app (after Tips); rows grouped
+  (ESPN main+backup / NBA+NHL+MLB official / saved schedule) with VPN off and on side by side (`SourceCheck.groups`).
 - **3.99 (Sunny 2026-12-16):** Settings › Score sources panel on every app (`Shared/SourceCheck.swift`, android `SourceCheck.kt`):
   Test with VPN off / on probes ESPN, ESPN backup host, NBA/NHL/MLB official feeds and the saved schedule, results kept
-  side by side in memory (not saved across restarts). Apple TV: Settings › Playback; Mac/Android TV: General; phones: General.
+  side by side in memory (not saved across restarts). (Since 3.100 it is its own tab.)
   Keep its URLs in step with `ScheduleClient`/`BroadcastSources` if the fallback sources change.
 - **3.98 (Sunny 2026-12-15):** Removed the 30s live score delay completely (setting, `recordAndDelay`/`refreshScoreDelay`
   and score history on Apple and Android; saved `scoreDelay` pref deleted at launch). Clutch Alert on TV full screen:
