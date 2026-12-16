@@ -600,7 +600,7 @@ fun PhoneGame(model: AppModel, gameId: String) {
     fun tap(m: StreamMatch) {
         model.pick(m.channel, game.title, lineup, from = "game")
     }
-    // 3.96 (Sunny): the streams as a mini Live TV guide, from the half hour before tip-off; drag sideways to move it.
+    // 3.97 (Sunny): the streams as a mini Live TV guide, from the half hour before tip-off; drag sideways to move it.
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(model.pageCovered) {
         if (model.pageCovered) return@LaunchedEffect

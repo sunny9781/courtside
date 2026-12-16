@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// A game: the mini player pinned at the top, the score, then every stream (4K, PPV for fights, then by country),
-/// as a mini Live TV guide from the half hour before tip-off (3.96; drag sideways to move it along).
+/// as a mini Live TV guide from the half hour before tip-off (3.97; drag sideways to move it along).
 /// Tap a stream to play it in the mini player; tap it again, double-tap the player, or turn the phone sideways
 /// for full screen.
 struct IOSGameView: View {
@@ -12,7 +12,7 @@ struct IOSGameView: View {
     @AppStorage(Prefs.showForeignStreams) private var showForeign = false
     @State private var search = ""
     @State private var folded: Set<String> = []
-    /// 3.96: the mini guide: how far it's moved on (half hours), the width its timeline has, and a sideways drag.
+    /// 3.97: the mini guide: how far it's moved on (half hours), the width its timeline has, and a sideways drag.
     @State private var shift = 0
     @State private var area: CGFloat = 200
     @State private var dragFrom: Int?

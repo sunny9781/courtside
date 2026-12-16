@@ -1563,7 +1563,7 @@ fun GameScreen(model: AppModel, gameId: String) {
     // Back from full screen: focus goes back to the stream you were watching.
     AfterFullScreen(model, "game") { rows.focus("s:${model.lastPlayedChannelId}") }
 
-    // 3.96: the mini guide's clock (a minute at a time, stopped behind full screen, like Live TV) and its window.
+    // 3.97: the mini guide's clock (a minute at a time, stopped behind full screen, like Live TV) and its window.
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(model.pageCovered) {
         if (model.pageCovered) return@LaunchedEffect
@@ -1601,7 +1601,7 @@ fun GameScreen(model: AppModel, gameId: String) {
                 }
             }
         }
-        // 3.96 (Sunny): the channels in that category as a mini Live TV guide: each stream's programmes by time from the
+        // 3.97 (Sunny): the channels in that category as a mini Live TV guide: each stream's programmes by time from the
         // half hour before tip-off (the game in its sport colour, other shows dulled), its quality tags under its name.
         // Right moves the guide on half an hour at a time, Left moves it back (then on to the categories).
         Box(Modifier.weight(1f).fillMaxHeight()) { BehindPlayerBar(model) {

@@ -190,7 +190,7 @@ enum Matcher {
         return false
     }
 
-    /// 3.96: whether a guide programme's title is this game (both teams, or the event's name), for the game screen's
+    /// 3.97: whether a guide programme's title is this game (both teams, or the event's name), for the game screen's
     /// mini guide. Same as Android's `Matcher.isGame`.
     static func isGame(_ title: String, _ key: GameKey) -> Bool {
         let t = tokens(title)

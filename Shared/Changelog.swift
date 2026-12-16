@@ -75,7 +75,7 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
-        Release(version: "3.96", date: "2026-12-15", time: "21:50", title: "Game screen is now a mini guide", changes: [
+        Release(version: "3.97", date: "2026-12-15", time: "21:50", title: "Game screen is now a mini guide", changes: [
             Change(text: "A game's streams now show as a mini Live TV guide: each feed's shows by time from half an hour before tip-off, with the game in its sport colour so you can see which feeds really carry it.", apps: everywhere),
             Change(text: "Shows on a feed that aren't this game (pre-game shows, other programmes) are dimmed and marked \"not this game\", and the time bar is shaded from tip-off on.", apps: everywhere),
             Change(text: "Each stream's quality, frame rate and sound now sit under its name in the guide.", apps: everywhere),
@@ -83,6 +83,9 @@ enum Changelog {
             Change(text: "Drag sideways over the streams to move the game's guide along.", apps: [.ios, .android]),
             Change(text: "Use the arrows by the time bar to move the game's guide along.", apps: [.mac]),
         ], titleApps: everywhere),
+        Release(version: "3.96", date: "2026-12-15", time: "21:45", title: "Score panels turn see-through straight away with the transparent player", changes: [
+            Change(text: "Fixed Sports score panels (and Live TV rows and Settings panels) staying dark when the transparent player came on, until you moved over them.", apps: tv),
+        ]),
         Release(version: "3.95", date: "2026-12-14", time: "21:35", title: "Clutch Alert Settings tab, 30s live score delay & Top Shelf VPN fallbacks", changes: [
             Change(text: "Added a dedicated Clutch Alert tab in Settings so you can turn each sport (or individual leagues like NBA, NCAA, NFL, NHL, MLB, Premier League) on or off independently of your favourite sports.", apps: everywhere),
             Change(text: "Added Delay live scores (30s) in Settings › Playback (On by default) so live score updates wait about 30 seconds instead of spoiling delayed streams.", apps: everywhere),

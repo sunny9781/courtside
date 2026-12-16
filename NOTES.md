@@ -7,7 +7,7 @@ Read this at the start of a session. Keep it short and current.
   `docs/DECISIONS.md` (settled product rules), `docs/CHANGELOG.md` (one line per release + merged PRs, newest first).
   When you add a Changelog.swift release, add its line to docs/CHANGELOG.md; when a rule changes, update DECISIONS.md.
 
-## 3.96 Game screen as a mini guide (all apps, Sunny 2026-12-16)
+## 3.97 Game screen as a mini guide (all apps, Sunny 2026-12-16)
 - Sunny asked to "standardize" the game feed screen with the Live TV guide; picked "full timeline, all apps" from a
   mockup (canvas https://claude.ai/artifact/D7cNmZ4FKPae2PKtvKKyZt). Categories (All, 4K, Canada, USA…, Foreign,
   Local and likely) stay on TVs/Mac; phones keep folding sections. Not device-tested.
@@ -24,6 +24,10 @@ Read this at the start of a session. Keep it short and current.
   scrubs back); phones drag sideways (half-hour steps); Mac arrows by the time bar. Max 12 steps, to the last guide entry.
 
 ## 3.70–3.95 Transparent browse, Settings reorg, Apple TV speed/HDR, EPG, Clutch & Resilient Schedules (2026-12-10 to 2026-12-14)
+## 3.70–3.96 Transparent browse, Settings reorg, Apple TV speed/HDR, EPG, Clutch & Resilient Schedules (2026-12-10 to 2026-12-15)
+- **Apple TV see-through redraw (3.96):** `Theme.backdropActive` is a plain static SwiftUI can't watch, so panels drawn
+  before it flipped stayed dark until focus moved. `TVShell` now also sets `.environment(\.backdropActive, …)`; any TV
+  view painting `Theme.card`/`raised`/`backdropActive` must read `@Environment(\.backdropActive)` (see `TVCardButtonStyle`).
 - **Clutch Alert tab, 30s live score delay & Top Shelf VPN fallbacks (3.95):** Added dedicated `Clutch Alert` Settings
   tab (`Playback → Clutch Alert → Hidden → Tips → Account → Changelog` on TV) backed by `Prefs.clutchLeagues` /
   `Settings.clutchLeagues` (default `"nba,nfl"`), with whole-sport (`All <Sport>`) and per-league toggles independent

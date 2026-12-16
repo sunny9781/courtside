@@ -7,7 +7,7 @@ struct GameDetailView: View {
     @Binding var search: String
     /// The category picked on the left ("All", 4K, USA…, Foreign, Local and likely), like the TVs' game screen.
     @State private var selected = "All"
-    /// 3.96: the mini guide: how far it's moved on past its start (half hours) and the width its timeline has.
+    /// 3.97: the mini guide: how far it's moved on past its start (half hours) and the width its timeline has.
     @State private var shift = 0
     @State private var area: CGFloat = 600
     let game: Game
@@ -111,7 +111,7 @@ struct GameDetailView: View {
     private var streamList: some View {
         // "All": each group's name above its streams (just a heading).
         let shown = selected == "All" ? groups : [(name: selected, streams: current)]
-        // 3.96 (Sunny): the streams as a mini Live TV guide, from the half hour before tip-off: the game in its sport
+        // 3.97 (Sunny): the streams as a mini Live TV guide, from the half hour before tip-off: the game in its sport
         // colour, other shows dulled, each stream's tags under its name. The arrows move it along half an hour.
         return TimelineView(QuietSchedule(paused: model.behindFullScreen)) { context in
             let now = context.date
@@ -179,7 +179,7 @@ struct GameDetailView: View {
     }
 }
 
-/// A stream on the game screen (3.96: as a mini Live TV guide row, like the TVs): logo, name and the stream's quality,
+/// A stream on the game screen (3.97: as a mini Live TV guide row, like the TVs): logo, name and the stream's quality,
 /// frame rate and sound, then its programmes by time, the game in its sport colour and other shows dulled. Click plays
 /// it in the mini player (again for full screen); double-click goes full screen.
 struct GameStreamLine: View {
@@ -295,7 +295,7 @@ struct GameStreamLine: View {
     }
 }
 
-/// 3.96: the time bar over the game screen's mini guide, shaded from tip-off on, with arrows to move it along.
+/// 3.97: the time bar over the game screen's mini guide, shaded from tip-off on, with arrows to move it along.
 struct GameGuideHeader: View {
     let title: String
     let start: Date

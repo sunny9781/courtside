@@ -206,6 +206,9 @@ conflict in it (a typo there once broke the Mac build).
   mode; Off = Corner mini player). `Delay live scores (30s)` is On by default in Playback (`scoreDelay`). Settings tabs
   are `Playback → Clutch Alert → Hidden → Tips → Account → Changelog`; `Changelog` is capped at the 25 most recent
   updates for the current device.
+- Apple TV see-through redraw (3.96): `Theme.backdropActive` is a plain static SwiftUI can't watch, so panels drawn
+  before it flipped stayed dark until focus moved. `TVShell` now also sets `.environment(\.backdropActive, …)`; any TV
+  view painting `Theme.card`/`raised`/`backdropActive` must read `@Environment(\.backdropActive)` (see `TVCardButtonStyle`).
 - Live TV, matching & Apple TV polish (3.89–3.94): `TVGuideHeader` / `GuideHeader` time bar stays pinned at top while
   scrolling (3.93); dense short-clip EPG channels collapse to one Now & Next card (3.89); `Matcher.isRaptorsNetwork`
   only promotes 4K on Raptors **home** games (3.91); `Matcher` filters out broadcaster/4K channels already claimed by
@@ -213,7 +216,7 @@ conflict in it (a typo there once broke the Mac build).
   official NBA/NHL/MLB and TV-guide fallbacks when ESPN is blocked by a VPN (3.94); Apple TV `scenePhase == .background`
   stops active/pinned live streams and calls `DisplayMatcher.reset()` so waking overnight never leaves a black
   backdrop (3.90).
-- Game screen mini guide (3.96): game screens draw their streams with the Live TV timeline rows (Android `GuideRow`
+- Game screen mini guide (3.97): game screens draw their streams with the Live TV timeline rows (Android `GuideRow`
   with `tags`/`isGame`; Apple `TVGuideRow`, `IOSGameGuideRow`, Mac `GameStreamLine`). Window and "is this the game"
   rules are `Guide.gameWindowStart` / `GameGuide.windowStart` and `Matcher.isGame`; keep Kotlin and Swift in step.
 - Owner workflow & communication: reply in plain, simple English (no code jargon) with a short time breakdown at the

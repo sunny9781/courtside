@@ -68,7 +68,8 @@ Details and code pointers are in `NOTES.md`.
   Playback: On = Transparent, Off = Corner). In full screen on TV, press Back → Transparent backdrop; press-hold Back
   (Android) / press-hold Play-Pause (Apple TV) → Corner mini player; press Play/Pause to return to full screen.
   Transparent mode renders outline-only cards and Settings panels (including Tips), a readable side menu, and a fully
-  transparent bottom now-playing bar (3.84–3.85).
+  transparent bottom now-playing bar (3.84–3.85). On Apple TV these views must read `@Environment(\.backdropActive)`
+  so they turn see-through the moment the transparent player starts (3.96).
 - **Corner mini player** (when Background player is Off) on TVs, at the top on the Mac; iPhone/Android phone pin it
   above the tabs.
 - **Channel click opens mini/background player first** (3.70+): removed the "full screen when you pick a channel"
@@ -114,7 +115,7 @@ Details and code pointers are in `NOTES.md`.
 
 ## Game screen and matching
 
-- **The game screen is a mini Live TV guide** (3.96, Sunny): the matched streams as timeline rows from the half hour
+- **The game screen is a mini Live TV guide** (3.97, Sunny): the matched streams as timeline rows from the half hour
   before tip-off, the game's own programmes in the sport colour and other shows dulled ("not this game"), quality
   tags under each channel name. Reason: one look across Live TV and games, and the guide shows which feeds really
   carry the game.

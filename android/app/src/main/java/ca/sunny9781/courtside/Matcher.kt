@@ -440,7 +440,7 @@ object Matcher {
         return false
     }
 
-    /** 3.96: whether a guide programme's title is this game (both teams, or the event's name), for the game screen's mini guide. */
+    /** 3.97: whether a guide programme's title is this game (both teams, or the event's name), for the game screen's mini guide. */
     fun isGame(title: String, key: GameKey): Boolean {
         val t = tokens(title)
         return matches(t, t.toHashSet(), key)

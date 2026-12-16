@@ -2,7 +2,7 @@ import SwiftUI
 
 /// A game as a mini EPG (like the Android TV app): its stream categories on the left ("All" first, then each
 /// section, Foreign, and Local), sitting on top of the player, and that category's channels on the right as a Live TV
-/// timeline from the half hour before tip-off (3.96: the game in its sport colour, other shows dulled, each stream's
+/// timeline from the half hour before tip-off (3.97: the game in its sport colour, other shows dulled, each stream's
 /// quality under its name; right/left move it along). Click a channel to play it in the player, again for full screen.
 struct TVGameView: View {
     @EnvironmentObject var model: AppModel
@@ -14,7 +14,7 @@ struct TVGameView: View {
     @State private var pendingCategory: Task<Void, Never>?
     @State private var waitingCategory: String?
     @FocusState private var focusedStream: Int?
-    /// 3.96: how far the mini guide is scrubbed past its start, in half hours (right +1, left -1, Back = 0).
+    /// 3.97: how far the mini guide is scrubbed past its start, in half hours (right +1, left -1, Back = 0).
     @State private var shift = 0
     @State private var timelineWidth: CGFloat = 900
     let gameID: String

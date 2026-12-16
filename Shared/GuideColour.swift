@@ -175,7 +175,7 @@ enum GuideColour {
 
 }
 
-/// 3.96 (Sunny): the game screen as a mini Live TV guide of the game's streams. Same rules as Android
+/// 3.97 (Sunny): the game screen as a mini Live TV guide of the game's streams. Same rules as Android
 /// (`Guide.gameWindowStart`, `rememberGameMarks` in Epg.kt).
 enum GameGuide {
     static let span: TimeInterval = 150 * 60

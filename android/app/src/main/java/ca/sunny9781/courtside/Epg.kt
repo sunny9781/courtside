@@ -744,7 +744,7 @@ internal object Guide {
     const val STEP = 30 * 60_000L
 
     /**
-     * 3.96: where a game screen's mini guide starts: the half hour before tip-off, so the pre-game and the game itself
+     * 3.97: where a game screen's mini guide starts: the half hour before tip-off, so the pre-game and the game itself
      * are in view; once the game has run past most of that window, an hour before now instead (like Live TV).
      */
     fun gameWindowStart(game: Game, now: Long): Long {
@@ -886,7 +886,7 @@ internal fun GuideHeader(title: String, start: Long, now: Long, scrubbed: Boolea
         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f).fillMaxHeight()) {
             val perMs = maxWidth.value / Guide.SPAN
             val day = Guide.dayIfNotToday(start, now)
-            // 3.96: the game screen's mini guide shades the time bar from tip-off on.
+            // 3.97: the game screen's mini guide shades the time bar from tip-off on.
             if (tipOff != null && tipOff < start + Guide.SPAN) {
                 val from = maxOf(tipOff, start)
                 Box(Modifier.offset(x = ((from - start) * perMs).dp).width(((start + Guide.SPAN - from) * perMs).dp).fillMaxHeight()
@@ -919,7 +919,7 @@ internal fun GuideRow(model: AppModel, channel: Channel, playing: Boolean, start
                       onLongClick: (() -> Unit)? = null, span: Long = Guide.SPAN, slideMs: (() -> Long)? = null,
                       tags: String? = null, isGame: ((Programme) -> Boolean)? = null,
                       onFocus: () -> Unit, onClick: () -> Unit) {
-    // 3.96 (game screen mini guide): tags = the stream's quality, shown with its other measured tags under the name;
+    // 3.97 (game screen mini guide): tags = the stream's quality, shown with its other measured tags under the name;
     // isGame = which programmes are this game: the rest are dulled and marked "not this game".
     // span: how much is laid out (more than shows when the phone's timeline slides it by slideMs, 2.91).
     val end = start + span
@@ -959,7 +959,7 @@ internal fun GuideRow(model: AppModel, channel: Channel, playing: Boolean, start
                             Icon(Icons.Filled.Favorite, null, tint = if (focused) Theme.bg else Theme.accent, modifier = Modifier.size(8.dp))
                     }
                     // No resolution / frame rate / sound tags here (the now-playing bar shows them), except on the game
-                    // screen, where they're how you pick a stream (3.96).
+                    // screen, where they're how you pick a stream (3.97).
                     if (tags != null) StreamTags(model, channel.id, tags, focused)
                 }
             }
@@ -1082,7 +1082,7 @@ internal fun GuideRow(model: AppModel, channel: Channel, playing: Boolean, start
     }
 }
 
-/** 3.96: a stream's quality, frame rate, sound and HDR tags in one small row (the game screen's mini guide). */
+/** 3.97: a stream's quality, frame rate, sound and HDR tags in one small row (the game screen's mini guide). */
 @Composable
 internal fun StreamTags(model: AppModel, channelId: Int, badge: String, focused: Boolean) {
     val quality = badge.takeIf { it.isNotEmpty() } ?: model.measuredQuality[channelId]
@@ -1102,7 +1102,7 @@ internal fun StreamTags(model: AppModel, channelId: Int, badge: String, focused:
 }
 
 /**
- * 3.96: which programmes on a game's streams are the game itself (Matcher.isGame), for the mini guide on its screen.
+ * 3.97: which programmes on a game's streams are the game itself (Matcher.isGame), for the mini guide on its screen.
  * Null (nothing dulled) when no stream's guide names the game in this window, e.g. a channel-type "game" like
  * RedZone, or a provider whose guide just says "NBA Basketball".
  */

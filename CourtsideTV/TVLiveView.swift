@@ -877,7 +877,7 @@ struct TVGuideHeader: View {
     let now: Date
     /// Scrubbed later than now (2.91): a "◀ Now" hint (Back), and the day before the first time when it's not today.
     var scrubbed = false
-    /// 3.96: the game screen's mini guide shades the time bar from tip-off on.
+    /// 3.97: the game screen's mini guide shades the time bar from tip-off on.
     var tipOff: Date? = nil
 
     var body: some View {
@@ -936,6 +936,7 @@ struct TVGuideHeader: View {
 struct TVGuideRow: View, Equatable {
     @EnvironmentObject var model: AppModel
     @Environment(\.isFocused) private var focused
+    @Environment(\.backdropActive) private var backdrop   // 3.96: redraw when the transparent player turns on/off
     let channel: Channel
     var playing = false
     let start: Date
@@ -945,9 +946,9 @@ struct TVGuideRow: View, Equatable {
     /// 3.77: included in Equatable so swiping through channels skips re-evaluating unfocused rows.
     var guideCount: Int = 0
     var favorite: Bool = false
-    /// 3.96 (game screen mini guide): the stream's quality, shown with its other measured tags under its name.
+    /// 3.97 (game screen mini guide): the stream's quality, shown with its other measured tags under its name.
     var tags: String? = nil
-    /// 3.96: which programmes are this game; the rest are dulled and marked "not this game".
+    /// 3.97: which programmes are this game; the rest are dulled and marked "not this game".
     var gameKey: Matcher.GameKey? = nil
 
     static func == (a: Self, b: Self) -> Bool {
@@ -957,6 +958,7 @@ struct TVGuideRow: View, Equatable {
     }
 
     var body: some View {
+        let _ = backdrop
         let end = start.addingTimeInterval(TVGuide.span)
         let programmes = Array((model.guide[channel.epgID] ?? []).overlapping(start, end))
         // 3.89: channels packed with tiny short clips (e.g. 24/7 music videos, 3–15 min each) collapse into one clean
@@ -1012,7 +1014,7 @@ struct TVGuideRow: View, Equatable {
                     }
                 }
                 // No resolution / frame rate / sound tags here (the now-playing bar shows them), except on the game
-                // screen, where they're how you pick a stream (3.96).
+                // screen, where they're how you pick a stream (3.97).
                 if let tags { streamTags(tags) }
             }
         }
@@ -1090,7 +1092,7 @@ struct TVGuideRow: View, Equatable {
         let e = min(p.end, start.addingTimeInterval(TVGuide.span))
         let width = max(e.timeIntervalSince(s) * perSecond - TVGuide.gap / 2, 0)
         let onNow = p.start <= now && p.end > now
-        // 3.96: on the game screen, shows that aren't this game never pop out as live.
+        // 3.97: on the game screen, shows that aren't this game never pop out as live.
         let other = gameKey.map { !Matcher.isGame(p.title, $0) } ?? false
         let isNow = onNow && !other
         // The row you're on lights what's on at the left edge of the window (now, or later once scrubbed, 2.91).

@@ -178,7 +178,7 @@ private struct IOSGuideStrip: View, Equatable {
     let width: CGFloat
     let perSecond: CGFloat
     let rowHeight: CGFloat
-    /// 3.96 (game screen mini guide): which programmes are this game; the rest are dulled and marked "not this game".
+    /// 3.97 (game screen mini guide): which programmes are this game; the rest are dulled and marked "not this game".
     var gameKey: Matcher.GameKey? = nil
 
     static func == (a: Self, b: Self) -> Bool {
@@ -211,7 +211,7 @@ private struct IOSGuideStrip: View, Equatable {
 
     private func cell(_ p: Programme, width: CGFloat, from: CGFloat) -> some View {
         let colour = GuideColour.fill(title: p.title, channel: channel, games: model.games)
-        // 3.96: on the game screen, shows that aren't this game never pop out as live.
+        // 3.97: on the game screen, shows that aren't this game never pop out as live.
         let other = gameKey.map { !Matcher.isGame(p.title, $0) } ?? false
         let raw = GuideColour.Timing(p, now: now)
         let timing: GuideColour.Timing = other && raw == .live ? .upcoming : raw
@@ -239,7 +239,7 @@ private struct IOSGuideStrip: View, Equatable {
     }
 }
 
-/// 3.96 (Sunny): the game screen as a mini Live TV guide. The time bar over its streams, shaded from tip-off on.
+/// 3.97 (Sunny): the game screen as a mini Live TV guide. The time bar over its streams, shaded from tip-off on.
 struct IOSGameGuideHeader: View {
     let title: String
     let start: Date
@@ -289,7 +289,7 @@ struct IOSGameGuideHeader: View {
     }
 }
 
-/// 3.96: one of a game's streams in its mini guide: logo, name and the stream's tags, then its programmes by time.
+/// 3.97: one of a game's streams in its mini guide: logo, name and the stream's tags, then its programmes by time.
 struct IOSGameGuideRow: View {
     @EnvironmentObject var model: AppModel
     static let channelWidth: CGFloat = 150
