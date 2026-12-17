@@ -103,7 +103,7 @@ private fun Toggle(title: String, on: Boolean, detail: String? = null, lock: Pre
 /** A Premium feature that's locked (3.110): its name, the short reason, a lock; tap to open the Premium panel. */
 @Composable
 private fun PremiumLine(title: String, lock: Premium.Feature, color: Color = Theme.text) {
-    Line(title, detail = lock.why, color = color, onClick = { Premium.open(lock) }) {
+    Line(title, detail = "Available with Premium. ${lock.why}", color = color, onClick = { Premium.open(lock) }) {
         Icon(Icons.Filled.Lock, "Premium", tint = Theme.accent, modifier = Modifier.size(18.dp))
     }
 }
@@ -197,6 +197,8 @@ private fun AccountSection(model: AppModel) {
     if (Premium.enforcing) Group("Premium", footer = if (Premium.owned) "Manage or cancel it in Google Play." else
         "Game feeds, multiview, several logins, folders, Clutch Alert and more.") {
         Line("${BuildConfig.APP_NAME} Premium", if (Premium.active) "On" else "Off", color = Theme.accent, onClick = { Premium.open() })
+        // Every Premium feature, each with its lock and reason (some, like feed indicators, have no switch elsewhere).
+        if (!Premium.active) for (f in Premium.Feature.values()) { Divider(); PremiumLine(f.title, f) }
     }
     removing?.let { acct -> androidx.compose.material3.AlertDialog(
         onDismissRequest = { removing = null },

@@ -158,6 +158,8 @@ private fun Account(model: AppModel) {
     if (Premium.enforcing) SettingsPanel("Premium") {
         Action("${BuildConfig.APP_NAME} Premium", if (Premium.owned) "On. Manage or cancel it in Google Play." else
             "Game feeds, multiview, several logins, folders, Clutch Alert and more.", value = if (Premium.active) "On" else "Off") { Premium.open() }
+        // Every Premium feature, each with its lock and reason (some, like feed indicators, have no switch elsewhere).
+        if (!Premium.active) for (f in Premium.Feature.values()) Action(f.title, null, lock = f) {}
     }
     SettingsPanel("Channels & Guide") {
         Action("Refresh now", (model.updatedAt?.let { "Last downloaded ${DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(it))}. " } ?: "") +
@@ -506,7 +508,7 @@ private fun Action(title: String, detail: String?, value: String? = null, destru
                    perform: () -> Unit) {
     // 3.110: a Premium feature that's locked shows its reason and a lock; pressing it opens the Premium panel.
     val locked = lock != null && Premium.locked(lock)
-    val shownDetail = if (locked) lock!!.why else detail
+    val shownDetail = if (locked) "Available with Premium. ${lock!!.why}" else detail
     val shownValue = if (locked) "Premium" else value
     val panelHeader = LocalPanelHeader.current
     if (panelHeader != null && panelHeader.firstKey == null) panelHeader.firstKey = title
