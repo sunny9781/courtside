@@ -117,7 +117,8 @@ Read this at the start of a session. Keep it short and current.
   after 10 s on Settings (3.92).
 - **Owner workflow preferences:** Plain, simple English in replies (no code jargon) + concise time breakdown; auto-run
   git/CI without asking; clean local `build-tv`/`build-mac`/`build-ios` caches (keep the shared `build-packages/`
-  Swift packages folder, 2026-12-15); save latest TipoffTV `.aab` to
+  Swift packages folder, 2026-12-15); build Apple apps locally ONE AT A TIME, never in parallel, using
+  `scripts/build-guard.sh before|after` (2026-12-17: parallel builds spiked the folder to ~129 GB); save latest TipoffTV `.aab` to
   `shortcuts/` replacing the previous one: run `scripts/fetch-aab.sh` on the Mac (Remote Control) after every Android release.
 
 ## 3.69 Live Now & 4K categories on Sports + Android 4K H.264 decode-limit notice (all apps, Sunny 2026-12-10)

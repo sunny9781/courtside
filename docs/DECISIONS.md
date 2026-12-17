@@ -183,6 +183,9 @@ Details and code pointers are in `NOTES.md`.
 - **Keep handoff docs in sync:** `AGENTS.md`, `GEMINI.md` (identical copy), `CLAUDE.md`, `NOTES.md`, `docs/DECISIONS.md`,
   and `docs/CHANGELOG.md`.
 - **Build features on Android first, then port to Apple apps in one batch.** Reason: saves time and credits.
+- **Local Apple builds: one app at a time, never parallel, with `scripts/build-guard.sh`** (2026-12-17). Reason: Mac +
+  Apple TV + iPhone built together pushed the project to ~129 GB and froze the MacBook Air. Supersedes the 2026-12-16
+  "build in parallel" speed-up rule. `build-packages/` is kept unless space is low.
 - **Batch requests into one release;** for big multi-app batches, work on the apps in parallel.
 - **Mock up big layout changes first.**
 - **Report when a release is actually published** (after the main workflows finish), not just merged.
