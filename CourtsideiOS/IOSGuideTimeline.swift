@@ -252,6 +252,7 @@ struct IOSGameGuideHeader: View {
     var body: some View {
         let perSecond = area / GameGuide.span
         HStack(spacing: 8) {
+            Color.clear.frame(width: IOSGameGuideRow.barWidth)
             HStack(spacing: 6) {
                 Text(title).font(.caption2.weight(.semibold)).foregroundStyle(Theme.muted).lineLimit(1)
                 if scrubbed {
@@ -296,6 +297,7 @@ struct IOSGameGuideRow: View {
     static let channelWidth: CGFloat = 112
     /// 3.107: the tags sit at the end of the row, stacked 2 x 2.
     static let chipsWidth: CGFloat = 84
+    static let barWidth: CGFloat = 4
     let match: StreamMatch
     let quality: String
     let playing: Bool
@@ -308,6 +310,8 @@ struct IOSGameGuideRow: View {
     var body: some View {
         let id = match.channel.id
         HStack(spacing: 8) {
+            // 3.109: the quality (green / amber / red) is a thin bar outside the channel, just left of it.
+            RoundedRectangle(cornerRadius: 2).fill(stats.ratings[id].map(ReliabilityDot.colour) ?? Color.clear).frame(width: Self.barWidth)
             HStack(spacing: 6) {
                 IOSChannelIcon(url: match.channel.icon, size: 24)
                 VStack(alignment: .leading, spacing: 3) {
@@ -317,17 +321,10 @@ struct IOSGameGuideRow: View {
                         .lineLimit(1)
                 }
             }
-            .padding(.leading, stats.ratings[id] == nil ? 6 : 14)
-            .padding(.trailing, 6)
+            .padding(.horizontal, 6)
             .frame(width: Self.channelWidth, height: rowHeight, alignment: .leading)
             .clipped()
             .background(RoundedRectangle(cornerRadius: 6).fill(Theme.card))
-            // 3.107: the quality is a thin bar on the row's left edge (green / amber / red), inside the orange outline.
-            .overlay(alignment: .leading) {
-                if let rating = stats.ratings[id] {
-                    RoundedRectangle(cornerRadius: 2).fill(ReliabilityDot.colour(rating)).frame(width: 4).padding(.vertical, 7).padding(.leading, 5)
-                }
-            }
             .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(playing ? Theme.accent : Color.clear, lineWidth: 2))
 
             ZStack(alignment: .leading) {

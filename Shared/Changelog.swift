@@ -75,6 +75,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.109", date: "2026-12-17", time: "00:15", title: "Quality bar outside the feed row", changes: [
+            Change(text: "Game screen feeds: the green / amber / red quality bar now sits just outside the row, to the left of the channel, instead of inside it.", apps: everywhere),
+        ], titleApps: everywhere),
         Release(version: "3.108", date: "2026-12-16", time: "23:45", title: "Sports lines up with the side menu", changes: [
             Change(text: "On Sports, the Live Now row and the day chips now line up with the first side menu icon instead of sitting between the first and second.", apps: [.tv, .android]),
         ]),

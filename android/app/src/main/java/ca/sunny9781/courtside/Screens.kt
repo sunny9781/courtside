@@ -1601,10 +1601,10 @@ fun GameScreen(model: AppModel, gameId: String) {
         // Right moves the guide on half an hour at a time, Left moves it back (then on to the categories).
         Box(Modifier.weight(1f).fillMaxHeight()) { BehindPlayerBar(model) {
         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().clipToBounds()) {
-        val timelineWidth = (maxWidth - Guide.channelWidth - Guide.chipsWidth - 8.dp).coerceAtLeast(1.dp)
+        val timelineWidth = (maxWidth - Guide.channelWidth - Guide.chipsWidth - 16.dp).coerceAtLeast(1.dp)
         Column(Modifier.fillMaxSize().padding(top = 6.dp)) {
         GuideHeader(game.start?.let { "Tip-off ${clockTime(it)}" } ?: "", guideStart, now, scrubbed = shift > 0, tipOff = game.start,
-            trailing = Guide.chipsWidth + 4.dp)
+            trailing = Guide.chipsWidth + 4.dp, leading = 4.dp)
         LazyColumn(Modifier.weight(1f).fillMaxWidth().enterAt { rows[lastRow ?: "s:$previewId"] }.onPreviewKeyEvent { e ->
             if (e.type != androidx.compose.ui.input.key.KeyEventType.KeyDown) return@onPreviewKeyEvent false
             when (e.key.nativeKeyCode) {

@@ -151,7 +151,7 @@ struct GameDetailView: View {
                 .padding(.horizontal, 28)
                 .padding(.top, 6)
                 .padding(.bottom, 40)
-                .onGeometryChange(for: CGFloat.self) { max($0.size.width - 56 - GameStreamLine.channelWidth - GameStreamLine.chipsWidth - 16, 240) } action: { area = $0 }
+                .onGeometryChange(for: CGFloat.self) { max($0.size.width - 56 - GameStreamLine.channelWidth - GameStreamLine.chipsWidth - GameStreamLine.gutter - 16, 240) } action: { area = $0 }
             }
             }
         }
@@ -180,6 +180,8 @@ struct GameStreamLine: View {
     static let channelWidth: CGFloat = 300
     /// 3.103: the tags sit at the end of the row.
     static let chipsWidth: CGFloat = 130
+    /// 3.109: room left of the row for the quality bar.
+    static let gutter: CGFloat = 10
     let match: StreamMatch
     let playing: Bool
     let onSelect: () -> Void
@@ -221,8 +223,7 @@ struct GameStreamLine: View {
                         }
                     }
                 }
-                .padding(.leading, stats.ratings[channel.id] == nil ? 8 : 16)
-                .padding(.trailing, 8)
+                .padding(.horizontal, 8)
                 .frame(width: Self.channelWidth, height: rowHeight, alignment: .leading)
                 .clipped()
                 timeline(channel)
@@ -237,18 +238,18 @@ struct GameStreamLine: View {
                 .frame(width: Self.chipsWidth, alignment: .leading)
                 .clipped()
             }
-            // 3.107: the quality is a thin bar on the row's left edge (green / amber / red), inside the orange outline.
-            .overlay(alignment: .leading) {
-                if let rating = stats.ratings[channel.id] {
-                    RoundedRectangle(cornerRadius: 2).fill(ReliabilityDot.colour(rating)).frame(width: 4).padding(.vertical, 8).padding(.leading, 4)
-                }
-            }
             .overlay(RoundedRectangle(cornerRadius: 10).stroke(playing ? Theme.accent : Color.clear, lineWidth: 1.5))
         }
         .simultaneousGesture(TapGesture(count: 2).onEnded { onWatch() })
         // Right-click › Watch alongside (2.44, like the TVs): this stream beside the one playing.
         .contextMenu { MacWatchAlongsideButton(channel: channel, game: game) }
         .help("\(channel.name)\(channel.categoryName.isEmpty ? "" : " · \(channel.categoryName)") — click to watch full screen")
+        // 3.109: the quality (green / amber / red) is a thin bar outside the row, in the gutter just left of it.
+        .overlay(alignment: .leading) {
+            RoundedRectangle(cornerRadius: 2).fill(stats.ratings[channel.id].map(ReliabilityDot.colour) ?? Color.clear)
+                .frame(width: 4).offset(x: -Self.gutter)
+        }
+        .padding(.leading, Self.gutter)
     }
 
     private func timeline(_ channel: Channel) -> some View {
@@ -316,6 +317,7 @@ struct GameGuideHeader: View {
     var body: some View {
         let perSecond = area / GameGuide.span
         HStack(spacing: 8) {
+            Color.clear.frame(width: GameStreamLine.gutter - 8)
             HStack(spacing: 6) {
                 Text(title).font(.system(size: 12, weight: .bold)).foregroundStyle(Theme.muted).lineLimit(1)
                 Spacer(minLength: 4)
