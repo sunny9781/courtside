@@ -147,7 +147,8 @@ Details and code pointers are in `NOTES.md`.
 - **Frame-rate badges show the true rate** (59.94, 29.97, 23.98), whole numbers only when exact (3.57; undoes 2.79).
 - **Refresh-rate matching:** a black blink only when entering full screen with a different rate is accepted; a fix
   that switched rate in the mini player was dropped. Don't redo it unless asked.
-- **TV guide as extra game source (3.100, Sunny):** always on, for every sport with a feed except fights/tennis/racing/golf; matchup-shaped titles only, deduped by teams + start time against ESPN/league games; ESPN keeps the scores. Score sources panel is Courtside-only (hidden in TipoffTV).
+- **No game cards from the TV guide for sports with a feed (3.106, Sunny):** the guide lists replays and old games, which appeared as live/upcoming games with no score. Removed both the 3.100 extra source and the 3.94 last-resort fallback. The guide is only for matching channels to real games and Live TV. Sports with no feed at all (pickleball…) still use guide cards. Don't re-add guide games for NFL etc.; the NFL-when-ESPN-blocked gap stays open (needs a real NFL source).
+- ~~TV guide as extra game source (3.100)~~ superseded by the entry above: always on, for every sport with a feed except fights/tennis/racing/golf; matchup-shaped titles only, deduped by teams + start time against ESPN/league games; ESPN keeps the scores. Score sources panel is Courtside-only (hidden in TipoffTV).
 - **Score sources test (3.99, Sunny):** a manual test panel (VPN off / on buttons), not automatic logging of the real fetches; results are kept in memory only.
 - **No live score delay (3.98, Sunny):** the 3.95 `Delay live scores (30s)` setting and its logic were removed on all apps;
   scores always show as soon as they arrive. Don't bring it back as a setting that flips behaviour.
