@@ -699,26 +699,39 @@ struct IOSConnectionLogSection: View {
 struct IOSScoreSourcesSection: View {
     @ObservedObject private var check = SourceCheck.shared
 
+    private func cell(_ id: String, _ vpn: String) -> some View {
+        let ok = check.isOK(id, vpn: vpn)
+        return Text(check.cell(id, vpn: vpn))
+            .font(.footnote.monospacedDigit())
+            .foregroundStyle(ok == nil ? Color.secondary : (ok! ? Color.primary : Color.red))
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
     var body: some View {
         Section {
             Button(check.running == "off" ? "Testing…" : "Test with VPN off") { Task { await check.run(vpn: "off") } }
                 .disabled(check.running != nil)
             Button(check.running == "on" ? "Testing…" : "Test with VPN on") { Task { await check.run(vpn: "on") } }
                 .disabled(check.running != nil)
-            ForEach(SourceCheck.groups) { group in
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(group.title)
-                    HStack(alignment: .top, spacing: 12) {
-                        Text("VPN off: \(check.summary(group, vpn: "off"))").frame(maxWidth: .infinity, alignment: .leading)
-                        Text("VPN on: \(check.summary(group, vpn: "on"))").frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                    .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
-                }
-            }
         } header: {
             Text("Score sources")
         } footer: {
-            Text("Turn your VPN off or on, then tap the matching test. There is no official NFL source: if ESPN is blocked, NFL games come from the saved schedule or the TV guide.")
+            Text("Set your VPN, then run the matching test. No backup feed exists for NFL.")
+        }
+        Section {
+            HStack {
+                Text("").frame(width: 90, alignment: .leading)
+                Text("VPN off").frame(maxWidth: .infinity, alignment: .leading)
+                Text("VPN on").frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+            ForEach(SourceCheck.rows, id: \.id) { row in
+                HStack {
+                    Text(row.name).font(.footnote.weight(.semibold)).frame(width: 90, alignment: .leading)
+                    cell(row.id, "off")
+                    cell(row.id, "on")
+                }
+            }
         }
     }
 }

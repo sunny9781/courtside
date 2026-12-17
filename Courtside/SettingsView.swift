@@ -681,13 +681,21 @@ struct ConnectionLogPanel: View {
 struct ScoreSourcesPanel: View {
     @ObservedObject private var check = SourceCheck.shared
 
+    private func cell(_ id: String, _ vpn: String) -> some View {
+        let ok = check.isOK(id, vpn: vpn)
+        return Text(check.cell(id, vpn: vpn))
+            .font(.system(size: 13).monospacedDigit())
+            .foregroundStyle(ok == nil ? Theme.muted : (ok! ? Theme.text : Theme.danger))
+            .frame(width: 130, alignment: .leading)
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Score sources")
                     .font(Theme.display(18))
                     .foregroundStyle(Theme.text)
-                Text("Turn your VPN off or on, then press the matching test. There is no official NFL source: if ESPN is blocked, NFL games come from the saved schedule or the TV guide.")
+                Text("Set your VPN, then run the matching test. No backup feed exists for NFL.")
                     .font(.system(size: 12))
                     .foregroundStyle(Theme.muted)
             }
@@ -698,16 +706,20 @@ struct ScoreSourcesPanel: View {
                     .buttonStyle(GhostButtonStyle())
             }
             .disabled(check.running != nil)
-            ForEach(SourceCheck.groups) { group in
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(group.title).font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.text)
-                    HStack(alignment: .top, spacing: 24) {
-                        Text("VPN off: \(check.summary(group, vpn: "off"))")
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        Text("VPN on: \(check.summary(group, vpn: "on"))")
-                            .frame(maxWidth: .infinity, alignment: .leading)
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 0) {
+                    Text("").frame(width: 110, alignment: .leading)
+                    Text("VPN off").frame(width: 130, alignment: .leading)
+                    Text("VPN on").frame(width: 130, alignment: .leading)
+                }
+                .font(.system(size: 12, weight: .semibold)).foregroundStyle(Theme.muted)
+                ForEach(SourceCheck.rows, id: \.id) { row in
+                    HStack(spacing: 0) {
+                        Text(row.name).font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.text)
+                            .frame(width: 110, alignment: .leading)
+                        cell(row.id, "off")
+                        cell(row.id, "on")
                     }
-                    .font(.system(size: 12).monospacedDigit()).foregroundStyle(Theme.soft)
                 }
             }
         }

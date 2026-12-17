@@ -330,25 +330,34 @@ private fun GeneralSection(model: AppModel) {
     }
 }
 
-/** 3.99: tests each score source with the VPN off and on. One row per group, off and on side by side. */
+/** 3.99: tests each score source with the VPN off and on. 3.102: one small table. */
 @Composable
 private fun ScoreSourcesSection() {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val running = SourceCheck.running
-    Group("Score sources", footer = "Turn your VPN off or on, then tap the matching test. There is no official NFL source: if ESPN is blocked, NFL games come from the saved schedule or the TV guide.") {
+    Group("Score sources", footer = "Set your VPN, then run the matching test. No backup feed exists for NFL.") {
         Line("Test with VPN off", value = if (running == "off") "Testing…" else null, color = Theme.accent,
             onClick = { scope.launch { SourceCheck.run(context, "off") } })
         Divider()
         Line("Test with VPN on", value = if (running == "on") "Testing…" else null, color = Theme.accent,
             onClick = { scope.launch { SourceCheck.run(context, "on") } })
-        for (group in SourceCheck.groups) {
-            Divider()
-            Column(Modifier.padding(horizontal = 14.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Label(group.title, size = 15.sp, color = Theme.text, maxLines = 2)
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Label("VPN off: ${SourceCheck.summary(group, "off")}", size = 12.sp, color = Theme.muted, maxLines = 4, modifier = Modifier.weight(1f))
-                    Label("VPN on: ${SourceCheck.summary(group, "on")}", size = 12.sp, color = Theme.muted, maxLines = 4, modifier = Modifier.weight(1f))
+    }
+    Group(null) {
+        Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.fillMaxWidth()) {
+                Label("", size = 12.sp, modifier = Modifier.weight(1f))
+                Label("VPN off", size = 12.sp, weight = FontWeight.SemiBold, color = Theme.muted, modifier = Modifier.weight(1.1f))
+                Label("VPN on", size = 12.sp, weight = FontWeight.SemiBold, color = Theme.muted, modifier = Modifier.weight(1.1f))
+            }
+            for ((id, name) in SourceCheck.rows) {
+                Row(Modifier.fillMaxWidth()) {
+                    Label(name, size = 14.sp, weight = FontWeight.SemiBold, color = Theme.text, maxLines = 2, modifier = Modifier.weight(1f))
+                    for (vpn in listOf("off", "on")) {
+                        val ok = SourceCheck.result(id, vpn)?.ok
+                        Label(SourceCheck.cell(id, vpn), size = 13.sp, color = when (ok) { null -> Theme.muted; true -> Theme.text; else -> Theme.losing },
+                            maxLines = 2, modifier = Modifier.weight(1.1f))
+                    }
                 }
             }
         }

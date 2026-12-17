@@ -75,6 +75,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.102", date: "2026-12-16", time: "21:45", title: "Tidier Score sources table", changes: [
+            Change(text: "Settings › Score sources is now one small table: a row each for ESPN, ESPN backup, NBA, NHL, MLB and the saved schedule, with VPN off and VPN on columns showing only ✓ and the speed, ✗ and a short reason (blocked, timed out, no connection) or a dash if not tested yet.", apps: everywhere),
+        ], titleApps: everywhere),
         Release(version: "3.105", date: "2026-12-16", time: "20:15", title: "More accurate Raptors 4K channels", changes: [
             Change(text: "Raptors home games: the TSN 4K or Sportsnet 4K channel is now shown only for the network that really has the game. If the league's own list says TSN has it, Sportsnet 4K is no longer assumed, and the other network's 4K channel is no longer shown beside it. A 4K channel whose guide shows a different game or another sport at that time is dropped.", apps: everywhere),
         ]),

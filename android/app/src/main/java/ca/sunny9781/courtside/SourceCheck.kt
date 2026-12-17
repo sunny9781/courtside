@@ -25,9 +25,7 @@ import java.util.Locale
  */
 object SourceCheck {
     class Source(val id: String, val title: String, val note: String)
-    class Result(val ok: Boolean, val detail: String, val at: Long) {
-        val text: String get() = "${if (ok) "✓" else "✗"} $detail · ${SimpleDateFormat("h:mm a", Locale.US).format(Date(at))}"
-    }
+    class Result(val ok: Boolean, val detail: String, val at: Long)
 
     val sources = listOf(
         Source("espn", "ESPN", "First choice for every sport"),
@@ -38,20 +36,11 @@ object SourceCheck {
         Source("saved", "Saved schedule", "Last good games kept on this device"),
     )
 
-    /** One row each in Settings › Score sources: ESPN's two addresses together, the three official feeds together. */
-    class Group(val title: String, val parts: List<Pair<String, String?>>)
-    val groups = listOf(
-        Group("ESPN (first choice for every sport)", listOf("espn" to "main", "espn2" to "backup")),
-        Group("NBA, NHL and MLB official (used if ESPN fails)", listOf("nba" to "NBA", "nhl" to "NHL", "mlb" to "MLB")),
-        Group("Saved schedule (last good games on this device)", listOf("saved" to null)),
-    )
+    /** The table's rows (3.102): id and the short name shown in the table. */
+    val rows = listOf("espn" to "ESPN", "espn2" to "ESPN backup", "nba" to "NBA", "nhl" to "NHL", "mlb" to "MLB", "saved" to "Saved")
 
-    /** "main ✓ 0.4 s · backup ✗ timed out" for one row and one VPN setting; "not tested" before a run. */
-    fun summary(group: Group, vpn: String): String = group.parts.joinToString(" · ") { (id, label) ->
-        val r = result(id, vpn)
-        val text = if (r == null) "not tested" else "${if (r.ok) "✓" else "✗"} ${r.detail}"
-        if (label != null) "$label $text" else text
-    }
+    /** A table cell: "✓ 0.4 s", "✗ blocked" or "–" (not tested yet). */
+    fun cell(id: String, vpn: String): String = result(id, vpn)?.let { "${if (it.ok) "✓" else "✗"} ${it.detail}" } ?: "–"
 
     /** Keyed "source|off" or "source|on". */
     val results = mutableStateMapOf<String, Result>()
@@ -59,7 +48,6 @@ object SourceCheck {
         private set
 
     fun result(id: String, vpn: String): Result? = results["$id|$vpn"]
-    fun text(id: String, vpn: String): String = result(id, vpn)?.text ?: "not tested"
 
     suspend fun run(context: Context, vpn: String) {
         if (running != null) return
@@ -80,7 +68,7 @@ object SourceCheck {
             val n = withContext(Dispatchers.IO) {
                 runCatching { Cache.loadSchedule(context, day, System.currentTimeMillis()).games.size }.getOrDefault(0)
             }
-            results["saved|$vpn"] = Result(n > 0, if (n > 0) "$n games" else "nothing saved yet", System.currentTimeMillis())
+            results["saved|$vpn"] = Result(n > 0, if (n > 0) "$n games" else "none", System.currentTimeMillis())
         } finally {
             running = null
         }
@@ -96,9 +84,9 @@ object SourceCheck {
             }
             try {
                 val code = conn.responseCode
-                if (code !in 200..299) return Result(false, "blocked ($code)", System.currentTimeMillis())
+                if (code !in 200..299) return Result(false, "blocked", System.currentTimeMillis())
                 val body = conn.inputStream.bufferedReader().use { it.readText() }
-                if (runCatching { JSONObject(body) }.isFailure) return Result(false, "not scores", System.currentTimeMillis())
+                if (runCatching { JSONObject(body) }.isFailure) return Result(false, "bad data", System.currentTimeMillis())
                 Result(true, String.format(Locale.US, "%.1f s", (System.currentTimeMillis() - start) / 1000.0), System.currentTimeMillis())
             } finally {
                 conn.disconnect()
@@ -106,7 +94,7 @@ object SourceCheck {
         } catch (e: SocketTimeoutException) {
             Result(false, "timed out", System.currentTimeMillis())
         } catch (e: Exception) {
-            Result(false, "can't connect", System.currentTimeMillis())
+            Result(false, "no connection", System.currentTimeMillis())
         }
     }
 }

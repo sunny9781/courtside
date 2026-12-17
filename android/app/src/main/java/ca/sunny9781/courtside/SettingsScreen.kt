@@ -293,28 +293,34 @@ private fun ClutchSection(model: AppModel) {
 
 /** What used a connection to the provider, newest first: to see what caused 2/2 when only one thing plays. */
 
-/** 3.99: tests each score source with the VPN off and on (see SourceCheck). One row per group, off and on side by side. */
+/** 3.99: tests each score source with the VPN off and on (see SourceCheck). 3.102: one small table. */
 @Composable
 private fun ScoreSourcesSection() {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val running = SourceCheck.running
     SettingsPanel("Score sources", isTop = true) {
-        Action("Test with VPN off", "Turn your VPN off, then run this. Tests ESPN, its backup address, the official NBA, NHL and MLB feeds and the saved schedule.",
+        Action("Test with VPN off", "Set your VPN, then run the matching test. No backup feed exists for NFL.",
             value = if (running == "off") "Testing…" else null) { scope.launch { SourceCheck.run(context, "off") } }
-        Action("Test with VPN on", "Turn your VPN on, then run this. Results sit side by side below.",
+        Action("Test with VPN on", null,
             value = if (running == "on") "Testing…" else null) { scope.launch { SourceCheck.run(context, "on") } }
-        SourceCheck.groups.forEach { group ->
-            Column(Modifier.padding(horizontal = 10.dp, vertical = 4.dp)) {
-                Label(group.title, size = 13.sp, weight = FontWeight.SemiBold, color = Theme.text)
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Label("VPN off: ${SourceCheck.summary(group, "off")}", size = 11.sp, color = Theme.soft, maxLines = 3, modifier = Modifier.weight(1f))
-                    Label("VPN on: ${SourceCheck.summary(group, "on")}", size = 11.sp, color = Theme.soft, maxLines = 3, modifier = Modifier.weight(1f))
+        Column(Modifier.padding(horizontal = 10.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(Modifier.fillMaxWidth()) {
+                Label("", size = 11.sp, modifier = Modifier.weight(1f))
+                Label("VPN off", size = 11.sp, weight = FontWeight.Bold, color = Theme.muted, modifier = Modifier.weight(1.2f))
+                Label("VPN on", size = 11.sp, weight = FontWeight.Bold, color = Theme.muted, modifier = Modifier.weight(1.2f))
+            }
+            for ((id, name) in SourceCheck.rows) {
+                Row(Modifier.fillMaxWidth()) {
+                    Label(name, size = 13.sp, weight = FontWeight.SemiBold, color = Theme.text, modifier = Modifier.weight(1f))
+                    for (vpn in listOf("off", "on")) {
+                        val ok = SourceCheck.result(id, vpn)?.ok
+                        Label(SourceCheck.cell(id, vpn), size = 13.sp, color = when (ok) { null -> Theme.muted; true -> Theme.text; else -> Theme.losing },
+                            modifier = Modifier.weight(1.2f))
+                    }
                 }
             }
         }
-        Label("There is no official NFL source: if ESPN is blocked, NFL games come from the saved schedule or the TV guide.",
-            size = 10.sp, color = Theme.muted, maxLines = 3, modifier = Modifier.padding(horizontal = 10.dp, vertical = 2.dp))
     }
 }
 
