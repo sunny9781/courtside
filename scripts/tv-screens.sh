@@ -32,6 +32,7 @@ echo "Simulator: $SIM ($RUNTIME, $TYPE)"
 xcrun simctl boot "$SIM" 2>/dev/null || true
 xcrun simctl bootstatus "$SIM" -b >/dev/null
 
+. scripts/build-lock.sh  # wait for any other Apple build; keep 10 GB free
 xcodebuild -project Courtside.xcodeproj -scheme CourtsideTV -configuration Debug \
   -destination "id=$SIM" -derivedDataPath build-sim -clonedSourcePackagesDirPath "$PWD/build-packages" CODE_SIGNING_ALLOWED=NO build > shots/build.log 2>&1 \
   || { grep -E "error:" shots/build.log | sort -u | head -40; exit 1; }

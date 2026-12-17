@@ -29,6 +29,7 @@ if [ ! -d "$PACKAGES_DIR" ]; then
   done
 fi
 
+. scripts/build-lock.sh  # wait for any other Apple build; keep 10 GB free
 xcodebuild \
   -project Courtside.xcodeproj \
   -scheme Courtside \
