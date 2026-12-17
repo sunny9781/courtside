@@ -239,6 +239,8 @@ fun Badge(text: String, fill: Color = Theme.raised, color: Color = Theme.soft) {
  */
 @Composable
 fun ReliabilityDot(channelId: Int, bare: Boolean = false) {
+    // 3.110: Premium (feed indicators): nothing shows while locked.
+    if (Premium.locked(Premium.Feature.INDICATORS)) return
     val rating = StreamStats.ratings[channelId] ?: return
     val dot = ReliabilityColours.colourFor(rating)
     // Bare: just the dot, for tight spots (the EPG's channel names).

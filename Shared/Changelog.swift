@@ -75,6 +75,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.110", date: "2026-12-17", time: "14:40", title: "Premium groundwork (switched off)", changes: [
+            Change(text: "Behind the scenes: the TipoffTV Premium plans and locks are built in but switched off, so nothing changes and every feature stays free.", apps: [.android]),
+        ]),
         Release(version: "3.109", date: "2026-12-17", time: "00:15", title: "Quality bar outside the feed row", changes: [
             Change(text: "Game screen feeds: the green / amber / red quality bar now sits just outside the row, to the left of the channel, instead of inside it.", apps: everywhere),
         ], titleApps: everywhere),

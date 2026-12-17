@@ -94,8 +94,18 @@ private fun Line(title: String, value: String? = null, detail: String? = null, c
 private fun Divider() = Box(Modifier.padding(start = 14.dp).fillMaxWidth().height(1.dp).background(Theme.raised))
 
 @Composable
-private fun Toggle(title: String, on: Boolean, detail: String? = null, set: (Boolean) -> Unit) {
+private fun Toggle(title: String, on: Boolean, detail: String? = null, lock: Premium.Feature? = null, set: (Boolean) -> Unit) {
+    // 3.110: a locked Premium feature shows its reason and a lock instead of the switch; tapping opens the Premium panel.
+    if (lock != null && Premium.locked(lock)) { PremiumLine(title, lock); return }
     Line(title, detail = detail, onClick = { set(!on) }) { TouchSwitch(on, set) }
+}
+
+/** A Premium feature that's locked (3.110): its name, the short reason, a lock; tap to open the Premium panel. */
+@Composable
+private fun PremiumLine(title: String, lock: Premium.Feature, color: Color = Theme.text) {
+    Line(title, detail = lock.why, color = color, onClick = { Premium.open(lock) }) {
+        Icon(Icons.Filled.Lock, "Premium", tint = Theme.accent, modifier = Modifier.size(18.dp))
+    }
 }
 
 @Composable
@@ -173,13 +183,20 @@ private fun AccountSection(model: AppModel) {
         Group(acct.title, footer = null) {
             Line(acct.kindName, acct.host)
             Divider()
-            Line("Switch to this account", color = Theme.accent, onClick = { model.switchAccount(acct) })
+            if (Premium.locked(Premium.Feature.ACCOUNTS)) PremiumLine("Switch to this account", Premium.Feature.ACCOUNTS, Theme.accent)
+            else Line("Switch to this account", color = Theme.accent, onClick = { model.switchAccount(acct) })
             Divider()
             Line("Remove", color = Theme.losing, onClick = { removing = acct })
         }
     }
     Group(null, footer = "Only one account is on at a time.") {
-        Line("Add account", color = Theme.accent, onClick = { model.addingAccount = true })
+        if (Premium.locked(Premium.Feature.ACCOUNTS)) PremiumLine("Add account", Premium.Feature.ACCOUNTS, Theme.accent)
+        else Line("Add account", color = Theme.accent, onClick = { model.addingAccount = true })
+    }
+    // 3.110: Premium status, plans, restore and manage (TipoffTV, only while the locks are on).
+    if (Premium.enforcing) Group("Premium", footer = if (Premium.owned) "Manage or cancel it in Google Play." else
+        "Game feeds, multiview, several logins, folders, Clutch Alert and more.") {
+        Line("${BuildConfig.APP_NAME} Premium", if (Premium.active) "On" else "Off", color = Theme.accent, onClick = { Premium.open() })
     }
     removing?.let { acct -> androidx.compose.material3.AlertDialog(
         onDismissRequest = { removing = null },
@@ -237,13 +254,13 @@ private fun PlaybackSettings(model: AppModel) {
         Toggle("Switch to the next stream when one stalls", s.autoSwitch) { s.autoSwitch = it }
         Divider()
         // 3.40: multiview on phones and tablets.
-        Toggle("Multiview (hold a game or channel: Watch alongside)", s.multiview) { s.multiview = it }
+        Toggle("Multiview (hold a game or channel: Watch alongside)", s.multiview, lock = Premium.Feature.MULTIVIEW) { s.multiview = it }
         Divider()
         Choice("Buffer", listOf(1000 to "1 s", 2000 to "2 s", 3000 to "3 s", 5000 to "5 s"), s.bufferMs) { s.bufferMs = it }
         Divider()
         Choice("Stream format", listOf(false to "TS", true to "HLS"), s.preferHls) { s.preferHls = it }
         Divider()
-        Toggle("Playback stats on screen", s.statsOverlay) { s.statsOverlay = it }
+        Toggle("Playback stats on screen", s.statsOverlay, lock = Premium.Feature.STATS) { s.statsOverlay = it }
     }
 }
 
@@ -252,7 +269,7 @@ private fun ClutchSettings(model: AppModel) {
     val s = model.settings
     val selected = Clutch.selectedLeagues(s.clutchLeagues)
     Group("Clutch Alert", footer = "A banner while you watch when another game in a selected league is close near the end. Tap Watch to switch.") {
-        Toggle("Clutch Alert", s.clutchAlert) { s.clutchAlert = it }
+        Toggle("Clutch Alert", s.clutchAlert, lock = Premium.Feature.CLUTCH) { s.clutchAlert = it }
     }
     if (s.clutchAlert) {
         for (sport in Clutch.supportedSports) {
@@ -418,9 +435,10 @@ private fun HiddenSection(model: AppModel) {
     var pinStep by remember { mutableStateOf<PinStep?>(null) }
     ParentalPinFlow(model, pinStep) { pinStep = it }
     Group("Adult content", footer = "Off: adult categories and channels stay out of Live TV, game streams, search, Movies and TV Shows. On: they show, after the parental PIN (0000 until you change it).") {
-        Toggle("Adult content", !s.hideAdultContent) { if (it) pinStep = PinStep.UNLOCK else model.setAdultHidden(true) }
+        Toggle("Adult content", !s.hideAdultContent, lock = Premium.Feature.ADULT) { if (it) pinStep = PinStep.UNLOCK else model.setAdultHidden(true) }
         Divider()
-        Line("Parental PIN", "Change", valueColor = Theme.accent, onClick = { pinStep = PinStep.CHECK_OLD })
+        if (Premium.locked(Premium.Feature.ADULT)) PremiumLine("Parental PIN", Premium.Feature.ADULT)
+        else Line("Parental PIN", "Change", valueColor = Theme.accent, onClick = { pinStep = PinStep.CHECK_OLD })
     }
     // 3.60: moved here from Playback › Games (Sunny).
     Group("SD streams", footer = "Most providers have HD versions of the same channels.") {

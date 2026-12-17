@@ -332,6 +332,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun openGame(id: String) {
+        // 3.110: Premium (game feeds). Locked = the Premium panel opens instead.
+        if (Premium.gate(Premium.Feature.GAME_FEEDS)) return
         lockRail()
         openGameId = id
     }
@@ -374,10 +376,12 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         return id in favCategorySet
     }
     fun toggleFavoriteChannel(id: Int) {
+        if (Premium.gate(Premium.Feature.FAVOURITES)) return
         val list = favoriteChannelIds
         settings.favoriteChannels = (if (id in list) list - id else list + id).joinToString(",")
     }
     fun toggleFavoriteCategory(id: String) {
+        if (Premium.gate(Premium.Feature.FAVOURITES)) return
         val list = favoriteCategoryIds
         settings.favoriteCategories = (if (id in list) list - id else list + id).joinToString("\n")
     }
@@ -1445,7 +1449,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     /** The streams to offer while watching [item]: the ones watched before it, most recent first. */
     fun recentStreams(item: NowPlaying, limit: Int = 6): List<NowPlaying> =
-        watched.filter { it.channel.id != item.channel.id }.take(limit)
+        if (Premium.locked(Premium.Feature.RECENT)) emptyList() else watched.filter { it.channel.id != item.channel.id }.take(limit)
 
     /** Opens a stream here, or on the Chromecast while one is connected (phone app; the phone's player then stops). */
     private fun startStream(item: NowPlaying) {
@@ -1507,7 +1511,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     fun closePlayer(transparent: Boolean? = null) {
         val closing = nowPlaying ?: return
         lastPlayedChannelId = closing.channel.id
-        backdropSession = transparent ?: settings.backdropBrowse
+        // 3.110: the transparent player is Premium; locked = always the corner player.
+        backdropSession = (transparent ?: settings.backdropBrowse) && !Premium.locked(Premium.Feature.TRANSPARENT)
         nowPlaying = null
         pinned = closing
     }
@@ -1602,7 +1607,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     /** "Watch alongside" is offered: a stream plays and multiview is on in Settings (TVs, and phones/tablets since 3.40). */
     val canWatchAlongside: Boolean
-        get() = settings.multiview && !multiview && !Cast.connected && (pinned != null || nowPlaying != null)
+        get() = settings.multiviewChosen && !multiview && !Cast.connected && (pinned != null || nowPlaying != null)
 
     /** How many tiles this account and device can show: four, fewer on a plan with fewer connections, two on less powerful TVs. */
     val tileCapacity: Int get() {
@@ -1725,6 +1730,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
      * (`pick`, or the best one for it). The provider's count is checked first: there must be a free connection.
      */
     fun watchAlongside(gameId: String?, pick: StreamMatch? = null) {
+        if (Premium.gate(Premium.Feature.MULTIVIEW)) return
         if (multiview || multiviewChecking || nowPlaying == null && pinned == null) return
         multiviewChecking = true
         viewModelScope.launch {
@@ -1798,6 +1804,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
      * open. Its game, when it still lists that channel, comes along (score on the tile, its other streams).
      */
     fun alongsideFromHistory(item: NowPlaying, target: Int? = null) {
+        if (Premium.gate(Premium.Feature.MULTIVIEW)) return
         val gameId = gameIdFor(item)
         if (multiview) { placeTile(target, gameId, item.channel); return }
         val pick = channelMatch(item.channel)

@@ -234,7 +234,7 @@ fun MoviesScreen(model: AppModel, kind: VodKind) {
             }
             // 3.14: Group Categories, like the EPG's: off lists every category A–Z (favourites still first).
             item(key = "toggle") {
-                CategoryRow(side, "toggle", Icons.Filled.Layers, "Group Categories", if (auto) "On" else "Off", false) {
+                CategoryRow(side, "toggle", if (Premium.locked(Premium.Feature.FOLDERS)) Icons.Filled.Lock else Icons.Filled.Layers, "Group Categories", if (Premium.locked(Premium.Feature.FOLDERS)) "Premium" else if (auto) "On" else "Off", false) {
                     model.settings.vodGrouped = !auto
                 }
             }
@@ -663,7 +663,7 @@ private fun PhoneMoviesHome(model: AppModel, kind: VodKind) {
         // 3.14: Group Categories, like the EPG's.
         item {
             TouchChip(model.settings.vodGrouped, onClick = { model.settings.vodGrouped = !model.settings.vodGrouped }) { color ->
-                Icon(Icons.Filled.Layers, null, tint = color, modifier = Modifier.size(16.dp))
+                Icon(if (Premium.locked(Premium.Feature.FOLDERS)) Icons.Filled.Lock else Icons.Filled.Layers, null, tint = color, modifier = Modifier.size(16.dp))
                 Label("Group Categories", size = 14.sp, weight = FontWeight.SemiBold, color = color)
             }
         }

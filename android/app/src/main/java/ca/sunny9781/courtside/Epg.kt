@@ -378,7 +378,7 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
                 }
             }
             item(key = "group") {
-                CategoryRow(cats, "cat:toggle", Icons.Filled.Layers, "Group Categories", if (s.grouped) "On" else "Off", false) {
+                CategoryRow(cats, "cat:toggle", if (Premium.locked(Premium.Feature.FOLDERS)) Icons.Filled.Lock else Icons.Filled.Layers, "Group Categories", if (Premium.locked(Premium.Feature.FOLDERS)) "Premium" else if (s.grouped) "On" else "Off", false) {
                     s.grouped = !s.grouped
                     model.guidePath = emptyList()
                 }
@@ -948,7 +948,7 @@ internal fun GuideRow(model: AppModel, channel: Channel, playing: Boolean, start
     val others = remember(programmes, isGame) { if (isGame == null) null else programmes.map { !isGame(it) } }
     val shape = androidx.compose.foundation.shape.RoundedCornerShape(6.dp)
     val perMs = timelineWidth.value / Guide.SPAN
-    val qualityColour = if (tags == null) null else StreamStats.ratings[channel.id]?.let { ReliabilityColours.colourFor(it) }
+    val qualityColour = if (tags == null || Premium.locked(Premium.Feature.INDICATORS)) null else StreamStats.ratings[channel.id]?.let { ReliabilityColours.colourFor(it) }
     TvButton(onClick = onClick, onFocus = onFocus, onLongClick = onLongClick, focusedFill = androidx.compose.ui.graphics.Color.Transparent,
         modifier = modifier.fillMaxWidth().height(Guide.rowHeight)) { focused ->
         Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {

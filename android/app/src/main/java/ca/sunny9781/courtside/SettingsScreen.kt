@@ -143,7 +143,7 @@ private fun Account(model: AppModel) {
     }
     model.accounts.filter { !it.sameAccount(creds) }.forEach { acct ->
         AccountPanel(acct, on = false) {
-            Action("Switch to this account", "Turns this account on and the one above off. Channels and the guide load again.") {
+            Action("Switch to this account", "Turns this account on and the one above off. Channels and the guide load again.", lock = Premium.Feature.ACCOUNTS) {
                 model.switchAccount(acct)
             }
             var removing by remember(acct) { mutableStateOf(false) }
@@ -153,7 +153,12 @@ private fun Account(model: AppModel) {
             }
         }
     }
-    Action("Add account", "Save another Xtream Codes login, M3U playlist or Stalker portal. Only one account is on at a time.") { model.addingAccount = true }
+    Action("Add account", "Save another Xtream Codes login, M3U playlist or Stalker portal. Only one account is on at a time.", lock = Premium.Feature.ACCOUNTS) { model.addingAccount = true }
+    // 3.110: Premium status, plans, restore and manage (TipoffTV, only while the locks are on).
+    if (Premium.enforcing) SettingsPanel("Premium") {
+        Action("${BuildConfig.APP_NAME} Premium", if (Premium.owned) "On. Manage or cancel it in Google Play." else
+            "Game feeds, multiview, several logins, folders, Clutch Alert and more.", value = if (Premium.active) "On" else "Off") { Premium.open() }
+    }
     SettingsPanel("Channels & Guide") {
         Action("Refresh now", (model.updatedAt?.let { "Last downloaded ${DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(it))}. " } ?: "") +
             "Channels update automatically every 6 hours, and the TV guide updates as needed. Scores update every minute.",
@@ -234,11 +239,11 @@ private fun PlaybackSection(model: AppModel) {
     val s = model.settings
     SettingsPanel("Viewing", isTop = true) {
         Toggle("Background player", "On: Transparent player. Off: Corner player. Hold Back in full screen to switch to the other mode.",
-            s.backdropBrowse) { s.backdropBrowse = it; if (model.pinned != null) model.backdropSession = it }
+            s.backdropBrowse, lock = Premium.Feature.TRANSPARENT) { s.backdropBrowse = it; if (model.pinned != null) model.backdropSession = s.backdropBrowse }
     }
     SettingsPanel("Multiview") {
         Toggle("Multiview", "Hold select on a stream or a score card and choose Watch alongside to watch two at once, then Add stream for up to four. Each needs a free connection.",
-            s.multiview) { s.multiview = it }
+            s.multiview, lock = Premium.Feature.MULTIVIEW) { s.multiview = it }
         if (s.multiview) Action("Select in multiview", "What pressing select on a tile does. Either way, only one tile plays sound.",
             value = if (s.multiviewMakeBig) "Make big" else "Move sound only") { s.multiviewMakeBig = !s.multiviewMakeBig }
     }
@@ -248,7 +253,7 @@ private fun PlaybackSection(model: AppModel) {
         Action("Stream format", "Which version of each stream to open first. If it shows no picture within 8 seconds, the other one is tried.",
             value = if (s.preferHls) "HLS first" else "TS first") { s.preferHls = !s.preferHls }
         Toggle("Playback stats on screen", "Full screen's information (the centre button) also shows a compact stats panel with incoming speed, buffer, stalls, dropped frames, decoder and sound gaps.",
-            s.statsOverlay) { s.statsOverlay = it }
+            s.statsOverlay, lock = Premium.Feature.STATS) { s.statsOverlay = it }
         Action("Buffer", "More buffer means fewer stalls but a longer delay behind live. Takes effect the next time the app opens.",
             value = "${s.bufferMs / 1000} s") {
             val list = listOf(1000, 2000, 3000, 5000)
@@ -265,7 +270,7 @@ private fun ClutchSection(model: AppModel) {
     val selected = Clutch.selectedLeagues(s.clutchLeagues)
     SettingsPanel("Clutch Alert", isTop = true) {
         Toggle("Clutch Alert", "While you watch, a small banner appears when another game in a selected league is close near the end. Press OK in full screen to switch to it.",
-            s.clutchAlert) { s.clutchAlert = it }
+            s.clutchAlert, lock = Premium.Feature.CLUTCH) { s.clutchAlert = it }
     }
     if (s.clutchAlert) {
         for (sport in Clutch.supportedSports) {
@@ -443,8 +448,8 @@ private fun Hidden(model: AppModel) {
     ParentalPinFlow(model, pinStep) { pinStep = it }
     SettingsPanel("Filters & Parental Controls", isTop = true) {
         Toggle("Adult content", "Off (the default) leaves adult categories and channels out of Live TV, game streams, search, Movies and TV Shows. On shows them, after the parental PIN.",
-            !s.hideAdultContent) { if (it) pinStep = PinStep.UNLOCK else model.setAdultHidden(true) }
-        Action("Parental PIN", "Asked for when Adult content is turned on. It's 0000 until you change it.", value = "Change") {
+            !s.hideAdultContent, lock = Premium.Feature.ADULT) { if (it) pinStep = PinStep.UNLOCK else model.setAdultHidden(true) }
+        Action("Parental PIN", "Asked for when Adult content is turned on. It's 0000 until you change it.", value = "Change", lock = Premium.Feature.ADULT) {
             pinStep = PinStep.CHECK_OLD
         }
         // 3.60: moved here from General (Sunny).
@@ -491,17 +496,22 @@ private fun Info(label: String, value: String) {
 }
 
 @Composable
-private fun Toggle(title: String, detail: String?, on: Boolean, set: (Boolean) -> Unit) {
-    Action(title, detail, value = if (on) "On" else "Off") { set(!on) }
+private fun Toggle(title: String, detail: String?, on: Boolean, lock: Premium.Feature? = null, set: (Boolean) -> Unit) {
+    Action(title, detail, value = if (on) "On" else "Off", lock = lock) { set(!on) }
 }
 
 @Composable
 private fun Action(title: String, detail: String?, value: String? = null, destructive: Boolean = false,
-                   modifier: Modifier = Modifier, onLongClick: (() -> Unit)? = null, perform: () -> Unit) {
+                   modifier: Modifier = Modifier, onLongClick: (() -> Unit)? = null, lock: Premium.Feature? = null,
+                   perform: () -> Unit) {
+    // 3.110: a Premium feature that's locked shows its reason and a lock; pressing it opens the Premium panel.
+    val locked = lock != null && Premium.locked(lock)
+    val shownDetail = if (locked) lock!!.why else detail
+    val shownValue = if (locked) "Premium" else value
     val panelHeader = LocalPanelHeader.current
     if (panelHeader != null && panelHeader.firstKey == null) panelHeader.firstKey = title
     val isFirstInPanel = panelHeader != null && panelHeader.firstKey == title
-    TvButton(onClick = perform, onFocus = { if (isFirstInPanel) panelHeader?.bring?.invoke() },
+    TvButton(onClick = { if (locked) Premium.open(lock) else perform() }, onFocus = { if (isFirstInPanel) panelHeader?.bring?.invoke() },
         modifier = modifier.fillMaxWidth(), onLongClick = onLongClick) { focused ->
         Row(Modifier.padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -509,10 +519,11 @@ private fun Action(title: String, detail: String?, value: String? = null, destru
                 // Bright title, dim grey detail, and the value in orange ("Off" grey), so each setting reads at a glance.
                 Label(title, size = 14.sp, weight = FontWeight.SemiBold,
                     color = if (focused) Theme.bg else if (destructive) Theme.losing else Theme.text)
-                if (detail != null) Label(detail, size = 10.sp, color = if (focused) Theme.bg.copy(alpha = 0.75f) else Theme.muted, maxLines = 3)
+                if (shownDetail != null) Label(shownDetail, size = 10.sp, color = if (focused) Theme.bg.copy(alpha = 0.75f) else Theme.muted, maxLines = 3)
             }
-            if (value != null) Label(value, size = 13.sp, weight = FontWeight.Bold,
-                color = if (focused) Theme.bg else if (value == "Off") Theme.muted else Theme.accent)
+            if (locked) Icon(Icons.Filled.Lock, "Premium", tint = if (focused) Theme.bg else Theme.accent, modifier = Modifier.size(14.dp))
+            if (shownValue != null) Label(shownValue, size = 13.sp, weight = FontWeight.Bold,
+                color = if (focused) Theme.bg else if (shownValue == "Off") Theme.muted else Theme.accent)
         }
     }
 }
