@@ -134,6 +134,7 @@ Details and code pointers are in `NOTES.md`.
   updated.
 - **Raptors:** TSN 4K / Sportsnet 4K go in the top 4K section on Raptors **home** games only (`Matcher.isRaptorsNetwork`,
   3.48/3.49, restricted to `game.home` in 3.91); TSN's published 4K schedule beats the channel's guide.
+  3.105: only the confirmed network's 4K channel is promoted; a confirmed 4K channel whose guide shows another game/sport at game time is dropped.
 - **NFL RedZone** is a slim full-width bar on Home while NFL is live, opening a normal game screen (2.41/2.42).
 - **No auto-switch on stall** (removed in 3.84): stalls keep the connection; frozen pictures reopen the same stream,
   never another one.

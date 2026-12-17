@@ -40,8 +40,9 @@ object BroadcastSources {
                 val mlb = async { runCatching { mlb(games.filter { it.league.id == "mlb" }, now) }.getOrDefault(emptyMap()) }
                 val tsn = async { runCatching { tsn4K(context, games) }.getOrDefault(emptyMap<String, List<Broadcast>>() to false) }
                 val tsn4K = tsn.await()
+                val nbaList = nba.await()
                 val all = HashMap<String, MutableList<Broadcast>>()
-                for (part in listOf(nhl.await(), nba.await(), mlb.await(), tsn4K.first, sportsnet4K(games, tsn4K))) {
+                for (part in listOf(nhl.await(), nbaList, mlb.await(), tsn4K.first, sportsnet4K(games, tsn4K, nbaList))) {
                     for ((id, list) in part) all.getOrPut(id) { mutableListOf() }.addAll(list)
                 }
                 all
@@ -278,12 +279,17 @@ object BroadcastSources {
      * Sportsnet publishes no 4K schedule, but every Raptors home game is in 4K (split with TSN: a home game not on
      * TSN's 4K list is Sportsnet's) and so is every Blue Jays home game.
      */
-    private fun sportsnet4K(games: List<Game>, tsn: Pair<Map<String, List<Broadcast>>, Boolean>): Map<String, List<Broadcast>> {
+    private fun sportsnet4K(games: List<Game>, tsn: Pair<Map<String, List<Broadcast>>, Boolean>,
+                             known: Map<String, List<Broadcast>>): Map<String, List<Broadcast>> {
         val out = HashMap<String, MutableList<Broadcast>>()
         for (g in games) {
             val home = g.home.name.lowercase()
             if (g.league.id == "nba" && "raptors" in home) {
-                if (g.id !in tsn.first) out.getOrPut(g.id) { mutableListOf() } += Broadcast("Sportsnet 4K", "Canada", true)
+                // 3.105: if the NBA's or ESPN's own list names TSN but not Sportsnet, it isn't Sportsnet's.
+                val names = (g.broadcasters + (known[g.id] ?: emptyList()).map { it.name }).map { it.lowercase() }
+                val onTSN = names.any { it.startsWith("tsn") }
+                val onSN = names.any { it.startsWith("sportsnet") || it == "sn" || it.startsWith("sn1") || it.startsWith("sn360") }
+                if (g.id !in tsn.first && !(onTSN && !onSN)) out.getOrPut(g.id) { mutableListOf() } += Broadcast("Sportsnet 4K", "Canada", true)
                 // TSN's page couldn't be read: either network may have it.
                 if (!tsn.second) out.getOrPut(g.id) { mutableListOf() } += Broadcast("TSN 4K", "Canada", true)
             } else if (g.league.id == "mlb" && "blue jays" in home) {
