@@ -141,6 +141,7 @@ VERSION=$(grep -o 'Release(version: "[0-9.]*"' Shared/Changelog.swift | head -1 
 VERSION=${VERSION:-1.0}
 [ "$(echo "$VERSION" | tr -cd . | wc -c)" -lt 2 ] && VERSION="$VERSION.0"
 set -o pipefail
+. scripts/build-lock.sh  # wait for any other Apple build; keep 10 GB free
 xcodebuild \
   -project Courtside.xcodeproj \
   -scheme "$SCHEME" \

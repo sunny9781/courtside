@@ -168,6 +168,10 @@ Merging to `main` is a release. Each app has its own path:
    If free space is still low, `scripts/build-guard.sh after-all-packages` also removes `build-packages/` (6 GB re-download).
    Also: only one Apple build at a time across ALL threads; close Xcode and the simulator when idle; clear old
    `~/Library/Developer/Xcode/DerivedData` now and then.
+   The install scripts (`device-install.sh`, `mac-install.sh`, `tv-screens.sh`) now queue automatically through
+   `scripts/build-lock.sh`: a second build waits for the first to finish, and none start under 10 GB free. Only build the
+   app a change touches; Android-only or docs-only changes need no Apple build. The video libraries (VLCKit, KSPlayer) are
+   linked into every Apple app, so they cannot be skipped when building one, only avoided by not building.
 6. **Handoff docs:** keep `Shared/Changelog.swift`, `docs/CHANGELOG.md`, `docs/DECISIONS.md`, `NOTES.md`, `AGENTS.md`,
    `GEMINI.md` (must stay an exact copy of `AGENTS.md`), and `CLAUDE.md` in sync.
 7. Secrets live only in GitHub Actions secrets (Android keystore + password, Play upload keystore + password, a
