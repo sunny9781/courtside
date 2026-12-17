@@ -179,7 +179,7 @@ struct GameStreamLine: View {
     @EnvironmentObject var model: AppModel
     static let channelWidth: CGFloat = 300
     /// 3.103: the tags sit at the end of the row.
-    static let chipsWidth: CGFloat = 170
+    static let chipsWidth: CGFloat = 130
     let match: StreamMatch
     let playing: Bool
     let onSelect: () -> Void
@@ -221,18 +221,29 @@ struct GameStreamLine: View {
                         }
                     }
                 }
-                .padding(.horizontal, 8)
+                .padding(.leading, stats.ratings[channel.id] == nil ? 8 : 16)
+                .padding(.trailing, 8)
                 .frame(width: Self.channelWidth, height: rowHeight, alignment: .leading)
                 .clipped()
                 timeline(channel)
-                HStack(spacing: 4) {
-                    ForEach(tags, id: \.self) { Badge(text: $0) }
+                // 3.107: stacked 2 x 2 so up to four fit.
+                VStack(alignment: .leading, spacing: 4) {
+                    ForEach(Array(stride(from: 0, to: tags.count, by: 2)), id: \.self) { i in
+                        HStack(spacing: 4) {
+                            ForEach(Array(tags[i..<min(i + 2, tags.count)].enumerated()), id: \.offset) { _, t in Badge(text: t) }
+                        }
+                    }
                 }
                 .frame(width: Self.chipsWidth, alignment: .leading)
                 .clipped()
             }
-            // 3.103: the quality is the outline round the stream (green / amber / red), not a dot.
-            .overlay(RoundedRectangle(cornerRadius: 10).stroke(playing ? Theme.accent : (stats.ratings[channel.id].map(ReliabilityDot.colour) ?? Color.clear), lineWidth: 1.5))
+            // 3.107: the quality is a thin bar on the row's left edge (green / amber / red), inside the orange outline.
+            .overlay(alignment: .leading) {
+                if let rating = stats.ratings[channel.id] {
+                    RoundedRectangle(cornerRadius: 2).fill(ReliabilityDot.colour(rating)).frame(width: 4).padding(.vertical, 8).padding(.leading, 4)
+                }
+            }
+            .overlay(RoundedRectangle(cornerRadius: 10).stroke(playing ? Theme.accent : Color.clear, lineWidth: 1.5))
         }
         .simultaneousGesture(TapGesture(count: 2).onEnded { onWatch() })
         // Right-click › Watch alongside (2.44, like the TVs): this stream beside the one playing.

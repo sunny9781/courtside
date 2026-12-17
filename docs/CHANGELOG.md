@@ -36,6 +36,7 @@ number (#13 shipped as 3.56, #12 as 3.54 + 3.55, #14 as 3.58, #18 as 3.64).
 
 ## Releases
 
+- **3.107** · 2026-12-16 · mac, tv, ios, android · Cleaner game feed rows (quality bar on the left, chips stacked 2 x 2)
 - **3.102** · 2026-12-16 · mac, tv, ios, android · Tidier Score sources table (row per source, VPN off/on columns)
 
 - **3.105** · 2026-12-16 · mac, tv, ios, android · More accurate Raptors 4K channels

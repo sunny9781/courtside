@@ -75,6 +75,10 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.107", date: "2026-12-16", time: "23:40", title: "Cleaner game feed rows", changes: [
+            Change(text: "Game screen feeds: the green / amber / red quality is now a thin bar on the left edge of the row, so the orange now-playing outline no longer hides it.", apps: everywhere),
+            Change(text: "The chips (resolution, fps, sound, HDR) stay on the right of the row but are stacked 2 × 2, so four fit and none is cut off. On phones they now sit at the end of the row too.", apps: everywhere),
+        ], titleApps: everywhere),
         Release(version: "3.106", date: "2026-12-16", time: "22:45", title: "No more game cards from the TV guide", changes: [
             Change(text: "Sports no longer builds game cards from the TV guide. Guide listings include replays and old games, which showed up as live or upcoming games with no score (for example last week's game on a Wednesday). Only real games from ESPN, the league feeds and the saved schedule are listed. The guide still finds the channels for those games and still fills Live TV. If ESPN can't load, the notice now says there are no games to show.", apps: everywhere),
         ], titleApps: everywhere),
