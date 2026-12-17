@@ -477,6 +477,8 @@ struct TVGamesPane: View {
             }
             .padding(.horizontal, 8)
             .padding(.bottom, 8)
+            // 3.105: the chips' middle lines up with the first rail icon's (the rail's rows are 72 tall, chips 58).
+            .padding(.top, 7)
         }
         .scrollClipDisabled()
         .focusSection()

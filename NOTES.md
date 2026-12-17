@@ -1005,3 +1005,6 @@ Sports IPTV app for Xtream Codes providers. Repo `sunny9781/courtside` (public).
 - Data we have: TSN's published 4K list (tsn.ca), NBA/ESPN broadcaster lists, the channel guide. Not available: a Sportsnet 4K schedule (Sportsnet only confirms days ahead), so "Sportsnet 4K" stays an inference.
 - Sportsnet 4K is assumed for a Raptors home game only when it's not on TSN's 4K list AND the NBA/ESPN lists don't name TSN without Sportsnet (`sportsnet4K(known:)`).
 - `Matcher`: the 3.48 Raptors-network promotion only applies to a network in the game's confirmed 4K set (`confirmed4K`); a confirmed 4K channel is dropped when its guide at game time (now if live) shows another sport or a different matchup (`guideShowsDifferentGame`). Silence/generic titles keep it. Same in Matcher.kt. Not device-tested.
+
+## 3.107 Sports lines up with the TV rail (Sunny 2026-12-16)
+- Rail icon 1 spans 20-92pt (Apple TV, 72 tall) / margin..+40dp (Android). Apple TV: day chips (58 tall) get +7 top padding so their middle matches; the sport list already started at 20. Android: sport list top padding 8 to 3dp so its 34dp first row is centred on the 40dp icon (chips already were). Not device-tested.

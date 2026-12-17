@@ -1119,7 +1119,7 @@ private fun SportList(model: AppModel, targets: FocusTargets, compact: Boolean, 
                 else -> false
             }
         }
-        .verticalScroll(rememberScrollState()).padding(vertical = 8.dp),
+        .verticalScroll(rememberScrollState()).padding(top = 3.dp, bottom = 8.dp), // 3.105: first row lines up with the rail's first icon
         verticalArrangement = Arrangement.spacedBy(3.dp)) {
         // 3.69/3.79: Live Now at the top (Today only, shown when there are live games), then the sports.
         val liveCount = model.liveGameCount

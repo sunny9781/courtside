@@ -75,6 +75,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.107", date: "2026-12-16", time: "23:45", title: "Sports lines up with the side menu", changes: [
+            Change(text: "On Sports, the Live Now row and the day chips now line up with the first side menu icon instead of sitting between the first and second.", apps: [.tv, .android]),
+        ]),
         Release(version: "3.106", date: "2026-12-16", time: "22:45", title: "No more game cards from the TV guide", changes: [
             Change(text: "Sports no longer builds game cards from the TV guide. Guide listings include replays and old games, which showed up as live or upcoming games with no score (for example last week's game on a Wednesday). Only real games from ESPN, the league feeds and the saved schedule are listed. The guide still finds the channels for those games and still fills Live TV. If ESPN can't load, the notice now says there are no games to show.", apps: everywhere),
         ], titleApps: everywhere),
