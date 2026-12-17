@@ -24,6 +24,7 @@ import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.background
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.foundation.border
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
@@ -922,7 +923,8 @@ internal fun GuideHeader(title: String, start: Long, now: Long, scrubbed: Boolea
 internal fun GuideRow(model: AppModel, channel: Channel, playing: Boolean, start: Long, now: Long,
                       timelineWidth: androidx.compose.ui.unit.Dp, modifier: Modifier,
                       onLongClick: (() -> Unit)? = null, span: Long = Guide.SPAN, slideMs: (() -> Long)? = null,
-                      tags: String? = null, isGame: ((Programme) -> Boolean)? = null, tagsAtEnd: Boolean = true,
+                      tags: String? = null, isGame: ((Programme) -> Boolean)? = null,
+                      channelWidth: androidx.compose.ui.unit.Dp = Guide.channelWidth, chipsWidth: androidx.compose.ui.unit.Dp = Guide.chipsWidth,
                       onFocus: () -> Unit, onClick: () -> Unit) {
     // 3.97 (game screen mini guide): tags = the stream's quality, shown with its other measured tags under the name;
     // isGame = which programmes are this game: the rest are dulled and marked "not this game".
@@ -950,10 +952,17 @@ internal fun GuideRow(model: AppModel, channel: Channel, playing: Boolean, start
         Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             // The channel.
             val color = if (focused) Theme.bg else if (playing) Theme.accent else Theme.text
-            Row(Modifier.width(Guide.channelWidth).fillMaxHeight().background(if (focused) Theme.text else Theme.card, shape)
-                .then(if (playing) Modifier.border(2.dp, Theme.accent, shape)
-                    else if (qualityColour != null) Modifier.border(2.dp, qualityColour, shape) else Modifier)
-                .padding(horizontal = 5.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+            Row(Modifier.width(channelWidth).fillMaxHeight().background(if (focused) Theme.text else Theme.card, shape)
+                .then(if (playing) Modifier.border(2.dp, Theme.accent, shape) else Modifier)
+                // 3.107: the feed's quality (green / amber / red) is a thin bar on the row's left edge, inside the
+                // orange now-playing outline, so the outline never hides it.
+                .then(if (qualityColour != null) Modifier.drawWithContent {
+                    drawContent()
+                    drawRoundRect(qualityColour, topLeft = androidx.compose.ui.geometry.Offset(4.dp.toPx(), 7.dp.toPx()),
+                        size = androidx.compose.ui.geometry.Size(4.dp.toPx(), size.height - 14.dp.toPx()),
+                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(2.dp.toPx()))
+                } else Modifier)
+                .padding(start = if (qualityColour != null) 12.dp else 5.dp, end = 5.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 ChannelIcon(channel.icon, 30.dp)
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -966,8 +975,6 @@ internal fun GuideRow(model: AppModel, channel: Channel, playing: Boolean, start
                         if (model.isFavoriteChannel(channel.id))
                             Icon(Icons.Filled.Favorite, null, tint = if (focused) Theme.bg else Theme.accent, modifier = Modifier.size(8.dp))
                     }
-                    // Phones keep the tags under the name (no room at the end of the row).
-                    if (tags != null && !tagsAtEnd) StreamTags(model, channel.id, tags, focused)
                 }
             }
             // The programmes, by time (3.66: plain Box using parent-measured timelineWidth instead of per-row BoxWithConstraints).
@@ -1085,8 +1092,8 @@ internal fun GuideRow(model: AppModel, channel: Channel, playing: Boolean, start
                 }
                 }
             }
-            // 3.103: on the game screen the tags sit at the end of the row, not on the channel name.
-            if (tags != null && tagsAtEnd) Box(Modifier.width(Guide.chipsWidth).fillMaxHeight(), contentAlignment = Alignment.CenterStart) {
+            // 3.103: on the game screen the tags sit at the end of the row, not on the channel name (3.107: 2 x 2, phones too).
+            if (tags != null) Box(Modifier.width(chipsWidth).fillMaxHeight(), contentAlignment = Alignment.CenterStart) {
                 StreamTags(model, channel.id, tags, focused)
             }
         }
@@ -1103,12 +1110,19 @@ internal fun StreamTags(model: AppModel, channelId: Int, badge: String, focused:
     if (quality.isNullOrEmpty() && (fps == null || fps <= 0) && sound.isNullOrEmpty() && hdr.isNullOrEmpty()) return
     val plain = if (focused) Theme.soft else Theme.raised
     val plainText = if (focused) Theme.bg else Theme.soft
-    Row(horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.CenterVertically) {
-        if (!quality.isNullOrEmpty()) Badge(quality, fill = if (quality == "4K") Theme.accent else plain,
-            color = if (quality == "4K") Theme.onAccent else plainText)
-        if (fps != null && fps > 0) Badge(Playback.fpsLabel(fps), fill = plain, color = plainText)
-        if (!sound.isNullOrEmpty()) Badge(sound, fill = plain, color = plainText)
-        if (!hdr.isNullOrEmpty()) Badge(hdr, fill = plain, color = plainText)
+    // 3.107: stacked 2 x 2 (up to four chips: quality, fps, sound, HDR) so none is cut off, phones included.
+    val chips = buildList<Pair<String, Boolean>> {
+        if (!quality.isNullOrEmpty()) add(quality to (quality == "4K"))
+        if (fps != null && fps > 0) add(Playback.fpsLabel(fps) to false)
+        if (!sound.isNullOrEmpty()) add(sound to false)
+        if (!hdr.isNullOrEmpty()) add(hdr to false)
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        chips.chunked(2).forEach { pair ->
+            Row(horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.CenterVertically) {
+                pair.forEach { (text, hot) -> Badge(text, fill = if (hot) Theme.accent else plain, color = if (hot) Theme.onAccent else plainText) }
+            }
+        }
     }
 }
 

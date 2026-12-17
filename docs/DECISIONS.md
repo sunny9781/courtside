@@ -77,6 +77,7 @@ Details and code pointers are in `NOTES.md`.
   click on a stream = full screen (guide: click selects, double-click/Return = full screen).
 - **Game feed rows (3.103):** tags at the end of the row (TVs, Mac; phones under the name), quality as a green/amber/red
   outline instead of a dot, and once the game is on the mini guide starts at its half hour.
+- **Game feed rows, again (3.107, Sunny):** quality (green/amber/red) is a thin bar on the left edge of the row, inside the orange now-playing outline (which stays), not an outline of its own. Chips stay on the right but are stacked 2 x 2 (up to four: quality, fps, sound, HDR) on every app, phones included (phones narrow the channel column to make room). Supersedes the 3.103 outline and "phones keep tags under the name".
 - **Settings structure (3.84, updated 3.95):** TV tabs ordered `Playback → Clutch Alert → Hidden → Tips → Account →
   Changelog`. Removed `General` and `Movies & Shows` tabs. `Channels & Guide` (including `Refresh now`) lives under
   `Account`; Version sits at the top of `Changelog` (or `Account` on TipoffTV). Movies & Shows tabs always appear when
@@ -183,6 +184,10 @@ Details and code pointers are in `NOTES.md`.
 - **Keep handoff docs in sync:** `AGENTS.md`, `GEMINI.md` (identical copy), `CLAUDE.md`, `NOTES.md`, `docs/DECISIONS.md`,
   and `docs/CHANGELOG.md`.
 - **Build features on Android first, then port to Apple apps in one batch.** Reason: saves time and credits.
+- **Local Apple builds: one app at a time, never parallel, with `scripts/build-guard.sh`** (2026-12-17). Reason: Mac +
+  Apple TV + iPhone built together pushed the project to ~129 GB and froze the MacBook Air. Supersedes the 2026-12-16
+  "build in parallel" speed-up rule. `build-packages/` is kept unless space is low. Keep at least 10 GB free; one Apple build at a time across all threads;
+  close Xcode/simulator when idle; clear old DerivedData now and then.
 - **Batch requests into one release;** for big multi-app batches, work on the apps in parallel.
 - **Mock up big layout changes first.**
 - **Report when a release is actually published** (after the main workflows finish), not just merged.

@@ -37,6 +37,9 @@ Read this at the start of a session. Keep it short and current.
   dot replaced by an outline on the channel tile (`tags != nil` rows only; Live TV keeps its dot). Mini guide window
   (`GameGuide.windowStart` / `Guide.gameWindowStart`): once the game is on it starts at tip-off's half hour. Not device-tested.
   Assumed (could be read two ways): "back out of full screen" = the existing `closePlayer` paths; auto-preview on opening a game removed.
+- **3.107 (Sunny 2026-12-17):** game feed rows: quality = thin left-edge bar (not an outline; orange now-playing outline stays), chips
+  stacked 2 x 2 at the row end on all apps (phones too: Android `PHONE_FEED_CHANNEL`/`PHONE_FEED_CHIPS` in PhoneHome.kt,
+  `IOSGameGuideRow.chipsWidth`). Not device-tested.
 - **3.102 (superseded by 3.103):** the first `pin' since app launch always starts in the corner player (`firstPinDone`);
   later pins follow `backdropBrowse` as before. Not device-tested.
 - **3.102 (Sunny 2026-12-16/17, "way too messy"):** Score sources is one small table: rows `SourceCheck.rows` (ESPN, ESPN backup,
@@ -117,7 +120,8 @@ Read this at the start of a session. Keep it short and current.
   after 10 s on Settings (3.92).
 - **Owner workflow preferences:** Plain, simple English in replies (no code jargon) + concise time breakdown; auto-run
   git/CI without asking; clean local `build-tv`/`build-mac`/`build-ios` caches (keep the shared `build-packages/`
-  Swift packages folder, 2026-12-15); save latest TipoffTV `.aab` to
+  Swift packages folder, 2026-12-15); build Apple apps locally ONE AT A TIME, never in parallel, using
+  `scripts/build-guard.sh before|after` (2026-12-17: parallel builds spiked the folder to ~129 GB); save latest TipoffTV `.aab` to
   `shortcuts/` replacing the previous one: run `scripts/fetch-aab.sh` on the Mac (Remote Control) after every Android release.
 
 ## 3.69 Live Now & 4K categories on Sports + Android 4K H.264 decode-limit notice (all apps, Sunny 2026-12-10)
@@ -1006,5 +1010,5 @@ Sports IPTV app for Xtream Codes providers. Repo `sunny9781/courtside` (public).
 - Sportsnet 4K is assumed for a Raptors home game only when it's not on TSN's 4K list AND the NBA/ESPN lists don't name TSN without Sportsnet (`sportsnet4K(known:)`).
 - `Matcher`: the 3.48 Raptors-network promotion only applies to a network in the game's confirmed 4K set (`confirmed4K`); a confirmed 4K channel is dropped when its guide at game time (now if live) shows another sport or a different matchup (`guideShowsDifferentGame`). Silence/generic titles keep it. Same in Matcher.kt. Not device-tested.
 
-## 3.107 Sports lines up with the TV rail (Sunny 2026-12-16)
+## 3.108 Sports lines up with the TV rail (Sunny 2026-12-16)
 - Rail icon 1 spans 20-92pt (Apple TV, 72 tall) / margin..+40dp (Android). Apple TV: day chips (58 tall) get +7 top padding so their middle matches; the sport list already started at 20. Android: sport list top padding 8 to 3dp so its 34dp first row is centred on the 40dp icon (chips already were). Not device-tested.

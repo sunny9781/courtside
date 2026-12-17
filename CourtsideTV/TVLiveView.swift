@@ -839,7 +839,7 @@ enum TVGuide {
     /// Half as wide again since 2.21 (was 220), with a bigger logo and name, like Android.
     static let channelWidth: CGFloat = 330
     /// 3.103: room at the end of a game-screen row for the resolution / fps / sound chips.
-    static let chipsWidth: CGFloat = 230
+    static let chipsWidth: CGFloat = 200
     static let span: TimeInterval = 150 * 60
     static let rowHeight: CGFloat = 92
     static let gap: CGFloat = 8
@@ -1024,17 +1024,24 @@ struct TVGuideRow: View, Equatable {
                 }
             }
         }
-        .padding(.horizontal, 10)
+        .padding(.leading, qualityBar == nil ? 10 : 24)
+        .padding(.trailing, 10)
         .frame(width: TVGuide.channelWidth, alignment: .leading)
         .frame(maxHeight: .infinity)
         .background(RoundedRectangle(cornerRadius: 10).fill(focused ? Theme.text : Theme.card))
+        // 3.107: the feed's quality is a thin bar on the row's left edge, inside the orange outline so it never hides it.
+        .overlay(alignment: .leading) {
+            if let qualityBar {
+                RoundedRectangle(cornerRadius: 3).fill(qualityBar).frame(width: 6).padding(.vertical, 14).padding(.leading, 10)
+            }
+        }
         // What's playing: an orange outline on its channel and the show on now (2.21, like Android; no speaker icon).
-        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(playing ? Theme.accent : qualityOutline, lineWidth: 3))
+        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(playing ? Theme.accent : Color.clear, lineWidth: 3))
     }
 
-    /// 3.103: the game screen's feed quality (green / amber / red, like the old dots) as an outline.
-    private var qualityOutline: Color {
-        guard tags != nil, let rating = stats.ratings[channel.id] else { return .clear }
+    /// 3.107: the game screen's feed quality (green / amber / red, like the old dots) as a bar on the left edge.
+    private var qualityBar: Color? {
+        guard tags != nil, let rating = stats.ratings[channel.id] else { return nil }
         return ReliabilityDot.colour(rating)
     }
 
@@ -1043,13 +1050,20 @@ struct TVGuideRow: View, Equatable {
         let fps = model.measuredFrameRate[channel.id] ?? 0
         let plain = focused ? Theme.soft : Theme.raised
         let plainText = focused ? Theme.bg : Theme.soft
-        return HStack(spacing: 6) {
-            if let quality, !quality.isEmpty {
-                TVBadge(text: quality, fill: quality == "4K" ? Theme.accent : plain, color: quality == "4K" ? Theme.onAccent : plainText)
+        // 3.107: stacked 2 x 2 (quality, HDR, fps, sound) so up to four fit at the end of the row.
+        var chips: [(String, Bool)] = []
+        if let quality, !quality.isEmpty { chips.append((quality, quality == "4K")) }
+        if let range = model.measuredHDR[channel.id] { chips.append((range, false)) }
+        if fps > 0 { chips.append((PlaybackController.fpsLabel(fps), false)) }
+        if let sound = model.measuredAudio[channel.id] { chips.append((sound, false)) }
+        return VStack(alignment: .leading, spacing: 6) {
+            ForEach(Array(stride(from: 0, to: chips.count, by: 2)), id: \.self) { i in
+                HStack(spacing: 6) {
+                    ForEach(Array(chips[i..<min(i + 2, chips.count)].enumerated()), id: \.offset) { _, c in
+                        TVBadge(text: c.0, fill: c.1 ? Theme.accent : plain, color: c.1 ? Theme.onAccent : plainText)
+                    }
+                }
             }
-            if let range = model.measuredHDR[channel.id] { TVBadge(text: range, fill: plain, color: plainText) }
-            if fps > 0 { TVBadge(text: PlaybackController.fpsLabel(fps), fill: plain, color: plainText) }
-            if let sound = model.measuredAudio[channel.id] { TVBadge(text: sound, fill: plain, color: plainText) }
         }
         .fixedSize()
     }
