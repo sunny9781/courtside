@@ -75,6 +75,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.105", date: "2026-12-16", time: "20:15", title: "More accurate Raptors 4K channels", changes: [
+            Change(text: "Raptors home games: the TSN 4K or Sportsnet 4K channel is now shown only for the network that really has the game. If the league's own list says TSN has it, Sportsnet 4K is no longer assumed, and the other network's 4K channel is no longer shown beside it. A 4K channel whose guide shows a different game or another sport at that time is dropped.", apps: everywhere),
+        ]),
         Release(version: "3.104", date: "2026-12-16", time: "19:50", title: "TV side menu icons at the top", changes: [
             Change(text: "On Apple TV and Android TV, the side menu icons (Sports, Live TV, Movies, TV, Settings) now sit at the top of the menu instead of the middle.", apps: tvAndroid),
         ]),

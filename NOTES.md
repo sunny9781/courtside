@@ -993,3 +993,8 @@ Sports IPTV app for Xtream Codes providers. Repo `sunny9781/courtside` (public).
 
 ## 3.104 TV rail tabs at the top (Sunny 2026-12-16)
 - Android `NavRail` and Apple TV `TVRail`: the tabs sit at the top of the rail (was vertically centred since 2.36); status + version stay at the bottom. Only the TVs have a rail (Mac/iPhone/iPad don't). Not device-tested.
+
+## 3.105 Raptors 4K accuracy (Sunny 2026-12-16)
+- Data we have: TSN's published 4K list (tsn.ca), NBA/ESPN broadcaster lists, the channel guide. Not available: a Sportsnet 4K schedule (Sportsnet only confirms days ahead), so "Sportsnet 4K" stays an inference.
+- Sportsnet 4K is assumed for a Raptors home game only when it's not on TSN's 4K list AND the NBA/ESPN lists don't name TSN without Sportsnet (`sportsnet4K(known:)`).
+- `Matcher`: the 3.48 Raptors-network promotion only applies to a network in the game's confirmed 4K set (`confirmed4K`); a confirmed 4K channel is dropped when its guide at game time (now if live) shows another sport or a different matchup (`guideShowsDifferentGame`). Silence/generic titles keep it. Same in Matcher.kt. Not device-tested.

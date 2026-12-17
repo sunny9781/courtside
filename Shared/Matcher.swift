@@ -416,6 +416,30 @@ enum Matcher {
         return progs.allSatisfy { p in p.words.contains { other.contains($0) } }
     }
 
+    /// 3.105: a 4K channel confirmed for a game (the TSN 4K list, the Sportsnet rule) is dropped when its guide, at the
+    /// game's time (now for a live game), shows another sport or a different game ("Heat at Pacers" for Raptors v Celtics).
+    /// Silence, generic titles and anything naming either team keep it.
+    static func guideShowsDifferentGame(_ channel: Channel, _ key: GameKey, guide: [String: [Programme]]) -> Bool {
+        guard key.checkAt < key.to else { return false }
+        let progs = (guide[channel.epgID] ?? []).overlapping(key.checkAt, key.checkAt.addingTimeInterval(1))
+        guard !progs.isEmpty else { return false }
+        let other = otherSportWords(key)
+        func namesTeam(_ lower: String) -> Bool {
+            let hay = " " + lower.map { $0.isLetter || $0.isNumber ? String($0) : " " }.joined() + " "
+            return [key.game.home, key.game.away].contains { t in
+                [t.name, t.nickname, t.shortName, t.location].contains { raw in
+                    let w = raw.lowercased().filter { $0.isLetter || $0.isNumber || $0 == " " }
+                    return w.count >= 3 && hay.contains(" " + w + " ")
+                }
+            }
+        }
+        return progs.allSatisfy { p in
+            let lower = p.title.lowercased()
+            if namesTeam(lower) { return false }
+            return p.words.contains { other.contains($0) } || looksLikeMatchup(lower)
+        }
+    }
+
     /// For "usually on" guesses: skip a channel whose guide shows something unrelated during the game.
     /// 3.45: a programme about another sport ("NFL Football" for an NBA game) doesn't count, though it says
     /// "football", and the channel is skipped when that's what it shows at the game's time.
@@ -724,6 +748,9 @@ enum Matcher {
                 }
             }
 
+            // 3.105: which networks' 4K feeds are confirmed for this game ("tsn" / "sportsnet"); the Raptors rule below
+            // only promotes a network's 4K channel when it is one of them (or when none is confirmed).
+            let confirmed4K = Set(all.filter { is4KBroadcaster($0.name) }.map { $0.name.lowercased().hasPrefix("tsn") ? "tsn" : "sportsnet" })
             var list: [StreamMatch] = []
             for cid in named.union(inGuide).union(broadcast.keys).union(likely.keys) {
                 guard let c = byID[cid] else { continue }
@@ -746,13 +773,15 @@ enum Matcher {
                 if q.rank == 4 && !named.contains(cid) && !inGuide.contains(cid) {
                     let homeFeed = fourKFeed.contains(cid)
                     guard homeFeed || guideAllows(c.channel, k, guide: guide) else { continue }
+                    if homeFeed, guideShowsDifferentGame(c.channel, k, guide: guide) { continue }
                     let network = broadcast[cid] ?? likely[cid] ?? ""
                     if homeFeed {
                         // 2.66: the network's 4K schedule (or rule) has this game, so its 4K channel counts even when
                         // its guide doesn't name the game (TSN 4K for the Raptors).
                         reasons = ["\(network): this game is in 4K"]
                         score = 2
-                    } else if isRaptorsNetwork(k.game, network) {
+                    } else if isRaptorsNetwork(k.game, network),
+                              confirmed4K.isEmpty || confirmed4K.contains(network.lowercased().hasPrefix("tsn") ? "tsn" : "sportsnet") {
                         // 3.48 (Sunny): TSN or Sportsnet showing a Raptors game: their 4K channels go up top under 4K.
                         reasons = ["4K version of \(network), which is showing this Raptors game"]
                         score = 2

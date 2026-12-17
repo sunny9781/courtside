@@ -602,6 +602,29 @@ object Matcher {
         return progs.all { p -> p.words.any { it in other } }
     }
 
+    /** 3.105: a 4K channel confirmed for a game is dropped when its guide, at the game's time (now for a live game),
+     *  shows another sport or a different game ("Heat at Pacers" for Raptors v Celtics). Silence, generic titles and
+     *  anything naming either team keep it. */
+    private fun guideShowsDifferentGame(channel: Channel, key: GameKey, guide: Map<String, List<Programme>>): Boolean {
+        if (key.checkAt >= key.to) return false
+        val progs = (guide[channel.epgId] ?: emptyList()).overlapping(key.checkAt, key.checkAt + 1)
+        if (progs.isEmpty()) return false
+        val other = otherSportWords(key)
+        fun namesTeam(lower: String): Boolean {
+            val hay = " " + lower.map { if (it.isLetterOrDigit()) it else ' ' }.joinToString("") + " "
+            return listOf(key.game.home, key.game.away).any { t ->
+                listOf(t.name, t.nickname, t.shortName, t.location).any { raw ->
+                    val w = raw.lowercase().filter { it.isLetterOrDigit() || it == ' ' }
+                    w.length >= 3 && hay.contains(" $w ")
+                }
+            }
+        }
+        return progs.all { p ->
+            val lower = p.title.lowercase()
+            if (namesTeam(lower)) false else p.words.any { it in other } || looksLikeMatchup(lower)
+        }
+    }
+
     /** "Usually on" guesses and unconfirmed 4K feeds; 3.45: a programme about another sport doesn't count, and the
      *  channel is skipped when that's what it shows at the game's time. */
     private fun guideAllows(channel: Channel, key: GameKey, guide: Map<String, List<Programme>>): Boolean {
@@ -773,6 +796,10 @@ object Matcher {
                     }
                 }
             }
+            // 3.105: networks whose 4K feed is confirmed for this game ("tsn" / "sportsnet"); the Raptors rule below
+            // only promotes a network's 4K channel when it is one of them (or none is confirmed).
+            val confirmed4K = all.filter { is4KBroadcaster(it.name) }
+                .map { if (it.name.lowercase().startsWith("tsn")) "tsn" else "sportsnet" }.toSet()
             val list = mutableListOf<StreamMatch>()
             for (cid in named + inGuide + broadcast.keys + likely.keys) {
                 val c = byId[cid] ?: continue
@@ -790,6 +817,7 @@ object Matcher {
                 if (q.second == 4 && cid !in named && cid !in inGuide) {
                     val homeFeed = cid in fourKFeed
                     if (!homeFeed && !guideAllows(c.channel, k, guide)) continue
+                    if (homeFeed && guideShowsDifferentGame(c.channel, k, guide)) continue
                     val network = broadcast[cid] ?: likely[cid] ?: ""
                     reasons.clear()
                     if (homeFeed) {
@@ -797,7 +825,8 @@ object Matcher {
                         // its guide doesn't name the game (TSN 4K for the Raptors).
                         reasons += "$network: this game is in 4K"
                         score = 2
-                    } else if (isRaptorsNetwork(k.game, network)) {
+                    } else if (isRaptorsNetwork(k.game, network) &&
+                        (confirmed4K.isEmpty() || (if (network.lowercase().startsWith("tsn")) "tsn" else "sportsnet") in confirmed4K)) {
                         // 3.48 (Sunny): TSN or Sportsnet showing a Raptors game: their 4K channels go up top under 4K.
                         reasons += "4K version of $network, which is showing this Raptors game"
                         score = 2

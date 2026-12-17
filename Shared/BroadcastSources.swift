@@ -23,9 +23,10 @@ enum BroadcastSources {
         async let mlb = mlbBroadcasts(games.filter { $0.league.id == "mlb" }, now: now)
         async let tsn = tsn4KBroadcasts(games)
         let tsn4K = await tsn
-        let confirmed = (await nhl).merging(await nba, uniquingKeysWith: +).merging(await mlb, uniquingKeysWith: +)
+        let nbaList = await nba
+        let confirmed = (await nhl).merging(nbaList, uniquingKeysWith: +).merging(await mlb, uniquingKeysWith: +)
             .merging(tsn4K.games, uniquingKeysWith: +)
-            .merging(sportsnet4K(games, tsn: tsn4K), uniquingKeysWith: +)
+            .merging(sportsnet4K(games, tsn: tsn4K, known: nbaList), uniquingKeysWith: +)
 
         // Confirmed entries replace a "usually on" guess for the same network.
         for (id, list) in confirmed {
@@ -144,12 +145,18 @@ enum BroadcastSources {
 
     /// Sportsnet publishes no 4K schedule, but every Raptors home game is in 4K (split with TSN: a home game not
     /// on TSN's 4K list is Sportsnet's) and so is every Blue Jays home game.
-    private static func sportsnet4K(_ games: [Game], tsn: (games: [String: [Broadcast]], loaded: Bool)) -> [String: [Broadcast]] {
+    /// 3.105: when the NBA's or ESPN's own list names TSN but not Sportsnet for a game, it isn't Sportsnet's, so no
+    /// Sportsnet 4K is assumed for it.
+    private static func sportsnet4K(_ games: [Game], tsn: (games: [String: [Broadcast]], loaded: Bool),
+                                    known: [String: [Broadcast]]) -> [String: [Broadcast]] {
         var out: [String: [Broadcast]] = [:]
         for g in games {
             let home = g.home.name.lowercased()
             if g.league.id == "nba", home.contains("raptors") {
-                if tsn.games[g.id] == nil { out[g.id] = [Broadcast(name: "Sportsnet 4K", country: "Canada", confirmed: true)] }
+                let names = (g.broadcasters + (known[g.id] ?? []).map { $0.name }).map { $0.lowercased() }
+                let onTSN = names.contains { $0.hasPrefix("tsn") }
+                let onSN = names.contains { $0.hasPrefix("sportsnet") || $0 == "sn" || $0.hasPrefix("sn1") || $0.hasPrefix("sn360") }
+                if tsn.games[g.id] == nil, !(onTSN && !onSN) { out[g.id] = [Broadcast(name: "Sportsnet 4K", country: "Canada", confirmed: true)] }
                 // TSN's page couldn't be read: either network may have it.
                 if !tsn.loaded { out[g.id, default: []].append(Broadcast(name: "TSN 4K", country: "Canada", confirmed: true)) }
             } else if g.league.id == "mlb", home.contains("blue jays") {
