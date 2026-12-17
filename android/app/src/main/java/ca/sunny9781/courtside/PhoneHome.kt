@@ -619,13 +619,13 @@ fun PhoneGame(model: AppModel, gameId: String) {
         if (open) items(sec.streams, key = { "${sec.name}:${it.channel.id}" }, contentType = { "stream" }) { m ->
             GuideRow(model, m.channel, m.channel.id == previewId, guideStart, now, timelineWidth,
                 Modifier.padding(horizontal = 16.dp, vertical = 2.dp), tags = model.measuredQuality[m.channel.id] ?: m.quality,
-                isGame = isGame, tagsAtEnd = false, onFocus = {}) { tap(m) }
+                isGame = isGame, channelWidth = PHONE_FEED_CHANNEL, chipsWidth = PHONE_FEED_CHIPS, onFocus = {}) { tap(m) }
         }
     }
 
     val density = androidx.compose.ui.platform.LocalDensity.current
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
-    val fits = (maxWidth - 32.dp - Guide.channelWidth - 4.dp).coerceAtLeast(1.dp)
+    val fits = (maxWidth - 32.dp - PHONE_FEED_CHANNEL - PHONE_FEED_CHIPS - 8.dp).coerceAtLeast(1.dp)
     if (timelineWidth != fits) timelineWidth = fits
     val stepPx = with(density) { (timelineWidth * (Guide.STEP.toFloat() / Guide.SPAN)).toPx() }
     LazyColumn(Modifier.fillMaxSize().pointerInput(gameId, stepPx) {
@@ -747,3 +747,7 @@ private fun StreamRow(model: AppModel, m: StreamMatch, previewing: Boolean, modi
 
 /** Finished games in grey, except the winner's gold score (2.82, Sunny). */
 private fun finishedText(game: Game) = if (game.state == GameState.FINISHED) Theme.muted else Theme.text
+
+/** 3.107: on a phone's game screen the channel is narrower and the tags (2 x 2) sit at the row's end. */
+private val PHONE_FEED_CHANNEL = 118.dp
+private val PHONE_FEED_CHIPS = 80.dp

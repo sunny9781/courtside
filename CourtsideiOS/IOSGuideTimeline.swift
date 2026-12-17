@@ -293,7 +293,9 @@ struct IOSGameGuideHeader: View {
 struct IOSGameGuideRow: View {
     @EnvironmentObject var model: AppModel
     @ObservedObject private var stats = StreamStats.shared
-    static let channelWidth: CGFloat = 150
+    static let channelWidth: CGFloat = 112
+    /// 3.107: the tags sit at the end of the row, stacked 2 x 2.
+    static let chipsWidth: CGFloat = 84
     let match: StreamMatch
     let quality: String
     let playing: Bool
@@ -313,23 +315,20 @@ struct IOSGameGuideRow: View {
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(playing ? Theme.accent : Theme.text)
                         .lineLimit(1)
-                    HStack(spacing: 3) {
-                        if !quality.isEmpty {
-                            IOSBadge(text: quality, fill: quality == "4K" ? Theme.accent : Theme.raised,
-                                     color: quality == "4K" ? Theme.onAccent : Theme.soft)
-                        }
-                        if let fps = model.measuredFrameRate[id] { IOSBadge(text: PlaybackController.fpsLabel(fps)) }
-                        if let audio = model.measuredAudio[id], !audio.isEmpty { IOSBadge(text: audio) }
-                    }
-                    .fixedSize()
                 }
             }
-            .padding(.horizontal, 6)
+            .padding(.leading, stats.ratings[id] == nil ? 6 : 14)
+            .padding(.trailing, 6)
             .frame(width: Self.channelWidth, height: rowHeight, alignment: .leading)
             .clipped()
             .background(RoundedRectangle(cornerRadius: 6).fill(Theme.card))
-            // 3.103: the quality is the outline round the stream (green / amber / red), not a dot.
-            .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(playing ? Theme.accent : (stats.ratings[id].map(ReliabilityDot.colour) ?? .clear), lineWidth: 2))
+            // 3.107: the quality is a thin bar on the row's left edge (green / amber / red), inside the orange outline.
+            .overlay(alignment: .leading) {
+                if let rating = stats.ratings[id] {
+                    RoundedRectangle(cornerRadius: 2).fill(ReliabilityDot.colour(rating)).frame(width: 4).padding(.vertical, 7).padding(.leading, 5)
+                }
+            }
+            .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(playing ? Theme.accent : Color.clear, lineWidth: 2))
 
             ZStack(alignment: .leading) {
                 RoundedRectangle(cornerRadius: 6).fill(Theme.card)
@@ -343,7 +342,30 @@ struct IOSGameGuideRow: View {
             }
             .frame(width: area, height: rowHeight, alignment: .leading)
             .clipped()
+
+            chips
+                .frame(width: Self.chipsWidth, height: rowHeight, alignment: .leading)
         }
         .contentShape(Rectangle())
+    }
+
+    /// 3.107: quality, frame rate and sound stacked 2 x 2 at the end of the row.
+    private var chips: some View {
+        let id = match.channel.id
+        var list: [(String, Bool)] = []
+        if !quality.isEmpty { list.append((quality, quality == "4K")) }
+        if let fps = model.measuredFrameRate[id] { list.append((PlaybackController.fpsLabel(fps), false)) }
+        if let audio = model.measuredAudio[id], !audio.isEmpty { list.append((audio, false)) }
+        if let hdr = model.measuredHDR[id], !hdr.isEmpty { list.append((hdr, false)) }
+        return VStack(alignment: .leading, spacing: 3) {
+            ForEach(Array(stride(from: 0, to: list.count, by: 2)), id: \.self) { i in
+                HStack(spacing: 3) {
+                    ForEach(Array(list[i..<min(i + 2, list.count)].enumerated()), id: \.offset) { _, c in
+                        IOSBadge(text: c.0, fill: c.1 ? Theme.accent : Theme.raised, color: c.1 ? Theme.onAccent : Theme.soft)
+                    }
+                }
+            }
+        }
+        .fixedSize()
     }
 }
