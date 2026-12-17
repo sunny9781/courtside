@@ -15,6 +15,6 @@
   - Standing permission to run git commits, `--no-ff` merges, pushes, and CI checks automatically without asking.
     Never commit `tipofftv-upload.jks` or touch unrelated local files.
   - Clean local `build-tv`/`build-mac`/`build-ios` caches after local `xcodebuild` checks, and save the latest
-    TipoffTV `.aab` into `shortcuts/` (replacing the previous one) after Android releases.
+    TipoffTV `.aab` into `shortcuts/` after Android releases: run `scripts/fetch-aab.sh` on the Mac (Remote Control); a release is not done until it is there.
   - Keep `docs/CHANGELOG.md`, `docs/DECISIONS.md`, `NOTES.md`, `AGENTS.md`, and `GEMINI.md` (an exact copy of
     `AGENTS.md`) up to date.
