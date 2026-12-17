@@ -855,6 +855,10 @@ object Matcher {
         return result
     }
 
+    /** "Packers at Bears", "Celtics vs. Raptors", "Rangers @ Bruins": a guide title that names two sides (used by the 4K check). */
+    fun looksLikeMatchup(lower: String): Boolean =
+        listOf(" vs ", " vs. ", " v ", " at ", " @ ", " versus ").any { lower.contains(it) }
+
     private fun rank(label: String) = when (label) { "4K" -> 4; "1080p" -> 3; "720p", "HD" -> 2; else -> 1 }
 
     /**

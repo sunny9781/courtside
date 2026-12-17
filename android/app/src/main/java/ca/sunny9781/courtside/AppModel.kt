@@ -1161,7 +1161,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             val scheduled = g.filter { !it.id.startsWith("guide-") }
             val m = Matcher.matchAll(scheduled, ch, gd, measured, rec, now, extras).toMutableMap()
             // Only sports with no schedule feed at all (pickleball…) get cards from the TV guide. Sports with a feed (NFL, NBA…)
-            // never do, even when ESPN fails (3.101): replays and old games in the guide showed up as live games with no score.
+            // never do, even when ESPN fails (3.106): replays and old games in the guide showed up as live games with no score.
             val extra = mutableListOf<Game>()
             for (league in League.all) {
                 if (league.id !in active) continue

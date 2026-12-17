@@ -416,6 +416,11 @@ enum Matcher {
         return progs.allSatisfy { p in p.words.contains { other.contains($0) } }
     }
 
+    /// "Packers at Bears", "Celtics vs. Raptors", "Rangers @ Bruins": a guide title that names two sides (used by the 4K check).
+    static func looksLikeMatchup(_ lower: String) -> Bool {
+        [" vs ", " vs. ", " v ", " at ", " @ ", " versus "].contains { lower.contains($0) }
+    }
+
     /// 3.105: a 4K channel confirmed for a game (the TSN 4K list, the Sportsnet rule) is dropped when its guide, at the
     /// game's time (now for a live game), shows another sport or a different game ("Heat at Pacers" for Raptors v Celtics).
     /// Silence, generic titles and anything naming either team keep it.
