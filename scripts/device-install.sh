@@ -2,7 +2,7 @@
 # Builds Courtside for the Apple TV or iPhone/iPad, signs it with the free "Personal Team" in Xcode, and installs it.
 #   scripts/device-install.sh tv     (Apple TV)
 #   scripts/device-install.sh ios    (iPhone or iPad)
-# Optional: TEAM_ID (otherwise found automatically), DEVICE_NAME (otherwise the first device of that kind).
+# Optional: TEAM_ID (otherwise found automatically), DEVICE_NAME (otherwise the connected device of that kind, newest pairing not needed).
 set -euo pipefail
 trap 'echo "::error::Stopped at line $LINENO"; [ -f "$LOG" ] && tail -40 "$LOG"' ERR
 
@@ -51,18 +51,28 @@ except Exception:
     data = {}
 wanted = sys.argv[2].lower()
 platform = sys.argv[3].lower()
+found = []
 for d in data.get("result", {}).get("devices", []):
     hw = d.get("hardwareProperties", {})
     props = d.get("deviceProperties", {})
+    conn = d.get("connectionProperties", {})
     if hw.get("platform", "").lower() != platform:
         continue
     if hw.get("reality", "physical") != "physical":   # skip the simulator used for screenshots
         continue
     name = props.get("name", "")
     ident = d.get("identifier", "")
-    if not wanted or wanted in (name.lower(), ident.lower(), hw.get("udid", "").lower()):
-        print(ident, hw.get("udid", ""))
-        break
+    if wanted and wanted not in (name.lower(), ident.lower(), hw.get("udid", "").lower()):
+        continue
+    # Several phones can stay paired (an old one you no longer use): prefer the one that is reachable right now.
+    state = conn.get("tunnelState", "")
+    rank = 0 if state == "connected" else 1 if state != "unavailable" else 2
+    found.append((rank, -(d.get("deviceProperties", {}).get("bootState") == "booted"), ident, hw.get("udid", ""), name, state))
+found.sort(key=lambda f: f[:2])
+for f in found:
+    sys.stderr.write("  seen: %s (%s)\n" % (f[4], f[5] or "unknown"))
+if found:
+    print(found[0][2], found[0][3])
 PY
 )
 if [ -z "$DEVICE" ]; then
@@ -77,7 +87,8 @@ if [ -n "$UDID" ]; then DEST="platform=$OSNAME,id=$UDID"; else DEST="generic/pla
 
 # 3. Skip the work when nothing changed and the signature has more than 3 days left.
 APP="$BUILD_DIR/Build/Products/$SDKDIR/$SCHEME.app"
-COMMIT=$(git rev-parse HEAD 2>/dev/null || echo unknown)
+# The marker includes the device, so a new phone/TV always gets the app even if the code has not changed.
+COMMIT="$(git rev-parse HEAD 2>/dev/null || echo unknown)-${UDID:-$DEVICE}"
 days_left() {
   [ -f "$APP/embedded.mobileprovision" ] || { echo 0; return; }
   security cms -D -i "$APP/embedded.mobileprovision" 2>/dev/null | /usr/bin/python3 -c '

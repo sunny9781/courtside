@@ -2,6 +2,9 @@
 
 Read this at the start of a session. Keep it short and current.
 
+## Device update script (2026-12-17)
+- **iPhone/Apple TV update script picks the device itself (2026-12-17):** `scripts/device-install.sh` has no fixed phone. It lists paired devices and takes the one that is connected now (an old paired phone is only a last resort); the "already up to date" marker also includes the device, so a new phone always gets the app. New phone: trust the Mac, turn on Developer Mode (Settings › Privacy & Security), connect once in Xcode (Shift-Command-2); `-allowProvisioningDeviceRegistration` registers it on the first build. No edits needed.
+
 ## Handoff docs for other AI tools (2026-12-09)
 - `AGENTS.md` (overview, stack, map, run/test/deploy, gotchas) and `GEMINI.md` (an exact copy: keep them identical),
   `docs/DECISIONS.md` (settled product rules), `docs/CHANGELOG.md` (one line per release + merged PRs, newest first).
