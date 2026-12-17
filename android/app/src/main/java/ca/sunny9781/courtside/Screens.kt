@@ -474,7 +474,7 @@ fun NavRail(model: AppModel) {
         if (changed) model.tab = tab
         intoPage(changed)
     }
-    // The three tabs in the middle of the screen's height (2.36); the status and the update button at the bottom.
+    // The tabs at the top of the rail (was the middle, 3.104); the status and the update button at the bottom.
     val open = model.tabsFocused && !model.railLocked
     // Closed, the rail shows the page background; open, it covers the page cleanly even in transparent mode (3.76).
     Box(Modifier.width(if (open) RAIL_OPEN else RAIL_WIDTH).fillMaxHeight().background(if (open) Color(0xFF0E0D18).copy(alpha = 0.96f) else Color.Transparent)
@@ -495,7 +495,7 @@ fun NavRail(model: AppModel) {
         }
         .enterAt(blocked = { model.railLocked }) { tabs[model.tab] }
         .padding(horizontal = 8.dp, vertical = Theme.margin)) {
-      Column(Modifier.fillMaxWidth().align(Alignment.CenterStart), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+      Column(Modifier.fillMaxWidth().align(Alignment.TopStart), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         for (tab in Tab.entries.filter { model.showsTab(it) }) {
             TvButton(onClick = { open(tab) }, selected = model.tab == tab,
                 onFocus = { focusedItem = tab },

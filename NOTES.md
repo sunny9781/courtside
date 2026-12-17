@@ -605,7 +605,7 @@ Sports IPTV app for Xtream Codes providers. Repo `sunny9781/courtside` (public).
   2.38: the pop-out names are gone (Sunny: icons only; the wide pill made Down from Home jump into the sports).
   The update button is an icon too (download / hourglass / check / refresh); no version text on the rail.
   Game screen categories spaced out (Android TV 8 dp, Apple TV 14 pt, Mac 8 pt; "All" headings get more top room);
-  phones keep their old spacing (Sunny). No "C" logo; the three tabs are centred in the rail's height (Box/ZStack,
+  phones keep their old spacing (Sunny). No "C" logo; the tabs are at the top of the rail (3.104; centred before) (Box/ZStack,
   status + version pinned to the bottom). Apple TV: no animation on the rail (it stuttered); game categories use
   defaultFocus .userInitiated + a redirect in onChange so coming back from the streams lands on the selected one.
 - Android Home 2.20: Sunny kept the 2.7 league side menu (folding sports + `LeagueList`; chips were tried and dropped
@@ -990,3 +990,6 @@ Sports IPTV app for Xtream Codes providers. Repo `sunny9781/courtside` (public).
 - Phones (iPhone `IOSGuideTimeline`, Android `PhoneTimeline`) and Mac (`GuideView`: drag, trackpad sideways,
   shift+wheel via `ScrubWheel`): continuous. Rows lay out base half hour .. +3.5 h once and only translate
   (graphicsLayer / .offset) until the scrub crosses a half hour. Now button returns. Header shows the day if not today.
+
+## 3.104 TV rail tabs at the top (Sunny 2026-12-16)
+- Android `NavRail` and Apple TV `TVRail`: the tabs sit at the top of the rail (was vertically centred since 2.36); status + version stay at the bottom. Only the TVs have a rail (Mac/iPhone/iPad don't). Not device-tested.

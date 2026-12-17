@@ -75,6 +75,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.104", date: "2026-12-16", time: "19:50", title: "TV side menu icons at the top", changes: [
+            Change(text: "On Apple TV and Android TV, the side menu icons (Sports, Live TV, Movies, TV, Settings) now sit at the top of the menu instead of the middle.", apps: tvAndroid),
+        ]),
         Release(version: "3.103", date: "2026-12-16", time: "20:15", title: "Picks go full screen; cleaner game feed rows", changes: [
             Change(text: "Picking a channel or game feed now always opens it full screen. The corner and transparent player only appear when you back out of a full screen stream. Opening a game screen no longer starts a feed by itself, and on the Mac a single click on a stream now opens it full screen. The 3.102 corner-first rule is gone.", apps: everywhere),
             Change(text: "On the game feeds screen, the resolution, frame rate and sound chips now sit at the end of the row instead of over the channel name (on phones they stay under the name, where there is no room at the end).", apps: [.mac, .tv, .android]),
