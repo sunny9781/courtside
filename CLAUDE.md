@@ -14,6 +14,8 @@
   - Reply in plain, simple English (no code jargon) and include a brief time breakdown when a task finishes.
   - Standing permission to run git commits, `--no-ff` merges, pushes, and CI checks automatically without asking.
     Never commit `tipofftv-upload.jks` or touch unrelated local files.
+  - Build Apple apps locally one at a time (never parallel): `scripts/build-guard.sh before`, then `scripts/build-guard.sh after`
+    between apps (disk spiked to ~129 GB once). This overrides any "build in parallel" advice.
   - Clean local `build-tv`/`build-mac`/`build-ios` caches after local `xcodebuild` checks, and save the latest
     TipoffTV `.aab` into `shortcuts/` after Android releases: run `scripts/fetch-aab.sh` on the Mac (Remote Control); a release is not done until it is there.
   - Keep `docs/CHANGELOG.md`, `docs/DECISIONS.md`, `NOTES.md`, `AGENTS.md`, and `GEMINI.md` (an exact copy of

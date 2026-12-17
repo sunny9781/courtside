@@ -162,6 +162,10 @@ Merging to `main` is a release. Each app has its own path:
    tv-screens) share one Swift packages folder, `build-packages/` (`-clonedSourcePackagesDirPath`, git-ignored,
    ~6.4 GB), so VLCKit/FFmpegKit are stored once. Clean up local `build-tv`, `build-mac`, and `build-ios` caches after
    any local `xcodebuild` check; keep `build-packages/` (deleting it means a one-time 6 GB re-download).
+   **Local Apple builds on the MacBook Air: one app at a time, never in parallel** (2026-12-17: Mac + Apple TV + iPhone
+   builds together once pushed the project folder to ~129 GB and froze the Mac). Run `scripts/build-guard.sh before` first
+   (stops under 25 GB free) and `scripts/build-guard.sh after` after each app (deletes `build-tv`/`build-mac`/`build-ios`).
+   If free space is still low, `scripts/build-guard.sh after-all-packages` also removes `build-packages/` (6 GB re-download).
 6. **Handoff docs:** keep `Shared/Changelog.swift`, `docs/CHANGELOG.md`, `docs/DECISIONS.md`, `NOTES.md`, `AGENTS.md`,
    `GEMINI.md` (must stay an exact copy of `AGENTS.md`), and `CLAUDE.md` in sync.
 7. Secrets live only in GitHub Actions secrets (Android keystore + password, Play upload keystore + password, a
