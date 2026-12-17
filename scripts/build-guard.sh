@@ -6,7 +6,7 @@
 # Build ONE Apple app at a time, run "after" between apps. Never run Mac, Apple TV and iPhone builds together.
 set -u
 cd "$(dirname "$0")/.." || exit 1
-MIN_GB=25
+MIN_GB=10
 free_gb() { df -g . | awk 'NR==2{print $4}'; }
 case "${1:-}" in
   before)

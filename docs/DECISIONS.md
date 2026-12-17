@@ -185,7 +185,8 @@ Details and code pointers are in `NOTES.md`.
 - **Build features on Android first, then port to Apple apps in one batch.** Reason: saves time and credits.
 - **Local Apple builds: one app at a time, never parallel, with `scripts/build-guard.sh`** (2026-12-17). Reason: Mac +
   Apple TV + iPhone built together pushed the project to ~129 GB and froze the MacBook Air. Supersedes the 2026-12-16
-  "build in parallel" speed-up rule. `build-packages/` is kept unless space is low.
+  "build in parallel" speed-up rule. `build-packages/` is kept unless space is low. Keep at least 10 GB free; one Apple build at a time across all threads;
+  close Xcode/simulator when idle; clear old DerivedData now and then.
 - **Batch requests into one release;** for big multi-app batches, work on the apps in parallel.
 - **Mock up big layout changes first.**
 - **Report when a release is actually published** (after the main workflows finish), not just merged.
