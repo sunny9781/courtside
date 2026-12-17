@@ -45,13 +45,21 @@ class Settings(context: Context) {
      * 3.71/3.74 (Sunny): TiviMate-style transparent browse mode. On (default): short Back goes to transparent player,
      * hold Back goes to corner player. Off: short Back goes to corner player, hold Back goes to transparent player.
      */
-    var backdropBrowse by Flag("backdropBrowse", true)
+    private var backdropBrowseSaved by Flag("backdropBrowse", true)
+    /** 3.110: Premium (TRANSPARENT). Locked = reads Off and turning it on opens the Premium panel; the saved choice stays. */
+    var backdropBrowse: Boolean
+        get() = backdropBrowseSaved && !Premium.locked(Premium.Feature.TRANSPARENT)
+        set(value) { if (value && Premium.gate(Premium.Feature.TRANSPARENT)) return; backdropBrowseSaved = value }
     var matchFrameRate by Flag("matchFrameRate", true)
     /**
      * 3.64 Clutch Alert (Sunny): while you watch, a small banner when another game in a watched league is close near
      * the end, with a way to switch to it. 3.95: configurable per sport/league in Settings › Clutch Alert.
      */
-    var clutchAlert by Flag("clutchAlert", true)
+    private var clutchAlertSaved by Flag("clutchAlert", true)
+    /** 3.110: Premium (CLUTCH). Locked = reads Off and turning it on opens the Premium panel; the saved choice stays. */
+    var clutchAlert: Boolean
+        get() = clutchAlertSaved && !Premium.locked(Premium.Feature.CLUTCH)
+        set(value) { if (value && Premium.gate(Premium.Feature.CLUTCH)) return; clutchAlertSaved = value }
     var clutchLeagues by Words("clutchLeagues", "nba,nfl")
     /** 3.64 (Sunny): the parental PIN that turning Adult content on asks for. Empty = the default, 0000. */
     private var parentalPinSaved by Words("parentalPin")
@@ -59,14 +67,24 @@ class Settings(context: Context) {
         get() = parentalPinSaved.ifEmpty { "0000" }
         set(value) { parentalPinSaved = value }
     /** 2.83: incoming speed, buffer, stalls and dropped frames in a corner of full screen. */
-    var statsOverlay by Flag("statsOverlay", false)
+    private var statsOverlaySaved by Flag("statsOverlay", false)
+    /** 3.110: Premium (STATS). Locked = reads Off and turning it on opens the Premium panel; the saved choice stays. */
+    var statsOverlay: Boolean
+        get() = statsOverlaySaved && !Premium.locked(Premium.Feature.STATS)
+        set(value) { if (value && Premium.gate(Premium.Feature.STATS)) return; statsOverlaySaved = value }
     /** A less powerful TV (anything but an Nvidia Shield): two multiview tiles at most, lighter picks for them. */
     val slowDevice = Device.isTv(context) && !android.os.Build.MANUFACTURER.equals("NVIDIA", ignoreCase = true)
     /**
      * Multiview (2.30): "Watch alongside" puts a second stream next to the one playing (needs a free connection).
      * Off by default on the less powerful TVs (Chromecast and the like), which struggle to decode two streams.
      */
-    var multiview by Flag("multiview", !slowDevice)
+    private var multiviewSaved by Flag("multiview", !slowDevice)
+    /** 3.110: Premium (MULTIVIEW). Locked = reads Off and turning it on opens the Premium panel; the saved choice stays. */
+    var multiview: Boolean
+        get() = multiviewSaved && !Premium.locked(Premium.Feature.MULTIVIEW)
+        set(value) { if (value && Premium.gate(Premium.Feature.MULTIVIEW)) return; multiviewSaved = value }
+    /** The Multiview switch as saved, ignoring the lock: "Watch alongside" stays offered and opens the Premium panel. */
+    val multiviewChosen: Boolean get() = multiviewSaved
     /** Select on a multiview tile moves the sound there and makes that tile big (off: it only moves the sound). */
     var multiviewMakeBig by Flag("multiviewMakeBig", true)
     var bufferMs by Number("bufferMs", 2000)
@@ -107,21 +125,44 @@ class Settings(context: Context) {
      * 3.26: Settings › Adult content, for live channels and Movies & Shows alike (`Adult`). Starts from the old
      * switches (3.1's Movies & Shows one, the first "Adult categories" one), so a choice made there carries over.
      */
-    var hideAdultContent by Flag("hideAdultContent", p.getBoolean("vodHideAdult", true) && p.getBoolean("hideAdult", true))
+    private var hideAdultSaved by Flag("hideAdultContent", p.getBoolean("vodHideAdult", true) && p.getBoolean("hideAdult", true))
+    /**
+     * 3.110: Premium (ADULT). Locked = adult content is ALWAYS hidden (the safe side) and turning it on opens the Premium
+     * panel. With the locks off (as shipped) it works exactly as before.
+     */
+    var hideAdultContent: Boolean
+        get() = hideAdultSaved || Premium.locked(Premium.Feature.ADULT)
+        set(value) { if (!value && Premium.gate(Premium.Feature.ADULT)) return; hideAdultSaved = value }
     var hideSD by Flag("hideSD", true)
     var showForeign by Flag("showForeign", false)
     /** Before 3.26: adult categories put in Settings › Hidden automatically; 3.26 takes them out of there once. */
     var adultHandled by Words("adultHandled")
-    var grouped by Flag("guideGrouped", true)
+    private var groupedSaved by Flag("guideGrouped", true)
+    /** 3.110: Premium (FOLDERS). Locked = reads Off and turning it on opens the Premium panel; the saved choice stays. */
+    var grouped: Boolean
+        get() = groupedSaved && !Premium.locked(Premium.Feature.FOLDERS)
+        set(value) { if (value && Premium.gate(Premium.Feature.FOLDERS)) return; groupedSaved = value }
     /** 3.14: Movies and TV Shows folders (Genres, Countries…); off = every category A–Z, favourites still first. */
-    var vodGrouped by Flag("vodGrouped", true)
+    private var vodGroupedSaved by Flag("vodGrouped", true)
+    /** 3.110: Premium (FOLDERS). Locked = reads Off and turning it on opens the Premium panel; the saved choice stays. */
+    var vodGrouped: Boolean
+        get() = vodGroupedSaved && !Premium.locked(Premium.Feature.FOLDERS)
+        set(value) { if (value && Premium.gate(Premium.Feature.FOLDERS)) return; vodGroupedSaved = value }
     var guideCategory by Words("guideCategory")
     var hiddenSports by Words("hiddenSports")
     var hiddenLeagues by Words("hiddenLeagues")
     var favoriteSports by Words("favoriteSports")
     /** EPG favourites, in the order added: channel ids (comma-separated) and category or group ids (one per line). */
-    var favoriteChannels by Words("favoriteChannels")
-    var favoriteCategories by Words("favoriteCategories")
+    private var favoriteChannelsSaved by Words("favoriteChannels")
+    /** 3.110: Premium (FAVOURITES). Locked = none show (the saved list is kept); AppModel's toggles open the panel. */
+    var favoriteChannels: String
+        get() = if (Premium.locked(Premium.Feature.FAVOURITES)) "" else favoriteChannelsSaved
+        set(value) { if (!Premium.locked(Premium.Feature.FAVOURITES)) favoriteChannelsSaved = value }
+    private var favoriteCategoriesSaved by Words("favoriteCategories")
+    /** 3.110: Premium (FAVOURITES). Locked = none show (the saved list is kept); AppModel's toggles open the panel. */
+    var favoriteCategories: String
+        get() = if (Premium.locked(Premium.Feature.FAVOURITES)) "" else favoriteCategoriesSaved
+        set(value) { if (!Premium.locked(Premium.Feature.FAVOURITES)) favoriteCategoriesSaved = value }
     /** Hidden from the EPG (and game screens): channel ids (comma-separated) and category or group ids (one per line). */
     var hiddenChannels by Words("hiddenChannels")
     var hiddenCategories by Words("hiddenCategories")

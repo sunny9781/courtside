@@ -195,6 +195,11 @@ conflict in it (a typo there once broke the Mac build).
   background-kill handling. Mac has no "full screen when you pick a channel".
 - **One codebase, two Android apps:** shared code in `src/main`; use `BuildConfig.APP_NAME` / `BuildConfig.PLAY` for
   differences. No updater, no install permission and no VPN code may reach the `play` flavor.
+- **Premium (3.110, Android/TipoffTV only):** `Premium.kt` (master switch `LOCKS_ON`, shipped false; feature list;
+  `Premium.gate(feature)` before a paid action opens the panel instead), `PremiumPanel.kt` (the one panel),
+  `Billing.kt` per flavor (Play Billing 8 in `src/play`, a do-nothing copy in `src/sideload`). Settings getters
+  (`multiview`, `grouped`, `vodGrouped`, `clutchAlert`, `statsOverlay`, `backdropBrowse`, `hideAdultContent`,
+  favourites) already apply the locks, so new code reading them needs nothing extra. Rules in docs/DECISIONS.md.
 - Android runs on API 25: keep API 26+ calls behind `Build.VERSION.SDK_INT` checks. Android TV is tested on slow
   boxes (Chromecast): avoid work on the main thread, cache derived lists (`remember`/`derivedStateOf`), don't create
   `Regex` inside functions, don't re-publish unchanged lists. `settings.slowDevice` limits multiview on weak TVs.

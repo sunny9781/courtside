@@ -1,0 +1,99 @@
+package ca.sunny9781.courtside
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+
+/**
+ * TipoffTV Premium (3.110, Sunny 2026-12-17): the paywall, built but SWITCHED OFF.
+ *
+ * Free: the guide (Live TV), live scores, one login, channel playback, movies and series.
+ * Premium: tapping a game to open its feeds, multiview, several logins, the automatic country and language folders,
+ * and Clutch Alert; added the same day: playback stats, the green/amber/red feed indicators, the transparent player,
+ * the parental PIN / adult content switch, favourites and recently watched. Prices: $1 a month, $5 a year, $10 for life (set in Play Console; the app shows Play's prices).
+ *
+ * One switch, [LOCKS_ON], decides whether any of this is enforced. While it is false (as shipped) every feature works
+ * for everyone, nothing shows a lock and the Premium panel never opens. Locks only ever apply to the Google Play build
+ * (TipoffTV, `BuildConfig.PLAY`); Courtside (sideload) and the Apple apps are never locked.
+ *
+ * The demo login (`demo`/`demo`/`demo`, invented channels only) counts as Premium so Play's reviewers can reach every
+ * screen. There is no other way round the locks: no hidden code, gesture or friend mode. Friends and testers get
+ * Premium through Play itself (license testers buy for free; promo codes for the lifetime product).
+ */
+object Premium {
+    /** THE master switch. false = no locks anywhere (shipped this way in 3.110). Flip to true to enforce. */
+    const val LOCKS_ON = false
+
+    /**
+     * Use Play's free-trial offer on monthly and yearly when Play Console has one (the trial's length lives there,
+     * on an offer; nothing about it is in the code). false = always the plain base plan, even if a trial exists.
+     */
+    const val USE_TRIAL = true
+
+    // Play Console product ids. One subscription with two base plans, and one one-time product.
+    const val SUBSCRIPTION = "premium"
+    const val PLAN_MONTHLY = "monthly"
+    const val PLAN_YEARLY = "yearly"
+    const val LIFETIME = "premium_lifetime"
+
+    /** The paid features, each with the short reason shown beside its lock and at the top of the panel. */
+    enum class Feature(val title: String, val why: String) {
+        GAME_FEEDS("Game feeds", "Tap a game to see every channel showing it, matched for you. Free: find it in Live TV."),
+        MULTIVIEW("Multiview", "Watch up to four streams at once."),
+        ACCOUNTS("Several logins", "Save more than one login and switch between them. Free: one login."),
+        FOLDERS("Country and language folders", "Channels, movies and series sorted into folders for you (Country › India › Punjabi). Free: your provider's own categories, A to Z."),
+        CLUTCH("Clutch Alert", "A banner while you watch when another game is close near the end, with a way to switch."),
+        STATS("Playback stats", "Incoming speed, buffer, stalls and dropped frames on screen."),
+        INDICATORS("Feed indicators", "Green, amber and red marks showing how well each feed has played for you."),
+        TRANSPARENT("Transparent player", "Keep the game playing full size behind the menus while you browse. Free: the corner player."),
+        ADULT("Parental PIN", "Show adult content behind a PIN, and change the PIN. Free: adult content always stays hidden."),
+        FAVOURITES("Favourites", "Keep your favourite channels and categories at the top of Live TV."),
+        RECENT("Recently watched", "Jump back to the channels you just watched."),
+    }
+
+    /** A plan as the panel shows it. `price` and `trial` come from Play; null price = Play hasn't answered (yet). */
+    data class Plan(val key: String, val name: String, val price: String?, val per: String, val trial: String?)
+
+    /** The prices Sunny chose, shown (greyed, not buyable) only when Play can't be reached. Play's own prices win. */
+    val fallbackPlans = listOf(
+        Plan(PLAN_MONTHLY, "Monthly", "$1.00", "month", null),
+        Plan(PLAN_YEARLY, "Yearly", "$5.00", "year", null),
+        Plan(LIFETIME, "Lifetime", "$10.00", "one time", null),
+    )
+
+    /** Owns Premium on Google Play (a live subscription or the lifetime purchase). Set by `Billing`. */
+    var owned by mutableStateOf(false)
+
+    /** The Premium panel: open, and the feature that opened it (null = opened from Settings). */
+    var panelOpen by mutableStateOf(false)
+        private set
+    var panelFeature by mutableStateOf<Premium.Feature?>(null)
+        private set
+
+    /** Locks are enforced: the master switch is on and this is TipoffTV. */
+    val enforcing: Boolean get() = LOCKS_ON && BuildConfig.PLAY
+
+    /** This person may use Premium features (always, while the locks are off). */
+    val active: Boolean get() = !enforcing || owned || Demo.active
+
+    /** The feature shows a lock and won't work. */
+    @Suppress("UNUSED_PARAMETER")
+    fun locked(feature: Feature): Boolean = !active
+
+    /** Call before using a paid feature: true = it is locked and the panel has opened instead (stop there). */
+    fun gate(feature: Feature): Boolean {
+        if (!locked(feature)) return false
+        open(feature)
+        return true
+    }
+
+    fun open(feature: Feature? = null) {
+        panelFeature = feature
+        panelOpen = true
+    }
+
+    fun close() {
+        panelOpen = false
+        panelFeature = null
+    }
+}

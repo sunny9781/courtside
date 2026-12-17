@@ -136,6 +136,8 @@ class MainActivity : ComponentActivity() {
         }
         setContent {
             CourtsideApp(model)
+            // 3.110: the Premium panel (never opens while Premium.LOCKS_ON is false).
+            PremiumPanel()
             // In full screen, switch the TV to a refresh rate that matches the stream (Settings › Player).
             val full = model.nowPlaying != null
             // While a stream is opening or playing (full screen or the player in the corner), keep the TV awake: without
@@ -237,6 +239,8 @@ class MainActivity : ComponentActivity() {
         Updater.inFront = true
         Updater.afterInstall(this)
         Cast.discover(true)
+        // 3.110: Premium prices and what's owned, from Google Play (TipoffTV, only while the locks are on).
+        Billing.start(this)
     }
 
     override fun onPause() {

@@ -2,6 +2,18 @@
 
 Read this at the start of a session. Keep it short and current.
 
+## 3.110 TipoffTV Premium paywall, switched off (Android only, Sunny 2026-12-17)
+- Built per Sunny's free/premium list (see docs/DECISIONS.md "Premium"); `Premium.LOCKS_ON = false`, so nothing
+  changes for anyone. To test: set it true, build the play flavor, install from a Play testing track (billing only
+  works for an app installed by Play), sign in with a license-tester Google account.
+- Play Console ids: subscription `premium` with base plans `monthly` + `yearly` (trial = an offer on a base plan),
+  one-time product `premium_lifetime`. Ownership is checked on the device at each start/resume and cached in pref
+  `premiumOwned`; no server check yet.
+- Where the locks sit: `AppModel.openGame` (game feeds), `watchAlongside`/`alongsideFromHistory` (multiview; the
+  hold option stays visible via `settings.multiviewChosen`), Settings Add/Switch account, `closePlayer`
+  (transparent), `recentStreams`, `toggleFavorite*`, `ReliabilityDot` + game-row quality bar, Settings getters.
+- Not device-tested; the Billing code has only been compiled.
+
 ## Device update script (2026-12-17)
 - **iPhone/Apple TV update script picks the device itself (2026-12-17):** `scripts/device-install.sh` has no fixed phone. It lists paired devices and takes the one that is connected now (an old paired phone is only a last resort); the "already up to date" marker also includes the device, so a new phone always gets the app. New phone: trust the Mac, turn on Developer Mode (Settings › Privacy & Security), connect once in Xcode (Shift-Command-2); `-allowProvisioningDeviceRegistration` registers it on the first build. No edits needed.
 

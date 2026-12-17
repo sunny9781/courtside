@@ -1254,7 +1254,7 @@ private fun GamesPane(model: AppModel, targets: FocusTargets, onOpen: (String) -
     // Hold select on a card: Watch alongside (while a stream plays), and Hide this league (3.11: it was on the league
     // menu, which is gone; Settings › Hidden brings it back).
     fun cardHold(game: Game, canAlongside: Boolean) = HoldPrompt(game.title, listOfNotNull(
-        if (canAlongside) HoldOption("Watch alongside", Icons.Filled.ViewColumn) { model.watchAlongside(game.id) } else null,
+        if (canAlongside) HoldOption("Watch alongside", if (Premium.locked(Premium.Feature.MULTIVIEW)) Icons.Filled.Lock else Icons.Filled.ViewColumn) { model.watchAlongside(game.id) } else null,
         HoldOption("Hide ${game.league.label}", Icons.Filled.VisibilityOff) {
             if (model.homeSelection == HomeSelection.OfLeague(game.league.id)) model.homeSelection = HomeSelection.OfSport(game.league.sport)
             model.setLeagueHidden(game.league.id, true)
@@ -1405,7 +1405,8 @@ private fun GameCard(game: Game, streams: Int, has4K: Boolean, later: Boolean = 
                 // A later day (3.64): no streams yet, so no count.
                 if (!later) Label(if (streams == 0) "None" else "$streams", size = 11.sp, weight = FontWeight.SemiBold,
                     color = if (streams == 0 && !focused) Theme.losing else if (focused) Theme.bg else Theme.muted)
-                if (!later && streams > 0) Icon(Icons.Filled.LiveTv, null, tint = if (focused) Theme.bg else Theme.muted,
+                // 3.110: game feeds are Premium; locked = a lock where the streams icon goes (OK opens the Premium panel).
+                if (!later && streams > 0) Icon(if (Premium.locked(Premium.Feature.GAME_FEEDS)) Icons.Filled.Lock else Icons.Filled.LiveTv, null, tint = if (focused) Theme.bg else Theme.muted,
                     modifier = Modifier.size(11.dp))
             }
             if (game.isEvent && !game.hasSides) {
@@ -1580,7 +1581,7 @@ fun GameScreen(model: AppModel, gameId: String) {
     fun hold(m: StreamMatch): (() -> Unit)? =
         if (!alongside || m.channel.id == model.pinned?.channel?.id) null
         else ({ prompt = HoldPrompt(m.channel.name, listOf(
-            HoldOption("Watch alongside", Icons.Filled.ViewColumn) { model.watchAlongside(gameId, m) })) })
+            HoldOption("Watch alongside", if (Premium.locked(Premium.Feature.MULTIVIEW)) Icons.Filled.Lock else Icons.Filled.ViewColumn) { model.watchAlongside(gameId, m) })) })
 
     Row(Modifier.fillMaxSize().padding(end = Theme.margin).enterAt { rows["s:$previewId"] },
         horizontalArrangement = Arrangement.spacedBy(16.dp)) {

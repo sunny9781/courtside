@@ -288,7 +288,7 @@ private fun EpgBottomBar(model: AppModel, search: String, setSearch: (String) ->
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             TouchChip(model.settings.grouped, onClick = { model.settings.grouped = !model.settings.grouped; PhoneUi.epgPath = emptyList() }) { color ->
-                Icon(Icons.Filled.Layers, null, tint = color, modifier = Modifier.size(16.dp))
+                Icon(if (Premium.locked(Premium.Feature.FOLDERS)) Icons.Filled.Lock else Icons.Filled.Layers, null, tint = color, modifier = Modifier.size(16.dp))
                 Label("Group Categories", size = 14.sp, weight = FontWeight.SemiBold, color = color)
             }
             TouchField("Filter", search, setSearch, height = 40.dp, leading = Icons.Filled.Search, modifier = Modifier.weight(1f))

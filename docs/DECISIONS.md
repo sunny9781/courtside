@@ -49,6 +49,21 @@ Details and code pointers are in `NOTES.md`.
 - **Android TV updates auto-download only while nothing plays,** then show an orange Install update button (3.13).
 - **Windows version** that copies the Mac app was asked for (Nov 2026); not built yet.
 
+## Premium (TipoffTV paywall, Sunny 2026-12-17)
+
+- **Free:** Live TV guide, live scores, one login, channel playback, movies and series.
+- **Premium:** tapping a game to open its feeds, multiview, several logins, automatic country/language folders
+  (Live TV and Movies/Shows "Group Categories"), Clutch Alert, playback stats, green/amber/red feed indicators,
+  transparent player, parental PIN / showing adult content, favourites, recently watched.
+- **Prices:** $1/month, $5/year, $10 lifetime, set in Play Console (the app shows Play's prices). A free trial is an
+  offer on a base plan in Play Console; the app uses it if present (`Premium.USE_TRIAL`). Sunny hasn't confirmed
+  the 7-day trial at the new prices.
+- **Switched off** (`Premium.LOCKS_ON = false` in `Premium.kt`): one constant; locks only ever apply to the Play
+  flavor. Courtside (sideload) and the Apple apps are never locked.
+- Locked features stay visible with a lock and a short reason; switches read Off and open the one Premium panel.
+- Locked adult content = always hidden (the safe side); only showing it / changing the PIN is Premium.
+- Demo login counts as Premium (Play reviewers). No hidden friend mode: friends use Play license testing or promo codes.
+
 ## Navigation and layout
 
 - **TVs: navigation from a left rail,** no top bar (Android 2.4, Apple TV 2.24). The rail shows names while focused

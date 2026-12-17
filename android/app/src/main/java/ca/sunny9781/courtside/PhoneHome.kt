@@ -286,7 +286,7 @@ private fun GameList(model: AppModel, selection: HomeSelection, sport: Sport?, c
             // A slim bar across the row (2.42), above the cards.
             val n = model.mainStreams(redZone.id).size
             Row(Modifier.padding(horizontal = 16.dp, vertical = 5.dp).fillMaxWidth().clip(RoundedCornerShape(12.dp))
-                .background(Theme.card).clickable { model.openGameId = redZone.id }.padding(horizontal = 12.dp, vertical = 11.dp),
+                .background(Theme.card).clickable { model.openGame(redZone.id) }.padding(horizontal = 12.dp, vertical = 11.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Label("LIVE", size = 11.sp, weight = FontWeight.Bold, color = Theme.accent)
                 Label(redZone.title, size = 15.sp, weight = FontWeight.Bold, modifier = Modifier.weight(1f))
@@ -474,7 +474,7 @@ private fun HomeBottomBar(model: AppModel, sport: Sport?) {
 
 /** A card on a later day (3.64) only says when it starts; today's open their game. */
 private fun openCard(model: AppModel, game: Game) {
-    if (model.homeDay > 0) model.notice = laterNotice(model, game) else model.openGameId = game.id
+    if (model.homeDay > 0) model.notice = laterNotice(model, game) else model.openGame(game.id)
 }
 
 /** 3.64/3.65 (Sunny): Today, then the next six days ("Thu 10th"…), above the scores. */
@@ -502,7 +502,7 @@ private fun PhoneGameCard(model: AppModel, game: Game, modifier: Modifier, onCli
     val later = model.homeDay > 0
     Box(modifier) {
     androidx.compose.material3.DropdownMenu(menu, { menu = false }) {
-        androidx.compose.material3.DropdownMenuItem(text = { androidx.compose.material3.Text("Watch alongside") },
+        androidx.compose.material3.DropdownMenuItem(text = { androidx.compose.material3.Text(if (Premium.locked(Premium.Feature.MULTIVIEW)) "Watch alongside (Premium)" else "Watch alongside") },
             onClick = { menu = false; model.watchAlongside(game.id) })
     }
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Theme.card)
@@ -513,6 +513,8 @@ private fun PhoneGameCard(model: AppModel, game: Game, modifier: Modifier, onCli
             Label(cardHeader(game), size = 11.sp, weight = FontWeight.Bold,
                 color = if (game.state == GameState.LIVE) Theme.accent else Theme.soft, modifier = Modifier.weight(1f))
             if (main.any { it.is4K }) Badge("4K", fill = Theme.accent, color = Theme.onAccent)
+            // 3.110: game feeds are Premium; locked = a small lock (tapping opens the Premium panel).
+            if (!later && Premium.locked(Premium.Feature.GAME_FEEDS)) Icon(Icons.Filled.Lock, "Premium", tint = Theme.muted, modifier = Modifier.size(12.dp))
             // A later day (3.64): no streams yet, so no count.
             if (later) Unit
             else if (main.isEmpty()) Label("None", size = 11.sp, color = Theme.losing)
