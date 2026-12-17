@@ -240,11 +240,7 @@ fun Badge(text: String, fill: Color = Theme.raised, color: Color = Theme.soft) {
 @Composable
 fun ReliabilityDot(channelId: Int, bare: Boolean = false) {
     val rating = StreamStats.ratings[channelId] ?: return
-    val dot = when (rating) {
-        StreamStats.Rating.GOOD -> Theme.winning
-        StreamStats.Rating.OK -> Color(0xFFF59E0B)
-        StreamStats.Rating.POOR -> Theme.losing
-    }
+    val dot = ReliabilityColours.colourFor(rating)
     // Bare: just the dot, for tight spots (the EPG's channel names).
     if (bare) { Box(Modifier.size(7.dp).clip(CircleShape).background(dot)); return }
     Box(Modifier.clip(RoundedCornerShape(6.dp)).background(Theme.raised).padding(horizontal = 6.dp, vertical = 5.dp)) {
@@ -487,3 +483,12 @@ fun Modifier.onEdgeKey(keyCode: Int, enabled: () -> Boolean = { true }, action: 
             true
         }
     }
+
+/** The reliability colours (green / amber / red), shared by the dot and the game screen's outline (3.103). */
+object ReliabilityColours {
+    fun colourFor(rating: StreamStats.Rating): Color = when (rating) {
+        StreamStats.Rating.GOOD -> Theme.winning
+        StreamStats.Rating.OK -> Color(0xFFF59E0B)
+        StreamStats.Rating.POOR -> Theme.losing
+    }
+}

@@ -2,7 +2,7 @@ import SwiftUI
 import AppKit
 
 /// TiviMate-style guide: categories on the left, a preview and details of the selected channel on top,
-/// and the channel grid below. Click selects and previews, double-click (or Return) watches full screen.
+/// and the channel grid below. Click selects, double-click (or Return) watches full screen.
 struct GuideView: View {
     @EnvironmentObject var model: AppModel
     @AppStorage(Prefs.guideHours) private var guideHours = 6
@@ -70,8 +70,7 @@ struct GuideView: View {
             }
         }
         .onChange(of: selectedID) {
-            // The channel you pick plays in the pinned player at the top.
-            if let id = selectedID, let channel = model.channelByID[id] { model.pin(channel, lineup: rows) }
+            // 3.103: moving the selection no longer plays anything; Enter / double-click opens full screen.
         }
         .onAppear {
             pickDefaultCategory()
@@ -386,7 +385,7 @@ struct GuideView: View {
                     Text("Pick a channel")
                         .font(Theme.display(26))
                         .foregroundStyle(Theme.text)
-                    Text("Click a channel to play it in the player at the top. Double-click or press Return to watch full screen.")
+                    Text("Click a channel to select it. Double-click or press Return to watch full screen.")
                         .font(.system(size: 13))
                         .foregroundStyle(Theme.muted)
                         .fixedSize(horizontal: false, vertical: true)

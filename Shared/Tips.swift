@@ -39,7 +39,7 @@ enum Tips {
         Group(title: "Player in the corner", tips: [
             tip("Hold Play/Pause", "The player in the corner goes full screen, from any screen."),
             tip("Press Play/Pause", "Stops the player in the corner and frees the connection. In full screen it pauses instead."),
-            tip("Pick a stream", "Picking a channel or stream opens it in the corner player first; pick it again for full screen."),
+            tip("Pick a stream", "Picking a channel or stream always opens it full screen. Back out and it carries on in the corner (or transparent) player."),
         ]),
         Group(title: "Full screen", tips: [
             tip("Up / Down", "The previous or next stream for the same game (or the next channel in the list)."),
@@ -102,7 +102,7 @@ enum Tips {
             tip("Right-click a score card", "Watch alongside the stream that's playing (multiview)."),
         ]),
         Group(title: "Game screen", tips: [
-            tip("Click a stream", "Plays it in the mini player; double-click for full screen."),
+            tip("Click a stream", "Opens it full screen."),
             tip("Right-click a stream", "Watch alongside the one that's playing."),
         ]),
         Group(title: "Live TV", tips: [
@@ -131,7 +131,7 @@ enum Tips {
     /// iPhone and iPad (an iPad doesn't go full screen or switch to the timeline by turning sideways).
     static func ios(pad: Bool) -> [Group] { [
         Group(title: "Player at the top", tips: [
-            tip("Tap a stream again", "While the player at the top plays, a stream or channel you tap replaces it there; tap it again for full screen. With nothing playing, it opens full screen (Settings › Playback)."),
+            tip("Tap a stream again", "A stream or channel you tap always opens full screen. Go back and it carries on in the player at the top."),
             pad ? nil : tip("Turn the phone sideways", "On a game whose stream is playing: full screen."),
             tip("Tap the video", "Shows the quality and the buttons (fold it into a slim bar, full screen, stop)."),
             tip("Swipe up to leave the app", "The stream keeps playing in a small floating window (Picture in Picture)."),

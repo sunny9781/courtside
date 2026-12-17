@@ -55,14 +55,13 @@ struct GameDetailView: View {
         return pinned
     }
 
-    /// Click: play in the pinned player at the top.
+    /// Click: full screen (3.103).
     private func preview(_ channel: Channel) {
-        model.pin(channel, gameTitle: title, lineup: current.map(\.channel))
+        watch(channel)
     }
 
     /// Double-click (or click the one already playing): full screen.
     private func watch(_ channel: Channel) {
-        model.pin(channel, gameTitle: title, lineup: current.map(\.channel))
         model.play(channel, gameTitle: title, lineup: current.map(\.channel))
     }
 
@@ -81,12 +80,6 @@ struct GameDetailView: View {
                 Rectangle().fill(Theme.raised).frame(width: 1)
                 streamList
             }
-        }
-        .onAppear {
-            // Opening a game plays its first stream that isn't 4K in the player, unless one of its streams already is
-            // or another stream is playing (2.44, like the TVs' 2.37: click a stream to switch, or right-click it for
-            // Watch alongside).
-            if previewChannel == nil, model.pinned == nil, model.nowPlaying == nil, let first = main.firstToPlay(model.measuredQuality) { preview(first.channel) }
         }
         .onChange(of: search) {
             if !categories.contains(where: { $0.name == selected }) { selected = "All" }
@@ -158,7 +151,7 @@ struct GameDetailView: View {
                 .padding(.horizontal, 28)
                 .padding(.top, 6)
                 .padding(.bottom, 40)
-                .onGeometryChange(for: CGFloat.self) { max($0.size.width - 56 - GameStreamLine.channelWidth - 8, 240) } action: { area = $0 }
+                .onGeometryChange(for: CGFloat.self) { max($0.size.width - 56 - GameStreamLine.channelWidth - GameStreamLine.chipsWidth - 16, 240) } action: { area = $0 }
             }
             }
         }
@@ -181,10 +174,12 @@ struct GameDetailView: View {
 
 /// A stream on the game screen (3.97: as a mini Live TV guide row, like the TVs): logo, name and the stream's quality,
 /// frame rate and sound, then its programmes by time, the game in its sport colour and other shows dulled. Click plays
-/// it in the mini player (again for full screen); double-click goes full screen.
+/// it full screen.
 struct GameStreamLine: View {
     @EnvironmentObject var model: AppModel
     static let channelWidth: CGFloat = 300
+    /// 3.103: the tags sit at the end of the row.
+    static let chipsWidth: CGFloat = 170
     let match: StreamMatch
     let playing: Bool
     let onSelect: () -> Void
@@ -195,6 +190,7 @@ struct GameStreamLine: View {
     let now: Date
     let area: CGFloat
     let gameKey: Matcher.GameKey?
+    @ObservedObject private var stats = StreamStats.shared
     private let rowHeight: CGFloat = 56
 
     var body: some View {
@@ -223,24 +219,25 @@ struct GameStreamLine: View {
                                 Image(systemName: "speaker.wave.2.fill").font(.system(size: 10)).foregroundStyle(Theme.accent)
                             }
                         }
-                        HStack(spacing: 4) {
-                            ForEach(tags, id: \.self) { Badge(text: $0) }
-                            ReliabilityDot(channelID: channel.id, size: 7, bare: true)
-                        }
-                        .fixedSize()
                     }
                 }
                 .padding(.horizontal, 8)
                 .frame(width: Self.channelWidth, height: rowHeight, alignment: .leading)
                 .clipped()
                 timeline(channel)
+                HStack(spacing: 4) {
+                    ForEach(tags, id: \.self) { Badge(text: $0) }
+                }
+                .frame(width: Self.chipsWidth, alignment: .leading)
+                .clipped()
             }
-            .overlay(RoundedRectangle(cornerRadius: 10).stroke(playing ? Theme.accent : Color.clear, lineWidth: 1.5))
+            // 3.103: the quality is the outline round the stream (green / amber / red), not a dot.
+            .overlay(RoundedRectangle(cornerRadius: 10).stroke(playing ? Theme.accent : (stats.ratings[channel.id].map(ReliabilityDot.colour) ?? Color.clear), lineWidth: 1.5))
         }
         .simultaneousGesture(TapGesture(count: 2).onEnded { onWatch() })
         // Right-click › Watch alongside (2.44, like the TVs): this stream beside the one playing.
         .contextMenu { MacWatchAlongsideButton(channel: channel, game: game) }
-        .help("\(channel.name)\(channel.categoryName.isEmpty ? "" : " · \(channel.categoryName)") — click to play in the mini player, double-click for full screen")
+        .help("\(channel.name)\(channel.categoryName.isEmpty ? "" : " · \(channel.categoryName)") — click to watch full screen")
     }
 
     private func timeline(_ channel: Channel) -> some View {
@@ -344,7 +341,7 @@ struct GameGuideHeader: View {
 }
 
 /// A stream card for the grid: full name and why it matched (wrapping, never cut off) and badges.
-/// Click plays it in the mini player (the card lights up); double-click goes full screen.
+/// Click goes full screen.
 struct StreamRow: View {
     @EnvironmentObject var model: AppModel
     let match: StreamMatch

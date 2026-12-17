@@ -577,15 +577,7 @@ fun PhoneGame(model: AppModel, gameId: String) {
     val pinnedHere = model.pinnedIsFrom(gameId)
     val previewId = if (pinnedHere) model.pinned?.channel?.id else null
 
-    // Opening a game plays its first stream that isn't 4K, unless one of its streams already plays.
-    LaunchedEffect(gameId, all.isNotEmpty()) {
-        if (pinnedHere || all.isEmpty()) return@LaunchedEffect
-        val main = listing.sections.flatMap { it.streams }
-        (main.firstOrNull { m ->
-            !(m.is4K || m.quality == "4K" || model.measuredQuality[m.channel.id] == "4K" ||
-                Categories.isUHD(m.channel.name) || Categories.isUHD(m.channel.categoryName))
-        } ?: main.firstOrNull())?.let { model.pin(it.channel, game.title, main.map { m -> m.channel }) }
-    }
+    // 3.103: opening a game plays nothing; a tap goes full screen.
     // Turning the phone sideways while one of this game's streams plays goes full screen.
     val landscape = isLandscape()
     val tablet = isTablet()
@@ -627,7 +619,7 @@ fun PhoneGame(model: AppModel, gameId: String) {
         if (open) items(sec.streams, key = { "${sec.name}:${it.channel.id}" }, contentType = { "stream" }) { m ->
             GuideRow(model, m.channel, m.channel.id == previewId, guideStart, now, timelineWidth,
                 Modifier.padding(horizontal = 16.dp, vertical = 2.dp), tags = model.measuredQuality[m.channel.id] ?: m.quality,
-                isGame = isGame, onFocus = {}) { tap(m) }
+                isGame = isGame, tagsAtEnd = false, onFocus = {}) { tap(m) }
         }
     }
 

@@ -60,9 +60,7 @@ struct IOSGameView: View {
         .onAppear {
             // Opening a game plays its first stream in the pinned player (unless one of its streams is already
             // playing, or another stream is: 2.44, like the TVs' 2.37); after that, only tapping plays something else.
-            if previewID == nil, model.pinned == nil, model.nowPlaying == nil, let first = streams.firstToPlay(model.measuredQuality), let game {
-                model.pin(first.channel, gameTitle: game.title, lineup: lineup)
-            }
+            // 3.103: opening a game plays nothing any more; a tap goes full screen.
         }
         .onChange(of: verticalSizeClass) {
             // Turning the phone sideways while one of this game's streams plays goes full screen.
@@ -229,6 +227,7 @@ struct IOSStreamRow: View {
     var audio: String?
     var hdr: String?
     var previewing = false
+    @ObservedObject private var stats = StreamStats.shared
 
     var body: some View {
         HStack(spacing: 12) {
@@ -253,16 +252,14 @@ struct IOSStreamRow: View {
                 }
                 if let hdr, !hdr.isEmpty { IOSBadge(text: hdr) }
                 if let frameRate { IOSBadge(text: PlaybackController.fpsLabel(frameRate)) }
-                HStack(spacing: 4) {
-                    if let audio, !audio.isEmpty { IOSBadge(text: audio) }
-                    ReliabilityDot(channelID: match.channel.id, size: 7, padding: 4)
-                }
+                if let audio, !audio.isEmpty { IOSBadge(text: audio) }
             }
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: 12).fill(Theme.card))
-        .overlay(RoundedRectangle(cornerRadius: 12).stroke(previewing ? Theme.accent : Color.clear, lineWidth: 2))
+        // 3.103: the quality is the outline round the stream (green / amber / red), not a dot.
+        .overlay(RoundedRectangle(cornerRadius: 12).stroke(previewing ? Theme.accent : (stats.ratings[match.channel.id].map(ReliabilityDot.colour) ?? Color.clear), lineWidth: 2))
         .contentShape(Rectangle())
     }
 }
