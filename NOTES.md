@@ -798,6 +798,8 @@ Sports IPTV app for Xtream Codes providers. Repo `sunny9781/courtside` (public).
   compile the Apple apps there with xcodebuild in ~/projects/courtside (ask for that folder with
   device_request_folder_access the first time), instead of the GitHub check.yml. When it comes from another device
   (iPhone etc.), use check.yml as before. Release builds stay on GitHub either way.
+  Use `scripts/compile-check.sh mac|tv|ios` (simulator/Mac only, no signing, one app at a time, cleans up after);
+  run one quick check before any full build (2026-12-17).
 
 ## Open items
 - Native debug symbols: added in 2.75 (`ndk { debugSymbolLevel = "SYMBOL_TABLE" }`). Still to confirm the Play upload

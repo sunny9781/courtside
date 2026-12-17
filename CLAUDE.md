@@ -17,6 +17,7 @@
   - Build Apple apps locally one at a time (never parallel): `scripts/build-guard.sh before`, then `scripts/build-guard.sh after`
     between apps (disk spiked to ~129 GB once). This overrides any "build in parallel" advice.
     Keep at least 10 GB free; only one Apple build at a time across all threads; close Xcode/simulator when idle; clear old DerivedData now and then. Install scripts queue via `scripts/build-lock.sh`; skip Apple builds for Android/docs-only changes.
+    Compile for simulator/Mac only (no signing/install unless needed); run one quick `scripts/compile-check.sh mac|tv|ios` first.
   - Clean local `build-tv`/`build-mac`/`build-ios` caches after local `xcodebuild` checks, and save the latest
     TipoffTV `.aab` into `shortcuts/` after Android releases: run `scripts/fetch-aab.sh` on the Mac (Remote Control); a release is not done until it is there.
   - Keep `docs/CHANGELOG.md`, `docs/DECISIONS.md`, `NOTES.md`, `AGENTS.md`, and `GEMINI.md` (an exact copy of

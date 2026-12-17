@@ -172,6 +172,8 @@ Merging to `main` is a release. Each app has its own path:
    `scripts/build-lock.sh`: a second build waits for the first to finish, and none start under 10 GB free. Only build the
    app a change touches; Android-only or docs-only changes need no Apple build. The video libraries (VLCKit, KSPlayer) are
    linked into every Apple app, so they cannot be skipped when building one, only avoided by not building.
+   Compile checks: simulator or Mac only (no signing, archive or install unless the task needs it), and run ONE quick
+   compile check first (`scripts/compile-check.sh mac|tv|ios`, one app, then cleans up) before any full builds.
 6. **Handoff docs:** keep `Shared/Changelog.swift`, `docs/CHANGELOG.md`, `docs/DECISIONS.md`, `NOTES.md`, `AGENTS.md`,
    `GEMINI.md` (must stay an exact copy of `AGENTS.md`), and `CLAUDE.md` in sync.
 7. Secrets live only in GitHub Actions secrets (Android keystore + password, Play upload keystore + password, a
