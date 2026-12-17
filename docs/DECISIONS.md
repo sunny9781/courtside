@@ -72,9 +72,11 @@ Details and code pointers are in `NOTES.md`.
   so they turn see-through the moment the transparent player starts (3.96).
 - **Corner mini player** (when Background player is Off) on TVs, at the top on the Mac; iPhone/Android phone pin it
   above the tabs.
-- **Channel click opens mini/background player first** (3.70+): removed the "full screen when you pick a channel"
-  setting; first click plays in the corner/background player, second click goes full screen. Mac: click = mini player,
-  double-click = full screen.
+- **Picking a channel or game feed goes straight to full screen** (3.103, Sunny; reverses 3.70–3.102): the corner /
+  transparent player only appears when backing out of full screen. Game screens don't auto-play a feed on open. Mac:
+  click on a stream = full screen (guide: click selects, double-click/Return = full screen).
+- **Game feed rows (3.103):** tags at the end of the row (TVs, Mac; phones under the name), quality as a green/amber/red
+  outline instead of a dot, and once the game is on the mini guide starts at its half hour.
 - **Settings structure (3.84, updated 3.95):** TV tabs ordered `Playback → Clutch Alert → Hidden → Tips → Account →
   Changelog`. Removed `General` and `Movies & Shows` tabs. `Channels & Guide` (including `Refresh now`) lives under
   `Account`; Version sits at the top of `Changelog` (or `Account` on TipoffTV). Movies & Shows tabs always appear when

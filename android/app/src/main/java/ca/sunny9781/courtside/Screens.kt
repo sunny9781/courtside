@@ -1544,16 +1544,9 @@ fun GameScreen(model: AppModel, gameId: String) {
     val previewId = if (pinnedHere) model.pinned?.channel?.id else null
     var lastRow by remember { mutableStateOf<String?>(null) }
 
-    // Opening a game plays its first stream that isn't 4K (or the first, if they all are) in the player, unless one
-    // of its streams already is or another stream is playing (2.38: press a stream to replace it, hold it for Watch
-    // alongside); focus starts on the stream that's playing.
+    // 3.103: opening a game plays nothing; a pick goes full screen. Focus starts on the stream that's in the corner.
     LaunchedEffect(gameId, all.isNotEmpty()) {
-        var id = previewId
-        if (!pinnedHere && model.pinned == null && model.nowPlaying == null) (main.firstOrNull { m ->
-            !(m.is4K || m.quality == "4K" || model.measuredQuality[m.channel.id] == "4K" ||
-                Categories.isUHD(m.channel.name) || Categories.isUHD(m.channel.categoryName))
-        } ?: main.firstOrNull())
-            ?.let { model.pin(it.channel, game.title, main.map { m -> m.channel }); id = it.channel.id }
+        val id = previewId
         repeat(6) {
             if (it == 0) androidx.compose.runtime.withFrameNanos { } else delay(40)
             if (rows.focus("s:${id ?: main.firstOrNull()?.channel?.id}") || cats.focus("cat:All")) {
@@ -1608,9 +1601,10 @@ fun GameScreen(model: AppModel, gameId: String) {
         // Right moves the guide on half an hour at a time, Left moves it back (then on to the categories).
         Box(Modifier.weight(1f).fillMaxHeight()) { BehindPlayerBar(model) {
         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().clipToBounds()) {
-        val timelineWidth = (maxWidth - Guide.channelWidth - 4.dp).coerceAtLeast(1.dp)
+        val timelineWidth = (maxWidth - Guide.channelWidth - Guide.chipsWidth - 8.dp).coerceAtLeast(1.dp)
         Column(Modifier.fillMaxSize().padding(top = 6.dp)) {
-        GuideHeader(game.start?.let { "Tip-off ${clockTime(it)}" } ?: "", guideStart, now, scrubbed = shift > 0, tipOff = game.start)
+        GuideHeader(game.start?.let { "Tip-off ${clockTime(it)}" } ?: "", guideStart, now, scrubbed = shift > 0, tipOff = game.start,
+            trailing = Guide.chipsWidth + 4.dp)
         LazyColumn(Modifier.weight(1f).fillMaxWidth().enterAt { rows[lastRow ?: "s:$previewId"] }.onPreviewKeyEvent { e ->
             if (e.type != androidx.compose.ui.input.key.KeyEventType.KeyDown) return@onPreviewKeyEvent false
             when (e.key.nativeKeyCode) {

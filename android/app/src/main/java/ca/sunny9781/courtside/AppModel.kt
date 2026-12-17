@@ -347,7 +347,6 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     var cornerBounds by mutableStateOf<androidx.compose.ui.geometry.Rect?>(null)
     /** 3.74: true when the current pinned stream is in transparent full-screen browse mode (rather than the corner player). */
     var backdropSession by mutableStateOf(false)
-    private var firstPinDone = false
     var pinned by mutableStateOf<NowPlaying?>(null)
     /** Full screen. */
     var nowPlaying by mutableStateOf<NowPlaying?>(null)
@@ -598,7 +597,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         val main = mainStreams(g.id)
         val first = main.firstOrNull() ?: run { notice = "No streams found for ${g.title}"; return }
         val lineup = main.map { it.channel }
-        if (nowPlaying != null) play(first.channel, g.title, lineup) else pin(first.channel, g.title, lineup)
+        play(first.channel, g.title, lineup)
     }
 
     val home: HomeIndex by derivedStateOf {
@@ -1476,11 +1475,6 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     /** Plays in the player at the top (or transparent browse mode if enabled by default, 3.74). */
     fun pin(channel: Channel, gameTitle: String? = null, lineup: List<Channel> = emptyList()) {
-        if (pinned == null) {
-            // 3.102: the first stream since the app opened starts in the corner player, not transparent.
-            backdropSession = if (firstPinDone) settings.backdropBrowse else false
-            firstPinDone = true
-        }
         recent.add(channel.id)
         pinned = NowPlaying(channel, gameTitle, lineup.ifEmpty { listOf(channel) })
         noteWatching(pinned!!)
@@ -1489,13 +1483,13 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
     /**
-     * A channel or stream picked from a list (3.71): always opens in the corner/mini player first (or backdrop);
-     * picking the same channel again opens full screen.
+     * A channel or stream picked from a list (3.103): always goes straight to full screen. The corner player and
+     * transparent browse mode only appear when you back out of full screen (`closePlayer`).
      */
     fun pick(channel: Channel, gameTitle: String? = null, lineup: List<Channel> = emptyList(), from: String) {
         val p = pinned
-        if (p != null && p.channel.id == channel.id) play(channel, p.gameTitle ?: gameTitle, p.lineup, from = from)
-        else pin(channel, gameTitle, lineup)
+        if (p != null && p.channel.id == channel.id) play(channel, p.gameTitle ?: gameTitle, p.lineup.ifEmpty { lineup }, from = from)
+        else play(channel, gameTitle, lineup, from = from)
     }
 
     /** Full screen. */

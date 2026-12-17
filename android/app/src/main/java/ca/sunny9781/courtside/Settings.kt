@@ -42,11 +42,6 @@ class Settings(context: Context) {
     /** Off by default (1.96): turned off once for everyone, then it's your choice. */
     var autoSwitch by Flag("autoSwitch", false)
     /**
-     * 3.29 (Sunny): picking a channel with nothing playing opens it full screen (off: in the mini player first). With
-     * the mini player already playing, a new pick always replaces it there and picking it again goes full screen.
-     */
-    var fullScreenOnPick by Flag("fullScreenOnPick", true)
-    /**
      * 3.71/3.74 (Sunny): TiviMate-style transparent browse mode. On (default): short Back goes to transparent player,
      * hold Back goes to corner player. Off: short Back goes to corner player, hold Back goes to transparent player.
      */

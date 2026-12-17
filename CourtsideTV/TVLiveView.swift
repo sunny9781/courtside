@@ -838,6 +838,8 @@ struct TVChannelRow: View {
 enum TVGuide {
     /// Half as wide again since 2.21 (was 220), with a bigger logo and name, like Android.
     static let channelWidth: CGFloat = 330
+    /// 3.103: room at the end of a game-screen row for the resolution / fps / sound chips.
+    static let chipsWidth: CGFloat = 230
     static let span: TimeInterval = 150 * 60
     static let rowHeight: CGFloat = 92
     static let gap: CGFloat = 8
@@ -879,6 +881,8 @@ struct TVGuideHeader: View {
     var scrubbed = false
     /// 3.97: the game screen's mini guide shades the time bar from tip-off on.
     var tipOff: Date? = nil
+    /// 3.103: keeps the time bar clear of the chips column at the end of the game screen's rows.
+    var trailing: CGFloat = 0
 
     var body: some View {
         HStack(spacing: TVGuide.gap) {
@@ -925,6 +929,7 @@ struct TVGuideHeader: View {
                     }
                 }
             }
+            .padding(.trailing, trailing)
         }
         .frame(height: 30)
         .padding(.bottom, 4)
@@ -937,6 +942,7 @@ struct TVGuideRow: View, Equatable {
     @EnvironmentObject var model: AppModel
     @Environment(\.isFocused) private var focused
     @Environment(\.backdropActive) private var backdrop   // 3.96: redraw when the transparent player turns on/off
+    @ObservedObject private var stats = StreamStats.shared
     let channel: Channel
     var playing = false
     let start: Date
@@ -993,6 +999,8 @@ struct TVGuideRow: View, Equatable {
             }
             .frame(width: timelineWidth, height: TVGuide.rowHeight, alignment: .topLeading)
             .clipped()
+            // 3.103: on the game screen the stream's tags sit at the end of the row, not on the channel name.
+            if let tags { streamTags(tags).frame(width: TVGuide.chipsWidth, alignment: .leading) }
         }
         // The row you're on stays the same height (no growing as you move).
         .frame(height: TVGuide.rowHeight)
@@ -1008,14 +1016,12 @@ struct TVGuideRow: View, Equatable {
                         .lineLimit(3)
                         .minimumScaleFactor(0.75)
                         .foregroundStyle(playing && !focused ? Theme.accent : (focused ? Theme.bg : Theme.text))
-                    ReliabilityDot(channelID: channel.id, size: 12, bare: true)
+                    // 3.103: on the game screen the quality shows as the outline round the channel, not a dot.
+                    if tags == nil { ReliabilityDot(channelID: channel.id, size: 12, bare: true) }
                     if favorite {
                         Image(systemName: "heart.fill").font(.system(size: 15)).foregroundStyle(Theme.accent)
                     }
                 }
-                // No resolution / frame rate / sound tags here (the now-playing bar shows them), except on the game
-                // screen, where they're how you pick a stream (3.97).
-                if let tags { streamTags(tags) }
             }
         }
         .padding(.horizontal, 10)
@@ -1023,7 +1029,13 @@ struct TVGuideRow: View, Equatable {
         .frame(maxHeight: .infinity)
         .background(RoundedRectangle(cornerRadius: 10).fill(focused ? Theme.text : Theme.card))
         // What's playing: an orange outline on its channel and the show on now (2.21, like Android; no speaker icon).
-        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(playing ? Theme.accent : .clear, lineWidth: 3))
+        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(playing ? Theme.accent : qualityOutline, lineWidth: 3))
+    }
+
+    /// 3.103: the game screen's feed quality (green / amber / red, like the old dots) as an outline.
+    private var qualityOutline: Color {
+        guard tags != nil, let rating = stats.ratings[channel.id] else { return .clear }
+        return ReliabilityDot.colour(rating)
     }
 
     private func streamTags(_ badge: String) -> some View {

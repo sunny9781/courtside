@@ -297,7 +297,7 @@ struct MacChannelLine: View {
         let playing = model.pinned?.channel.id == channel.id
         let now = model.currentProgramme(channel)
         CardButton(radius: 10, action: {
-            if playing { model.play(channel, lineup: lineup) } else { model.pin(channel, lineup: lineup) }
+            model.play(channel, lineup: lineup)
         }) {
             HStack(spacing: 12) {
                 SmallLogoImage(url: channel.icon, size: 64) {

@@ -25,7 +25,16 @@ Read this at the start of a session. Keep it short and current.
 
 ## 3.70–3.95 Transparent browse, Settings reorg, Apple TV speed/HDR, EPG, Clutch & Resilient Schedules (2026-12-10 to 2026-12-14)
 ## 3.70–3.96 Transparent browse, Settings reorg, Apple TV speed/HDR, EPG, Clutch & Resilient Schedules (2026-12-10 to 2026-12-15)
-- **3.102 (Sunny 2026-12-16):** the first `pin` since app launch always starts in the corner player (`firstPinDone`);
+- **3.103 (Sunny 2026-12-16):** picking goes straight to full screen, everywhere: `AppModel.pick` = `play` (Swift + Kotlin);
+  `pin` is now only for stepping/backing out (`closePlayer` sets corner vs transparent). Removed: the 3.102 `firstPinDone`
+  rule, the unused `fullScreenOnPick` setting, game screens auto-playing the first feed on open, Mac guide arrow-key
+  pinning, Mac click-to-mini (click = full screen on game/home lines; guide: click selects, double-click/Return full).
+  Clutch "Watch" is full screen. Game feed rows: tags (quality/hdr/fps/sound) at the end of the row on Apple TV, Android TV and
+  Mac (`TVGuide.chipsWidth`, `Guide.chipsWidth`, `GameStreamLine.chipsWidth`); phones keep them under the name. Green/amber/red
+  dot replaced by an outline on the channel tile (`tags != nil` rows only; Live TV keeps its dot). Mini guide window
+  (`GameGuide.windowStart` / `Guide.gameWindowStart`): once the game is on it starts at tip-off's half hour. Not device-tested.
+  Assumed (could be read two ways): "back out of full screen" = the existing `closePlayer` paths; auto-preview on opening a game removed.
+- **3.102 (superseded by 3.103):** the first `pin' since app launch always starts in the corner player (`firstPinDone`);
   later pins follow `backdropBrowse` as before. Not device-tested.
 - **3.101 (Sunny 2026-12-16):** Score sources moved to its own Settings tab on every app (after Tips); rows grouped
   (ESPN main+backup / NBA+NHL+MLB official / saved schedule) with VPN off and on side by side (`SourceCheck.groups`).
@@ -332,7 +341,7 @@ Read this at the start of a session. Keep it short and current.
   views write it via @AppStorage + `model.adultContentChanged()`.
 - The old auto-hide (adult categories put in Hidden once, `adultHandled`) is gone; those ids leave Hidden once.
 
-## 3.29 Full screen on pick (Apple TV, iPhone/iPad, Android; Sunny 2026-12-06)
+## 3.29 Full screen on pick (SUPERSEDED by 3.103: every pick is full screen) (Apple TV, iPhone/iPad, Android; Sunny 2026-12-06)
 - Every channel/stream pick in a list goes through `AppModel.pick` (Swift + Kotlin): the one already in the mini player →
   full screen; another one while the mini player plays → replaces it there (undoes 2.68's "pick goes full screen" on
   the TVs); nothing playing → full screen if `fullScreenOnPick` (default on; Settings › Playback), else mini player.

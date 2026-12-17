@@ -69,13 +69,6 @@ struct TVGameView: View {
         return shelf.id == gameID && shelf.until > Date()
     }
 
-    /// Opening a game plays its first stream that isn't 4K in the player, unless one of its streams already is
-    /// or another stream is playing (2.37: press a stream to replace it, hold it for Watch alongside).
-    private func pinFirst() {
-        if previewChannel == nil, model.pinned == nil, model.nowPlaying == nil, let first = main.firstToPlay(model.measuredQuality), let game {
-            model.pin(first.channel, gameTitle: game.title, lineup: main.map(\.channel))
-        }
-    }
 
     var body: some View {
         HStack(alignment: .top, spacing: TVLayout.playerGap) {
@@ -99,7 +92,6 @@ struct TVGameView: View {
         }
         .padding(.trailing, TVLayout.margin)
         .defaultFocus($focusedStream, landingStream)
-        .onAppear { pinFirst() }
         // Opened from a Top Shelf card (3.47, full screen 3.50): once the streams are here (they may still be loading at
         // launch), play the first one full screen. Back from it lands on that stream in this screen, not the rail.
         .task(id: fromShelf ? landingStream : nil) {
@@ -185,7 +177,8 @@ struct TVGameView: View {
             let key = GameGuide.key(game, streams: allStreams, guide: model.guide, start: base)
             VStack(alignment: .leading, spacing: 6) {
                 TVGuideHeader(title: game.start.map { "Tip-off \(TVGuide.time($0))" } ?? "", start: start, now: now,
-                              scrubbed: shift > 0, tipOff: game.start)
+                              scrubbed: shift > 0, tipOff: game.start,
+                              trailing: TVGuide.chipsWidth + TVGuide.gap)
                     .padding(.top, 10)
                 ScrollView(.vertical) {
                     LazyVStack(alignment: .leading, spacing: 6) {
@@ -236,7 +229,7 @@ struct TVGameView: View {
                 }
                 // Runs to the bottom of the screen, under the now-playing bar (the last row can scroll clear of it).
                 .contentMargins(.bottom, model.pinned != nil ? TVLayout.barHeight + TVLayout.margin : TVLayout.margin, for: .scrollContent)
-                .onGeometryChange(for: CGFloat.self) { max(0, $0.size.width - TVGuide.channelWidth - TVGuide.gap) } action: { timelineWidth = $0 }
+                .onGeometryChange(for: CGFloat.self) { max(0, $0.size.width - TVGuide.channelWidth - TVGuide.chipsWidth - 2 * TVGuide.gap) } action: { timelineWidth = $0 }
             }
             // Right moves the guide on half an hour (nothing is focusable to the right), left back (2.91, like Live TV).
             .onMoveCommand { direction in

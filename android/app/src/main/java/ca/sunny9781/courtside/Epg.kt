@@ -735,6 +735,8 @@ private fun HitHeader(hit: EpgSearch.Hit, open: Boolean, onClick: () -> Unit) {
 internal object Guide {
     const val SPAN = 150 * 60_000L
     val channelWidth = 165.dp
+    /** 3.103: room at the end of a game-screen row for the quality / fps / sound tags. */
+    val chipsWidth = 120.dp
     val rowHeight = 46.dp
 
     /** The guide starts at the last half hour, so up to 30 minutes of what's on is behind the line. */
@@ -744,12 +746,13 @@ internal object Guide {
     const val STEP = 30 * 60_000L
 
     /**
-     * 3.97: where a game screen's mini guide starts: the half hour before tip-off, so the pre-game and the game itself
-     * are in view; once the game has run past most of that window, an hour before now instead (like Live TV).
+     * 3.97: where a game screen's mini guide starts: the half hour before tip-off until the game is on (3.103: then the
+     * half hour it started in, so earlier shows drop away); once the game has run past most of that window, an hour before now instead (like Live TV).
      */
     fun gameWindowStart(game: Game, now: Long): Long {
         val tip = game.start ?: return windowStart(now)
-        val s = windowStart(tip - STEP)
+        // 3.103: once the game is on, the window starts at its half hour, so what ended before it is gone.
+        val s = windowStart(if (now >= tip) tip else tip - STEP)
         return if (now < s + SPAN - STEP) s else windowStart(now) - 2 * STEP
     }
 
@@ -876,7 +879,8 @@ internal object Guide {
 
 /** Times along the top of the guide, with the current time in a pill over the line (when it's in view). */
 @Composable
-internal fun GuideHeader(title: String, start: Long, now: Long, scrubbed: Boolean = false, tipOff: Long? = null) {
+internal fun GuideHeader(title: String, start: Long, now: Long, scrubbed: Boolean = false, tipOff: Long? = null,
+                        trailing: androidx.compose.ui.unit.Dp = 0.dp) {
     Row(Modifier.fillMaxWidth().height(18.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(Modifier.width(Guide.channelWidth), verticalAlignment = Alignment.CenterVertically) {
             Label(title, size = 10.sp, weight = FontWeight.Bold, color = Theme.muted, maxLines = 1, modifier = Modifier.weight(1f))
@@ -906,6 +910,7 @@ internal fun GuideHeader(title: String, start: Long, now: Long, scrubbed: Boolea
                 }
             }
         }
+        if (trailing > 0.dp) Spacer(Modifier.width(trailing))
     }
 }
 
@@ -917,7 +922,7 @@ internal fun GuideHeader(title: String, start: Long, now: Long, scrubbed: Boolea
 internal fun GuideRow(model: AppModel, channel: Channel, playing: Boolean, start: Long, now: Long,
                       timelineWidth: androidx.compose.ui.unit.Dp, modifier: Modifier,
                       onLongClick: (() -> Unit)? = null, span: Long = Guide.SPAN, slideMs: (() -> Long)? = null,
-                      tags: String? = null, isGame: ((Programme) -> Boolean)? = null,
+                      tags: String? = null, isGame: ((Programme) -> Boolean)? = null, tagsAtEnd: Boolean = true,
                       onFocus: () -> Unit, onClick: () -> Unit) {
     // 3.97 (game screen mini guide): tags = the stream's quality, shown with its other measured tags under the name;
     // isGame = which programmes are this game: the rest are dulled and marked "not this game".
@@ -939,13 +944,15 @@ internal fun GuideRow(model: AppModel, channel: Channel, playing: Boolean, start
     val others = remember(programmes, isGame) { if (isGame == null) null else programmes.map { !isGame(it) } }
     val shape = androidx.compose.foundation.shape.RoundedCornerShape(6.dp)
     val perMs = timelineWidth.value / Guide.SPAN
+    val qualityColour = if (tags == null) null else StreamStats.ratings[channel.id]?.let { ReliabilityColours.colourFor(it) }
     TvButton(onClick = onClick, onFocus = onFocus, onLongClick = onLongClick, focusedFill = androidx.compose.ui.graphics.Color.Transparent,
         modifier = modifier.fillMaxWidth().height(Guide.rowHeight)) { focused ->
         Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             // The channel.
             val color = if (focused) Theme.bg else if (playing) Theme.accent else Theme.text
             Row(Modifier.width(Guide.channelWidth).fillMaxHeight().background(if (focused) Theme.text else Theme.card, shape)
-                .then(if (playing) Modifier.border(2.dp, Theme.accent, shape) else Modifier)
+                .then(if (playing) Modifier.border(2.dp, Theme.accent, shape)
+                    else if (qualityColour != null) Modifier.border(2.dp, qualityColour, shape) else Modifier)
                 .padding(horizontal = 5.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 ChannelIcon(channel.icon, 30.dp)
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -954,13 +961,13 @@ internal fun GuideRow(model: AppModel, channel: Channel, playing: Boolean, start
                             scroll = focused, modifier = Modifier.weight(1f, fill = false))
                         else Label(channel.name, size = 13.sp, weight = FontWeight.SemiBold, color = color, maxLines = 3,
                             modifier = Modifier.weight(1f, fill = false))
-                        ReliabilityDot(channel.id, bare = true)
+                        // 3.103: on the game screen the quality is the outline round the channel, not a dot.
+                        if (tags == null) ReliabilityDot(channel.id, bare = true)
                         if (model.isFavoriteChannel(channel.id))
                             Icon(Icons.Filled.Favorite, null, tint = if (focused) Theme.bg else Theme.accent, modifier = Modifier.size(8.dp))
                     }
-                    // No resolution / frame rate / sound tags here (the now-playing bar shows them), except on the game
-                    // screen, where they're how you pick a stream (3.97).
-                    if (tags != null) StreamTags(model, channel.id, tags, focused)
+                    // Phones keep the tags under the name (no room at the end of the row).
+                    if (tags != null && !tagsAtEnd) StreamTags(model, channel.id, tags, focused)
                 }
             }
             // The programmes, by time (3.66: plain Box using parent-measured timelineWidth instead of per-row BoxWithConstraints).
@@ -1077,6 +1084,10 @@ internal fun GuideRow(model: AppModel, channel: Channel, playing: Boolean, start
                     Box(Modifier.offset(x = ((now - start) * perMs).dp - 1.dp).width(2.dp).fillMaxHeight().background(Theme.accent))
                 }
                 }
+            }
+            // 3.103: on the game screen the tags sit at the end of the row, not on the channel name.
+            if (tags != null && tagsAtEnd) Box(Modifier.width(Guide.chipsWidth).fillMaxHeight(), contentAlignment = Alignment.CenterStart) {
+                StreamTags(model, channel.id, tags, focused)
             }
         }
     }

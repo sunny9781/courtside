@@ -189,7 +189,8 @@ enum GameGuide {
     /// game has run past most of that window, an hour before now instead.
     static func windowStart(_ game: Game, now: Date) -> Date {
         guard let tip = game.start else { return halfHour(now) }
-        let s = halfHour(tip.addingTimeInterval(-step))
+        // 3.103: once the game is on, the window starts at its half hour, so what ended before it is gone.
+        let s = now >= tip ? halfHour(tip) : halfHour(tip.addingTimeInterval(-step))
         return now < s.addingTimeInterval(span - step) ? s : halfHour(now).addingTimeInterval(-2 * step)
     }
 

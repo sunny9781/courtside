@@ -292,6 +292,7 @@ struct IOSGameGuideHeader: View {
 /// 3.97: one of a game's streams in its mini guide: logo, name and the stream's tags, then its programmes by time.
 struct IOSGameGuideRow: View {
     @EnvironmentObject var model: AppModel
+    @ObservedObject private var stats = StreamStats.shared
     static let channelWidth: CGFloat = 150
     let match: StreamMatch
     let quality: String
@@ -319,7 +320,6 @@ struct IOSGameGuideRow: View {
                         }
                         if let fps = model.measuredFrameRate[id] { IOSBadge(text: PlaybackController.fpsLabel(fps)) }
                         if let audio = model.measuredAudio[id], !audio.isEmpty { IOSBadge(text: audio) }
-                        ReliabilityDot(channelID: id, size: 6, bare: true)
                     }
                     .fixedSize()
                 }
@@ -328,7 +328,8 @@ struct IOSGameGuideRow: View {
             .frame(width: Self.channelWidth, height: rowHeight, alignment: .leading)
             .clipped()
             .background(RoundedRectangle(cornerRadius: 6).fill(Theme.card))
-            .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(playing ? Theme.accent : .clear, lineWidth: 2))
+            // 3.103: the quality is the outline round the stream (green / amber / red), not a dot.
+            .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(playing ? Theme.accent : (stats.ratings[id].map(ReliabilityDot.colour) ?? .clear), lineWidth: 2))
 
             ZStack(alignment: .leading) {
                 RoundedRectangle(cornerRadius: 6).fill(Theme.card)

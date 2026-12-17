@@ -184,7 +184,7 @@ final class AppModel: ObservableObject {
         guard let first = main.first else { notice = "No streams found for \(g.title)"; return }
         let lineup = main.map(\.channel)
         if nowPlaying != nil { play(first.channel, gameTitle: g.title, lineup: lineup) }
-        else { pin(first.channel, gameTitle: g.title, lineup: lineup) }
+        else { play(first.channel, gameTitle: g.title, lineup: lineup) }
     }
     /// Every game fetched, including leagues switched off in Settings.
     private var allGames: [Game] = []
@@ -218,7 +218,6 @@ final class AppModel: ObservableObject {
     @Published var pinned: NowPlaying? { didSet { if pinned == nil { backdropSession = false }; streamsChanged(); noteWatching(); clearClutchIfWatching() } }
     /// 3.74: true when the current pinned stream is in transparent full-screen browse mode (rather than the corner player).
     @Published var backdropSession = false
-    private var firstPinDone = false
     /// Streams watched before the current one, most recent first (2.4): the full-screen info shows them along the
     /// bottom so you can flip back. A stream only counts once it has played for 5 seconds (flipping past doesn't).
     @Published private(set) var watched: [NowPlaying] = []
@@ -1537,23 +1536,18 @@ final class AppModel: ObservableObject {
         nowPlaying = NowPlaying(channel: channel, gameTitle: gameTitle, lineup: lineup.isEmpty ? [channel] : lineup)
     }
 
-    /// A channel or stream picked from a list (3.71): always opens in the mini player (or backdrop) first;
-    /// picking the same channel again opens full screen.
+    /// A channel or stream picked from a list (3.103): always goes straight to full screen. The corner player and
+    /// transparent browse mode only appear when you back out of a full screen stream (`closePlayer`).
     func pick(_ channel: Channel, gameTitle: String? = nil, lineup: [Channel] = []) {
         if let p = pinned, p.channel.id == channel.id {
-            play(channel, gameTitle: p.gameTitle ?? gameTitle, lineup: p.lineup)
+            play(channel, gameTitle: p.gameTitle ?? gameTitle, lineup: p.lineup.isEmpty ? lineup : p.lineup)
         } else {
-            pin(channel, gameTitle: gameTitle, lineup: lineup)
+            play(channel, gameTitle: gameTitle, lineup: lineup)
         }
     }
 
-    /// Plays a stream in the pinned player at the top (or transparent browse mode if enabled by default, 3.74).
+    /// Puts a stream in the pinned player at the top (only used when stepping or backing out of full screen, 3.103).
     func pin(_ channel: Channel, gameTitle: String? = nil, lineup: [Channel] = []) {
-        if pinned == nil {
-            // 3.102: the first stream since the app opened starts in the corner player, not transparent.
-            backdropSession = firstPinDone ? UserDefaults.standard.bool(forKey: Prefs.backdropBrowse) : false
-            firstPinDone = true
-        }
         remember(channel.id)
         pinned = NowPlaying(channel: channel, gameTitle: gameTitle, lineup: lineup.isEmpty ? [channel] : lineup)
     }

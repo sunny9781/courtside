@@ -75,6 +75,12 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.103", date: "2026-12-16", time: "20:15", title: "Picks go full screen; cleaner game feed rows", changes: [
+            Change(text: "Picking a channel or game feed now always opens it full screen. The corner and transparent player only appear when you back out of a full screen stream. Opening a game screen no longer starts a feed by itself, and on the Mac a single click on a stream now opens it full screen. The 3.102 corner-first rule is gone.", apps: everywhere),
+            Change(text: "On the game feeds screen, the resolution, frame rate and sound chips now sit at the end of the row instead of over the channel name (on phones they stay under the name, where there is no room at the end).", apps: [.mac, .tv, .android]),
+            Change(text: "Feed quality on the game screen is now shown as a green, amber or red outline round the feed instead of a dot.", apps: everywhere),
+            Change(text: "Once a game is on, its mini guide starts at the half hour the game began, so shows that ended before it are no longer listed.", apps: everywhere),
+        ], titleApps: everywhere),
         Release(version: "3.102", date: "2026-12-16", time: "18:00", title: "Corner player first after opening the app", changes: [
             Change(text: "The first game feed or channel you pick after opening the app now starts in the corner player, even with Transparent browse on. Later picks follow your Background player setting as before.", apps: [.tv, .ios, .android]),
         ], titleApps: [.tv, .ios, .android]),
