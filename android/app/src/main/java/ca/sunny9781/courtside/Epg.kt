@@ -24,7 +24,6 @@ import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.background
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.foundation.border
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
@@ -881,9 +880,12 @@ internal object Guide {
 /** Times along the top of the guide, with the current time in a pill over the line (when it's in view). */
 @Composable
 internal fun GuideHeader(title: String, start: Long, now: Long, scrubbed: Boolean = false, tipOff: Long? = null,
-                        trailing: androidx.compose.ui.unit.Dp = 0.dp) {
+                        trailing: androidx.compose.ui.unit.Dp = 0.dp, leading: androidx.compose.ui.unit.Dp = 0.dp,
+                        channelWidth: androidx.compose.ui.unit.Dp = Guide.channelWidth) {
     Row(Modifier.fillMaxWidth().height(18.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        Row(Modifier.width(Guide.channelWidth), verticalAlignment = Alignment.CenterVertically) {
+        // 3.109: room for the game rows' quality bar, which sits outside the channel, just left of it.
+        if (leading > 0.dp) Spacer(Modifier.width(leading))
+        Row(Modifier.width(channelWidth), verticalAlignment = Alignment.CenterVertically) {
             Label(title, size = 10.sp, weight = FontWeight.Bold, color = Theme.muted, maxLines = 1, modifier = Modifier.weight(1f))
             // Scrubbed later (2.91): Back or Left back to the start brings it to now.
             if (scrubbed) Label("◀ Now", size = 10.sp, weight = FontWeight.Bold, color = Theme.accent)
@@ -950,19 +952,15 @@ internal fun GuideRow(model: AppModel, channel: Channel, playing: Boolean, start
     TvButton(onClick = onClick, onFocus = onFocus, onLongClick = onLongClick, focusedFill = androidx.compose.ui.graphics.Color.Transparent,
         modifier = modifier.fillMaxWidth().height(Guide.rowHeight)) { focused ->
         Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            // 3.109: on the game screen the feed's quality (green / amber / red) is a thin bar outside the channel, in the
+            // gutter just left of it (kept even with no rating, so the rows line up).
+            if (tags != null) Box(Modifier.width(4.dp).fillMaxHeight().background(qualityColour ?: androidx.compose.ui.graphics.Color.Transparent,
+                androidx.compose.foundation.shape.RoundedCornerShape(2.dp)))
             // The channel.
             val color = if (focused) Theme.bg else if (playing) Theme.accent else Theme.text
             Row(Modifier.width(channelWidth).fillMaxHeight().background(if (focused) Theme.text else Theme.card, shape)
                 .then(if (playing) Modifier.border(2.dp, Theme.accent, shape) else Modifier)
-                // 3.107: the feed's quality (green / amber / red) is a thin bar on the row's left edge, inside the
-                // orange now-playing outline, so the outline never hides it.
-                .then(if (qualityColour != null) Modifier.drawWithContent {
-                    drawContent()
-                    drawRoundRect(qualityColour, topLeft = androidx.compose.ui.geometry.Offset(4.dp.toPx(), 7.dp.toPx()),
-                        size = androidx.compose.ui.geometry.Size(4.dp.toPx(), size.height - 14.dp.toPx()),
-                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(2.dp.toPx()))
-                } else Modifier)
-                .padding(start = if (qualityColour != null) 12.dp else 5.dp, end = 5.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                .padding(horizontal = 5.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 ChannelIcon(channel.icon, 30.dp)
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {

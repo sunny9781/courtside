@@ -36,6 +36,7 @@ number (#13 shipped as 3.56, #12 as 3.54 + 3.55, #14 as 3.58, #18 as 3.64).
 
 ## Releases
 
+- **3.109** · 2026-12-17 · mac, tv, ios, android · Game feed quality bar moved outside the row (in the gutter, left of the channel)
 - **3.108** · 2026-12-16 · tv, android · Sports Live Now row and day chips line up with the first rail icon
 - **3.107** · 2026-12-16 · mac, tv, ios, android · Cleaner game feed rows (quality bar on the left, chips stacked 2 x 2)
 - **3.102** · 2026-12-16 · mac, tv, ios, android · Tidier Score sources table (row per source, VPN off/on columns)

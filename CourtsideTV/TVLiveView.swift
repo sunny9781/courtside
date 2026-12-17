@@ -883,9 +883,12 @@ struct TVGuideHeader: View {
     var tipOff: Date? = nil
     /// 3.103: keeps the time bar clear of the chips column at the end of the game screen's rows.
     var trailing: CGFloat = 0
+    /// 3.109: room for the game rows' quality bar, left of the channel.
+    var leading: CGFloat = 0
 
     var body: some View {
         HStack(spacing: TVGuide.gap) {
+            if leading > 0 { Color.clear.frame(width: leading) }
             HStack(spacing: 8) {
                 Text(title)
                     .lineLimit(1)
@@ -973,6 +976,10 @@ struct TVGuideRow: View, Equatable {
             (programmes.reduce(0.0) { $0 + $1.end.timeIntervalSince($1.start) } / Double(programmes.count)) < 1200
         let perSecond = timelineWidth / TVGuide.span
         HStack(spacing: TVGuide.gap) {
+            // 3.109: the quality bar sits in the gutter just left of the channel (kept without a rating so rows line up).
+            if tags != nil {
+                RoundedRectangle(cornerRadius: 3).fill(qualityBar ?? Color.clear).frame(width: Self.barWidth)
+            }
             tile
             ZStack(alignment: .topLeading) {
                 if programmes.isEmpty {
@@ -1024,22 +1031,17 @@ struct TVGuideRow: View, Equatable {
                 }
             }
         }
-        .padding(.leading, qualityBar == nil ? 10 : 24)
-        .padding(.trailing, 10)
+        .padding(.horizontal, 10)
         .frame(width: TVGuide.channelWidth, alignment: .leading)
         .frame(maxHeight: .infinity)
         .background(RoundedRectangle(cornerRadius: 10).fill(focused ? Theme.text : Theme.card))
-        // 3.107: the feed's quality is a thin bar on the row's left edge, inside the orange outline so it never hides it.
-        .overlay(alignment: .leading) {
-            if let qualityBar {
-                RoundedRectangle(cornerRadius: 3).fill(qualityBar).frame(width: 6).padding(.vertical, 14).padding(.leading, 10)
-            }
-        }
+
         // What's playing: an orange outline on its channel and the show on now (2.21, like Android; no speaker icon).
         .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(playing ? Theme.accent : Color.clear, lineWidth: 3))
     }
 
-    /// 3.107: the game screen's feed quality (green / amber / red, like the old dots) as a bar on the left edge.
+    /// 3.109: the game screen's feed quality (green / amber / red, like the old dots) as a bar outside the channel, left of it.
+    static let barWidth: CGFloat = 6
     private var qualityBar: Color? {
         guard tags != nil, let rating = stats.ratings[channel.id] else { return nil }
         return ReliabilityDot.colour(rating)

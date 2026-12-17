@@ -625,7 +625,7 @@ fun PhoneGame(model: AppModel, gameId: String) {
 
     val density = androidx.compose.ui.platform.LocalDensity.current
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
-    val fits = (maxWidth - 32.dp - PHONE_FEED_CHANNEL - PHONE_FEED_CHIPS - 8.dp).coerceAtLeast(1.dp)
+    val fits = (maxWidth - 32.dp - PHONE_FEED_CHANNEL - PHONE_FEED_CHIPS - 16.dp).coerceAtLeast(1.dp)
     if (timelineWidth != fits) timelineWidth = fits
     val stepPx = with(density) { (timelineWidth * (Guide.STEP.toFloat() / Guide.SPAN)).toPx() }
     LazyColumn(Modifier.fillMaxSize().pointerInput(gameId, stepPx) {
@@ -645,7 +645,8 @@ fun PhoneGame(model: AppModel, gameId: String) {
         }
         if (sections.isNotEmpty()) item(key = "times") {
             Box(Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 2.dp)) {
-                GuideHeader(game.start?.let { "Tip-off ${clockTime(it)}" } ?: "", guideStart, now, scrubbed = shift > 0, tipOff = game.start)
+                GuideHeader(game.start?.let { "Tip-off ${clockTime(it)}" } ?: "", guideStart, now, scrubbed = shift > 0, tipOff = game.start,
+                    trailing = PHONE_FEED_CHIPS + 4.dp, leading = 4.dp, channelWidth = PHONE_FEED_CHANNEL)
             }
         }
         if (sections.isEmpty()) item(key = "none") {

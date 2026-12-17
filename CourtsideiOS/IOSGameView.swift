@@ -131,7 +131,7 @@ struct IOSGameView: View {
                 }
                 .padding(.horizontal)
                 .padding(.bottom, 30)
-                .onGeometryChange(for: CGFloat.self) { max($0.size.width - 32 - IOSGameGuideRow.channelWidth - IOSGameGuideRow.chipsWidth - 16, 100) } action: { area = $0 }
+                .onGeometryChange(for: CGFloat.self) { max($0.size.width - 32 - IOSGameGuideRow.channelWidth - IOSGameGuideRow.chipsWidth - IOSGameGuideRow.barWidth - 24, 100) } action: { area = $0 }
             }
             // Sideways drags move the guide along half an hour at a time; up and down drags are left to the list.
             .simultaneousGesture(DragGesture(minimumDistance: 12)

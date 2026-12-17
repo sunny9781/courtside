@@ -78,6 +78,7 @@ Details and code pointers are in `NOTES.md`.
 - **Game feed rows (3.103):** tags at the end of the row (TVs, Mac; phones under the name), quality as a green/amber/red
   outline instead of a dot, and once the game is on the mini guide starts at its half hour.
 - **Game feed rows, again (3.107, Sunny):** quality (green/amber/red) is a thin bar on the left edge of the row, inside the orange now-playing outline (which stays), not an outline of its own. Chips stay on the right but are stacked 2 x 2 (up to four: quality, fps, sound, HDR) on every app, phones included (phones narrow the channel column to make room). Supersedes the 3.103 outline and "phones keep tags under the name".
+- **Quality bar outside the row (3.109, Sunny):** the 3.107 bar moved from inside the channel tile to the gutter just left of it (always reserved on game rows so they line up; the time header is shifted to match). Same colours, all apps.
 - **Settings structure (3.84, updated 3.95):** TV tabs ordered `Playback → Clutch Alert → Hidden → Tips → Account →
   Changelog`. Removed `General` and `Movies & Shows` tabs. `Channels & Guide` (including `Refresh now`) lives under
   `Account`; Version sits at the top of `Changelog` (or `Account` on TipoffTV). Movies & Shows tabs always appear when

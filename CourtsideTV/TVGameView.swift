@@ -178,7 +178,7 @@ struct TVGameView: View {
             VStack(alignment: .leading, spacing: 6) {
                 TVGuideHeader(title: game.start.map { "Tip-off \(TVGuide.time($0))" } ?? "", start: start, now: now,
                               scrubbed: shift > 0, tipOff: game.start,
-                              trailing: TVGuide.chipsWidth + TVGuide.gap)
+                              trailing: TVGuide.chipsWidth + TVGuide.gap, leading: TVGuideRow.barWidth)
                     .padding(.top, 10)
                 ScrollView(.vertical) {
                     LazyVStack(alignment: .leading, spacing: 6) {
@@ -229,7 +229,7 @@ struct TVGameView: View {
                 }
                 // Runs to the bottom of the screen, under the now-playing bar (the last row can scroll clear of it).
                 .contentMargins(.bottom, model.pinned != nil ? TVLayout.barHeight + TVLayout.margin : TVLayout.margin, for: .scrollContent)
-                .onGeometryChange(for: CGFloat.self) { max(0, $0.size.width - TVGuide.channelWidth - TVGuide.chipsWidth - 2 * TVGuide.gap) } action: { timelineWidth = $0 }
+                .onGeometryChange(for: CGFloat.self) { max(0, $0.size.width - TVGuide.channelWidth - TVGuide.chipsWidth - 3 * TVGuide.gap - TVGuideRow.barWidth) } action: { timelineWidth = $0 }
             }
             // Right moves the guide on half an hour (nothing is focusable to the right), left back (2.91, like Live TV).
             .onMoveCommand { direction in
