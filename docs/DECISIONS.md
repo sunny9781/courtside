@@ -179,7 +179,7 @@ Details and code pointers are in `NOTES.md`.
 - **One shared Swift packages folder** (`build-packages/`) for all local Apple builds (2026-12-15). Reason: each build
   folder kept its own ~6.4 GB copy of VLCKit/FFmpegKit/KSPlayer. Keep it when cleaning build caches.
 - **Clean local build caches** (`build-tv`, `build-mac`, `build-ios`) after local `xcodebuild` checks, and save the latest
-  TipoffTV `.aab` into `shortcuts/` (replacing the previous version) after Android releases.
+  TipoffTV `.aab` into `shortcuts/` (replacing the previous version) after Android releases, using `scripts/fetch-aab.sh` on the Mac.
 - **Keep handoff docs in sync:** `AGENTS.md`, `GEMINI.md` (identical copy), `CLAUDE.md`, `NOTES.md`, `docs/DECISIONS.md`,
   and `docs/CHANGELOG.md`.
 - **Build features on Android first, then port to Apple apps in one batch.** Reason: saves time and credits.

@@ -118,7 +118,7 @@ Read this at the start of a session. Keep it short and current.
 - **Owner workflow preferences:** Plain, simple English in replies (no code jargon) + concise time breakdown; auto-run
   git/CI without asking; clean local `build-tv`/`build-mac`/`build-ios` caches (keep the shared `build-packages/`
   Swift packages folder, 2026-12-15); save latest TipoffTV `.aab` to
-  `shortcuts/` replacing the previous one.
+  `shortcuts/` replacing the previous one: run `scripts/fetch-aab.sh` on the Mac (Remote Control) after every Android release.
 
 ## 3.69 Live Now & 4K categories on Sports + Android 4K H.264 decode-limit notice (all apps, Sunny 2026-12-10)
 - Sports categories: added **Live Now** (`HomeSelection.LiveNow` / `.liveNow`) and **4K** (`HomeSelection.Live4K` /
