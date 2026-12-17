@@ -1,6 +1,6 @@
 #!/bin/bash
 # Disk guard for local Apple builds on the MacBook Air. Run from the repo root.
-#   scripts/build-guard.sh before   -> stop if free space is under 25 GB (builds can balloon)
+#   scripts/build-guard.sh before   -> stop if free space is under 10 GB (builds can balloon)
 #   scripts/build-guard.sh after    -> delete build-tv / build-mac / build-ios (keeps build-packages/)
 #   scripts/build-guard.sh after-all-packages -> same, and also delete build-packages/ (one-time 6 GB re-download)
 # Build ONE Apple app at a time, run "after" between apps. Never run Mac, Apple TV and iPhone builds together.
