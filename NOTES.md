@@ -39,6 +39,8 @@ Read this at the start of a session. Keep it short and current.
   Assumed (could be read two ways): "back out of full screen" = the existing `closePlayer` paths; auto-preview on opening a game removed.
 - **3.102 (superseded by 3.103):** the first `pin' since app launch always starts in the corner player (`firstPinDone`);
   later pins follow `backdropBrowse` as before. Not device-tested.
+- **3.102 (Sunny 2026-12-16/17, "way too messy"):** Score sources is one small table: rows `SourceCheck.rows` (ESPN, ESPN backup,
+  NBA, NHL, MLB, Saved), columns VPN off / VPN on, cells `✓ 0.4 s` / `✗ blocked` / `–`. Replaces the grouped rows of 3.101.
 - **3.101 (Sunny 2026-12-16):** Score sources moved to its own Settings tab on every app (after Tips); rows grouped
   (ESPN main+backup / NBA+NHL+MLB official / saved schedule) with VPN off and on side by side (`SourceCheck.groups`).
 - **3.100 (Sunny 2026-12-16):** the TV guide is a permanent extra game source on Sports, all apps (`Matcher.guideEvents` with

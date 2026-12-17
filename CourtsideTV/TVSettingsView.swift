@@ -282,30 +282,31 @@ struct TVSettingsView: View {
         case .scores:
             // 3.99: tests each score source with the VPN off and on (one row per group, off and on side by side).
             settingsPanel("Score sources") {
-                action("Test with VPN off", detail: "Turn your VPN off, then run this. Tests ESPN, its backup address, the official NBA, NHL and MLB feeds and the saved schedule.",
+                action("Test with VPN off", detail: "Set your VPN, then run the matching test. No backup feed exists for NFL.",
                        value: sourceCheck.running == "off" ? "Testing…" : nil) { Task { await sourceCheck.run(vpn: "off") } }
-                action("Test with VPN on", detail: "Turn your VPN on, then run this. Results sit side by side below.",
+                action("Test with VPN on", detail: nil,
                        value: sourceCheck.running == "on" ? "Testing…" : nil) { Task { await sourceCheck.run(vpn: "on") } }
-                ForEach(SourceCheck.groups) { group in
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(group.title).font(.system(size: 24, weight: .semibold)).foregroundStyle(Theme.text)
-                        HStack(alignment: .top, spacing: 30) {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("VPN off").font(.system(size: 18, weight: .bold)).foregroundStyle(Theme.muted)
-                                Text(sourceCheck.summary(group, vpn: "off")).font(.system(size: 20)).foregroundStyle(Theme.soft)
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(spacing: 0) {
+                        Text("").frame(width: 260, alignment: .leading)
+                        Text("VPN off").frame(width: 300, alignment: .leading)
+                        Text("VPN on").frame(width: 300, alignment: .leading)
+                    }
+                    .font(.system(size: 20, weight: .bold)).foregroundStyle(Theme.muted)
+                    ForEach(SourceCheck.rows, id: \.id) { row in
+                        HStack(spacing: 0) {
+                            Text(row.name).font(.system(size: 24, weight: .semibold)).foregroundStyle(Theme.text)
+                                .frame(width: 260, alignment: .leading)
+                            ForEach(["off", "on"], id: \.self) { vpn in
+                                let ok = sourceCheck.isOK(row.id, vpn: vpn)
+                                Text(sourceCheck.cell(row.id, vpn: vpn)).font(.system(size: 24).monospacedDigit())
+                                    .foregroundStyle(ok == nil ? Theme.muted : (ok! ? Theme.text : Theme.danger))
+                                    .frame(width: 300, alignment: .leading)
                             }
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("VPN on").font(.system(size: 18, weight: .bold)).foregroundStyle(Theme.muted)
-                                Text(sourceCheck.summary(group, vpn: "on")).font(.system(size: 20)).foregroundStyle(Theme.soft)
-                            }
-                            .frame(maxWidth: .infinity, alignment: .leading)
                         }
                     }
-                    .padding(.horizontal, 22).padding(.vertical, 6)
                 }
-                Text("There is no official NFL source: if ESPN is blocked, NFL games come from the saved schedule or the TV guide.")
-                    .font(.system(size: 19)).foregroundStyle(Theme.muted).padding(.horizontal, 22)
+                .padding(.horizontal, 22).padding(.vertical, 8)
             }
 
         case .clutch:
