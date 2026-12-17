@@ -37,6 +37,9 @@ Read this at the start of a session. Keep it short and current.
   dot replaced by an outline on the channel tile (`tags != nil` rows only; Live TV keeps its dot). Mini guide window
   (`GameGuide.windowStart` / `Guide.gameWindowStart`): once the game is on it starts at tip-off's half hour. Not device-tested.
   Assumed (could be read two ways): "back out of full screen" = the existing `closePlayer` paths; auto-preview on opening a game removed.
+- **3.107 (Sunny 2026-12-17):** game feed rows: quality = thin left-edge bar (not an outline; orange now-playing outline stays), chips
+  stacked 2 x 2 at the row end on all apps (phones too: Android `PHONE_FEED_CHANNEL`/`PHONE_FEED_CHIPS` in PhoneHome.kt,
+  `IOSGameGuideRow.chipsWidth`). Not device-tested.
 - **3.102 (superseded by 3.103):** the first `pin' since app launch always starts in the corner player (`firstPinDone`);
   later pins follow `backdropBrowse` as before. Not device-tested.
 - **3.102 (Sunny 2026-12-16/17, "way too messy"):** Score sources is one small table: rows `SourceCheck.rows` (ESPN, ESPN backup,
