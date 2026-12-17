@@ -196,7 +196,7 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
         val fav = model.isFavoriteCategory(key)
         prompt = HoldPrompt(name, listOf(
             HoldOption(if (fav) "Remove from Favourites" else "Add to Favourites",
-                if (fav) Icons.Filled.HeartBroken else Icons.Filled.Favorite) { model.toggleFavoriteCategory(key) },
+                if (fav) Icons.Filled.HeartBroken else if (Premium.locked(Premium.Feature.FAVOURITES)) Icons.Filled.Lock else Icons.Filled.Favorite) { model.toggleFavoriteCategory(key) },
             HoldOption("Hide", Icons.Filled.VisibilityOff) {
                 if (fav) model.toggleFavoriteCategory(key)
                 model.setCategoryHidden(key, true)
@@ -207,10 +207,10 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
         val fav = model.isFavoriteChannel(ch.id)
         // 2.39: Watch alongside, while another stream plays.
         val alongside = if (model.canWatchAlongside && ch.id != model.pinned?.channel?.id)
-            listOf(HoldOption("Watch alongside", Icons.Filled.ViewColumn) { model.watchChannelAlongside(ch) }) else emptyList()
+            listOf(HoldOption("Watch alongside", if (Premium.locked(Premium.Feature.MULTIVIEW)) Icons.Filled.Lock else Icons.Filled.ViewColumn) { model.watchChannelAlongside(ch) }) else emptyList()
         prompt = HoldPrompt(ch.name, alongside + listOf(
             HoldOption(if (fav) "Remove from Favourites" else "Add to Favourites",
-                if (fav) Icons.Filled.HeartBroken else Icons.Filled.Favorite) { keepPlace(ch); model.toggleFavoriteChannel(ch.id) },
+                if (fav) Icons.Filled.HeartBroken else if (Premium.locked(Premium.Feature.FAVOURITES)) Icons.Filled.Lock else Icons.Filled.Favorite) { keepPlace(ch); model.toggleFavoriteChannel(ch.id) },
             HoldOption("Hide", Icons.Filled.VisibilityOff) {
                 keepPlace(ch)
                 if (fav) model.toggleFavoriteChannel(ch.id)

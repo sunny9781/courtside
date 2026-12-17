@@ -13,6 +13,10 @@ Read this at the start of a session. Keep it short and current.
   hold option stays visible via `settings.multiviewChosen`), Settings Add/Switch account, `closePlayer`
   (transparent), `recentStreams`, `toggleFavorite*`, `ReliabilityDot` + game-row quality bar, Settings getters.
 - Not device-tested; the Billing code has only been compiled.
+- Every locked row reads "Available with Premium. <reason>" with a lock; Settings › Account › Premium also lists all
+  features locked (feed indicators and recently watched have no switch of their own). Favourite *sports* stay free.
+- Across devices: Premium follows the Google Play account (Play returns the purchase on any device signed in to it);
+  no device limit of our own. Checked automatically at start/resume; Restore asks Play again.
 
 ## Device update script (2026-12-17)
 - **iPhone/Apple TV update script picks the device itself (2026-12-17):** `scripts/device-install.sh` has no fixed phone. It lists paired devices and takes the one that is connected now (an old paired phone is only a last resort); the "already up to date" marker also includes the device, so a new phone always gets the app. New phone: trust the Mac, turn on Developer Mode (Settings › Privacy & Security), connect once in Xcode (Shift-Command-2); `-allowProvisioningDeviceRegistration` registers it on the first build. No edits needed.
