@@ -43,7 +43,12 @@ Read this at the start of a session. Keep it short and current.
   NBA, NHL, MLB, Saved), columns VPN off / VPN on, cells `✓ 0.4 s` / `✗ blocked` / `–`. Replaces the grouped rows of 3.101.
 - **3.101 (Sunny 2026-12-16):** Score sources moved to its own Settings tab on every app (after Tips); rows grouped
   (ESPN main+backup / NBA+NHL+MLB official / saved schedule) with VPN off and on side by side (`SourceCheck.groups`).
-- **3.100 (Sunny 2026-12-16):** the TV guide is a permanent extra game source on Sports, all apps (`Matcher.guideEvents` with
+- **3.101 (Sunny 2026-12-16/17):** REMOVED all TV-guide game cards for sports that have a feed: the 3.100 permanent source AND the
+  3.94 last-resort "games from TV guide" fallback (`rematch` now calls `Matcher.guideEvents` only for `league.path.isEmpty`).
+  Why: guide listings include replays/old games, so "Chiefs at Bengals" showed live with no score on a Wednesday. Don't bring back.
+  Still guide-built (no other source exists): sports with no feed (pickleball, boxing…), same as before 3.94. Notice text is now
+  "Live scores unavailable — no games to show right now". Score sources panel still hidden in TipoffTV.
+- ~~3.100~~ (superseded by 3.101, history only): the TV guide is a permanent extra game source on Sports, all apps (`Matcher.guideEvents` with
   `scheduled:`; Swift `AppModel.rematch`, Kotlin `AppModel.rematch`). For sports with a schedule feed (not fights/tennis/racing/golf)
   only guide titles that name two sides ("A at B", "A vs B", "@") become cards, and only if the title has the league name
   (NFL etc.; not the loose keywords like "college"). A card is dropped if a scheduled game already has both teams in the

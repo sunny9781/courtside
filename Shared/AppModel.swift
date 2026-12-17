@@ -267,7 +267,7 @@ final class AppModel: ObservableObject {
     private var failedScheduleLeagues: Set<String> = []
     private var prefetchedFutureDay = ""
     private static let scoresNotice = "Live scores unavailable — showing scheduled games"
-    private static let guideNotice = "Live scores unavailable — showing games from TV guide"
+    private static let guideNotice = "Live scores unavailable — no games to show right now"
     @Published private(set) var favoriteCategories: [String] =
         (UserDefaults.standard.string(forKey: Prefs.favoriteCategories) ?? "").split(separator: "\n").map(String.init)
 
@@ -1114,14 +1114,13 @@ final class AppModel: ObservableObject {
         }.value
         var allMatches = result.matches
 
-        // Sports with no schedule feed, or whose schedule failed with no cached games: events from the TV guide (3.94).
+        // Only sports with no schedule feed at all (pickleball…) get cards from the TV guide. Sports with a feed (NFL, NBA…)
+        // never do, even when ESPN fails (3.101): replays and old games in the guide showed up as live games with no score.
         var guideGames: [Game] = []
-        // 3.100: the guide is now an extra source for every sport, next to ESPN, the league feeds and the saved schedule.
-        for league in League.active where !(league.isEvent && !league.path.isEmpty) {   // fights, tennis, racing, golf keep their own feeds
-            let leagueGames = gs.filter { $0.league.id == league.id }
+        for league in League.active where league.path.isEmpty {
             let found = await Task.detached(priority: .utility) {
                 Matcher.guideEvents(league: league, words: [league.name.lowercased()] + Array(league.keywords), channels: idx, guide: gd,
-                                    measured: measured, now: now, scheduled: leagueGames)
+                                    measured: measured, now: now)
             }.value
             guideGames += found.games
             allMatches.merge(found.matches) { _, new in new }

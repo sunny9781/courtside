@@ -75,6 +75,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.101", date: "2026-12-16", time: "22:45", title: "No more game cards from the TV guide", changes: [
+            Change(text: "Sports no longer builds game cards from the TV guide. Guide listings include replays and old games, which showed up as live or upcoming games with no score (for example last week's game on a Wednesday). Only real games from ESPN, the league feeds and the saved schedule are listed. The guide still finds the channels for those games and still fills Live TV. If ESPN can't load, the notice now says there are no games to show.", apps: everywhere),
+        ], titleApps: everywhere),
         Release(version: "3.102", date: "2026-12-16", time: "21:45", title: "Tidier Score sources table", changes: [
             Change(text: "Settings › Score sources is now one small table: a row each for ESPN, ESPN backup, NBA, NHL, MLB and the saved schedule, with VPN off and VPN on columns showing only ✓ and the speed, ✗ and a short reason (blocked, timed out, no connection) or a dash if not tested yet.", apps: everywhere),
         ], titleApps: everywhere),

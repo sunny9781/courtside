@@ -513,39 +513,11 @@ enum Matcher {
     /// Sports with no schedule feed (pickleball): events built from what the guide says is on now or in the next
     /// six hours (shows titled with its words on other channels), with the channels showing them as the streams. The
     /// sport's own channels (named for it) get one card each, after the events, instead of a card per show.
-    /// "Packers at Bears", "Celtics vs. Raptors", "Rangers @ Bruins": a guide title that names two sides.
-    static func looksLikeMatchup(_ lower: String) -> Bool {
-        [" vs ", " vs. ", " v ", " at ", " @ ", " versus "].contains { lower.contains($0) }
-    }
-
-    /// True when a guide title is a game the schedule already has: both teams named, or one team named and the start
-    /// within an hour of the scheduled one. Team names are tried as the full name, nickname, short name, city, then abbreviation.
-    static func duplicatesScheduled(title lower: String, start: Date, in games: [Game]) -> Bool {
-        let hay = " " + lower.map { $0.isLetter || $0.isNumber ? String($0) : " " }.joined() + " "
-        func named(_ t: Team) -> Bool {
-            [t.name, t.nickname, t.shortName, t.location, t.abbr].contains { raw in
-                let w = raw.lowercased().filter { $0.isLetter || $0.isNumber || $0 == " " }
-                return w.count >= 3 && hay.contains(" " + w + " ")
-            }
-        }
-        for g in games where !g.isEvent {
-            let a = named(g.away), h = named(g.home)
-            if a && h { return true }
-            if (a || h), let gs = g.start, abs(gs.timeIntervalSince(start)) <= 3600 { return true }
-        }
-        return false
-    }
-
     static func guideEvents(league: League, words: [String], channels: [IndexedChannel], guide: [String: [Programme]],
-                            measured: [Int: String], now: Date,
-                            scheduled: [Game] = []) -> (games: [Game], matches: [String: [StreamMatch]]) {
-        // 3.100: for a sport that has a schedule feed (NFL, NBA…) the guide is an extra source, not the only one: only
-        // titles that name two sides ("A at B", "A vs B") become cards, a game that ESPN or the league feed already lists
-        // isn't added a second time, and the sport's channels aren't listed as cards.
-        let hasFeed = !league.path.isEmpty
+                            measured: [Int: String], now: Date) -> (games: [Game], matches: [String: [StreamMatch]]) {
         struct Found { var title: String; var start: Date; var end: Date; var channels: [IndexedChannel] }
         var found: [String: Found] = [:]
-        let wordSet = hasFeed ? Set([league.name.lowercased()]) : Set(words)
+        let wordSet = Set(words)
         let sportName = league.name.lowercased()
         let own = channels.filter { $0.channel.name.lowercased().contains(sportName) }
         let ownIDs = Set(own.map(\.channel.id))
@@ -559,9 +531,6 @@ enum Matcher {
             for p in (guide[c.channel.epgID] ?? []).overlapping(now, until) {
                 let lower = p.title.lowercased()
                 guard p.words.contains(where: { wordSet.contains($0) }) || lower.contains(sportName) else { continue }
-                if hasFeed {
-                    guard looksLikeMatchup(lower), !duplicatesScheduled(title: lower, start: p.start, in: scheduled) else { continue }
-                }
                 let slot = Int(p.start.timeIntervalSince1970 / 900)
                 let key = lower.filter { $0.isLetter || $0.isNumber } + "-\(slot)"
                 found[key, default: Found(title: p.title, start: p.start, end: p.end, channels: [])].channels.append(c)
@@ -590,7 +559,7 @@ enum Matcher {
         }
         // The sport's channels themselves, after the events.
         var channelGames: [Game] = []
-        for c in (hasFeed ? [] : own).sorted(by: { $0.channel.name < $1.channel.name }) {
+        for c in own.sorted(by: { $0.channel.name < $1.channel.name }) {
             let id = "guide-\(league.id)-ch-\(c.channel.id)"
             var game = Game(id: id, league: league, start: nil, state: .upcoming, statusText: "Channel",
                             away: .none, home: .none, broadcasters: [])

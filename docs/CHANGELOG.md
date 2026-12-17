@@ -44,6 +44,7 @@ number (#13 shipped as 3.56, #12 as 3.54 + 3.55, #14 as 3.58, #18 as 3.64).
 - **3.102** · 2026-12-16 · tv, ios, android · First stream after app launch starts in the corner player, not transparent
 - **3.101** · 2026-12-16 · mac, tv, ios, android · Score sources in its own Settings tab (Courtside only)
 
+- **3.101** · 2026-12-16 · mac, tv, ios, android · Removed TV-guide game cards for sports with a feed (3.100 source and 3.94 last-resort fallback); notice reworded
 - **3.100** · 2026-12-16 · mac, tv, ios, android · TV guide as a permanent extra game source on Sports (deduped against ESPN/league games); Score sources panel hidden in TipoffTV
 
 - **3.99** · 2026-12-16 · mac, tv, ios, android · Score sources test in Settings (VPN off/on)

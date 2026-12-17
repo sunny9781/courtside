@@ -111,7 +111,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     private var failedScheduleLeagues: Set<String> = emptySet()
     private var prefetchedFutureDay: String = ""
     private val scoresNotice = "Live scores unavailable — showing scheduled games"
-    private val guideNotice = "Live scores unavailable — showing games from TV guide"
+    private val guideNotice = "Live scores unavailable — no games to show right now"
     /** Canadian, UK and European broadcasters from the official schedules and the rights table (BroadcastSources). */
     private var extraBroadcasts: Map<String, List<Broadcast>> = emptyMap()
     private var broadcastsJob: Job? = null
@@ -1160,13 +1160,13 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         val (found, guideGames) = withContext(background) {
             val scheduled = g.filter { !it.id.startsWith("guide-") }
             val m = Matcher.matchAll(scheduled, ch, gd, measured, rec, now, extras).toMutableMap()
-            // Sports with no schedule feed, or whose schedule failed with no cached games: events from the TV guide (3.94).
+            // Only sports with no schedule feed at all (pickleball…) get cards from the TV guide. Sports with a feed (NFL, NBA…)
+            // never do, even when ESPN fails (3.101): replays and old games in the guide showed up as live games with no score.
             val extra = mutableListOf<Game>()
             for (league in League.all) {
                 if (league.id !in active) continue
-                // 3.100: the guide is an extra source for every sport; fights, tennis, racing and golf keep their own feeds.
-                if (league.isEvent && league.path.isNotEmpty()) continue
-                val (gs, ms) = Matcher.guideEvents(league, ch, gd, measured, now, scheduled.filter { it.league.id == league.id })
+                if (league.path.isNotEmpty()) continue
+                val (gs, ms) = Matcher.guideEvents(league, ch, gd, measured, now)
                 extra += gs
                 m.putAll(ms)
             }
