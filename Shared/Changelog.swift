@@ -75,6 +75,11 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.118", date: "2026-12-18", time: "17:50", title: "Hide scores", changes: [
+            Change(text: "New Settings › Hidden › Hide scores switch, for watching games later without spoilers. With it on, no scores show anywhere, and the app doesn't keep them: they're thrown away the moment the game list downloads, the saved list on this device is wiped of them, and the minute-by-minute live score checks stop.", apps: everywhere),
+            Change(text: "Clutch Alert still works with Hide scores on: the banner says the game is close and shows the time left, but not the score.", apps: everywhere),
+            Change(text: "The Top Shelf game cards leave out the scores too while Hide scores is on.", apps: tv),
+        ]),
         Release(version: "3.117", date: "2026-12-18", time: "15:00", title: "Game screen starts on the top feed", changes: [
             Change(text: "Opening a game now puts the selector on the top feed in the list, even if it is 4K, instead of a different feed.", apps: tvAndroid),
         ]),
@@ -87,6 +92,7 @@ enum Changelog {
         ]),
         Release(version: "3.114", date: "2026-12-18", time: "13:10", title: "Apple TV lines up at the top", changes: [
             Change(text: "Apple TV: the side menu icons are back in the middle of the screen, and on Settings and Sports the first list row and the first panel or day tab now start at the same height.", apps: [.tv]),
+        ]),
         Release(version: "3.113", date: "2026-12-18", time: "12:40", title: "Stats for nerds on game screens", changes: [
             Change(text: "Game screens now compare a game's feeds side by side: speed (Mbps), dropped frames per minute, resolution and frame rate, the green / amber / red dot, and a Best quality badge. On TV pick Stats for nerds under All on the left; on phones it sits under the score. Turn it off in Settings › Playback.", apps: [.android]),
             Change(text: "Only real numbers: the feed that is playing is measured live; other feeds show their last real play on this device (30 seconds or more) with how long ago; feeds never played show only what their name says. Nothing is tested in the background.", apps: [.android]),

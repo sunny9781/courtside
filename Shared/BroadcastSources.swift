@@ -255,12 +255,14 @@ enum BroadcastSources {
 
     /// Builds `Game` cards directly from official NBA, NHL, or MLB schedules for `day` ("yyyyMMdd", Eastern).
     static func fallbackGames(for league: League, day: String, now: Date = Date()) async -> [Game] {
+        let games: [Game]
         switch league.id {
-        case "nba": return await nbaFallback(league: league, day: day, now: now)
-        case "nhl": return await nhlFallback(league: league, day: day)
-        case "mlb": return await mlbFallback(league: league, day: day)
-        default: return []
+        case "nba": games = await nbaFallback(league: league, day: day, now: now)
+        case "nhl": games = await nhlFallback(league: league, day: day)
+        case "mlb": games = await mlbFallback(league: league, day: day)
+        default: games = []
         }
+        return ScoreGate.clean(games)   // 3.118 Hide scores
     }
 
     private static func isoDay(from yyyymmdd: String) -> String? {

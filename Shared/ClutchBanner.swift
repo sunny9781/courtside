@@ -21,7 +21,8 @@ struct ClutchBanner: View {
                 Image(systemName: "flame.fill").font(.system(size: s(20))).foregroundStyle(Theme.accent)
                 VStack(alignment: .leading, spacing: s(2)) {
                     Text("CLUTCH ALERT · \(g.league.name)").font(.system(size: s(11), weight: .bold)).foregroundStyle(Theme.accent)
-                    Text("\(away) \(g.away.score) – \(g.home.score) \(home)").font(.system(size: s(16), weight: .bold))
+                    // 3.118 Hide scores: the teams and "Close game" instead of the score (which the app no longer has).
+                    Text(g.hasScore ? "\(away) \(g.away.score) – \(g.home.score) \(home)" : "\(away) at \(home) · Close game").font(.system(size: s(16), weight: .bold))
                         .foregroundStyle(Theme.text).lineLimit(1)
                     Text(g.statusText).font(.system(size: s(12))).foregroundStyle(Theme.soft).lineLimit(1)
                 }

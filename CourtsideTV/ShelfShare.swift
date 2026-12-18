@@ -18,6 +18,8 @@ enum ShelfShare {
             "sportOrder": d.string(forKey: Prefs.sportOrder) ?? "",
             "hiddenSports": d.string(forKey: Prefs.hiddenSports) ?? "",
             "hiddenLeagues": d.string(forKey: Prefs.hiddenLeagues) ?? "",
+            // 3.118 Hide scores: the Top Shelf drops scores as soon as it reads ESPN's list, like the app.
+            "hideScores": d.bool(forKey: Prefs.hideScores) ? "1" : "",
         ]
         guard let data = try? JSONSerialization.data(withJSONObject: prefs, options: .sortedKeys), data != last,
               let prefix = Bundle.main.object(forInfoDictionaryKey: "AppIdentifierPrefix") as? String,

@@ -144,6 +144,7 @@ struct TVRootView: View {
     @AppStorage(Prefs.sportOrder) private var sportOrder = ""
     @AppStorage(Prefs.hiddenSports) private var hiddenSports = ""
     @AppStorage(Prefs.hiddenLeagues) private var hiddenLeagues = ""
+    @AppStorage(Prefs.hideScores) private var hideScores = false
 
     var body: some View {
         ZStack {
@@ -177,6 +178,7 @@ struct TVRootView: View {
         // New scores: ask the Home screen to redraw the Top Shelf cards (at most once a minute).
         .onAppear { ShelfShare.update() }
         .onChange(of: [favoriteSports, sportOrder, hiddenSports, hiddenLeagues]) { ShelfShare.update() }
+        .onChange(of: hideScores) { ShelfShare.update() }   // 3.118: Top Shelf cards without scores too
         .onChange(of: model.games) {
             ShelfShare.update()   // favourite sports, order, hidden ones for the Top Shelf (3.19)
             guard Date().timeIntervalSince(shelfTold) > 60 else { return }

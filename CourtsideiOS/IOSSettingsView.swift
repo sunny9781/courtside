@@ -9,6 +9,7 @@ struct IOSSettingsView: View {
     @State private var pinStep: PinStep?
     @AppStorage(Prefs.statsOverlay) private var statsOverlay = false
     @AppStorage(Prefs.hideSD) private var hideSD = true
+    @AppStorage(Prefs.hideScores) private var hideScores = false
     @AppStorage(Prefs.hideAdultContent) private var hideAdultContent = true
     @AppStorage(Prefs.guidePreview) private var guidePreview = true
     @AppStorage(Prefs.bufferMs) private var bufferMs = 2000
@@ -237,6 +238,16 @@ struct IOSSettingsView: View {
                     Text("Adult content")
                 } footer: {
                     Text("Off: adult categories and channels stay out of Live TV, game streams, search, Movies and TV Shows. On: they show, after the parental PIN (0000 until you change it).")
+                }
+
+                // 3.118 (Sunny).
+                Section {
+                    Toggle("Hide scores", isOn: $hideScores)
+                        .onChange(of: hideScores) { model.hideScoresChanged() }
+                } header: {
+                    Text("Scores")
+                } footer: {
+                    Text("No scores anywhere, for watching later without spoilers. They aren't kept or saved: the app drops them as soon as the game list arrives, and stops checking live scores every minute. Clutch Alert still tells you a game is close, without the score.")
                 }
 
                 // 3.60: moved here from Playback › Games (Sunny).

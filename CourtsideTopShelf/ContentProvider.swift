@@ -147,6 +147,10 @@ final class ContentProvider: TVTopShelfContentProvider {
             f.dateStyle = .none
             let time = game.start.map { f.string(from: $0) } ?? game.detail
             return "\(a.name) \(game.homeFirst ? "v" : "at") \(b.name) · \(time)"
+        case .live where a.score.isEmpty && b.score.isEmpty:   // 3.118 Hide scores
+            return "\(a.name) \(game.homeFirst ? "v" : "at") \(b.name) · \(game.detail.isEmpty ? "Live" : game.detail)"
+        case .finished where a.score.isEmpty && b.score.isEmpty:
+            return "\(a.name) \(game.homeFirst ? "v" : "at") \(b.name) · Final"
         case .live:
             return "\(a.name) \(a.score) · \(b.name) \(b.score) · \(game.detail.isEmpty ? "Live" : game.detail)"
         case .finished:

@@ -547,7 +547,7 @@ struct GameRowCard: View {
                     .foregroundStyle(Theme.text)
                 }
 
-                if game.state == .finished && !game.isEvent {
+                if game.state == .finished && !game.isEvent && game.hasScore {
                     Text("\(game.away.score) – \(game.home.score)")
                         .font(.system(size: 14, weight: .semibold))
                         .monospacedDigit()

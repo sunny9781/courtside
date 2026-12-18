@@ -300,7 +300,7 @@ struct Team: Hashable {
     let shortName: String  // "Raptors", or "Man United" in soccer
     let location: String   // "Toronto"
     let abbr: String       // "TOR"
-    let score: String
+    var score: String
     let logo: URL?
     /// Season record like "8-2", when the feed has it.
     var record = ""
@@ -317,9 +317,9 @@ struct Game: Identifiable, Hashable {
     let league: League
     let start: Date?
     let state: State
-    let statusText: String
-    let away: Team
-    let home: Team
+    var statusText: String
+    var away: Team
+    var home: Team
     let broadcasters: [String]
     /// How far through a live game is (0 at the start, 1 at the end of regulation, over 1 in overtime), from ESPN's
     /// period and clock; -1 when unknown (events, tennis, golf...). Home puts the games nearest the end first (2.81).
@@ -333,6 +333,9 @@ struct Game: Identifiable, Hashable {
     var venue = ""
     /// A channel for a sport with no schedule (pickleball), listed after its events.
     var isChannel = false
+    /// 3.118 Hide scores (Sunny): set when the scores were thrown away on arrival but the game was close near the end
+    /// at that moment, so Clutch Alert can still fire without the score being kept or shown. Never saved.
+    var close = false
 
     var title: String { isEvent ? eventTitle : "\(away.nickname) at \(home.nickname)" }
 
@@ -341,6 +344,8 @@ struct Game: Identifiable, Hashable {
 
     /// Events with two named sides (a UFC main event) also show them.
     var hasSides: Bool { !away.name.isEmpty && !home.name.isEmpty }
+    /// 3.118: false when there's no score to show (Hide scores, or the feed had none).
+    var hasScore: Bool { !away.score.isEmpty || !home.score.isEmpty }
 }
 
 extension Team {
@@ -428,6 +433,7 @@ enum Clutch {
     }
 
     static func isClose(_ g: Game) -> Bool {
+        if g.close { return g.state == .live }
         guard g.state == .live, !g.isEvent, g.hasSides, g.progress >= 0,
               let away = Int(g.away.score), let home = Int(g.home.score) else { return false }
         let path = g.league.path
@@ -439,5 +445,36 @@ enum Clutch {
         else if path.hasPrefix("soccer") { rule = (0.83, 1) }        // from the 75th minute, within a goal
         else { return false }
         return g.progress >= rule.late && abs(away - home) <= rule.margin
+    }
+}
+
+/// 3.118 Hide scores (Sunny, Settings › Hidden): when on, scores are dropped the moment ESPN's (or a league's) game
+/// list is read, before anything keeps them: nothing on screen, in memory or on disk holds a score. The list itself
+/// is still needed for start times, live/finished and matching channels. Clutch Alert keeps only "close or not".
+/// Same rules as Android's `ScoreGate`.
+enum ScoreGate {
+    static var hidden: Bool { UserDefaults.standard.bool(forKey: Prefs.hideScores) }
+
+    static func clean(_ list: [Game]) -> [Game] { hidden ? list.map { $0.withoutScores() } : list }
+}
+
+extension Game {
+    private static func isResultDetail(_ text: String) -> Bool {
+        let t = text.lowercased()
+        return t.hasPrefix("leader") || t.hasPrefix("winner") || t.hasPrefix("won")
+    }
+
+    func withoutScores() -> Game {
+        let cricket = league.id == "cricket"
+        if away.score.isEmpty && home.score.isEmpty && away.linescores.isEmpty && home.linescores.isEmpty
+            && !Self.isResultDetail(eventDetail) && !cricket { return self }
+        var g = self
+        g.close = Clutch.isClose(self)
+        g.away.score = ""; g.away.linescores = []
+        g.home.score = ""; g.home.linescores = []
+        // Cricket's status line is the score ("IND need 45 runs", "AUS won by 5 wickets"): plain words instead.
+        if cricket && state != .upcoming { g.statusText = state == .live ? "Live" : "Finished" }
+        if Self.isResultDetail(eventDetail) { g.eventDetail = "" }
+        return g
     }
 }

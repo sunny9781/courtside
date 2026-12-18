@@ -46,7 +46,10 @@ fun ClutchBanner(model: AppModel, tv: Boolean, fullScreen: Boolean, inSettings: 
         }
     }
     if (inSettings && hiddenInSettings) return
-    val score = "${g.away.abbr.ifEmpty { g.away.shortName }} ${g.away.score} – ${g.home.score} ${g.home.abbr.ifEmpty { g.home.shortName }}"
+    // 3.118 Hide scores: the teams and "Close game" instead of the score (which the app no longer has).
+    val score = if (ScoreGate.hidden || g.away.score.isEmpty() || g.home.score.isEmpty())
+        "${g.away.abbr.ifEmpty { g.away.shortName }} at ${g.home.abbr.ifEmpty { g.home.shortName }} · Close game"
+    else "${g.away.abbr.ifEmpty { g.away.shortName }} ${g.away.score} – ${g.home.score} ${g.home.abbr.ifEmpty { g.home.shortName }}"
     val shape = RoundedCornerShape(14.dp)
     Row(modifier.widthIn(max = 460.dp).clip(shape).background(Color.Black.copy(alpha = 0.84f))
         .border(1.dp, Theme.accent.copy(alpha = 0.7f), shape)

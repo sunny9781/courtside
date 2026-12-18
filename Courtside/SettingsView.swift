@@ -4,6 +4,7 @@ struct SettingsView: View {
     @EnvironmentObject var model: AppModel
     @AppStorage(Prefs.bufferMs) private var bufferMs = 2000
     @AppStorage(Prefs.hideSD) private var hideSD = true
+    @AppStorage(Prefs.hideScores) private var hideScores = false
     @AppStorage(Prefs.hideAdultContent) private var hideAdultContent = true
     @AppStorage(Prefs.guideHours) private var guideHours = 6
     @AppStorage(Prefs.refreshHours) private var refreshHours = 6
@@ -192,6 +193,14 @@ struct SettingsView: View {
                 }
                 setting("Parental PIN", "Asked for when Adult content is turned on. It's 0000 until you change it.") {
                     Button("Change…") { pinStep = .checkOld }
+                }
+            }
+
+            // 3.118 (Sunny).
+            panel("Scores") {
+                setting("Hide scores", "No scores anywhere, for watching later without spoilers. They aren't kept or saved: the app drops them as soon as the game list arrives, and stops checking live scores every minute. Clutch Alert still tells you a game is close, without the score.") {
+                    Toggle("", isOn: $hideScores).toggleStyle(.switch).tint(Theme.accent)
+                        .onChange(of: hideScores) { model.hideScoresChanged() }
                 }
             }
 

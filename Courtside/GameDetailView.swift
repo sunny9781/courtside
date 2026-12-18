@@ -421,7 +421,7 @@ struct GameScorePanel: View {
     /// The slim player bar's one line: "TOR 78 – 81 BOS · Q3 4:12".
     var slimScore: String {
         if game.isEvent && !game.hasSides { return game.eventTitle }
-        if game.state == .upcoming { return "\(game.away.abbr) at \(game.home.abbr) · \(game.statusText)" }
+        if game.state == .upcoming || !game.hasScore { return "\(game.away.abbr) at \(game.home.abbr) · \(game.statusText)" }
         return "\(game.away.abbr) \(game.away.score) – \(game.home.score) \(game.home.abbr) · \(game.statusText)"
     }
 

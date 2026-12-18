@@ -227,7 +227,7 @@ struct IOSPinnedPlayer: View {
 enum GameScoreText {
     static func slim(_ game: Game) -> String {
         if game.isEvent && !game.hasSides { return game.eventTitle }
-        if game.state == .upcoming { return "\(game.away.abbr) at \(game.home.abbr) · \(game.statusText)" }
+        if game.state == .upcoming || !game.hasScore { return "\(game.away.abbr) at \(game.home.abbr) · \(game.statusText)" }
         return "\(game.away.abbr) \(game.away.score) – \(game.home.score) \(game.home.abbr) · \(game.statusText)"
     }
 }

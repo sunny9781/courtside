@@ -130,6 +130,8 @@ struct ScheduleClient {
 
     /// Each later day's games by "league|day", kept 30 minutes (only start times until the day comes).
     @MainActor private static var later: [String: (at: Date, games: [Game])] = [:]
+    /// 3.118: Hide scores switched: the kept later days are downloaded again (they may hold scores, or lack them).
+    @MainActor static func forgetLater() { later = [:] }
 
     /// 3.64: every league's games on a later sports day. Cricket only has today's feed, so it's left out.
     @MainActor
@@ -221,7 +223,8 @@ struct ScheduleClient {
         let logos = ((root["leagues"] as? [[String: Any]])?.first?["logos"] as? [[String: Any]]) ?? []
         let dark = logos.first { (($0["rel"] as? [String]) ?? []).contains("dark") }
         let logo = ((dark ?? logos.first)?["href"] as? String).flatMap(URL.init(string:))
-        return (events.compactMap { parse($0, league: league) }, logo)
+        // 3.118: with Hide scores on, the scores are dropped here, before anything keeps them.
+        return (ScoreGate.clean(events.compactMap { parse($0, league: league) }), logo)
     }
 
     /// Series names worth showing: internationals ("India tour of New Zealand") and the big T20 leagues.
@@ -269,7 +272,7 @@ struct ScheduleClient {
                 games.append(game)
             }
         }
-        return (games, logo)
+        return (ScoreGate.clean(games), logo)
     }
 
     private func parse(_ event: [String: Any], league: League) -> Game? {
@@ -538,11 +541,12 @@ enum ScheduleCache {
                         away: team(c.away), home: team(c.home), broadcasters: c.broadcasters,
                         isEvent: c.isEvent, eventTitle: c.eventTitle, eventDetail: c.eventDetail, venue: c.venue)
         }.sorted { ($0.start ?? .distantFuture) < ($1.start ?? .distantFuture) }
+        let cleaned = ScoreGate.clean(games)   // 3.118 Hide scores
         var logos: [String: URL] = [:]
         for (k, v) in store.logos {
             if let u = URL(string: v) { logos[k] = u }
         }
-        return (games, logos)
+        return (cleaned, logos)
     }
 
     /// Merges `games` by leagueID for `day` so a partial failure never wipes other cached leagues for that day.
@@ -567,6 +571,25 @@ enum ScheduleCache {
         let updatedLeagues = Set(encoded.map(\.leagueID))
         let kept = (store.days[day] ?? []).filter { !updatedLeagues.contains($0.leagueID) }
         store.days[day] = kept + encoded
+        // 3.118 Hide scores: nothing saved holds a score (older days included).
+        if ScoreGate.hidden {
+            func blank(_ t: CachedTeam) -> CachedTeam {
+                CachedTeam(name: t.name, nickname: t.nickname, shortName: t.shortName, location: t.location,
+                           abbr: t.abbr, score: "", logo: t.logo, record: t.record, linescores: [])
+            }
+            for (d, list) in store.days {
+                store.days[d] = list.map { c in
+                    let cricket = c.leagueID == "cricket" && c.state != Game.State.upcoming.rawValue
+                    let detail = c.eventDetail.lowercased()
+                    let result = detail.hasPrefix("leader") || detail.hasPrefix("winner") || detail.hasPrefix("won")
+                    return CachedGame(id: c.id, leagueID: c.leagueID, start: c.start, state: c.state,
+                                      statusText: cricket ? (c.state == Game.State.live.rawValue ? "Live" : "Finished") : c.statusText,
+                                      away: blank(c.away), home: blank(c.home), broadcasters: c.broadcasters,
+                                      isEvent: c.isEvent, eventTitle: c.eventTitle, eventDetail: result ? "" : c.eventDetail,
+                                      venue: c.venue)
+                }
+            }
+        }
         for (k, v) in logos { store.logos[k] = v.absoluteString }
 
         if let data = try? JSONEncoder().encode(store) {

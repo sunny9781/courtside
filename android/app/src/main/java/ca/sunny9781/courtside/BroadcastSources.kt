@@ -352,12 +352,12 @@ object BroadcastSources {
     // 3.94 Official league fallbacks when ESPN is blocked or unreachable
 
     fun fallbackGames(context: Context, league: League, day: String, now: Long = System.currentTimeMillis()): List<Game> =
-        when (league.id) {
+        ScoreGate.clean(when (league.id) {
             "nba" -> nbaFallback(context, league, day, now)
             "nhl" -> nhlFallback(league, day)
             "mlb" -> mlbFallback(league, day)
             else -> emptyList()
-        }
+        })
 
     private fun isoDay(yyyymmdd: String): String? =
         if (yyyymmdd.length == 8) "${yyyymmdd.substring(0, 4)}-${yyyymmdd.substring(4, 6)}-${yyyymmdd.substring(6, 8)}" else null

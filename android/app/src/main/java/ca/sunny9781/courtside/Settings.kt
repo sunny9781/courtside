@@ -60,6 +60,11 @@ class Settings(context: Context) {
     var clutchAlert: Boolean
         get() = clutchAlertSaved && !Premium.locked(Premium.Feature.CLUTCH)
         set(value) { if (value && Premium.gate(Premium.Feature.CLUTCH)) return; clutchAlertSaved = value }
+    /**
+     * 3.118 (Sunny): Hide scores. On = no scores anywhere; they're dropped as soon as a game list is downloaded and
+     * never kept or saved (AppModel.setHideScores, ScoreGate). Free, not Premium.
+     */
+    var hideScores by Flag("hideScores", false)
     var clutchLeagues by Words("clutchLeagues", "nba,nfl")
     /** 3.64 (Sunny): the parental PIN that turning Adult content on asks for. Empty = the default, 0000. */
     private var parentalPinSaved by Words("parentalPin")

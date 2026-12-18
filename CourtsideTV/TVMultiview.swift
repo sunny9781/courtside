@@ -234,7 +234,7 @@ struct TVMultiviewTile: View {
                         Text(game.eventTitle).foregroundStyle(Theme.text).lineLimit(1)
                     } else {
                         Text(abbr(game.away)).foregroundStyle(Theme.text)
-                        if game.state != .upcoming {
+                        if game.state != .upcoming && game.hasScore {
                             Text("\(game.away.score) – \(game.home.score)").foregroundStyle(Theme.text).monospacedDigit()
                         }
                         Text(abbr(game.home)).foregroundStyle(Theme.text)
@@ -370,7 +370,7 @@ struct TVMultiviewPanel: View {
                     .foregroundStyle(Theme.text)
                     .lineLimit(2)
                 if let game, game.state != .upcoming, !(game.isEvent && !game.hasSides) {
-                    Text("\(game.away.score) – \(game.home.score)  ·  \(game.state == .live ? game.statusText : game.headerText)")
+                    Text("\(game.hasScore ? "\(game.away.score) – \(game.home.score)  ·  " : "")\(game.state == .live ? game.statusText : game.headerText)")
                         .font(.system(size: 22, weight: .semibold).monospacedDigit())
                         .foregroundStyle(Theme.accent)
                 } else if let game {
@@ -505,7 +505,7 @@ struct TVMultiviewPanel: View {
                                 .font(.system(size: 23, weight: .semibold))
                                 .lineLimit(1)
                             Spacer(minLength: 8)
-                            if !(game.isEvent && !game.hasSides) {
+                            if !(game.isEvent && !game.hasSides) && game.hasScore {
                                 Text("\(game.away.score) – \(game.home.score)")
                                     .font(.system(size: 21, weight: .bold).monospacedDigit())
                             }

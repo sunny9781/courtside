@@ -199,6 +199,8 @@ object Cache {
             val updatedLeagues = cleanGames.map { it.league.id }.toSet()
             val keptForDay = (pruned[day] ?: emptyList()).filter { it.league.id !in updatedLeagues }
             pruned[day] = keptForDay + cleanGames
+            // 3.118 Hide scores: nothing saved holds a score (older days included).
+            if (ScoreGate.hidden) for (d in pruned.keys.toList()) pruned[d] = ScoreGate.clean(pruned[d] ?: emptyList())
             existingLogos.putAll(logos)
 
             val tmp = File(context.filesDir, "schedule.tmp")
@@ -231,7 +233,7 @@ object Cache {
             val days = HashMap<String, List<Game>>()
             val logos = HashMap<String, String>()
             readScheduleRaw(file, days, logos)
-            val raw = days[day] ?: emptyList()
+            val raw = ScoreGate.clean(days[day] ?: emptyList())
             val adjusted = raw.map { g ->
                 val start = g.start
                 if (g.state == GameState.UPCOMING && start != null &&

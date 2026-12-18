@@ -41,6 +41,7 @@ enum Prefs {
     static let vodGrouped = "vodGrouped"         // 3.35: Movies / TV Shows categories in folders (Group Categories); default on
     static let clutchAlert = "clutchAlert"       // 3.64: Clutch Alert banner while watching; default on
     static let clutchLeagues = "clutchLeagues"   // 3.95: comma-separated League ids watched by Clutch Alert; default nba,nfl
+    static let hideScores = "hideScores"         // 3.118: Settings › Hidden › Hide scores: no scores fetched-and-kept anywhere; default off
     static let parentalPin = "parentalPin"       // 3.64: asked for when Adult content is turned on; "0000" until changed
 
     /// 3.64: the parental PIN (0000 until changed).

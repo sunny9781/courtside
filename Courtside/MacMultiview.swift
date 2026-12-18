@@ -250,7 +250,7 @@ struct MacMultiviewTile: View {
                         Text(game.eventTitle).foregroundStyle(Theme.text).lineLimit(1)
                     } else {
                         Text(abbr(game.away)).foregroundStyle(Theme.text)
-                        if game.state != .upcoming {
+                        if game.state != .upcoming && game.hasScore {
                             Text("\(game.away.score) – \(game.home.score)").foregroundStyle(Theme.text).monospacedDigit()
                         }
                         Text(abbr(game.home)).foregroundStyle(Theme.text)

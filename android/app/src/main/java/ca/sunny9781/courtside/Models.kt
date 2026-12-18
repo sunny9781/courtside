@@ -237,7 +237,12 @@ data class Game(
      * How far through a live game is (0 at the start, 1 at the end of regulation, over 1 in overtime), from ESPN's
      * period and clock; -1 when unknown. Home puts the games nearest the end first (2.81).
      */
-    val progress: Double = -1.0
+    val progress: Double = -1.0,
+    /**
+     * 3.118 Hide scores (Sunny): set when the scores were thrown away on arrival but the game was close near the end
+     * at that moment, so Clutch Alert can still fire without the score being kept or shown. Never saved.
+     */
+    val close: Boolean = false
 ) {
     val title: String get() = if (isEvent) eventTitle else "${away.nickname} at ${home.nickname}"
     val hasSides: Boolean get() = away.name.isNotEmpty() && home.name.isNotEmpty()
@@ -328,6 +333,7 @@ object Clutch {
     fun encode(ids: Set<String>): String = ids.sorted().joinToString(",")
 
     fun isClose(g: Game): Boolean {
+        if (g.close) return g.state == GameState.LIVE
         if (g.state != GameState.LIVE || g.isEvent || !g.hasSides || g.progress < 0) return false
         val away = g.away.score.toIntOrNull() ?: return false
         val home = g.home.score.toIntOrNull() ?: return false
@@ -347,4 +353,33 @@ object Clutch {
         }
         return g.progress >= late && kotlin.math.abs(away - home) <= margin
     }
+}
+
+/**
+ * 3.118 Hide scores (Sunny, Settings › Hidden): when on, scores are dropped the moment ESPN's (or a league's) game list
+ * is read, before anything keeps them: nothing on screen, in memory or on disk holds a score. The list itself is
+ * still needed for start times, live/finished and matching channels. Clutch Alert keeps only "close or not".
+ */
+object ScoreGate {
+    @Volatile var hidden: Boolean = false
+
+    fun clean(list: List<Game>): List<Game> = if (hidden) list.map { it.withoutScores() } else list
+}
+
+private val resultDetail = Regex("^(Leader|Winner|Won)\\b", RegexOption.IGNORE_CASE)
+
+fun Game.withoutScores(): Game {
+    if (away.score.isEmpty() && home.score.isEmpty() && away.linescores.isEmpty() && home.linescores.isEmpty() &&
+        !resultDetail.containsMatchIn(eventDetail) && league.id != "cricket") return this
+    val close = Clutch.isClose(this)
+    // Cricket's status line is the score ("IND need 45 runs", "AUS won by 5 wickets"): plain words instead.
+    val status = if (league.id == "cricket" && state != GameState.UPCOMING)
+        (if (state == GameState.LIVE) "Live" else "Finished") else statusText
+    return copy(
+        away = away.copy(score = "", linescores = emptyList()),
+        home = home.copy(score = "", linescores = emptyList()),
+        statusText = status,
+        eventDetail = if (resultDetail.containsMatchIn(eventDetail)) "" else eventDetail,
+        close = close
+    )
 }
