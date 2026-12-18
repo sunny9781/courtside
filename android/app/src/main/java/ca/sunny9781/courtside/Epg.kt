@@ -353,7 +353,7 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
                 if (shownNow || it.hasFocus || sideHad[0]) { model.sideFocused = it.hasFocus; sideHad[0] = it.hasFocus }
             }
             .flushOn(settle, androidx.compose.ui.focus.FocusDirection.Right).enterAt { if (justBack()) rows[returnRow()] else cats["cat:$categoryTarget"] },
-            verticalArrangement = Arrangement.spacedBy(3.dp), contentPadding = PaddingValues(vertical = 8.dp)) {
+            verticalArrangement = Arrangement.spacedBy(3.dp), contentPadding = PaddingValues(top = 0.dp, bottom = 8.dp)) {
             // One search for categories and channels; results show on the right.
             // Enter (or Search) on the keyboard closes it and goes to the first result.
             item(key = "filter") {
@@ -362,7 +362,7 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
                     horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Box(Modifier.weight(1f).onFocusChanged { filterFocused = it.hasFocus }) {
                         Field("Filter", search, { search = it }, width = if (search.isEmpty()) CATEGORY_WIDTH else CATEGORY_WIDTH - CLEAR_WIDTH - 6.dp,
-                            autoSubmitOnVoice = true) {
+                            autoSubmitOnVoice = true, outerPad = 1.5.dp) {
                             if (hitsFor == search.trim()) {
                                 hits.firstOrNull()?.let { h -> h.channels.firstOrNull()?.let { rows.focus("h:${h.id}:${it.id}") } }
                             } else {
@@ -453,9 +453,9 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
         }
         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f).fillMaxHeight().padding(bottom = bottomGap).clipToBounds()) {
             val timelineWidth = (maxWidth - Guide.channelWidth - 4.dp).coerceAtLeast(1.dp)
-            Column(Modifier.fillMaxSize().padding(top = 6.dp)) {
+            Column(Modifier.fillMaxSize().padding(top = 11.dp)) {
                 // 3.93: Keep the time bar fixed at the top while channels scroll underneath.
-                GuideHeader(if (searching) "Results for “$hitsFor”" else (selected?.name ?: ""), start, now, scrubbed = shift > 0)
+                GuideHeader("", start, now, scrubbed = shift > 0)
                 LazyColumn(Modifier.weight(1f).fillMaxWidth().enterAt { rows[lastRow] }.onPreviewKeyEvent { e ->
                     if (e.type != androidx.compose.ui.input.key.KeyEventType.KeyDown) return@onPreviewKeyEvent false
                     // Scrubbing (2.91): half an hour a press, held keys repeat. Only the shift changes, so the rows on
@@ -736,7 +736,7 @@ internal object Guide {
     const val SPAN = 150 * 60_000L
     val channelWidth = 165.dp
     /** 3.103: room at the end of a game-screen row for the quality / fps / sound tags. */
-    val chipsWidth = 120.dp
+    val chipsWidth = 88.dp
     val rowHeight = 46.dp
 
     /** The guide starts at the last half hour, so up to 30 minutes of what's on is behind the line. */
@@ -893,12 +893,6 @@ internal fun GuideHeader(title: String, start: Long, now: Long, scrubbed: Boolea
         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f).fillMaxHeight()) {
             val perMs = maxWidth.value / Guide.SPAN
             val day = Guide.dayIfNotToday(start, now)
-            // 3.97: the game screen's mini guide shades the time bar from tip-off on.
-            if (tipOff != null && tipOff < start + Guide.SPAN) {
-                val from = maxOf(tipOff, start)
-                Box(Modifier.offset(x = ((from - start) * perMs).dp).width(((start + Guide.SPAN - from) * perMs).dp).fillMaxHeight()
-                    .background(androidx.compose.ui.graphics.Color(0xFF3A2614), androidx.compose.foundation.shape.RoundedCornerShape(4.dp)))
-            }
             for (i in 0 until 5) {
                 val t = start + i * Guide.STEP
                 Label(if (i == 0 && day.isNotEmpty()) "$day ${clockTime(t)}" else clockTime(t), size = 10.sp, color = Theme.muted,

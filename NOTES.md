@@ -2,6 +2,12 @@
 
 Read this at the start of a session. Keep it short and current.
 
+## 3.111 Android TV header alignment (Sunny 2026-12-17, from a Chromecast check of 3.110)
+- Live TV: filter box (`Field(outerPad=1.5dp)`, list top padding 0) and the time bar (top padding 11dp) centre on the first rail icon (~20dp
+  below the page top). Header title removed on Live TV (category is already selected on the left); "◀ Now" stays.
+- Game screen: category list top padding 4dp, time bar top 11dp; header no longer shades from tip-off (looked like a yellow bar). Chips column 120 -> 88dp
+  (`Guide.chipsWidth`): read "space on the right is too wide" as that column. Not device-tested; offsets are estimates.
+
 ## 3.110 TipoffTV Premium paywall, switched off (Android only, Sunny 2026-12-17)
 - Built per Sunny's free/premium list (see docs/DECISIONS.md "Premium"); `Premium.LOCKS_ON = false`, so nothing
   changes for anyone. To test: set it true, build the play flavor, install from a Play testing track (billing only
