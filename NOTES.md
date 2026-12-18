@@ -2,6 +2,9 @@
 
 Read this at the start of a session. Keep it short and current.
 
+## 3.112 "Stats for nerds" (Sunny 2026-12-18)
+- The playback stats panel/toggle is called "Stats for nerds" everywhere user-visible (Settings toggles, Premium STATS feature). Wording only; code names (`statsOverlay`, `LiveStats`, `Feature.STATS`) unchanged. Past changelog entries keep the old name.
+
 ## 3.111 Android TV header alignment (Sunny 2026-12-17, from a Chromecast check of 3.110)
 - Live TV: filter box (`Field(outerPad=1.5dp)`, list top padding 0) and the time bar (top padding 11dp) centre on the first rail icon (~20dp
   below the page top). Header title removed on Live TV (category is already selected on the left); "◀ Now" stays.
@@ -832,7 +835,7 @@ Sports IPTV app for Xtream Codes providers. Repo `sunny9781/courtside` (public).
   picture after 5 s reopens with it on. Watch for channels that start slower (the 5 s retry). Full screen's
   centre-button panel shows decoder, dropped frames, buffer, screen Hz, sound decoder and sound gaps (2.75/2.76).
 - Frame rates show as whole numbers everywhere (2.79, Sunny).
-- Playback stats on screen (2.83, all apps; Settings › Playback, `statsOverlay`, default off): `LiveStats` (Shared/LiveStats.swift,
+- Stats for nerds, formerly "Playback stats on screen" (2.83, all apps; Settings › Playback, `statsOverlay`, default off): `LiveStats` (Shared/LiveStats.swift,
   android LiveStats.kt, same maths) shows incoming Mb/s (2 s, 1-min average/lowest), buffer, stalls in 5 min, dropped
   frames in 10 s. Sources: Android a TransferListener on the main player's own http factory (`countedHttp`; multiview
   tile not counted) + totalBufferedDuration; Apple VLC `numberOfReadBytesOnInput` (32-bit, wraps; `LiveCounter`) +

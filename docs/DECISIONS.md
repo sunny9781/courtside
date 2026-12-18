@@ -53,7 +53,7 @@ Details and code pointers are in `NOTES.md`.
 
 - **Free:** Live TV guide, live scores, one login, channel playback, movies and series.
 - **Premium:** tapping a game to open its feeds, multiview, several logins, automatic country/language folders
-  (Live TV and Movies/Shows "Group Categories"), Clutch Alert, playback stats, green/amber/red feed indicators,
+  (Live TV and Movies/Shows "Group Categories"), Clutch Alert, Stats for nerds, green/amber/red feed indicators,
   transparent player, parental PIN / showing adult content, favourites, recently watched.
 - **Prices:** $1/month, $5/year, $10 lifetime, set in Play Console (the app shows Play's prices). A free trial is an
   offer on a base plan in Play Console; the app uses it if present (`Premium.USE_TRIAL`). Sunny hasn't confirmed
@@ -171,7 +171,7 @@ Details and code pointers are in `NOTES.md`.
   scores always show as soon as they arrive. Don't bring it back as a setting that flips behaviour.
 - **Clutch Alert on TV full screen (3.98, Sunny):** OK switches to the alert's game; Back opens that game's screen
   (feed list / mini guide) instead of the old Back. The banner clears once you are watching that game.
-- **Playback stats & full-screen overlay** (3.80–3.81): channel info, resolution/fps chips, and compact stream metrics sit
+- **Stats for nerds (playback stats) & full-screen overlay** (3.80–3.81): channel info, resolution/fps chips, and compact stream metrics sit
   at the top; recent channel history sits along the bottom. Playback stats are toggle-only on Android (3.30), shown with
   the centre-button info on TVs.
 - **Apple TV 4K & HDR** (3.82, 3.85–3.86, 3.90): simplified to a single HDR/frame-rate toggle; KSPlayer handles 4K HDR,

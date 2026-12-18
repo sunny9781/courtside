@@ -270,8 +270,8 @@ struct TVSettingsView: View {
                            detail: "Plays HDR channels in true HDR on supported TVs (with automatic fallback if a stream won't open). Turn off to keep everything in standard range with no HDR screen flicker.",
                            $hdrPlayerFor4K)
                 }
-                toggle("Playback stats on screen",
-                       detail: "Full screen's information (the centre button) also shows a compact stats panel with incoming speed, buffer, stalls and dropped frames.",
+                toggle("Stats for nerds",
+                       detail: "Full screen's information (the centre button) also shows the Stats for nerds panel with incoming speed, buffer, stalls and dropped frames.",
                        $statsOverlay)
                 action("Buffer", detail: "More buffer means fewer stalls but a longer delay behind live.",
                        value: "\(bufferMs / 1000) s") {

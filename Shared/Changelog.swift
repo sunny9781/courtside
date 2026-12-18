@@ -75,6 +75,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.112", date: "2026-12-18", time: "13:15", title: "Playback stats is now \"Stats for nerds\"", changes: [
+            Change(text: "The on-screen playback stats panel is now called \"Stats for nerds\" in Settings and in the Premium feature list. Nothing else about it changed.", apps: everywhere),
+        ], titleApps: everywhere),
         Release(version: "3.111", date: "2026-12-17", time: "23:40", title: "Live TV and game screen line up at the top", changes: [
             Change(text: "Android TV: on Live TV the filter box and the time bar now line up with the first side menu icon, and the category name above the channels is gone (it is already highlighted on the left).", apps: [.android]),
             Change(text: "Game screen: the first category lines up with the side menu icon, the time bar looks the same as on Live TV (no coloured bar), and the empty space at the right of each feed is narrower.", apps: [.android]),
