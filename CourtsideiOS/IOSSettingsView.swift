@@ -114,7 +114,7 @@ struct IOSSettingsView: View {
                 if section == .playback {
                 Section {
                     Toggle("Switch to the next stream when one stalls", isOn: $autoSwitch)
-                    Toggle("Playback stats on screen", isOn: $statsOverlay)
+                    Toggle("Stats for nerds", isOn: $statsOverlay)
                     Toggle("Watch alongside (multiview)", isOn: $multiview)
                     if UserDefaults.standard.bool(forKey: CastManager.disabledKey) {
                         Button("Turn Chromecast back on") {

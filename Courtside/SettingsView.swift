@@ -254,7 +254,7 @@ struct SettingsView: View {
                 }
                 toggle("Switch to the next stream when one stalls (USA and Canada first)", $autoSwitch)
                 toggle("Mini player previews (Live TV and game screens)", $guidePreview)
-                toggle("Playback stats on the player (incoming speed, buffer, stalls, dropped frames)", $statsOverlay)
+                toggle("Stats for nerds on the player (incoming speed, buffer, stalls, dropped frames)", $statsOverlay)
                 engineNote
             }
 

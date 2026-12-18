@@ -13,7 +13,7 @@ user's provider that is likely showing it, matched from channel names and the TV
 
 Main features: Sports (Home) tab with score cards per sport/league; game screen with matched streams; Live TV tab
 (timeline EPG with sport colours, folders by country/language, favourites, hide); Movies and TV Shows (VOD) tabs;
-multiview up to 4 tiles; recent streams; playback stats; stream reliability dots; Chromecast/AirPlay on phones;
+multiview up to 4 tiles; recent streams; "Stats for nerds" (playback stats); stream reliability dots; Chromecast/AirPlay on phones;
 picture in picture; multiple saved accounts; sign in to a TV from your phone (QR code + PIN on the home network);
 in-app updates for the sideloaded builds; a built-in demo login (`demo`/`demo`/`demo`) with invented data.
 

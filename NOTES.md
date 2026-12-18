@@ -2,6 +2,10 @@
 
 Read this at the start of a session. Keep it short and current.
 
+## 3.112 "Stats for nerds" (Sunny 2026-12-18)
+- Sunny: "Stats for nerds" is the official name for the playback stats display (settings toggle, Premium list, website). Code names
+  (`statsOverlay`, `LiveStats`, `Premium.Feature.STATS`) unchanged. The website (sunnysideappsca/tipofftv) uses the same name.
+
 ## 3.111 Android TV header alignment (Sunny 2026-12-17, from a Chromecast check of 3.110)
 - Live TV: filter box (`Field(outerPad=1.5dp)`, list top padding 0) and the time bar (top padding 11dp) centre on the first rail icon (~20dp
   below the page top). Header title removed on Live TV (category is already selected on the left); "◀ Now" stays.
