@@ -1550,12 +1550,12 @@ fun GameScreen(model: AppModel, gameId: String) {
     val previewId = if (pinnedHere) model.pinned?.channel?.id else null
     var lastRow by remember { mutableStateOf<String?>(null) }
 
-    // 3.103: opening a game plays nothing; a pick goes full screen. Focus starts on the stream that's in the corner.
+    // 3.103: opening a game plays nothing; a pick goes full screen. 3.114: focus starts on the top feed in the list
+    // (4K or not), not on the stream that happens to be in the corner.
     LaunchedEffect(gameId, all.isNotEmpty()) {
-        val id = previewId
-        repeat(6) {
+        repeat(8) {
             if (it == 0) androidx.compose.runtime.withFrameNanos { } else delay(40)
-            if (rows.focus("s:${id ?: main.firstOrNull()?.channel?.id}") || cats.focus("cat:All")) {
+            if (rows.focus("s:${everything.firstOrNull()?.channel?.id}") || cats.focus("cat:All")) {
                 model.unlockRail()
                 return@LaunchedEffect
             }

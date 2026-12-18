@@ -2,6 +2,9 @@
 
 Read this at the start of a session. Keep it short and current.
 
+## 3.114 Game screen focus starts on the top feed (Android TV + Apple TV, Sunny 2026-12-18)
+Opening a game puts focus on the first feed row (4K fine). Android used the corner stream; Apple TV used `firstToPlay` (first non-4K), which still drives the Top Shelf auto-play only. Not device-tested.
+
 ## 3.113 Stats for nerds on game screens (Android only so far, Sunny 2026-12-18)
 - Sunny liked the website's "Stats for nerds" mockup (feeds side by side: bitrate bar, dropped, video, dot, Best quality,
   codec/audio/buffer footer) and wanted it on the game screen, on by default, with a Settings toggle.
