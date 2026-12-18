@@ -36,6 +36,7 @@ number (#13 shipped as 3.56, #12 as 3.54 + 3.55, #14 as 3.58, #18 as 3.64).
 
 ## Releases
 
+- **3.118** · 2026-12-18 · mac, tv, ios, android · Hide scores switch (Settings › Hidden): scores dropped on arrival, never kept or saved; Clutch Alert without the score
 - **3.117** · 2026-12-18 · tv, android · Game screen starts on the top feed (4K or not), not the corner stream or first non-4K
 - **3.116** · 2026-12-18 · android · Stats for nerds as columns at the end of each game-screen feed row (RES, MBPS, FPS, HDR, AUDIO); replaces the 3.113 panel
 - **3.115** · 2026-12-18 · tv · Apple TV: Back on the side menu closes it and returns to what was selected, instead of leaving the app

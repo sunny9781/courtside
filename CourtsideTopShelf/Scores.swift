@@ -117,7 +117,9 @@ enum Scores {
                 if aFav != bFav { return aFav }
                 return (sportRank[$0.sport] ?? 999) < (sportRank[$1.sport] ?? 999)
             }
-        let all = await fetch(wanted)
+        let fetched = await fetch(wanted)
+        // 3.118 Hide scores (set in the app, shared through ShelfShare): scores dropped as soon as they're read.
+        let all = prefs.values["hideScores"] == "1" ? fetched.map(withoutScores) : fetched
         func games(_ sport: String) -> [ShelfGame] {
             let ids = Set(leagues.filter { $0.sport == sport }.map(\.id))
             return all.filter { ids.contains(String($0.id.prefix { $0 != "-" })) }
@@ -350,6 +352,20 @@ enum Scores {
             if let d = f.date(from: text) { return d }
         }
         return ISO8601DateFormatter().date(from: text)
+    }
+}
+
+extension Scores {
+    /// 3.118: a game with its scores (and who won) thrown away; golf-style "Leader" lines too.
+    static func withoutScores(_ g: ShelfGame) -> ShelfGame {
+        func blank(_ t: ShelfTeam) -> ShelfTeam {
+            ShelfTeam(name: t.name, record: t.record, score: "", color: t.color, logo: t.logo, winner: false)
+        }
+        let detail = g.detail.lowercased().hasPrefix("leader") ? "" : g.detail
+        var out = ShelfGame(id: g.id, leagueName: g.leagueName, start: g.start, state: g.state, detail: detail,
+                            first: blank(g.first), second: blank(g.second), network: g.network)
+        out.homeFirst = g.homeFirst
+        return out
     }
 }
 

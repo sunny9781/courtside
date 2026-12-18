@@ -42,7 +42,7 @@ sealed class HomeSelection {
 
 class AppModel(app: Application) : AndroidViewModel(app) {
     private val context get() = getApplication<Application>()
-    val settings = Settings(app)
+    val settings = Settings(app).also { ScoreGate.hidden = it.hideScores }
     val whatsNew = WhatsNew.load(app)
     /**
      * Multiview's own players (2.30; three since 3.9, slots 1–3): each its own ExoPlayer and video view, created only
@@ -950,6 +950,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 if (behindFullScreen) { missedWhileFull = true; clutchScores(); continue }
                 val soon = System.currentTimeMillis() + 15 * 60_000L
                 val busy = allGames.any { it.state == GameState.LIVE || (it.state == GameState.UPCOMING && (it.start ?: Long.MAX_VALUE) < soon) }
+                // 3.118 Hide scores: no minute-by-minute live checks, the list only every 5 minutes. Clutch Alert (if
+                // on, while you watch) still checks its own leagues each minute, keeping only "close or not".
+                if (settings.hideScores && System.currentTimeMillis() - lastScores < 290_000) { clutchScores(); continue }
                 if (!busy && System.currentTimeMillis() - lastScores < 290_000) continue
                 lastScores = System.currentTimeMillis(); runCatching { loadScores() }
                 // While something plays, the connection count is checked each minute too.
@@ -978,7 +981,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         // Hidden sports and leagues are switched off: no scores fetched, nothing matched.
         // The demo login (Play's reviewers, store screenshots) gets invented games instead of today's real ones.
         if (isDemo) {
-            val (list, logos) = Demo.schedule()
+            val (demoList, logos) = Demo.schedule()
+            val list = ScoreGate.clean(demoList)
             allGames = list
             leagueLogos = logos
             val signature = list.joinToString("|") { it.id + it.state.name }
@@ -1225,6 +1229,28 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Settings › Adult content: live lists and Movies & Shows both follow it. */
+    /**
+     * 3.118 Hide scores (Sunny): on = scores are dropped as soon as a game list arrives (ScoreGate), the ones already
+     * in memory and on disk are wiped now, and the minute-by-minute live score checks stop (the list is refreshed
+     * every 5 minutes, only for live/finished). Off = scores come back with the next download, straight away.
+     */
+    fun setHideScores(on: Boolean) {
+        settings.hideScores = on
+        ScoreGate.hidden = on
+        if (on) {
+            Espn.recent.clear(); Espn.later.clear()
+            allGames = ScoreGate.clean(allGames)
+            updateGames(ScoreGate.clean(games))
+            dayGames = dayGames.mapValues { ScoreGate.clean(it.value) }
+            clutch = clutch?.withoutScores()
+            viewModelScope.launch(Dispatchers.IO) { Cache.saveSchedule(context, Espn.sportsDay(), emptyList(), emptyMap()) }
+        } else {
+            Espn.recent.clear(); Espn.later.clear()
+            dayGames = emptyMap()
+            if (!isDemo) viewModelScope.launch { lastScores = System.currentTimeMillis(); runCatching { loadScores() } }
+        }
+    }
+
     fun setAdultHidden(hide: Boolean) {
         settings.hideAdultContent = hide
         filtersChanged()

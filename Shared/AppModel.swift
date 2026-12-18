@@ -314,8 +314,8 @@ final class AppModel: ObservableObject {
         channels = d.channels
         channelsByCategory = Dictionary(grouping: d.channels, by: \.categoryID)
         channelByID = Dictionary(uniqueKeysWithValues: d.channels.map { ($0.id, $0) })
-        allGames = d.games
-        games = d.games
+        allGames = ScoreGate.clean(d.games)
+        games = ScoreGate.clean(d.games)
         leagueLogos = d.logos
         matches = d.matches
         guide = d.guide
@@ -831,6 +831,26 @@ final class AppModel: ObservableObject {
         d.removeObject(forKey: Prefs.adultHandled)
     }
 
+    /// 3.118 Hide scores (Sunny), written by the views through @AppStorage. On: the scores already in memory and on
+    /// disk are wiped now; new lists drop them on arrival (ScoreGate) and the minute-by-minute live checks stop.
+    /// Off: everything is downloaded again straight away, with scores.
+    func hideScoresChanged() {
+        ScheduleClient.forgetLater()
+        if ScoreGate.hidden {
+            allGames = ScoreGate.clean(allGames)
+            games = ScoreGate.clean(games)
+            dayGames = dayGames.mapValues { ScoreGate.clean($0) }
+            clutch = clutch?.withoutScores()
+            let todayKey = ScheduleClient.dayAfter(0)
+            Task.detached(priority: .utility) { ScheduleCache.save(day: todayKey, games: [], logos: [:]) }
+        } else {
+            dayGames = [:]
+            guard !DemoData.isOn else { return }
+            fetchedLeagues = []
+            Task { await updateScores() }
+        }
+    }
+
     /// Settings › Hidden › Hide adult content changed (the views write the setting through @AppStorage).
     func adultContentChanged() {
         Task { await applyFilters(); await rematch() }
@@ -1013,6 +1033,10 @@ final class AppModel: ObservableObject {
                 let busy = self.fetchedLeagues.isEmpty || self.allGames.contains { g in
                     g.state == .live || (g.state == .upcoming && (g.start ?? .distantFuture) < Date().addingTimeInterval(15 * 60))
                 }
+                // 3.118 Hide scores: no minute-by-minute live checks, the list only every 5 minutes. Clutch Alert (if
+                // on, while you watch) still checks its own leagues each minute, keeping only "close or not".
+                if UserDefaults.standard.bool(forKey: Prefs.hideScores) && !self.fetchedLeagues.isEmpty
+                    && Date().timeIntervalSince(last) < 290 { await self.clutchScores(); continue }
                 if !busy && Date().timeIntervalSince(last) < 290 { continue }
                 last = Date()
                 await self.updateScores()

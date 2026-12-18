@@ -458,6 +458,9 @@ private fun Hidden(model: AppModel) {
         }
         // 3.60: moved here from General (Sunny).
         Toggle("Hide SD streams", "Most providers have HD versions of the same channels.", s.hideSD) { s.hideSD = it }
+        // 3.118 (Sunny).
+        Toggle("Hide scores", "No scores anywhere, for watching later without spoilers. They aren't kept or saved: the app drops them as soon as the game list arrives, and stops checking live scores every minute. Clutch Alert still tells you a game is close, without the score.",
+            s.hideScores) { model.setHideScores(it) }
     }
     if (sports.isEmpty() && leagues.isEmpty() && cats.isEmpty() && chans.isEmpty() && vodCats.isEmpty()) {
         Label("Nothing is hidden. Hold the select button on a sport or league on the Sports tab, or a category or channel in Live TV, and choose Hide.",

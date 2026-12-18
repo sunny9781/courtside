@@ -717,7 +717,7 @@ struct MultiviewBrowseMenu: View {
     }
 
     static func gameLine(_ game: Game) -> String {
-        if game.isEvent && !game.hasSides { return "\(game.title)  ·  \(game.statusText)" }
+        if (game.isEvent && !game.hasSides) || !game.hasScore { return "\(game.title)  ·  \(game.statusText)" }
         return "\(game.title)  ·  \(game.away.score)–\(game.home.score)  ·  \(game.statusText)"
     }
 }

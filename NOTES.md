@@ -2,6 +2,20 @@
 
 Read this at the start of a session. Keep it short and current.
 
+## 3.118 Hide scores (all apps, Sunny 2026-12-18)
+- Sunny: "hide scores option in settings, and if enabled make sure no scores are actually fetched and not just hidden;
+  for clutch alerts don't show score". Setting `hideScores` (default off, not Premium), Settings › Hidden on every app
+  (TV "Filters & Parental Controls" panel; phone/iPhone/Mac a "Scores" group above SD streams).
+- ESPN has no schedule-without-scores feed, so the game list is still downloaded; `ScoreGate.clean` (Models.kt /
+  Models.swift) drops scores, linescores, golf "Leader" lines and cricket status text where each list is parsed
+  (`Espn.leagueSchedule` / `ScheduleClient.leagueSchedule`, official fallbacks, schedule cache load + save). Turning it
+  on wipes memory and the saved schedule (`AppModel.setHideScores` / `hideScoresChanged`); off refetches.
+- Polling with it on: list every 5 min only; Clutch Alert (on, while watching) still fetches its leagues each minute.
+  `Game.close` (never saved) carries "close near the end" so `Clutch.isClose` works without a score; the banner reads
+  "AWY at HOM · Close game" + clock. Views with "a – b" lines check `Game.hasScore` (Apple) / empty score (Android).
+- Apple TV Top Shelf: `ShelfShare` passes `hideScores`; the extension strips scores and winner after reading ESPN.
+- Not device-tested.
+
 ## 3.117 Game screen focus starts on the top feed (Android TV + Apple TV, Sunny 2026-12-18)
 Opening a game puts focus on the first feed row (4K fine). Android used the corner stream; Apple TV used `firstToPlay` (first non-4K), which still drives the Top Shelf auto-play only. Not device-tested.
 

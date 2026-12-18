@@ -29,6 +29,10 @@ Details and code pointers are in `NOTES.md`.
   button; Right + Select in TV full screen), or the game stops being close; auto-hides after 10 s when on the Settings
   tab. Configured in its own **Clutch Alert** Settings tab with whole-sport and individual league toggles (NBA and NFL
   on by default, independent of favourite sports).
+- **Hide scores** (3.118, Sunny 2026-12-18): a Settings › Hidden switch, off by default, free. On means no score is
+  kept anywhere, not just hidden: scores are dropped the moment a game list is read (ESPN's list always carries them,
+  but it's still needed for start times, live/finished and matching), wiped from the saved list, and the minute-by-minute
+  live checks stop (list every 5 min). Clutch Alert still fires, keeping only "close or not", and never shows the score.
 - **Keep it free:** public repo (free GitHub Actions minutes), free Apple ID signing for Apple TV/iPhone, $0 Actions
   budget. The $99/yr Apple developer account is parked.
 

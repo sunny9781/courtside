@@ -75,6 +75,11 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.118", date: "2026-12-18", time: "17:50", title: "Hide scores", changes: [
+            Change(text: "New Settings › Hidden › Hide scores switch, for watching games later without spoilers. With it on, no scores show anywhere, and the app doesn't keep them: they're thrown away the moment the game list downloads, the saved list on this device is wiped of them, and the minute-by-minute live score checks stop.", apps: everywhere),
+            Change(text: "Clutch Alert still works with Hide scores on: the banner says the game is close and shows the time left, but not the score.", apps: everywhere),
+            Change(text: "The Top Shelf game cards leave out the scores too while Hide scores is on.", apps: tv),
+        ]),
         Release(version: "3.117", date: "2026-12-18", time: "15:00", title: "Game screen starts on the top feed", changes: [
             Change(text: "Opening a game now puts the selector on the top feed in the list, even if it is 4K, instead of a different feed.", apps: tvAndroid),
         ]),

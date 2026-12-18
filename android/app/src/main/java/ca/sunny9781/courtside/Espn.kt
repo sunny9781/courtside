@@ -57,7 +57,7 @@ object Espn {
     }
 
     /** Each league's last download: when, for which sports day, and what came back. */
-    private val recent = java.util.concurrent.ConcurrentHashMap<String, Triple<Long, String, Pair<List<Game>, String?>>>()
+    internal val recent = java.util.concurrent.ConcurrentHashMap<String, Triple<Long, String, Pair<List<Game>, String?>>>()
 
     internal fun sportsDay(now: Long = System.currentTimeMillis()): String = SimpleDateFormat("yyyyMMdd", Locale.US)
         .apply { timeZone = TimeZone.getTimeZone("America/New_York") }.format(Date(now - 5 * 3600_000L))
@@ -158,7 +158,7 @@ object Espn {
     }
 
     /** Each later day's games, kept for 30 minutes (they're only start times until the day comes). */
-    private val later = java.util.concurrent.ConcurrentHashMap<String, Pair<Long, List<Game>>>()
+    internal val later = java.util.concurrent.ConcurrentHashMap<String, Pair<Long, List<Game>>>()
 
     /**
      * 3.64: every league's games on a later sports day (`day`, "yyyyMMdd"). Cricket only has today's feed, so it's
@@ -216,7 +216,8 @@ object Espn {
             val e = events.optJSONObject(i) ?: return@mapNotNull null
             runCatching { if (league.isEvent) parseEvent(e, league) else parse(e, league) }.getOrNull()
         }
-        return games to logo
+        // 3.118: with Hide scores on, the scores are dropped here, before anything keeps them.
+        return ScoreGate.clean(games) to logo
     }
 
     private val majorCricket = Regex(
@@ -263,7 +264,7 @@ object Espn {
                     detail.ifEmpty { if (state == GameState.LIVE) "Live" else "" }, away, home, emptyList(), venue = seriesName)
             }
         }
-        return games to logo
+        return ScoreGate.clean(games) to logo
     }
 
     private fun timeText(ms: Long): String = DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(ms))
