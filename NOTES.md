@@ -14,7 +14,7 @@ Read this at the start of a session. Keep it short and current.
   alignment is built around that icon; not changed, ask Sunny before moving it.
 
 ## 3.113 → 3.116 Stats for nerds on game screens (Android only so far, Sunny 2026-12-18)
-- 3.113 shipped a separate panel (TV category under All, phone card). Sunny then clarified (3.116): she wanted
+- 3.113 shipped a separate panel (TV category under All, phone card). Sunny then clarified (3.116), wanting
   "invisible columns on the right of each channel for resolution, bitrate, fps, hdr, audio like in the mock up".
   3.116 removed the panel; each game-screen feed row (`GuideRow(columns = true)`) now ends in plain aligned columns
   RES · MBPS · FPS · HDR · AUDIO (`FeedColumnsRow` in FeedStats.kt), with their names in the time bar
