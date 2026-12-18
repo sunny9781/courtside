@@ -2,6 +2,9 @@
 
 Read this at the start of a session. Keep it short and current.
 
+## 3.117 Game screen focus starts on the top feed (Android TV + Apple TV, Sunny 2026-12-18)
+Opening a game puts focus on the first feed row (4K fine). Android used the corner stream; Apple TV used `firstToPlay` (first non-4K), which still drives the Top Shelf auto-play only. Not device-tested.
+
 ## 3.115 Apple TV Back closes the side menu (Sunny 2026-12-18)
 - `TVNav.railUserOpened` (rail opened by moving left, not by Back stepping out) -> Back posts `closeRailRequest`; `TVRail` drops focus
   (page gets its selected item back via the existing `sideRequest`). If the rail was reached by Back from the page, Back still
@@ -24,6 +27,14 @@ Read this at the start of a session. Keep it short and current.
 - Widths: TV 234dp (`FeedColumns.tv`, 11sp; the 2.5 h timeline gets narrower), phones 156dp (`FeedColumns.phone`,
   10sp, fps rounded, "HDR"/"DV", sound as 5.1/2.0/Atmos); tablets use the TV widths. On a ~390dp phone the
   timeline is only ~60dp wide with columns on.
+## 3.113 Stats for nerds on game screens (Android only so far, Sunny 2026-12-18)
+- Sunny liked the website's "Stats for nerds" mockup (feeds side by side: bitrate bar, dropped, video, dot, Best quality,
+  codec/audio/buffer footer) and wanted it on the game screen, on by default, with a Settings toggle.
+- Code: `FeedStats.kt` (`FeedStats.rows/best`, `FeedStatsPanel`). Setting `feedStats` (default ON, Premium STATS like
+  `statsOverlay`), toggles in Settings › Video & Diagnostics (TV) and Settings › Playback (phone), under Stats for nerds.
+- Where: TV game screen = a "Stats for nerds" category under All on the left (`FEED_STATS`); it shows the panel in place
+  of the mini guide (keeps the guide's height on TV, nothing extra composed unless picked). Phone/tablet = a card under
+  the score card (4 feeds; narrow columns on phones).
 - Honest numbers (no invented values, no background probes: 1-connection plans, a probe would cut the playing stream):
   - Playing feed (corner player, not multiview): MBPS live (`LiveStats.avgMbps`, 1-min average) in orange.
   - Played before: this session's readings (`AppModel.measured*`), else its LAST real play on this device

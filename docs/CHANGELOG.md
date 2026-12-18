@@ -36,6 +36,7 @@ number (#13 shipped as 3.56, #12 as 3.54 + 3.55, #14 as 3.58, #18 as 3.64).
 
 ## Releases
 
+- **3.117** · 2026-12-18 · tv, android · Game screen starts on the top feed (4K or not), not the corner stream or first non-4K
 - **3.116** · 2026-12-18 · android · Stats for nerds as columns at the end of each game-screen feed row (RES, MBPS, FPS, HDR, AUDIO); replaces the 3.113 panel
 - **3.115** · 2026-12-18 · tv · Apple TV: Back on the side menu closes it and returns to what was selected, instead of leaving the app
 - **3.114** · 2026-12-18 · tv · Apple TV: side menu icons back in the middle; first list row, panel and day tabs line up at the top (Settings, Sports)

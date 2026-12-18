@@ -91,7 +91,8 @@ struct TVGameView: View {
             }
         }
         .padding(.trailing, TVLayout.margin)
-        .defaultFocus($focusedStream, landingStream)
+        // 3.114: focus starts on the top feed in the list (4K or not), not the one in the corner or the first non-4K.
+        .defaultFocus($focusedStream, main.first?.channel.id)
         // Opened from a Top Shelf card (3.47, full screen 3.50): once the streams are here (they may still be loading at
         // launch), play the first one full screen. Back from it lands on that stream in this screen, not the rail.
         .task(id: fromShelf ? landingStream : nil) {

@@ -75,6 +75,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.117", date: "2026-12-18", time: "15:00", title: "Game screen starts on the top feed", changes: [
+            Change(text: "Opening a game now puts the selector on the top feed in the list, even if it is 4K, instead of a different feed.", apps: tvAndroid),
+        ]),
         Release(version: "3.116", date: "2026-12-18", time: "13:20", title: "Stats for nerds as columns on each feed", changes: [
             Change(text: "Game screens: Stats for nerds is now a set of plain columns at the end of every feed row, like the website mockup: RES, MBPS, FPS, HDR and AUDIO, lined up under headings in the time bar. It replaces the separate panel from 3.113 and the small tags (turn Stats for nerds on game screens off in Settings to get the tags back).", apps: [.android]),
             Change(text: "The playing feed's Mbps is live (orange). Other feeds show what they really played at last time on this device. Feeds never played show only the resolution their name says, in grey, and a dash elsewhere.", apps: [.android]),
@@ -84,7 +87,6 @@ enum Changelog {
         ]),
         Release(version: "3.114", date: "2026-12-18", time: "13:10", title: "Apple TV lines up at the top", changes: [
             Change(text: "Apple TV: the side menu icons are back in the middle of the screen, and on Settings and Sports the first list row and the first panel or day tab now start at the same height.", apps: [.tv]),
-        ]),
         Release(version: "3.113", date: "2026-12-18", time: "12:40", title: "Stats for nerds on game screens", changes: [
             Change(text: "Game screens now compare a game's feeds side by side: speed (Mbps), dropped frames per minute, resolution and frame rate, the green / amber / red dot, and a Best quality badge. On TV pick Stats for nerds under All on the left; on phones it sits under the score. Turn it off in Settings › Playback.", apps: [.android]),
             Change(text: "Only real numbers: the feed that is playing is measured live; other feeds show their last real play on this device (30 seconds or more) with how long ago; feeds never played show only what their name says. Nothing is tested in the background.", apps: [.android]),
