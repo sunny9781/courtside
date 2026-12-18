@@ -56,6 +56,9 @@ object Playback {
         private set
     var droppedRecent by mutableStateOf(0)
         private set
+    /** 3.113: frames dropped in the last 60 seconds (the game screen's Stats for nerds). */
+    var droppedMinute by mutableStateOf(0)
+        private set
     var bufferedMs by mutableStateOf(0L)
         private set
     private val drops = ArrayDeque<Pair<Long, Int>>()
@@ -232,6 +235,7 @@ object Playback {
                 eventTime: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime, droppedFrames: Int, elapsedMs: Long
             ) {
                 drops.addLast(System.currentTimeMillis() to droppedFrames)
+                StreamStats.framesDropped(droppedFrames)
             }
         })
         // Headphones or a speaker connected or disconnected (Bluetooth, HDMI): a Dolby stream was set up for the old
@@ -264,7 +268,7 @@ object Playback {
         hdr = ""
         resolution = ""
         frameRate = 0f
-        drops.clear(); droppedRecent = 0
+        drops.clear(); droppedRecent = 0; droppedMinute = 0
         LiveStats.reset()
         detectFrames = false
         smoothWorked = false
@@ -301,7 +305,7 @@ object Playback {
     private fun open(url: String) {
         status = Status.OPENING
         firstFrame = false
-        drops.clear(); droppedRecent = 0; choppySince = 0L
+        drops.clear(); droppedRecent = 0; droppedMinute = 0; choppySince = 0L
         openedAt = System.currentTimeMillis()
         attempt++
         // One connection at a time: close the old stream first and give the provider a moment to see it gone
@@ -369,7 +373,7 @@ object Playback {
         hdr = ""
         decoder = ""
         audioDecoder = ""
-        drops.clear(); droppedRecent = 0
+        drops.clear(); droppedRecent = 0; droppedMinute = 0
         underruns.clear(); underrunsRecent = 0
         decodedSamples.clear()
         bufferedMs = 0L
@@ -493,8 +497,9 @@ object Playback {
         val now = System.currentTimeMillis()
         countDecoded(now)
         videoLabel(player.videoFormat).let { if (it != videoInfo) videoInfo = it }
-        while (drops.isNotEmpty() && now - drops.first().first > 10_000) drops.removeFirst()
-        droppedRecent = drops.sumOf { it.second }
+        while (drops.isNotEmpty() && now - drops.first().first > 60_000) drops.removeFirst()
+        droppedMinute = drops.sumOf { it.second }
+        droppedRecent = drops.sumOf { if (now - it.first <= 10_000) it.second else 0 }
         while (underruns.isNotEmpty() && now - underruns.first() > 10_000) underruns.removeFirst()
         underrunsRecent = underruns.size
         bufferedMs = player.totalBufferedDuration
@@ -506,6 +511,7 @@ object Playback {
         StreamStats.tick(playing = firstFrame && status == Status.PLAYING,
             buffering = firstFrame && player.playWhenReady && status == Status.BUFFERING)
         soundLabel(player.audioFormat).let { if (it.isNotEmpty() && it != audio) audio = it }
+        StreamStats.noteFormat(resolution, frameRate, codecLabel(player.videoFormat), audio)
         // A picture for 8 seconds but no sound: "No sound" (2.17, a dead audio feed), replaced if it turns up later.
         if (firstFrame && audio.isEmpty() && status == Status.PLAYING && System.currentTimeMillis() - openedAt > 8000) audio = NO_SOUND
         hdrLabel(player.videoFormat).let { if (it.isNotEmpty() && it != hdr) hdr = it }
@@ -662,18 +668,24 @@ object Playback {
     }
 
     /** 3.52: "HEVC Main 10 · 1920×1080 · stream says 59.94 fps" from the video format, for the stats panel. */
+    /** 3.113: just the codec ("HEVC", "H.264"), empty until known. */
+    fun codecLabel(f: androidx.media3.common.Format?): String =
+        if (f?.sampleMimeType == null) "" else codecName(f)
+
+    private fun codecName(f: androidx.media3.common.Format): String = when (f.sampleMimeType) {
+        androidx.media3.common.MimeTypes.VIDEO_H264 -> "H.264"
+        androidx.media3.common.MimeTypes.VIDEO_H265 -> "HEVC"
+        androidx.media3.common.MimeTypes.VIDEO_DOLBY_VISION -> "Dolby Vision"
+        androidx.media3.common.MimeTypes.VIDEO_AV1 -> "AV1"
+        androidx.media3.common.MimeTypes.VIDEO_VP9 -> "VP9"
+        androidx.media3.common.MimeTypes.VIDEO_MPEG2 -> "MPEG-2"
+        else -> f.sampleMimeType?.substringAfter('/')?.uppercase() ?: "?"
+    }
+
     fun videoLabel(f: androidx.media3.common.Format?): String {
         if (f == null) return ""
 
-        val codec = when (f.sampleMimeType) {
-            androidx.media3.common.MimeTypes.VIDEO_H264 -> "H.264"
-            androidx.media3.common.MimeTypes.VIDEO_H265 -> "HEVC"
-            androidx.media3.common.MimeTypes.VIDEO_DOLBY_VISION -> "Dolby Vision"
-            androidx.media3.common.MimeTypes.VIDEO_AV1 -> "AV1"
-            androidx.media3.common.MimeTypes.VIDEO_VP9 -> "VP9"
-            androidx.media3.common.MimeTypes.VIDEO_MPEG2 -> "MPEG-2"
-            else -> f.sampleMimeType?.substringAfter('/')?.uppercase() ?: "?"
-        }
+        val codec = codecName(f)
         val profile = profileLabel(f)
         val size = if (f.width > 0 && f.height > 0) "${f.width}×${f.height}" else ""
         // Not square pixels: a 1440×1080 picture stretched to 16:9, for example.

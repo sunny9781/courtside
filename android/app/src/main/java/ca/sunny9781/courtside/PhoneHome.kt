@@ -641,6 +641,12 @@ fun PhoneGame(model: AppModel, gameId: String) {
         }
     }, contentPadding = PaddingValues(top = 8.dp, bottom = 30.dp)) {
         if (!pinnedHere) item(key = "score") { ScoreCard(model, game) }
+        // 3.113: Stats for nerds (Settings, on by default): the feeds compared side by side.
+        if (s.feedStats && all.isNotEmpty()) item(key = "nerds") {
+            val feeds = remember(listing) { sections.flatMap { it.streams } + listing.foreign.flatMap { it.streams } + listing.extras }
+            FeedStatsPanel(model, game.title, feeds, Modifier.padding(horizontal = 16.dp, vertical = 6.dp).fillMaxWidth(),
+                limit = 4, compact = !tablet)
+        }
         if (all.count { !it.hidden } > 10 || search.isNotEmpty()) item(key = "filter") {
             TouchField("Filter", search, { search = it }, height = 40.dp, leading = Icons.Filled.Search,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))

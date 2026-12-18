@@ -1513,6 +1513,9 @@ private fun SportChannels(model: AppModel, sport: Sport, targets: FocusTargets, 
  * A game: the score (until one of its streams plays in the player at the top), then every stream in sections.
  * Opening it plays the first stream at the top; click a stream to play it there, click it again for full screen.
  */
+/** 3.113: the game screen's category that shows Stats for nerds instead of the guide. */
+const val FEED_STATS = "Stats for nerds"
+
 @Composable
 fun GameScreen(model: AppModel, gameId: String) {
     val game = model.game(gameId)
@@ -1536,7 +1539,9 @@ fun GameScreen(model: AppModel, gameId: String) {
         if (listing.extras.isNotEmpty()) add("Local and likely" to listing.extras)
     }
     val everything = groups.flatMap { it.second }
-    val categories = listOf("All" to everything) + groups
+    // 3.113: "Stats for nerds" (Settings, on by default) under All: the feeds compared side by side on the right.
+    val nerds = s.feedStats && everything.isNotEmpty()
+    val categories = listOf("All" to everything) + (if (nerds) listOf(FEED_STATS to everything) else emptyList()) + groups
     var selected by remember(gameId) { mutableStateOf("All") }
     val catSettle = rememberSettle()
     val current = categories.firstOrNull { it.first == selected }?.second ?: everything
@@ -1600,7 +1605,9 @@ fun GameScreen(model: AppModel, gameId: String) {
         // 3.97 (Sunny): the channels in that category as a mini Live TV guide: each stream's programmes by time from the
         // half hour before tip-off (the game in its sport colour, other shows dulled), its quality tags under its name.
         // Right moves the guide on half an hour at a time, Left moves it back (then on to the categories).
-        Box(Modifier.weight(1f).fillMaxHeight()) { BehindPlayerBar(model) {
+        Box(Modifier.weight(1f).fillMaxHeight()) { if (selected == FEED_STATS && nerds) {
+            FeedStatsPanel(model, game.title, everything, Modifier.padding(top = 11.dp).fillMaxWidth(), scale = 1.15f, limit = 6)
+        } else BehindPlayerBar(model) {
         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().clipToBounds()) {
         val timelineWidth = (maxWidth - Guide.channelWidth - Guide.chipsWidth - 16.dp).coerceAtLeast(1.dp)
         Column(Modifier.fillMaxSize().padding(top = 11.dp)) {

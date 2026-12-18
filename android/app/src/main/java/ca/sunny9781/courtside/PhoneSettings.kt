@@ -263,6 +263,8 @@ private fun PlaybackSettings(model: AppModel) {
         Choice("Stream format", listOf(false to "TS", true to "HLS"), s.preferHls) { s.preferHls = it }
         Divider()
         Toggle("Stats for nerds", s.statsOverlay, lock = Premium.Feature.STATS) { s.statsOverlay = it }
+        Divider()
+        Toggle("Stats for nerds on game screens", s.feedStats, lock = Premium.Feature.STATS) { s.feedStats = it }
     }
 }
 
