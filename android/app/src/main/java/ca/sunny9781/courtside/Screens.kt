@@ -227,7 +227,7 @@ fun LoginScreen(model: AppModel, editing: Credentials? = null, adding: Boolean =
 @Composable
 fun Field(hint: String, value: String, onChange: (String) -> Unit, type: KeyboardType = KeyboardType.Text,
           secret: Boolean = false, width: androidx.compose.ui.unit.Dp = 420.dp, autoSubmitOnVoice: Boolean = false,
-          onDone: () -> Unit = {}, outerPad: androidx.compose.ui.unit.Dp = 5.dp) {
+          outerPad: androidx.compose.ui.unit.Dp = 5.dp, onDone: () -> Unit = {}) {
     var focused by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf(false) }
     val input = remember { FocusRequester() }
