@@ -75,6 +75,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.115", date: "2026-12-18", time: "14:30", title: "Apple TV Back closes the side menu", changes: [
+            Change(text: "Apple TV: when the side menu is open (you moved left onto it), Back now closes it and returns to what you had selected, instead of leaving the app.", apps: [.tv]),
+        ]),
         Release(version: "3.114", date: "2026-12-18", time: "13:10", title: "Apple TV lines up at the top", changes: [
             Change(text: "Apple TV: the side menu icons are back in the middle of the screen, and on Settings and Sports the first list row and the first panel or day tab now start at the same height.", apps: [.tv]),
         ]),

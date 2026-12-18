@@ -2,6 +2,11 @@
 
 Read this at the start of a session. Keep it short and current.
 
+## 3.115 Apple TV Back closes the side menu (Sunny 2026-12-18)
+- `TVNav.railUserOpened` (rail opened by moving left, not by Back stepping out) -> Back posts `closeRailRequest`; `TVRail` drops focus
+  (page gets its selected item back via the existing `sideRequest`). If the rail was reached by Back from the page, Back still
+  leaves the app at Home's root. Not device-tested.
+
 ## 3.114 Apple TV top alignment, rail icons centred (Sunny 2026-12-18, from photos of the TV)
 - Apple TV only: `TVRail` tabs `.center` again (3.104 had put them at the top; undone). Settings right pane top padding 28 -> 20 and
   Sports day chips lose the 3.105 `top 7` nudge, so first row / first panel / first chip / (Live Now) first heading all start at the

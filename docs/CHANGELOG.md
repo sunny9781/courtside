@@ -36,6 +36,7 @@ number (#13 shipped as 3.56, #12 as 3.54 + 3.55, #14 as 3.58, #18 as 3.64).
 
 ## Releases
 
+- **3.115** · 2026-12-18 · tv · Apple TV: Back on the side menu closes it and returns to what was selected, instead of leaving the app
 - **3.114** · 2026-12-18 · tv · Apple TV: side menu icons back in the middle; first list row, panel and day tabs line up at the top (Settings, Sports)
 - **3.113** · 2026-12-18 · android · Stats for nerds on game screens: feeds compared (speed, dropped frames, video, Best quality), live for the playing feed, last real play for others
 - **3.112** · 2026-12-18 · mac, tv, ios, android · Playback stats renamed "Stats for nerds" in Settings and the Premium list
