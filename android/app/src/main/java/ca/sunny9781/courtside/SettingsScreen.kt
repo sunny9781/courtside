@@ -254,7 +254,7 @@ private fun PlaybackSection(model: AppModel) {
             s.matchFrameRate) { s.matchFrameRate = it }
         Action("Stream format", "Which version of each stream to open first. If it shows no picture within 8 seconds, the other one is tried.",
             value = if (s.preferHls) "HLS first" else "TS first") { s.preferHls = !s.preferHls }
-        Toggle("Playback stats on screen", "Full screen's information (the centre button) also shows a compact stats panel with incoming speed, buffer, stalls, dropped frames, decoder and sound gaps.",
+        Toggle("Stats for nerds", "Full screen's information (the centre button) also shows the Stats for nerds panel with incoming speed, buffer, stalls, dropped frames, decoder and sound gaps.",
             s.statsOverlay, lock = Premium.Feature.STATS) { s.statsOverlay = it }
         Action("Buffer", "More buffer means fewer stalls but a longer delay behind live. Takes effect the next time the app opens.",
             value = "${s.bufferMs / 1000} s") {

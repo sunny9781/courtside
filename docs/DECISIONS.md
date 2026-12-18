@@ -171,6 +171,7 @@ Details and code pointers are in `NOTES.md`.
   scores always show as soon as they arrive. Don't bring it back as a setting that flips behaviour.
 - **Clutch Alert on TV full screen (3.98, Sunny):** OK switches to the alert's game; Back opens that game's screen
   (feed list / mini guide) instead of the old Back. The banner clears once you are watching that game.
+- **"Stats for nerds" name** (3.112): Sunny chose it as the official user-facing name for the playback stats display.
 - **Playback stats & full-screen overlay** (3.80–3.81): channel info, resolution/fps chips, and compact stream metrics sit
   at the top; recent channel history sits along the bottom. Playback stats are toggle-only on Android (3.30), shown with
   the centre-button info on TVs.
