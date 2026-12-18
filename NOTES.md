@@ -2,6 +2,28 @@
 
 Read this at the start of a session. Keep it short and current.
 
+## 3.113 Stats for nerds on game screens (Android only so far, Sunny 2026-12-18)
+- Sunny liked the website's "Stats for nerds" mockup (feeds side by side: bitrate bar, dropped, video, dot, Best quality,
+  codec/audio/buffer footer) and wanted it on the game screen, on by default, with a Settings toggle.
+- Code: `FeedStats.kt` (`FeedStats.rows/best`, `FeedStatsPanel`). Setting `feedStats` (default ON, Premium STATS like
+  `statsOverlay`), toggles in Settings › Video & Diagnostics (TV) and Settings › Playback (phone), under Stats for nerds.
+- Where: TV game screen = a "Stats for nerds" category under All on the left (`FEED_STATS`); it shows the panel in place
+  of the mini guide (keeps the guide's height on TV, nothing extra composed unless picked). Phone/tablet = a card under
+  the score card (4 feeds; narrow columns on phones).
+- Honest numbers (no invented values, no background probes: 1-connection plans, a probe would cut the playing stream):
+  - Playing feed (main player, not multiview): LIVE. Speed = `LiveStats.avgMbps` (1-min avg), dropped =
+    `Playback.droppedMinute` (frames dropped in the last 60 s), resolution + measured fps, codec/audio/buffer footer.
+  - Feeds watched before: their LAST real play on this device (`StreamStats.measured`, new `last` object in
+    stream-stats.json): average Mbps from the first picture to the end, dropped frames per minute, resolution, fps,
+    codec, sound. Only from viewings with 30 s+ of picture. Row says "Last played 2 h ago".
+  - Never played: resolution only from the name/category (`StreamMatch.quality`), greyed and labelled "from name";
+    speed and dropped show "—".
+- Dot = existing reliability rating (`StreamStats.ratings`, INDICATORS lock). Order: measured feeds (not red first, then
+  resolution, 50/60 fps, fewer drops, higher Mbps), then never-played in the screen's own order. "Best quality" badge =
+  top measured feed, only when 2+ feeds have real numbers and it isn't red. Bars scale to the fastest past play (min 10 Mbps).
+- Light: only the playing row and the footer read the half-second live values; the rest is `remember`ed.
+- Apple apps: not ported yet (Shared/StreamStats.swift would need the same `last` record + a panel per app).
+
 ## 3.112 "Stats for nerds" (Sunny 2026-12-18)
 - Sunny: "Stats for nerds" is the official name for the playback stats display (settings toggle, Premium list, website). Code names
   (`statsOverlay`, `LiveStats`, `Premium.Feature.STATS`) unchanged. The website (sunnysideappsca/tipofftv) uses the same name.

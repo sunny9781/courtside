@@ -72,6 +72,14 @@ class Settings(context: Context) {
     var statsOverlay: Boolean
         get() = statsOverlaySaved && !Premium.locked(Premium.Feature.STATS)
         set(value) { if (value && Premium.gate(Premium.Feature.STATS)) return; statsOverlaySaved = value }
+    /**
+     * 3.113 (Sunny): Stats for nerds on game screens, each feed's speed, dropped frames and picture (on by default).
+     * Premium (STATS), like the full-screen panel.
+     */
+    private var feedStatsSaved by Flag("feedStats", true)
+    var feedStats: Boolean
+        get() = feedStatsSaved && !Premium.locked(Premium.Feature.STATS)
+        set(value) { if (value && Premium.gate(Premium.Feature.STATS)) return; feedStatsSaved = value }
     /** A less powerful TV (anything but an Nvidia Shield): two multiview tiles at most, lighter picks for them. */
     val slowDevice = Device.isTv(context) && !android.os.Build.MANUFACTURER.equals("NVIDIA", ignoreCase = true)
     /**

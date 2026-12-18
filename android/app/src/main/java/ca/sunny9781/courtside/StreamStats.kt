@@ -32,8 +32,26 @@ object StreamStats {
         var watchMs: Long = 0,
         var opens: Int = 0,
         var lastAt: Long = 0,
-        val sessions: ArrayDeque<Session> = ArrayDeque()
+        val sessions: ArrayDeque<Session> = ArrayDeque(),
+        var last: Measured? = null
     )
+
+    /**
+     * 3.113 (game screen Stats for nerds): what the stream really did the last time it was watched for 30 s or more
+     * on this device. Never a test in the background: only a real viewing fills it. [mbps] = average download speed
+     * while it played, [dropsPerMin] = video frames the device dropped per minute.
+     */
+    data class Measured(
+        val at: Long, val mbps: Float, val dropsPerMin: Float, val resolution: String, val fps: Float,
+        val codec: String, val audio: String
+    )
+
+    /** The last real measurement of each stream (Compose reads this). */
+    var measured by mutableStateOf<Map<Int, Measured>>(emptyMap())
+        private set
+
+    /** The stream playing in the main player right now (null when none). */
+    val playingId: Int? get() = id
 
     /** Recent sessions count this much in the running averages. */
     private const val WEIGHT = 0.3
@@ -60,6 +78,13 @@ object StreamStats {
     private var drops = 0
     private var wasBuffering = false
     private var lastTick = 0L
+    // 3.113: for the game screen's Stats for nerds.
+    private var bytesAtPicture = -1L
+    private var framesDropped = 0
+    private var resolution = ""
+    private var fps = 0f
+    private var codec = ""
+    private var audio = ""
     /** 3.84: live recovery checkpoint so a previously red/yellow stream turns green once it plays cleanly for 2+ min. */
     private var liveRecovered = false
 
@@ -83,6 +108,10 @@ object StreamStats {
                             j.optInt("freezes"), j.optInt("drops"), j.optLong("startupMs"), j.optBoolean("failed")))
                     }
                 }
+                o.optJSONObject("last")?.let { j ->
+                    s.last = Measured(j.optLong("at"), j.optDouble("mbps").toFloat(), j.optDouble("dropsPerMin").toFloat(),
+                        j.optString("res"), j.optDouble("fps").toFloat(), j.optString("codec"), j.optString("audio"))
+                }
                 key.toIntOrNull()?.let { streams[it] = s }
             }
         }
@@ -102,10 +131,24 @@ object StreamStats {
         startedAt = System.currentTimeMillis()
         lastTick = startedAt
         startupMs = -1L; watchMs = 0L; bufferMs = 0L; buffers = 0; freezes = 0; drops = 0; wasBuffering = false; liveRecovered = false
+        bytesAtPicture = -1L; framesDropped = 0; resolution = ""; fps = 0f; codec = ""; audio = ""
     }
 
     fun firstPicture() {
         if (id != null && startupMs < 0) startupMs = System.currentTimeMillis() - startedAt
+        if (id != null && bytesAtPicture < 0) bytesAtPicture = LiveStats.totalBytes()
+    }
+
+    /** Video frames the device dropped (the player's own count). */
+    fun framesDropped(n: Int) { if (id != null && n > 0) framesDropped += n }
+
+    /** What the stream is showing now (from the player, every half second; cheap). */
+    fun noteFormat(resolution: String, fps: Float, codec: String, audio: String) {
+        if (id == null) return
+        if (resolution.isNotEmpty()) this.resolution = resolution
+        if (fps > 0f) this.fps = fps
+        if (codec.isNotEmpty()) this.codec = codec
+        if (audio.isNotEmpty() && audio != Playback.NO_SOUND) this.audio = audio
     }
 
     fun froze() { if (id != null) freezes++ }
@@ -177,6 +220,14 @@ object StreamStats {
         if (cleanWatch) s.watchMs = maxOf(s.watchMs, MIN_WATCH_MS)
         s.opens++
         s.lastAt = session.at
+        // 3.113: a real measurement for the game screen, only from 30 s or more of picture (a shorter one is mostly
+        // the player filling its buffer, which overstates the speed).
+        val bytes = if (bytesAtPicture >= 0) LiveStats.totalBytes() - bytesAtPicture else -1L
+        if (!failed && watchMs >= 30_000 && bytes > 0) {
+            val ms = (watchMs + bufferMs).coerceAtLeast(1)
+            s.last = Measured(System.currentTimeMillis(), bytes * 8f / ms / 1000f, framesDropped * 60_000f / watchMs,
+                resolution, fps, codec, audio)
+        }
         s.sessions.addFirst(session)
         while (s.sessions.size > KEEP_SESSIONS) s.sessions.removeLast()
         publish()
@@ -203,6 +254,7 @@ object StreamStats {
 
     private fun publish() {
         ratings = streams.mapNotNull { (k, s) -> rate(s)?.let { k to it } }.toMap()
+        measured = streams.mapNotNull { (k, s) -> s.last?.let { k to it } }.toMap()
     }
 
     private fun save() {
@@ -212,6 +264,12 @@ object StreamStats {
             root.put(k.toString(), JSONObject().apply {
                 put("rebuffer", s.rebuffer); put("eventsPerHour", s.eventsPerHour); put("startupMs", s.startupMs)
                 put("failRate", s.failRate); put("watchMs", s.watchMs); put("opens", s.opens); put("lastAt", s.lastAt)
+                s.last?.let { m ->
+                    put("last", JSONObject().apply {
+                        put("at", m.at); put("mbps", m.mbps.toDouble()); put("dropsPerMin", m.dropsPerMin.toDouble())
+                        put("res", m.resolution); put("fps", m.fps.toDouble()); put("codec", m.codec); put("audio", m.audio)
+                    })
+                }
                 put("sessions", JSONArray().apply {
                     s.sessions.forEach { x ->
                         put(JSONObject().apply {

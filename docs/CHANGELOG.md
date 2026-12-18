@@ -36,6 +36,7 @@ number (#13 shipped as 3.56, #12 as 3.54 + 3.55, #14 as 3.58, #18 as 3.64).
 
 ## Releases
 
+- **3.113** · 2026-12-18 · android · Stats for nerds on game screens: feeds compared (speed, dropped frames, video, Best quality), live for the playing feed, last real play for others
 - **3.112** · 2026-12-18 · mac, tv, ios, android · Playback stats renamed "Stats for nerds" in Settings and the Premium list
 - **3.111** · 2026-12-17 · android · Android TV Live TV + game screen headers line up with the rail icon; Live TV category label removed; game time bar plain; narrower chips column
 - **3.110** · 2026-12-17 · android · TipoffTV Premium paywall built but switched off (`Premium.LOCKS_ON = false`); no visible change

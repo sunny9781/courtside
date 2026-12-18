@@ -256,6 +256,8 @@ private fun PlaybackSection(model: AppModel) {
             value = if (s.preferHls) "HLS first" else "TS first") { s.preferHls = !s.preferHls }
         Toggle("Stats for nerds", "Full screen's information (the centre button) also shows the Stats for nerds panel with incoming speed, buffer, stalls, dropped frames, decoder and sound gaps.",
             s.statsOverlay, lock = Premium.Feature.STATS) { s.statsOverlay = it }
+        Toggle("Stats for nerds on game screens", "A game's feeds side by side: speed, dropped frames and picture. The playing feed is measured live; others show their last real play on this TV, or what their name says if never played.",
+            s.feedStats, lock = Premium.Feature.STATS) { s.feedStats = it }
         Action("Buffer", "More buffer means fewer stalls but a longer delay behind live. Takes effect the next time the app opens.",
             value = "${s.bufferMs / 1000} s") {
             val list = listOf(1000, 2000, 3000, 5000)

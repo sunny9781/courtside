@@ -46,6 +46,9 @@ object LiveStats {
         override fun onTransferEnd(source: DataSource, dataSpec: DataSpec, isNetwork: Boolean) {}
     }
 
+    /** 3.113: bytes the main player has downloaded so far (for a whole viewing's average speed). */
+    fun totalBytes(): Long = bytes.get()
+
     /** (time ms, total bytes), the last minute. */
     private val samples = ArrayDeque<Pair<Long, Long>>()
     /** Stalls after the first picture: (start, end), end 0 while still stalled. The last 5 minutes. */

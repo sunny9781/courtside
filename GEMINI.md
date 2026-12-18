@@ -13,7 +13,7 @@ user's provider that is likely showing it, matched from channel names and the TV
 
 Main features: Sports (Home) tab with score cards per sport/league; game screen with matched streams; Live TV tab
 (timeline EPG with sport colours, folders by country/language, favourites, hide); Movies and TV Shows (VOD) tabs;
-multiview up to 4 tiles; recent streams; "Stats for nerds" (playback stats); stream reliability dots; Chromecast/AirPlay on phones;
+multiview up to 4 tiles; recent streams; "Stats for nerds" (playback stats, plus a per-game feed comparison on Android game screens, 3.113); stream reliability dots; Chromecast/AirPlay on phones;
 picture in picture; multiple saved accounts; sign in to a TV from your phone (QR code + PIN on the home network);
 in-app updates for the sideloaded builds; a built-in demo login (`demo`/`demo`/`demo`) with invented data.
 
@@ -198,7 +198,7 @@ conflict in it (a typo there once broke the Mac build).
 - **Premium (3.110, Android/TipoffTV only):** `Premium.kt` (master switch `LOCKS_ON`, shipped false; feature list;
   `Premium.gate(feature)` before a paid action opens the panel instead), `PremiumPanel.kt` (the one panel),
   `Billing.kt` per flavor (Play Billing 8 in `src/play`, a do-nothing copy in `src/sideload`). Settings getters
-  (`multiview`, `grouped`, `vodGrouped`, `clutchAlert`, `statsOverlay`, `backdropBrowse`, `hideAdultContent`,
+  (`multiview`, `grouped`, `vodGrouped`, `clutchAlert`, `statsOverlay`, `feedStats`, `backdropBrowse`, `hideAdultContent`,
   favourites) already apply the locks, so new code reading them needs nothing extra. Rules in docs/DECISIONS.md.
 - Android runs on API 25: keep API 26+ calls behind `Build.VERSION.SDK_INT` checks. Android TV is tested on slow
   boxes (Chromecast): avoid work on the main thread, cache derived lists (`remember`/`derivedStateOf`), don't create

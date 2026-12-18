@@ -43,7 +43,7 @@ object Premium {
         ACCOUNTS("Several logins", "Save more than one login and switch between them. Free: one login."),
         FOLDERS("Country and language folders", "Channels, movies and series sorted into folders for you (Country › India › Punjabi). Free: your provider's own categories, A to Z."),
         CLUTCH("Clutch Alert", "A banner while you watch when another game is close near the end, with a way to switch."),
-        STATS("Stats for nerds", "Bitrate, buffer, stalls and dropped frames on screen, to judge each feed's quality."),
+        STATS("Stats for nerds", "Bitrate, buffer, stalls and dropped frames on screen, and every feed of a game compared side by side, to judge each feed's quality."),
         INDICATORS("Feed indicators", "Green, amber and red marks showing how well each feed has played for you."),
         TRANSPARENT("Transparent player", "Keep the game playing full size behind the menus while you browse. Free: the corner player."),
         ADULT("Parental PIN", "Show adult content behind a PIN, and change the PIN. Free: adult content always stays hidden."),
