@@ -2,6 +2,12 @@
 
 Read this at the start of a session. Keep it short and current.
 
+## 3.114 Apple TV top alignment, rail icons centred (Sunny 2026-12-18, from photos of the TV)
+- Apple TV only: `TVRail` tabs `.center` again (3.104 had put them at the top; undone). Settings right pane top padding 28 -> 20 and
+  Sports day chips lose the 3.105 `top 7` nudge, so first row / first panel / first chip / (Live Now) first heading all start at the
+  same y as the left list's first row. Not device-tested. Android TV's rail is STILL at the top (3.104) and its 3.111 header
+  alignment is built around that icon; not changed, ask Sunny before moving it.
+
 ## 3.113 Stats for nerds on game screens (Android only so far, Sunny 2026-12-18)
 - Sunny liked the website's "Stats for nerds" mockup (feeds side by side: bitrate bar, dropped, video, dot, Best quality,
   codec/audio/buffer footer) and wanted it on the game screen, on by default, with a Settings toggle.

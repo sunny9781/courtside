@@ -477,8 +477,7 @@ struct TVGamesPane: View {
             }
             .padding(.horizontal, 8)
             .padding(.bottom, 8)
-            // 3.105: the chips' middle lines up with the first rail icon's (the rail's rows are 72 tall, chips 58).
-            .padding(.top, 7)
+            // 3.114: the chips' top lines up with the top of the first row on the left (the rail icons are centred again).
         }
         .scrollClipDisabled()
         .focusSection()
@@ -582,6 +581,8 @@ struct TVGamesPane: View {
 
                 // 2.48 (Sunny): every league on its own row again (sharing rows, 2.43, stays on phones only).
                 let packs = open.map { [$0] }
+                // 3.114: with no day tabs or bar above, the first heading starts level with the first row on the left.
+                let firstStartsPage = nav.homeSelection == .liveNow && redZone == nil
                 ForEach(packs, id: \.first!.id) { pack in
                     if pack.count > 1 {
                         sharedRow(pack)
@@ -590,7 +591,7 @@ struct TVGamesPane: View {
                         if !section.title.isEmpty {
                             sectionHeading(section)
                                 .padding(.horizontal, 22)
-                                .padding(.top, 16)
+                                .padding(.top, firstStartsPage && section.id == packs.first?.first?.id ? 0 : 16)
                                 .padding(.bottom, 4)
                         }
                         gameGrid(section.games)

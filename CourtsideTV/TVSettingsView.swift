@@ -82,7 +82,7 @@ struct TVSettingsView: View {
                 VStack(alignment: .leading, spacing: 6) {
                     content
                 }
-                .padding(.top, 28)
+                .padding(.top, 20)   // 3.114: same as the section list, so the first panel starts level with Playback
                 .padding(.bottom, 20)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }

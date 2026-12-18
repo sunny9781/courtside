@@ -1,13 +1,13 @@
 #!/bin/bash
 # Quick compile check for ONE Apple app, no signing, no install. Run from the repo root.
 #   scripts/compile-check.sh mac|tv|ios
-# Compiles for the Mac / simulator only, waits its turn behind any other Apple build, keeps 10 GB free,
+# Compiles for the Mac / iOS simulator / generic Apple TV device (KSPlayer has no tvOS simulator build), unsigned, waits its turn behind any other Apple build, keeps 10 GB free,
 # and deletes its build folder afterwards (build-packages/ is kept).
 set -u
 cd "$(dirname "$0")/.." || exit 1
 case "${1:-}" in
   mac) SCHEME=Courtside;      DEST='platform=macOS,arch=arm64';          DIR=build-mac ;;
-  tv)  SCHEME=CourtsideTV;    DEST='generic/platform=tvOS Simulator';    DIR=build-tv ;;
+  tv)  SCHEME=CourtsideTV;    DEST='generic/platform=tvOS';    DIR=build-tv ;;
   ios) SCHEME=CourtsideiOS;   DEST='generic/platform=iOS Simulator';     DIR=build-ios ;;
   *) echo "usage: $0 mac|tv|ios"; exit 2 ;;
 esac
