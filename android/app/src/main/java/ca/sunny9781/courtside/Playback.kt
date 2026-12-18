@@ -511,7 +511,7 @@ object Playback {
         StreamStats.tick(playing = firstFrame && status == Status.PLAYING,
             buffering = firstFrame && player.playWhenReady && status == Status.BUFFERING)
         soundLabel(player.audioFormat).let { if (it.isNotEmpty() && it != audio) audio = it }
-        StreamStats.noteFormat(resolution, frameRate, codecLabel(player.videoFormat), audio)
+        StreamStats.noteFormat(resolution, frameRate, codecLabel(player.videoFormat), audio, hdr)
         // A picture for 8 seconds but no sound: "No sound" (2.17, a dead audio feed), replaced if it turns up later.
         if (firstFrame && audio.isEmpty() && status == Status.PLAYING && System.currentTimeMillis() - openedAt > 8000) audio = NO_SOUND
         hdrLabel(player.videoFormat).let { if (it.isNotEmpty() && it != hdr) hdr = it }

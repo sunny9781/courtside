@@ -43,7 +43,7 @@ object StreamStats {
      */
     data class Measured(
         val at: Long, val mbps: Float, val dropsPerMin: Float, val resolution: String, val fps: Float,
-        val codec: String, val audio: String
+        val codec: String, val audio: String, val hdr: String = ""
     )
 
     /** The last real measurement of each stream (Compose reads this). */
@@ -85,6 +85,7 @@ object StreamStats {
     private var fps = 0f
     private var codec = ""
     private var audio = ""
+    private var hdr = ""
     /** 3.84: live recovery checkpoint so a previously red/yellow stream turns green once it plays cleanly for 2+ min. */
     private var liveRecovered = false
 
@@ -110,7 +111,8 @@ object StreamStats {
                 }
                 o.optJSONObject("last")?.let { j ->
                     s.last = Measured(j.optLong("at"), j.optDouble("mbps").toFloat(), j.optDouble("dropsPerMin").toFloat(),
-                        j.optString("res"), j.optDouble("fps").toFloat(), j.optString("codec"), j.optString("audio"))
+                        j.optString("res"), j.optDouble("fps").toFloat(), j.optString("codec"), j.optString("audio"),
+                        j.optString("hdr"))
                 }
                 key.toIntOrNull()?.let { streams[it] = s }
             }
@@ -131,7 +133,7 @@ object StreamStats {
         startedAt = System.currentTimeMillis()
         lastTick = startedAt
         startupMs = -1L; watchMs = 0L; bufferMs = 0L; buffers = 0; freezes = 0; drops = 0; wasBuffering = false; liveRecovered = false
-        bytesAtPicture = -1L; framesDropped = 0; resolution = ""; fps = 0f; codec = ""; audio = ""
+        bytesAtPicture = -1L; framesDropped = 0; resolution = ""; fps = 0f; codec = ""; audio = ""; hdr = ""
     }
 
     fun firstPicture() {
@@ -143,8 +145,9 @@ object StreamStats {
     fun framesDropped(n: Int) { if (id != null && n > 0) framesDropped += n }
 
     /** What the stream is showing now (from the player, every half second; cheap). */
-    fun noteFormat(resolution: String, fps: Float, codec: String, audio: String) {
+    fun noteFormat(resolution: String, fps: Float, codec: String, audio: String, hdr: String) {
         if (id == null) return
+        if (hdr.isNotEmpty()) this.hdr = hdr
         if (resolution.isNotEmpty()) this.resolution = resolution
         if (fps > 0f) this.fps = fps
         if (codec.isNotEmpty()) this.codec = codec
@@ -226,7 +229,7 @@ object StreamStats {
         if (!failed && watchMs >= 30_000 && bytes > 0) {
             val ms = (watchMs + bufferMs).coerceAtLeast(1)
             s.last = Measured(System.currentTimeMillis(), bytes * 8f / ms / 1000f, framesDropped * 60_000f / watchMs,
-                resolution, fps, codec, audio)
+                resolution, fps, codec, audio, hdr)
         }
         s.sessions.addFirst(session)
         while (s.sessions.size > KEEP_SESSIONS) s.sessions.removeLast()
@@ -267,7 +270,7 @@ object StreamStats {
                 s.last?.let { m ->
                     put("last", JSONObject().apply {
                         put("at", m.at); put("mbps", m.mbps.toDouble()); put("dropsPerMin", m.dropsPerMin.toDouble())
-                        put("res", m.resolution); put("fps", m.fps.toDouble()); put("codec", m.codec); put("audio", m.audio)
+                        put("res", m.resolution); put("fps", m.fps.toDouble()); put("codec", m.codec); put("audio", m.audio); put("hdr", m.hdr)
                     })
                 }
                 put("sessions", JSONArray().apply {

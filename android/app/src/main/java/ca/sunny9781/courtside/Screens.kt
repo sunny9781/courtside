@@ -1513,9 +1513,6 @@ private fun SportChannels(model: AppModel, sport: Sport, targets: FocusTargets, 
  * A game: the score (until one of its streams plays in the player at the top), then every stream in sections.
  * Opening it plays the first stream at the top; click a stream to play it there, click it again for full screen.
  */
-/** 3.113: the game screen's category that shows Stats for nerds instead of the guide. */
-const val FEED_STATS = "Stats for nerds"
-
 @Composable
 fun GameScreen(model: AppModel, gameId: String) {
     val game = model.game(gameId)
@@ -1539,9 +1536,10 @@ fun GameScreen(model: AppModel, gameId: String) {
         if (listing.extras.isNotEmpty()) add("Local and likely" to listing.extras)
     }
     val everything = groups.flatMap { it.second }
-    // 3.113: "Stats for nerds" (Settings, on by default) under All: the feeds compared side by side on the right.
-    val nerds = s.feedStats && everything.isNotEmpty()
-    val categories = listOf("All" to everything) + (if (nerds) listOf(FEED_STATS to everything) else emptyList()) + groups
+    val categories = listOf("All" to everything) + groups
+    // 3.116: Stats for nerds (Settings, on by default): each row ends in RES / MBPS / FPS / HDR / AUDIO columns.
+    val nerds = s.feedStats
+    val endWidth = if (nerds) FeedColumns.tv.width else Guide.chipsWidth
     var selected by remember(gameId) { mutableStateOf("All") }
     val catSettle = rememberSettle()
     val current = categories.firstOrNull { it.first == selected }?.second ?: everything
@@ -1605,14 +1603,12 @@ fun GameScreen(model: AppModel, gameId: String) {
         // 3.97 (Sunny): the channels in that category as a mini Live TV guide: each stream's programmes by time from the
         // half hour before tip-off (the game in its sport colour, other shows dulled), its quality tags under its name.
         // Right moves the guide on half an hour at a time, Left moves it back (then on to the categories).
-        Box(Modifier.weight(1f).fillMaxHeight()) { if (selected == FEED_STATS && nerds) {
-            FeedStatsPanel(model, game.title, everything, Modifier.padding(top = 11.dp).fillMaxWidth(), scale = 1.15f, limit = 6)
-        } else BehindPlayerBar(model) {
+        Box(Modifier.weight(1f).fillMaxHeight()) { BehindPlayerBar(model) {
         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().clipToBounds()) {
-        val timelineWidth = (maxWidth - Guide.channelWidth - Guide.chipsWidth - 16.dp).coerceAtLeast(1.dp)
+        val timelineWidth = (maxWidth - Guide.channelWidth - endWidth - 16.dp).coerceAtLeast(1.dp)
         Column(Modifier.fillMaxSize().padding(top = 11.dp)) {
         GuideHeader(game.start?.let { "Tip-off ${clockTime(it)}" } ?: "", guideStart, now, scrubbed = shift > 0, tipOff = game.start,
-            trailing = Guide.chipsWidth + 4.dp, leading = 4.dp)
+            trailing = endWidth + 4.dp, leading = 4.dp, columns = nerds)
         LazyColumn(Modifier.weight(1f).fillMaxWidth().enterAt { rows[lastRow ?: "s:$previewId"] }.onPreviewKeyEvent { e ->
             if (e.type != androidx.compose.ui.input.key.KeyEventType.KeyDown) return@onPreviewKeyEvent false
             when (e.key.nativeKeyCode) {
@@ -1643,7 +1639,7 @@ fun GameScreen(model: AppModel, gameId: String) {
                     val k = "s:${m.channel.id}"
                     GuideRow(model, m.channel, m.channel.id == previewId, guideStart, now, timelineWidth, Modifier.tracked(rows, k),
                         onLongClick = hold(m), tags = model.measuredQuality[m.channel.id] ?: m.quality, isGame = isGame,
-                        onFocus = { lastRow = k }) { select(m) }
+                        chipsWidth = endWidth, columns = nerds, onFocus = { lastRow = k }) { select(m) }
                 }
             }
         }

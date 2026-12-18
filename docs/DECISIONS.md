@@ -171,10 +171,10 @@ Details and code pointers are in `NOTES.md`.
   scores always show as soon as they arrive. Don't bring it back as a setting that flips behaviour.
 - **Clutch Alert on TV full screen (3.98, Sunny):** OK switches to the alert's game; Back opens that game's screen
   (feed list / mini guide) instead of the old Back. The banner clears once you are watching that game.
-- **Stats for nerds on game screens** (3.113, Android): on by default, Settings toggle, Premium (STATS). Only real
-  numbers: the playing feed live, other feeds from their last real play on this device (with how long ago), never-played
-  feeds only what the name says. No background probing of feeds (one-connection plans). "Best quality" only when 2+
-  feeds have real numbers. TV: a category under All; phones: a card under the score.
+- **Stats for nerds on game screens** (3.113, columns since 3.116, Android): plain aligned columns at the end of each
+  feed row (RES, MBPS, FPS, HDR, AUDIO), not a separate panel (Sunny). On by default, Settings toggle, Premium (STATS).
+  Only real numbers: the playing feed's Mbps live, other feeds from their last real play on this device, never-played
+  feeds only the name's resolution (grey). No background probing of feeds (one-connection plans).
 - **"Stats for nerds" name** (3.112): Sunny chose it as the official user-facing name for the playback stats display.
 - **Playback stats & full-screen overlay** (3.80–3.81): channel info, resolution/fps chips, and compact stream metrics sit
   at the top; recent channel history sits along the bottom. Playback stats are toggle-only on Android (3.30), shown with

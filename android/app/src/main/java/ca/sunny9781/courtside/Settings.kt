@@ -73,7 +73,7 @@ class Settings(context: Context) {
         get() = statsOverlaySaved && !Premium.locked(Premium.Feature.STATS)
         set(value) { if (value && Premium.gate(Premium.Feature.STATS)) return; statsOverlaySaved = value }
     /**
-     * 3.113 (Sunny): Stats for nerds on game screens, each feed's speed, dropped frames and picture (on by default).
+     * 3.113/3.116 (Sunny): Stats for nerds on game screens, columns at the end of each feed row (on by default).
      * Premium (STATS), like the full-screen panel.
      */
     private var feedStatsSaved by Flag("feedStats", true)
