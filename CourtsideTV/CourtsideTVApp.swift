@@ -479,7 +479,7 @@ struct TVRail: View {
     }
 
     var body: some View {
-        // The tabs at the top of the rail (was the middle, 3.104); the status and version at the bottom.
+        // The tabs in the middle of the screen's height (back from the top, 3.114); the status and version at the bottom.
         ZStack(alignment: .leading) {
           VStack(alignment: .leading, spacing: 10) {
             ForEach(TVTab.shown) { tab in
@@ -510,7 +510,7 @@ struct TVRail: View {
                 .frame(width: open ? openWidth - 24 : inner, alignment: .leading)
             }
           }
-          .frame(maxHeight: .infinity, alignment: .top)
+          .frame(maxHeight: .infinity, alignment: .center)
           VStack(alignment: .leading, spacing: 10) {
             Spacer(minLength: 0)
             status
