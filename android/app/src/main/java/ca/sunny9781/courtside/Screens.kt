@@ -227,7 +227,7 @@ fun LoginScreen(model: AppModel, editing: Credentials? = null, adding: Boolean =
 @Composable
 fun Field(hint: String, value: String, onChange: (String) -> Unit, type: KeyboardType = KeyboardType.Text,
           secret: Boolean = false, width: androidx.compose.ui.unit.Dp = 420.dp, autoSubmitOnVoice: Boolean = false,
-          onDone: () -> Unit = {}) {
+          outerPad: androidx.compose.ui.unit.Dp = 5.dp, onDone: () -> Unit = {}) {
     var focused by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf(false) }
     val input = remember { FocusRequester() }
@@ -246,7 +246,7 @@ fun Field(hint: String, value: String, onChange: (String) -> Unit, type: Keyboar
         }
     }
     TvButton(onClick = { editing = true }, focusedScale = 1f, background = Theme.card,
-        modifier = Modifier.width(width).padding(vertical = 5.dp).onFocusChanged { if (it.hasFocus) focused = true else if (!editing) focused = false }) { _ ->
+        modifier = Modifier.width(width).padding(vertical = outerPad).onFocusChanged { if (it.hasFocus) focused = true else if (!editing) focused = false }) { _ ->
         Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Theme.card)
             .border(1.5.dp, if (focused || editing) Theme.accent else Theme.border, RoundedCornerShape(10.dp))
             .padding(horizontal = 14.dp, vertical = 10.dp)) {
@@ -1589,7 +1589,7 @@ fun GameScreen(model: AppModel, gameId: String) {
         LazyColumn(Modifier.width(Theme.playerWidth).fillMaxHeight().padding(bottom = topInset(model)).leftPanel(model)
             .onFocusChanged { model.sideFocused = it.hasFocus }
             .flushOn(catSettle, androidx.compose.ui.focus.FocusDirection.Right).enterAt { cats["cat:$selected"] },
-            verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(vertical = 8.dp)) {
+            verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(top = 4.dp, bottom = 8.dp)) {
             items(categories, key = { it.first }) { (name, streams) ->
                 CategoryRow(cats, "cat:$name", null, name, "${streams.size}", selected == name,
                     onFocus = { if (selected != name) catSettle.later { selected = name } else catSettle.cancel() }) {
@@ -1603,7 +1603,7 @@ fun GameScreen(model: AppModel, gameId: String) {
         Box(Modifier.weight(1f).fillMaxHeight()) { BehindPlayerBar(model) {
         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().clipToBounds()) {
         val timelineWidth = (maxWidth - Guide.channelWidth - Guide.chipsWidth - 16.dp).coerceAtLeast(1.dp)
-        Column(Modifier.fillMaxSize().padding(top = 6.dp)) {
+        Column(Modifier.fillMaxSize().padding(top = 11.dp)) {
         GuideHeader(game.start?.let { "Tip-off ${clockTime(it)}" } ?: "", guideStart, now, scrubbed = shift > 0, tipOff = game.start,
             trailing = Guide.chipsWidth + 4.dp, leading = 4.dp)
         LazyColumn(Modifier.weight(1f).fillMaxWidth().enterAt { rows[lastRow ?: "s:$previewId"] }.onPreviewKeyEvent { e ->

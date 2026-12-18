@@ -75,6 +75,10 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.111", date: "2026-12-17", time: "23:40", title: "Live TV and game screen line up at the top", changes: [
+            Change(text: "Android TV: on Live TV the filter box and the time bar now line up with the first side menu icon, and the category name above the channels is gone (it is already highlighted on the left).", apps: [.android]),
+            Change(text: "Game screen: the first category lines up with the side menu icon, the time bar looks the same as on Live TV (no coloured bar), and the empty space at the right of each feed is narrower.", apps: [.android]),
+        ]),
         Release(version: "3.110", date: "2026-12-17", time: "14:40", title: "Premium groundwork (switched off)", changes: [
             Change(text: "Behind the scenes: the TipoffTV Premium plans and locks are built in but switched off, so nothing changes and every feature stays free.", apps: [.android]),
         ]),
