@@ -97,6 +97,11 @@ final class TVNav: ObservableObject {
     /// tabs. These ask the screen (or the tabs) to take focus.
     @Published var sideRequest = 0
     @Published var tabsRequest = 0
+    /// 3.115: the side menu (rail) was opened by moving left from the page, not by Back stepping out. Back then just
+    /// closes it and returns to what was selected before, instead of leaving the app. Published so the Back handler
+    /// is rebuilt when it changes.
+    @Published var railUserOpened = false
+    @Published var closeRailRequest = 0
     /// 3.47/3.50: a Top Shelf card opened this game. Its screen plays its first stream full screen as soon as it has one
     /// (at launch tvOS otherwise starts on the rail), for 20 seconds so a late channel list can't yank focus later.
     @Published var shelfGame: (id: String, until: Date)?
@@ -390,8 +395,9 @@ struct TVShell: View {
     private var exitAction: (() -> Void)? {
         // 3.77: only nil when on the rail at Home's root (lets tvOS exit the app). Reading nav.zone inside the
         // closure means sideFocused/leaguesFocused never need to be @Published or redraw the whole shell on scroll.
-        if nav.tabsFocused && nav.tab == .home && nav.homePath.isEmpty { return nil }
+        if nav.tabsFocused && !nav.railUserOpened && nav.tab == .home && nav.homePath.isEmpty { return nil }
         return {
+            if nav.railUserOpened { nav.closeRailRequest += 1; return }
             if nav.tab == .home && !nav.homePath.isEmpty && nav.zone != .tabs {
                 nav.lockRail()
                 nav.homePath.removeLast()
@@ -461,6 +467,8 @@ struct TVRail: View {
     @FocusState private var focused: Item?
     /// The tab under focus, shown once focus leaves the rail (going right).
     @State private var waitingTab: TVTab?
+    /// 3.115: focus came here from Back stepping out of the page (then Back leaves the app as before).
+    @State private var enteredByBack = false
     /// Inside the rail's side padding.
     private let inner = TVLayout.rail - 24
     /// 3.37 (Sunny): while it has focus the rail opens over the page with each tab's name, every row the same width
@@ -565,12 +573,18 @@ struct TVRail: View {
         // Coming onto the rail lands on the tab you're on (so it doesn't switch by accident).
         .defaultFocus($focused, .tab(nav.tab), priority: .userInitiated)
         // Back from a left column: to the tab you're on.
-        .onChange(of: nav.tabsRequest) { focused = .tab(nav.tab) }
+        .onChange(of: nav.tabsRequest) { enteredByBack = true; focused = .tab(nav.tab) }
+        // 3.115: Back on a rail you opened yourself closes it and goes back to the page's selected item, without
+        // switching to a tab you had only moved onto.
+        .onChange(of: nav.closeRailRequest) { waitingTab = nil; focused = nil }
         // Moving through the tabs doesn't switch the page (2.36); leaving the rail (right) shows the tab you were
         // on, and lands on the page's selected item.
         .onChange(of: focused) {
             let on = focused != nil
             if nav.tabsFocused != on { nav.tabsFocused = on }
+            let userOpened = on && !enteredByBack
+            if !on { enteredByBack = false }
+            if nav.railUserOpened != userOpened { nav.railUserOpened = userOpened }
             guard let focused else {
                 if let waitingTab { NotificationCenter.default.post(name: .tvSwitchTab, object: waitingTab) }
                 waitingTab = nil
