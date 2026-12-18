@@ -881,7 +881,8 @@ internal object Guide {
 @Composable
 internal fun GuideHeader(title: String, start: Long, now: Long, scrubbed: Boolean = false, tipOff: Long? = null,
                         trailing: androidx.compose.ui.unit.Dp = 0.dp, leading: androidx.compose.ui.unit.Dp = 0.dp,
-                        channelWidth: androidx.compose.ui.unit.Dp = Guide.channelWidth) {
+                        channelWidth: androidx.compose.ui.unit.Dp = Guide.channelWidth, columns: Boolean = false,
+                        compactColumns: Boolean = false) {
     Row(Modifier.fillMaxWidth().height(18.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         // 3.109: room for the game rows' quality bar, which sits outside the channel, just left of it.
         if (leading > 0.dp) Spacer(Modifier.width(leading))
@@ -907,7 +908,9 @@ internal fun GuideHeader(title: String, start: Long, now: Long, scrubbed: Boolea
                 }
             }
         }
-        if (trailing > 0.dp) Spacer(Modifier.width(trailing))
+        // 3.116: Stats for nerds on the game screen: the column names (RES, MBPS, FPS, HDR, AUDIO) over the rows' columns.
+        if (columns) Box(Modifier.width(trailing).fillMaxHeight()) { FeedColumnsHeader(compactColumns) }
+        else if (trailing > 0.dp) Spacer(Modifier.width(trailing))
     }
 }
 
@@ -921,6 +924,7 @@ internal fun GuideRow(model: AppModel, channel: Channel, playing: Boolean, start
                       onLongClick: (() -> Unit)? = null, span: Long = Guide.SPAN, slideMs: (() -> Long)? = null,
                       tags: String? = null, isGame: ((Programme) -> Boolean)? = null,
                       channelWidth: androidx.compose.ui.unit.Dp = Guide.channelWidth, chipsWidth: androidx.compose.ui.unit.Dp = Guide.chipsWidth,
+                      columns: Boolean = false, compactColumns: Boolean = false,
                       onFocus: () -> Unit, onClick: () -> Unit) {
     // 3.97 (game screen mini guide): tags = the stream's quality, shown with its other measured tags under the name;
     // isGame = which programmes are this game: the rest are dulled and marked "not this game".
@@ -1086,7 +1090,9 @@ internal fun GuideRow(model: AppModel, channel: Channel, playing: Boolean, start
             }
             // 3.103: on the game screen the tags sit at the end of the row, not on the channel name (3.107: 2 x 2, phones too).
             if (tags != null) Box(Modifier.width(chipsWidth).fillMaxHeight(), contentAlignment = Alignment.CenterStart) {
-                StreamTags(model, channel.id, tags, focused)
+                // 3.116: Stats for nerds on: plain aligned columns instead of the chips (FeedStats.kt).
+                if (columns) FeedColumnsRow(model, channel.id, tags, playing, compactColumns)
+                else StreamTags(model, channel.id, tags, focused)
             }
         }
     }

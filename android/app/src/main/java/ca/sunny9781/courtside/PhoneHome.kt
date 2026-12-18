@@ -583,6 +583,10 @@ fun PhoneGame(model: AppModel, gameId: String) {
     // Turning the phone sideways while one of this game's streams plays goes full screen.
     val landscape = isLandscape()
     val tablet = isTablet()
+    // 3.116: Stats for nerds (Settings, on by default): each row ends in RES / MBPS / FPS / HDR / AUDIO columns
+    // (narrower on phones).
+    val nerds = s.feedStats
+    val endWidth = if (nerds) FeedColumns.spec(!tablet).width else PHONE_FEED_CHIPS
     LaunchedEffect(landscape) {
         val p = model.pinned
         // (Not on tablets: sideways is how they're usually held.)
@@ -621,13 +625,14 @@ fun PhoneGame(model: AppModel, gameId: String) {
         if (open) items(sec.streams, key = { "${sec.name}:${it.channel.id}" }, contentType = { "stream" }) { m ->
             GuideRow(model, m.channel, m.channel.id == previewId, guideStart, now, timelineWidth,
                 Modifier.padding(horizontal = 16.dp, vertical = 2.dp), tags = model.measuredQuality[m.channel.id] ?: m.quality,
-                isGame = isGame, channelWidth = PHONE_FEED_CHANNEL, chipsWidth = PHONE_FEED_CHIPS, onFocus = {}) { tap(m) }
+                isGame = isGame, channelWidth = PHONE_FEED_CHANNEL, chipsWidth = endWidth,
+                columns = nerds, compactColumns = !tablet, onFocus = {}) { tap(m) }
         }
     }
 
     val density = androidx.compose.ui.platform.LocalDensity.current
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
-    val fits = (maxWidth - 32.dp - PHONE_FEED_CHANNEL - PHONE_FEED_CHIPS - 16.dp).coerceAtLeast(1.dp)
+    val fits = (maxWidth - 32.dp - PHONE_FEED_CHANNEL - endWidth - 16.dp).coerceAtLeast(1.dp)
     if (timelineWidth != fits) timelineWidth = fits
     val stepPx = with(density) { (timelineWidth * (Guide.STEP.toFloat() / Guide.SPAN)).toPx() }
     LazyColumn(Modifier.fillMaxSize().pointerInput(gameId, stepPx) {
@@ -641,12 +646,6 @@ fun PhoneGame(model: AppModel, gameId: String) {
         }
     }, contentPadding = PaddingValues(top = 8.dp, bottom = 30.dp)) {
         if (!pinnedHere) item(key = "score") { ScoreCard(model, game) }
-        // 3.113: Stats for nerds (Settings, on by default): the feeds compared side by side.
-        if (s.feedStats && all.isNotEmpty()) item(key = "nerds") {
-            val feeds = remember(listing) { sections.flatMap { it.streams } + listing.foreign.flatMap { it.streams } + listing.extras }
-            FeedStatsPanel(model, game.title, feeds, Modifier.padding(horizontal = 16.dp, vertical = 6.dp).fillMaxWidth(),
-                limit = 4, compact = !tablet)
-        }
         if (all.count { !it.hidden } > 10 || search.isNotEmpty()) item(key = "filter") {
             TouchField("Filter", search, { search = it }, height = 40.dp, leading = Icons.Filled.Search,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
@@ -654,7 +653,8 @@ fun PhoneGame(model: AppModel, gameId: String) {
         if (sections.isNotEmpty()) item(key = "times") {
             Box(Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 2.dp)) {
                 GuideHeader(game.start?.let { "Tip-off ${clockTime(it)}" } ?: "", guideStart, now, scrubbed = shift > 0, tipOff = game.start,
-                    trailing = PHONE_FEED_CHIPS + 4.dp, leading = 4.dp, channelWidth = PHONE_FEED_CHANNEL)
+                    trailing = endWidth + 4.dp, leading = 4.dp, channelWidth = PHONE_FEED_CHANNEL, columns = nerds,
+                    compactColumns = !tablet)
             }
         }
         if (sections.isEmpty()) item(key = "none") {

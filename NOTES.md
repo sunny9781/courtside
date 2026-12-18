@@ -13,27 +13,27 @@ Read this at the start of a session. Keep it short and current.
   same y as the left list's first row. Not device-tested. Android TV's rail is STILL at the top (3.104) and its 3.111 header
   alignment is built around that icon; not changed, ask Sunny before moving it.
 
-## 3.113 Stats for nerds on game screens (Android only so far, Sunny 2026-12-18)
-- Sunny liked the website's "Stats for nerds" mockup (feeds side by side: bitrate bar, dropped, video, dot, Best quality,
-  codec/audio/buffer footer) and wanted it on the game screen, on by default, with a Settings toggle.
-- Code: `FeedStats.kt` (`FeedStats.rows/best`, `FeedStatsPanel`). Setting `feedStats` (default ON, Premium STATS like
-  `statsOverlay`), toggles in Settings › Video & Diagnostics (TV) and Settings › Playback (phone), under Stats for nerds.
-- Where: TV game screen = a "Stats for nerds" category under All on the left (`FEED_STATS`); it shows the panel in place
-  of the mini guide (keeps the guide's height on TV, nothing extra composed unless picked). Phone/tablet = a card under
-  the score card (4 feeds; narrow columns on phones).
+## 3.113 → 3.116 Stats for nerds on game screens (Android only so far, Sunny 2026-12-18)
+- 3.113 shipped a separate panel (TV category under All, phone card). Sunny then clarified (3.116): she wanted
+  "invisible columns on the right of each channel for resolution, bitrate, fps, hdr, audio like in the mock up".
+  3.116 removed the panel; each game-screen feed row (`GuideRow(columns = true)`) now ends in plain aligned columns
+  RES · MBPS · FPS · HDR · AUDIO (`FeedColumnsRow` in FeedStats.kt), with their names in the time bar
+  (`GuideHeader(columns = true)` → `FeedColumnsHeader`). They replace the 2 × 2 chips; setting off = chips again.
+- Setting `feedStats` (default ON, Premium STATS like `statsOverlay`): Settings › Video & Diagnostics (TV) and
+  Settings › Playback (phone), "Stats for nerds on game screens".
+- Widths: TV 234dp (`FeedColumns.tv`, 11sp; the 2.5 h timeline gets narrower), phones 156dp (`FeedColumns.phone`,
+  10sp, fps rounded, "HDR"/"DV", sound as 5.1/2.0/Atmos); tablets use the TV widths. On a ~390dp phone the
+  timeline is only ~60dp wide with columns on.
 - Honest numbers (no invented values, no background probes: 1-connection plans, a probe would cut the playing stream):
-  - Playing feed (main player, not multiview): LIVE. Speed = `LiveStats.avgMbps` (1-min avg), dropped =
-    `Playback.droppedMinute` (frames dropped in the last 60 s), resolution + measured fps, codec/audio/buffer footer.
-  - Feeds watched before: their LAST real play on this device (`StreamStats.measured`, new `last` object in
-    stream-stats.json): average Mbps from the first picture to the end, dropped frames per minute, resolution, fps,
-    codec, sound. Only from viewings with 30 s+ of picture. Row says "Last played 2 h ago".
-  - Never played: resolution only from the name/category (`StreamMatch.quality`), greyed and labelled "from name";
-    speed and dropped show "—".
-- Dot = existing reliability rating (`StreamStats.ratings`, INDICATORS lock). Order: measured feeds (not red first, then
-  resolution, 50/60 fps, fewer drops, higher Mbps), then never-played in the screen's own order. "Best quality" badge =
-  top measured feed, only when 2+ feeds have real numbers and it isn't red. Bars scale to the fastest past play (min 10 Mbps).
-- Light: only the playing row and the footer read the half-second live values; the rest is `remember`ed.
-- Apple apps: not ported yet (Shared/StreamStats.swift would need the same `last` record + a panel per app).
+  - Playing feed (corner player, not multiview): MBPS live (`LiveStats.avgMbps`, 1-min average) in orange.
+  - Played before: this session's readings (`AppModel.measured*`), else its LAST real play on this device
+    (`StreamStats.measured`, `last` object in stream-stats.json: avg Mbps first picture → end, dropped/min,
+    resolution, fps, codec, sound, HDR; only from viewings with 30 s+ of picture). Played with no HDR = "SDR".
+  - Never played: RES = what the name/category says (`StreamMatch.quality`) in grey; other columns "–".
+- The reliability bar on the left of each row (green/amber/red) is unchanged. No "Best quality" badge or dropped-frames
+  column in 3.116 (Sunny's list didn't include them; the data for dropped/min is still saved).
+- Light: only the playing row reads the half-second live speed.
+- Apple apps: not ported yet (Shared/StreamStats.swift would need the same `last` record + the columns per app).
 
 ## 3.112 "Stats for nerds" (Sunny 2026-12-18)
 - Sunny: "Stats for nerds" is the official name for the playback stats display (settings toggle, Premium list, website). Code names

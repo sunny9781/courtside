@@ -75,6 +75,10 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.116", date: "2026-12-18", time: "13:20", title: "Stats for nerds as columns on each feed", changes: [
+            Change(text: "Game screens: Stats for nerds is now a set of plain columns at the end of every feed row, like the website mockup: RES, MBPS, FPS, HDR and AUDIO, lined up under headings in the time bar. It replaces the separate panel from 3.113 and the small tags (turn Stats for nerds on game screens off in Settings to get the tags back).", apps: [.android]),
+            Change(text: "The playing feed's Mbps is live (orange). Other feeds show what they really played at last time on this device. Feeds never played show only the resolution their name says, in grey, and a dash elsewhere.", apps: [.android]),
+        ]),
         Release(version: "3.115", date: "2026-12-18", time: "14:30", title: "Apple TV Back closes the side menu", changes: [
             Change(text: "Apple TV: when the side menu is open (you moved left onto it), Back now closes it and returns to what you had selected, instead of leaving the app.", apps: [.tv]),
         ]),
