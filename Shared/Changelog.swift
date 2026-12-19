@@ -76,7 +76,7 @@ enum Changelog {
 
     static let releases: [Release] = [
         Release(version: "3.137", date: "2026-12-19", time: "14:30", title: "Reopens on the game and on Movies or Shows", changes: [
-            Change(text: "Reopening the app also brings back the game screen you had open, and Movies or Shows, as long as it's the same sports day and version. A new day or an update still starts on Sports with Live selected.", apps: android),
+            Change(text: "Reopening the app also brings back the game screen you had open, and Movies or Shows, Only a new sports day (after 5 AM Eastern) starts Sports fresh with Live selected; updates never reset it.", apps: android),
             Change(text: "Live TV says \"Loading channels…\" while the channels load on a fresh start.", apps: android),
         ]),
         Release(version: "3.136", date: "2026-12-19", time: "13:30", title: "Live TV: reopen in place, step by programme", changes: [

@@ -56,7 +56,10 @@ class MainActivity : ComponentActivity() {
         // updated) always opens Sports with the selector on Live.
         if (savedInstanceState == null && intent?.getStringExtra("shot") == null) {
             val st = model.settings
-            if (st.lastDayAndVersion == stamp()) {
+            // 3.137: only Sports starts fresh on a new sports day; Live TV, Movies, Shows and Settings reopen where they
+            // were whatever the day, and an update never resets anything.
+            val sameDay = st.lastDayAndVersion.substringBefore('|') == stamp().substringBefore('|')
+            run {
                 val saved = st.lastSettingsSection
                 if (saved.isNotEmpty()) { model.settingsSection = saved; model.tab = Tab.SETTINGS }
                 else when (st.lastTab) {
@@ -66,7 +69,7 @@ class MainActivity : ComponentActivity() {
                         model.restoreChannelId = st.lastGuideChannel.toIntOrNull()
                         model.restoreEpg = true
                     }
-                    "HOME" -> {
+                    "HOME" -> if (sameDay) {
                         decodeSelection(st.lastSelection)?.let { model.homeSelection = it; model.pickedSport = true }
                         st.lastGameId.takeIf { it.isNotEmpty() }?.let { model.restoreLater(null, it) }
                     }
