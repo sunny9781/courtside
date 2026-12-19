@@ -75,6 +75,13 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.129", date: "2026-12-19", time: "10:30", title: "Steadier streams and guide, less work in the background", changes: [
+            Change(text: "MAC portal accounts: the app no longer signs in to the portal again every minute while you watch, which could cut the stream off on some portals.", apps: android),
+            Change(text: "A guide download that breaks off part way (a network blip, or a stream starting) no longer replaces your guide with a half one; the old guide stays and the download is tried again later.", apps: android),
+            Change(text: "While you watch, the connection count is asked for every 5 minutes instead of every minute (and still 20 seconds after you switch channels).", apps: everywhere),
+            Change(text: "Live score updates no longer match every stream to every game again when only the scores changed, so the app does less work during live games.", apps: [.mac, .tv, .ios]),
+            Change(text: "Channels whose guide link the provider sends as a number now get their guide too.", apps: [.mac, .tv, .ios]),
+        ]),
         Release(version: "3.128", date: "2026-12-19", time: "09:40", title: "iPhone mini player keeps heavy streams going", changes: [
             Change(text: "On iPhone and iPad, a 4K 50 fps channel no longer stops when you swipe from full screen down to the mini player: the player picks the picture up again in its new place.", apps: ios),
         ]),

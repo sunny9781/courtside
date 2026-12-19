@@ -130,7 +130,7 @@ struct XtreamClient {
         let channels: [Channel] = list.compactMap { item in
             guard let id = Flex.int(item["stream_id"]), let name = item["name"] as? String else { return nil }
             let categoryID = Flex.string(item["category_id"]) ?? ""
-            let epg = ((item["epg_channel_id"] as? String) ?? "").trimmingCharacters(in: .whitespaces).lowercased()
+            let epg = (Flex.string(item["epg_channel_id"]) ?? "").trimmingCharacters(in: .whitespaces).lowercased()
             var icon: URL?
             if let raw = item["stream_icon"] as? String, raw.lowercased().hasPrefix("http") {
                 icon = URL(string: raw)

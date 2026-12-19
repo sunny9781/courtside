@@ -1055,6 +1055,9 @@ final class AppModel: ObservableObject {
         }
     }
 
+    /// The games, their states and start times when matching last ran from the minute-by-minute update (3.129).
+    private var scheduleSignature = ""
+
     /// Today's scores for the leagues with games still to play, and any switched back on since.
     private func updateScores() async {
         let on = League.active
@@ -1084,7 +1087,14 @@ final class AppModel: ObservableObject {
             errorMessage = nil
         }
         if !result.games.isEmpty || !result.failedLeagues.isEmpty {
-            await rematch()
+            // 3.129 (as on Android): when the same games are in the same state at the same times as last minute, only
+            // the scores moved, and those don't change which channels match: the cards update without matching again.
+            let signature = allGames.map { "\($0.id)\($0.state)\($0.start?.timeIntervalSince1970 ?? 0)" }.joined(separator: "|")
+                + "#" + failedScheduleLeagues.sorted().joined(separator: ",")
+            if signature != scheduleSignature || matches.isEmpty {
+                scheduleSignature = signature
+                await rematch()
+            }
             if !result.games.isEmpty { checkClutch(result.games) }
         }
     }
@@ -1099,15 +1109,23 @@ final class AppModel: ObservableObject {
                 try? await Task.sleep(for: .seconds(60))
                 guard let self, !Task.isCancelled else { return }
                 if self.behindFullScreen { self.missedWhileFull = true; continue }   // 2.67
-                if self.pinned != nil || self.nowPlaying != nil { await self.refreshAccount() }
+                // 3.129: every 5 minutes while something plays (was every minute, a full login each time); 20 seconds
+                // after each switch it's checked anyway (checkConnectionsSoon).
+                if self.pinned != nil || self.nowPlaying != nil, Date().timeIntervalSince(self.lastAccountCheck) > 290 {
+                    await self.refreshAccount()
+                }
             }
         }
     }
+
+    /// When the connection count was last asked for (3.129).
+    private var lastAccountCheck = Date.distantPast
 
     func refreshAccount() async {
         // M3U playlists (2.96) have no account details or connection count to ask for.
         // 3.44: nor do Stalker portals.
         guard !DemoData.isOn, let creds = credentials, !creds.noConnectionCount else { return }
+        lastAccountCheck = Date()
         // The provider's own count, as it reports it (shown in Settings).
         if let fresh = try? await XtreamClient(creds: creds).login() {
             account = fresh

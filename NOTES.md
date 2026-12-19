@@ -3,6 +3,15 @@
 Look things up here by searching for the feature you touch (it is long; don't read it all). Keep sections current.
 Workflow since 2026-12-19: checks run on every branch push; merge with `scripts/merge-main.sh` (see docs/DECISIONS.md).
 
+## 3.129 Back-end fixes, batch 1 (from the 3.128 back-end review, Sunny 2026-12-19)
+- Android `refreshAccount` skips Stalker portals (as Apple's `noConnectionCount`): `Stalker.login` starts a fresh session,
+  and a new handshake token can end the one the playing stream uses.
+- Android `parseGuide` rethrows `IOException` (network break, provider cut-off, the "paused" cancel), so a half guide is
+  no longer saved with its ETag. Bad XML part way through still keeps what read (same file every time).
+- Connection count while playing: every 5 minutes (`lastAccountCheck`), not every minute; the 20 s after-switch check stays.
+- Apple `updateScores` only re-matches when game ids/states/start times or failed leagues change (`scheduleSignature`),
+  like Android. Apple reads `epg_channel_id` with `Flex.string` (numbers too).
+
 ## 3.124 UI polish from the UI review (all apps, Sunny 2026-12-18)
 - Review page: https://claude.ai/artifact/NgRix9pjJniPQ6S1VvAE5i. Sunny OK'd findings 1–8 and 10 (5 as a setting), plus
   cards by start time and greyscale finished games; NOT 9 (phone filters stay at the bottom for thumb reach).
