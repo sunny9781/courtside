@@ -156,6 +156,8 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
     // 2.88: favouriting (or hiding) a channel moves it to the top of the list (or out of it). The selector stays where
     // it was: on that channel if it's still there, otherwise on the next one (the previous one at the end).
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+    // 3.135 (Sunny): a new category starts at its first channel, not wherever the last list was scrolled to.
+    LaunchedEffect(selected?.id) { listState.scrollToItem(0) }
     val held = remember { arrayOfNulls<KeepPlace>(1) }
     fun keepPlace(ch: Channel) {
         if (searching || channels.none { it.id == ch.id }) return
@@ -174,7 +176,7 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
         // Put the row where the one you held was (the list keeps its place by the first row on screen, so it would
         // otherwise end up a row off, or wherever the moved channel pulled it).
         suspend fun place() {
-            listState.scrollToItem(ids.indexOf(target) + 1)   // index 0 is the header
+            listState.scrollToItem(ids.indexOf(target))   // 3.135: the time bar is outside the list now, so no header row
             listState.scrollBy(-k.offset.toFloat())
         }
         fun inPlace() = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == key }?.offset
@@ -444,14 +446,18 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
             ?.let { with(density) { (view.height - it.bottom).coerceAtLeast(0f).toDp() } } ?: barInset(model)
         // 2.66: up on the first channel goes to the last, down on the last to the first.
         val wrapScope = rememberCoroutineScope()
-        fun wrapTo(index: Int, key: String) {
+        fun wrapTo(index: Int, key: String, id: Int) {
             wrapScope.launch {
                 listState.scrollToItem(index)
-                // 3.133: the row needs a moment to join the screen after the jump; try for a few frames (down from the
-                // last channel to the first used to miss it).
-                repeat(12) {
+                // 3.135: the row you jumped from leaves the screen and Compose moves focus on its own a moment later, which
+                // could undo the jump (down from the last channel never stuck). Keep asking until the focus has stayed on
+                // the target for a few frames.
+                var steady = 0
+                for (i in 0 until 40) {
                     androidx.compose.runtime.withFrameNanos { }
-                    if (rows.focus(key)) return@launch
+                    if (focusedChannel == id && lastRow == key) { if (++steady >= 4) break; continue }
+                    steady = 0
+                    rows.focus(key)
                 }
             }
         }
@@ -476,10 +482,10 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
                     if (searching || channels.size < 2) return@onPreviewKeyEvent false
                     when {
                         e.key.nativeKeyCode == android.view.KeyEvent.KEYCODE_DPAD_UP && focusedChannel == channels.first().id -> {
-                            wrapTo(channels.size - 1, "c:${channels.last().id}"); true
+                            wrapTo(channels.size - 1, "c:${channels.last().id}", channels.last().id); true
                         }
                         e.key.nativeKeyCode == android.view.KeyEvent.KEYCODE_DPAD_DOWN && focusedChannel == channels.last().id -> {
-                            wrapTo(0, "c:${channels.first().id}"); true
+                            wrapTo(0, "c:${channels.first().id}", channels.first().id); true
                         }
                         else -> false
                     }
@@ -896,7 +902,8 @@ internal fun GuideHeader(title: String, start: Long, now: Long, scrubbed: Boolea
             // Scrubbed later (2.91): Back or Left back to the start brings it to now.
             if (scrubbed) Label("◀ Now", size = 10.sp, weight = FontWeight.Bold, color = Theme.accent)
         }
-        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f).fillMaxHeight()) {
+        // 3.135: centred up and down, level with the column names (Stats for nerds) beside it.
+        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.CenterStart) {
             val perMs = maxWidth.value / Guide.SPAN
             val day = Guide.dayIfNotToday(start, now)
             // 3.124 (Sunny): labels never run into each other or the "now" pill: on a narrow guide only every other

@@ -1016,14 +1016,18 @@ fun HomeScreen(model: AppModel) {
         val top = sports.firstOrNull() ?: return@LaunchedEffect
         val following = !model.pickedSport && System.currentTimeMillis() - model.openedAt < 90_000
         val emptySpecial = model.homeSelection == HomeSelection.LiveNow && liveCount == 0
-        if (emptySpecial || (!model.pickedSport && model.homeSelection == HomeSelection.LiveNow) ||
-            (following && model.homeSelection is HomeSelection.OfSport && model.homeSelection != HomeSelection.OfSport(top))) {
-            model.homeSelection = HomeSelection.OfSport(top)
-            // 3.70: Move the highlight to the top sport whenever it changes while loading, even if
+        // 3.135 (Sunny): until you pick a sport yourself the selector sits on Live Now when something is live (the top
+        // sport otherwise), however the sports reorder or the games arrive while it loads.
+        val want: HomeSelection = if (liveCount > 0) HomeSelection.LiveNow else HomeSelection.OfSport(top)
+        val onDefault = model.homeSelection is HomeSelection.LiveNow || model.homeSelection is HomeSelection.OfSport
+        if (emptySpecial || (following && onDefault && model.homeSelection != want)) {
+            model.homeSelection = if (emptySpecial) HomeSelection.OfSport(top) else want
+            // 3.70: Move the highlight whenever it changes while loading, even if
             // Compose hadn't reported sideFocused yet when the first games arrived.
             if (model.openGameId == null && !model.tabsFocused) {
                 androidx.compose.runtime.withFrameNanos { }
-                if (!side.focus(top.name)) { delay(50); side.focus(top.name) }
+                val key = if (model.homeSelection == HomeSelection.LiveNow) "live" else top.name
+                if (!side.focus(key)) { delay(50); side.focus(key) }
             }
         }
     }

@@ -166,6 +166,10 @@ class Settings(context: Context) {
     var guideCategory by Words("guideCategory")
     /** 3.125: the Settings screen you were on when the app closed ("" = anything else), so reopening returns to it. */
     var lastSettingsSection by Words("lastSettingsSection")
+    /** 3.135: where the app was when it closed (tab, Home's selection), the sports day and app version it was on. */
+    var lastTab by Words("lastTab")
+    var lastSelection by Words("lastSelection")
+    var lastDayAndVersion by Words("lastDayAndVersion")
     var hiddenSports by Words("hiddenSports")
     var hiddenLeagues by Words("hiddenLeagues")
     var favoriteSports by Words("favoriteSports")
