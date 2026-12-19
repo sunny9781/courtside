@@ -14,6 +14,7 @@ object Updater {
     val downloading: String? = null
     val downloadProgress: Float? = null
     val availableVersion: String? = null
+    val opening = false
     @Volatile var inFront = false
 
     @Suppress("UNUSED_PARAMETER")

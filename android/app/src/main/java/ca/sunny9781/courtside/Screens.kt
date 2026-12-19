@@ -512,7 +512,7 @@ fun NavRail(model: AppModel) {
         // with the page still loading that was the side menu, which popped open (Sports stayed that way).
         .enterAt(blocked = { model.railLocked || model.startCover }) { tabs[model.tab] }
         .padding(horizontal = 8.dp, vertical = Theme.margin)) {
-      Column(Modifier.fillMaxWidth().align(Alignment.TopStart), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+      Column(Modifier.fillMaxWidth().align(Alignment.CenterStart), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         for (tab in Tab.entries.filter { model.showsTab(it) }) {
             TvButton(onClick = { open(tab) }, selected = model.tab == tab,
                 onFocus = { focusedItem = tab },
@@ -543,7 +543,7 @@ fun NavRail(model: AppModel) {
         var busy by remember { mutableStateOf(false) }
         // TipoffTV: Google Play installs the updates, so no update button.
         if (!BuildConfig.PLAY) TvButton(onClick = {
-            if (busy || Updater.downloading != null) Unit
+            if (busy || Updater.downloading != null || Updater.opening) Unit
             else if (ready != null) Updater.installNow(context)
             else if (available != null) scope.launch { Updater.check(context, userInitiated = true, download = true) }
             else scope.launch {
@@ -560,13 +560,16 @@ fun NavRail(model: AppModel) {
             if (open) Row(Modifier.fillMaxWidth().height(32.dp).padding(start = 10.dp), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Box(Modifier.size(20.dp), contentAlignment = Alignment.Center) {
-                    Icon(if (Updater.downloading != null || busy || Updater.checking) Icons.Filled.HourglassTop
+                    if (Updater.opening) androidx.compose.material3.CircularProgressIndicator(color = color, trackColor = Color.Transparent,
+                        strokeWidth = 2.dp, modifier = Modifier.size(16.dp))
+                    else Icon(if (Updater.downloading != null || busy || Updater.checking) Icons.Filled.HourglassTop
                         else if (ready != null) Icons.Filled.SystemUpdateAlt
                         else if (available != null) Icons.Filled.Download
                         else Icons.Filled.Info, null, tint = color, modifier = Modifier.size(16.dp))
                 }
                 val progress = Updater.downloadProgress
                 val text = when {
+                    Updater.opening -> "Opening installer…"
                     Updater.downloading != null -> "Downloading" + (progress?.let { " ${(it * 100).toInt()}%" } ?: "…")
                     busy || Updater.checking -> "Checking…"
                     ready != null -> "Install update"
@@ -579,6 +582,8 @@ fun NavRail(model: AppModel) {
                 // 2.66: up to date, the version number (pressing it still checks); an update out, the download icon.
                 if (idle) Label(BuildConfig.VERSION_NAME, size = 10.sp, weight = FontWeight.SemiBold, color = color, maxLines = 1)
                 // 3.13: downloaded by itself → orange with the install icon: one press opens Android's installer.
+                else if (Updater.opening) androidx.compose.material3.CircularProgressIndicator(color = color, trackColor = Color.Transparent,
+                    strokeWidth = 2.dp, modifier = Modifier.size(16.dp))
                 else Icon(if (Updater.downloading != null || busy || Updater.checking) Icons.Filled.HourglassTop
                     else if (ready != null) Icons.Filled.SystemUpdateAlt
                     else Icons.Filled.Download, null, tint = color, modifier = Modifier.size(16.dp))

@@ -234,7 +234,8 @@ fun MoviesScreen(model: AppModel, kind: VodKind) {
             }
             // 3.14: Group Categories, like the EPG's: off lists every category A–Z (favourites still first).
             item(key = "toggle") {
-                CategoryRow(side, "toggle", if (Premium.locked(Premium.Feature.FOLDERS)) Icons.Filled.Lock else Icons.Filled.Layers, "Group Categories", if (Premium.locked(Premium.Feature.FOLDERS)) "Premium" else if (auto) "On" else "Off", false) {
+                CategoryRow(side, "toggle", if (Premium.locked(Premium.Feature.FOLDERS)) Icons.Filled.Lock else Icons.Filled.Layers, "Group Categories", if (Premium.locked(Premium.Feature.FOLDERS)) "Premium" else null, false,
+                    switchOn = if (Premium.locked(Premium.Feature.FOLDERS)) null else auto) {
                     model.settings.vodGrouped = !auto
                 }
             }

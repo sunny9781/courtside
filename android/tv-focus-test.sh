@@ -141,6 +141,15 @@ since reopen-sports > "$OUT/reopen-sports-log.txt"
 if grep -q "rail hasFocus=true" "$OUT/reopen-sports-log.txt"; then echo "FAIL reopen-sports: side menu opened" | tee -a "$OUT/result.txt"; FAILS=$((FAILS+1)); else echo "PASS reopen-sports: side menu stayed shut" | tee -a "$OUT/result.txt"; fi
 check "reopen-sports-focus" "game:.*" "$(focus)"
 
+# 5. (3.141) Settings: down through the pages of toggles, a picture after each press, to see the selector walk and the page scroll.
+for i in 1 2 3 4; do key DPAD_LEFT 1; done
+for i in 1 2 3 4 5 6; do key DPAD_DOWN 0.6; done
+echo "rail (settings?): $(log | tail -1)" | tee -a "$OUT/result.txt"
+key DPAD_RIGHT 1.5; key DPAD_RIGHT 1.5
+shot 11-settings-0
+for i in 1 2 3 4 5 6 7 8; do key DPAD_DOWN 0.8; shot "11-settings-$i"; done
+echo "settings walked down 8 rows: see 11-settings-*.png (read by eye)" | tee -a "$OUT/result.txt"
+
 # Frames from the reopen videos, to look for a flash of the side menu or "Loading channels".
 for v in reopen-epg reopen-sports; do
   [ -s "$OUT/$v.mp4" ] && ffmpeg -loglevel error -i "$OUT/$v.mp4" -vf fps=4 "$OUT/$v-%02d.png" || true

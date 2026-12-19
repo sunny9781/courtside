@@ -1224,3 +1224,7 @@ Sports IPTV app for Xtream Codes providers. Repo `sunny9781/courtside` (public).
 - Refresh: after each score download in the app (at most every 2 min, only if the cards changed) and `HomeChannelWorker`
   every 30 min while closed. A brand-new row makes the TV ask once to show it (`requestChannelBrowsable`, app only, never background).
 - No WatchNext entry (that row is for things partway watched). Not device-tested: launchers differ (Google TV vs Android TV).
+
+## 3.141 Android TV side menu icons back to the centre (Sunny 2026-12-19)
+- Undoes 3.104 (icons at the top): the rail's tab column in Screens.kt is `align(Alignment.CenterStart)` again. Connections/Version stay at the bottom.
+- 3.141 also: Install update shows `Updater.opening` (spinner + "Opening installer…", reset when the app leaves the front, on a message, or after 20 s; Play flavor has a stub). Live TV top row is "Favourite channels"; `CategoryRow` puts the favourite heart first and takes `switchOn` (TvSwitch) for Group Categories. Settings `Action` rows bring themselves into view with 80dp of context around them when focused (guess at Sunny's "selector scrolls the toggles"; emulator pictures 11-settings-* in tv-focus.yml show it). Android only; Apple not mirrored.

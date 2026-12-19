@@ -10,6 +10,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONObject
 import java.io.File
 import java.net.HttpURLConnection
@@ -128,10 +129,22 @@ object Updater {
 
     /** The Install update button: one press, always carried through (see appScope). */
     fun installNow(context: Context) {
-        if (installing) return
+        if (installing || opening) return
         val app = context
-        appScope.launch { installLatest(app) }
+        opening = true
+        appScope.launch {
+            try {
+                installLatest(app)
+                // 3.141: until Android's installer comes up (this app leaves the front), it fails, or 20 s pass.
+                val said = message
+                withTimeoutOrNull(20_000) { while (inFront && message === said) delay(200) }
+            } finally { opening = false }
+        }
     }
+
+    /** 3.141: "Install update" was pressed and Android's installer hasn't come up yet: the buttons show a spinner. */
+    var opening by mutableStateOf(false)
+        private set
 
     /** "Install update" was pressed and the latest version is being fetched. */
     var installing by mutableStateOf(false)

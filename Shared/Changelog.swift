@@ -75,6 +75,12 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.142", date: "2026-12-19", time: "16:30", title: "Side menu centred, Install update feedback, Live TV tidy-up", changes: [
+            Change(text: "Android TV: the side menu's Sports, Live TV, Movies, TV Shows and Settings are back in the vertical centre of the left rail (Connections and Version stay at the bottom).", apps: android),
+            Change(text: "Install update: after you press it, the button shows a spinner and \"Opening installer…\" until Android's installer comes up (TV side menu, phone, and Settings).", apps: android),
+            Change(text: "Live TV: the top row is called \"Favourite channels\", favourite groups and categories show their heart at the front, and Group Categories is an on/off switch like Settings (also in Movies and TV Shows).", apps: android),
+            Change(text: "Settings: moving down through toggles brings each row into view with some of the rows around it, so the page scrolls along with the selector.", apps: android),
+        ]),
         Release(version: "3.141", date: "2026-12-19", time: "15:20", title: "New privacy policy address", changes: [
             Change(text: "The Google Play version's privacy policy link now points to tipofftv.ca/privacy.html. Nothing else changes.", apps: android),
         ]),
