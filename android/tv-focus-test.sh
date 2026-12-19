@@ -32,9 +32,10 @@ check() {   # check <name> <want regex> <got>
 adb shell am start -S -W -n "$APP/$ACTIVITY" --es shot epg-sports --ez many true >/dev/null
 sleep 40
 clearlog
-# The first press gives the window focus somewhere; walk into the channel list.
-key DPAD_DOWN 1.5
+# Opened this way the side menu has focus, on Live TV: Right goes into the page (categories), Right again into the channels.
 echo "start focus: $(focus)" | tee -a "$OUT/result.txt"
+key DPAD_RIGHT 2
+echo "after right: $(focus)" | tee -a "$OUT/result.txt"
 for i in 1 2 3; do
   f=$(focus)
   case "$f" in

@@ -74,10 +74,17 @@ class MainActivity : ComponentActivity() {
                         model.guidePath = st.lastGuidePath.split("|").filter { it.isNotEmpty() }
                         model.restoreChannelId = st.lastGuideChannel.toIntOrNull()
                         model.restoreEpg = true
+                        model.coverUntilReady()
                     }
                     "HOME" -> if (sameDay) {
                         decodeSelection(st.lastSelection)?.let { model.homeSelection = it; model.pickedSport = true }
-                        st.lastGameId.takeIf { it.isNotEmpty() }?.let { model.restoreLater(null, it) }
+                        val game = st.lastGameId.takeIf { it.isNotEmpty() }
+                        if (game != null) model.restoreLater(null, game)
+                        else {
+                            // 3.138: back on the games (or the sports list) you were on, side menu shut.
+                            model.restoreHome = st.lastHomeFocus.ifEmpty { "side" }
+                            model.coverUntilReady()
+                        }
                     }
                     "MOVIES", "SHOWS" -> {
                         val t = Tab.valueOf(st.lastTab)
@@ -86,6 +93,13 @@ class MainActivity : ComponentActivity() {
                     }
                 }
             }
+        }
+        // 3.138: a fresh start on Sports (a new sports day, or nothing saved) also lands in the page, on the sports list
+        // with Live selected, instead of the side menu popping open while the games load.
+        if (savedInstanceState == null && intent?.getStringExtra("shot") == null && model.tab == Tab.HOME &&
+            model.openGameId == null && model.pendingGameId == null && model.restoreHome == null && model.credentials != null) {
+            model.restoreHome = "side"
+            model.coverUntilReady()
         }
         // 3.63: keeps the guide fresh while the app is closed.
         GuideWorker.schedule(applicationContext)
@@ -337,6 +351,7 @@ class MainActivity : ComponentActivity() {
         model.settings.lastSelection = encodeSelection(model.homeSelection)
         model.settings.lastDayAndVersion = stamp()
         model.settings.lastGameId = if (model.tab == Tab.HOME) model.openGameId ?: "" else ""
+        model.settings.lastHomeFocus = model.homeFocus ?: ""
         model.settings.lastGuidePath = model.guidePath.joinToString("|")
         model.settings.lastGuideChannel = model.epgFocusedChannel?.toString() ?: ""
         model.onScreen = false

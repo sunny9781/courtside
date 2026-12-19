@@ -174,6 +174,8 @@ class Settings(context: Context) {
     var lastGuidePath by Words("lastGuidePath")
     var lastGuideChannel by Words("lastGuideChannel")
     var lastGameId by Words("lastGameId")
+    /** 3.138: where focus was on Sports: "game:<id>" or "side". */
+    var lastHomeFocus by Words("lastHomeFocus")
     var hiddenSports by Words("hiddenSports")
     var hiddenLeagues by Words("hiddenLeagues")
     var favoriteSports by Words("favoriteSports")

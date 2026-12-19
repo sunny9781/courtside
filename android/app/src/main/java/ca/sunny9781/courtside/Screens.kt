@@ -89,6 +89,12 @@ fun CourtsideApp(model: AppModel) {
             model.addingAccount -> LoginScreen(model, adding = true) { model.addingAccount = false }
             else -> Shell(model)
         }
+        // 3.138: reopening on Live TV or Sports, the app's plain background covers the screen until the selector is
+        // back on your channel or game (AppModel.startCover), so nothing half-built flashes up first.
+        if (model.startCover && model.credentials != null) Box(Modifier.fillMaxSize().zIndex(10f).background(Theme.bg).drawWithCache {
+            val brush = Theme.pageBrush(size)
+            onDrawBehind { drawRect(brush) }
+        })
     }
 }
 
@@ -334,6 +340,8 @@ fun Shell(model: AppModel) {
         Modifier.fillMaxSize().onPreviewKeyEvent { e ->
             // Holding select stopped the corner player: the rest of that press (it's still held) mustn't reach
             // whatever has focus now (it opened that channel's Favourites menu).
+            // 3.138: remote presses wait while the reopen cover is up (a few hundred ms, 4 s at most).
+            if (model.startCover) return@onPreviewKeyEvent true
             if (model.swallowSelect && e.nativeKeyEvent.keyCode in listOf(KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER,
                     KeyEvent.KEYCODE_NUMPAD_ENTER, KeyEvent.KEYCODE_BUTTON_A)) {
                 if (e.type == KeyEventType.KeyUp) model.swallowSelect = false
@@ -500,13 +508,15 @@ fun NavRail(model: AppModel) {
             open(tab)
             true
         }
-        .enterAt(blocked = { model.railLocked }) { tabs[model.tab] }
+        // 3.138: nor while the reopen cover is up: Android gives the first focusable thing focus as the app opens, and
+        // with the page still loading that was the side menu, which popped open (Sports stayed that way).
+        .enterAt(blocked = { model.railLocked || model.startCover }) { tabs[model.tab] }
         .padding(horizontal = 8.dp, vertical = Theme.margin)) {
       Column(Modifier.fillMaxWidth().align(Alignment.TopStart), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         for (tab in Tab.entries.filter { model.showsTab(it) }) {
             TvButton(onClick = { open(tab) }, selected = model.tab == tab,
                 onFocus = { focusedItem = tab },
-                modifier = Modifier.fillMaxWidth().focusProperties { canFocus = !model.railLocked }.tracked(tabs, tab)) { focused ->
+                modifier = Modifier.fillMaxWidth().focusProperties { canFocus = !model.railLocked && !model.startCover }.tracked(tabs, tab)) { focused ->
                 val color = if (focused) Theme.bg else if (model.tab == tab) Theme.accent else Theme.muted
                 val icon = when (tab) { Tab.HOME -> CourtIcon; Tab.EPG -> Icons.AutoMirrored.Filled.ListAlt; Tab.MOVIES -> Icons.Filled.Movie; Tab.SHOWS -> Icons.Filled.VideoLibrary; Tab.SETTINGS -> Icons.Filled.Tune }
                 if (open) Row(Modifier.fillMaxWidth().height(40.dp).padding(start = 10.dp), verticalAlignment = Alignment.CenterVertically,
@@ -543,7 +553,7 @@ fun NavRail(model: AppModel) {
             }
         }, onFocus = { focusedItem = "update" },
             background = if (ready != null || available != null) Theme.accent else Color.Transparent,
-            modifier = Modifier.fillMaxWidth().focusProperties { canFocus = !model.railLocked }) { focused ->
+            modifier = Modifier.fillMaxWidth().focusProperties { canFocus = !model.railLocked && !model.startCover }) { focused ->
             val color = if (focused) Theme.bg else if (ready != null || available != null) Theme.onAccent else Theme.muted
             val idle = Updater.downloading == null && !busy && ready == null && available == null && !Updater.checking
             // Open rail (3.55): the icon with what it does, or "Version" and the number when there's nothing new.
@@ -1042,6 +1052,32 @@ fun HomeScreen(model: AppModel) {
     LaunchedEffect(Unit) {
         model.focusMoves.collect { if (it == "side") side.focus(sideKey()) }
     }
+    // 3.138 (Sunny): reopened on Sports: focus goes straight back to the game you were on (the first game if it's gone),
+    // or to the sports list, as soon as they're on screen; then the reopen cover comes off.
+    LaunchedEffect(model.restoreHome) {
+        val want = model.restoreHome ?: return@LaunchedEffect
+        val until = System.currentTimeMillis() + AppModel.COVER_MS
+        var gamesSeenAt = 0L
+        while (System.currentTimeMillis() < until) {
+            androidx.compose.runtime.withFrameNanos { }
+            val key = when {
+                !want.startsWith("game:") -> null
+                want in pane.live -> want
+                // Not there (finished and dropped, or further down): the first game, once the list has settled.
+                firstGame != null -> {
+                    if (gamesSeenAt == 0L) gamesSeenAt = System.currentTimeMillis()
+                    if (System.currentTimeMillis() - gamesSeenAt > 600) "game:$firstGame" else continue
+                }
+                model.loading || model.games.isEmpty() -> continue
+                else -> null   // no games today: the sports list
+            }
+            if (key != null) { if (pane.focus(key)) { androidx.compose.runtime.withFrameNanos { }; if (model.homeFocus == key) break } }
+            else if (model.orderedSports().isNotEmpty() && side.focus(sideKey())) { androidx.compose.runtime.withFrameNanos { }; if (model.sideFocused) break }
+        }
+        model.restoreHome = null
+        androidx.compose.runtime.withFrameNanos { }
+        model.ready()
+    }
     // Back from a game: focus goes to its card.
     LaunchedEffect(Unit) {
         val id = model.returnToGame ?: return@LaunchedEffect
@@ -1057,13 +1093,13 @@ fun HomeScreen(model: AppModel) {
     Row(Modifier.fillMaxSize().padding(end = Theme.margin)
         .enterAt { firstGame?.let { "game:$it" }?.takeIf { it in pane.live }?.let { pane[it] } ?: side[sideKey()] }) {
         Row(Modifier.width(Theme.playerWidth).padding(bottom = topInset(model)).leftPanel(model)
-            .onFocusChanged { model.sideFocused = it.hasFocus }
+            .onFocusChanged { model.sideFocused = it.hasFocus; if (it.hasFocus) model.homeFocus = "side" }
             .enterAt { side[sideKey()] }) {
             SportList(model, side, compact = false,
                 modifier = Modifier.weight(1f).enterAt { side[sideKey()] })
         }
         Spacer(Modifier.width(16.dp))
-        GamesPane(model, pane, onOpen = { lastGame = it; model.openGame(it) }, onFocusGame = { lastGame = it },
+        GamesPane(model, pane, onOpen = { lastGame = it; model.openGame(it) }, onFocusGame = { lastGame = it; model.homeFocus = "game:$it" },
             onFirst = { firstGame = it },
             modifier = Modifier.weight(1f).enterAt { pane["game:$lastGame"] })
     }
