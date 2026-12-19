@@ -170,6 +170,8 @@ class Settings(context: Context) {
     var lastTab by Words("lastTab")
     var lastSelection by Words("lastSelection")
     var lastDayAndVersion by Words("lastDayAndVersion")
+    /** 3.136: the Live TV channel you were on when the app closed. */
+    var lastGuideChannel by Words("lastGuideChannel")
     var hiddenSports by Words("hiddenSports")
     var hiddenLeagues by Words("hiddenLeagues")
     var favoriteSports by Words("favoriteSports")

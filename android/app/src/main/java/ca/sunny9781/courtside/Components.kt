@@ -334,8 +334,20 @@ class FocusTargets {
      * channel, game or film ever shown. The item's own requester is put back as it rejoins (it may rejoin without being
      * composed again).
      */
-    internal fun attached(key: Any, requester: FocusRequester) { requesters[key] = requester; live.add(key) }
-    internal fun detached(key: Any) { live.remove(key); requesters.remove(key) }
+    internal fun attached(key: Any, requester: FocusRequester) {
+        requesters[key] = requester; live.add(key); attachedCount[key] = (attachedCount[key] ?: 0) + 1
+    }
+    /**
+     * 3.136: counted, because a list can show an item again before the old copy of it has left (a recycled row): the
+     * old copy leaving used to make the item that's on screen unreachable, so moves to it (the EPG's wrap from the last
+     * channel to the first) silently did nothing.
+     */
+    internal fun detached(key: Any) {
+        val n = (attachedCount[key] ?: 1) - 1
+        if (n > 0) { attachedCount[key] = n; return }
+        attachedCount.remove(key); live.remove(key); requesters.remove(key)
+    }
+    private val attachedCount = HashMap<Any, Int>()
 
     /** The item's requester if it's on screen, otherwise the normal "nearest item" behaviour. */
     operator fun get(key: Any?): FocusRequester =

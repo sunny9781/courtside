@@ -238,6 +238,13 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
     var tab by mutableStateOf(Tab.HOME)
+    /**
+     * 3.136 (Sunny): reopened on Live TV, the channel to land on (0 = the first) once the channels are in; the rail is
+     * kept shut meanwhile, so it doesn't open with nothing else on screen to hold focus.
+     */
+    var resumeGuide: Int? = null
+    /** The channel last focused on Live TV, saved when the app closes. */
+    var guideChannel: Int? = null
     /** Focus is on Home / EPG / Settings: the player's video can't take focus then, so down lands on the page. */
     var tabsFocused by mutableStateOf(false)
     /**
@@ -1220,8 +1227,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         val rawChans = rawChannels
         // All of it off the main thread: tens of thousands of channels on a big provider (slow on a Fire TV Stick).
         class Filtered(val cats: List<ChannelCategory>, val tree: List<CategoryGrouping.Node>, val list: List<Channel>,
-            val byCat: Map<String, List<Channel>>, val byId: Map<Int, Channel>, val indexed: List<Matcher.Indexed>,
-            val tables: Matcher.Tables)
+            val byCat: Map<String, List<Channel>>, val byId: Map<Int, Channel>)
         val f = withContext(Dispatchers.Default) {
             val cats = rawCats.filter { it.id !in hiddenCats && !(noAdult && Adult.matches(it.name)) }
             val kept = cats.map { it.id }.toSet()
@@ -1229,17 +1235,20 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             // Hidden groups ("__node:" ids) leave the tree; their categories stay wherever else they're listed.
             fun prune(nodes: List<CategoryGrouping.Node>): List<CategoryGrouping.Node> =
                 nodes.filter { it.id !in hiddenCats }.map { if (it.isGroup) it.copy(children = prune(it.children)) else it }
-            val idx = list.map { Matcher.Indexed(it) }
-            Filtered(cats, prune(CategoryGrouping.build(cats)), list, list.groupBy { it.categoryId }, list.associateBy { it.id },
-                idx, Matcher.tables(idx))
+            Filtered(cats, prune(CategoryGrouping.build(cats)), list, list.groupBy { it.categoryId }, list.associateBy { it.id })
         }
         categories = f.cats
         categoryTree = f.tree
         channels = f.list
         channelsByCategory = f.byCat
         channelById = f.byId
-        indexed = f.indexed
-        matchTables = f.tables
+        // 3.136 (Sunny): the matcher's lookups are built after the channels are on screen (they took a few seconds on
+        // a big list, and Live TV said "Refreshing EPG…" meanwhile). Both are swapped in together, so a match never
+        // mixes the old and the new; this still returns only once they're in.
+        val list = f.list
+        val (idx, tables) = withContext(Dispatchers.Default) { list.map { Matcher.Indexed(it) }.let { it to Matcher.tables(it) } }
+        indexed = idx
+        matchTables = tables
     }
 
     /** Settings › Adult content: live lists and Movies & Shows both follow it. */

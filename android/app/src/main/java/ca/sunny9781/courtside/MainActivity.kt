@@ -60,7 +60,12 @@ class MainActivity : ComponentActivity() {
                 val saved = st.lastSettingsSection
                 if (saved.isNotEmpty()) { model.settingsSection = saved; model.tab = Tab.SETTINGS }
                 else when (st.lastTab) {
-                    "EPG" -> model.tab = Tab.EPG
+                    "EPG" -> {
+                        model.tab = Tab.EPG
+                        // 3.136 (Sunny): back on the channel you were on, not the menu.
+                        model.resumeGuide = st.lastGuideChannel.toIntOrNull() ?: 0
+                        model.lockRail(8000)
+                    }
                     "HOME" -> decodeSelection(st.lastSelection)?.let { model.homeSelection = it; model.pickedSport = true }
                 }
             }
@@ -311,6 +316,7 @@ class MainActivity : ComponentActivity() {
         super.onStop()
         model.settings.lastSettingsSection = if (model.tab == Tab.SETTINGS) model.settingsSection else ""
         model.settings.lastTab = model.tab.name
+        model.settings.lastGuideChannel = model.guideChannel?.toString() ?: ""
         model.settings.lastSelection = encodeSelection(model.homeSelection)
         model.settings.lastDayAndVersion = stamp()
         model.onScreen = false

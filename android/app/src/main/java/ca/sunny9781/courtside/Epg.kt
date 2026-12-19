@@ -47,7 +47,8 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
     val s = model.settings
     if (model.channels.isEmpty()) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Label(if (model.loading || model.guideLoading) "Refreshing EPG…" else (model.error ?: "No channels yet."), size = 15.sp, color = Theme.muted)
+            // 3.136: reading the saved channels (or downloading them) isn't the EPG refreshing.
+            Label(if (model.loading) "Loading channels…" else if (model.guideLoading) "Refreshing EPG…" else (model.error ?: "No channels yet."), size = 15.sp, color = Theme.muted)
         }
         return
     }
@@ -88,6 +89,10 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
     // Scrubbed later (2.91), in half hours: Right on a channel moves the guide on, Left (or Back) moves it back.
     var shift by remember { mutableIntStateOf(0) }
     val start = Guide.windowStart(now) + shift * Guide.STEP
+    // 3.136 (Sunny): Right and Left move from programme to programme on the channel you're on (the guide only scrolls
+    // when the one you move to is off the edge). The time of the chosen programme stays as you go up and down, so the
+    // ring sits on whatever is on then; null = what's on now.
+    var pickAt by remember { mutableStateOf<Long?>(null) }
     var filterFocused by remember { mutableStateOf(false) }
     var lastRow by remember { mutableStateOf<String?>(null) }
     var pathMoves by remember { mutableIntStateOf(0) }
@@ -144,7 +149,7 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
         if (selected?.id == FAVORITES) favList
         else (selected?.categories ?: emptyList()).flatMap { model.channelsByCategory[it.id] ?: emptyList() }.distinctBy { it.id }
     }
-    LaunchedEffect(selected?.id, searching) { shift = 0 }
+    LaunchedEffect(selected?.id, searching) { shift = 0; pickAt = null }
     // 3.63: channels in this category with nothing on now get their next programmes from the provider.
     LaunchedEffect(channels, model.guide, shown) {
         if (!shown) return@LaunchedEffect
@@ -280,7 +285,7 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
     // Back in the categories: out of the group you're in. From the channels, Back goes to the categories first.
     BackHandler(enabled = shown && model.guidePath.isNotEmpty() && model.nowPlaying == null && model.sideFocused) { up() }
     // Back on a scrubbed guide: back to now first, staying on the channel.
-    BackHandler(enabled = shown && shift > 0 && model.nowPlaying == null && !model.sideFocused) { shift = 0 }
+    BackHandler(enabled = shown && (shift > 0 || pickAt != null) && model.nowPlaying == null && !model.sideFocused) { shift = 0; pickAt = null }
     // A typed filter goes first (composed after the one above, so it wins): Back clears it, then works as before.
     BackHandler(enabled = shown && search.isNotEmpty() && model.nowPlaying == null && model.sideFocused) { clearFilter() }
     val sideTarget by rememberUpdatedState(listOf("cat:$categoryTarget", "cat:${level.firstOrNull()?.let { key(it) }}"))
@@ -337,6 +342,26 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
                 rows.focus(k)
             }
         }
+    }
+
+    // 3.136 (Sunny): reopened on Live TV: straight onto the channel you were on, in the channel list.
+    LaunchedEffect(shown) {
+        val id = model.resumeGuide ?: return@LaunchedEffect
+        if (!shown) return@LaunchedEffect
+        model.resumeGuide = null
+        val index = channels.indexOfFirst { it.id == id }.coerceAtLeast(0)
+        val target = channels.getOrNull(index)?.id
+        if (target == null || searching) { model.unlockRail(); return@LaunchedEffect }
+        val key = "c:$target"
+        var steady = 0
+        for (i in 0 until 60) {
+            if (key !in rows.live) listState.scrollToItem((index - 2).coerceAtLeast(0))
+            androidx.compose.runtime.withFrameNanos { }
+            if (focusedChannel == target && lastRow == key) { if (++steady >= 4) break; continue }
+            steady = 0
+            rows.focus(key)
+        }
+        model.unlockRail()
     }
 
     val playing = model.pinned?.channel
@@ -461,23 +486,47 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
                 }
             }
         }
+        // Right (+1) / Left (-1) on a channel: the next or previous programme. False when there is none to go back to
+        // (Left on what's on now), so Left goes on to the categories as before.
+        fun stepProgramme(dir: Int): Boolean {
+            val ch = focusedChannel?.let { model.channelById[it] }
+            val list = ch?.let { model.guide[it.epgId] }.orEmpty().sortedBy { it.start }
+            val at = maxOf(pickAt ?: now, now, start)
+            val cur = list.indexOfFirst { it.start <= at && it.end > at }
+            val shown = if (searching) hits.flatMap { it.channels } else channels
+            val most = ((Guide.latestStart(model, shown, now) - Guide.windowStart(now)) / Guide.STEP).toInt()
+            if (dir > 0) {
+                val next = if (cur >= 0) list.getOrNull(cur + 1) else list.firstOrNull { it.start > at }
+                if (next == null) return true
+                pickAt = next.start
+                // Scroll on only if it starts in the last half hour of the guide (or past it).
+                while (shift < most && next.start >= Guide.windowStart(now) + shift * Guide.STEP + Guide.SPAN - Guide.STEP) shift++
+                return true
+            }
+            if (pickAt == null && shift == 0) return false
+            val prev = (if (cur >= 0) list.getOrNull(cur - 1) else list.lastOrNull { it.end <= at })
+            if (prev == null || prev.start <= now) {
+                // Back to what's on now.
+                pickAt = null; shift = 0
+                return true
+            }
+            pickAt = prev.start
+            while (shift > 0 && prev.start < Guide.windowStart(now) + shift * Guide.STEP) shift--
+            return true
+        }
         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f).fillMaxHeight().padding(bottom = bottomGap).clipToBounds()) {
             val timelineWidth = (maxWidth - Guide.channelWidth - 4.dp).coerceAtLeast(1.dp)
             Column(Modifier.fillMaxSize().padding(top = 11.dp)) {
                 // 3.93: Keep the time bar fixed at the top while channels scroll underneath.
-                GuideHeader("", start, now, scrubbed = shift > 0)
+                GuideHeader("", start, now, scrubbed = shift > 0 || pickAt != null)
                 LazyColumn(Modifier.weight(1f).fillMaxWidth().enterAt { rows[lastRow] }.onPreviewKeyEvent { e ->
                     if (e.type != androidx.compose.ui.input.key.KeyEventType.KeyDown) return@onPreviewKeyEvent false
                     // Scrubbing (2.91): half an hour a press, held keys repeat. Only the shift changes, so the rows on
                     // screen just move their programmes along (no new list, no focus change).
+                    // 3.136 (Sunny): by programme, not by half hour (see pickAt).
                     when (e.key.nativeKeyCode) {
-                        android.view.KeyEvent.KEYCODE_DPAD_RIGHT -> {
-                            val shown = if (searching) hits.flatMap { it.channels } else channels
-                            val most = ((Guide.latestStart(model, shown, now) - Guide.windowStart(now)) / Guide.STEP).toInt()
-                            if (shift < most) shift++
-                            return@onPreviewKeyEvent true
-                        }
-                        android.view.KeyEvent.KEYCODE_DPAD_LEFT -> if (shift > 0) { shift--; return@onPreviewKeyEvent true }
+                        android.view.KeyEvent.KEYCODE_DPAD_RIGHT -> { stepProgramme(1); return@onPreviewKeyEvent true }
+                        android.view.KeyEvent.KEYCODE_DPAD_LEFT -> if (stepProgramme(-1)) return@onPreviewKeyEvent true
                     }
                     if (searching || channels.size < 2) return@onPreviewKeyEvent false
                     when {
@@ -502,15 +551,15 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
                             }
                             if (open) items(hit.channels, key = { "h:${hit.id}:${it.id}" }, contentType = { "channel" }) { ch ->
                                 val k = "h:${hit.id}:${ch.id}"
-                                GuideRow(model, ch, ch.id == playing?.id, start, now, timelineWidth, Modifier.tracked(rows, k), onLongClick = { holdChannel(ch) },
+                                GuideRow(model, ch, ch.id == playing?.id, start, now, timelineWidth, Modifier.tracked(rows, k), onLongClick = { holdChannel(ch) }, ringAt = pickAt,
                                     onFocus = { focusedChannel = ch.id; lastRow = k }) { click(ch, hit.channels) }
                             }
                         }
                     } else {
                         items(channels, key = { "c:${it.id}" }, contentType = { "channel" }) { ch ->
                             val k = "c:${ch.id}"
-                            GuideRow(model, ch, ch.id == playing?.id, start, now, timelineWidth, Modifier.tracked(rows, k), onLongClick = { holdChannel(ch) },
-                                onFocus = { focusedChannel = ch.id; lastRow = k }) { click(ch, channels) }
+                            GuideRow(model, ch, ch.id == playing?.id, start, now, timelineWidth, Modifier.tracked(rows, k), onLongClick = { holdChannel(ch) }, ringAt = pickAt,
+                                onFocus = { focusedChannel = ch.id; lastRow = k; model.guideChannel = ch.id }) { click(ch, channels) }
                         }
                     }
                 }
@@ -946,6 +995,7 @@ internal fun GuideRow(model: AppModel, channel: Channel, playing: Boolean, start
                       tags: String? = null, isGame: ((Programme) -> Boolean)? = null,
                       channelWidth: androidx.compose.ui.unit.Dp = Guide.channelWidth, chipsWidth: androidx.compose.ui.unit.Dp = Guide.chipsWidth,
                       columns: Boolean = false, compactColumns: Boolean = false,
+                      ringAt: Long? = null,
                       onFocus: () -> Unit, onClick: () -> Unit) {
     // 3.97 (game screen mini guide): tags = the stream's quality, shown with its other measured tags under the name;
     // isGame = which programmes are this game: the rest are dulled and marked "not this game".
@@ -1002,7 +1052,8 @@ internal fun GuideRow(model: AppModel, channel: Channel, playing: Boolean, start
             // The programmes, by time (3.66: plain Box using parent-measured timelineWidth instead of per-row BoxWithConstraints).
             Box(Modifier.weight(1f).fillMaxHeight().clipToBounds()) {
                 // The programme on at the left edge when scrubbed later, else what's on now: the one lit on focus.
-                val at = maxOf(now, start)
+                // 3.136: or the programme you moved to with Right / Left (ringAt).
+                val at = maxOf(ringAt ?: now, now, start)
                 if (programmes.isEmpty()) {
                     Box(Modifier.fillMaxSize().background(Theme.card, shape).padding(horizontal = 8.dp), contentAlignment = Alignment.CenterStart) {
                         Label("No guide information", size = 10.sp, color = Theme.muted)
