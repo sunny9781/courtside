@@ -3,6 +3,13 @@
 Look things up here by searching for the feature you touch (it is long; don't read it all). Keep sections current.
 Workflow since 2026-12-19: checks run on every branch push; merge with `scripts/merge-main.sh` (see docs/DECISIONS.md).
 
+## 3.130 Back-end fixes, batch 2 (Apple, Sunny 2026-12-19)
+- `updateScores` tracks `scoresDay`: on a new sports day it asks every league and drops the old day's games (before, leagues
+  whose games had all finished were never asked again; mostly seen on the Mac, which doesn't refresh on coming back).
+- `refresh()` reads today's ScheduleCache alongside channels.json, before the saved guide, so the first match has games.
+- `applyFilters` does the filtering, category tree and lookup tables in a detached task (`isAdult` is nonisolated).
+- Apple TV / iPhone call `model.cameBack()` on becoming active: a full refresh only if the last is over 60 s old.
+
 ## 3.129 Back-end fixes, batch 1 (from the 3.128 back-end review, Sunny 2026-12-19)
 - Android `refreshAccount` skips Stalker portals (as Apple's `noConnectionCount`): `Stalker.login` starts a fresh session,
   and a new handshake token can end the one the playing stream uses.
