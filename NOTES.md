@@ -30,6 +30,12 @@ Opening a game puts focus on the first feed row (4K fine). Android used the corn
   same y as the left list's first row. Not device-tested. Android TV's rail is STILL at the top (3.104) and its 3.111 header
   alignment is built around that icon; not changed, ask Sunny before moving it.
 
+## 3.120 TV game screen: no time scrubbing, no top gap (Sunny 2026-12-18)
+- Reverses the TV part of 3.97: Apple TV `TVGameView` and Android TV game screen no longer move the mini guide's time on
+  left/right (no `shift`); only up/down through categories and feeds. Phones/Mac unchanged.
+- Apple TV: the Home NavigationStack and the game destination now ignore the top safe area too (`[.horizontal, .top]`),
+  fixing the gap above Sports and the game screen. Not device-tested. Android already lined up (3.105).
+
 ## 3.119 Stats for nerds columns on Apple apps (Sunny 2026-12-18)
 - Port of Android 3.116. `Shared/FeedColumns.swift`: `FeedColumnsHeader` (in the time bar) + `FeedColumnsRow` (end of each
   game-screen feed row), specs `FeedColumns.tv / mac / tablet / phone`. Setting `Prefs.feedStats` (default ON); toggles

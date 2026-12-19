@@ -36,6 +36,7 @@ number (#13 shipped as 3.56, #12 as 3.54 + 3.55, #14 as 3.58, #18 as 3.64).
 
 ## Releases
 
+- **3.120** · 2026-12-18 · tv, android · TV game screen: no time scrubbing (left/right) any more; Apple TV Sports + game screen top gap removed
 - **3.119** · 2026-12-18 · mac, tv, ios · Stats for nerds columns (RES, MBPS, FPS, HDR, AUDIO) on game-screen feed rows, like Android 3.116
 - **3.118** · 2026-12-18 · mac, tv, ios, android · Hide scores switch (Settings › Hidden): scores dropped on arrival, never kept or saved; Clutch Alert without the score
 - **3.117** · 2026-12-18 · tv, android · Game screen starts on the top feed (4K or not), not the corner stream or first non-4K

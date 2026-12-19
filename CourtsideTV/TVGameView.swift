@@ -14,8 +14,6 @@ struct TVGameView: View {
     @State private var pendingCategory: Task<Void, Never>?
     @State private var waitingCategory: String?
     @FocusState private var focusedStream: Int?
-    /// 3.97: how far the mini guide is scrubbed past its start, in half hours (right +1, left -1, Back = 0).
-    @State private var shift = 0
     /// The rows' full width (measured once); the timeline gets what the channel and the end columns leave.
     @State private var rowsWidth: CGFloat = 1600
     @AppStorage(Prefs.feedStats) private var feedStats = true
@@ -81,8 +79,6 @@ struct TVGameView: View {
                     .onMoveCommand { if $0 == .left, !nav.homePath.isEmpty { nav.lockRail(); nav.homePath.removeLast() } }
                     .frame(width: TVLayout.sidebar)
                     .padding(.bottom, model.pinned != nil && !model.backdropSession ? TVLayout.playerWidth * 9 / 16 + TVLayout.margin : TVLayout.margin)
-                    // While the guide is scrubbed, left on a stream moves it back instead of jumping to the categories.
-                    .disabled(shift > 0)
                     .focusSection()
                 channelList(game)
                     .focusSection()
@@ -131,8 +127,6 @@ struct TVGameView: View {
             }
         }
         .onExitCommand {
-            // Back on a scrubbed guide: back to its start first.
-            if shift > 0 { shift = 0; return }
             if !nav.homePath.isEmpty { nav.lockRail(); nav.homePath.removeLast() }
         }
         // Back from full screen: focus goes back to the stream you were watching.
@@ -180,11 +174,11 @@ struct TVGameView: View {
         return TimelineView(QuietSchedule(paused: model.behindFullScreen)) { context in
             let now = context.date
             let base = GameGuide.windowStart(game, now: now)
-            let start = base.addingTimeInterval(Double(shift) * GameGuide.step)
+            let start = base
             let key = GameGuide.key(game, streams: allStreams, guide: model.guide, start: base)
             VStack(alignment: .leading, spacing: 6) {
                 TVGuideHeader(title: game.start.map { "Tip-off \(TVGuide.time($0))" } ?? "", start: start, now: now,
-                              scrubbed: shift > 0, tipOff: game.start,
+                              scrubbed: false, tipOff: game.start,
                               trailing: endWidth + TVGuide.gap, leading: TVGuideRow.barWidth,
                               columns: feedStats ? FeedColumns.tv : nil)
                     .padding(.top, 10)
@@ -240,15 +234,6 @@ struct TVGameView: View {
                 .contentMargins(.bottom, model.pinned != nil ? TVLayout.barHeight + TVLayout.margin : TVLayout.margin, for: .scrollContent)
                 .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { rowsWidth = $0 }
             }
-            // Right moves the guide on half an hour (nothing is focusable to the right), left back (2.91, like Live TV).
-            .onMoveCommand { direction in
-                if direction == .right, focusedStream != nil {
-                    if shift < GameGuide.maxShift(list.map(\.channel), guide: model.guide, base: base) { shift += 1 }
-                } else if direction == .left, shift > 0 {
-                    shift -= 1
-                }
-            }
         }
-        .onChange(of: selected) { shift = 0 }
     }
 }

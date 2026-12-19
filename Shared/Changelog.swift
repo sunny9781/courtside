@@ -75,6 +75,10 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.120", date: "2026-12-18", time: "21:10", title: "Game screen: no time scrolling, no gap at the top", changes: [
+            Change(text: "TV game screens: left and right no longer scroll the time scale above the feeds. Up and down move through the feed categories and the channels.", apps: tvAndroid),
+            Change(text: "Apple TV: Sports and the game screen no longer waste space at the top; they start at the same height as Live TV and Settings.", apps: tv),
+        ]),
         Release(version: "3.119", date: "2026-12-18", time: "20:50", title: "Stats for nerds columns on game screens", changes: [
             Change(text: "Game screens: every feed row now ends in plain columns, RES, MBPS, FPS, HDR and AUDIO, lined up under their names in the time bar. They replace the small tags (turn off Stats for nerds on game screens in Settings to get the tags back).", apps: all),
             Change(text: "Only real numbers: the playing feed's Mbps is live (orange). Other feeds show what they really played at the last time you watched them for 30 seconds or more on this device. Feeds never played show only the resolution their name says, in grey, and a dash elsewhere. Nothing is tested in the background.", apps: all),

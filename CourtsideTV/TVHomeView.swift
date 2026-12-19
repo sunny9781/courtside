@@ -26,12 +26,13 @@ struct TVHomeView: View {
             // Starts right beside the rail, in line with the now-playing bar and the player under it.
             .padding(.trailing, TVLayout.margin)
             // The navigation container adds wide side margins of its own; use the full width instead.
-            .ignoresSafeArea(.container, edges: .horizontal)
+            // 3.120: the stack's hidden bar still left a gap at the top; Live TV and Settings have none.
+            .ignoresSafeArea(.container, edges: [.horizontal, .top])
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: String.self) { gameID in
                 TVGameView(gameID: gameID)
                     .toolbar(.hidden, for: .navigationBar)
-                    .ignoresSafeArea(.container, edges: .horizontal)
+                    .ignoresSafeArea(.container, edges: [.horizontal, .top])
             }
         }
     }
