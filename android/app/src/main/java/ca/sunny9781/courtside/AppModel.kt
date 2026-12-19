@@ -679,6 +679,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     private val quietForUpdate: Boolean get() = nowPlaying == null && !multiview && VodNow.pauseAndSave == null
 
     private var accountJob: kotlinx.coroutines.Job? = null
+    /** When the connection count was last asked for (3.129: every 5 minutes while playing, not every minute). */
+    private var lastAccountCheck = 0L
 
     /** The provider's own connection count, fetched again (it's only right once the provider has noticed a change). */
     /** Full screen on one stream (not multiview): the app stays quiet behind the player (2.67). */
@@ -701,10 +703,12 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     fun refreshAccount() {
         // M3U playlists (2.96) have no account details or connection count to ask for.
-        val creds = credentials?.takeUnless { it.isM3U } ?: return
+        // 3.129: nor do Stalker portals, and signing in to one again hands out a new token, which on many portals ends
+        // the one the playing stream uses (as on Apple, which never asked).
+        val creds = credentials?.takeUnless { it.isM3U || it.isStalker } ?: return
+        lastAccountCheck = System.currentTimeMillis()
         viewModelScope.launch {
             runCatching { account = XtreamClient(creds).login() }
-            if (creds.isStalker) return@launch
             account?.let { ConnLog.add("Provider says ${it.activeConnections ?: "?"}/${it.maxConnections ?: "?"} in use") }
         }
     }
@@ -971,8 +975,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 if (settings.hideScores && System.currentTimeMillis() - lastScores < 290_000) { clutchScores(); continue }
                 if (!busy && System.currentTimeMillis() - lastScores < 290_000) continue
                 lastScores = System.currentTimeMillis(); runCatching { loadScores() }
-                // While something plays, the connection count is checked each minute too.
-                if (pinned != null || nowPlaying != null) refreshAccount()
+                // While something plays, the connection count is checked every 5 minutes too (3.129: was every
+                // minute, a full login each time); 20 seconds after each switch it's checked anyway (checkAccountSoon).
+                if ((pinned != null || nowPlaying != null) && System.currentTimeMillis() - lastAccountCheck > 290_000) refreshAccount()
             }
         }
     }

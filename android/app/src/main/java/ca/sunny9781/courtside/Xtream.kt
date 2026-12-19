@@ -334,7 +334,13 @@ class XtreamClient(private val creds: Credentials) {
                     }
                     event = parser.next()
                 }
+            } catch (e: java.io.IOException) {
+                // 3.129: the download broke off (network blip, provider cut it short, or it was stopped). What came in so
+                // far used to be kept as the whole guide, ETag and all, so the channels after the break had no guide
+                // for hours. Now it's a failed download: the old guide stays and it's tried again later.
+                throw e
             } catch (e: Exception) {
+                // A file that's broken part way through (bad XML from the provider) is the same every time: keep what reads.
                 if (result.isEmpty()) throw XtreamException("The provider's guide file couldn't be read.")
             }
             return result.mapValues { (_, v) -> v.sortedBy { it.start } }
