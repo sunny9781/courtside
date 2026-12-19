@@ -75,6 +75,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.141", date: "2026-12-19", time: "16:00", title: "Side menu back in the centre", changes: [
+            Change(text: "Android TV: the side menu's Sports, Live TV, Movies, TV Shows and Settings are back in the vertical centre of the left rail (the Connections and Version buttons stay at the bottom).", apps: android),
+        ]),
         Release(version: "3.140", date: "2026-12-19", time: "15:50", title: "Live TV wrap fixed for good, instant reopen", changes: [
             Change(text: "Live TV: Up on the first channel goes to the last and Down on the last goes to the first, every time, with the selector on that channel. The cause was found: after scrolling, the app was trying to focus a channel row with an out-of-date handle, so the jump silently failed.", apps: android),
             Change(text: "Live TV: Right from a category goes to that category's top channel.", apps: android),

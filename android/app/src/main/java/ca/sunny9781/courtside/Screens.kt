@@ -512,7 +512,7 @@ fun NavRail(model: AppModel) {
         // with the page still loading that was the side menu, which popped open (Sports stayed that way).
         .enterAt(blocked = { model.railLocked || model.startCover }) { tabs[model.tab] }
         .padding(horizontal = 8.dp, vertical = Theme.margin)) {
-      Column(Modifier.fillMaxWidth().align(Alignment.TopStart), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+      Column(Modifier.fillMaxWidth().align(Alignment.CenterStart), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         for (tab in Tab.entries.filter { model.showsTab(it) }) {
             TvButton(onClick = { open(tab) }, selected = model.tab == tab,
                 onFocus = { focusedItem = tab },
