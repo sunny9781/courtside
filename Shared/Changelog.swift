@@ -75,6 +75,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.128", date: "2026-12-19", time: "09:40", title: "iPhone mini player keeps heavy streams going", changes: [
+            Change(text: "On iPhone and iPad, a 4K 50 fps channel no longer stops when you swipe from full screen down to the mini player: the player picks the picture up again in its new place.", apps: ios),
+        ]),
         Release(version: "3.127", date: "2026-12-19", time: "09:10", title: "Free test channels", changes: [
             Change(text: "Free test channels for testing: sign in with free / free / free as server, username and password. It loads iptv-org's public sports channel list (about 500 channels) as a normal playlist account. Nothing is hosted by us, and some links may be dead. The demo login is unchanged.", apps: android),
         ]),
