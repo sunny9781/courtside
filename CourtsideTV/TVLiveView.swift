@@ -331,10 +331,10 @@ struct TVLiveView: View {
                                     Spacer(minLength: 8)
                                     Text("\(node.categories.count)")
                                         .font(.system(size: 19))
-                                        .opacity(0.55)
+                                        .opacity(0.8)
                                     Image(systemName: "chevron.right")
                                         .font(.system(size: 18, weight: .semibold))
-                                        .opacity(0.6)
+                                        .opacity(0.8)
                                 }
                             }
                             .buttonStyle(TVRowButtonStyle(selected: currentID == "g:" + node.id))
@@ -406,7 +406,7 @@ struct TVLiveView: View {
                 Spacer(minLength: 8)
                 Text("\(count ?? channelCount(entry.categories))")
                     .font(.system(size: 19))
-                    .opacity(0.55)
+                    .opacity(0.8)
             }
         }
         .buttonStyle(TVRowButtonStyle(selected: entry.id == currentID))
@@ -527,11 +527,11 @@ struct TVLiveView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(hit.category.name).font(.system(size: 24, weight: .bold)).lineLimit(1)
                         if !hit.path.isEmpty {
-                            Text(hit.path).font(.system(size: 18)).opacity(0.6).lineLimit(1)
+                            Text(hit.path).font(.system(size: 18)).opacity(0.8).lineLimit(1)
                         }
                     }
                     Spacer()
-                    Text("\(hit.channels.count)").font(.system(size: 20)).opacity(0.6)
+                    Text("\(hit.channels.count)").font(.system(size: 20)).opacity(0.8)
                 }
             }
             .buttonStyle(TVRowButtonStyle())
@@ -913,13 +913,21 @@ struct TVGuideHeader: View {
                             .frame(width: start.addingTimeInterval(TVGuide.span).timeIntervalSince(from) * perSecond, height: 30)
                             .offset(x: from.timeIntervalSince(start) * perSecond, y: -2)
                     }
+                    // 3.124 (Sunny): a half-hour label the "now" pill would touch is left out, so they never overlap.
+                    let nowX = now.timeIntervalSince(start) * perSecond
+                    let showNow = now >= start && now <= start.addingTimeInterval(TVGuide.span)
                     ForEach(0..<5, id: \.self) { i in
                         let t = start.addingTimeInterval(Double(i) * 1800)
+                        let x = CGFloat(i) * 1800 * perSecond
+                        // On a narrow guide (the game screen with Stats for nerds) only every other half hour.
+                        let every = 1800 * perSecond < 100 ? 2 : 1
+                        let covered = (showNow && x < nowX + 50 + 14 && x + 88 > nowX - 28 - 14) || i % every != 0
                         Text(i == 0 && otherDay ? "\(t.formatted(.dateTime.weekday(.abbreviated))) \(TVGuide.time(t))" : TVGuide.time(t))
                             .font(.system(size: 19, weight: i == 0 && otherDay ? .bold : .medium))
                             .foregroundStyle(Theme.muted)
                             .fixedSize()
-                            .offset(x: CGFloat(i) * 1800 * perSecond)
+                            .offset(x: x)
+                            .opacity(covered ? 0 : 1)
                     }
                     if now >= start && now <= start.addingTimeInterval(TVGuide.span) {
                         Text(now.formatted(date: .omitted, time: .shortened).replacingOccurrences(of: " AM", with: "")
@@ -1002,15 +1010,17 @@ struct TVGuideRow: View, Equatable {
                 } else if dense {
                     denseCell(programmes: programmes, height: TVGuide.rowHeight)
                 } else {
-                    ForEach(programmes, id: \.self) { p in
-                        cell(p, perSecond: perSecond, height: TVGuide.rowHeight)
-                    }
-                    // The current time, when it's in view (not once scrubbed later, 2.91).
+                    // The current time, when it's in view (not once scrubbed later, 2.91). 3.124 (Sunny): drawn behind
+                    // the programmes, so it shows in the gaps but never cuts through a title; the live programme shows
+                    // how far it has got with a bar along its bottom instead.
                     if now >= start && now <= end {
                         Rectangle()
                             .fill(Theme.accent)
                             .frame(width: 3, height: TVGuide.rowHeight)
                             .offset(x: now.timeIntervalSince(start) * perSecond - 1)
+                    }
+                    ForEach(programmes, id: \.self) { p in
+                        cell(p, perSecond: perSecond, height: TVGuide.rowHeight)
                     }
                 }
             }
@@ -1150,6 +1160,11 @@ struct TVGuideRow: View, Equatable {
             if lit { RoundedRectangle(cornerRadius: 10).fill(Theme.text) } else { GuideColour.shadedHex(colourHex, timing) }
             // The part of the live show that's already been on is a shade darker.
             if isNow { Rectangle().fill(Color.black.opacity(lit ? 0.07 : 0.22)).frame(width: elapsed) }
+            // 3.124: how far the live show has got, as a bar along the bottom (the now line no longer crosses the title).
+            if isNow {
+                Rectangle().fill(Theme.accent).frame(width: elapsed, height: 5)
+                    .frame(maxHeight: .infinity, alignment: .bottom)
+            }
             // Times on top, then the title over up to two lines (three on the row you're on).
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 12) {

@@ -482,7 +482,7 @@ struct TVMultiviewPanel: View {
                             if r.gameTitle != nil || model.playerTitle(r) != r.channel.name {
                                 Text(r.channel.name)
                                     .font(.system(size: 19, weight: .semibold))
-                                    .opacity(0.6)
+                                    .opacity(0.8)
                                     .lineLimit(1)
                             }
                         }
@@ -543,8 +543,8 @@ struct TVMultiviewPanel: View {
                         Spacer(minLength: 8)
                         Text("\(entry.channels.count)")
                             .font(.system(size: 19, weight: .semibold).monospacedDigit())
-                            .opacity(0.6)
-                        Image(systemName: "chevron.right").font(.system(size: 18, weight: .semibold)).opacity(0.6)
+                            .opacity(0.8)
+                        Image(systemName: "chevron.right").font(.system(size: 18, weight: .semibold)).opacity(0.8)
                     }
                 }
                 .buttonStyle(TVRowButtonStyle())

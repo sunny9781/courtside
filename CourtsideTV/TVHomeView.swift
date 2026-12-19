@@ -256,7 +256,7 @@ struct TVSportList: View {
                 } else {
                     Text(detail)
                         .font(.system(size: 21))
-                        .opacity(0.6)
+                        .opacity(0.8)
                         .fixedSize()
                 }
                 }
@@ -331,7 +331,7 @@ struct TVLeagueList: View {
                 if live > 0 {
                     TVBadge(text: "\(live)", fill: Theme.accent, color: Theme.onAccent)
                 } else if !games.isEmpty {
-                    Text("\(games.count)").font(.system(size: 21)).opacity(0.6)
+                    Text("\(games.count)").font(.system(size: 21)).opacity(0.8)
                 }
             }
         }
@@ -631,7 +631,7 @@ struct TVGamesPane: View {
         if live > 0 {
             TVBadge(text: "\(live)", fill: Theme.accent, color: Theme.onAccent)
         } else if total > 0 {
-            Text("\(total)").font(.system(size: 19)).opacity(0.6)
+            Text("\(total)").font(.system(size: 19)).opacity(0.8)
         }
     }
 
@@ -735,17 +735,17 @@ struct TVGameRow: View {
                     // Lined up around the "@" on every row: name, score, logo | @ | logo, score, name, so each score
                     // sits between its team's name and logo.
                     HStack(spacing: 12) {
-                        Text(name(game.away)).font(.system(size: 24, weight: .semibold)).foregroundStyle(text).lineLimit(1)
+                        Text(name(game.away)).font(.system(size: 24, weight: .semibold)).foregroundStyle(sideText(game.away, text)).lineLimit(1)
                             .frame(maxWidth: .infinity, alignment: .trailing)
                         score(game.away, alignment: .trailing)
-                        TVTeamLogo(team: game.away, size: 30)
+                        TVTeamLogo(team: game.away, size: 30).grayscale(game.greyed(game.away) ? 1 : 0).opacity(game.greyed(game.away) ? 0.6 : 1)
                     }
                     .frame(width: Self.teamWidth)
-                    Text("@").font(.system(size: 21)).foregroundStyle(text.opacity(0.6))
+                    Text("@").font(.system(size: 21)).foregroundStyle(text.opacity(0.8))
                     HStack(spacing: 12) {
-                        TVTeamLogo(team: game.home, size: 30)
+                        TVTeamLogo(team: game.home, size: 30).grayscale(game.greyed(game.home) ? 1 : 0).opacity(game.greyed(game.home) ? 0.6 : 1)
                         score(game.home, alignment: .leading)
-                        Text(name(game.home)).font(.system(size: 24, weight: .semibold)).foregroundStyle(text).lineLimit(1)
+                        Text(name(game.home)).font(.system(size: 24, weight: .semibold)).foregroundStyle(sideText(game.home, text)).lineLimit(1)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
                     .frame(width: Self.teamWidth)
@@ -754,16 +754,22 @@ struct TVGameRow: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             // 4K tag and the number of streams (back in 1.87).
             HStack(spacing: 8) {
-                if main.contains(where: \.is4K) { TVBadge(text: "4K", fill: Theme.accent, color: Theme.onAccent) }
-                Text(main.isEmpty ? "None" : "\(main.count)")
+                if main.contains(where: \.is4K) { TVBadge(text: "4K", fill: game.state == .finished ? Theme.raised : Theme.accent,
+                                                           color: game.state == .finished ? Theme.muted : Theme.onAccent) }
+                Text(main.isEmpty ? "No feeds" : "\(main.count)")
                     .font(.system(size: 21, weight: .semibold))
-                    .foregroundStyle(main.isEmpty && !focused ? Theme.danger : text)
+                    .foregroundStyle(main.isEmpty && !focused ? Theme.muted : text)
                 if !main.isEmpty { Image(systemName: "play.tv").font(.system(size: 18)).foregroundStyle(text) }
             }
         }
     }
 
     private func name(_ team: Team) -> String { team.shortName.isEmpty ? team.name : team.shortName }
+
+    /// 3.124: a finished game's winner keeps a white name; everything else on it is grey.
+    private func sideText(_ team: Team, _ text: Color) -> Color {
+        focused || game.state != .finished ? text : game.nameColor(team)
+    }
 
     private func score(_ team: Team, alignment: Alignment) -> some View {
         Text(game.state != .upcoming ? team.score : "")
@@ -863,12 +869,14 @@ struct TVScoreCard: View, Equatable {
                     .foregroundStyle(focused ? Theme.bg : (game.state == .live ? Theme.accent : Theme.muted))
                     .lineLimit(1)
                 Spacer(minLength: 6)
-                if has4K { TVBadge(text: "4K", fill: Theme.accent, color: Theme.onAccent) }
-                // A later day (3.64): no streams yet, so no count.
+                // 3.124: a finished game's card is greyscale (Sunny), so its 4K tag is grey too.
+                if has4K { TVBadge(text: "4K", fill: game.state == .finished ? Theme.raised : Theme.accent,
+                                   color: game.state == .finished ? Theme.muted : Theme.onAccent) }
+                // A later day (3.64): no streams yet, so no count. 3.124: "No feeds" in grey, not a red "None".
                 if !isLaterDay {
-                    Text(streamCount == 0 ? "None" : "\(streamCount)")
+                    Text(streamCount == 0 ? "No feeds" : "\(streamCount)")
                         .font(.system(size: 19, weight: .semibold))
-                        .foregroundStyle(streamCount == 0 && !focused ? Theme.danger : (focused ? Theme.bg : Theme.muted))
+                        .foregroundStyle(focused ? Theme.bg : Theme.muted)
                 }
                 if !isLaterDay && streamCount > 0 {
                     Image(systemName: "play.tv").font(.system(size: 17)).foregroundStyle(focused ? Theme.bg : Theme.muted)
@@ -892,12 +900,14 @@ struct TVScoreCard: View, Equatable {
 
     private func teamLine(_ team: Team, text: Color) -> some View {
         let longScore = game.state != .upcoming && team.hasLongScore
+        let grey = game.greyed(team)
         return HStack(spacing: 14) {
             TVTeamLogo(team: team, size: 40)
+                .grayscale(grey ? 1 : 0).opacity(grey ? 0.6 : 1)
             VStack(alignment: .leading, spacing: 2) {
                 Text(team.shortName.isEmpty ? team.name : team.shortName)
                     .font(.system(size: 24, weight: .semibold))
-                    .foregroundStyle(text)
+                    .foregroundStyle(focused ? Theme.bg : (game.state == .finished ? game.nameColor(team) : text))
                     .lineLimit(2)
                     .minimumScaleFactor(0.8)
                 if longScore {

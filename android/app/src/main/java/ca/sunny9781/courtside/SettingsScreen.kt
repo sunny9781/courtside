@@ -385,7 +385,7 @@ private fun Changelog(model: AppModel, modifier: Modifier) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Icon(if (open) Icons.Filled.ExpandMore else Icons.Filled.ChevronRight, null, tint = color, modifier = Modifier.size(14.dp))
                         Label(r.title.ifEmpty { if (r.changes.size == 1) "1 change" else "${r.changes.size} changes" }, size = 13.sp, weight = FontWeight.SemiBold, color = color, modifier = Modifier.weight(1f))
-                        Label(if (i == 0) "Latest · ${r.label}" else r.label, size = 10.sp, color = color.copy(alpha = 0.6f))
+                        Label(if (i == 0) "Latest · ${r.label}" else r.label, size = 10.sp, color = color.copy(alpha = 0.8f))
                     }
                     if (open) for (c in r.changes) {
                         Row(Modifier.padding(start = 22.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -461,6 +461,8 @@ private fun Hidden(model: AppModel) {
         // 3.118 (Sunny).
         Toggle("Hide scores", "No scores anywhere, for watching later without spoilers. They aren't kept or saved: the app drops them as soon as the game list arrives, and stops checking live scores every minute. Clutch Alert still tells you a game is close, without the score.",
             s.hideScores) { model.setHideScores(it) }
+        // 3.124 (Sunny).
+        Toggle("Red and green scores", "On: the leading team's score is green and the trailing team's red. Off: the leader is white and the other team grey, easier for colour-blind eyes. A finished game's winner stays gold either way.", s.redGreenScores) { s.redGreenScores = it; Theme.redGreenScores = it }
     }
     if (sports.isEmpty() && leagues.isEmpty() && cats.isEmpty() && chans.isEmpty() && vodCats.isEmpty()) {
         Label("Nothing is hidden. Hold the select button on a sport or league on the Sports tab, or a category or channel in Live TV, and choose Hide.",

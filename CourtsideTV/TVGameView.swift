@@ -151,7 +151,7 @@ struct TVGameView: View {
                             Spacer(minLength: 8)
                             Text("\(item.streams.count)")
                                 .font(.system(size: 21))
-                                .opacity(0.6)
+                                .opacity(0.8)
                         }
                     }
                     .buttonStyle(TVRowButtonStyle(selected: selected == item.name))

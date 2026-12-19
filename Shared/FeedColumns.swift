@@ -90,7 +90,7 @@ struct FeedColumnsRow: View {
             ?? past.flatMap { $0.audio.isEmpty ? nil : $0.audio }
         // Live only for the feed in the player right now (and not in multiview, whose tiles aren't counted).
         let liveStats = Multiview.shared.active ? nil : live
-        let faint = Theme.muted.opacity(0.6)
+        let faint = Theme.muted.opacity(0.8)
         let c = FeedColumns.self
         HStack(spacing: spec.gap) {
             cell(res ?? (nameQuality.isEmpty ? c.dash : nameQuality), spec.res,

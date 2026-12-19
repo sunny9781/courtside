@@ -67,19 +67,14 @@ extension Team {
     var hasLongScore: Bool { score.count > 4 }
 }
 
-/// Live games first, nearest the end first (2.81, Sunny), then upcoming by start time, then finished.
+/// 3.124 (Sunny): score cards in order of start time; finished games stay where they were instead of moving to the
+/// end. Games that started together: the live one nearer its end first.
 func sortedGames(_ games: [Game]) -> [Game] {
-    func rank(_ g: Game) -> Int {
-        switch g.state {
-        case .live: return 0
-        case .upcoming: return 1
-        case .finished: return 2
-        }
-    }
-    return games.sorted { a, b in
-        if rank(a) != rank(b) { return rank(a) < rank(b) }
-        if a.state == .live, let order = liveOrder(a, b) { return order }
-        return (a.start ?? .distantFuture) < (b.start ?? .distantFuture)
+    games.sorted { a, b in
+        let sa = a.start ?? .distantFuture, sb = b.start ?? .distantFuture
+        if sa != sb { return sa < sb }
+        if a.state == .live, b.state == .live, let order = liveOrder(a, b) { return order }
+        return false
     }
 }
 

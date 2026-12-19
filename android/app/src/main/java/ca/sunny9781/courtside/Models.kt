@@ -311,10 +311,12 @@ object GameProgress {
         return ((period - 1) * seconds + seconds - left) / (periods * seconds)
     }
 
-    /** Live games first, nearest the end first (2.81, Sunny), then upcoming by start time, then finished. */
-    val order: Comparator<Game> = compareBy<Game> { when (it.state) { GameState.LIVE -> 0; GameState.UPCOMING -> 1; else -> 2 } }
+    /**
+     * 3.124 (Sunny): score cards in order of start time, finished games staying where they were instead of moving
+     * to the end. Games that started together: the live one nearer its end first.
+     */
+    val order: Comparator<Game> = compareBy<Game> { it.start ?: Long.MAX_VALUE }
         .thenBy { if (it.state == GameState.LIVE) (if (it.progress >= 0) -it.progress else 1e9) else 0.0 }
-        .thenBy { it.start ?: Long.MAX_VALUE }
 }
 
 /**

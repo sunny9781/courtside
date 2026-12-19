@@ -84,7 +84,7 @@ fun FeedColumnsRow(model: AppModel, channelId: Int, nameQuality: String, playing
     val live = playing && !model.multiview && Playback.resolution.isNotEmpty()
     val mbps = if (live) LiveStats.avgMbps.takeIf { it >= 0 } ?: LiveStats.nowMbps.takeIf { it >= 0 } else past?.mbps
     val dash = "–"
-    val faint = Theme.muted.copy(alpha = 0.6f)
+    val faint = Theme.muted.copy(alpha = 0.8f)
     Row(Modifier.width(c.width).fillMaxHeight(), horizontalArrangement = Arrangement.spacedBy(c.gap),
         verticalAlignment = Alignment.CenterVertically) {
         @Composable fun cell(t: String, w: Dp, color: Color, bold: Boolean = false) =

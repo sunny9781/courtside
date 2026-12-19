@@ -398,21 +398,21 @@ struct LiveGameCard: View {
                     if has4K {
                         Text("4K")
                             .font(.system(size: 11, weight: .heavy))
-                            .foregroundStyle(Theme.onAccent)
+                            .foregroundStyle(game.state == .finished ? Theme.muted : Theme.onAccent)
                             .padding(.horizontal, 7)
                             .padding(.vertical, 2)
-                            .background(Capsule().fill(Theme.accent))
+                            .background(Capsule().fill(game.state == .finished ? Theme.raised : Theme.accent))
                             .help("A 4K stream is available")
                     }
-                    // Like the TV cards: how many streams it has, or "None" in red (a later day, 3.64: none yet).
+                    // Like the TV cards: how many streams it has, or "No feeds" in grey (3.124; a later day, 3.64: none yet).
                     if !game.isChannel && model.homeDay == 0 {
                         let count = model.mainStreams(game.id).count
                         HStack(spacing: 4) {
-                            Text(count == 0 ? "None" : "\(count)")
+                            Text(count == 0 ? "No feeds" : "\(count)")
                                 .font(.system(size: 12, weight: .semibold))
                             if count > 0 { Image(systemName: "play.tv").font(.system(size: 11)) }
                         }
-                        .foregroundStyle(count == 0 ? Theme.danger : Theme.muted)
+                        .foregroundStyle(Theme.muted)
                         .help(count == 0 ? "No streams found yet" : "\(count) streams")
                     }
                 }
@@ -420,9 +420,9 @@ struct LiveGameCard: View {
                     EventLines(game: game)
                 } else {
                     VStack(spacing: 10) {
-                        // Finished games in grey, except the winner's gold score (2.82, Sunny).
-                        TeamLine(team: game.away, scoreColor: game.scoreColor(game.away), nameColor: game.nameColor)
-                        TeamLine(team: game.home, scoreColor: game.scoreColor(game.home), nameColor: game.nameColor)
+                        // Finished games greyscale, except the winner's logo, name and gold score (3.124, Sunny).
+                        TeamLine(team: game.away, scoreColor: game.scoreColor(game.away), nameColor: game.nameColor(game.away), grey: game.greyed(game.away))
+                        TeamLine(team: game.home, scoreColor: game.scoreColor(game.home), nameColor: game.nameColor(game.home), grey: game.greyed(game.home))
                     }
                 }
             }
@@ -442,10 +442,13 @@ struct TeamLine: View {
     var big = false
     var scoreColor: Color = Theme.text
     var nameColor: Color = Theme.text
+    /// 3.124: a finished game's loser: logo in greyscale.
+    var grey = false
 
     var body: some View {
         HStack(spacing: 12) {
             TeamBadge(abbr: team.abbr, logo: team.logo, size: big ? 50 : 40)
+                .grayscale(grey ? 1 : 0).opacity(grey ? 0.6 : 1)
             VStack(alignment: .leading, spacing: 2) {
                 Text(team.shortName)
                     .font(big ? Theme.display(30) : .system(size: 17, weight: .semibold))

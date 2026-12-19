@@ -315,7 +315,7 @@ struct TVMoviesView: View {
                 Image(systemName: open ? "folder.fill" : "folder").frame(width: 34)
                 Text(name).font(.system(size: 24, weight: .semibold)).lineLimit(1)
                 Spacer()
-                Text("\(cats.count)").font(.system(size: 20)).opacity(0.6)
+                Text("\(cats.count)").font(.system(size: 20)).opacity(0.8)
                 Image(systemName: open ? "chevron.down" : "chevron.right").font(.system(size: 18))
             }
             .padding(.leading, CGFloat(depth) * 26)

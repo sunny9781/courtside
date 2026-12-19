@@ -43,9 +43,9 @@ enum GuideColour {
             self = p.end <= now ? .ended : p.start <= now ? .live : .upcoming
         }
         /// How much of the sport colour shows over `Theme.card`.
-        var strength: Double { self == .upcoming ? 0.32 : 1 }
-        var title: Color { self == .live ? .white : self == .ended ? Theme.soft.opacity(0.7) : Theme.soft.opacity(0.75) }
-        var detail: Color { self == .live ? Color.white.opacity(0.85) : self == .ended ? Theme.muted : Theme.muted.opacity(0.8) }
+        var strength: Double { self == .upcoming ? 0.32 : self == .ended ? 0.45 : 1 }   // 3.124: ended = grey mixed 45% into the card, so its text reads
+        var title: Color { self == .live ? .white : self == .ended ? Theme.soft : Theme.soft.opacity(0.75) }
+        var detail: Color { self == .live ? .white : self == .ended ? Theme.muted : Theme.muted.opacity(0.8) }
         var edge: Color { self == .live ? Color.white.opacity(0.45) : .clear }
     }
 
@@ -56,10 +56,10 @@ enum GuideColour {
         if Theme.backdropActive {
             return Color(hex: base).opacity(alpha)
         }
-        // Blend over Theme.card (#181826) in RGB so each EPG cell draws ONE opaque layer instead of two.
-        let r = Double((base >> 16) & 0xFF) * alpha + 0x18 * (1 - alpha)
-        let g = Double((base >> 8) & 0xFF) * alpha + 0x18 * (1 - alpha)
-        let b = Double(base & 0xFF) * alpha + 0x26 * (1 - alpha)
+        // Blend over Theme.card (#161527) in RGB so each EPG cell draws ONE opaque layer instead of two.
+        let r = Double((base >> 16) & 0xFF) * alpha + 0x16 * (1 - alpha)
+        let g = Double((base >> 8) & 0xFF) * alpha + 0x15 * (1 - alpha)
+        let b = Double(base & 0xFF) * alpha + 0x27 * (1 - alpha)
         return Color(red: r / 255, green: g / 255, blue: b / 255)
     }
 

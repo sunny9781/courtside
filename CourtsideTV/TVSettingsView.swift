@@ -17,6 +17,7 @@ struct TVSettingsView: View {
     @AppStorage(Prefs.guideGrouped) private var grouped = true
     @AppStorage(Prefs.hideSD) private var hideSD = true
     @AppStorage(Prefs.hideScores) private var hideScores = false
+    @AppStorage(Prefs.redGreenScores) private var redGreenScores = true
     @AppStorage(Prefs.hideAdultContent) private var hideAdultContent = true
     @AppStorage(Prefs.bufferMs) private var bufferMs = 2000
     @AppStorage(Prefs.hiddenSports) private var hiddenSports = ""
@@ -189,6 +190,8 @@ struct TVSettingsView: View {
                 // 3.118 (Sunny).
                 toggle("Hide scores", detail: "No scores anywhere, for watching later without spoilers. They aren't kept or saved: the app drops them as soon as the game list arrives, and stops checking live scores every minute. Clutch Alert still tells you a game is close, without the score.", $hideScores)
                     .onChange(of: hideScores) { model.hideScoresChanged() }
+                // 3.124 (Sunny).
+                toggle("Red and green scores", detail: "On: the leading team's score is green and the trailing team's red. Off: the leader is white and the other team grey, easier for colour-blind eyes. A finished game's winner stays gold either way.", $redGreenScores)
             }
             if sports.isEmpty && leagues.isEmpty && cats.isEmpty && chans.isEmpty && films.isEmpty {
                 Text("Nothing is hidden. Hold the select button on a sport or league on the Sports tab, or a category or channel in Live TV, and choose Hide.")

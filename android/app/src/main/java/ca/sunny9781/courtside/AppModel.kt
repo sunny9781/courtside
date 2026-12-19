@@ -42,7 +42,7 @@ sealed class HomeSelection {
 
 class AppModel(app: Application) : AndroidViewModel(app) {
     private val context get() = getApplication<Application>()
-    val settings = Settings(app).also { ScoreGate.hidden = it.hideScores }
+    val settings = Settings(app).also { ScoreGate.hidden = it.hideScores; Theme.redGreenScores = it.redGreenScores }
     val whatsNew = WhatsNew.load(app)
     /**
      * Multiview's own players (2.30; three since 3.9, slots 1–3): each its own ExoPlayer and video view, created only

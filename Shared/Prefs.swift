@@ -43,6 +43,7 @@ enum Prefs {
     static let clutchAlert = "clutchAlert"       // 3.64: Clutch Alert banner while watching; default on
     static let clutchLeagues = "clutchLeagues"   // 3.95: comma-separated League ids watched by Clutch Alert; default nba,nfl
     static let hideScores = "hideScores"         // 3.118: Settings › Hidden › Hide scores: no scores fetched-and-kept anywhere; default off
+    static let redGreenScores = "redGreenScores" // 3.124: live scores green/red (default) or white/grey
     static let parentalPin = "parentalPin"       // 3.64: asked for when Adult content is turned on; "0000" until changed
 
     /// 3.64: the parental PIN (0000 until changed).

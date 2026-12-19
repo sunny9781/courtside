@@ -11,6 +11,7 @@ struct IOSSettingsView: View {
     @AppStorage(Prefs.feedStats) private var feedStats = true
     @AppStorage(Prefs.hideSD) private var hideSD = true
     @AppStorage(Prefs.hideScores) private var hideScores = false
+    @AppStorage(Prefs.redGreenScores) private var redGreenScores = true
     @AppStorage(Prefs.hideAdultContent) private var hideAdultContent = true
     @AppStorage(Prefs.guidePreview) private var guidePreview = true
     @AppStorage(Prefs.bufferMs) private var bufferMs = 2000
@@ -246,10 +247,12 @@ struct IOSSettingsView: View {
                 Section {
                     Toggle("Hide scores", isOn: $hideScores)
                         .onChange(of: hideScores) { model.hideScoresChanged() }
+                    // 3.124 (Sunny).
+                    Toggle("Red and green scores", isOn: $redGreenScores)
                 } header: {
                     Text("Scores")
                 } footer: {
-                    Text("No scores anywhere, for watching later without spoilers. They aren't kept or saved: the app drops them as soon as the game list arrives, and stops checking live scores every minute. Clutch Alert still tells you a game is close, without the score.")
+                    Text("No scores anywhere, for watching later without spoilers. They aren't kept or saved: the app drops them as soon as the game list arrives, and stops checking live scores every minute. Clutch Alert still tells you a game is close, without the score. Red and green scores: green for the team ahead, red for the team behind; off, they're white and grey (easier for colour-blind eyes).")
                 }
 
                 // 3.60: moved here from Playback › Games (Sunny).

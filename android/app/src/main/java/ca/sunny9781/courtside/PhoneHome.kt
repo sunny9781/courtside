@@ -52,7 +52,7 @@ private fun FinishedChip(model: AppModel, sport: Sport, selection: HomeSelection
         model.pickedSport = true; model.homeSelection = HomeSelection.Finished(sport)
     }) { color ->
         Label("Finished", size = 14.sp, weight = FontWeight.SemiBold, color = color)
-        Label("$done", size = 13.sp, color = color.copy(alpha = 0.6f))
+        Label("$done", size = 13.sp, color = color.copy(alpha = 0.8f))
     }
 }
 
@@ -218,7 +218,7 @@ private fun LeagueChip(model: AppModel, league: League, sport: Sport, selection:
             LeagueLogo(model, league, 18.dp)
             Label(league.label, size = 14.sp, weight = FontWeight.SemiBold, color = color)
             if (live > 0) Badge("$live", fill = Theme.accent, color = Theme.onAccent)
-            else if (g.isNotEmpty()) Label("${g.size}", size = 13.sp, color = color.copy(alpha = 0.6f))
+            else if (g.isNotEmpty()) Label("${g.size}", size = 13.sp, color = color.copy(alpha = 0.8f))
         }
         androidx.compose.material3.DropdownMenu(menu, { menu = false }) {
             androidx.compose.material3.DropdownMenuItem(text = { androidx.compose.material3.Text("Hide ${league.label}") },
@@ -458,7 +458,7 @@ private fun HomeBottomBar(model: AppModel, sport: Sport?) {
                 }) { color ->
                     Icon(s.icon, s.title, tint = color, modifier = Modifier.size(20.dp))
                     if (live > 0) Badge("$live", fill = Theme.accent, color = Theme.onAccent)
-                    else if (games.isNotEmpty()) Label("${games.size}", size = 13.sp, weight = FontWeight.SemiBold, color = color.copy(alpha = 0.6f))
+                    else if (games.isNotEmpty()) Label("${games.size}", size = 13.sp, weight = FontWeight.SemiBold, color = color.copy(alpha = 0.8f))
                 }
             }
             val liveCount = model.liveGameCount
@@ -512,12 +512,13 @@ private fun PhoneGameCard(model: AppModel, game: Game, modifier: Modifier, onCli
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
             Label(cardHeader(game), size = 11.sp, weight = FontWeight.Bold,
                 color = if (game.state == GameState.LIVE) Theme.accent else Theme.soft, modifier = Modifier.weight(1f))
-            if (main.any { it.is4K }) Badge("4K", fill = Theme.accent, color = Theme.onAccent)
+            if (main.any { it.is4K }) Badge("4K", fill = if (game.state == GameState.FINISHED) Theme.raised else Theme.accent,
+                color = if (game.state == GameState.FINISHED) Theme.muted else Theme.onAccent)
             // 3.110: game feeds are Premium; locked = a small lock (tapping opens the Premium panel).
             if (!later && Premium.locked(Premium.Feature.GAME_FEEDS)) Icon(Icons.Filled.Lock, "Premium", tint = Theme.muted, modifier = Modifier.size(12.dp))
             // A later day (3.64): no streams yet, so no count.
             if (later) Unit
-            else if (main.isEmpty()) Label("None", size = 11.sp, color = Theme.losing)
+            else if (main.isEmpty()) Label("No feeds", size = 11.sp, color = Theme.muted)   // 3.124: grey, not a red "None"
             else {
                 Label("${main.size}", size = 11.sp, color = Theme.muted)
                 Icon(Icons.Filled.LiveTv, null, tint = Theme.muted, modifier = Modifier.size(11.dp))
@@ -530,11 +531,11 @@ private fun PhoneGameCard(model: AppModel, game: Game, modifier: Modifier, onCli
             }
         } else for (team in listOf(game.away, game.home)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Logo(team.logo, 22.dp, team.abbr)
+                Logo(team.logo, 22.dp, team.abbr, grey = greyed(game, team))   // 3.124: finished greyscale except the winner
                 val name = team.shortName.ifEmpty { team.name }
                 Column(Modifier.weight(1f)) {
                     Label(if (team.abbr.isNotEmpty() && name.length > 11) team.abbr else name, size = 14.sp, weight = FontWeight.SemiBold, maxLines = 2,
-                        color = finishedText(game))
+                        color = nameColor(game, team))
                     if (game.state != GameState.UPCOMING && team.hasLongScore)
                         Label(team.score, size = 13.sp, weight = FontWeight.Bold, color = scoreColor(game, team))
                 }
@@ -619,7 +620,7 @@ fun PhoneGame(model: AppModel, gameId: String) {
                 horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Icon(Icons.Filled.ChevronRight, null, tint = Theme.muted, modifier = Modifier.size(14.dp).rotate(if (open) 90f else 0f))
                 Label(sec.name.uppercase(), size = 12.sp, weight = FontWeight.Bold, color = Theme.muted)
-                Label("${sec.streams.size}", size = 12.sp, color = Theme.muted.copy(alpha = 0.7f))
+                Label("${sec.streams.size}", size = 12.sp, color = Theme.muted)
             }
         }
         if (open) items(sec.streams, key = { "${sec.name}:${it.channel.id}" }, contentType = { "stream" }) { m ->

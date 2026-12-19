@@ -1194,7 +1194,7 @@ private fun SportRow(
             }
             Spacer(Modifier.weight(1f).widthIn(min = 6.dp))
             if (live > 0) Badge("$live", fill = Theme.accent, color = Theme.onAccent)
-            else Label(detail, size = 11.sp, color = color.copy(alpha = 0.6f))
+            else Label(detail, size = 11.sp, color = color.copy(alpha = 0.8f))
         }
     }
 }
@@ -1388,9 +1388,10 @@ private fun GameCard(game: Game, streams: Int, has4K: Boolean, later: Boolean = 
     // change isn't drawn again.
     TvButton(onClick = onClick, onFocus = onFocus, modifier = modifier, background = Theme.card, onLongClick = onHold,
         shape = RoundedCornerShape(12.dp)) { focused ->
-        // Finished games in grey, except the winner's gold score (2.82, Sunny).
+        // Finished games greyscale, except the winner's logo, name and gold score (3.124, Sunny).
         val text = if (focused) Theme.bg else if (game.state == GameState.FINISHED) Theme.muted else Theme.text
         val dim = if (game.state == GameState.UPCOMING && !focused) 0.7f else 1f
+        val done = game.state == GameState.FINISHED
         Column(Modifier.fillMaxWidth().padding(horizontal = 11.dp, vertical = 9.dp).alpha(dim),
             verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -1401,10 +1402,10 @@ private fun GameCard(game: Game, streams: Int, has4K: Boolean, later: Boolean = 
                 Label(status, size = 11.sp, weight = FontWeight.Bold,
                     color = if (focused) Theme.bg else if (game.state == GameState.LIVE) Theme.accent else Theme.muted,
                     modifier = Modifier.weight(1f))
-                if (has4K) Badge("4K", fill = Theme.accent, color = Theme.onAccent)
-                // A later day (3.64): no streams yet, so no count.
-                if (!later) Label(if (streams == 0) "None" else "$streams", size = 11.sp, weight = FontWeight.SemiBold,
-                    color = if (streams == 0 && !focused) Theme.losing else if (focused) Theme.bg else Theme.muted)
+                if (has4K) Badge("4K", fill = if (done) Theme.raised else Theme.accent, color = if (done) Theme.muted else Theme.onAccent)
+                // A later day (3.64): no streams yet, so no count. 3.124: "No feeds" in grey, not a red "None".
+                if (!later) Label(if (streams == 0) "No feeds" else "$streams", size = 11.sp, weight = FontWeight.SemiBold,
+                    color = if (focused) Theme.bg else Theme.muted)
                 // 3.110: game feeds are Premium; locked = a lock where the streams icon goes (OK opens the Premium panel).
                 if (!later && streams > 0) Icon(if (Premium.locked(Premium.Feature.GAME_FEEDS)) Icons.Filled.Lock else Icons.Filled.LiveTv, null, tint = if (focused) Theme.bg else Theme.muted,
                     modifier = Modifier.size(11.dp))
@@ -1423,9 +1424,10 @@ private fun GameCard(game: Game, streams: Int, has4K: Boolean, later: Boolean = 
                     Row(Modifier.heightIn(min = 22.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Logo(team.logo, 20.dp, team.abbr)
+                        Logo(team.logo, 20.dp, team.abbr, grey = greyed(game, team))
                         Column(Modifier.weight(1f)) {
-                            Label(team.shortName.ifEmpty { team.name }, size = 13.sp, weight = FontWeight.SemiBold, color = text, maxLines = 2)
+                            Label(team.shortName.ifEmpty { team.name }, size = 13.sp, weight = FontWeight.SemiBold,
+                                color = if (focused) Theme.bg else nameColor(game, team), maxLines = 2)
                             if (longScore) Label(team.score, size = 11.sp, weight = FontWeight.Bold,
                                 color = if (focused) Theme.bg else scoreColor(game, team), maxLines = 2)
                         }
