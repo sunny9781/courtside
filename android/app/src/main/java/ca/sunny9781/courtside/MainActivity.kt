@@ -52,9 +52,18 @@ class MainActivity : ComponentActivity() {
         shot(intent)
         Device.detect(this)
         // 3.125 (Sunny): closed on a Settings screen, reopened on that Settings screen (not Sports with the menu open).
+        // 3.135: the same for Sports (with its sport) and Live TV. A fresh start (a new sports day, or the app was
+        // updated) always opens Sports with the selector on Live.
         if (savedInstanceState == null && intent?.getStringExtra("shot") == null) {
-            val saved = model.settings.lastSettingsSection
-            if (saved.isNotEmpty()) { model.settingsSection = saved; model.tab = Tab.SETTINGS }
+            val st = model.settings
+            if (st.lastDayAndVersion == stamp()) {
+                val saved = st.lastSettingsSection
+                if (saved.isNotEmpty()) { model.settingsSection = saved; model.tab = Tab.SETTINGS }
+                else when (st.lastTab) {
+                    "EPG" -> model.tab = Tab.EPG
+                    "HOME" -> decodeSelection(st.lastSelection)?.let { model.homeSelection = it; model.pickedSport = true }
+                }
+            }
         }
         // 3.63: keeps the guide fresh while the app is closed.
         GuideWorker.schedule(applicationContext)
@@ -272,6 +281,26 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /** The sports day (it turns over at 5 AM Eastern) and app version: a different one next time = a fresh start. */
+    private fun stamp(): String =
+        "${java.time.ZonedDateTime.now(java.time.ZoneId.of("America/Toronto")).minusHours(5).toLocalDate()}|${BuildConfig.VERSION_NAME}"
+
+    private fun encodeSelection(s: HomeSelection): String = when (s) {
+        is HomeSelection.LiveNow -> "live"
+        is HomeSelection.OfSport -> "sport:${s.sport.name}"
+        is HomeSelection.OfLeague -> "league:${s.leagueId}"
+        is HomeSelection.Finished -> "fin:${s.sport.name}"
+    }
+
+    private fun decodeSelection(v: String): HomeSelection? = runCatching {
+        when {
+            v.startsWith("sport:") -> HomeSelection.OfSport(Sport.valueOf(v.removePrefix("sport:")))
+            v.startsWith("league:") -> v.removePrefix("league:").takeIf { id -> League.all.any { it.id == id } }?.let { HomeSelection.OfLeague(it) }
+            v.startsWith("fin:") -> HomeSelection.Finished(Sport.valueOf(v.removePrefix("fin:")))
+            else -> null
+        }
+    }.getOrNull()
+
     override fun onStart() {
         super.onStart()
         GuideRefresh.appInFront = true
@@ -281,6 +310,9 @@ class MainActivity : ComponentActivity() {
     override fun onStop() {
         super.onStop()
         model.settings.lastSettingsSection = if (model.tab == Tab.SETTINGS) model.settingsSection else ""
+        model.settings.lastTab = model.tab.name
+        model.settings.lastSelection = encodeSelection(model.homeSelection)
+        model.settings.lastDayAndVersion = stamp()
         model.onScreen = false
         GuideRefresh.appInFront = false
         // A film pauses where it is (3.1), and carries on from there when you come back.

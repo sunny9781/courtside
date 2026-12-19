@@ -109,10 +109,11 @@ private fun FollowTopSport(model: AppModel) {
         val top = sports.firstOrNull() ?: return@LaunchedEffect
         val following = !model.pickedSport && System.currentTimeMillis() - model.openedAt < 90_000
         val emptySpecial = model.homeSelection == HomeSelection.LiveNow && liveCount == 0
-        if (emptySpecial || (!model.pickedSport && model.homeSelection == HomeSelection.LiveNow) ||
-            (following && model.homeSelection is HomeSelection.OfSport && model.homeSelection != HomeSelection.OfSport(top))) {
-            model.homeSelection = HomeSelection.OfSport(top)
-        }
+        // 3.135: Live Now while something is live, the top sport otherwise, until you pick one.
+        val want: HomeSelection = if (liveCount > 0) HomeSelection.LiveNow else HomeSelection.OfSport(top)
+        val onDefault = model.homeSelection is HomeSelection.LiveNow || model.homeSelection is HomeSelection.OfSport
+        if (emptySpecial) model.homeSelection = HomeSelection.OfSport(top)
+        else if (following && onDefault && model.homeSelection != want) model.homeSelection = want
     }
 }
 
