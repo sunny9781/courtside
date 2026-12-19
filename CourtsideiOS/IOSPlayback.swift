@@ -118,6 +118,9 @@ final class AVEngine: NSObject, ObservableObject, AVPictureInPictureControllerDe
                 let picture = !self.resolution.isEmpty
                 StreamStats.shared.tick(picture: picture, playing: picture && self.status == .playing,
                                         buffering: picture && self.status == .buffering)
+                // 3.119: what the game screen's Stats for nerds keeps from this viewing.
+                StreamStats.shared.note(bytes: self.liveBytes.total > 0 ? self.liveBytes.total : nil, resolution: self.resolution,
+                                        fps: self.frameRate, audio: self.audio, hdr: self.dynamicRange)
             }
         }
     }

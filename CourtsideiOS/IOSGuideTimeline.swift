@@ -247,6 +247,8 @@ struct IOSGameGuideHeader: View {
     let tipOff: Date?
     let area: CGFloat
     let scrubbed: Bool
+    /// 3.119: Stats for nerds: the column names over the rows' columns.
+    var columns: FeedColumns.Spec? = nil
     let onNow: () -> Void
 
     var body: some View {
@@ -286,6 +288,7 @@ struct IOSGameGuideHeader: View {
             }
             .frame(width: area, height: 24, alignment: .leading)
             .clipped()
+            if let columns { FeedColumnsHeader(spec: columns).frame(height: 24) }
         }
     }
 }
@@ -305,6 +308,10 @@ struct IOSGameGuideRow: View {
     let now: Date
     let area: CGFloat
     let gameKey: Matcher.GameKey?
+    /// 3.119: Stats for nerds on: plain RES / MBPS / FPS / HDR / AUDIO columns instead of the chips.
+    var columns: FeedColumns.Spec? = nil
+    /// 3.119: the resolution the stream's name says (greyed in the columns until it has played).
+    var nameQuality = ""
     private let rowHeight: CGFloat = 52
 
     var body: some View {
@@ -340,8 +347,14 @@ struct IOSGameGuideRow: View {
             .frame(width: area, height: rowHeight, alignment: .leading)
             .clipped()
 
-            chips
-                .frame(width: Self.chipsWidth, height: rowHeight, alignment: .leading)
+            if let columns {
+                FeedColumnsRow(channelID: id, nameQuality: nameQuality,
+                               live: playing ? IOSPlayback.shared.live : nil, spec: columns)
+                    .frame(height: rowHeight)
+            } else {
+                chips
+                    .frame(width: Self.chipsWidth, height: rowHeight, alignment: .leading)
+            }
         }
         .contentShape(Rectangle())
     }

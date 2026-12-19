@@ -885,6 +885,8 @@ struct TVGuideHeader: View {
     var trailing: CGFloat = 0
     /// 3.109: room for the game rows' quality bar, left of the channel.
     var leading: CGFloat = 0
+    /// 3.119: Stats for nerds on the game screen: the column names over the rows' columns (in the trailing space).
+    var columns: FeedColumns.Spec? = nil
 
     var body: some View {
         HStack(spacing: TVGuide.gap) {
@@ -934,6 +936,9 @@ struct TVGuideHeader: View {
             }
             .padding(.trailing, trailing)
         }
+        .overlay(alignment: .trailing) {
+            if let columns { FeedColumnsHeader(spec: columns) }
+        }
         .frame(height: 30)
         .padding(.bottom, 4)
     }
@@ -959,11 +964,16 @@ struct TVGuideRow: View, Equatable {
     var tags: String? = nil
     /// 3.97: which programmes are this game; the rest are dulled and marked "not this game".
     var gameKey: Matcher.GameKey? = nil
+    /// 3.119: Stats for nerds on: plain RES / MBPS / FPS / HDR / AUDIO columns instead of the chips.
+    var columns = false
+    /// 3.119: the resolution the stream's name says (the columns grey it until the stream has played).
+    var nameQuality = ""
 
     static func == (a: Self, b: Self) -> Bool {
         a.channel.id == b.channel.id && a.playing == b.playing && a.start == b.start && a.now == b.now
             && a.timelineWidth == b.timelineWidth && a.guideCount == b.guideCount && a.favorite == b.favorite
             && a.tags == b.tags && a.gameKey?.game.id == b.gameKey?.game.id
+            && a.columns == b.columns && a.nameQuality == b.nameQuality
     }
 
     var body: some View {
@@ -1007,7 +1017,12 @@ struct TVGuideRow: View, Equatable {
             .frame(width: timelineWidth, height: TVGuide.rowHeight, alignment: .topLeading)
             .clipped()
             // 3.103: on the game screen the stream's tags sit at the end of the row, not on the channel name.
-            if let tags { streamTags(tags).frame(width: TVGuide.chipsWidth, alignment: .leading) }
+            if columns {
+                FeedColumnsRow(channelID: channel.id, nameQuality: nameQuality,
+                               live: playing ? PlaybackController.shared.live : nil, spec: FeedColumns.tv)
+            } else if let tags {
+                streamTags(tags).frame(width: TVGuide.chipsWidth, alignment: .leading)
+            }
         }
         // The row you're on stays the same height (no growing as you move).
         .frame(height: TVGuide.rowHeight)

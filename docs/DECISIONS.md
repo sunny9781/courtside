@@ -175,7 +175,7 @@ Details and code pointers are in `NOTES.md`.
   scores always show as soon as they arrive. Don't bring it back as a setting that flips behaviour.
 - **Clutch Alert on TV full screen (3.98, Sunny):** OK switches to the alert's game; Back opens that game's screen
   (feed list / mini guide) instead of the old Back. The banner clears once you are watching that game.
-- **Stats for nerds on game screens** (3.113, columns since 3.116, Android): plain aligned columns at the end of each
+- **Stats for nerds on game screens** (3.113, columns since 3.116 Android, 3.119 Apple apps): plain aligned columns at the end of each
   feed row (RES, MBPS, FPS, HDR, AUDIO), not a separate panel (Sunny). On by default, Settings toggle, Premium (STATS).
   Only real numbers: the playing feed's Mbps live, other feeds from their last real play on this device, never-played
   feeds only the name's resolution (grey). No background probing of feeds (one-connection plans).

@@ -19,6 +19,20 @@ final class StreamStats: ObservableObject {
         var watchMs = 0.0
         var opens = 0
         var lastAt = Date.distantPast
+        /// 3.119: the last real viewing of 30 s or more (game screen Stats for nerds). Older saves have none.
+        var last: Measured?
+    }
+
+    /// 3.119 (game screen Stats for nerds, like Android 3.113): what the stream really did the last time it was
+    /// watched for 30 s or more on this device. Only a real viewing fills it, never a test in the background.
+    /// `mbps` = average download speed from the first picture to the end.
+    struct Measured: Codable, Equatable {
+        var at: Date
+        var mbps: Double
+        var resolution: String
+        var fps: Double
+        var audio: String
+        var hdr: String
     }
 
     /// Recent viewings count this much in the running averages.
@@ -32,6 +46,8 @@ final class StreamStats: ObservableObject {
 
     /// The dot for each stream with enough history.
     @Published private(set) var ratings: [Int: Rating] = [:]
+    /// 3.119: each stream's last real measurement (see Measured).
+    @Published private(set) var measured: [Int: Measured] = [:]
 
     // The viewing in progress.
     private var id: Int?
@@ -46,6 +62,10 @@ final class StreamStats: ObservableObject {
     private var lastTick = Date()
     /// 3.84: live recovery checkpoint so a previously red/yellow stream turns green once it plays cleanly for 2+ min.
     private var liveRecovered = false
+    // 3.119: for the game screen's Stats for nerds.
+    private var bytesAtPicture: Int64 = -1
+    private var bytesNow: Int64 = -1
+    private var format = Measured(at: .distantPast, mbps: 0, resolution: "", fps: 0, audio: "", hdr: "")
 
     private init() {
         if let data = UserDefaults.standard.data(forKey: key),
@@ -70,6 +90,22 @@ final class StreamStats: ObservableObject {
         startedAt = Date()
         lastTick = startedAt
         startupMs = -1; watchMs = 0; bufferMs = 0; buffers = 0; freezes = 0; drops = 0; wasBuffering = false; liveRecovered = false
+        bytesAtPicture = -1; bytesNow = -1
+        format = Measured(at: .distantPast, mbps: 0, resolution: "", fps: 0, audio: "", hdr: "")
+    }
+
+    /// 3.119: every half second from the player that counts the viewing: the bytes downloaded so far (a running
+    /// total) and what the stream shows. Cheap: just remembered until the viewing ends.
+    func note(bytes: Int64?, resolution: String, fps: Double, audio: String, hdr: String) {
+        guard id != nil else { return }
+        if let bytes {
+            if !resolution.isEmpty, bytesAtPicture < 0 { bytesAtPicture = bytes }
+            bytesNow = bytes
+        }
+        if !resolution.isEmpty { format.resolution = resolution }
+        if fps >= 10 { format.fps = fps }
+        if !audio.isEmpty, audio != StreamSections.noSound { format.audio = audio }
+        if !hdr.isEmpty { format.hdr = hdr }
     }
 
     func froze() { if id != nil { freezes += 1 } }
@@ -138,6 +174,15 @@ final class StreamStats: ObservableObject {
         if cleanWatch { s.watchMs = max(s.watchMs, minWatchMs) }
         s.opens += 1
         s.lastAt = startedAt
+        // 3.119: a real measurement for the game screen, only from 30 s or more of picture (a shorter one is mostly
+        // the player filling its buffer, which overstates the speed).
+        let bytes = bytesAtPicture >= 0 && bytesNow > bytesAtPicture ? bytesNow - bytesAtPicture : 0
+        if !failed && watchMs >= 30_000 && bytes > 0 && !format.resolution.isEmpty {
+            var m = format
+            m.at = Date()
+            m.mbps = Double(bytes) * 8 / max(watchMs + bufferMs, 1) / 1000
+            s.last = m
+        }
         streams[sid] = s
         publish()
         if let data = try? JSONEncoder().encode(streams) { UserDefaults.standard.set(data, forKey: key) }
@@ -154,5 +199,7 @@ final class StreamStats: ObservableObject {
 
     private func publish() {
         ratings = streams.compactMapValues(rate)
+        let last = streams.compactMapValues(\.last)
+        if last != measured { measured = last }
     }
 }

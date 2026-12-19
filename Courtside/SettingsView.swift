@@ -14,6 +14,7 @@ struct SettingsView: View {
     /// 3.64: the parental PIN question showing, if any.
     @State private var pinStep: PinStep?
     @AppStorage(Prefs.statsOverlay) private var statsOverlay = false
+    @AppStorage(Prefs.feedStats) private var feedStats = true
     @AppStorage(Prefs.guidePreview) private var guidePreview = true
     @AppStorage(Prefs.sportOrder) private var sportOrder = ""
     @AppStorage(Prefs.hiddenSports) private var hiddenSports = ""
@@ -264,6 +265,7 @@ struct SettingsView: View {
                 toggle("Switch to the next stream when one stalls (USA and Canada first)", $autoSwitch)
                 toggle("Mini player previews (Live TV and game screens)", $guidePreview)
                 toggle("Stats for nerds on the player (incoming speed, buffer, stalls, dropped frames)", $statsOverlay)
+                toggle("Stats for nerds on game screens (resolution, Mbps, fps, HDR and sound columns on each feed)", $feedStats)
                 engineNote
             }
 

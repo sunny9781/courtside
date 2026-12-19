@@ -12,6 +12,7 @@ struct TVSettingsView: View {
     @AppStorage(Prefs.backdropBrowse) private var backdropBrowse = true
     @AppStorage(Prefs.matchFrameRate) private var matchFrameRate = true
     @AppStorage(Prefs.statsOverlay) private var statsOverlay = false
+    @AppStorage(Prefs.feedStats) private var feedStats = true
     @AppStorage(Prefs.hdrPlayerFor4K) private var hdrPlayerFor4K = true
     @AppStorage(Prefs.guideGrouped) private var grouped = true
     @AppStorage(Prefs.hideSD) private var hideSD = true
@@ -277,6 +278,9 @@ struct TVSettingsView: View {
                 toggle("Stats for nerds",
                        detail: "Full screen's information (the centre button) also shows the Stats for nerds panel with incoming speed, buffer, stalls and dropped frames.",
                        $statsOverlay)
+                toggle("Stats for nerds on game screens",
+                       detail: "Each feed on a game screen ends in RES, MBPS, FPS, HDR and AUDIO columns. The playing feed is measured live; others show their last real play on this device. Off: the small tags instead.",
+                       $feedStats)
                 action("Buffer", detail: "More buffer means fewer stalls but a longer delay behind live.",
                        value: "\(bufferMs / 1000) s") {
                     bufferMs = next(after: bufferMs, in: [1000, 2000, 3000, 5000])
