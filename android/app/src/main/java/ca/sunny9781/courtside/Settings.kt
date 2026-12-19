@@ -170,6 +170,9 @@ class Settings(context: Context) {
     var lastTab by Words("lastTab")
     var lastSelection by Words("lastSelection")
     var lastDayAndVersion by Words("lastDayAndVersion")
+    /** 3.136: Live TV as it was left: the folder path ("a|b") and the channel the selector was on. */
+    var lastGuidePath by Words("lastGuidePath")
+    var lastGuideChannel by Words("lastGuideChannel")
     var hiddenSports by Words("hiddenSports")
     var hiddenLeagues by Words("hiddenLeagues")
     var favoriteSports by Words("favoriteSports")

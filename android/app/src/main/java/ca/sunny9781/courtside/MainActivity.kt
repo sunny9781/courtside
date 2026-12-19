@@ -60,7 +60,12 @@ class MainActivity : ComponentActivity() {
                 val saved = st.lastSettingsSection
                 if (saved.isNotEmpty()) { model.settingsSection = saved; model.tab = Tab.SETTINGS }
                 else when (st.lastTab) {
-                    "EPG" -> model.tab = Tab.EPG
+                    "EPG" -> {
+                        model.tab = Tab.EPG
+                        model.guidePath = st.lastGuidePath.split("|").filter { it.isNotEmpty() }
+                        model.restoreChannelId = st.lastGuideChannel.toIntOrNull()
+                        model.restoreEpg = true
+                    }
                     "HOME" -> decodeSelection(st.lastSelection)?.let { model.homeSelection = it; model.pickedSport = true }
                 }
             }
@@ -313,6 +318,8 @@ class MainActivity : ComponentActivity() {
         model.settings.lastTab = model.tab.name
         model.settings.lastSelection = encodeSelection(model.homeSelection)
         model.settings.lastDayAndVersion = stamp()
+        model.settings.lastGuidePath = model.guidePath.joinToString("|")
+        model.settings.lastGuideChannel = model.epgFocusedChannel?.toString() ?: ""
         model.onScreen = false
         GuideRefresh.appInFront = false
         // A film pauses where it is (3.1), and carries on from there when you come back.

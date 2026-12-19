@@ -343,6 +343,11 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         private set
     var lastPlayedChannelId by mutableStateOf<Int?>(null)
         private set
+    /** 3.136: reopened on Live TV: put the selector back on [restoreChannelId] (or the first channel) once the rows are up. */
+    var restoreEpg by mutableStateOf(false)
+    var restoreChannelId: Int? = null
+    /** The channel the Live TV selector is on (saved when the app closes). */
+    var epgFocusedChannel: Int? = null
     var notice by mutableStateOf<String?>(null)
 
     // EPG favourites (listed first). Categories by id: a provider category, or a "__node:" group.
