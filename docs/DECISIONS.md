@@ -221,7 +221,8 @@ Details and code pointers are in `NOTES.md`.
   be started by hand and were skipped (3.33 broke Android on main); parallel threads kept taking the same version number.
   Every non-main push runs `check.yml` (+ `android.yml` for `android/`); `merge-main.sh` merges main and renumbers the
   Changelog entry. Branch protection on main is deliberately NOT on: threads merge `--no-ff` straight to main and it would
-  stop them. For visible changes the report says whether the screen was looked at (demo mode) or is "not device-tested".
+  stop them. For visible changes the thread looks at demo-mode screenshots (`.claude/skills/verify`: `ios-screens.yml` /
+  `screenshots.yml` on the branch) or the report says "not device-tested". The screenshot runs are not automatic (slow, Mac minutes).
 - **Keep handoff docs in sync:** `AGENTS.md`, `GEMINI.md` (identical copy), `CLAUDE.md`, `NOTES.md`, `docs/DECISIONS.md`.
   `docs/CHANGELOG.md` is history only now (no new line per release; `Changelog.swift` is the source).
 - **Build features on Android first, then port to Apple apps in one batch.** Reason: saves time and credits.
