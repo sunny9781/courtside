@@ -283,6 +283,8 @@ final class AppModel: ObservableObject {
         (UserDefaults.standard.string(forKey: Prefs.favoriteCategories) ?? "").split(separator: "\n").map(String.init)
 
     private var indexed: [Matcher.IndexedChannel] = []
+    /// 3.131: the matcher's channel lookups, built with `indexed` (once per channel list, not on every match).
+    private var matchTables: Matcher.Tables?
     private var scoreTask: Task<Void, Never>?
     private var accountTask: Task<Void, Never>?
     private var accountCheck: Task<Void, Never>?
@@ -567,6 +569,7 @@ final class AppModel: ObservableObject {
         guideLinks = [:]
         extraBroadcasts = [:]
         indexed = []
+        matchTables = nil
         rawCategories = []
         rawChannels = []
         Multiview.shared.end(model: self)
@@ -897,10 +900,11 @@ final class AppModel: ObservableObject {
                     $0.isGroup ? CategoryGrouping.Node(id: $0.id, name: $0.name, children: prune($0.children), categories: $0.categories) : $0
                 }
             }
+            let indexed = Matcher.index(list)
             return Filtered(cats: cats, tree: prune(CategoryGrouping.build(cats)), list: list,
                             byCategory: Dictionary(grouping: list, by: \.categoryID),
                             byID: Dictionary(list.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a }),
-                            indexed: Matcher.index(list))
+                            indexed: indexed, tables: Matcher.tables(indexed))
         }.value
         categories = f.cats
         categoryTree = f.tree
@@ -908,6 +912,7 @@ final class AppModel: ObservableObject {
         channelsByCategory = f.byCategory
         channelByID = f.byID
         indexed = f.indexed
+        matchTables = f.tables
     }
 
     private struct Filtered {
@@ -917,6 +922,7 @@ final class AppModel: ObservableObject {
         let byCategory: [String: [Channel]]
         let byID: [Int: Channel]
         let indexed: [Matcher.IndexedChannel]
+        let tables: Matcher.Tables
     }
 
     /// Opening the app: the channels come from the saved copy when it's under an hour old, the guide when it isn't
@@ -1196,6 +1202,7 @@ final class AppModel: ObservableObject {
         let generation = rematchGeneration
         let started = Date()
         let idx = indexed
+        let tables = matchTables
         // Guide-built events (pickleball) are rebuilt below, so they're left out of the normal matching.
         let gs = games.filter { !$0.id.hasPrefix("guide-") }
         let gd = guide
@@ -1204,7 +1211,7 @@ final class AppModel: ObservableObject {
         let recent = Set(recentChannelIDs)
         let now = Date()
         let result = await Task.detached(priority: .userInitiated) {
-            Matcher.matchAll(games: gs, channels: idx, guide: gd, extras: extras, measured: measured, recent: recent, now: now)
+            Matcher.matchAll(games: gs, channels: idx, guide: gd, extras: extras, measured: measured, recent: recent, now: now, tables: tables)
         }.value
         var allMatches = result.matches
 

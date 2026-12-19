@@ -677,14 +677,39 @@ object Matcher {
     private fun rankOf(label: String) = when (label) { "4K" -> 4; "1080p" -> 3; "720p" -> 2; else -> 1 }
 
     /** Every game's streams at once, best match first. */
+    /** 3.131: lookups that depend only on the channel list, built once per list (not on every match run). */
+    class Tables(
+        /** The channels that can show a live game (`neverLive` ones left out). */
+        val live: List<Indexed>,
+        val byWord: Map<String, List<Indexed>>,
+        val byCallSign: Map<String, Set<Int>>,
+        val byId: Map<Int, Indexed>,
+        val byEpg: Map<String, List<Int>>,
+    )
+
+    fun tables(channels: List<Indexed>): Tables {
+        val live = channels.filter { !neverLive(it.channel) }
+        val byWord = HashMap<String, MutableList<Indexed>>()
+        val byCallSign = HashMap<String, MutableSet<Int>>()
+        val byEpg = HashMap<String, MutableList<Int>>()
+        for (c in live) {
+            for (w in c.tokenSet) byWord.getOrPut(w) { ArrayList(2) }.add(c)
+            for (w in c.channel.name.split(NonWord)) if (isCallSign(w)) byCallSign.getOrPut(w) { HashSet() }.add(c.channel.id)
+            if (c.channel.epgId.isNotEmpty()) byEpg.getOrPut(c.channel.epgId) { mutableListOf() }.add(c.channel.id)
+        }
+        return Tables(live, byWord, byCallSign, live.associateBy { it.channel.id }, byEpg)
+    }
+
     fun matchAll(
         games: List<Game>, channels: List<Indexed>, guide: Map<String, List<Programme>>,
         measured: Map<Int, String>, recent: Set<Int>, now: Long,
-        extras: Map<String, List<Broadcast>> = emptyMap()
+        extras: Map<String, List<Broadcast>> = emptyMap(), prepared: Tables? = null
     ): Map<String, List<StreamMatch>> {
         val keys = games.map { key(it, now) }
         val triggers = keys.flatMap { it.triggers }.toSet()
-        val live = channels.filter { !neverLive(it.channel) }
+        // 3.131: the channel lookups only change with the channel list, so the caller builds them once (`prepared`).
+        val t = prepared ?: tables(channels)
+        val live = t.live
         val windowFrom = keys.minOfOrNull { it.from } ?: return emptyMap()
         val windowTo = keys.maxOf { it.to }
 
@@ -707,13 +732,9 @@ object Matcher {
             for (k in keys) if (matches(c.tokens, c.tokenSet, k)) nameHits.getOrPut(k.game.id) { HashSet() }.add(c.channel.id)
         }
         // 3. Broadcasters (ESPN's list plus the official schedules and rights table), worked out once per network name
-        // Word -> channels, built once, so each network only looks at channels that have its first word.
-        val byWord = HashMap<String, MutableList<Indexed>>()
-        val byCallSign = HashMap<String, MutableSet<Int>>()
-        for (c in live) {
-            for (w in c.tokenSet) byWord.getOrPut(w) { ArrayList(2) }.add(c)
-            for (w in c.channel.name.split(NonWord)) if (isCallSign(w)) byCallSign.getOrPut(w) { HashSet() }.add(c.channel.id)
-        }
+        // Word -> channels, so each network only looks at channels that have its first word.
+        val byWord = t.byWord
+        val byCallSign = t.byCallSign
         val broadcasterHits = HashMap<String, Set<Int>>()
         for (name in (games.flatMap { it.broadcasters } + extras.values.flatMap { l -> l.map { it.name } }).toSet()) {
             broadcasterHits[name] = if (is4KBroadcaster(name)) {
@@ -742,9 +763,8 @@ object Matcher {
         }
         val countryCache = HashMap<Int, String?>()
         fun countryOf(c: Channel) = countryCache.getOrPut(c.id) { country(c) }
-        val byId = live.associateBy { it.channel.id }
-        val byEpg = HashMap<String, MutableList<Int>>()
-        for (c in live) if (c.channel.epgId.isNotEmpty()) byEpg.getOrPut(c.channel.epgId) { mutableListOf() }.add(c.channel.id)
+        val byId = t.byId
+        val byEpg = t.byEpg
 
         // 3.121: 4K channels with no guide of their own borrow their HD version's guide ("4K: Sportsnet ONE" reads
         // "Sportsnet ONE"; "4K: Sportsnet", with no plain national channel, reads the regional Sportsnet feeds).

@@ -430,6 +430,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
     private var indexed: List<Matcher.Indexed> = emptyList()
+    /** 3.131: the matcher's channel lookups, built with `indexed` (once per channel list, not on every match). */
+    private var matchTables: Matcher.Tables? = null
     private val recent = LinkedHashSet<Int>()
     private var scoresJob: Job? = null
 
@@ -1180,6 +1182,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         val started = System.nanoTime()
         val g = games
         val ch = indexed
+        val tables = matchTables
         val gd = guide
         val rec = recent.toSet()
         val extras = extraBroadcasts
@@ -1188,7 +1191,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         val active = activeLeagues().map { it.id }.toSet()
         val (found, guideGames) = withContext(background) {
             val scheduled = g.filter { !it.id.startsWith("guide-") }
-            val m = Matcher.matchAll(scheduled, ch, gd, measured, rec, now, extras).toMutableMap()
+            val m = Matcher.matchAll(scheduled, ch, gd, measured, rec, now, extras, tables).toMutableMap()
             // Only sports with no schedule feed at all (pickleball…) get cards from the TV guide. Sports with a feed (NFL, NBA…)
             // never do, even when ESPN fails (3.106): replays and old games in the guide showed up as live games with no score.
             val extra = mutableListOf<Game>()
@@ -1230,7 +1233,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         val rawChans = rawChannels
         // All of it off the main thread: tens of thousands of channels on a big provider (slow on a Fire TV Stick).
         class Filtered(val cats: List<ChannelCategory>, val tree: List<CategoryGrouping.Node>, val list: List<Channel>,
-            val byCat: Map<String, List<Channel>>, val byId: Map<Int, Channel>, val indexed: List<Matcher.Indexed>)
+            val byCat: Map<String, List<Channel>>, val byId: Map<Int, Channel>, val indexed: List<Matcher.Indexed>,
+            val tables: Matcher.Tables)
         val f = withContext(Dispatchers.Default) {
             val cats = rawCats.filter { it.id !in hiddenCats && !(noAdult && Adult.matches(it.name)) }
             val kept = cats.map { it.id }.toSet()
@@ -1238,8 +1242,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             // Hidden groups ("__node:" ids) leave the tree; their categories stay wherever else they're listed.
             fun prune(nodes: List<CategoryGrouping.Node>): List<CategoryGrouping.Node> =
                 nodes.filter { it.id !in hiddenCats }.map { if (it.isGroup) it.copy(children = prune(it.children)) else it }
+            val idx = list.map { Matcher.Indexed(it) }
             Filtered(cats, prune(CategoryGrouping.build(cats)), list, list.groupBy { it.categoryId }, list.associateBy { it.id },
-                list.map { Matcher.Indexed(it) })
+                idx, Matcher.tables(idx))
         }
         categories = f.cats
         categoryTree = f.tree
@@ -1247,6 +1252,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         channelsByCategory = f.byCat
         channelById = f.byId
         indexed = f.indexed
+        matchTables = f.tables
     }
 
     /** Settings › Adult content: live lists and Movies & Shows both follow it. */

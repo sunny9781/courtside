@@ -3,6 +3,11 @@
 Look things up here by searching for the feature you touch (it is long; don't read it all). Keep sections current.
 Workflow since 2026-12-19: checks run on every branch push; merge with `scripts/merge-main.sh` (see docs/DECISIONS.md).
 
+## 3.131 Matcher lookup tables built once (all apps, Sunny 2026-12-19)
+- `Matcher.tables(_:)` / `Matcher.tables()` build the never-live filter, word, call-sign, id and guide-id lookups once per
+  channel list (in `applyFilters`, kept as `matchTables`) and `matchAll` takes them (`tables:` Swift, `prepared` Kotlin).
+  Without them it builds its own, as before. The 4K-twin list still builds per run (it depends on the guide).
+
 ## 3.130 Back-end fixes, batch 2 (Apple, Sunny 2026-12-19)
 - `updateScores` tracks `scoresDay`: on a new sports day it asks every league and drops the old day's games (before, leagues
   whose games had all finished were never asked again; mostly seen on the Mac, which doesn't refresh on coming back).
