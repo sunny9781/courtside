@@ -14,7 +14,18 @@ struct IOSGameView: View {
     @State private var folded: Set<String> = []
     /// 3.97: the mini guide: how far it's moved on (half hours), the width its timeline has, and a sideways drag.
     @State private var shift = 0
-    @State private var area: CGFloat = 200
+    /// The list's full width (measured); the timeline gets what the channel and the end columns leave.
+    @State private var listWidth: CGFloat = 390
+    private var area: CGFloat {
+        max(listWidth - 32 - IOSGameGuideRow.channelWidth - (endSpec?.width ?? IOSGameGuideRow.chipsWidth)
+            - IOSGameGuideRow.barWidth - 24, 56)
+    }
+    /// 3.119: Stats for nerds columns at the end of each row (Settings, on by default); off = the old chips.
+    @AppStorage(Prefs.feedStats) private var feedStats = true
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    private var endSpec: FeedColumns.Spec? {
+        feedStats ? (horizontalSizeClass == .regular ? FeedColumns.tablet : FeedColumns.phone) : nil
+    }
     @State private var dragFrom: Int?
     @State private var sideways: Bool?
     let gameID: String
@@ -101,7 +112,8 @@ struct IOSGameView: View {
 
                     if !sections.isEmpty {
                         IOSGameGuideHeader(title: game?.start.map { "Tip-off \($0.formatted(date: .omitted, time: .shortened))" } ?? "",
-                                           start: start, now: now, tipOff: game?.start, area: area, scrubbed: shift > 0) { shift = 0 }
+                                           start: start, now: now, tipOff: game?.start, area: area, scrubbed: shift > 0,
+                                           columns: endSpec) { shift = 0 }
                     }
 
                     if sections.isEmpty {
@@ -131,7 +143,7 @@ struct IOSGameView: View {
                 }
                 .padding(.horizontal)
                 .padding(.bottom, 30)
-                .onGeometryChange(for: CGFloat.self) { max($0.size.width - 32 - IOSGameGuideRow.channelWidth - IOSGameGuideRow.chipsWidth - IOSGameGuideRow.barWidth - 24, 100) } action: { area = $0 }
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { listWidth = $0 }
             }
             // Sideways drags move the guide along half an hour at a time; up and down drags are left to the list.
             .simultaneousGesture(DragGesture(minimumDistance: 12)
@@ -177,7 +189,8 @@ struct IOSGameView: View {
                 LazyVStack(spacing: 4) {
                     ForEach(section.streams) { match in
                         IOSGameGuideRow(match: match, quality: model.measuredQuality[match.channel.id] ?? match.quality,
-                                        playing: match.channel.id == previewID, start: start, now: now, area: area, gameKey: key)
+                                        playing: match.channel.id == previewID, start: start, now: now, area: area, gameKey: key,
+                                        columns: endSpec, nameQuality: match.quality)
                             .onTapGesture { tap(match) }
                             .contextMenu { IOSWatchAlongsideButton(channel: match.channel, game: game) }
                     }

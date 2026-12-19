@@ -75,6 +75,10 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.119", date: "2026-12-18", time: "20:50", title: "Stats for nerds columns on game screens", changes: [
+            Change(text: "Game screens: every feed row now ends in plain columns, RES, MBPS, FPS, HDR and AUDIO, lined up under their names in the time bar. They replace the small tags (turn off Stats for nerds on game screens in Settings to get the tags back).", apps: all),
+            Change(text: "Only real numbers: the playing feed's Mbps is live (orange). Other feeds show what they really played at the last time you watched them for 30 seconds or more on this device. Feeds never played show only the resolution their name says, in grey, and a dash elsewhere. Nothing is tested in the background.", apps: all),
+        ]),
         Release(version: "3.118", date: "2026-12-18", time: "17:50", title: "Hide scores", changes: [
             Change(text: "New Settings › Hidden › Hide scores switch, for watching games later without spoilers. With it on, no scores show anywhere, and the app doesn't keep them: they're thrown away the moment the game list downloads, the saved list on this device is wiped of them, and the minute-by-minute live score checks stop.", apps: everywhere),
             Change(text: "Clutch Alert still works with Hide scores on: the banner says the game is close and shows the time left, but not the score.", apps: everywhere),

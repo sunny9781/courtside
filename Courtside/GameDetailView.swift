@@ -9,7 +9,14 @@ struct GameDetailView: View {
     @State private var selected = "All"
     /// 3.97: the mini guide: how far it's moved on past its start (half hours) and the width its timeline has.
     @State private var shift = 0
-    @State private var area: CGFloat = 600
+    /// The list's full width (measured); the timeline gets what the channel and the end columns leave.
+    @State private var listWidth: CGFloat = 1100
+    private var area: CGFloat {
+        max(listWidth - 56 - GameStreamLine.channelWidth - (feedStats ? FeedColumns.mac.width : GameStreamLine.chipsWidth)
+            - GameStreamLine.gutter - 16, 240)
+    }
+    /// 3.119: Stats for nerds columns at the end of each row (Settings, on by default); off = the old chips.
+    @AppStorage(Prefs.feedStats) private var feedStats = true
     let game: Game
     let onBack: () -> Void
 
@@ -116,6 +123,7 @@ struct GameDetailView: View {
             if !current.isEmpty {
                 GameGuideHeader(title: game.start.map { "Tip-off \($0.formatted(date: .omitted, time: .shortened))" } ?? "",
                                 start: start, now: now, tipOff: game.start, area: area,
+                                columns: feedStats ? FeedColumns.mac : nil,
                                 back: shift > 0 ? { shift -= 1 } : nil, on: shift < limit ? { shift += 1 } : nil)
                     .padding(.horizontal, 28)
                     .padding(.top, 12)
@@ -144,14 +152,15 @@ struct GameDetailView: View {
                                                else { preview(match.channel) }
                                            },
                                            onWatch: { watch(match.channel) }, game: game,
-                                           start: start, now: now, area: area, gameKey: key)
+                                           start: start, now: now, area: area, gameKey: key,
+                                           columns: feedStats)
                         }
                     }
                 }
                 .padding(.horizontal, 28)
                 .padding(.top, 6)
                 .padding(.bottom, 40)
-                .onGeometryChange(for: CGFloat.self) { max($0.size.width - 56 - GameStreamLine.channelWidth - GameStreamLine.chipsWidth - GameStreamLine.gutter - 16, 240) } action: { area = $0 }
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { listWidth = $0 }
             }
             }
         }
@@ -192,6 +201,8 @@ struct GameStreamLine: View {
     let now: Date
     let area: CGFloat
     let gameKey: Matcher.GameKey?
+    /// 3.119: Stats for nerds on: plain RES / MBPS / FPS / HDR / AUDIO columns instead of the chips.
+    var columns = false
     @ObservedObject private var stats = StreamStats.shared
     private let rowHeight: CGFloat = 56
 
@@ -227,6 +238,10 @@ struct GameStreamLine: View {
                 .frame(width: Self.channelWidth, height: rowHeight, alignment: .leading)
                 .clipped()
                 timeline(channel)
+                if columns {
+                    FeedColumnsRow(channelID: channel.id, nameQuality: match.quality,
+                                   live: playing ? PlaybackController.shared.live : nil, spec: FeedColumns.mac)
+                } else {
                 // 3.107: stacked 2 x 2 so up to four fit.
                 VStack(alignment: .leading, spacing: 4) {
                     ForEach(Array(stride(from: 0, to: tags.count, by: 2)), id: \.self) { i in
@@ -237,6 +252,7 @@ struct GameStreamLine: View {
                 }
                 .frame(width: Self.chipsWidth, alignment: .leading)
                 .clipped()
+                }
             }
             .overlay(RoundedRectangle(cornerRadius: 10).stroke(playing ? Theme.accent : Color.clear, lineWidth: 1.5))
         }
@@ -311,6 +327,8 @@ struct GameGuideHeader: View {
     let now: Date
     let tipOff: Date?
     let area: CGFloat
+    /// 3.119: Stats for nerds: the column names over the rows' columns.
+    var columns: FeedColumns.Spec? = nil
     let back: (() -> Void)?
     let on: (() -> Void)?
 
@@ -349,6 +367,7 @@ struct GameGuideHeader: View {
             }
             .frame(width: area, height: 26, alignment: .leading)
             .clipped()
+            if let columns { FeedColumnsHeader(spec: columns).frame(height: 26) }
         }
     }
 }

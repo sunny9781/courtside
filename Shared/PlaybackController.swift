@@ -346,6 +346,9 @@ final class PlaybackController: ObservableObject {
                 let picture = !self.resolution.isEmpty
                 self.stats?.tick(picture: picture, playing: picture && self.status == .playing,
                                         buffering: picture && self.status == .buffering)
+                // 3.119: what the game screen's Stats for nerds keeps from this viewing.
+                self.stats?.note(bytes: self.liveBytes.total > 0 ? self.liveBytes.total : nil, resolution: self.resolution,
+                                 fps: self.frameRate, audio: self.audio, hdr: self.dynamicRange)
             }
         }
     }

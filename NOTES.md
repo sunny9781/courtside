@@ -30,6 +30,17 @@ Opening a game puts focus on the first feed row (4K fine). Android used the corn
   same y as the left list's first row. Not device-tested. Android TV's rail is STILL at the top (3.104) and its 3.111 header
   alignment is built around that icon; not changed, ask Sunny before moving it.
 
+## 3.119 Stats for nerds columns on Apple apps (Sunny 2026-12-18)
+- Port of Android 3.116. `Shared/FeedColumns.swift`: `FeedColumnsHeader` (in the time bar) + `FeedColumnsRow` (end of each
+  game-screen feed row), specs `FeedColumns.tv / mac / tablet / phone`. Setting `Prefs.feedStats` (default ON); toggles
+  in Settings › Playback on all three apps. Off = the old 2 × 2 chips. Rows: Apple TV `TVGuideRow(columns:nameQuality:)`,
+  iPhone/iPad `IOSGameGuideRow(columns:)` (tablet spec on regular width), Mac `GameStreamLine(columns:)`.
+- Last real play: `StreamStats.measured` (`Summary.last`, saved in UserDefaults with the reliability data), filled by
+  `StreamStats.note(bytes:…)` from each player's half-second poll (PlaybackController, iPhone AVEngine); kept only from
+  viewings with 30 s+ of picture. Mbps = bytes since first picture / (watch + buffer time).
+- Live Mbps only on the playing row (`LiveMbpsCell` observes that player's `LiveStats`), not in multiview.
+- Phone widths: 158 pt of columns; on a 390 pt phone the timeline is ~60 pt (same as Android). Not device-tested.
+
 ## 3.113 → 3.116 Stats for nerds on game screens (Android only so far, Sunny 2026-12-18)
 - 3.113 shipped a separate panel (TV category under All, phone card). Sunny then clarified (3.116), wanting
   "invisible columns on the right of each channel for resolution, bitrate, fps, hdr, audio like in the mock up".
@@ -58,7 +69,7 @@ Opening a game puts focus on the first feed row (4K fine). Android used the corn
 - The reliability bar on the left of each row (green/amber/red) is unchanged. No "Best quality" badge or dropped-frames
   column in 3.116 (Sunny's list didn't include them; the data for dropped/min is still saved).
 - Light: only the playing row reads the half-second live speed.
-- Apple apps: not ported yet (Shared/StreamStats.swift would need the same `last` record + the columns per app).
+- Apple apps: ported in 3.119 (see below).
 
 ## 3.112 "Stats for nerds" (Sunny 2026-12-18)
 - Sunny: "Stats for nerds" is the official name for the playback stats display (settings toggle, Premium list, website). Code names

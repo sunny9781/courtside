@@ -8,6 +8,7 @@ struct IOSSettingsView: View {
     /// 3.64: the parental PIN question showing, if any.
     @State private var pinStep: PinStep?
     @AppStorage(Prefs.statsOverlay) private var statsOverlay = false
+    @AppStorage(Prefs.feedStats) private var feedStats = true
     @AppStorage(Prefs.hideSD) private var hideSD = true
     @AppStorage(Prefs.hideScores) private var hideScores = false
     @AppStorage(Prefs.hideAdultContent) private var hideAdultContent = true
@@ -116,6 +117,7 @@ struct IOSSettingsView: View {
                 Section {
                     Toggle("Switch to the next stream when one stalls", isOn: $autoSwitch)
                     Toggle("Stats for nerds", isOn: $statsOverlay)
+                    Toggle("Stats for nerds on game screens", isOn: $feedStats)
                     Toggle("Watch alongside (multiview)", isOn: $multiview)
                     if UserDefaults.standard.bool(forKey: CastManager.disabledKey) {
                         Button("Turn Chromecast back on") {
