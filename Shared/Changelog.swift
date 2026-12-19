@@ -75,6 +75,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.138", date: "2026-12-19", time: "14:10", title: "Quality badges on film and show pages", changes: [
+            Change(text: "Movie and TV show pages now show badges for what the provider says the file is (resolution, HDR, frame rate, codec, sound, speed in Mbps) before you press play. Shows use the first episode's details. A badge only appears when the provider sends it.", apps: android),
+        ]),
         Release(version: "3.137", date: "2026-12-19", time: "14:30", title: "Reopens on the game and on Movies or Shows", changes: [
             Change(text: "Reopening the app also brings back the game screen you had open, and Movies or Shows. Only a new sports day (after 5 AM Eastern) starts Sports fresh with Live selected; updates never reset it.", apps: android),
             Change(text: "Live TV says \"Loading channels…\" while the channels load on a fresh start.", apps: android),

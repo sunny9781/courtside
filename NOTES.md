@@ -1191,3 +1191,6 @@ Sports IPTV app for Xtream Codes providers. Repo `sunny9781/courtside` (public).
 
 ## 3.108 Sports lines up with the TV rail (Sunny 2026-12-16)
 - Rail icon 1 spans 20-92pt (Apple TV, 72 tall) / margin..+40dp (Android). Apple TV: day chips (58 tall) get +7 top padding so their middle matches; the sport list already started at 20. Android: sport list top padding 8 to 3dp so its 34dp first row is centred on the 40dp icon (chips already were). Not device-tested.
+
+## 3.138 Quality badges on film/show pages (Android)
+`VodDetails.badges` (Vod.kt `streamBadges`) reads `info.video` / `info.audio` / `info.bitrate` from get_vod_info (and the first episode's `info` for shows) and `VodDetail` (VodScreens.kt) draws them with `Badge` under the genre line. Only what the server sends; empty when it sends nothing (many providers do). The player's own chips (3.6, `mediaInfo`) still show what is really playing. Apple apps not done yet. Not device-tested.
