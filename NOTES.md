@@ -30,6 +30,18 @@ Opening a game puts focus on the first feed row (4K fine). Android used the corn
   same y as the left list's first row. Not device-tested. Android TV's rail is STILL at the top (3.104) and its 3.111 header
   alignment is built around that icon; not changed, ask Sunny before moving it.
 
+## 3.122 Game screen times visible again; centred stats (Sunny 2026-12-18)
+- 3.120's `.ignoresSafeArea(.container, edges: [.horizontal, .top])` on the Home NavigationStack lifted Sports to the very
+  top (y 20) and pushed the game screen's time bar above the page edge (times cut off). Kept the `.top`, and added
+  `.padding(.top, TVLayout.margin)` to the Home HStack and to the `TVGameView` destination. Checked in the tvOS 27.3
+  simulator (1080p): game time bar now at the same y as Live TV's (both ~41 pt), Sports' first row and day chips at 40 pt
+  like Settings. Screenshots: `~/projects/courtside-screens/{before,after}`.
+- How to look at Apple TV screens: KSPlayer has no tvOS simulator slice, so `scripts/tv-screens.sh` fails to build. Build a
+  temporary copy with the two `KSPlayerUI` lines removed from project.pbxproj (HDRPlayer uses `#if canImport(KSPlayer)`),
+  then `simctl launch … -demo -screen home|sport|game|epg|settings` and `simctl io … screenshot`.
+- Stats for nerds columns: values and headings centred in their columns (`Shared/FeedColumns.swift` `.center`; Android
+  `FeedStats.kt` `TextAlign.Center`).
+
 ## 3.120 TV game screen: no time scrubbing, no top gap (Sunny 2026-12-18)
 - Reverses the TV part of 3.97: Apple TV `TVGameView` and Android TV game screen no longer move the mini guide's time on
   left/right (no `shift`); only up/down through categories and feeds. Phones/Mac unchanged.
