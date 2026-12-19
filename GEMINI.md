@@ -90,7 +90,7 @@ scripts/
   mac-install.sh, crashlogs.sh, tv-crashlogs.sh   local helpers
 shortcuts/                 double-clickable .command files for the owner's Mac (update Apple TV / iPhone, crash logs)
 store/                     Play listing text, privacy policy, graphics and mockups
-.github/workflows/         check.yml, mac.yml, android.yml, screenshots.yml, ios-screens.yml
+.github/workflows/         check.yml, mac.yml, android.yml, screenshots.yml, ios-screens.yml, tv-focus.yml
 NOTES.md                   detailed working notes per feature/version (read the section for what you touch)
 CLAUDE.md                  short rules for Claude Code
 ```
@@ -138,6 +138,9 @@ There are **no unit test suites**. Quality gates are:
   `VodGrouping` with `scripts/grouping/main.swift` and diffs against Android's own output in
   `scripts/grouping/expected.txt` / `vod-expected.txt`; also `cmp`s the two `sorting.json` copies. If you change
   grouping on either side, rerun `scripts/grouping/make_expected.py` (needs kotlinc + org.json jar).
+- **TV remote check** (`tv-focus.yml`, 3.140): on every claude/ branch push touching android/, an Android TV emulator
+  presses real D-pad keys (`android/tv-focus-test.sh`): Live TV wrap, Right from a category, reopen on Live TV and
+  Sports. PASS/FAIL, screenshots and reopen videos land on branch `tv-focus-results`. Extend it when you change TV focus.
 - **Manual:** the demo login, the screenshot workflows (`screenshots.yml` for Android, `ios-screens.yml`), and the
   owner's own devices (Nvidia Shield, Chromecast with Google TV, Sony Google TV, Apple TV, iPhone, Mac). Most recent
   features are marked "not device-tested" in NOTES.md until the owner confirms.

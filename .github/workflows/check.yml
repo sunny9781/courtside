@@ -8,7 +8,7 @@ name: Check
 on:
   push:
     branches-ignore: [main]
-    paths-ignore: ["android/**", "**.md", "store/**", "shortcuts/**", ".github/workflows/android.yml"]
+    paths-ignore: ["android/**", "**.md", "store/**", "shortcuts/**", ".github/workflows/android.yml", ".github/workflows/tv-focus.yml"]
   workflow_dispatch:
     inputs:
       apps:

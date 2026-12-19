@@ -366,6 +366,24 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         private set
     var lastPlayedChannelId by mutableStateOf<Int?>(null)
         private set
+    /**
+     * 3.140 (Sunny): opening the app again on Live TV or Sports. Until the saved screen is ready with the selector on it
+     * (the channels come from the saved copy a moment after start), a plain cover in the app's own background hides
+     * the screen, the side menu can't take focus and remote presses wait. So the first thing you see is the channel
+     * or game you were on: no side menu popping open, no "Loading channels", no jump. At most [COVER_MS].
+     */
+    var startCover by mutableStateOf(false)
+    fun coverUntilReady() {
+        if (!Device.tv) return   // TVs only: phones are touch, with no focus to put back
+        startCover = true
+        viewModelScope.launch { delay(COVER_MS); if (startCover) { Dbg.log("cover timed out"); startCover = false } }
+    }
+    fun ready() { if (startCover) { Dbg.log("cover off"); startCover = false } }
+    /** Sports reopened: where focus goes once the games are in ("game:<id>", or "side" for the sports list). */
+    var restoreHome by mutableStateOf<String?>(null)
+    /** Where focus is on Sports (saved when the app closes): "game:<id>" or "side". */
+    var homeFocus: String? = null
+
     /** 3.136: reopened on Live TV: put the selector back on [restoreChannelId] (or the first channel) once the rows are up. */
     var restoreEpg by mutableStateOf(false)
     var restoreChannelId: Int? = null
@@ -1083,11 +1101,14 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 openGameId = null; restoreEpg = false
                 tab = Tab.HOME
                 homeSelection = HomeSelection.OfSport(sport); pickedSport = true
+                // 3.140: the reopen cover then waits for that sport's list, not the screen saved at close.
+                if (startCover) restoreHome = "side"
             }
             "game" -> {
                 val id = uri.lastPathSegment?.takeIf { it.isNotEmpty() } ?: return
                 closePlayer()
                 restoreEpg = false
+                restoreHome = null; ready()   // 3.140: no reopen cover while the game screen opens
                 tab = Tab.HOME
                 viewModelScope.launch {
                     val ok = withTimeoutOrNull(30_000) { androidx.compose.runtime.snapshotFlow { games.any { it.id == id } }.first { it } }
@@ -2120,5 +2141,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         const val MAX_TILES = 4
         /** Streams kept in the history (full screen's recently watched strip). */
         const val HISTORY_SIZE = 12
+        /** 3.140: the longest the reopen cover waits for the saved screen. */
+        const val COVER_MS = 4000L
     }
 }

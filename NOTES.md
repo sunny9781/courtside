@@ -3,6 +3,23 @@
 Look things up here by searching for the feature you touch (it is long; don't read it all). Keep sections current.
 Workflow since 2026-12-19: checks run on every branch push; merge with `scripts/merge-main.sh` (see docs/DECISIONS.md).
 
+## 3.140 Live TV wrap root cause, Right-to-top, instant reopen (Android TV, Sunny 2026-12-19)
+- Wrap (3.134-3.137 retries never worked): `FocusTargets` (Components.kt) kept a key→FocusRequester map. A row that
+  left the screen and came back was rebuilt with a new requester, but the map still returned the old one, which had no
+  node: `requestFocus()` threw (swallowed by runCatching), focus stayed on the pinned off-screen last row, and the next
+  Up/Down jumped to a mid-list row. Now each item registers the requester its modifier really uses (`WhileAttached` is
+  keyed on the requester too) and a leaving item only removes its own registration. `wrapTo` is one scroll + one focus.
+- Right from a category: the rows list's `enter` returned the last row (gone) → Compose's nearest pick. Now `enterTop()`
+  (top channel; scrolls up first if needed). Only for remote moves: `requestFocus()` also runs a parent's `enter` with
+  direction Enter, which is let through so reopen/back-from-full-screen/filter can still focus a given channel.
+- Reopen: at start Android focuses the first focusable thing; with the page still loading that was the rail (side menu
+  popped open; Sports stayed that way). Now `AppModel.startCover` (at most `COVER_MS` 4 s): a plain background cover over
+  the screen, rail unfocusable, keys held, until Live TV's channel (`restoreEpg`) or the Sports game / sports list
+  (`restoreHome`, saved as `lastHomeFocus`) has focus. A fresh start (new sports day) lands on the sports list, Live.
+- Checked on an Android TV emulator: `.github/workflows/tv-focus.yml` runs `android/tv-focus-test.sh` on every claude/
+  branch push touching android/ (real D-pad key events, 30 demo sports channels via the debug `--ez many true` extra,
+  focus read from the debug-only `TVTEST` log, screenshots and reopen videos on branch `tv-focus-results`).
+
 ## 3.132 Guide download progress apart from the model (Apple, Sunny 2026-12-19)
 - `GuideLoad` (Shared/RefreshBar.swift) holds the download's fraction and megabytes; `AppModel.guideProgress` /
   `guideMegabytes` forward to it without publishing on the model. Views that show the label or bar wrap it in

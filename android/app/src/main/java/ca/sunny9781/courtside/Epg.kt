@@ -20,6 +20,7 @@ import kotlinx.coroutines.launch
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.background
 import androidx.compose.ui.draw.clip
@@ -38,6 +39,7 @@ import kotlinx.coroutines.delay
  * level). Click a channel to play it in the player at the top, click it again for full screen, where up/down flips
  * through the category.
  */
+@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
 fun EpgScreen(model: AppModel, shown: Boolean = true) {
     // 3.9: the page stays composed after you first open it (and a moment after the channels load), hidden while
@@ -46,6 +48,7 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
     val shownNow by rememberUpdatedState(shown)
     val s = model.settings
     if (model.channels.isEmpty()) {
+        androidx.compose.runtime.SideEffect { if (shown && !model.startCover) Dbg.log("epg loading-channels shown") }
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Label(if (model.loading || model.guideLoading) "Loading channels…" else (model.error ?: "No channels yet."), size = 15.sp, color = Theme.muted)
         }
@@ -161,7 +164,13 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
     // it was: on that channel if it's still there, otherwise on the next one (the previous one at the end).
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
     // 3.135 (Sunny): a new category starts at its first channel, not wherever the last list was scrolled to.
-    LaunchedEffect(selected?.id) { listState.scrollToItem(0) }
+    // 3.140: only on a real change, not when the page is first built (that would undo putting a reopened guide back on
+    // its channel).
+    val shownCategory = remember { arrayOfNulls<String>(1) }
+    LaunchedEffect(selected?.id) {
+        val was = shownCategory[0]; shownCategory[0] = selected?.id
+        if (was != null && was != selected?.id) listState.scrollToItem(0)
+    }
     val held = remember { arrayOfNulls<KeepPlace>(1) }
     fun keepPlace(ch: Channel) {
         if (searching || channels.none { it.id == ch.id }) return
@@ -344,15 +353,27 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
     }
 
     // 3.136 (Sunny): reopened on Live TV: the selector goes back on the channel it was on, not the category list.
+    // 3.140: the reopen cover (AppModel.startCover) comes off once it's there and drawn.
     LaunchedEffect(shown, model.restoreEpg, channels) {
-        if (!shown || !model.restoreEpg || channels.isEmpty()) return@LaunchedEffect
+        Dbg.log("restore effect shown=$shown restore=${model.restoreEpg} channels=${channels.size}")
+        if (!shown || !model.restoreEpg) return@LaunchedEffect
+        if (channels.isEmpty()) { if (model.channels.isNotEmpty()) { model.restoreEpg = false; model.ready() }; return@LaunchedEffect }
         val id = model.restoreChannelId?.takeIf { want -> channels.any { it.id == want } } ?: channels.first().id
         val index = channels.indexOfFirst { it.id == id }.coerceAtLeast(0)
+        Dbg.log("restore start c:$id of ${channels.size}")
         listState.scrollToItem((index - 2).coerceAtLeast(0))
         for (i in 0 until 60) {
             androidx.compose.runtime.withFrameNanos { }
-            if (rows.focus("c:$id")) { model.restoreEpg = false; break }
+            if (focusedChannel == id) break
+            val ok = rows.focus("c:$id")
+            Dbg.log("restore try $i live=${"c:$id" in rows.live} ok=$ok focused=$focusedChannel")
         }
+        Dbg.log("restore end focused=$focusedChannel")
+        // Drawn with the selector on it, then the cover comes off. restoreEpg last: it's one of this effect's keys, so
+        // changing it ends the effect.
+        androidx.compose.runtime.withFrameNanos { }
+        model.ready()
+        model.restoreEpg = false
     }
     val playing = model.pinned?.channel
     fun click(ch: Channel, lineup: List<Channel>) = model.pick(ch, null, lineup, from = "epg")
@@ -466,25 +487,49 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
             wrapScope.launch {
               try {
                 listState.scrollToItem(index)
-                // 3.135: the row you jumped from leaves the screen and Compose moves focus on its own a moment later, which
-                // could undo the jump (down from the last channel never stuck). Keep asking until the focus has stayed on
-                // the target for a few frames.
-                var steady = 0
-                for (i in 0 until 40) {
+                // 3.140: the target row is built by the next frame or two; then one request moves focus (the retries of
+                // 3.134-3.136 were working around FocusTargets handing out a dead requester, fixed at its root).
+                Dbg.log("wrap start to $key")
+                for (i in 0 until 10) {
                     androidx.compose.runtime.withFrameNanos { }
-                    if (focusedChannel == id && lastRow == key) { if (++steady >= 4) break; continue }
-                    steady = 0
-                    rows.focus(key)
+                    if (key in rows.live) { rows.focus(key); break }
                 }
+                Dbg.log("wrap end focused=$focusedChannel")
               } finally { wrapping = false }
             }
+        }
+        // 3.140 (Sunny): Right from a category always lands on that category's top channel. Before, the rows remembered the
+        // last row you were on; once that row had left the screen (another category, or scrolled away) Compose fell back
+        // to its own pick, the row level with the category, so you landed mid-list.
+        fun topKey(): String? =
+            if (searching) hits.firstOrNull { it.startsOpen(hits.size) != (it.id in flipped) }
+                ?.let { h -> h.channels.firstOrNull()?.let { "h:${h.id}:${it.id}" } }
+            else channels.firstOrNull()?.let { "c:${it.id}" }
+        @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
+        fun enterTop(): androidx.compose.ui.focus.FocusRequester {
+            val k = topKey() ?: return androidx.compose.ui.focus.FocusRequester.Default
+            if (k in rows.live) return rows[k]
+            // The top row isn't built (the list is scrolled down): scroll up, then focus it. Focus stays on the category
+            // for the frame or two that takes.
+            wrapScope.launch {
+                listState.scrollToItem(0)
+                for (i in 0 until 30) {
+                    androidx.compose.runtime.withFrameNanos { }
+                    if (k in rows.live) { rows.focus(k); break }
+                }
+            }
+            return androidx.compose.ui.focus.FocusRequester.Cancel
         }
         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f).fillMaxHeight().padding(bottom = bottomGap).clipToBounds()) {
             val timelineWidth = (maxWidth - Guide.channelWidth - 4.dp).coerceAtLeast(1.dp)
             Column(Modifier.fillMaxSize().padding(top = 11.dp)) {
                 // 3.93: Keep the time bar fixed at the top while channels scroll underneath.
                 GuideHeader("", start, now, scrubbed = shift > 0)
-                LazyColumn(Modifier.weight(1f).fillMaxWidth().enterAt { rows[lastRow] }.onPreviewKeyEvent { e ->
+                LazyColumn(Modifier.weight(1f).fillMaxWidth()
+                    // Only a move with the remote (Right from a category) goes to the top: a channel asked for by
+                    // name (reopening, back from full screen, the filter) is let through as it is.
+                    .focusProperties { enter = { d -> if (d == androidx.compose.ui.focus.FocusDirection.Enter) androidx.compose.ui.focus.FocusRequester.Default else enterTop() } }
+                    .focusGroup().onPreviewKeyEvent { e ->
                     if (e.type != androidx.compose.ui.input.key.KeyEventType.KeyDown) return@onPreviewKeyEvent false
                     // Scrubbing (2.91): half an hour a press, held keys repeat. Only the shift changes, so the rows on
                     // screen just move their programmes along (no new list, no focus change).

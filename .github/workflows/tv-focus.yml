@@ -1,0 +1,72 @@
+name: TV remote check
+
+# 3.140: drives the Android TV app on an Android TV emulator with real remote key presses (android/tv-focus-test.sh):
+# Live TV wrap, Right from a category, and reopening on Live TV / Sports. Runs on pushes to claude/ branches that touch
+# the Android app, or by hand. The screenshots, short videos and a PASS/FAIL list are this run's download, and are
+# also kept on the tv-focus-results branch (overwritten each run) for easy reading.
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/**"]
+    paths: ["android/**", ".github/workflows/tv-focus.yml"]
+
+concurrency:
+  group: tv-focus-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tv:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+      - name: What's new
+        run: |
+          mkdir -p android/app/src/main/assets
+          python3 android/changelog.py Shared/Changelog.swift > android/app/src/main/assets/changelog.json
+      - name: Build TipoffTV (debug)
+        run: gradle -p android assemblePlayDebug --no-daemon
+      - name: Allow the emulator to use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          which ffmpeg || sudo apt-get install -y -qq ffmpeg >/dev/null
+      - name: Remote check
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: android-tv
+          arch: x86
+          profile: tv_1080p
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash android/tv-focus-test.sh out
+      - name: Keep the results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tv-focus
+          path: out/
+          retention-days: 14
+      - name: Save to the tv-focus-results branch
+        if: always()
+        run: |
+          cd out
+          git init -q -b tv-focus-results
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git commit -q -m "TV remote check from run ${{ github.run_id }} (${{ github.sha }})"
+          git push -f -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" tv-focus-results
+      - name: Fail on a failed check
+        run: grep -q "FAILS=0" out/result.txt

@@ -75,6 +75,11 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.140", date: "2026-12-19", time: "15:50", title: "Live TV wrap fixed for good, instant reopen", changes: [
+            Change(text: "Live TV: Up on the first channel goes to the last and Down on the last goes to the first, every time, with the selector on that channel. The cause was found: after scrolling, the app was trying to focus a channel row with an out-of-date handle, so the jump silently failed.", apps: android),
+            Change(text: "Live TV: Right from a category goes to that category's top channel.", apps: android),
+            Change(text: "Reopening the app on Live TV or on the Sports games goes straight back to the channel or game you were on, without the side menu popping open or \"Loading channels\" showing first.", apps: android),
+        ]),
         Release(version: "3.139", date: "2026-12-19", time: "15:30", title: "Games on the Android TV home screen", changes: [
             Change(text: "Android TV and Google TV: a \"Live games\" row on the home screen, like the Apple TV Top Shelf. Your favourite sports' games come first (live, then coming up), then each other sport with games live right now. Pick a card to open that game's feed screen. It follows Hide scores and your hidden sports, and still fills in when ESPN is blocked (official NBA, NHL and MLB lists). The TV asks once whether to show the row; it keeps itself fresh even while the app is closed.", apps: android),
         ]),
