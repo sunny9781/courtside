@@ -45,6 +45,11 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)
         shot(intent)
+        // 3.125 (Sunny): closed on a Settings screen, reopened on that Settings screen (not Sports with the menu open).
+        if (savedInstanceState == null && intent?.getStringExtra("shot") == null) {
+            val saved = model.settings.lastSettingsSection
+            if (saved.isNotEmpty()) { model.settingsSection = saved; model.tab = Tab.SETTINGS }
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -275,6 +280,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onStop() {
         super.onStop()
+        model.settings.lastSettingsSection = if (model.tab == Tab.SETTINGS) model.settingsSection else ""
         model.onScreen = false
         GuideRefresh.appInFront = false
         // A film pauses where it is (3.1), and carries on from there when you come back.

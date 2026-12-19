@@ -164,6 +164,8 @@ class Settings(context: Context) {
         get() = vodGroupedSaved && !Premium.locked(Premium.Feature.FOLDERS)
         set(value) { if (value && Premium.gate(Premium.Feature.FOLDERS)) return; vodGroupedSaved = value }
     var guideCategory by Words("guideCategory")
+    /** 3.125: the Settings screen you were on when the app closed ("" = anything else), so reopening returns to it. */
+    var lastSettingsSection by Words("lastSettingsSection")
     var hiddenSports by Words("hiddenSports")
     var hiddenLeagues by Words("hiddenLeagues")
     var favoriteSports by Words("favoriteSports")
