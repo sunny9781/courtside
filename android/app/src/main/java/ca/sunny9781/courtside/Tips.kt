@@ -30,7 +30,7 @@ object Tips {
         )),
         Group("Sports", listOf(
             tip("Hold select on a sport", "Favourite it (it moves to the top) or Hide it (switched off: no scores, nothing matched)."),
-            tip("Hold select on a league", "Hide that league from Sports. Settings › Hidden brings it back."),
+            tip("Select a league heading", "Folds that league's score cards away (and shows them again); it's remembered. Hold select on it to Minimise or Hide the league. Settings › Hidden brings a hidden league back."),
             tip("Hold select on a score card", "While something plays: Watch alongside, the two games side by side (needs a second free connection)."),
         )),
         Group("Game screen", listOf(

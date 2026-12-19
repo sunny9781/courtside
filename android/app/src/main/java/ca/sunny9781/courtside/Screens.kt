@@ -1023,6 +1023,9 @@ fun HomeScreen(model: AppModel) {
     val side = remember { FocusTargets() }
     val pane = remember { FocusTargets() }
     var lastGame by remember { mutableStateOf(back) }
+    // 3.144 (Sunny): the card you were last on, per sport page. Right from the side list returns to that card (the
+    // top card the first time), never a card left over from another sport (which landed mid-page).
+    val lastBySelection = remember { mutableMapOf<HomeSelection, String>() }
     // Pressing down from the tabs lands on the first game (left goes to the sports); with no games, on the sports.
     var firstGame by remember { mutableStateOf<String?>(null) }
     // Live Now isn't listed any more (each sport shows its live games): it stands for the first sport.
@@ -1109,9 +1112,11 @@ fun HomeScreen(model: AppModel) {
                 modifier = Modifier.weight(1f).enterAt { side[sideKey()] })
         }
         Spacer(Modifier.width(16.dp))
-        GamesPane(model, pane, onOpen = { lastGame = it; model.openGame(it) }, onFocusGame = { lastGame = it; model.homeFocus = "game:$it" },
+        GamesPane(model, pane, onOpen = { lastGame = it; model.openGame(it) }, onFocusGame = { lastGame = it; lastBySelection[model.homeSelection] = it; model.homeFocus = "game:$it" },
             onFirst = { firstGame = it },
-            modifier = Modifier.weight(1f).enterAt { pane["game:$lastGame"] })
+            modifier = Modifier.weight(1f).enterAt {
+                lastBySelection[model.homeSelection]?.let { "game:$it" }?.takeIf { it in pane.live }?.let { pane[it] }
+                    ?: firstGame?.let { "game:$it" }?.takeIf { it in pane.live }?.let { pane[it] } ?: pane["game:$lastGame"] })
     }
 }
 
@@ -1364,7 +1369,13 @@ private fun GamesPane(model: AppModel, targets: FocusTargets, onOpen: (String) -
                     val main = model.mainStreams(game.id)
                     GameCard(game, main.size, main.any { it.is4K }, later = model.homeDay > 0,
                         modifier = Modifier.weight(1f).tracked(targets, "game:${game.id}")
-                            .then(if (i == row.size - 1) toEpg else Modifier),
+                            .then(if (i == row.size - 1) toEpg else Modifier)
+                            // 3.144 (Sunny): Up from any card of a league's first row reaches its heading (the heading is
+                            // centred, so the nearest-item search only found it from the middle card).
+                            .then(if (firstRow && headed) Modifier.onPreviewKeyEvent { e ->
+                                e.type == KeyEventType.KeyDown && e.key.nativeKeyCode == KeyEvent.KEYCODE_DPAD_UP &&
+                                    targets.focus("head:$prefix")
+                            } else Modifier),
                         onHold = { prompt = cardHold(game, alongside && main.isNotEmpty() && game.state != GameState.FINISHED) },
                         onFocus = {
                             onFocusGame(game.id)
@@ -1408,7 +1419,12 @@ private fun GamesPane(model: AppModel, targets: FocusTargets, onOpen: (String) -
                     onLongClick = section.league?.let { l -> { prompt = leagueHold(l, folded) } },
                     focusedFill = Theme.raised,
                     modifier = Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = if (section == open.first()) 2.dp else 10.dp, bottom = 3.dp)
-                        .tracked(targets, "head:${section.id}")) { focused ->
+                        .tracked(targets, "head:${section.id}")
+                        // 3.144: Down from the heading goes to the league's first card (not whichever is nearest).
+                        .onPreviewKeyEvent { e ->
+                            !folded && e.type == KeyEventType.KeyDown && e.key.nativeKeyCode == KeyEvent.KEYCODE_DPAD_DOWN &&
+                                targets.focus("game:${section.games.first().id}")
+                        }) { focused ->
                     Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 3.dp),
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                         Box(Modifier.weight(1f).height(1.dp).background(Theme.border))
