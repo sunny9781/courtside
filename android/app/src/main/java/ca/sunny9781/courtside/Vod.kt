@@ -860,15 +860,17 @@ class VodStore(private val context: Context, private val scope: CoroutineScope, 
         }
         if (a != null) {
             val ch = a.flexInt("channels") ?: 0
-            when (a.optString("codec_name").lowercase()) {
+            val layout = when { ch == 6 -> "5.1"; ch == 8 -> "7.1"; ch > 2 -> "$ch ch"; else -> "" }
+            val name = when (a.optString("codec_name").lowercase()) {
                 "eac3" -> "Dolby+"
                 "ac3" -> "Dolby"
                 "aac" -> "AAC"
                 "dts" -> "DTS"
                 "truehd" -> "TrueHD"
-                else -> null
-            }?.let { out.add(if (ch >= 6) "${if (ch == 6) "5.1" else if (ch == 8) "7.1" else "$ch ch"} $it" else it) }
-                ?: if (ch >= 6) out.add(if (ch == 6) "5.1" else if (ch == 8) "7.1" else "$ch ch")
+                else -> ""
+            }
+            val sound = listOf(layout, name).filter { it.isNotEmpty() }.joinToString(" ")
+            if (sound.isNotEmpty()) out.add(sound)
         }
         val kbps = info.optString("bitrate").toDoubleOrNull() ?: 0.0
         if (kbps >= 500) out.add("%.1f Mbps".format(java.util.Locale.US, kbps / 1000))
