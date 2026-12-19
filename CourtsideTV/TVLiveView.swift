@@ -243,6 +243,9 @@ struct TVLiveView: View {
                     .background(Capsule().fill(filterFocused ? Theme.text : Theme.card))
                     .overlay(Capsule().strokeBorder(filterFocused ? Color.clear : Theme.border, lineWidth: 2))
                     .tvFocusGlow(filterFocused, corner: 35)
+                    // 3.125: tvOS also draws its own white focus platter on a text field, which showed up as a second
+                    // white selector behind ours. Ours is the only one now.
+                    .focusEffectDisabled()
                     // Done on the keyboard goes to the first result.
                     .onSubmit {
                         runSearch()
