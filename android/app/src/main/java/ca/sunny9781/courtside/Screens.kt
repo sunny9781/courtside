@@ -1071,7 +1071,7 @@ fun HomeScreen(model: AppModel) {
                 model.loading || model.games.isEmpty() -> continue
                 else -> null   // no games today: the sports list
             }
-            Dbg.log("home restore $want try $key live=${key in pane.live} homeFocus=${model.homeFocus}")
+            Dbg.log("home restore $want try $key live=${key != null && key in pane.live} homeFocus=${model.homeFocus}")
             if (key != null) { if (pane.focus(key)) { androidx.compose.runtime.withFrameNanos { }; if (model.homeFocus == key) break } }
             else if (model.orderedSports().isNotEmpty() && side.focus(sideKey())) { androidx.compose.runtime.withFrameNanos { }; if (model.sideFocused) break }
         }
