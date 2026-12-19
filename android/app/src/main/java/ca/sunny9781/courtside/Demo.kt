@@ -91,7 +91,7 @@ object Demo {
 
     val channels: List<Channel> get() {
         val names = categories.associate { it.id to it.name }
-        list.mapIndexed { i, c -> Channel(c.id, i + 1, c.name, c.category, names[c.category] ?: "", "demo.${c.id}", null) }
+        return list.mapIndexed { i, c -> Channel(c.id, i + 1, c.name, c.category, names[c.category] ?: "", "demo.${c.id}", null) }
     }
 
     fun streamUrl(channel: Channel): String = streams[channel.id] ?: BUNNY
