@@ -48,7 +48,7 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
     val shownNow by rememberUpdatedState(shown)
     val s = model.settings
     if (model.channels.isEmpty()) {
-        androidx.compose.runtime.SideEffect { if (shown) Dbg.log("epg loading-channels shown") }
+        androidx.compose.runtime.SideEffect { if (shown && !model.startCover) Dbg.log("epg loading-channels shown") }
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Label(if (model.loading || model.guideLoading) "Loading channels…" else (model.error ?: "No channels yet."), size = 15.sp, color = Theme.muted)
         }
@@ -369,9 +369,11 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
             Dbg.log("restore try $i live=${"c:$id" in rows.live} ok=$ok focused=$focusedChannel")
         }
         Dbg.log("restore end focused=$focusedChannel")
-        model.restoreEpg = false
+        // Drawn with the selector on it, then the cover comes off. restoreEpg last: it's one of this effect's keys, so
+        // changing it ends the effect.
         androidx.compose.runtime.withFrameNanos { }
         model.ready()
+        model.restoreEpg = false
     }
     val playing = model.pinned?.channel
     fun click(ch: Channel, lineup: List<Channel>) = model.pick(ch, null, lineup, from = "epg")
@@ -485,17 +487,12 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
             wrapScope.launch {
               try {
                 listState.scrollToItem(index)
-                // 3.135: the row you jumped from leaves the screen and Compose moves focus on its own a moment later, which
-                // could undo the jump (down from the last channel never stuck). Keep asking until the focus has stayed on
-                // the target for a few frames.
-                var steady = 0
-                Dbg.log("wrap start to $key index=$index first=${listState.firstVisibleItemIndex}")
-                for (i in 0 until 40) {
+                // 3.138: the target row is built by the next frame or two; then one request moves focus (the retries of
+                // 3.134-3.136 were working around FocusTargets handing out a dead requester, fixed at its root).
+                Dbg.log("wrap start to $key")
+                for (i in 0 until 10) {
                     androidx.compose.runtime.withFrameNanos { }
-                    if (focusedChannel == id && lastRow == key) { if (++steady >= 4) break; continue }
-                    steady = 0
-                    val ok = rows.focus(key)
-                    Dbg.log("wrap try $i $key live=${key in rows.live} ok=$ok focused=$focusedChannel first=${listState.firstVisibleItemIndex}")
+                    if (key in rows.live) { rows.focus(key); break }
                 }
                 Dbg.log("wrap end focused=$focusedChannel")
               } finally { wrapping = false }

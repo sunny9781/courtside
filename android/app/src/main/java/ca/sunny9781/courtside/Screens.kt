@@ -1056,7 +1056,8 @@ fun HomeScreen(model: AppModel) {
     // or to the sports list, as soon as they're on screen; then the reopen cover comes off.
     LaunchedEffect(model.restoreHome) {
         val want = model.restoreHome ?: return@LaunchedEffect
-        val until = System.currentTimeMillis() + AppModel.COVER_MS
+        val started = System.currentTimeMillis()
+        val until = started + AppModel.COVER_MS
         var gamesSeenAt = 0L
         while (System.currentTimeMillis() < until) {
             androidx.compose.runtime.withFrameNanos { }
@@ -1068,17 +1069,20 @@ fun HomeScreen(model: AppModel) {
                     if (gamesSeenAt == 0L) gamesSeenAt = System.currentTimeMillis()
                     if (System.currentTimeMillis() - gamesSeenAt > 600) "game:$firstGame" else continue
                 }
-                model.loading || model.games.isEmpty() -> continue
-                else -> null   // no games today: the sports list
+                model.loading -> continue
+                // Games are in but their cards aren't built yet: give them a moment.
+                model.games.isNotEmpty() && System.currentTimeMillis() - started < 1500 -> continue
+                else -> null   // no games here: the sports list
             }
             Dbg.log("home restore $want try $key live=${key != null && key in pane.live} homeFocus=${model.homeFocus}")
             if (key != null) { if (pane.focus(key)) { androidx.compose.runtime.withFrameNanos { }; if (model.homeFocus == key) break } }
             else if (model.orderedSports().isNotEmpty() && side.focus(sideKey())) { androidx.compose.runtime.withFrameNanos { }; if (model.sideFocused) break }
         }
         Dbg.log("home restore end homeFocus=${model.homeFocus}")
-        model.restoreHome = null
+        // Cover off first: restoreHome is this effect's key, so clearing it ends the effect.
         androidx.compose.runtime.withFrameNanos { }
         model.ready()
+        model.restoreHome = null
     }
     // Back from a game: focus goes to its card.
     LaunchedEffect(Unit) {
