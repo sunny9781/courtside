@@ -1,0 +1,11 @@
+4K: Sportsnet [sportsnet] (sportsnet) => Sportsnet East | Sportsnet East [HDR] | Sportsnet Ontario | Sportsnet Ontario [HDR] | Sportsnet Pacific | Sportsnet Pacific [HDR] | Sportsnet West | Sportsnet West [HDR]
+4K: Sportsnet ONE [sportsnet 1] (sportsnet) => Sportsnet ONE | Sportsnet ONE [HDR]
+4K: TSN East [tsn east] (tsn) => 
+4K: TSN West [tsn west] (tsn) => 
+4K: ESPN (Event Only) [espn event only] (espn) => 
+4K: BTN (Event Only) [btn event only] (btn) => 
+4K: Kayo Sports [kayo sports] (kayo) => 
+4K: Rai [rai] (rai) => 
+4K: beIN SPORTS Mena [bein sports mena] (bein) => 
+CA: Sportsnet 360 UHD [sportsnet 360] (sportsnet) => Sportsnet 360 | Sportsnet 360 [HDR] | CA| SPORTSNET 360 HD
+4K: TSN 1 [tsn 1] (tsn) => TSN 1 | US: TSN 1 FHD

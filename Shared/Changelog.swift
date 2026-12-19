@@ -75,6 +75,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.121", date: "2026-12-18", time: "21:30", title: "Raptors 4K: only the Sportsnet channel showing the game", changes: [
+            Change(text: "Game screens: a 4K channel with no guide of its own now reads the guide of its regular version (4K: Sportsnet ONE reads Sportsnet ONE). It shows when that guide has the game and is left out when it shows another game, so on tonight's Raptors game 4K: Sportsnet (NHL hockey on the regional Sportsnet channels) no longer appears next to 4K: Sportsnet ONE.", apps: all),
+        ]),
         Release(version: "3.120", date: "2026-12-18", time: "21:10", title: "Game screen: no time scrolling, no gap at the top", changes: [
             Change(text: "TV game screens: left and right no longer scroll the time scale above the feeds. Up and down move through the feed categories and the channels.", apps: tvAndroid),
             Change(text: "Apple TV: Sports and the game screen no longer waste space at the top; they start at the same height as Live TV and Settings.", apps: tv),
