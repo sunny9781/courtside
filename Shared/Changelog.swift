@@ -76,7 +76,7 @@ enum Changelog {
 
     static let releases: [Release] = [
         Release(version: "3.136", date: "2026-12-19", time: "13:30", title: "Live TV: back where you were, programme by programme", changes: [
-            Change(text: "Live TV: reopening the app lands on the channel you were on, in the channel list, instead of the menu with Live TV selected. While the saved channels load it says \"Loading channels…\" (not \"Refreshing EPG…\"), and they show up sooner.", apps: android),
+            Change(text: "Closing and reopening the app always brings you back exactly where you left off, also on a new day or after an update: Sports on its sport and the game screen you had open, Live TV on its folder, category and channel (in the channel list, not the menu), Movies & Shows and Settings on their screen. While the saved channels load it says \"Loading channels…\" (not \"Refreshing EPG…\"), and they show up sooner.", apps: android),
             Change(text: "Live TV: Down on the last channel goes back to the first channel again (it could jump to the middle of the list with nothing selected).", apps: android),
             Change(text: "Live TV: Right and Left move to the next or previous programme on the channel instead of scrolling the guide by half an hour; the guide only scrolls when that programme is off the edge. Up and Down keep the same time, and Left from what's on now goes back to the categories.", apps: android),
         ]),

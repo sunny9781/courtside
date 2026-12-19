@@ -3,6 +3,18 @@
 Look things up here by searching for the feature you touch (it is long; don't read it all). Keep sections current.
 Workflow since 2026-12-19: checks run on every branch push; merge with `scripts/merge-main.sh` (see docs/DECISIONS.md).
 
+## 3.136 Live TV reopen, wrap, Right/Left by programme (Android, Sunny 2026-12-19)
+- Reopen always restores the place (3.135's fresh start on a new day / update is gone): `lastTab`, `lastSelection`,
+  `lastGame` (opened once `model.game(id)` exists), `lastGuidePath`, `guideCategory`. Live TV: `model.resumeGuide` (from `Settings.lastGuideChannel`, saved from
+  `model.guideChannel` on stop) focuses that channel row once the channels are in; the rail is locked (up to 8 s)
+  meanwhile so it doesn't open as the only focusable thing. The empty page says "Loading channels…" while
+  `model.loading`. `applyFilters` publishes the channels first, then builds the matcher index/tables (swapped together).
+- Down-on-last wrap: `FocusTargets` counts attaches per key, so a recycled row's old copy leaving no longer drops the
+  key that is on screen (`rows.focus` silently failed and focus stayed on the off-screen pinned row).
+- Right/Left on a channel row: `pickAt` (start of the chosen programme, null = now) instead of half-hour scrubbing;
+  `shift` only moves when the programme starts in the guide's last half hour (Right) or before its start (Left).
+  Left from now falls through to the categories; Back resets both. Apple TV not ported yet.
+
 ## 3.132 Guide download progress apart from the model (Apple, Sunny 2026-12-19)
 - `GuideLoad` (Shared/RefreshBar.swift) holds the download's fraction and megabytes; `AppModel.guideProgress` /
   `guideMegabytes` forward to it without publishing on the model. Views that show the label or bar wrap it in

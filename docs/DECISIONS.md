@@ -235,3 +235,4 @@ Details and code pointers are in `NOTES.md`.
 - **Mock up big layout changes first.**
 - **Report when a release is actually published** (after the main workflows finish), not just merged.
 - **Never log or share stream URLs;** they contain the Xtream login.
+- **Reopen where you left off** (Android, 3.136, Sunny): closing and reopening the app always returns to the same screen (Sports sport and open game, Live TV folder/category/channel, Movies & Shows, Settings section), even on a new sports day or after an update.

@@ -52,21 +52,35 @@ class MainActivity : ComponentActivity() {
         shot(intent)
         Device.detect(this)
         // 3.125 (Sunny): closed on a Settings screen, reopened on that Settings screen (not Sports with the menu open).
-        // 3.135: the same for Sports (with its sport) and Live TV. A fresh start (a new sports day, or the app was
-        // updated) always opens Sports with the selector on Live.
+        // 3.135: the same for Sports (with its sport) and Live TV.
+        // 3.136 (Sunny): "exactly where it left off", every time: no more fresh start on a new sports day or after an
+        // update. Live TV comes back on its folder, category and channel; Sports on its sport and the game screen you
+        // had open (when that game is still on the schedule); Movies & Shows on their tab.
         if (savedInstanceState == null && intent?.getStringExtra("shot") == null) {
             val st = model.settings
-            if (st.lastDayAndVersion == stamp()) {
-                val saved = st.lastSettingsSection
-                if (saved.isNotEmpty()) { model.settingsSection = saved; model.tab = Tab.SETTINGS }
-                else when (st.lastTab) {
-                    "EPG" -> {
-                        model.tab = Tab.EPG
-                        // 3.136 (Sunny): back on the channel you were on, not the menu.
-                        model.resumeGuide = st.lastGuideChannel.toIntOrNull() ?: 0
-                        model.lockRail(8000)
+            val saved = st.lastSettingsSection
+            if (saved.isNotEmpty()) { model.settingsSection = saved; model.tab = Tab.SETTINGS }
+            else when (st.lastTab) {
+                "EPG" -> {
+                    model.tab = Tab.EPG
+                    model.guidePath = st.lastGuidePath.split("\n").filter { it.isNotEmpty() }
+                    // Back on the channel you were on, in the channel list, not the menu.
+                    if (Device.tv) { model.resumeGuide = st.lastGuideChannel.toIntOrNull() ?: 0; model.lockRail(8000) }
+                }
+                "MOVIES" -> model.tab = Tab.MOVIES
+                "SHOWS" -> model.tab = Tab.SHOWS
+                "HOME" -> {
+                    if (st.lastSelection == "live") { model.homeSelection = HomeSelection.LiveNow; model.pickedSport = true }
+                    else decodeSelection(st.lastSelection)?.let { model.homeSelection = it; model.pickedSport = true }
+                    val game = st.lastGame
+                    // The schedule loads a moment after opening: the game screen opens once its game is there.
+                    if (game.isNotEmpty()) lifecycleScope.launch {
+                        for (i in 0 until 60) {
+                            if (model.tab != Tab.HOME || model.openGameId != null) return@launch
+                            if (model.game(game) != null) { model.openGame(game); return@launch }
+                            kotlinx.coroutines.delay(250)
+                        }
                     }
-                    "HOME" -> decodeSelection(st.lastSelection)?.let { model.homeSelection = it; model.pickedSport = true }
                 }
             }
         }
@@ -286,10 +300,6 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    /** The sports day (it turns over at 5 AM Eastern) and app version: a different one next time = a fresh start. */
-    private fun stamp(): String =
-        "${java.time.ZonedDateTime.now(java.time.ZoneId.of("America/Toronto")).minusHours(5).toLocalDate()}|${BuildConfig.VERSION_NAME}"
-
     private fun encodeSelection(s: HomeSelection): String = when (s) {
         is HomeSelection.LiveNow -> "live"
         is HomeSelection.OfSport -> "sport:${s.sport.name}"
@@ -318,7 +328,8 @@ class MainActivity : ComponentActivity() {
         model.settings.lastTab = model.tab.name
         model.settings.lastGuideChannel = model.guideChannel?.toString() ?: ""
         model.settings.lastSelection = encodeSelection(model.homeSelection)
-        model.settings.lastDayAndVersion = stamp()
+        model.settings.lastGame = if (model.tab == Tab.HOME) model.openGameId ?: "" else ""
+        model.settings.lastGuidePath = model.guidePath.joinToString("\n")
         model.onScreen = false
         GuideRefresh.appInFront = false
         // A film pauses where it is (3.1), and carries on from there when you come back.
