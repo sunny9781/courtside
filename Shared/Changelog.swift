@@ -75,6 +75,18 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.124", date: "2026-12-18", time: "22:55", title: "A cleaner, easier-to-read look", changes: [
+            Change(text: "Score cards stay in order of start time; finished games no longer move to the end.", apps: everywhere),
+            Change(text: "Finished games are shown in grey, except the winner's logo, name and gold score. \"No feeds\" in grey replaces the red \"None\".", apps: everywhere),
+            Change(text: "New Settings switch, Red and green scores (in the Scores settings): turn it off for a white leader and a grey trailing team, easier for colour-blind eyes.", apps: everywhere),
+            Change(text: "Guide: the orange \"now\" time no longer covers the next time, times never run together, and the now line no longer cuts through programme titles (the live show has a progress bar along its bottom instead).", apps: everywhere),
+            Change(text: "Programmes that have ended are easier to read, and card edges and picked items show up better on bright TVs.", apps: everywhere),
+            Change(text: "Bigger, more even text sizes for reading from the couch, and Settings uses real on/off switches, keeps clear of the screen's right edge, and lines its headings up with its rows.", apps: tvAndroid),
+            Change(text: "The side menu is solid when it opens, with the page dimmed behind it, instead of the page showing through.", apps: tvAndroid),
+            Change(text: "Channel names drop the provider's \"CA |\" or \"4K |\" prefix and trailing \"HD\"; those show as small tags instead.", apps: [.tv, .ios, .android]),
+            Change(text: "Phones: a game's feeds are now cards with what's on, a progress bar and the stream's details, instead of a squeezed timeline.", apps: [.ios, .android]),
+            Change(text: "Sports list counts all use the same badge (orange when live), Clutch Alert matches the app's colours, and on a game screen only the channel turns white on the row you're on.", apps: tvAndroid),
+        ]),
         Release(version: "3.123", date: "2026-12-18", time: "22:10", title: "Back after a Clutch Alert swap", changes: [
             Change(text: "After you switch to another game with a Clutch Alert banner, pressing Back on that feed now opens that game's feed screen (the stream carries on in the corner player).", apps: everywhere),
         ]),
