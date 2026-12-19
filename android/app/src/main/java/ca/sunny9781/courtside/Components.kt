@@ -218,9 +218,25 @@ fun Label(
     scroll: Boolean = false
 ) {
     // scroll: text too long for its space slides along inside it (used on the row you're on, in fixed columns).
-    if (scroll) ScrollingLabel(text, size, color, weight, modifier)
-    else Text(text, modifier = modifier, color = color, fontSize = size, fontWeight = weight, maxLines = maxLines,
+    val sized = tvType(size)
+    if (scroll) ScrollingLabel(text, sized, color, weight, modifier)
+    else Text(text, modifier = modifier, color = color, fontSize = sized, fontWeight = weight, maxLines = maxLines,
         overflow = TextOverflow.Ellipsis, textAlign = align)
+}
+
+/**
+ * 3.124 (Sunny): the TV type scale, readable from the couch (the Apple TV app's 23 / 25 / 29 pt, halved): nothing under
+ * 11.5 sp, secondary lines 12.5, names and rows 14.5. Phones and tablets keep the sizes they're given.
+ */
+fun tvType(size: TextUnit): TextUnit {
+    if (!Device.tv || !size.isSp) return size
+    val v = size.value
+    return when {
+        v < 11.5f -> 11.5.sp
+        v < 12.5f -> 12.5.sp
+        v < 14.5f -> 14.5.sp
+        else -> size
+    }
 }
 
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)

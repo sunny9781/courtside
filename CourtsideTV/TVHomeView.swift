@@ -234,7 +234,7 @@ struct TVSportList: View {
         } label: {
             HStack(spacing: 18) {
                 Image(systemName: symbol)
-                    .font(.system(size: 28))
+                    .font(.system(size: 29))
                     .frame(width: 40)
                 if compact {
                     // Folded (the leagues are out): just the icon, with a dot when it has live games.
@@ -243,11 +243,11 @@ struct TVSportList: View {
                     }
                 } else {
                 Text(name)
-                    .font(.system(size: 28, weight: .semibold))
+                    .font(.system(size: 29, weight: .semibold))
                     .lineLimit(1)
                 if favorite {
                     Image(systemName: "heart.fill")
-                        .font(.system(size: 18))
+                        .font(.system(size: 23))
                         .foregroundStyle(Theme.accent)
                 }
                 Spacer(minLength: 8)
@@ -255,7 +255,7 @@ struct TVSportList: View {
                     TVBadge(text: "\(live)", fill: Theme.accent, color: Theme.onAccent)
                 } else {
                     Text(detail)
-                        .font(.system(size: 21))
+                        .font(.system(size: 23))
                         .opacity(0.8)
                         .fixedSize()
                 }
@@ -287,7 +287,7 @@ struct TVLeagueList: View {
         ScrollView(.vertical) {
             VStack(alignment: .leading, spacing: 6) {
                 Text(sport.rawValue.uppercased())
-                    .font(.system(size: 19, weight: .bold))
+                    .font(.system(size: 23, weight: .bold))
                     .foregroundStyle(Theme.muted)
                     .padding(.leading, 22)
                     .padding(.bottom, 4)
@@ -326,12 +326,12 @@ struct TVLeagueList: View {
         } label: {
             HStack(spacing: 14) {
                 if let league { TVLeagueLogo(league: league, size: 30) }
-                Text(name).font(.system(size: 26, weight: .semibold)).lineLimit(1)
+                Text(name).font(.system(size: 29, weight: .semibold)).lineLimit(1)
                 Spacer(minLength: 6)
                 if live > 0 {
                     TVBadge(text: "\(live)", fill: Theme.accent, color: Theme.onAccent)
                 } else if !games.isEmpty {
-                    Text("\(games.count)").font(.system(size: 21)).opacity(0.8)
+                    Text("\(games.count)").font(.system(size: 23)).opacity(0.8)
                 }
             }
         }
@@ -428,8 +428,8 @@ struct TVGamesPane: View {
         Button(action: toggle) {
             HStack(spacing: 14) {
                 Image(systemName: open ? "chevron.down" : "chevron.right")
-                    .font(.system(size: 20, weight: .semibold))
-                Text(title).font(.system(size: 23, weight: .semibold))
+                    .font(.system(size: 23, weight: .semibold))
+                Text(title).font(.system(size: 25, weight: .semibold))
                 Spacer()
             }
             .foregroundStyle(Theme.muted)
@@ -472,12 +472,12 @@ struct TVGamesPane: View {
             HStack(spacing: 14) {
                 ForEach(Array(model.dayTabs.enumerated()), id: \.offset) { i, name in
                     Button { model.showDay(i) } label: {
-                        Text(name).font(.system(size: 22, weight: .semibold))
+                        Text(name).font(.system(size: 25, weight: .semibold))
                     }
                     .buttonStyle(TVChipButtonStyle(selected: model.homeDay == i))
                 }
                 if model.homeDay > 0 && model.dayLoading {
-                    Text("Loading…").font(.system(size: 20)).foregroundStyle(Theme.muted)
+                    Text("Loading…").font(.system(size: 23)).foregroundStyle(Theme.muted)
                 }
             }
             .padding(.horizontal, 8)
@@ -529,7 +529,7 @@ struct TVGamesPane: View {
             HStack(spacing: 12) {
                 if let league = section.league { TVLeagueLogo(league: league, size: 30) }
                 Text(section.title.uppercased())
-                    .font(.system(size: 19, weight: .bold))
+                    .font(.system(size: 23, weight: .bold))
                     .foregroundStyle(Theme.muted)
                     .lineLimit(1)
                     .fixedSize()
@@ -579,7 +579,7 @@ struct TVGamesPane: View {
                 // Only when there's nothing at all (no "Nothing live or coming up": the folds below say it).
                 if open.isEmpty && finished.isEmpty {
                     Text(emptyMessage)
-                        .font(.system(size: 26))
+                        .font(.system(size: 29))
                         .foregroundStyle(Theme.muted)
                         .padding(22)
                 }
@@ -631,7 +631,7 @@ struct TVGamesPane: View {
         if live > 0 {
             TVBadge(text: "\(live)", fill: Theme.accent, color: Theme.onAccent)
         } else if total > 0 {
-            Text("\(total)").font(.system(size: 19)).opacity(0.8)
+            Text("\(total)").font(.system(size: 23)).opacity(0.8)
         }
     }
 
@@ -648,7 +648,7 @@ struct TVGamesPane: View {
                 } label: {
                     HStack(spacing: 10) {
                         Text("All")
-                            .font(.system(size: 22, weight: .semibold))
+                            .font(.system(size: 25, weight: .semibold))
                         chipCount(live: sportGames.filter { $0.state == .live }.count, total: sportGames.count)
                     }
                 }
@@ -663,7 +663,7 @@ struct TVGamesPane: View {
                         HStack(spacing: 10) {
                             TVLeagueLogo(league: league, size: 30)
                             Text(league.name)
-                                .font(.system(size: 22, weight: .semibold))
+                                .font(.system(size: 25, weight: .semibold))
                             chipCount(live: games.filter { $0.state == .live }.count, total: games.count)
                         }
                     }
@@ -707,11 +707,11 @@ struct TVGameRow: View {
     @Environment(\.isFocused) private var focused
     let game: Game
     var showLeague = false
-    static let statusWidth: CGFloat = 230
+    static let statusWidth: CGFloat = 250   // 3.124: a little wider for the TV type scale
 
     static let teamWidth: CGFloat = 350
     /// Room for three digits (basketball scores over 99) at the score's size.
-    static let scoreWidth: CGFloat = 66
+    static let scoreWidth: CGFloat = 78   // 3.124: three digits at 29 pt
 
     var body: some View {
         let main = model.mainStreams(game.id)
@@ -721,31 +721,31 @@ struct TVGameRow: View {
             // Upcoming: just the start time (the row is already grey).
             let status = game.state == .upcoming ? game.startText : game.headerText
             Text(showLeague ? "\(status) · \(game.league.name)" : status)
-                .font(.system(size: 21, weight: .bold))
+                .font(.system(size: 23, weight: .bold))
                 .foregroundStyle(focused ? Theme.bg : (game.state == .live ? Theme.accent : Theme.muted))
                 .lineLimit(1)
                 .frame(width: Self.statusWidth, alignment: .leading)
             HStack(spacing: 14) {
                 if game.isEvent && !game.hasSides {
-                    Text(game.eventTitle).font(.system(size: 24, weight: .semibold)).foregroundStyle(text).lineLimit(1)
+                    Text(game.eventTitle).font(.system(size: 29, weight: .semibold)).foregroundStyle(text).lineLimit(1)
                     if !game.eventDetail.isEmpty {
-                        Text(game.eventDetail).font(.system(size: 21)).foregroundStyle(text.opacity(0.75)).lineLimit(1)
+                        Text(game.eventDetail).font(.system(size: 23)).foregroundStyle(text.opacity(0.75)).lineLimit(1)
                     }
                 } else {
                     // Lined up around the "@" on every row: name, score, logo | @ | logo, score, name, so each score
                     // sits between its team's name and logo.
                     HStack(spacing: 12) {
-                        Text(name(game.away)).font(.system(size: 24, weight: .semibold)).foregroundStyle(sideText(game.away, text)).lineLimit(1)
+                        Text(name(game.away)).font(.system(size: 29, weight: .semibold)).foregroundStyle(sideText(game.away, text)).lineLimit(1)
                             .frame(maxWidth: .infinity, alignment: .trailing)
                         score(game.away, alignment: .trailing)
                         TVTeamLogo(team: game.away, size: 30).grayscale(game.greyed(game.away) ? 1 : 0).opacity(game.greyed(game.away) ? 0.6 : 1)
                     }
                     .frame(width: Self.teamWidth)
-                    Text("@").font(.system(size: 21)).foregroundStyle(text.opacity(0.8))
+                    Text("@").font(.system(size: 23)).foregroundStyle(text.opacity(0.8))
                     HStack(spacing: 12) {
                         TVTeamLogo(team: game.home, size: 30).grayscale(game.greyed(game.home) ? 1 : 0).opacity(game.greyed(game.home) ? 0.6 : 1)
                         score(game.home, alignment: .leading)
-                        Text(name(game.home)).font(.system(size: 24, weight: .semibold)).foregroundStyle(sideText(game.home, text)).lineLimit(1)
+                        Text(name(game.home)).font(.system(size: 29, weight: .semibold)).foregroundStyle(sideText(game.home, text)).lineLimit(1)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
                     .frame(width: Self.teamWidth)
@@ -757,9 +757,9 @@ struct TVGameRow: View {
                 if main.contains(where: \.is4K) { TVBadge(text: "4K", fill: game.state == .finished ? Theme.raised : Theme.accent,
                                                            color: game.state == .finished ? Theme.muted : Theme.onAccent) }
                 Text(main.isEmpty ? "No feeds" : "\(main.count)")
-                    .font(.system(size: 21, weight: .semibold))
+                    .font(.system(size: 23, weight: .semibold))
                     .foregroundStyle(main.isEmpty && !focused ? Theme.muted : text)
-                if !main.isEmpty { Image(systemName: "play.tv").font(.system(size: 18)).foregroundStyle(text) }
+                if !main.isEmpty { Image(systemName: "play.tv").font(.system(size: 23)).foregroundStyle(text) }
             }
         }
     }
@@ -773,7 +773,7 @@ struct TVGameRow: View {
 
     private func score(_ team: Team, alignment: Alignment) -> some View {
         Text(game.state != .upcoming ? team.score : "")
-            .font(.system(size: 24, weight: .bold).monospacedDigit())
+            .font(.system(size: 29, weight: .bold).monospacedDigit())
             .foregroundStyle(focused ? Theme.bg : game.scoreColor(team))
             .lineLimit(1)
             .frame(width: Self.scoreWidth, alignment: alignment)
@@ -814,7 +814,7 @@ struct TVSportChannels: View {
             LazyVStack(spacing: 6) {
                 ForEach(order, id: \.self) { category in
                     Text(category.uppercased())
-                        .font(.system(size: 19, weight: .bold))
+                        .font(.system(size: 23, weight: .bold))
                         .foregroundStyle(Theme.muted)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.leading, 22)
@@ -865,7 +865,7 @@ struct TVScoreCard: View, Equatable {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
                 Text(game.state == .upcoming ? game.startText : game.headerText)
-                    .font(.system(size: 20, weight: .bold))
+                    .font(.system(size: 23, weight: .bold))
                     .foregroundStyle(focused ? Theme.bg : (game.state == .live ? Theme.accent : Theme.muted))
                     .lineLimit(1)
                 Spacer(minLength: 6)
@@ -875,18 +875,18 @@ struct TVScoreCard: View, Equatable {
                 // A later day (3.64): no streams yet, so no count. 3.124: "No feeds" in grey, not a red "None".
                 if !isLaterDay {
                     Text(streamCount == 0 ? "No feeds" : "\(streamCount)")
-                        .font(.system(size: 19, weight: .semibold))
+                        .font(.system(size: 23, weight: .semibold))
                         .foregroundStyle(focused ? Theme.bg : Theme.muted)
                 }
                 if !isLaterDay && streamCount > 0 {
-                    Image(systemName: "play.tv").font(.system(size: 17)).foregroundStyle(focused ? Theme.bg : Theme.muted)
+                    Image(systemName: "play.tv").font(.system(size: 23)).foregroundStyle(focused ? Theme.bg : Theme.muted)
                 }
             }
             if game.isEvent && !game.hasSides {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(game.eventTitle).font(.system(size: 24, weight: .semibold)).foregroundStyle(text).lineLimit(2)
+                    Text(game.eventTitle).font(.system(size: 29, weight: .semibold)).foregroundStyle(text).lineLimit(2)
                     if !game.eventDetail.isEmpty {
-                        Text(game.eventDetail).font(.system(size: 20)).foregroundStyle(text.opacity(0.75)).lineLimit(1)
+                        Text(game.eventDetail).font(.system(size: 23)).foregroundStyle(text.opacity(0.75)).lineLimit(1)
                     }
                 }
                 .frame(minHeight: 96, alignment: .topLeading)
@@ -906,13 +906,13 @@ struct TVScoreCard: View, Equatable {
                 .grayscale(grey ? 1 : 0).opacity(grey ? 0.6 : 1)
             VStack(alignment: .leading, spacing: 2) {
                 Text(team.shortName.isEmpty ? team.name : team.shortName)
-                    .font(.system(size: 24, weight: .semibold))
+                    .font(.system(size: 29, weight: .semibold))
                     .foregroundStyle(focused ? Theme.bg : (game.state == .finished ? game.nameColor(team) : text))
                     .lineLimit(2)
                     .minimumScaleFactor(0.8)
                 if longScore {
                     Text(team.score)
-                        .font(.system(size: 20, weight: .bold).monospacedDigit())
+                        .font(.system(size: 23, weight: .bold).monospacedDigit())
                         .foregroundStyle(focused ? Theme.bg : game.scoreColor(team))
                         .lineLimit(2)
                 }
@@ -920,7 +920,7 @@ struct TVScoreCard: View, Equatable {
             Spacer(minLength: 8)
             if game.state != .upcoming && !longScore {
                 Text(team.score)
-                    .font(.system(size: 30, weight: .bold).monospacedDigit())
+                    .font(.system(size: 34, weight: .bold).monospacedDigit())
                     .foregroundStyle(focused ? Theme.bg : game.scoreColor(team))
                     .lineLimit(1)
                     .fixedSize()
@@ -939,13 +939,13 @@ struct TVRedZoneBar: View {
 
     var body: some View {
         HStack(spacing: 18) {
-            Text("LIVE").font(.system(size: 20, weight: .bold)).foregroundStyle(focused ? Theme.bg : Theme.accent)
-            Text(game.title).font(.system(size: 28, weight: .bold)).foregroundStyle(focused ? Theme.bg : Theme.text)
+            Text("LIVE").font(.system(size: 23, weight: .bold)).foregroundStyle(focused ? Theme.bg : Theme.accent)
+            Text(game.title).font(.system(size: 29, weight: .bold)).foregroundStyle(focused ? Theme.bg : Theme.text)
                 .lineLimit(1)
             Spacer(minLength: 12)
-            Text(streams == 1 ? "1 channel" : "\(streams) channels").font(.system(size: 22))
+            Text(streams == 1 ? "1 channel" : "\(streams) channels").font(.system(size: 25))
                 .foregroundStyle(focused ? Theme.bg : Theme.muted)
-            Image(systemName: "chevron.right").font(.system(size: 22, weight: .semibold))
+            Image(systemName: "chevron.right").font(.system(size: 25, weight: .semibold))
                 .foregroundStyle(focused ? Theme.bg : Theme.muted)
         }
     }

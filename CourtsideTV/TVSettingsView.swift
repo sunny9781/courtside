@@ -95,7 +95,7 @@ struct TVSettingsView: View {
             .ignoresSafeArea(.container, edges: .horizontal)
             .focusSection()
         }
-        .padding(.trailing, TVLayout.margin)
+        .padding(.trailing, 80)   // 3.124 (Sunny): the panels used to run to the screen's right edge
         .confirmationDialog("Sign out of Courtside?", isPresented: $confirmSignOut) {
             Button("Sign out", role: .destructive) { model.signOut() }
             Button("Cancel", role: .cancel) {}
@@ -127,7 +127,7 @@ struct TVSettingsView: View {
                         info("Status", model.account?.status ?? "–")
                         info("Expires", model.account?.expires?.formatted(date: .long, time: .omitted) ?? "No expiry date")
                         Text("Stalker portals don't report connections. Most allow one stream at a time.")
-                            .font(.system(size: 20))
+                            .font(.system(size: 23))
                             .foregroundStyle(Theme.muted)
                             .padding(.horizontal, 22)
                     } else if creds.isM3U {
@@ -135,7 +135,7 @@ struct TVSettingsView: View {
                         info("Guide", creds.guide != nil ? "Set" : M3U.rememberedGuide(for: creds) != nil ? "From the playlist" : "None")
                         info("Status", model.account?.status ?? "–")
                         Text("M3U playlists don't report connections or an expiry date.")
-                            .font(.system(size: 20))
+                            .font(.system(size: 23))
                             .foregroundStyle(Theme.muted)
                             .padding(.horizontal, 22)
                     } else {
@@ -195,12 +195,12 @@ struct TVSettingsView: View {
             }
             if sports.isEmpty && leagues.isEmpty && cats.isEmpty && chans.isEmpty && films.isEmpty {
                 Text("Nothing is hidden. Hold the select button on a sport or league on the Sports tab, or a category or channel in Live TV, and choose Hide.")
-                    .font(.system(size: 22))
+                    .font(.system(size: 25))
                     .foregroundStyle(Theme.muted)
                     .padding(.horizontal, 22)
             } else {
                 Text("Click one to show it again. A hidden sport is switched off: no scores are fetched and nothing is matched for it.")
-                    .font(.system(size: 21))
+                    .font(.system(size: 23))
                     .foregroundStyle(Theme.muted)
                     .padding(.horizontal, 22)
                     .padding(.bottom, 10)
@@ -303,14 +303,14 @@ struct TVSettingsView: View {
                         Text("VPN off").frame(width: 300, alignment: .leading)
                         Text("VPN on").frame(width: 300, alignment: .leading)
                     }
-                    .font(.system(size: 20, weight: .bold)).foregroundStyle(Theme.muted)
+                    .font(.system(size: 23, weight: .bold)).foregroundStyle(Theme.muted)
                     ForEach(SourceCheck.rows, id: \.id) { row in
                         HStack(spacing: 0) {
-                            Text(row.name).font(.system(size: 24, weight: .semibold)).foregroundStyle(Theme.text)
+                            Text(row.name).font(.system(size: 29, weight: .semibold)).foregroundStyle(Theme.text)
                                 .frame(width: 260, alignment: .leading)
                             ForEach(["off", "on"], id: \.self) { vpn in
                                 let ok = sourceCheck.isOK(row.id, vpn: vpn)
-                                Text(sourceCheck.cell(row.id, vpn: vpn)).font(.system(size: 24).monospacedDigit())
+                                Text(sourceCheck.cell(row.id, vpn: vpn)).font(.system(size: 29).monospacedDigit())
                                     .foregroundStyle(ok == nil ? Theme.muted : (ok! ? Theme.text : Theme.danger))
                                     .frame(width: 300, alignment: .leading)
                             }
@@ -349,7 +349,7 @@ struct TVSettingsView: View {
             settingsPanel("Version") {
                 info("Current version", version)
                 Text("To update, double-click \"Update Apple TV and iPhone\" in the Courtside shortcuts folder on your Mac (at least weekly).")
-                    .font(.system(size: 20))
+                    .font(.system(size: 23))
                     .foregroundStyle(Theme.muted)
                     .padding(.horizontal, 22)
                     .padding(.vertical, 6)
@@ -361,12 +361,12 @@ struct TVSettingsView: View {
                     VStack(alignment: .leading, spacing: 14) {
                         HStack(spacing: 16) {
                             Image(systemName: openReleases.contains(release.id) ? "chevron.down" : "chevron.right")
-                                .font(.system(size: 20, weight: .semibold))
+                                .font(.system(size: 23, weight: .semibold))
                                 .frame(width: 24)
-                            Text(release.heading).font(.system(size: 26, weight: .semibold))
+                            Text(release.heading).font(.system(size: 29, weight: .semibold))
                             Spacer()
                             Text(index == 0 ? "Latest · \(release.dateLabel)" : release.dateLabel)
-                                .font(.system(size: 20)).opacity(0.6)
+                                .font(.system(size: 23)).opacity(0.6)
                         }
                         if openReleases.contains(release.id) {
                             VStack(alignment: .leading, spacing: 10) {
@@ -375,7 +375,7 @@ struct TVSettingsView: View {
                                         Text("•")
                                         Text(change.text).fixedSize(horizontal: false, vertical: true)
                                     }
-                                    .font(.system(size: 21))
+                                    .font(.system(size: 23))
                                     .opacity(0.85)
                                 }
                             }
@@ -395,11 +395,11 @@ struct TVSettingsView: View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(acct.title).font(.system(size: 30, weight: .bold)).foregroundStyle(Theme.text)
-                    Text("\(acct.kindName) · \(acct.host)").font(.system(size: 20)).foregroundStyle(Theme.muted)
+                    Text(acct.title).font(.system(size: 34, weight: .bold)).foregroundStyle(Theme.text)
+                    Text("\(acct.kindName) · \(acct.host)").font(.system(size: 23)).foregroundStyle(Theme.muted)
                 }
                 Spacer()
-                Text(on ? "On" : "Off").font(.system(size: 24, weight: .bold)).foregroundStyle(on ? Theme.accent : Theme.muted)
+                TVSwitch(on: on)   // 3.124
             }
             .padding(.horizontal, 22)
             .padding(.vertical, 10)
@@ -459,12 +459,14 @@ struct TVSettingsView: View {
     /// 3.71/3.73: outline-only in transparent browse mode (normal filled panel when mini player is on); bold centered header.
     private func settingsPanel<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(title.uppercased())
-                .font(.system(size: 22, weight: .bold))
-                .foregroundStyle(Theme.text)
-                .frame(maxWidth: .infinity, alignment: .center)
+            // 3.124 (Sunny): headings left-aligned with their rows (they were centred), in the caption style.
+            Text(title)
+                .font(.system(size: 23, weight: .bold))
+                .foregroundStyle(Theme.muted)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.leading, 22)
                 .padding(.top, 10)
-                .padding(.bottom, 6)
+                .padding(.bottom, 2)
             content()
         }
         .padding(10)
@@ -480,7 +482,7 @@ struct TVSettingsView: View {
             Spacer()
             Text(value).fontWeight(.semibold).foregroundStyle(Theme.text)
         }
-        .font(.system(size: 26))
+        .font(.system(size: 29))
         .padding(.horizontal, 22)
         .frame(minHeight: 72)
     }
@@ -498,14 +500,14 @@ struct TVSettingsView: View {
         Button {
             value.wrappedValue.toggle()
         } label: {
-            TVSettingRow(title: title, detail: detail, value: value.wrappedValue ? "On" : "Off")
+            TVSettingRow(title: title, detail: detail, value: nil, switchOn: value.wrappedValue)   // 3.124: a real switch
         }
         .buttonStyle(TVRowButtonStyle())
     }
 
     private func hiddenHeading(_ title: String) -> some View {
         Text(title.uppercased())
-            .font(.system(size: 19, weight: .bold))
+            .font(.system(size: 23, weight: .bold))
             .foregroundStyle(Theme.muted)
             .padding(.leading, 22)
             .padding(.top, 14)
@@ -546,11 +548,11 @@ struct TVTipRow: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 28) {
             Text(tip.how)
-                .font(.system(size: 25, weight: .semibold))
+                .font(.system(size: 29, weight: .semibold))
                 .foregroundStyle(Theme.text)
                 .frame(width: 360, alignment: .leading)
             Text(tip.what)
-                .font(.system(size: 22))
+                .font(.system(size: 25))
                 .foregroundStyle(Theme.soft)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -585,26 +587,49 @@ struct TVSettingRow: View {
     let detail: String?
     var value: String?
     var destructive = false
+    /// 3.124: an on/off setting draws a switch instead of the word On or Off.
+    var switchOn: Bool? = nil
 
     var body: some View {
         HStack(spacing: 20) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(title)
-                    .font(.system(size: 27, weight: .semibold))
+                    .font(.system(size: 29, weight: .semibold))
                     .foregroundStyle(focused ? Theme.bg : (destructive ? Theme.danger : Theme.text))
                 if let detail {
-                    Text(detail).font(.system(size: 19))
+                    Text(detail).font(.system(size: 25))
                         .foregroundStyle(focused ? Theme.bg.opacity(0.75) : Theme.muted)
                 }
             }
             Spacer()
             if let value {
                 Text(value)
-                    .font(.system(size: 25, weight: .bold))
+                    .font(.system(size: 29, weight: .bold))
                     .foregroundStyle(focused ? Theme.bg : (value == "Off" ? Theme.muted : Theme.accent))
             }
+            if let switchOn { TVSwitch(on: switchOn, focused: focused) }
         }
         .padding(.vertical, 10)
+    }
+}
+
+/// 3.124 (Sunny): an on/off switch for Settings rows: orange-to-pink with a white knob when on, a grey track when off.
+struct TVSwitch: View {
+    let on: Bool
+    var focused = false
+
+    var body: some View {
+        ZStack(alignment: on ? .trailing : .leading) {
+            Capsule()
+                .fill(on ? AnyShapeStyle(LinearGradient(colors: [Theme.accent, Theme.accentPink], startPoint: .leading, endPoint: .trailing))
+                         : AnyShapeStyle(focused ? Color(hex: 0xC9CBD6) : Theme.raised))
+            Circle()
+                .fill(on ? Color.white : (focused ? Color.white : Theme.muted))
+                .padding(6)
+        }
+        .frame(width: 88, height: 48)
+        .animation(.easeOut(duration: 0.15), value: on)
+        .accessibilityLabel(on ? "On" : "Off")
     }
 }
 
@@ -628,10 +653,10 @@ private struct TVSettingsSidebar: View {
                     } label: {
                         HStack(spacing: 18) {
                             Image(systemName: item.symbol)
-                                .font(.system(size: 26))
+                                .font(.system(size: 29))
                                 .frame(width: 40)
                             Text(item.rawValue)
-                                .font(.system(size: 28, weight: .semibold))
+                                .font(.system(size: 29, weight: .semibold))
                             Spacer()
                         }
                     }

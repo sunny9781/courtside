@@ -87,27 +87,27 @@ struct TVNowPlayingBar: View {
                 Rectangle().fill(Theme.raised).frame(height: 2)
             }
             HStack(spacing: 18) {
-                Image(systemName: "speaker.wave.2.fill").font(.system(size: 22)).foregroundStyle(Theme.accent)
+                Image(systemName: "speaker.wave.2.fill").font(.system(size: 25)).foregroundStyle(Theme.accent)
                 TVChannelIcon(url: channel.icon, size: 44)
-                Text(channel.name).font(.system(size: 24, weight: .semibold)).foregroundStyle(Theme.soft).lineLimit(1)
+                Text(channel.name).font(.system(size: 29, weight: .semibold)).foregroundStyle(Theme.soft).lineLimit(1)
                 if !controller.resolution.isEmpty { TVBadge(text: controller.resolution) }
                 if !controller.dynamicRange.isEmpty { TVBadge(text: controller.dynamicRange) }
                 if controller.frameRate > 0 { TVBadge(text: PlaybackController.fpsLabel(controller.frameRate)) }
                 if !controller.audio.isEmpty { TVBadge(text: controller.audio) }
-                Text(title).font(.system(size: 26, weight: .bold)).foregroundStyle(Theme.text).lineLimit(1)
+                Text(title).font(.system(size: 29, weight: .bold)).foregroundStyle(Theme.text).lineLimit(1)
                 if let now {
                     if !now.title.isEmpty && now.title != title {
-                        Text(now.title).font(.system(size: 23)).foregroundStyle(Theme.soft).lineLimit(1)
+                        Text(now.title).font(.system(size: 25)).foregroundStyle(Theme.soft).lineLimit(1)
                     }
                     Text("\(now.start.formatted(date: .omitted, time: .shortened)) – \(now.end.formatted(date: .omitted, time: .shortened))")
-                        .font(.system(size: 22)).foregroundStyle(Theme.muted).fixedSize()
+                        .font(.system(size: 25)).foregroundStyle(Theme.muted).fixedSize()
                     ProgressView(value: min(max(Date().timeIntervalSince(now.start) / max(now.end.timeIntervalSince(now.start), 1), 0), 1))
                         .tint(Theme.accent).frame(width: 200)
                 }
                 Spacer(minLength: 0)
                 // The EPG refresh at the right end (the closed rail only has room for "EPG…").
                 if let epg = tvEPGStatus(model), epg.busy {
-                    Text(epg.text).font(.system(size: 21)).foregroundStyle(Theme.muted).lineLimit(1).fixedSize()
+                    Text(epg.text).font(.system(size: 23)).foregroundStyle(Theme.muted).lineLimit(1).fixedSize()
                 }
             }
             .padding(.horizontal, TVLayout.margin + 8)

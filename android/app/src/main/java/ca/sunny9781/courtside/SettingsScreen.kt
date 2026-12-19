@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -57,7 +58,7 @@ fun SettingsScreen(model: AppModel) {
     LaunchedEffect(Unit) {
         model.focusMoves.collect { m -> if (m == "side") side.focus(Section.entries.firstOrNull { it.name == model.settingsSection }) }
     }
-    Row(Modifier.fillMaxSize().padding(end = Theme.margin).enterAt { side[section] },
+    Row(Modifier.fillMaxSize().padding(end = 40.dp).enterAt { side[section] },   // 3.124: clear of the TV's right edge
         horizontalArrangement = Arrangement.spacedBy(24.dp)) {
         Column(Modifier.width(Theme.playerWidth).padding(bottom = topInset(model)).padding(vertical = 8.dp)
             .leftPanel(model).onFocusChanged { model.sideFocused = it.hasFocus }
@@ -205,7 +206,7 @@ private fun AccountPanel(acct: Credentials, on: Boolean, isTop: Boolean = false,
                 Label(acct.title, size = 16.sp, weight = FontWeight.Bold, color = Theme.text)
                 Label("${acct.kindName} · ${acct.host}", size = 11.sp, color = Theme.muted)
             }
-            Label(if (on) "On" else "Off", size = 13.sp, weight = FontWeight.Bold, color = if (on) Theme.accent else Theme.muted)
+            TvSwitch(on, focused = false)   // 3.124
         }
         CompositionLocalProvider(LocalPanelHeader provides header) { content() }
     }
@@ -228,9 +229,10 @@ private fun SettingsPanel(title: String, isTop: Boolean = false, content: @Compo
     Column(Modifier.fillMaxWidth().padding(bottom = 8.dp).clip(shape).background(fill)
         .border(1.dp, stroke, shape).padding(6.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Box(Modifier.fillMaxWidth().bringIntoViewRequester(bringer).padding(top = 6.dp, bottom = 6.dp),
-            contentAlignment = Alignment.Center) {
-            Label(title.uppercase(), size = 12.sp, weight = FontWeight.Bold, color = Theme.text)
+        // 3.124 (Sunny): the heading lines up with its rows (it was centred), in the caption style.
+        Box(Modifier.fillMaxWidth().bringIntoViewRequester(bringer).padding(start = 10.dp, top = 6.dp, bottom = 2.dp),
+            contentAlignment = Alignment.CenterStart) {
+            Label(title, size = 12.sp, weight = FontWeight.Bold, color = Theme.muted)
         }
         CompositionLocalProvider(LocalPanelHeader provides header) { content() }
     }
@@ -506,13 +508,23 @@ private fun Info(label: String, value: String) {
 
 @Composable
 private fun Toggle(title: String, detail: String?, on: Boolean, lock: Premium.Feature? = null, set: (Boolean) -> Unit) {
-    Action(title, detail, value = if (on) "On" else "Off", lock = lock) { set(!on) }
+    Action(title, detail, switchOn = on, lock = lock) { set(!on) }   // 3.124: a real switch, not the word On / Off
+}
+
+/** 3.124 (Sunny): an on/off switch: orange-to-pink with a white knob when on, a grey track when off. */
+@Composable
+internal fun TvSwitch(on: Boolean, focused: Boolean) {
+    val track = if (on) Modifier.background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Theme.accent, Theme.accentPink)), CircleShape)
+        else Modifier.background(if (focused) androidx.compose.ui.graphics.Color(0xFFC9CBD6) else Theme.raised, CircleShape)
+    Box(Modifier.size(44.dp, 24.dp).then(track).padding(3.dp), contentAlignment = if (on) Alignment.CenterEnd else Alignment.CenterStart) {
+        Box(Modifier.size(18.dp).background(if (on || focused) androidx.compose.ui.graphics.Color.White else Theme.muted, CircleShape))
+    }
 }
 
 @Composable
 private fun Action(title: String, detail: String?, value: String? = null, destructive: Boolean = false,
                    modifier: Modifier = Modifier, onLongClick: (() -> Unit)? = null, lock: Premium.Feature? = null,
-                   perform: () -> Unit) {
+                   switchOn: Boolean? = null, perform: () -> Unit) {
     // 3.110: a Premium feature that's locked shows its reason and a lock; pressing it opens the Premium panel.
     val locked = lock != null && Premium.locked(lock)
     val shownDetail = if (locked) "Available with Premium. ${lock!!.why}" else detail
@@ -533,6 +545,7 @@ private fun Action(title: String, detail: String?, value: String? = null, destru
             if (locked) Icon(Icons.Filled.Lock, "Premium", tint = if (focused) Theme.bg else Theme.accent, modifier = Modifier.size(14.dp))
             if (shownValue != null) Label(shownValue, size = 13.sp, weight = FontWeight.Bold,
                 color = if (focused) Theme.bg else if (shownValue == "Off") Theme.muted else Theme.accent)
+            else if (switchOn != null) TvSwitch(switchOn, focused)
         }
     }
 }

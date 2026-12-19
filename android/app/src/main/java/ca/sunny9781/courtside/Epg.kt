@@ -737,7 +737,8 @@ internal object Guide {
     val channelWidth = 165.dp
     /** 3.103: room at the end of a game-screen row for the quality / fps / sound tags. */
     val chipsWidth = 88.dp
-    val rowHeight = 46.dp
+    /** 3.124: taller on TVs, for the bigger TV type (two title lines plus the time). */
+    val rowHeight get() = if (Device.tv) 58.dp else 46.dp
 
     /** The guide starts at the last half hour, so up to 30 minutes of what's on is behind the line. */
     fun windowStart(now: Long): Long = now - now % STEP

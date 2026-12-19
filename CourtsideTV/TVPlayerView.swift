@@ -92,7 +92,7 @@ struct TVPlayerView: View {
 
             if let flipLabel {
                 Text(flipLabel)
-                    .font(.system(size: 28, weight: .semibold))
+                    .font(.system(size: 29, weight: .semibold))
                     .foregroundStyle(Theme.text)
                     .padding(.horizontal, 32)
                     .padding(.vertical, 18)
@@ -327,7 +327,7 @@ struct TVPlayerView: View {
         return VStack(alignment: .leading, spacing: 12) {
             Text(picked == -2 ? "RECONNECT TO THIS STREAM · CLICK" : picked == -1 ? "CLEAR RECENT STREAMS · CLICK"
                  : "RECENTLY WATCHED · CLICK TO SWITCH · HOLD TO WATCH ALONGSIDE")
-                .font(.system(size: 17, weight: .bold))
+                .font(.system(size: 23, weight: .bold))
                 .foregroundStyle(Theme.muted)
             ScrollViewReader { proxy in
             ScrollView(.horizontal, showsIndicators: false) {
@@ -345,10 +345,10 @@ struct TVPlayerView: View {
                         TVChannelIcon(url: recent.channel.icon, size: 56)
                         VStack(alignment: .leading, spacing: 4) {
                             Text(model.playerTitle(recent))
-                                .font(.system(size: 22, weight: .semibold))
+                                .font(.system(size: 25, weight: .semibold))
                                 .foregroundStyle(Theme.text)
                             Text(recent.channel.name)
-                                .font(.system(size: 18))
+                                .font(.system(size: 23))
                                 .foregroundStyle(Theme.soft)
                             if !tags.isEmpty {
                                 HStack(spacing: 6) {
@@ -386,7 +386,7 @@ struct TVPlayerView: View {
 
     private func stripIcon(_ symbol: String, picked: Bool) -> some View {
         Image(systemName: symbol)
-            .font(.system(size: 30, weight: .semibold))
+            .font(.system(size: 34, weight: .semibold))
             .foregroundStyle(.white.opacity(picked ? 0.9 : 0.6))
             .frame(width: 76, height: 76)
             .background(RoundedRectangle(cornerRadius: 16).fill(.black.opacity(picked ? 0.35 : 0.18)))
@@ -440,17 +440,17 @@ struct TVPlayerView: View {
                     .font(.system(size: 56))
                     .foregroundStyle(Theme.accent)
                 Text(why)
-                    .font(.system(size: 28))
+                    .font(.system(size: 29))
                     .foregroundStyle(Theme.soft)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: 900)
                 Text(item.lineup.count > 1 ? "Swipe up or down for another stream." : "Press Back to choose another channel.")
-                    .font(.system(size: 24))
+                    .font(.system(size: 29))
                     .foregroundStyle(Theme.muted)
             }
         case .ended:
             Text("The stream stopped. Swipe up or down for another stream.")
-                .font(.system(size: 28))
+                .font(.system(size: 29))
                 .foregroundStyle(Theme.soft)
         case .paused:
             Image(systemName: "pause.fill")
@@ -471,7 +471,7 @@ struct TVPlayerView: View {
                 Text(item.lineup.count > 1
                      ? "\(item.channel.name) · \(position) of \(item.lineup.count) · Swipe up or down to switch"
                      : item.channel.name)
-                    .font(.system(size: 24))
+                    .font(.system(size: 29))
                     .foregroundStyle(Theme.soft)
             }
             .lineLimit(1)
