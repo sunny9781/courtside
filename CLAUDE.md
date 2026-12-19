@@ -14,7 +14,7 @@ has settled product rules. The checks below are enforced by CI where possible, s
   Wait for them to be green, then merge to main (`--no-ff`) and push without asking. Android changes are not covered by
   `check.yml`'s Apple jobs, but the Android build runs on push; confirm both before merging.
 - A green compile is not proof the screen works. For a visible change, say plainly in the report whether you looked at it
-  (demo login `demo`/`demo`/`demo`, `-demo -screen …` on Apple, `--es shot …` on Android) or it is "not device-tested".
+  or it is "not device-tested". The `verify` skill (`.claude/skills/verify`) has the steps: demo-mode screenshots from CI, read as pictures.
 - After an Android release, run `scripts/fetch-aab.sh` on the Mac (Remote Control) so the latest TipoffTV `.aab` is in
   `shortcuts/`; the release is not done until it is there.
 - Keep `docs/DECISIONS.md` and `NOTES.md` current when a rule changes. `GEMINI.md` must stay an exact copy of `AGENTS.md`
