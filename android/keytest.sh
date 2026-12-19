@@ -15,6 +15,8 @@ key() { local k="$1" n="${2:-1}"; for _ in $(seq "$n"); do adb shell input keyev
 adb shell am start -W -n "$APP/$ACTIVITY" >/dev/null; sleep 10
 adb shell am start -S -W -n "$APP/$ACTIVITY" --es shot epg-sports >/dev/null
 snap 00-epg 30
+# The first key only takes the emulator out of touch mode.
+key DPAD_CENTER; snap 00b-wake
 key DPAD_RIGHT; snap 01-right-into-channels
 key DPAD_DOWN 2; snap 02-down2
 key DPAD_UP 2; snap 03-back-on-first
@@ -24,7 +26,7 @@ key DPAD_DOWN; snap 06-second
 key DPAD_UP; key DPAD_UP; snap 07-last-again
 key DPAD_DOWN; snap 08-first-again
 # Walk down to the end one press at a time, then down once more.
-key DPAD_DOWN 40; snap 09-walked-40
+key DPAD_DOWN 33; snap 09-walked-to-last
 key DPAD_DOWN; snap 10-one-more
 key DPAD_DOWN; snap 11-one-more
 # Programmes by Right / Left.
