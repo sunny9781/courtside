@@ -4,7 +4,9 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.*
@@ -357,7 +359,7 @@ private fun VersionAndUpdates() {
         val ready = Updater.readyVersion
         if (BuildConfig.PLAY) Unit
         else if (ready != null) {
-            Action("Install version $ready", "Already downloaded. Android's own screen asks you to confirm the install.") { Updater.installNow(context) }
+            Action(if (Updater.opening) "Opening installer…" else "Install version $ready", "Already downloaded. Android's own screen asks you to confirm the install.") { Updater.installNow(context) }
         } else if (Updater.downloading != null) {
             Action("Downloading version ${Updater.downloading}", null,
                 value = Updater.downloadProgress?.let { "${(it * 100).toInt()}%" } ?: "…") { }
@@ -532,8 +534,18 @@ private fun Action(title: String, detail: String?, value: String? = null, destru
     val panelHeader = LocalPanelHeader.current
     if (panelHeader != null && panelHeader.firstKey == null) panelHeader.firstKey = title
     val isFirstInPanel = panelHeader != null && panelHeader.firstKey == title
-    TvButton(onClick = { if (locked) Premium.open(lock) else perform() }, onFocus = { if (isFirstInPanel) panelHeader?.bring?.invoke() },
-        modifier = modifier.fillMaxWidth(), onLongClick = onLongClick) { focused ->
+    // 3.141 (Sunny): the selector scrolls through the toggles. The row you land on is brought into view with some of the
+    // rows above and below it (not just its own edge), so going down a list of toggles keeps the page moving with you.
+    val rowBring = remember { BringIntoViewRequester() }
+    val rowScope = rememberCoroutineScope()
+    var rowHeight by remember { mutableStateOf(0) }
+    val around = with(androidx.compose.ui.platform.LocalDensity.current) { 80.dp.toPx() }
+    TvButton(onClick = { if (locked) Premium.open(lock) else perform() },
+        onFocus = {
+            if (isFirstInPanel) panelHeader?.bring?.invoke()
+            else rowScope.launch { runCatching { rowBring.bringIntoView(androidx.compose.ui.geometry.Rect(0f, -around, 1f, rowHeight + around)) } }
+        },
+        modifier = modifier.fillMaxWidth().onSizeChanged { rowHeight = it.height }.bringIntoViewRequester(rowBring), onLongClick = onLongClick) { focused ->
         Row(Modifier.padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {

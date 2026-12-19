@@ -143,7 +143,7 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
     fun count(cats: List<ChannelCategory>) = cats.sumOf { counts[it.id] ?: 0 }
     val selected: Entry? = run {
         val id = chosen
-        if (id == FAVORITES && favChannels.isNotEmpty()) return@run Entry(FAVORITES, "Favourites", emptyList())
+        if (id == FAVORITES && favChannels.isNotEmpty()) return@run Entry(FAVORITES, "Favourite channels", emptyList())
         if (id.startsWith("g:")) CategoryGrouping.find(id.drop(2), tree)?.let { return@run Entry(id, it.name, it.categories) }
         entries.firstOrNull { it.id == id } ?: entries.firstOrNull()
     }
@@ -416,7 +416,8 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
                 }
             }
             item(key = "group") {
-                CategoryRow(cats, "cat:toggle", if (Premium.locked(Premium.Feature.FOLDERS)) Icons.Filled.Lock else Icons.Filled.Layers, "Group Categories", if (Premium.locked(Premium.Feature.FOLDERS)) "Premium" else if (s.grouped) "On" else "Off", false) {
+                CategoryRow(cats, "cat:toggle", if (Premium.locked(Premium.Feature.FOLDERS)) Icons.Filled.Lock else Icons.Filled.Layers, "Group Categories", if (Premium.locked(Premium.Feature.FOLDERS)) "Premium" else null, false,
+                    switchOn = if (Premium.locked(Premium.Feature.FOLDERS)) null else s.grouped) {
                     s.grouped = !s.grouped
                     model.guidePath = emptyList()
                 }
@@ -424,7 +425,7 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
             // Favourites first: your favourite channels, then favourite categories and groups, then a line.
             if (model.guidePath.isEmpty()) {
                 if (favChannels.isNotEmpty()) item(key = "fav") {
-                    CategoryRow(cats, "cat:$FAVORITES", Icons.Filled.Favorite, "Favourites", "${favList.size}",
+                    CategoryRow(cats, "cat:$FAVORITES", Icons.Filled.Favorite, "Favourite channels", "${favList.size}",
                         selected?.id == FAVORITES, onFocus = { pick(FAVORITES) }) {
                         settle.now { search = ""; chosen = FAVORITES }
                     }
@@ -695,7 +696,7 @@ private val COLUMN_GAP = 12.dp
 internal fun CategoryRow(
     targets: FocusTargets, key: String, icon: androidx.compose.ui.graphics.vector.ImageVector?, name: String, value: String?,
     selected: Boolean, bold: Boolean = false, trailing: androidx.compose.ui.graphics.vector.ImageVector? = null,
-    favorite: Boolean = false, onLongClick: (() -> Unit)? = null,
+    favorite: Boolean = false, switchOn: Boolean? = null, onLongClick: (() -> Unit)? = null,
     onFocus: (() -> Unit)? = null, onClick: () -> Unit
 ) {
     TvButton(onClick = onClick, selected = selected, onFocus = onFocus, onLongClick = onLongClick,
@@ -703,10 +704,12 @@ internal fun CategoryRow(
         val color = if (focused) Theme.bg else Theme.text
         Row(Modifier.padding(horizontal = 10.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // 3.141: a favourite's heart comes first, like the Favourite channels row.
+            if (favorite) Icon(Icons.Filled.Favorite, null, tint = if (focused) Theme.bg else Theme.accent, modifier = Modifier.size(12.dp))
             if (icon != null) Icon(icon, null, tint = color.copy(alpha = 0.75f), modifier = Modifier.size(14.dp))
             Label(name, size = 14.sp, weight = if (bold) FontWeight.Bold else FontWeight.SemiBold, color = color, modifier = Modifier.weight(1f))
-            if (favorite) Icon(Icons.Filled.Favorite, null, tint = if (focused) Theme.bg else Theme.accent, modifier = Modifier.size(12.dp))
             if (value != null) Label(value, size = 11.sp, color = color.copy(alpha = 0.8f))
+            else if (switchOn != null) TvSwitch(switchOn, focused)   // 3.141: on/off rows are switches, like Settings
             if (trailing != null) Icon(trailing, null, tint = color.copy(alpha = 0.8f), modifier = Modifier.size(13.dp))
         }
     }

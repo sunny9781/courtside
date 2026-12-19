@@ -346,13 +346,17 @@ private fun HomeStatus(model: AppModel) {
         val downloading = Updater.downloading
         if (ready != null || downloading != null) {
             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Theme.card)
-                .clickable(enabled = ready != null && downloading == null) { Updater.installNow(context) }
+                .clickable(enabled = ready != null && downloading == null && !Updater.opening) { Updater.installNow(context) }
                 .padding(horizontal = 14.dp, vertical = 11.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Icon(Icons.Filled.SystemUpdate, null, tint = Theme.accent, modifier = Modifier.size(20.dp))
                 Label(if (downloading != null) "Downloading $downloading${Updater.downloadProgress?.let { " · ${(it * 100).toInt()}%" } ?: ""}"
                       else "Courtside $ready is ready", size = 14.sp, weight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                if (downloading == null) Label("Install", size = 14.sp, weight = FontWeight.Bold, color = Theme.accent)
+                if (Updater.opening) {
+                    androidx.compose.material3.CircularProgressIndicator(color = Theme.accent, trackColor = Color.Transparent,
+                        strokeWidth = 2.dp, modifier = Modifier.size(16.dp))
+                    Label("Opening installer…", size = 14.sp, weight = FontWeight.Bold, color = Theme.accent)
+                } else if (downloading == null) Label("Install", size = 14.sp, weight = FontWeight.Bold, color = Theme.accent)
             }
         }
         // Left: the EPG refresh. Right: refresh (3.28: no time; Settings › Updates has it).
