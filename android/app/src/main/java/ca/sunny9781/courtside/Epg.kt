@@ -75,6 +75,10 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
     }
     var flipped by remember(hits) { mutableStateOf(setOf<String>()) }
     var focusedChannel by remember { mutableStateOf<Int?>(null) }
+    // 3.136: the programme the selector is on (its start time) once you've stepped along a row with Right; null = what's on now.
+    var selAt by remember { mutableStateOf<Long?>(null) }
+    var wrapping by remember { mutableStateOf(false) }
+    LaunchedEffect(focusedChannel) { model.epgFocusedChannel = focusedChannel }
     // The guide's clock: moves the time line (and the guide's start) along every minute.
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     // Stopped behind the full-screen player (2.67), and brought up to date the moment it closes.
@@ -144,7 +148,7 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
         if (selected?.id == FAVORITES) favList
         else (selected?.categories ?: emptyList()).flatMap { model.channelsByCategory[it.id] ?: emptyList() }.distinctBy { it.id }
     }
-    LaunchedEffect(selected?.id, searching) { shift = 0 }
+    LaunchedEffect(selected?.id, searching) { shift = 0; selAt = null }
     // 3.63: channels in this category with nothing on now get their next programmes from the provider.
     LaunchedEffect(channels, model.guide, shown) {
         if (!shown) return@LaunchedEffect
@@ -280,7 +284,7 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
     // Back in the categories: out of the group you're in. From the channels, Back goes to the categories first.
     BackHandler(enabled = shown && model.guidePath.isNotEmpty() && model.nowPlaying == null && model.sideFocused) { up() }
     // Back on a scrubbed guide: back to now first, staying on the channel.
-    BackHandler(enabled = shown && shift > 0 && model.nowPlaying == null && !model.sideFocused) { shift = 0 }
+    BackHandler(enabled = shown && (shift > 0 || selAt != null) && model.nowPlaying == null && !model.sideFocused) { shift = 0; selAt = null }
     // A typed filter goes first (composed after the one above, so it wins): Back clears it, then works as before.
     BackHandler(enabled = shown && search.isNotEmpty() && model.nowPlaying == null && model.sideFocused) { clearFilter() }
     val sideTarget by rememberUpdatedState(listOf("cat:$categoryTarget", "cat:${level.firstOrNull()?.let { key(it) }}"))
@@ -339,6 +343,17 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
         }
     }
 
+    // 3.136 (Sunny): reopened on Live TV: the selector goes back on the channel it was on, not the category list.
+    LaunchedEffect(shown, model.restoreEpg, channels) {
+        if (!shown || !model.restoreEpg || channels.isEmpty()) return@LaunchedEffect
+        val id = model.restoreChannelId?.takeIf { want -> channels.any { it.id == want } } ?: channels.first().id
+        val index = channels.indexOfFirst { it.id == id }.coerceAtLeast(0)
+        listState.scrollToItem((index - 2).coerceAtLeast(0))
+        for (i in 0 until 60) {
+            androidx.compose.runtime.withFrameNanos { }
+            if (rows.focus("c:$id")) { model.restoreEpg = false; break }
+        }
+    }
     val playing = model.pinned?.channel
     fun click(ch: Channel, lineup: List<Channel>) = model.pick(ch, null, lineup, from = "epg")
 
@@ -447,7 +462,9 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
         // 2.66: up on the first channel goes to the last, down on the last to the first.
         val wrapScope = rememberCoroutineScope()
         fun wrapTo(index: Int, key: String, id: Int) {
+            wrapping = true
             wrapScope.launch {
+              try {
                 listState.scrollToItem(index)
                 // 3.135: the row you jumped from leaves the screen and Compose moves focus on its own a moment later, which
                 // could undo the jump (down from the last channel never stuck). Keep asking until the focus has stayed on
@@ -459,6 +476,7 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
                     steady = 0
                     rows.focus(key)
                 }
+              } finally { wrapping = false }
             }
         }
         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f).fillMaxHeight().padding(bottom = bottomGap).clipToBounds()) {
@@ -470,14 +488,36 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
                     if (e.type != androidx.compose.ui.input.key.KeyEventType.KeyDown) return@onPreviewKeyEvent false
                     // Scrubbing (2.91): half an hour a press, held keys repeat. Only the shift changes, so the rows on
                     // screen just move their programmes along (no new list, no focus change).
+                    // 3.136 (Sunny): while the jump from the last channel to the first (or back) settles, extra Up/Down
+                    // presses are swallowed so they can't pull the selector somewhere else.
+                    if (wrapping && (e.key.nativeKeyCode == android.view.KeyEvent.KEYCODE_DPAD_UP || e.key.nativeKeyCode == android.view.KeyEvent.KEYCODE_DPAD_DOWN))
+                        return@onPreviewKeyEvent true
+                    // 3.136 (Sunny): Right steps to the next programme (the first press selects it, no time scrolling) and
+                    // the guide moves along only as far as it needs to; Left steps back, up to what's on now.
+                    val ch = focusedChannel?.let { model.channelById[it] }
+                    val list = ch?.let { model.guide[it.epgId] }.orEmpty()
                     when (e.key.nativeKeyCode) {
                         android.view.KeyEvent.KEYCODE_DPAD_RIGHT -> {
-                            val shown = if (searching) hits.flatMap { it.channels } else channels
-                            val most = ((Guide.latestStart(model, shown, now) - Guide.windowStart(now)) / Guide.STEP).toInt()
-                            if (shift < most) shift++
+                            val cur = selAt ?: now
+                            val here = list.firstOrNull { it.start <= cur && it.end > cur }
+                            val next = list.filter { it.start >= (here?.end ?: cur) && it.start > cur }.minByOrNull { it.start }
+                            if (next != null) {
+                                selAt = next.start
+                                if (next.start < start || next.start >= start + Guide.SPAN - Guide.STEP)
+                                    shift = ((next.start - Guide.windowStart(now)) / Guide.STEP).toInt().coerceAtLeast(0)
+                            }
                             return@onPreviewKeyEvent true
                         }
-                        android.view.KeyEvent.KEYCODE_DPAD_LEFT -> if (shift > 0) { shift--; return@onPreviewKeyEvent true }
+                        android.view.KeyEvent.KEYCODE_DPAD_LEFT -> {
+                            val cur = selAt ?: return@onPreviewKeyEvent false
+                            val before = list.filter { it.start < cur }.maxByOrNull { it.start }
+                            if (before == null || before.start <= now) { selAt = null; shift = 0 }
+                            else {
+                                selAt = before.start
+                                if (before.start < start) shift = ((before.start - Guide.windowStart(now)) / Guide.STEP).toInt().coerceAtLeast(0)
+                            }
+                            return@onPreviewKeyEvent true
+                        }
                     }
                     if (searching || channels.size < 2) return@onPreviewKeyEvent false
                     when {
@@ -502,14 +542,14 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
                             }
                             if (open) items(hit.channels, key = { "h:${hit.id}:${it.id}" }, contentType = { "channel" }) { ch ->
                                 val k = "h:${hit.id}:${ch.id}"
-                                GuideRow(model, ch, ch.id == playing?.id, start, now, timelineWidth, Modifier.tracked(rows, k), onLongClick = { holdChannel(ch) },
+                                GuideRow(model, ch, ch.id == playing?.id, start, now, timelineWidth, Modifier.tracked(rows, k), onLongClick = { holdChannel(ch) }, selectAt = selAt,
                                     onFocus = { focusedChannel = ch.id; lastRow = k }) { click(ch, hit.channels) }
                             }
                         }
                     } else {
                         items(channels, key = { "c:${it.id}" }, contentType = { "channel" }) { ch ->
                             val k = "c:${ch.id}"
-                            GuideRow(model, ch, ch.id == playing?.id, start, now, timelineWidth, Modifier.tracked(rows, k), onLongClick = { holdChannel(ch) },
+                            GuideRow(model, ch, ch.id == playing?.id, start, now, timelineWidth, Modifier.tracked(rows, k), onLongClick = { holdChannel(ch) }, selectAt = selAt,
                                 onFocus = { focusedChannel = ch.id; lastRow = k }) { click(ch, channels) }
                         }
                     }
@@ -945,7 +985,7 @@ internal fun GuideRow(model: AppModel, channel: Channel, playing: Boolean, start
                       onLongClick: (() -> Unit)? = null, span: Long = Guide.SPAN, slideMs: (() -> Long)? = null,
                       tags: String? = null, isGame: ((Programme) -> Boolean)? = null,
                       channelWidth: androidx.compose.ui.unit.Dp = Guide.channelWidth, chipsWidth: androidx.compose.ui.unit.Dp = Guide.chipsWidth,
-                      columns: Boolean = false, compactColumns: Boolean = false,
+                      columns: Boolean = false, compactColumns: Boolean = false, selectAt: Long? = null,
                       onFocus: () -> Unit, onClick: () -> Unit) {
     // 3.97 (game screen mini guide): tags = the stream's quality, shown with its other measured tags under the name;
     // isGame = which programmes are this game: the rest are dulled and marked "not this game".
@@ -1002,7 +1042,7 @@ internal fun GuideRow(model: AppModel, channel: Channel, playing: Boolean, start
             // The programmes, by time (3.66: plain Box using parent-measured timelineWidth instead of per-row BoxWithConstraints).
             Box(Modifier.weight(1f).fillMaxHeight().clipToBounds()) {
                 // The programme on at the left edge when scrubbed later, else what's on now: the one lit on focus.
-                val at = maxOf(now, start)
+                val at = selectAt ?: maxOf(now, start)
                 if (programmes.isEmpty()) {
                     Box(Modifier.fillMaxSize().background(Theme.card, shape).padding(horizontal = 8.dp), contentAlignment = Alignment.CenterStart) {
                         Label("No guide information", size = 10.sp, color = Theme.muted)

@@ -75,6 +75,11 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.136", date: "2026-12-19", time: "13:30", title: "Live TV: reopen in place, step by programme", changes: [
+            Change(text: "Reopening on Live TV puts the selector back on the channel you were on, in the same folder, not on the category list.", apps: android),
+            Change(text: "Live TV: Right now steps to the next programme (the first press selects it instead of scrolling the time), Left steps back, and the guide moves along only when it needs to.", apps: android),
+            Change(text: "Live TV: going Down from the last channel to the first is steadier; extra presses during the jump no longer drop the selector.", apps: android),
+        ]),
         Release(version: "3.135", date: "2026-12-19", time: "13:00", title: "Remembers where you were, starts on Live", changes: [
             Change(text: "Reopening the app puts you back on the Sports sport, or the Live TV screen, you left. The first open of a new sports day, or after an update, always starts on Sports with the selector on Live.", apps: android),
             Change(text: "While Sports loads, the selector now stays on Live (or the top sport when nothing is live) instead of landing on sports with no games.", apps: android),
