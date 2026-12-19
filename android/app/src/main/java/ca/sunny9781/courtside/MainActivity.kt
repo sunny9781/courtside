@@ -24,6 +24,11 @@ class MainActivity : ComponentActivity() {
     private fun shot(intent: android.content.Intent?) {
         if (!BuildConfig.DEBUG) return
         val screen = intent?.getStringExtra("shot") ?: return
+        // The TV focus check (android/tv-focus-test.sh) wants a long channel list: 30 sports channels in the demo.
+        if (intent.getBooleanExtra("many", false)) {
+            getSharedPreferences("courtside", MODE_PRIVATE).edit().putBoolean("demoMany", true).commit()
+            Demo.many = true
+        }
         lifecycleScope.launch {
             if (!model.isDemo) model.signIn(Demo.creds)
             when (screen) {
@@ -49,6 +54,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (BuildConfig.DEBUG) Demo.many = getSharedPreferences("courtside", MODE_PRIVATE).getBoolean("demoMany", false)
         shot(intent)
         Device.detect(this)
         // 3.125 (Sunny): closed on a Settings screen, reopened on that Settings screen (not Sports with the menu open).
@@ -287,6 +293,7 @@ class MainActivity : ComponentActivity() {
             return true
         }
         if (Device.tv && event.action == android.view.KeyEvent.ACTION_DOWN) RemoteKeys.saw(this, event.keyCode)
+        if (BuildConfig.DEBUG && event.action == android.view.KeyEvent.ACTION_DOWN) Dbg.log("key ${event.keyCode}")
         // 2.87: a remote press that moves focus to a spot that has just left the screen made Compose throw
         // "FocusRequester is not initialized" and close the app (Chromecast). That press is now ignored instead.
         return try {

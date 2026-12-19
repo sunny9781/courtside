@@ -489,6 +489,7 @@ fun NavRail(model: AppModel) {
                 size = androidx.compose.ui.geometry.Size(1.dp.toPx(), size.height))
         } else Modifier)
         .onFocusChanged {
+            Dbg.log("rail hasFocus=${it.hasFocus} locked=${model.railLocked}")
             model.tabsFocused = it.hasFocus && !model.railLocked
             if (!it.hasFocus) focusedItem = null
         }

@@ -1,0 +1,145 @@
+#!/usr/bin/env bash
+# 3.138: checks the Android TV remote behaviour that kept breaking, on a real Android TV emulator with real remote key
+# presses (called by .github/workflows/tv-focus.yml). Debug build, demo login with 30 sports channels.
+#  1. Live TV: Right from a category lands on its top channel.
+#  2. Live TV: Up on the first channel goes to the last, Down on the last back to the first.
+#  3. Closed on a Live TV channel and opened again: straight back on that channel, no side menu, no "Loading channels".
+#  4. Closed on the Sports games and opened again: straight back on the games, side menu closed.
+# Each step writes PASS/FAIL to $OUT/result.txt and a screenshot; focus is read from the app's TVTEST log lines.
+set -u
+OUT="$1"
+APP=com.sunnysideappsca.tipofftv
+ACTIVITY=ca.sunny9781.courtside.MainActivity
+mkdir -p "$OUT"
+: > "$OUT/result.txt"
+FAILS=0
+
+adb install -r android/app/build/outputs/apk/play/debug/app-play-debug.apk
+adb root >/dev/null 2>&1; sleep 3
+adb shell setprop persist.sys.timezone America/Toronto || true
+
+log() { adb logcat -d -s TVTEST:D | grep -o 'TVTEST.*' ; }
+focus() { adb logcat -d -s TVTEST:D | grep -o 'focus [A-Za-z]*:.*' | tail -1 | sed 's/^focus [A-Za-z]*://'; }
+clearlog() { adb logcat -c; }
+key() { adb shell input keyevent "$1"; sleep "${2:-0.8}"; }
+shot() { adb exec-out screencap -p > "$OUT/$1.png"; }
+check() {   # check <name> <want regex> <got>
+  if echo "$3" | grep -Eq "^($2)$"; then echo "PASS $1 (focus $3)" | tee -a "$OUT/result.txt"
+  else echo "FAIL $1: wanted $2, focus is '$3'" | tee -a "$OUT/result.txt"; FAILS=$((FAILS+1)); fi
+}
+
+# Sign in to the demo with the long channel list and open Live TV on the sports channels.
+adb shell am start -S -W -n "$APP/$ACTIVITY" --es shot epg-sports --ez many true >/dev/null
+sleep 40
+clearlog
+# The first press gives the window focus somewhere; walk into the channel list.
+key DPAD_DOWN 1.5
+echo "start focus: $(focus)" | tee -a "$OUT/result.txt"
+for i in 1 2 3; do
+  f=$(focus)
+  case "$f" in
+    c:*) break ;;
+    cat:*) key DPAD_RIGHT 1.5 ;;
+    *) key DPAD_RIGHT 1.5 ;;
+  esac
+done
+echo "in channels: $(focus)" | tee -a "$OUT/result.txt"
+shot 00-start
+
+# 1. Right from a category goes to the top channel (from far down the list, so "nearest row" would be wrong).
+for i in $(seq 1 15); do key DPAD_DOWN 0.5; done
+sleep 1; echo "scrolled to: $(focus)" | tee -a "$OUT/result.txt"
+shot 01-scrolled
+key DPAD_LEFT 1.5
+check "left-to-categories" "cat:1" "$(focus)"
+key DPAD_RIGHT 1.5
+check "right-from-category-goes-to-top" "c:101" "$(focus)"
+shot 02-right-from-category
+# Another category, then Right: its top channel (category n's channels are n01, n02… in the demo).
+key DPAD_LEFT 1.2
+key DPAD_UP 2
+f=$(focus); echo "$f" | grep -Eq '^cat:[2-4]$' || { key DPAD_DOWN 1; key DPAD_DOWN 2; f=$(focus); }
+echo "category: $f" | tee -a "$OUT/result.txt"
+key DPAD_RIGHT 1.5
+check "right-from-other-category-goes-to-top" "c:${f#cat:}01" "$(focus)"
+shot 03-right-from-other-category
+# Back to sports.
+key DPAD_LEFT 1.2
+for i in 1 2 3 4 5 6; do key DPAD_UP 0.8; done
+for i in 1 2 3 4 5 6 7 8; do [ "$(focus)" = "cat:1" ] && break; key DPAD_DOWN 1.5; done
+key DPAD_RIGHT 1.5
+check "back-to-sports-top" "c:101" "$(focus)"
+
+# 2. Wrap: Up on the first channel → the last; Down on the last → the first. Several times, then quick presses.
+for round in 1 2 3; do
+  key DPAD_UP 1.5
+  check "wrap-up-$round" "c:130" "$(focus)"
+  shot "04-wrap-up-$round"
+  key DPAD_DOWN 1.5
+  check "wrap-down-$round" "c:101" "$(focus)"
+  shot "05-wrap-down-$round"
+done
+# From the last channel reached by walking down (not by wrapping).
+for i in $(seq 1 29); do key DPAD_DOWN 0.35; done
+sleep 1.5
+check "walked-to-last" "c:130" "$(focus)"
+key DPAD_DOWN 1.5
+check "wrap-down-after-walk" "c:101" "$(focus)"
+shot 06-wrap-down-after-walk
+# Quick presses around the wrap.
+key DPAD_UP 0.15; key DPAD_UP 0.15; key DPAD_UP 1.5
+check "quick-up-up-up" "c:128" "$(focus)"
+key DPAD_DOWN 0.15; key DPAD_DOWN 0.15; key DPAD_DOWN 0.15; key DPAD_DOWN 1.5
+check "quick-down-x4" "c:101" "$(focus)"
+shot 07-quick
+
+# 3. Close on a Live TV channel, open again.
+for i in $(seq 1 9); do key DPAD_DOWN 0.5; done
+sleep 1
+check "on-channel-before-close" "c:110" "$(focus)"
+key HOME 2
+adb shell am force-stop $APP; sleep 2
+clearlog
+adb shell "screenrecord --time-limit 8 --size 960x540 /sdcard/reopen-epg.mp4" & REC=$!
+sleep 0.5
+adb shell am start -n "$APP/$ACTIVITY" >/dev/null
+sleep 9; wait $REC 2>/dev/null
+adb pull /sdcard/reopen-epg.mp4 "$OUT/reopen-epg.mp4" >/dev/null 2>&1 || true
+shot 08-reopened-epg
+log > "$OUT/reopen-epg-log.txt"
+if grep -q "rail hasFocus=true" "$OUT/reopen-epg-log.txt"; then echo "FAIL reopen-epg: side menu opened" | tee -a "$OUT/result.txt"; FAILS=$((FAILS+1)); else echo "PASS reopen-epg: side menu stayed shut" | tee -a "$OUT/result.txt"; fi
+if grep -q "loading-channels" "$OUT/reopen-epg-log.txt"; then echo "FAIL reopen-epg: Loading channels showed" | tee -a "$OUT/result.txt"; FAILS=$((FAILS+1)); else echo "PASS reopen-epg: no Loading channels" | tee -a "$OUT/result.txt"; fi
+check "reopen-epg-focus" "c:110" "$(focus)"
+# The remote works straight away there.
+key DPAD_DOWN 1.2
+check "reopen-epg-down" "c:111" "$(focus)"
+
+# 4. Sports with the games focused: close, open again.
+for i in 1 2 3 4; do key DPAD_LEFT 1; f=$(log | tail -3); echo "$f" | grep -q "rail hasFocus=true" && break; done
+key DPAD_UP 1; key DPAD_UP 1; key DPAD_UP 1
+echo "rail: $(focus)" | tee -a "$OUT/result.txt"
+key DPAD_RIGHT 2.5
+echo "sports list: $(focus)" | tee -a "$OUT/result.txt"
+key DPAD_RIGHT 2
+check "on-games-before-close" "game:.*" "$(focus)"
+shot 09-sports-games
+key HOME 2
+adb shell am force-stop $APP; sleep 2
+clearlog
+adb shell "screenrecord --time-limit 8 --size 960x540 /sdcard/reopen-sports.mp4" & REC=$!
+sleep 0.5
+adb shell am start -n "$APP/$ACTIVITY" >/dev/null
+sleep 9; wait $REC 2>/dev/null
+adb pull /sdcard/reopen-sports.mp4 "$OUT/reopen-sports.mp4" >/dev/null 2>&1 || true
+shot 10-reopened-sports
+log > "$OUT/reopen-sports-log.txt"
+if grep -q "rail hasFocus=true" "$OUT/reopen-sports-log.txt"; then echo "FAIL reopen-sports: side menu opened" | tee -a "$OUT/result.txt"; FAILS=$((FAILS+1)); else echo "PASS reopen-sports: side menu stayed shut" | tee -a "$OUT/result.txt"; fi
+check "reopen-sports-focus" "game:.*" "$(focus)"
+
+# Frames from the reopen videos, to look for a flash of the side menu or "Loading channels".
+for v in reopen-epg reopen-sports; do
+  [ -s "$OUT/$v.mp4" ] && ffmpeg -loglevel error -i "$OUT/$v.mp4" -vf fps=4 "$OUT/$v-%02d.png" || true
+done
+adb logcat -d > "$OUT/logcat.txt"
+echo "FAILS=$FAILS" | tee -a "$OUT/result.txt"
+exit 0

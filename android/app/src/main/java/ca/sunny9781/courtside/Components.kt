@@ -361,6 +361,7 @@ fun Modifier.tracked(targets: FocusTargets, key: Any): Modifier {
     val requester = targets.requester(key)
     return this.focusRequester(requester)
         .then(WhileAttached(targets to key, { targets.attached(key, requester) }, { targets.detached(key) }))
+        .then(if (BuildConfig.DEBUG) Modifier.onFocusChanged { if (it.isFocused) Dbg.log("focus ${key::class.simpleName}:$key") } else Modifier)
 }
 
 /** Runs [attached] when the modifier's node joins the screen and [detached] when it leaves (2.87). */

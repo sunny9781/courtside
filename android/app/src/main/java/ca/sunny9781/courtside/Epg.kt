@@ -46,6 +46,7 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
     val shownNow by rememberUpdatedState(shown)
     val s = model.settings
     if (model.channels.isEmpty()) {
+        androidx.compose.runtime.SideEffect { if (shown) Dbg.log("epg loading-channels shown") }
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Label(if (model.loading || model.guideLoading) "Loading channels…" else (model.error ?: "No channels yet."), size = 15.sp, color = Theme.muted)
         }
