@@ -135,7 +135,6 @@ key DPAD_UP 0.8
 check "up-from-right-card-reaches-heading" "head:.*" "$(focus)"
 key DPAD_DOWN 0.8
 check "down-from-heading-goes-to-first-card" "game:demo-1" "$(focus)"
-key DPAD_LEFT 0.8; key DPAD_LEFT 0.8
 # 3.143: Up from the games reaches the league heading; OK folds its cards (Down no longer lands on a game), OK again unfolds.
 for i in 1 2 3 4; do key DPAD_UP 0.8; case "$(focus)" in head:*) break ;; esac; done
 check "up-reaches-league-heading" "head:.*" "$(focus)"
