@@ -343,9 +343,9 @@ struct GuideView: View {
             base = model.favoriteChannelList
         default:
             if let node = CategoryGrouping.find(categoryID, in: model.categoryTree), node.isGroup {
-                base = model.favoritesFirst(node.categories.flatMap { model.channelsByCategory[$0.id] ?? [] })
+                base = node.categories.flatMap { model.channelsByCategory[$0.id] ?? [] }
             } else {
-                base = model.favoritesFirst(model.channelsByCategory[categoryID] ?? [])
+                base = model.channelsByCategory[categoryID] ?? []
             }
         }
         let query = channelSearch.trimmingCharacters(in: .whitespaces).lowercased()
