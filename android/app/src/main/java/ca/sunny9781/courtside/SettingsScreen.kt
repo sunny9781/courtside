@@ -4,7 +4,6 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.foundation.shape.CircleShape
@@ -523,6 +522,7 @@ internal fun TvSwitch(on: Boolean, focused: Boolean) {
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun Action(title: String, detail: String?, value: String? = null, destructive: Boolean = false,
                    modifier: Modifier = Modifier, onLongClick: (() -> Unit)? = null, lock: Premium.Feature? = null,
