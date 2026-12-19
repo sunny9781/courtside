@@ -1157,8 +1157,8 @@ struct TVGuideRow: View, Equatable {
         }
         .frame(width: timelineWidth, height: height, alignment: .leading)
         .clipShape(RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(ringed || (playing && isNow) ? Theme.accent : timing.edge,
-                                                                 lineWidth: ringed ? 4 : (playing && isNow) ? 3 : 1.5))
+        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(lit || (playing && isNow) ? Theme.accent : timing.edge,
+                                                                 lineWidth: lit ? 4 : (playing && isNow) ? 3 : 1.5))
     }
 
     @ViewBuilder
