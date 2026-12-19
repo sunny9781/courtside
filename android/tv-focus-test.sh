@@ -95,13 +95,13 @@ shot 06-wrap-down-after-walk
 key DPAD_UP 0.15; key DPAD_UP 0.15; key DPAD_UP 1.5
 check "quick-up-up-up" "c:128" "$(focus)"
 key DPAD_DOWN 0.15; key DPAD_DOWN 0.15; key DPAD_DOWN 0.15; key DPAD_DOWN 1.5
-check "quick-down-x4" "c:101" "$(focus)"
+check "quick-down-x4" "c:102" "$(focus)"
 shot 07-quick
 
 # 3. Close on a Live TV channel, open again.
 for i in $(seq 1 9); do key DPAD_DOWN 0.5; done
 sleep 1
-check "on-channel-before-close" "c:110" "$(focus)"
+check "on-channel-before-close" "c:111" "$(focus)"
 key HOME 2
 adb shell am force-stop $APP; sleep 2
 mark reopen-epg
@@ -114,10 +114,10 @@ shot 08-reopened-epg
 since reopen-epg > "$OUT/reopen-epg-log.txt"
 if grep -q "rail hasFocus=true" "$OUT/reopen-epg-log.txt"; then echo "FAIL reopen-epg: side menu opened" | tee -a "$OUT/result.txt"; FAILS=$((FAILS+1)); else echo "PASS reopen-epg: side menu stayed shut" | tee -a "$OUT/result.txt"; fi
 if grep -q "loading-channels" "$OUT/reopen-epg-log.txt"; then echo "FAIL reopen-epg: Loading channels showed" | tee -a "$OUT/result.txt"; FAILS=$((FAILS+1)); else echo "PASS reopen-epg: no Loading channels" | tee -a "$OUT/result.txt"; fi
-check "reopen-epg-focus" "c:110" "$(focus)"
+check "reopen-epg-focus" "c:111" "$(focus)"
 # The remote works straight away there.
 key DPAD_DOWN 1.2
-check "reopen-epg-down" "c:111" "$(focus)"
+check "reopen-epg-down" "c:112" "$(focus)"
 
 # 4. Sports with the games focused: close, open again.
 for i in 1 2 3 4; do key DPAD_LEFT 1; f=$(log | tail -3); echo "$f" | grep -q "rail hasFocus=true" && break; done

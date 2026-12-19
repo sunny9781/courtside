@@ -1069,9 +1069,8 @@ fun HomeScreen(model: AppModel) {
                     if (gamesSeenAt == 0L) gamesSeenAt = System.currentTimeMillis()
                     if (System.currentTimeMillis() - gamesSeenAt > 600) "game:$firstGame" else continue
                 }
-                model.loading -> continue
-                // Games are in but their cards aren't built yet: give them a moment.
-                model.games.isNotEmpty() && System.currentTimeMillis() - started < 1500 -> continue
+                // Today's games arrive a moment after the channels (scores are fetched after the saved lists load).
+                System.currentTimeMillis() - started < 3000 -> continue
                 else -> null   // no games here: the sports list
             }
             Dbg.log("home restore $want try $key live=${key != null && key in pane.live} homeFocus=${model.homeFocus}")
