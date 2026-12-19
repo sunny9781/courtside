@@ -2,7 +2,7 @@
 
 Read this at the start of a session. Keep it short and current.
 
-## 3.122 Back after a Clutch Alert swap (all apps, Sunny 2026-12-18)
+## 3.123 Back after a Clutch Alert swap (all apps, Sunny 2026-12-18)
 `watchClutch` remembers the game (`swapGame`); `closePlayer` then opens that game's feed screen (Apple: `.clutchBackToGame` notification handled in MainView / CourtsideTVApp / CourtsideiOSApp; Android: `openSwapGameOnBack`). Cleared if you play a different game first. The older 3.98 rule (Back while the banner is still showing) is unchanged. Not device-tested.
 
 ## 3.118 Hide scores (all apps, Sunny 2026-12-18)
@@ -32,6 +32,18 @@ Opening a game puts focus on the first feed row (4K fine). Android used the corn
   Sports day chips lose the 3.105 `top 7` nudge, so first row / first panel / first chip / (Live Now) first heading all start at the
   same y as the left list's first row. Not device-tested. Android TV's rail is STILL at the top (3.104) and its 3.111 header
   alignment is built around that icon; not changed, ask Sunny before moving it.
+
+## 3.122 Game screen times visible again; centred stats (Sunny 2026-12-18)
+- 3.120's `.ignoresSafeArea(.container, edges: [.horizontal, .top])` on the Home NavigationStack lifted Sports to the very
+  top (y 20) and pushed the game screen's time bar above the page edge (times cut off). Kept the `.top`, and added
+  `.padding(.top, TVLayout.margin)` to the Home HStack and to the `TVGameView` destination. Checked in the tvOS 27.3
+  simulator (1080p): game time bar now at the same y as Live TV's (both ~41 pt), Sports' first row and day chips at 40 pt
+  like Settings. Screenshots: `~/projects/courtside-screens/{before,after}`.
+- How to look at Apple TV screens: KSPlayer has no tvOS simulator slice, so `scripts/tv-screens.sh` fails to build. Build a
+  temporary copy with the two `KSPlayerUI` lines removed from project.pbxproj (HDRPlayer uses `#if canImport(KSPlayer)`),
+  then `simctl launch … -demo -screen home|sport|game|epg|settings` and `simctl io … screenshot`.
+- Stats for nerds columns: values and headings centred in their columns (`Shared/FeedColumns.swift` `.center`; Android
+  `FeedStats.kt` `TextAlign.Center`).
 
 ## 3.120 TV game screen: no time scrubbing, no top gap (Sunny 2026-12-18)
 - Reverses the TV part of 3.97: Apple TV `TVGameView` and Android TV game screen no longer move the mini guide's time on

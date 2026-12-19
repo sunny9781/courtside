@@ -36,7 +36,8 @@ number (#13 shipped as 3.56, #12 as 3.54 + 3.55, #14 as 3.58, #18 as 3.64).
 
 ## Releases
 
-- **3.122** · 2026-12-18 · all · Back from a feed you swapped to via a Clutch Alert opens that game's feed screen
+- **3.123** · 2026-12-18 · all · Back from a feed you swapped to via a Clutch Alert opens that game's feed screen
+- **3.122** · 2026-12-18 · mac, tv, ios, android · Apple TV game screen times visible again (Sports + game screen level with Live TV); Stats for nerds values centred
 - **3.121** · 2026-12-18 · mac, tv, ios, android · Raptors 4K: guide-less 4K channels read their HD version's guide (4K: Sportsnet ONE ← Sportsnet ONE); 4K: Sportsnet dropped when the regional Sportsnets show hockey
 - **3.120** · 2026-12-18 · tv, android · TV game screen: no time scrubbing (left/right) any more; Apple TV Sports + game screen top gap removed
 - **3.119** · 2026-12-18 · mac, tv, ios · Stats for nerds columns (RES, MBPS, FPS, HDR, AUDIO) on game-screen feed rows, like Android 3.116

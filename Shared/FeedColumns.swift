@@ -66,7 +66,7 @@ struct FeedColumnsHeader: View {
             .foregroundStyle(Theme.muted)
             .lineLimit(1)
             .minimumScaleFactor(0.7)
-            .frame(width: w, alignment: .leading)
+            .frame(width: w, alignment: .center)
     }
 }
 
@@ -115,7 +115,7 @@ struct FeedColumnsRow: View {
             .foregroundStyle(color)
             .lineLimit(1)
             .minimumScaleFactor(0.75)
-            .frame(width: w, alignment: .leading)
+            .frame(width: w, alignment: .center)
     }
 }
 
@@ -131,6 +131,6 @@ private struct LiveMbpsCell: View {
             .foregroundStyle(Theme.accent)
             .lineLimit(1)
             .minimumScaleFactor(0.75)
-            .frame(width: spec.mbps, alignment: .leading)
+            .frame(width: spec.mbps, alignment: .center)
     }
 }
