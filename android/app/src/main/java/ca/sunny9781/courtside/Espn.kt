@@ -200,7 +200,7 @@ object Espn {
         // The "sports day" ends at 5 AM Eastern, so late West Coast games still show after midnight.
         val day = on ?: SimpleDateFormat("yyyyMMdd", Locale.US).apply { timeZone = TimeZone.getTimeZone("America/New_York") }
             .format(Date(now - 5 * 3600_000L))
-        val root = JSONObject(fetch("https://site.api.espn.com/apis/site/v2/sports/${league.path}/scoreboard?dates=$day"))
+        val root = JSONObject(fetch("https://site.api.espn.com/apis/site/v2/sports/${league.path}/scoreboard?dates=$day${collegeGroups(league.id)}"))
         val events = root.optJSONArray("events") ?: JSONArray()
         val logos = root.optJSONArray("leagues")?.optJSONObject(0)?.optJSONArray("logos")
         var logo: String? = null
@@ -435,3 +435,11 @@ object Espn {
         return null
     }
 }
+
+/** ESPN's college scoreboards only list "featured" games unless asked for the whole division (men's and women's D1 = 50, FBS = 80). */
+internal fun collegeGroups(leagueId: String): String = when (leagueId) {
+    "ncaam", "ncaaw" -> "&groups=50&limit=400"
+    "ncaaf" -> "&groups=80&limit=400"
+    else -> ""
+}
+

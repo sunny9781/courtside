@@ -166,6 +166,16 @@ class Settings(context: Context) {
     var guideCategory by Words("guideCategory")
     /** 3.125: the Settings screen you were on when the app closed ("" = anything else), so reopening returns to it. */
     var lastSettingsSection by Words("lastSettingsSection")
+    /** 3.135: where the app was when it closed (tab, Home's selection), the sports day and app version it was on. */
+    var lastTab by Words("lastTab")
+    var lastSelection by Words("lastSelection")
+    var lastDayAndVersion by Words("lastDayAndVersion")
+    /** 3.136: Live TV as it was left: the folder path ("a|b") and the channel the selector was on. */
+    var lastGuidePath by Words("lastGuidePath")
+    var lastGuideChannel by Words("lastGuideChannel")
+    var lastGameId by Words("lastGameId")
+    /** 3.140: where focus was on Sports: "game:<id>" or "side". */
+    var lastHomeFocus by Words("lastHomeFocus")
     var hiddenSports by Words("hiddenSports")
     var hiddenLeagues by Words("hiddenLeagues")
     var favoriteSports by Words("favoriteSports")

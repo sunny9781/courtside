@@ -13,6 +13,8 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -68,6 +70,27 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     /** 3.84: Movies and TV Shows tabs show automatically whenever the account provides them. */
     val vodTab: Boolean get() = vod.available
     /** Whether a tab is in the rail / tab bar (Movies and TV Shows each only when the account has them). */
+    /** 3.137: reopened on Movies or Shows / a game screen: kept until the lists have loaded (then opened), or given up on. */
+    var pendingTab: Tab? = null
+    var pendingGameId: String? = null
+    /** The tab is there, or it's the one being restored while Movies & Shows load. */
+    fun tabAllowed(t: Tab): Boolean = showsTab(t) || pendingTab == t
+    fun restoreLater(tab: Tab?, gameId: String?) {
+        pendingTab = tab; pendingGameId = gameId
+        viewModelScope.launch {
+            // The game screen opens as soon as that game is in today's list.
+            if (gameId != null) {
+                val ok = withTimeoutOrNull(30_000) { androidx.compose.runtime.snapshotFlow { games.any { it.id == gameId } }.first { it } }
+                if (ok == true && openGameId == null && this@AppModel.tab == Tab.HOME && !Premium.locked(Premium.Feature.GAME_FEEDS)) openGameId = gameId
+                pendingGameId = null
+            }
+        }
+        if (tab != null) viewModelScope.launch {
+            val ok = withTimeoutOrNull(20_000) { androidx.compose.runtime.snapshotFlow { showsTab(tab) }.first { it } }
+            if (ok == null && this@AppModel.tab == tab) this@AppModel.tab = Tab.HOME
+            pendingTab = null
+        }
+    }
     fun showsTab(t: Tab): Boolean = when (t) {
         Tab.MOVIES -> vodTab && vod.hasMovies
         Tab.SHOWS -> vodTab && vod.hasShows
@@ -159,17 +182,6 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     private var guideJob: kotlinx.coroutines.Job? = null
     private var refreshJob: kotlinx.coroutines.Job? = null
 
-    /** A stream is open (or about to be). Downloads wait until it's closed, so only one connection is ever in use. */
-    private val streamOpen get() = Playback.currentUrl != null || Cast.hasMedia || tilePlayers.any { it.isOpen }
-
-    /** 2.49 (Sunny): downloads no longer wait for the stream to stop (kept so callers don't change). */
-    @Suppress("RedundantSuspendModifier")
-    private suspend fun waitForNoStream() {}
-
-    /** A stream is starting (downloads used to pause; 2.49 they carry on). */
-    private fun pauseDownloads() {
-        // 2.49: a guide download carries on when a stream starts.
-    }
 
     /**
      * When the channel list is due (2.49, Sunny): at fixed times, every 6 hours from 3 PM (3 PM, 9 PM, 3 AM, 9 AM
@@ -244,7 +256,6 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     private fun startGuide(client: XtreamClient, action: GuideRefresh.Action = GuideRefresh.Action.DOWNLOAD) {
         guideJob?.cancel()
         guideJob = viewModelScope.launch {
-            waitForNoStream()
             loadGuide(client, action)
         }
     }
@@ -355,6 +366,29 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         private set
     var lastPlayedChannelId by mutableStateOf<Int?>(null)
         private set
+    /**
+     * 3.140 (Sunny): opening the app again on Live TV or Sports. Until the saved screen is ready with the selector on it
+     * (the channels come from the saved copy a moment after start), a plain cover in the app's own background hides
+     * the screen, the side menu can't take focus and remote presses wait. So the first thing you see is the channel
+     * or game you were on: no side menu popping open, no "Loading channels", no jump. At most [COVER_MS].
+     */
+    var startCover by mutableStateOf(false)
+    fun coverUntilReady() {
+        if (!Device.tv) return   // TVs only: phones are touch, with no focus to put back
+        startCover = true
+        viewModelScope.launch { delay(COVER_MS); if (startCover) { Dbg.log("cover timed out"); startCover = false } }
+    }
+    fun ready() { if (startCover) { Dbg.log("cover off"); startCover = false } }
+    /** Sports reopened: where focus goes once the games are in ("game:<id>", or "side" for the sports list). */
+    var restoreHome by mutableStateOf<String?>(null)
+    /** Where focus is on Sports (saved when the app closes): "game:<id>" or "side". */
+    var homeFocus: String? = null
+
+    /** 3.136: reopened on Live TV: put the selector back on [restoreChannelId] (or the first channel) once the rows are up. */
+    var restoreEpg by mutableStateOf(false)
+    var restoreChannelId: Int? = null
+    /** The channel the Live TV selector is on (saved when the app closes). */
+    var epgFocusedChannel: Int? = null
     var notice by mutableStateOf<String?>(null)
 
     // EPG favourites (listed first). Categories by id: a provider category, or a "__node:" group.
@@ -430,6 +464,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
     private var indexed: List<Matcher.Indexed> = emptyList()
+    /** 3.131: the matcher's channel lookups, built with `indexed` (once per channel list, not on every match). */
+    private var matchTables: Matcher.Tables? = null
     private val recent = LinkedHashSet<Int>()
     private var scoresJob: Job? = null
 
@@ -679,6 +715,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     private val quietForUpdate: Boolean get() = nowPlaying == null && !multiview && VodNow.pauseAndSave == null
 
     private var accountJob: kotlinx.coroutines.Job? = null
+    /** When the connection count was last asked for (3.129: every 5 minutes while playing, not every minute). */
+    private var lastAccountCheck = 0L
 
     /** The provider's own connection count, fetched again (it's only right once the provider has noticed a change). */
     /** Full screen on one stream (not multiview): the app stays quiet behind the player (2.67). */
@@ -701,10 +739,12 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     fun refreshAccount() {
         // M3U playlists (2.96) have no account details or connection count to ask for.
-        val creds = credentials?.takeUnless { it.isM3U } ?: return
+        // 3.129: nor do Stalker portals, and signing in to one again hands out a new token, which on many portals ends
+        // the one the playing stream uses (as on Apple, which never asked).
+        val creds = credentials?.takeUnless { it.isM3U || it.isStalker } ?: return
+        lastAccountCheck = System.currentTimeMillis()
         viewModelScope.launch {
             runCatching { account = XtreamClient(creds).login() }
-            if (creds.isStalker) return@launch
             account?.let { ConnLog.add("Provider says ${it.activeConnections ?: "?"}/${it.maxConnections ?: "?"} in use") }
         }
     }
@@ -825,7 +865,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         Prefs.saveCredentials(context, null)
         accounts = accounts.filterNot { it.sameAccount(old) }
         Prefs.saveAccounts(context, accounts)
-        accounts.firstOrNull()?.let { switchAccount(it) }
+        accounts.firstOrNull()?.let { switchAccount(it) } ?: HomeChannel.remove(context)
     }
 
     private fun clearAccountData() {
@@ -920,7 +960,6 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 }
                 // M3U (2.96): downloading the playlist below is the check, so it isn't fetched twice.
                 if (creds.isM3U) account = AccountInfo.m3u else runCatching { account = client.login() }
-                waitForNoStream()
                 downloadingChannels = true
                 val (cats, chans) = try { client.live() } finally { downloadingChannels = false }
                 // The hourly check usually finds the same list: then nothing on screen is rebuilt.
@@ -971,8 +1010,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 if (settings.hideScores && System.currentTimeMillis() - lastScores < 290_000) { clutchScores(); continue }
                 if (!busy && System.currentTimeMillis() - lastScores < 290_000) continue
                 lastScores = System.currentTimeMillis(); runCatching { loadScores() }
-                // While something plays, the connection count is checked each minute too.
-                if (pinned != null || nowPlaying != null) refreshAccount()
+                // While something plays, the connection count is checked every 5 minutes too (3.129: was every
+                // minute, a full login each time); 20 seconds after each switch it's checked anyway (checkAccountSoon).
+                if ((pinned != null || nowPlaying != null) && System.currentTimeMillis() - lastAccountCheck > 290_000) refreshAccount()
             }
         }
     }
@@ -1043,6 +1083,44 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         updateGames(visible(merged) + games.filter { it.id.startsWith("guide-") })
         if (!unchanged) rematch()
         if (res.games.isNotEmpty()) checkClutch(merged)
+        // 3.139: the Android TV home screen row of games (the leagues that failed outright show nothing, not old scores).
+        val fresh = res.games.filter { it.league.id !in res.failedLeagues }
+        viewModelScope.launch(Dispatchers.IO) { HomeChannel.publish(context, fresh, leagueLogos, settings, fromApp = true) }
+    }
+
+    /**
+     * 3.139: a card on the Android TV home screen row: courtside://game/nba-401585123 opens that game's feed screen,
+     * courtside://sport/BASKETBALL opens that sport on Home. Waits for today's games if the app was just started.
+     */
+    fun openLink(uri: android.net.Uri) {
+        if (credentials == null) return
+        when (uri.host) {
+            "sport" -> {
+                val sport = Sport.entries.firstOrNull { it.name == uri.lastPathSegment } ?: return
+                closePlayer()
+                openGameId = null; restoreEpg = false
+                tab = Tab.HOME
+                homeSelection = HomeSelection.OfSport(sport); pickedSport = true
+                // 3.140: the reopen cover then waits for that sport's list, not the screen saved at close.
+                if (startCover) restoreHome = "side"
+            }
+            "game" -> {
+                val id = uri.lastPathSegment?.takeIf { it.isNotEmpty() } ?: return
+                closePlayer()
+                restoreEpg = false
+                restoreHome = null; ready()   // 3.140: no reopen cover while the game screen opens
+                tab = Tab.HOME
+                viewModelScope.launch {
+                    val ok = withTimeoutOrNull(30_000) { androidx.compose.runtime.snapshotFlow { games.any { it.id == id } }.first { it } }
+                    if (ok == null) return@launch
+                    val g = games.firstOrNull { it.id == id } ?: return@launch
+                    tab = Tab.HOME
+                    homeSelection = HomeSelection.OfLeague(g.league.id); pickedSport = true
+                    homeDay = 0
+                    openGame(id)
+                }
+            }
+        }
     }
 
     /**
@@ -1175,6 +1253,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         val started = System.nanoTime()
         val g = games
         val ch = indexed
+        val tables = matchTables
         val gd = guide
         val rec = recent.toSet()
         val extras = extraBroadcasts
@@ -1183,7 +1262,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         val active = activeLeagues().map { it.id }.toSet()
         val (found, guideGames) = withContext(background) {
             val scheduled = g.filter { !it.id.startsWith("guide-") }
-            val m = Matcher.matchAll(scheduled, ch, gd, measured, rec, now, extras).toMutableMap()
+            val m = Matcher.matchAll(scheduled, ch, gd, measured, rec, now, extras, tables).toMutableMap()
             // Only sports with no schedule feed at all (pickleball…) get cards from the TV guide. Sports with a feed (NFL, NBA…)
             // never do, even when ESPN fails (3.106): replays and old games in the guide showed up as live games with no score.
             val extra = mutableListOf<Game>()
@@ -1225,7 +1304,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         val rawChans = rawChannels
         // All of it off the main thread: tens of thousands of channels on a big provider (slow on a Fire TV Stick).
         class Filtered(val cats: List<ChannelCategory>, val tree: List<CategoryGrouping.Node>, val list: List<Channel>,
-            val byCat: Map<String, List<Channel>>, val byId: Map<Int, Channel>, val indexed: List<Matcher.Indexed>)
+            val byCat: Map<String, List<Channel>>, val byId: Map<Int, Channel>, val indexed: List<Matcher.Indexed>,
+            val tables: Matcher.Tables)
         val f = withContext(Dispatchers.Default) {
             val cats = rawCats.filter { it.id !in hiddenCats && !(noAdult && Adult.matches(it.name)) }
             val kept = cats.map { it.id }.toSet()
@@ -1233,8 +1313,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             // Hidden groups ("__node:" ids) leave the tree; their categories stay wherever else they're listed.
             fun prune(nodes: List<CategoryGrouping.Node>): List<CategoryGrouping.Node> =
                 nodes.filter { it.id !in hiddenCats }.map { if (it.isGroup) it.copy(children = prune(it.children)) else it }
+            val idx = list.map { Matcher.Indexed(it) }
             Filtered(cats, prune(CategoryGrouping.build(cats)), list, list.groupBy { it.categoryId }, list.associateBy { it.id },
-                list.map { Matcher.Indexed(it) })
+                idx, Matcher.tables(idx))
         }
         categories = f.cats
         categoryTree = f.tree
@@ -1242,6 +1323,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         channelsByCategory = f.byCat
         channelById = f.byId
         indexed = f.indexed
+        matchTables = f.tables
     }
 
     /** Settings › Adult content: live lists and Movies & Shows both follow it. */
@@ -1496,7 +1578,6 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     /** Opens a stream here, or on the Chromecast while one is connected (phone app; the phone's player then stops). */
     private fun startStream(item: NowPlaying) {
         val (ts, hls) = urls(item.channel) ?: return
-        pauseDownloads()
         if (Cast.connected) {
             Playback.stop()
             val creds = credentials ?: return
@@ -1890,7 +1971,6 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         recent.add(m.channel.id)
         noteInHistory(item)
         tileFallback[slot]?.cancel()
-        pauseDownloads()
         if (slot == 0) {
             pinned = item
             noteWatching(item)
@@ -2061,5 +2141,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         const val MAX_TILES = 4
         /** Streams kept in the history (full screen's recently watched strip). */
         const val HISTORY_SIZE = 12
+        /** 3.140: the longest the reopen cover waits for the saved screen. */
+        const val COVER_MS = 4000L
     }
 }

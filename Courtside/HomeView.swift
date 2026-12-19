@@ -412,7 +412,7 @@ struct LiveGameCard: View {
                                 .font(.system(size: 12, weight: .semibold))
                             if count > 0 { Image(systemName: "play.tv").font(.system(size: 11)) }
                         }
-                        .foregroundStyle(Theme.muted)
+                        .foregroundStyle(count == 0 ? Theme.losing : Theme.muted)
                         .help(count == 0 ? "No streams found yet" : "\(count) streams")
                     }
                 }

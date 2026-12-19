@@ -585,13 +585,41 @@ enum Matcher {
         return (games.sorted { ($0.start ?? .distantFuture) < ($1.start ?? .distantFuture) } + channelGames, matches)
     }
 
+    /// 3.131: lookups that depend only on the channel list, built once per list (not on every match run).
+    struct Tables {
+        /// The channels that can show a live game (`neverLive` ones left out).
+        let live: [IndexedChannel]
+        let byWord: [String: [IndexedChannel]]
+        let byCallSign: [String: Set<Int>]
+        let byID: [Int: IndexedChannel]
+        let byEPG: [String: [Int]]
+    }
+
+    static func tables(_ all: [IndexedChannel]) -> Tables {
+        let channels = all.filter { !neverLive($0.channel) }
+        var byWord: [String: [IndexedChannel]] = [:]
+        var byCallSign: [String: Set<Int>] = [:]
+        var byEPG: [String: [Int]] = [:]
+        for c in channels {
+            for w in c.tokenSet { byWord[w, default: []].append(c) }
+            for w in c.channel.name.split(whereSeparator: { !$0.isLetter && !$0.isNumber }) where isCallSign(String(w)) {
+                byCallSign[String(w), default: []].insert(c.channel.id)
+            }
+            if !c.channel.epgID.isEmpty { byEPG[c.channel.epgID, default: []].append(c.channel.id) }
+        }
+        let byID = Dictionary(channels.map { ($0.channel.id, $0) }, uniquingKeysWith: { a, _ in a })
+        return Tables(live: channels, byWord: byWord, byCallSign: byCallSign, byID: byID, byEPG: byEPG)
+    }
+
     static func matchAll(games: [Game], channels: [IndexedChannel], guide: [String: [Programme]],
                          extras: [String: [Broadcast]] = [:], measured: [Int: String] = [:],
-                         recent: Set<Int>, now: Date) -> Result {
+                         recent: Set<Int>, now: Date, tables: Tables? = nil) -> Result {
         let keys = games.map { key(for: $0, now: now) }
         let triggers = keys.reduce(into: Set<String>()) { $0.formUnion($1.triggers) }
         var result = Result()
-        let channels = channels.filter { !neverLive($0.channel) }
+        // 3.131: the channel lookups only change with the channel list, so the caller builds them once (`tables(_:)`).
+        let t = tables ?? Self.tables(channels)
+        let channels = t.live
         guard let from = keys.map(\.from).min(), let to = keys.map(\.to).max() else { return result }
 
         // 1. Guide titles (only the programmes inside some game's time window; titles are split once and kept)
@@ -619,15 +647,9 @@ enum Matcher {
         // 3. Broadcasters (ESPN's list plus the second source), worked out once per network name
         var broadcasterHits: [String: Set<Int>] = [:]
         let allNames = Set(games.flatMap(\.broadcasters) + extras.values.flatMap { $0.map(\.name) })
-        // Word -> channels, built once, so each network only looks at channels that have its first word.
-        var byWord: [String: [IndexedChannel]] = [:]
-        var byCallSign: [String: Set<Int>] = [:]
-        for c in channels {
-            for w in c.tokenSet { byWord[w, default: []].append(c) }
-            for w in c.channel.name.split(whereSeparator: { !$0.isLetter && !$0.isNumber }) where isCallSign(String(w)) {
-                byCallSign[String(w), default: []].insert(c.channel.id)
-            }
-        }
+        // Word -> channels, so each network only looks at channels that have its first word.
+        let byWord = t.byWord
+        let byCallSign = t.byCallSign
         for name in allNames {
             // A network's 4K feed ("TSN 4K", "Sportsnet 4K", 2.64): that network's channels that are 4K.
             if is4KBroadcaster(name) {
@@ -664,11 +686,8 @@ enum Matcher {
             return found
         }
 
-        let byID = Dictionary(channels.map { ($0.channel.id, $0) }, uniquingKeysWith: { a, _ in a })
-        var byEPG: [String: [Int]] = [:]
-        for c in channels where !c.channel.epgID.isEmpty {
-            byEPG[c.channel.epgID, default: []].append(c.channel.id)
-        }
+        let byID = t.byID
+        let byEPG = t.byEPG
 
         // 3.121: 4K channels with no guide of their own borrow their HD version's guide ("4K: Sportsnet ONE" reads
         // "Sportsnet ONE"; "4K: Sportsnet", with no plain national channel, reads the regional Sportsnet feeds).

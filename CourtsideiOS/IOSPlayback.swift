@@ -168,6 +168,15 @@ final class AVEngine: NSObject, ObservableObject, AVPictureInPictureControllerDe
         frameRate = 0
     }
 
+    /// The picture moved to another place on screen (full screen <-> mini player): attach the video layer to the
+    /// player again and carry on if the move left it stopped.
+    func surfaceMoved() {
+        guard !pipActive, !pipStarting, currentURL != nil else { return }
+        view.playerLayer.player = nil
+        view.playerLayer.player = player
+        if status != .paused, player.timeControlStatus == .paused { player.play() }
+    }
+
     func startPictureInPicture() {
         guard let pip, pip.isPictureInPicturePossible else { return }
         pip.startPictureInPicture()

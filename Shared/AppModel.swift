@@ -283,6 +283,8 @@ final class AppModel: ObservableObject {
         (UserDefaults.standard.string(forKey: Prefs.favoriteCategories) ?? "").split(separator: "\n").map(String.init)
 
     private var indexed: [Matcher.IndexedChannel] = []
+    /// 3.131: the matcher's channel lookups, built with `indexed` (once per channel list, not on every match).
+    private var matchTables: Matcher.Tables?
     private var scoreTask: Task<Void, Never>?
     private var accountTask: Task<Void, Never>?
     private var accountCheck: Task<Void, Never>?
@@ -567,6 +569,7 @@ final class AppModel: ObservableObject {
         guideLinks = [:]
         extraBroadcasts = [:]
         indexed = []
+        matchTables = nil
         rawCategories = []
         rawChannels = []
         Multiview.shared.end(model: self)
@@ -651,6 +654,13 @@ final class AppModel: ObservableObject {
 
     /// Checked every minute (and when the app comes back to the front) while nothing plays: downloads what's due
     /// (channels first, then the guide on the next check).
+    /// 3.129: Apple TV and iPhone back in front. A full refresh (every league's scores, a login, broadcasters, matching)
+    /// only when the last one is over a minute old; otherwise just whatever download is due.
+    func cameBack() async {
+        if let last = lastRefresh, Date().timeIntervalSince(last) < 60 { refreshIfDue(); return }
+        await refresh()
+    }
+
     func refreshIfDue() {
         // 2.49 (Sunny): also while a stream plays (no more "after this stream").
         guard !DemoData.isOn, credentials != nil, !isLoading, !checkingChannels, !guideDownloading,
@@ -723,8 +733,17 @@ final class AppModel: ObservableObject {
     @Published var downloadingChannels = false
     /// The guide is downloading: how far along (0...1, nil when the provider doesn't say the size) and megabytes so far.
     @Published var guideDownloading = false
-    @Published var guideProgress: Double?
-    @Published var guideMegabytes = 0
+    /// 3.132: how far a guide download has got lives in its own small object (`guideLoad`), so each new megabyte only
+    /// redraws the progress line and label (they watch it), not every view that watches the model.
+    let guideLoad = GuideLoad()
+    var guideProgress: Double? {
+        get { guideLoad.fraction }
+        set { guideLoad.fraction = newValue }
+    }
+    var guideMegabytes: Int {
+        get { guideLoad.megabytes }
+        set { guideLoad.megabytes = newValue }
+    }
     /// The download is done and the file is being read (no provider connection in use): "Reading EPG…", not 100%.
     @Published var guideReading = false
     /// A refresh waits for the stream to stop, so only one connection to the provider is ever in use.
@@ -825,7 +844,7 @@ final class AppModel: ObservableObject {
     var onStopForFilm: (() -> Void)?
 
     /// 3.26: a category or channel whose name looks adult. Keep the words in step with Android's Adult.kt.
-    static func isAdult(_ name: String) -> Bool {
+    nonisolated static func isAdult(_ name: String) -> Bool {
         // "Adult Swim" is cartoons.
         let n = name.lowercased().replacingOccurrences(of: "adult swim", with: "")
         return ["adult", "xxx", "18+", "porn", "erotic"].contains { n.contains($0) }
@@ -874,23 +893,45 @@ final class AppModel: ObservableObject {
         let hiddenCats = Set(hiddenCategoryIDs)
         let hiddenChans = Set(hiddenChannelIDs)
         let noAdult = UserDefaults.standard.bool(forKey: Prefs.hideAdultContent)
-        let cats = rawCategories.filter { !hiddenCats.contains($0.id) && !(noAdult && Self.isAdult($0.name)) }
-        let kept = Set(cats.map(\.id))
-        let list = rawChannels.filter {
-            kept.contains($0.categoryID) && !hiddenChans.contains($0.id) && !(noAdult && Self.isAdult($0.name))
-        }
-        // Hidden groups ("__node:" ids) leave the tree; their categories stay wherever else they're listed.
-        func prune(_ nodes: [CategoryGrouping.Node]) -> [CategoryGrouping.Node] {
-            nodes.filter { !hiddenCats.contains($0.id) }.map {
-                $0.isGroup ? CategoryGrouping.Node(id: $0.id, name: $0.name, children: prune($0.children), categories: $0.categories) : $0
+        let rawCats = rawCategories
+        let rawChans = rawChannels
+        // 3.129 (as on Android): all of it off the main thread (tens of thousands of channels on a big provider), so
+        // opening the app or hiding something doesn't stall the screen; only the results are handed over.
+        let f = await Task.detached(priority: .userInitiated) { () -> Filtered in
+            let cats = rawCats.filter { !hiddenCats.contains($0.id) && !(noAdult && Self.isAdult($0.name)) }
+            let kept = Set(cats.map(\.id))
+            let list = rawChans.filter {
+                kept.contains($0.categoryID) && !hiddenChans.contains($0.id) && !(noAdult && Self.isAdult($0.name))
             }
-        }
-        categories = cats
-        categoryTree = prune(CategoryGrouping.build(cats))
-        channels = list
-        channelsByCategory = Dictionary(grouping: list, by: \.categoryID)
-        channelByID = Dictionary(list.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
-        indexed = await Task.detached(priority: .userInitiated) { Matcher.index(list) }.value
+            // Hidden groups ("__node:" ids) leave the tree; their categories stay wherever else they're listed.
+            func prune(_ nodes: [CategoryGrouping.Node]) -> [CategoryGrouping.Node] {
+                nodes.filter { !hiddenCats.contains($0.id) }.map {
+                    $0.isGroup ? CategoryGrouping.Node(id: $0.id, name: $0.name, children: prune($0.children), categories: $0.categories) : $0
+                }
+            }
+            let indexed = Matcher.index(list)
+            return Filtered(cats: cats, tree: prune(CategoryGrouping.build(cats)), list: list,
+                            byCategory: Dictionary(grouping: list, by: \.categoryID),
+                            byID: Dictionary(list.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a }),
+                            indexed: indexed, tables: Matcher.tables(indexed))
+        }.value
+        categories = f.cats
+        categoryTree = f.tree
+        channels = f.list
+        channelsByCategory = f.byCategory
+        channelByID = f.byID
+        indexed = f.indexed
+        matchTables = f.tables
+    }
+
+    private struct Filtered {
+        let cats: [ChannelCategory]
+        let tree: [CategoryGrouping.Node]
+        let list: [Channel]
+        let byCategory: [String: [Channel]]
+        let byID: [Int: Channel]
+        let indexed: [Matcher.IndexedChannel]
+        let tables: Matcher.Tables
     }
 
     /// Opening the app: the channels come from the saved copy when it's under an hour old, the guide when it isn't
@@ -906,6 +947,12 @@ final class AppModel: ObservableObject {
         // Today's scores start downloading straight away; nothing below waits for them until step 3.
         let fetching = League.active
         async let gamesTask = ScheduleClient().scheduleDetailed(for: fetching)
+
+        // 3.129: today's saved schedule is read alongside the saved channels (it used to wait for the saved guide), so
+        // the first match, run when the saved guide is in, already has today's games.
+        let todayKey = ScheduleClient.dayAfter(0)
+        let cachedTask: Task<(games: [Game], logos: [String: URL]), Never>? = allGames.isEmpty
+            ? Task.detached(priority: .userInitiated) { ScheduleCache.load(day: todayKey) } : nil
 
         // 1. Saved channels, decoded off the main thread (3.67).
         var stale = true
@@ -924,21 +971,18 @@ final class AppModel: ObservableObject {
             stale = false
         }
 
-        // The saved guide right after the saved channels, so the EPG fills in without waiting for today's scores.
-        if guide.isEmpty, !channels.isEmpty { await loadSavedGuide() }
-
-        // 3.94: Load today's cached schedule immediately so game cards appear even if ESPN is slow or VPN-blocked.
-        let todayKey = ScheduleClient.dayAfter(0)
-        if allGames.isEmpty {
-            let cached = await Task.detached(priority: .userInitiated) {
-                ScheduleCache.load(day: todayKey)
-            }.value
-            if !cached.games.isEmpty {
+        // 3.94: today's cached schedule straight away, so game cards appear even if ESPN is slow or VPN-blocked.
+        if let cachedTask {
+            let cached = await cachedTask.value
+            if allGames.isEmpty, !cached.games.isEmpty {
                 allGames = cached.games
                 games = Self.visible(allGames) + games.filter { $0.id.hasPrefix("guide-") }
                 leagueLogos.merge(cached.logos) { _, new in new }
             }
         }
+
+        // The saved guide right after, so the EPG fills in without waiting for today's scores.
+        if guide.isEmpty, !channels.isEmpty { await loadSavedGuide() }
 
         // 2. Channels from the provider when the saved copy is from before the last update time (or you asked), also
         // while a stream plays (2.49).
@@ -970,8 +1014,11 @@ final class AppModel: ObservableObject {
 
         // 3. Scores, always — keeping cached cards if a league fails (3.94).
         let result = await gamesTask
+        // 3.129: a new sports day since the last scores: nothing from the old day is kept.
+        let dayChanged = !scoresDay.isEmpty && scoresDay != todayKey
+        if scoresDay != todayKey { scoresDay = todayKey; fetchedLeagues = [] }
         let succeeded = Set(fetching.map(\.id)).subtracting(result.failedLeagues)
-        let keptCached = allGames.filter { result.failedLeagues.contains($0.league.id) && !$0.id.hasPrefix("guide-") }
+        let keptCached = dayChanged ? [] : allGames.filter { result.failedLeagues.contains($0.league.id) && !$0.id.hasPrefix("guide-") }
         let merged = (result.games + keptCached).sorted { ($0.start ?? .distantFuture) < ($1.start ?? .distantFuture) }
         allGames = merged
         fetchedLeagues.formUnion(succeeded)
@@ -1055,22 +1102,34 @@ final class AppModel: ObservableObject {
         }
     }
 
+    /// The games, their states and start times when matching last ran from the minute-by-minute update (3.129).
+    private var scheduleSignature = ""
+    /// The sports day ("yyyyMMdd", Eastern, ends 5 AM) that `allGames` is for (3.129).
+    private var scoresDay = ""
+
     /// Today's scores for the leagues with games still to play, and any switched back on since.
     private func updateScores() async {
         let on = League.active
+        // 3.129: the sports day changed (5 AM Eastern) while the app stayed open (mostly the Mac, which doesn't refresh on
+        // coming back): every league is asked for the new day, and the old day's games go. Before, leagues whose games
+        // had all finished were never asked again, so yesterday's games stayed until the app was restarted.
+        let today = ScheduleClient.dayAfter(0)
+        let newDay = !scoresDay.isEmpty && scoresDay != today
+        if newDay { fetchedLeagues = []; scheduleSignature = "" }
         let missing = on.filter { !fetchedLeagues.contains($0.id) }
-        let active = Set(allGames.filter { $0.state != .finished }.map(\.league)).union(missing)
+        let active = newDay ? Set(on) : Set(allGames.filter { $0.state != .finished }.map(\.league)).union(missing)
             .filter { on.contains($0) }
         guard !active.isEmpty else { return }
         let result = await ScheduleClient().scheduleDetailed(for: Array(active))
+        scoresDay = today
         let succeeded = Set(active.map(\.id)).subtracting(result.failedLeagues)
         fetchedLeagues.formUnion(succeeded)
         failedScheduleLeagues.subtract(succeeded)
         failedScheduleLeagues.formUnion(result.failedLeagues)
 
-        if !result.games.isEmpty {
+        if !result.games.isEmpty || newDay {
             let freshIDs = Set(result.games.map(\.id))
-            let kept = allGames.filter { (!succeeded.contains($0.league.id) || result.failedLeagues.contains($0.league.id)) && !freshIDs.contains($0.id) }
+            let kept = newDay ? [] : allGames.filter { (!succeeded.contains($0.league.id) || result.failedLeagues.contains($0.league.id)) && !freshIDs.contains($0.id) }
             allGames = (kept + result.games).sorted { ($0.start ?? .distantFuture) < ($1.start ?? .distantFuture) }
             games = Self.visible(allGames) + games.filter { $0.id.hasPrefix("guide-") }
             let todayKey = ScheduleClient.dayAfter(0)
@@ -1083,8 +1142,15 @@ final class AppModel: ObservableObject {
            errorMessage == "Couldn't load today's schedule. Channels and the guide still work." {
             errorMessage = nil
         }
-        if !result.games.isEmpty || !result.failedLeagues.isEmpty {
-            await rematch()
+        if !result.games.isEmpty || !result.failedLeagues.isEmpty || newDay {
+            // 3.129 (as on Android): when the same games are in the same state at the same times as last minute, only
+            // the scores moved, and those don't change which channels match: the cards update without matching again.
+            let signature = allGames.map { "\($0.id)\($0.state)\($0.start?.timeIntervalSince1970 ?? 0)" }.joined(separator: "|")
+                + "#" + failedScheduleLeagues.sorted().joined(separator: ",")
+            if signature != scheduleSignature || matches.isEmpty {
+                scheduleSignature = signature
+                await rematch()
+            }
             if !result.games.isEmpty { checkClutch(result.games) }
         }
     }
@@ -1099,15 +1165,23 @@ final class AppModel: ObservableObject {
                 try? await Task.sleep(for: .seconds(60))
                 guard let self, !Task.isCancelled else { return }
                 if self.behindFullScreen { self.missedWhileFull = true; continue }   // 2.67
-                if self.pinned != nil || self.nowPlaying != nil { await self.refreshAccount() }
+                // 3.129: every 5 minutes while something plays (was every minute, a full login each time); 20 seconds
+                // after each switch it's checked anyway (checkConnectionsSoon).
+                if self.pinned != nil || self.nowPlaying != nil, Date().timeIntervalSince(self.lastAccountCheck) > 290 {
+                    await self.refreshAccount()
+                }
             }
         }
     }
+
+    /// When the connection count was last asked for (3.129).
+    private var lastAccountCheck = Date.distantPast
 
     func refreshAccount() async {
         // M3U playlists (2.96) have no account details or connection count to ask for.
         // 3.44: nor do Stalker portals.
         guard !DemoData.isOn, let creds = credentials, !creds.noConnectionCount else { return }
+        lastAccountCheck = Date()
         // The provider's own count, as it reports it (shown in Settings).
         if let fresh = try? await XtreamClient(creds: creds).login() {
             account = fresh
@@ -1137,6 +1211,7 @@ final class AppModel: ObservableObject {
         let generation = rematchGeneration
         let started = Date()
         let idx = indexed
+        let tables = matchTables
         // Guide-built events (pickleball) are rebuilt below, so they're left out of the normal matching.
         let gs = games.filter { !$0.id.hasPrefix("guide-") }
         let gd = guide
@@ -1145,7 +1220,7 @@ final class AppModel: ObservableObject {
         let recent = Set(recentChannelIDs)
         let now = Date()
         let result = await Task.detached(priority: .userInitiated) {
-            Matcher.matchAll(games: gs, channels: idx, guide: gd, extras: extras, measured: measured, recent: recent, now: now)
+            Matcher.matchAll(games: gs, channels: idx, guide: gd, extras: extras, measured: measured, recent: recent, now: now, tables: tables)
         }.value
         var allMatches = result.matches
 

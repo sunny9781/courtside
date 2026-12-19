@@ -6,7 +6,7 @@ import android.net.Uri
 
 /** TipoffTV (Google Play): where its privacy policy lives and how to reach support (shown in Settings). */
 object PlayInfo {
-    const val PRIVACY = "sunnysideappsca.github.io/tipofftv/privacy.html"
+    const val PRIVACY = "tipofftv.ca/privacy.html"
     const val SUPPORT = "sunnysideappsca@gmail.com"
 
     fun open(context: Context, uri: String) {

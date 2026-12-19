@@ -321,6 +321,16 @@ final class PlaybackController: ObservableObject {
         #endif
     }
 
+    /// The picture moved to another place on screen (iPhone: full screen <-> mini player): give VLC its view again
+    /// and carry on if the move left it stopped.
+    func surfaceMoved() {
+        #if canImport(VLCKitSPM) && os(iOS)
+        guard player.media != nil else { return }
+        player.drawable = view
+        if status == .playing, !player.isPlaying { player.play() }
+        #endif
+    }
+
     func stop() {
         stats?.end()
         timer?.invalidate()

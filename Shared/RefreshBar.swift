@@ -7,6 +7,21 @@ struct RefreshState: Equatable {
     let fraction: Double?
 }
 
+/// 3.132: a guide download's progress (fraction or megabytes so far), apart from the model so its many small changes
+/// only redraw the views that show it.
+@MainActor
+final class GuideLoad: ObservableObject {
+    @Published var fraction: Double?
+    @Published var megabytes = 0
+}
+
+/// Redraws `content` as a guide download moves along (wrap whatever shows `refreshState`'s label or fraction).
+struct GuideLoadWatcher<Content: View>: View {
+    @ObservedObject var load: GuideLoad
+    @ViewBuilder let content: () -> Content
+    var body: some View { content() }
+}
+
 extension AppModel {
     var refreshState: RefreshState? {
         if downloadingChannels { return RefreshState(label: "Refreshing channels…", fraction: nil) }
@@ -61,6 +76,10 @@ struct RefreshStrip: View {
     var barHeight: CGFloat = 3
 
     var body: some View {
+        GuideLoadWatcher(load: model.guideLoad) { strip }
+    }
+
+    @ViewBuilder private var strip: some View {
         if let state = model.refreshState {
             VStack(alignment: .trailing, spacing: labelSize * 0.35) {
                 if showLabel {

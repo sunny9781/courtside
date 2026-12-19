@@ -24,6 +24,11 @@ class MainActivity : ComponentActivity() {
     private fun shot(intent: android.content.Intent?) {
         if (!BuildConfig.DEBUG) return
         val screen = intent?.getStringExtra("shot") ?: return
+        // The TV focus check (android/tv-focus-test.sh) wants a long channel list: 30 sports channels in the demo.
+        if (intent.getBooleanExtra("many", false)) {
+            getSharedPreferences("courtside", MODE_PRIVATE).edit().putBoolean("demoMany", true).commit()
+            Demo.many = true
+        }
         lifecycleScope.launch {
             if (!model.isDemo) model.signIn(Demo.creds)
             when (screen) {
@@ -45,19 +50,70 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)
         shot(intent)
+        openLink(intent)
+    }
+
+    /** 3.139: a card on the TV home screen row (HomeChannel). Handled once: the link is cleared from the intent. */
+    private fun openLink(intent: android.content.Intent?) {
+        val uri = intent?.data ?: return
+        if (uri.scheme != "courtside") return
+        intent.data = null
+        model.openLink(uri)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (BuildConfig.DEBUG) Demo.many = getSharedPreferences("courtside", MODE_PRIVATE).getBoolean("demoMany", false)
         shot(intent)
         Device.detect(this)
         // 3.125 (Sunny): closed on a Settings screen, reopened on that Settings screen (not Sports with the menu open).
+        // 3.135: the same for Sports (with its sport) and Live TV. A fresh start (a new sports day, or the app was
+        // updated) always opens Sports with the selector on Live.
         if (savedInstanceState == null && intent?.getStringExtra("shot") == null) {
-            val saved = model.settings.lastSettingsSection
-            if (saved.isNotEmpty()) { model.settingsSection = saved; model.tab = Tab.SETTINGS }
+            val st = model.settings
+            // 3.137: only Sports starts fresh on a new sports day; Live TV, Movies, Shows and Settings reopen where they
+            // were whatever the day, and an update never resets anything.
+            val sameDay = st.lastDayAndVersion.substringBefore('|') == stamp().substringBefore('|')
+            run {
+                val saved = st.lastSettingsSection
+                if (saved.isNotEmpty()) { model.settingsSection = saved; model.tab = Tab.SETTINGS }
+                else when (st.lastTab) {
+                    "EPG" -> {
+                        model.tab = Tab.EPG
+                        model.guidePath = st.lastGuidePath.split("|").filter { it.isNotEmpty() }
+                        model.restoreChannelId = st.lastGuideChannel.toIntOrNull()
+                        model.restoreEpg = true
+                        model.coverUntilReady()
+                    }
+                    "HOME" -> if (sameDay) {
+                        decodeSelection(st.lastSelection)?.let { model.homeSelection = it; model.pickedSport = true }
+                        val game = st.lastGameId.takeIf { it.isNotEmpty() }
+                        if (game != null) model.restoreLater(null, game)
+                        else {
+                            // 3.140: back on the games (or the sports list) you were on, side menu shut.
+                            model.restoreHome = st.lastHomeFocus.ifEmpty { "side" }
+                            model.coverUntilReady()
+                        }
+                    }
+                    "MOVIES", "SHOWS" -> {
+                        val t = Tab.valueOf(st.lastTab)
+                        model.tab = t
+                        model.restoreLater(t, null)
+                    }
+                }
+            }
+        }
+        // 3.140: a fresh start on Sports (a new sports day, or nothing saved) also lands in the page, on the sports list
+        // with Live selected, instead of the side menu popping open while the games load.
+        if (savedInstanceState == null && intent?.getStringExtra("shot") == null && model.tab == Tab.HOME &&
+            model.openGameId == null && model.pendingGameId == null && model.restoreHome == null && model.credentials != null) {
+            model.restoreHome = "side"
+            model.coverUntilReady()
         }
         // 3.63: keeps the guide fresh while the app is closed.
         GuideWorker.schedule(applicationContext)
+        HomeChannel.schedule(applicationContext)   // 3.139: the Android TV home screen row, kept fresh while closed
+        if (savedInstanceState == null) openLink(intent)
         if (Device.tv) {
             requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
         } else {
@@ -141,6 +197,14 @@ class MainActivity : ComponentActivity() {
         }
         setContent {
             CourtsideApp(model)
+            // 3.139: a brand new home screen row: the TV asks, once, whether to show it.
+            val ask = HomeChannel.pendingAsk
+            LaunchedEffect(ask) {
+                if (ask != null) {
+                    HomeChannel.pendingAsk = null
+                    runCatching { androidx.tvprovider.media.tv.TvContractCompat.requestChannelBrowsable(this@MainActivity, ask) }
+                }
+            }
             // 3.110: the Premium panel (never opens while Premium.LOCKS_ON is false).
             PremiumPanel()
             // In full screen, switch the TV to a refresh rate that matches the stream (Settings › Player).
@@ -262,6 +326,7 @@ class MainActivity : ComponentActivity() {
             return true
         }
         if (Device.tv && event.action == android.view.KeyEvent.ACTION_DOWN) RemoteKeys.saw(this, event.keyCode)
+        if (BuildConfig.DEBUG && event.action == android.view.KeyEvent.ACTION_DOWN) Dbg.log("key ${event.keyCode}")
         // 2.87: a remote press that moves focus to a spot that has just left the screen made Compose throw
         // "FocusRequester is not initialized" and close the app (Chromecast). That press is now ignored instead.
         return try {
@@ -272,6 +337,26 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /** The sports day (it turns over at 5 AM Eastern) and app version: a different one next time = a fresh start. */
+    private fun stamp(): String =
+        "${java.time.ZonedDateTime.now(java.time.ZoneId.of("America/Toronto")).minusHours(5).toLocalDate()}|${BuildConfig.VERSION_NAME}"
+
+    private fun encodeSelection(s: HomeSelection): String = when (s) {
+        is HomeSelection.LiveNow -> "live"
+        is HomeSelection.OfSport -> "sport:${s.sport.name}"
+        is HomeSelection.OfLeague -> "league:${s.leagueId}"
+        is HomeSelection.Finished -> "fin:${s.sport.name}"
+    }
+
+    private fun decodeSelection(v: String): HomeSelection? = runCatching {
+        when {
+            v.startsWith("sport:") -> HomeSelection.OfSport(Sport.valueOf(v.removePrefix("sport:")))
+            v.startsWith("league:") -> v.removePrefix("league:").takeIf { id -> League.all.any { it.id == id } }?.let { HomeSelection.OfLeague(it) }
+            v.startsWith("fin:") -> HomeSelection.Finished(Sport.valueOf(v.removePrefix("fin:")))
+            else -> null
+        }
+    }.getOrNull()
+
     override fun onStart() {
         super.onStart()
         GuideRefresh.appInFront = true
@@ -281,6 +366,13 @@ class MainActivity : ComponentActivity() {
     override fun onStop() {
         super.onStop()
         model.settings.lastSettingsSection = if (model.tab == Tab.SETTINGS) model.settingsSection else ""
+        model.settings.lastTab = model.tab.name
+        model.settings.lastSelection = encodeSelection(model.homeSelection)
+        model.settings.lastDayAndVersion = stamp()
+        model.settings.lastGameId = if (model.tab == Tab.HOME) model.openGameId ?: "" else ""
+        model.settings.lastHomeFocus = model.homeFocus ?: ""
+        model.settings.lastGuidePath = model.guidePath.joinToString("|")
+        model.settings.lastGuideChannel = model.epgFocusedChannel?.toString() ?: ""
         model.onScreen = false
         GuideRefresh.appInFront = false
         // A film pauses where it is (3.1), and carries on from there when you come back.

@@ -275,75 +275,6 @@ struct TVSportList: View {
     }
 }
 
-// MARK: Leagues beside the sports
-
-/// A sport's leagues beside its (folded) icon: All first, then the most popular league first, so the list never
-/// moves. Moving onto a league shows its games straight away; right goes into them.
-struct TVLeagueList: View {
-    @EnvironmentObject var model: AppModel
-    @EnvironmentObject var nav: TVNav
-    let sport: Sport
-    var focused: FocusState<TVNav.HomeSelection?>.Binding
-    @AppStorage(Prefs.hiddenLeagues) private var hiddenLeagues = ""
-
-    var body: some View {
-        ScrollView(.vertical) {
-            VStack(alignment: .leading, spacing: 6) {
-                Text(sport.rawValue.uppercased())
-                    .font(.system(size: 23, weight: .bold))
-                    .foregroundStyle(Theme.muted)
-                    .padding(.leading, 22)
-                    .padding(.bottom, 4)
-                // Counts leave out finished games (2.45); the games themselves are listed, finished ones last (2.62).
-                let all = model.games(for: sport).filter { $0.state != .finished }
-                row(.sport(sport), league: nil, name: "All", games: all)
-                ForEach(model.leagues(for: sport)) { league in
-                    row(.league(league.id), league: league, name: league.name,
-                        games: model.games(inLeague: league.id).filter { $0.state != .finished })
-                        // Hold select (2.43): hide the league (Settings › Hidden brings it back).
-                        .contextMenu {
-                            Button("Hide", systemImage: "eye.slash") {
-                                if nav.homeSelection == .league(league.id) { nav.homeSelection = .sport(sport) }
-                                var set = League.hidden(hiddenLeagues)
-                                set.insert(league.id)
-                                hiddenLeagues = League.all.filter { set.contains($0.id) }.map(\.id).joined(separator: ",")
-                                model.sportsChanged()
-                                model.notice = "\(league.name) is hidden. Settings › Hidden brings it back."
-                            }
-                        }
-                }
-            }
-            .padding(.vertical, 20)
-            .padding(.leading, 8)
-        }
-        .ignoresSafeArea(.container, edges: .horizontal)
-        .onChange(of: focused.wrappedValue) {
-            if let f = focused.wrappedValue, f != nav.homeSelection { nav.homeSelection = f }
-        }
-    }
-
-    private func row(_ selection: TVNav.HomeSelection, league: League?, name: String, games: [Game]) -> some View {
-        let live = games.filter { $0.state == .live }.count
-        return Button {
-            nav.homeSelection = selection
-        } label: {
-            HStack(spacing: 14) {
-                if let league { TVLeagueLogo(league: league, size: 30) }
-                Text(name).font(.system(size: 29, weight: .semibold)).lineLimit(1)
-                Spacer(minLength: 6)
-                if live > 0 {
-                    TVBadge(text: "\(live)", fill: Theme.accent, color: Theme.onAccent)
-                } else if !games.isEmpty {
-                    Text("\(games.count)").font(.system(size: 23)).opacity(0.8)
-                }
-            }
-        }
-        .buttonStyle(TVRowButtonStyle(selected: nav.homeSelection == selection))
-        .focused(focused, equals: selection)
-        .opacity(games.isEmpty ? 0.5 : 1)
-    }
-}
-
 // MARK: Right side
 
 struct TVGamesPane: View {
@@ -761,7 +692,7 @@ struct TVGameRow: View {
                                                            color: game.state == .finished ? Theme.muted : Theme.onAccent) }
                 Text(main.isEmpty ? "No feeds" : "\(main.count)")
                     .font(.system(size: 23, weight: .semibold))
-                    .foregroundStyle(main.isEmpty && !focused ? Theme.muted : text)
+                    .foregroundStyle(main.isEmpty && !focused ? Theme.losing : text)
                 if !main.isEmpty { Image(systemName: "play.tv").font(.system(size: 23)).foregroundStyle(text) }
             }
         }
@@ -879,7 +810,7 @@ struct TVScoreCard: View, Equatable {
                 if !isLaterDay {
                     Text(streamCount == 0 ? "No feeds" : "\(streamCount)")
                         .font(.system(size: 23, weight: .semibold))
-                        .foregroundStyle(focused ? Theme.bg : Theme.muted)
+                        .foregroundStyle(focused ? Theme.bg : (streamCount == 0 ? Theme.losing : Theme.muted))
                 }
                 if !isLaterDay && streamCount > 0 {
                     Image(systemName: "play.tv").font(.system(size: 23)).foregroundStyle(focused ? Theme.bg : Theme.muted)

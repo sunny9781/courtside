@@ -122,7 +122,7 @@ struct IOSShell: View {
         .onChange(of: scenePhase) {
             switch scenePhase {
             case .active:
-                Task { await model.refresh() }
+                Task { await model.cameBack() }
                 // Back in the app after closing Picture in Picture: carry on in the player at the top
                 // (3.67: never open a duplicate local stream while Chromecast is already playing it).
                 if let item = model.pinned, model.nowPlaying == nil, !playback.isActive, !CastManager.shared.isCasting {

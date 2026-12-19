@@ -153,6 +153,12 @@ struct IOSVideoSurface: UIViewRepresentable {
         view.removeFromSuperview()
         view.frame = container.bounds
         container.addSubview(view)
+        // 3.128: moving to the mini player (or back) takes the picture out of the screen for a moment. Heavy streams
+        // (4K at 50 fps) could stay stopped after that, so the player is told its picture has a new home.
+        DispatchQueue.main.async {
+            if view is PlayerLayerView { AVEngine.shared.surfaceMoved() }
+            else if view === IOSPlayback.shared.vlc.view { IOSPlayback.shared.vlc.surfaceMoved() }
+        }
         return container
     }
     func updateUIView(_ uiView: UIView, context: Context) {}

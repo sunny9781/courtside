@@ -3,6 +3,50 @@
 Look things up here by searching for the feature you touch (it is long; don't read it all). Keep sections current.
 Workflow since 2026-12-19: checks run on every branch push; merge with `scripts/merge-main.sh` (see docs/DECISIONS.md).
 
+## 3.140 Live TV wrap root cause, Right-to-top, instant reopen (Android TV, Sunny 2026-12-19)
+- Wrap (3.134-3.137 retries never worked): `FocusTargets` (Components.kt) kept a key→FocusRequester map. A row that
+  left the screen and came back was rebuilt with a new requester, but the map still returned the old one, which had no
+  node: `requestFocus()` threw (swallowed by runCatching), focus stayed on the pinned off-screen last row, and the next
+  Up/Down jumped to a mid-list row. Now each item registers the requester its modifier really uses (`WhileAttached` is
+  keyed on the requester too) and a leaving item only removes its own registration. `wrapTo` is one scroll + one focus.
+- Right from a category: the rows list's `enter` returned the last row (gone) → Compose's nearest pick. Now `enterTop()`
+  (top channel; scrolls up first if needed). Only for remote moves: `requestFocus()` also runs a parent's `enter` with
+  direction Enter, which is let through so reopen/back-from-full-screen/filter can still focus a given channel.
+- Reopen: at start Android focuses the first focusable thing; with the page still loading that was the rail (side menu
+  popped open; Sports stayed that way). Now `AppModel.startCover` (at most `COVER_MS` 4 s): a plain background cover over
+  the screen, rail unfocusable, keys held, until Live TV's channel (`restoreEpg`) or the Sports game / sports list
+  (`restoreHome`, saved as `lastHomeFocus`) has focus. A fresh start (new sports day) lands on the sports list, Live.
+- Checked on an Android TV emulator: `.github/workflows/tv-focus.yml` runs `android/tv-focus-test.sh` on every claude/
+  branch push touching android/ (real D-pad key events, 30 demo sports channels via the debug `--ez many true` extra,
+  focus read from the debug-only `TVTEST` log, screenshots and reopen videos on branch `tv-focus-results`).
+
+## 3.132 Guide download progress apart from the model (Apple, Sunny 2026-12-19)
+- `GuideLoad` (Shared/RefreshBar.swift) holds the download's fraction and megabytes; `AppModel.guideProgress` /
+  `guideMegabytes` forward to it without publishing on the model. Views that show the label or bar wrap it in
+  `GuideLoadWatcher(load: model.guideLoad)` (RefreshStrip, Mac EPGProgress, Apple TV pinned strip). First step of moving
+  AppModel to @Observable (the full move is still open, see the 3.128 back-end review).
+
+## 3.131 Matcher lookup tables built once (all apps, Sunny 2026-12-19)
+- `Matcher.tables(_:)` / `Matcher.tables()` build the never-live filter, word, call-sign, id and guide-id lookups once per
+  channel list (in `applyFilters`, kept as `matchTables`) and `matchAll` takes them (`tables:` Swift, `prepared` Kotlin).
+  Without them it builds its own, as before. The 4K-twin list still builds per run (it depends on the guide).
+
+## 3.130 Back-end fixes, batch 2 (Apple, Sunny 2026-12-19)
+- `updateScores` tracks `scoresDay`: on a new sports day it asks every league and drops the old day's games (before, leagues
+  whose games had all finished were never asked again; mostly seen on the Mac, which doesn't refresh on coming back).
+- `refresh()` reads today's ScheduleCache alongside channels.json, before the saved guide, so the first match has games.
+- `applyFilters` does the filtering, category tree and lookup tables in a detached task (`isAdult` is nonisolated).
+- Apple TV / iPhone call `model.cameBack()` on becoming active: a full refresh only if the last is over 60 s old.
+
+## 3.129 Back-end fixes, batch 1 (from the 3.128 back-end review, Sunny 2026-12-19)
+- Android `refreshAccount` skips Stalker portals (as Apple's `noConnectionCount`): `Stalker.login` starts a fresh session,
+  and a new handshake token can end the one the playing stream uses.
+- Android `parseGuide` rethrows `IOException` (network break, provider cut-off, the "paused" cancel), so a half guide is
+  no longer saved with its ETag. Bad XML part way through still keeps what read (same file every time).
+- Connection count while playing: every 5 minutes (`lastAccountCheck`), not every minute; the 20 s after-switch check stays.
+- Apple `updateScores` only re-matches when game ids/states/start times or failed leagues change (`scheduleSignature`),
+  like Android. Apple reads `epg_channel_id` with `Flex.string` (numbers too).
+
 ## 3.124 UI polish from the UI review (all apps, Sunny 2026-12-18)
 - Review page: https://claude.ai/artifact/NgRix9pjJniPQ6S1VvAE5i. Sunny OK'd findings 1–8 and 10 (5 as a setting), plus
   cards by start time and greyscale finished games; NOT 9 (phone filters stay at the bottom for thumb reach).
@@ -1164,3 +1208,19 @@ Sports IPTV app for Xtream Codes providers. Repo `sunny9781/courtside` (public).
 
 ## 3.108 Sports lines up with the TV rail (Sunny 2026-12-16)
 - Rail icon 1 spans 20-92pt (Apple TV, 72 tall) / margin..+40dp (Android). Apple TV: day chips (58 tall) get +7 top padding so their middle matches; the sport list already started at 20. Android: sport list top padding 8 to 3dp so its 34dp first row is centred on the 40dp icon (chips already were). Not device-tested.
+
+## 3.138 Quality badges on film/show pages (Android)
+`VodDetails.badges` (Vod.kt `streamBadges`) reads `info.video` / `info.audio` / `info.bitrate` from get_vod_info (and the first episode's `info` for shows) and `VodDetail` (VodScreens.kt) draws them with `Badge` under the genre line. Only what the server sends; empty when it sends nothing (many providers do). The player's own chips (3.6, `mediaInfo`) still show what is really playing. Apple apps not done yet. Not device-tested.
+
+## 3.139 Android TV home screen row (Sunny 2026-12-19)
+- `HomeChannel.kt` (Android): androidx.tvprovider preview channel "Live games" on Android TV / Google TV (not phones). Same
+  picking rules as the Apple TV Top Shelf (3.51): favourite sports' games first (live then upcoming, max 10), then each other
+  sport with live games (max 6 each, 4 sports in all), two-team leagues only, hidden sports/leagues out; nothing live: one card
+  per sport. One flat row (Android has no sections). Card = home team logo (ESPN combiner, 400 px), else league logo, else banner.
+- Hide scores: scores are already dropped by `ScoreGate` as ESPN is read (the background worker sets `ScoreGate.hidden` first).
+  ESPN blocked: `Espn.scheduleDetailed` falls back to NBA/NHL/MLB official lists; a league that failed outright shows nothing.
+- Tapping a card: `courtside://game/<id>` or `courtside://sport/<SPORT>` -> `MainActivity.openLink` -> `AppModel.openLink`
+  (opens the game screen; Premium GAME_FEEDS gate still applies). MainActivity is now `singleTask` so a card reuses the running app.
+- Refresh: after each score download in the app (at most every 2 min, only if the cards changed) and `HomeChannelWorker`
+  every 30 min while closed. A brand-new row makes the TV ask once to show it (`requestChannelBrowsable`, app only, never background).
+- No WatchNext entry (that row is for things partway watched). Not device-tested: launchers differ (Google TV vs Android TV).

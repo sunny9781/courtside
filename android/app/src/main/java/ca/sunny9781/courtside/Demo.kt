@@ -66,7 +66,13 @@ object Demo {
 
     private class Ch(val id: Int, val name: String, val category: String, val shows: List<String>)
 
-    private val list = listOf(
+    /** Debug builds only (the TV focus check): 26 more sports channels, so the list runs well past the screen. */
+    @Volatile var many = false
+
+    private val list: List<Ch> get() = if (!many) base else base.take(4) +
+        (5..30).map { Ch(100 + it, "Tipoff Sports $it", SPORTS, listOf("Sports Desk", "Replay Hour", "Classic Game", "Late Show")) } + base.drop(4)
+
+    private val base = listOf(
         Ch(101, "Tipoff Sports 1", SPORTS, listOf("Hoops Tonight: Bayport vs Pine Valley", "Tip-Off Live",
             "Fastbreak Highlights", "Hoops Tonight: Riverside vs Northgate")),
         Ch(102, "Tipoff Sports 2", SPORTS, listOf("Ice Night: Lakeview vs Summit", "Rink Report",
@@ -83,9 +89,9 @@ object Demo {
 
     val account = AccountInfo("Active", null, 1, 0)
 
-    val channels: List<Channel> by lazy {
+    val channels: List<Channel> get() {
         val names = categories.associate { it.id to it.name }
-        list.mapIndexed { i, c -> Channel(c.id, i + 1, c.name, c.category, names[c.category] ?: "", "demo.${c.id}", null) }
+        return list.mapIndexed { i, c -> Channel(c.id, i + 1, c.name, c.category, names[c.category] ?: "", "demo.${c.id}", null) }
     }
 
     fun streamUrl(channel: Channel): String = streams[channel.id] ?: BUNNY

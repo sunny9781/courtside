@@ -130,7 +130,7 @@ struct XtreamClient {
         let channels: [Channel] = list.compactMap { item in
             guard let id = Flex.int(item["stream_id"]), let name = item["name"] as? String else { return nil }
             let categoryID = Flex.string(item["category_id"]) ?? ""
-            let epg = ((item["epg_channel_id"] as? String) ?? "").trimmingCharacters(in: .whitespaces).lowercased()
+            let epg = (Flex.string(item["epg_channel_id"]) ?? "").trimmingCharacters(in: .whitespaces).lowercased()
             var icon: URL?
             if let raw = item["stream_icon"] as? String, raw.lowercased().hasPrefix("http") {
                 icon = URL(string: raw)
@@ -478,8 +478,14 @@ enum M3U {
                     categories.append(ChannelCategory(id: cat, name: cat))
                 }
                 // Ids must stay the same between downloads (favourites, hidden channels, measured quality).
-                var id = stableID(cat + "|" + title + "|" + (info["tvg-id"] ?? ""))
-                while !usedIDs.insert(id).inserted { id = id % 2_000_000_000 + 1 }
+                let idKey = cat + "|" + title + "|" + (info["tvg-id"] ?? "")
+                var id = stableID(idKey)
+                // Only a repeat gets the stream path (no login) added, so first entries keep their old ids.
+                if !usedIDs.insert(id).inserted {
+                    let tail = line.split(separator: "?").first.map { String($0.split(separator: "/").last ?? "") } ?? ""
+                    id = stableID(idKey + "|" + tail)
+                    while !usedIDs.insert(id).inserted { id = id % 2_000_000_000 + 1 }
+                }
                 var icon: URL?
                 if let logo = info["tvg-logo"], logo.lowercased().hasPrefix("http") { icon = URL(string: logo) }
                 channels.append(Channel(id: id, number: info["tvg-chno"].flatMap { Int($0) } ?? position, name: title,

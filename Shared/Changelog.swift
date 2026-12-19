@@ -75,6 +75,68 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.141", date: "2026-12-19", time: "15:20", title: "New privacy policy address", changes: [
+            Change(text: "The Google Play version's privacy policy link now points to tipofftv.ca/privacy.html. Nothing else changes.", apps: android),
+        ]),
+        Release(version: "3.140", date: "2026-12-19", time: "15:50", title: "Live TV wrap fixed for good, instant reopen", changes: [
+            Change(text: "Live TV: Up on the first channel goes to the last and Down on the last goes to the first, every time, with the selector on that channel. The cause was found: after scrolling, the app was trying to focus a channel row with an out-of-date handle, so the jump silently failed.", apps: android),
+            Change(text: "Live TV: Right from a category goes to that category's top channel.", apps: android),
+            Change(text: "Reopening the app on Live TV or on the Sports games goes straight back to the channel or game you were on, without the side menu popping open or \"Loading channels\" showing first.", apps: android),
+        ]),
+        Release(version: "3.139", date: "2026-12-19", time: "15:30", title: "Games on the Android TV home screen", changes: [
+            Change(text: "Android TV and Google TV: a \"Live games\" row on the home screen, like the Apple TV Top Shelf. Your favourite sports' games come first (live, then coming up), then each other sport with games live right now. Pick a card to open that game's feed screen. It follows Hide scores and your hidden sports, and still fills in when ESPN is blocked (official NBA, NHL and MLB lists). The TV asks once whether to show the row; it keeps itself fresh even while the app is closed.", apps: android),
+        ]),
+        Release(version: "3.138", date: "2026-12-19", time: "14:10", title: "Quality badges on film and show pages", changes: [
+            Change(text: "Movie and TV show pages now show badges for what the provider says the file is (resolution, HDR, frame rate, codec, sound, speed in Mbps) before you press play. Shows use the first episode's details. A badge only appears when the provider sends it.", apps: android),
+        ]),
+        Release(version: "3.137", date: "2026-12-19", time: "14:30", title: "Reopens on the game and on Movies or Shows", changes: [
+            Change(text: "Reopening the app also brings back the game screen you had open, and Movies or Shows. Only a new sports day (after 5 AM Eastern) starts Sports fresh with Live selected; updates never reset it.", apps: android),
+            Change(text: "Live TV says \"Loading channels…\" while the channels load on a fresh start.", apps: android),
+        ]),
+        Release(version: "3.136", date: "2026-12-19", time: "13:30", title: "Live TV: reopen in place, step by programme", changes: [
+            Change(text: "Reopening on Live TV puts the selector back on the channel you were on, in the same folder, not on the category list.", apps: android),
+            Change(text: "Live TV: Right now steps to the next programme (the first press selects it instead of scrolling the time), Left steps back, and the guide moves along only when it needs to.", apps: android),
+            Change(text: "Live TV: going Down from the last channel to the first is steadier; extra presses during the jump no longer drop the selector.", apps: android),
+        ]),
+        Release(version: "3.135", date: "2026-12-19", time: "13:00", title: "Remembers where you were, starts on Live", changes: [
+            Change(text: "Reopening the app puts you back on the Sports sport, or the Live TV screen, you left. The first open of a new sports day, or after an update, always starts on Sports with the selector on Live.", apps: android),
+            Change(text: "While Sports loads, the selector now stays on Live (or the top sport when nothing is live) instead of landing on sports with no games.", apps: android),
+            Change(text: "Live TV: a category you open starts at its first channel, and going Down from the last channel always wraps to the first.", apps: android),
+            Change(text: "Game screen: the Stats for nerds column names sit level with the times.", apps: android),
+        ]),
+        Release(version: "3.134", date: "2026-12-19", time: "12:30", title: "Guide wrap, red No feeds, steadier feed stats", changes: [
+            Change(text: "Live TV guide: pressing Down on the last channel now always jumps back to the first one.", apps: android),
+            Change(text: "Games with no feeds show \"No feeds\" in red.", apps: everywhere),
+            Change(text: "Game screen: the Stats for nerds column names line up with their numbers, and MBPS is a 30-second average that updates every 30 seconds instead of flickering.", apps: android),
+        ]),
+        Release(version: "3.133", date: "2026-12-19", time: "11:00", title: "More college games, fewer small glitches", changes: [
+            Change(text: "College basketball and football now list every game ESPN has, not just the featured ones.", apps: everywhere),
+            Change(text: "Two channels with the same name in an M3U playlist keep separate favourites; channels that were already unique keep their favourites.", apps: everywhere),
+            Change(text: "The saved schedule is only written when something changed, which saves battery and storage wear during live games.", apps: everywhere),
+            Change(text: "Android TV focus no longer keeps old buttons in memory, and some unused code was removed.", apps: android),
+        ]),
+        Release(version: "3.132", date: "2026-12-19", time: "12:00", title: "Smoother while the guide downloads", changes: [
+            Change(text: "While the guide downloads, only the progress line and its label update as it comes in; the rest of the screen no longer redraws with every megabyte, so browsing and playback stay smooth.", apps: [.mac, .tv, .ios]),
+        ]),
+        Release(version: "3.131", date: "2026-12-19", time: "11:30", title: "Quicker stream matching", changes: [
+            Change(text: "Matching streams to games is quicker: the channel lookups are built once when the channel list changes, not every time scores or the guide update.", apps: everywhere),
+        ]),
+        Release(version: "3.130", date: "2026-12-19", time: "11:00", title: "Faster start, and today's games after 5 AM", changes: [
+            Change(text: "Left open overnight, the app now switches to the new day's games at 5 AM instead of showing yesterday's until it's restarted.", apps: [.mac, .tv, .ios]),
+            Change(text: "Opening the app shows today's saved games sooner, before the saved guide has finished loading.", apps: [.mac, .tv, .ios]),
+            Change(text: "Sorting and filtering the channel list happens in the background, so opening the app or hiding a channel no longer stalls the screen.", apps: [.mac, .tv, .ios]),
+            Change(text: "Coming back to the app within a minute no longer downloads everything again.", apps: [.tv, .ios]),
+        ]),
+        Release(version: "3.129", date: "2026-12-19", time: "10:30", title: "Steadier streams and guide, less work in the background", changes: [
+            Change(text: "MAC portal accounts: the app no longer signs in to the portal again every minute while you watch, which could cut the stream off on some portals.", apps: android),
+            Change(text: "A guide download that breaks off part way (a network blip, or a stream starting) no longer replaces your guide with a half one; the old guide stays and the download is tried again later.", apps: android),
+            Change(text: "While you watch, the connection count is asked for every 5 minutes instead of every minute (and still 20 seconds after you switch channels).", apps: everywhere),
+            Change(text: "Live score updates no longer match every stream to every game again when only the scores changed, so the app does less work during live games.", apps: [.mac, .tv, .ios]),
+            Change(text: "Channels whose guide link the provider sends as a number now get their guide too.", apps: [.mac, .tv, .ios]),
+        ]),
+        Release(version: "3.128", date: "2026-12-19", time: "09:40", title: "iPhone mini player keeps heavy streams going", changes: [
+            Change(text: "On iPhone and iPad, a 4K 50 fps channel no longer stops when you swipe from full screen down to the mini player: the player picks the picture up again in its new place.", apps: ios),
+        ]),
         Release(version: "3.127", date: "2026-12-19", time: "09:10", title: "Free test channels", changes: [
             Change(text: "Free test channels for testing: sign in with free / free / free as server, username and password. It loads iptv-org's public sports channel list (about 500 channels) as a normal playlist account. Nothing is hosted by us, and some links may be dead. The demo login is unchanged.", apps: android),
         ]),

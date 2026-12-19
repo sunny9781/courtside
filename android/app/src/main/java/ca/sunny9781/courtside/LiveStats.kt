@@ -62,6 +62,10 @@ object LiveStats {
         private set
     var lowMbps by mutableStateOf(-1f)
         private set
+    /** 3.133 (Sunny): the game screen's MBPS column: the last 30 seconds averaged, refreshed every 30 s so it holds still. */
+    var feedMbps by mutableStateOf(-1f)
+        private set
+    private var feedAt = 0L
     var stallCount by mutableStateOf(0)
         private set
     var stallSeconds by mutableStateOf(0)
@@ -70,7 +74,7 @@ object LiveStats {
     /** A new stream: start counting again. */
     fun reset() {
         samples.clear(); stalls.clear()
-        nowMbps = -1f; avgMbps = -1f; lowMbps = -1f; stallCount = 0; stallSeconds = 0
+        nowMbps = -1f; avgMbps = -1f; lowMbps = -1f; feedMbps = -1f; feedAt = 0L; stallCount = 0; stallSeconds = 0
     }
 
     /** Every half second while a stream is open. `stalled`: it had shown a picture and is buffering now. */
@@ -93,6 +97,11 @@ object LiveStats {
             low = minOf(low, mbps(list[i], list[j]))
         }
         lowMbps = if (low == Float.MAX_VALUE) -1f else low
+        // First reading once 5 s are in, then a fresh 30-second average every 30 s.
+        if (feedMbps < 0f || now - feedAt >= 30_000) {
+            val from = samples.firstOrNull { now - it.first <= 30_500 } ?: first
+            if (last.first - from.first >= 5000) { feedMbps = mbps(from, last); feedAt = now }
+        }
 
         val open = stalls.lastOrNull()?.takeIf { it[1] == 0L }
         if (stalled && open == null) stalls.addLast(longArrayOf(now, 0L))

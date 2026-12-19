@@ -324,18 +324,36 @@ fun Modifier.outline(on: Boolean, color: Color = Theme.accent, shape: Shape = Ro
  * the item you came from (the selected sport, the stream you watched) the way the Apple TV app does.
  */
 class FocusTargets {
+    /** Requesters handed to items as they're built (so an item keeps the same one while it stays built). */
     private val requesters = HashMap<Any, FocusRequester>()
-    internal val live = HashSet<Any>()
+    /** The items on screen now, each with the requester its focus modifier really uses. */
+    private val onScreen = HashMap<Any, FocusRequester>()
+    internal val live: Set<Any> get() = onScreen.keys
 
     fun requester(key: Any): FocusRequester = requesters.getOrPut(key) { FocusRequester() }
 
+    /**
+     * 3.133: an item joined or left the screen. Only items on screen are kept, so the list no longer grows with every
+     * channel, game or film ever shown.
+     * 3.140: root cause of the Live TV wrap failing (Down on the last channel left focus on that row, off screen). A row
+     * that left the screen and came back was built again with a NEW requester, but this list still handed out the old
+     * one, which no longer belonged to anything: asking it for focus threw, so nothing moved. Now each item registers
+     * the exact requester its modifier uses (WhileAttached is re-run when that requester changes), and an item leaving
+     * only removes its own registration, never a newer one for the same key.
+     */
+    internal fun attached(key: Any, requester: FocusRequester) { onScreen[key] = requester; requesters[key] = requester }
+    internal fun detached(key: Any, requester: FocusRequester) {
+        if (onScreen[key] === requester) onScreen.remove(key)
+        if (requesters[key] === requester) requesters.remove(key)
+    }
+
     /** The item's requester if it's on screen, otherwise the normal "nearest item" behaviour. */
-    operator fun get(key: Any?): FocusRequester =
-        if (key != null && key in live) requester(key) else FocusRequester.Default
+    operator fun get(key: Any?): FocusRequester = key?.let { onScreen[it] } ?: FocusRequester.Default
 
     fun focus(key: Any?): Boolean {
-        if (key == null || key !in live) return false
-        return runCatching { requester(key).requestFocus() }.isSuccess
+        val r = key?.let { onScreen[it] } ?: return false
+        return runCatching { r.requestFocus() }
+            .onFailure { Dbg.log("requestFocus failed for $key: ${it.message}") }.isSuccess
     }
 }
 
@@ -349,9 +367,13 @@ fun Modifier.leftPanel(model: AppModel): Modifier =
         .then(WhileAttached(model, { model.leftPanelsShown++ }, { model.leftPanelsShown-- }))
 
 /** Tags an item so FocusTargets can find it (2.87: only while it's attached to the screen, see leftPanel). */
-fun Modifier.tracked(targets: FocusTargets, key: Any): Modifier =
-    this.focusRequester(targets.requester(key))
-        .then(WhileAttached(targets to key, { targets.live.add(key) }, { targets.live.remove(key) }))
+fun Modifier.tracked(targets: FocusTargets, key: Any): Modifier {
+    val requester = targets.requester(key)
+    // Keyed on the requester too, so a rebuilt item with a new requester registers that one (3.140).
+    return this.focusRequester(requester)
+        .then(WhileAttached(Triple(targets, key, requester), { targets.attached(key, requester) }, { targets.detached(key, requester) }))
+        .then(if (BuildConfig.DEBUG) Modifier.onFocusChanged { if (it.isFocused) Dbg.log("focus ${key::class.simpleName}:$key") } else Modifier)
+}
 
 /** Runs [attached] when the modifier's node joins the screen and [detached] when it leaves (2.87). */
 private class WhileAttached(val key: Any, val attached: () -> Unit, val detached: () -> Unit) :
