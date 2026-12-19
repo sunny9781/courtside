@@ -75,6 +75,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.121", date: "2026-12-18", time: "21:35", title: "Back after a Clutch Alert swap", changes: [
+            Change(text: "After you switch to another game with a Clutch Alert banner, pressing Back on that feed now opens that game's feed screen (the stream carries on in the corner player).", apps: everywhere),
+        ]),
         Release(version: "3.120", date: "2026-12-18", time: "21:10", title: "Game screen: no time scrolling, no gap at the top", changes: [
             Change(text: "TV game screens: left and right no longer scroll the time scale above the feeds. Up and down move through the feed categories and the channels.", apps: tvAndroid),
             Change(text: "Apple TV: Sports and the game screen no longer waste space at the top; they start at the same height as Live TV and Settings.", apps: tv),

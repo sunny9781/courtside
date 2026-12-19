@@ -106,6 +106,14 @@ struct ShellView: View {
         .onGeometryChange(for: CGSize.self) { $0.size } action: { windowSize = $0 }
         .onChange(of: route) { filter = "" }
         .onChange(of: openGameID) { filter = "" }
+        // 3.121: Back from a stream you swapped to through a Clutch Alert opens that game's feed screen.
+        .onReceive(NotificationCenter.default.publisher(for: .clutchBackToGame)) { note in
+            guard let game = note.object as? Game else { return }
+            selectedSport = game.league.sport
+            selectedLeague = nil
+            route = .home
+            openGameID = game.id
+        }
         .onReceive(NotificationCenter.default.publisher(for: .openGame)) { note in
             guard let id = note.object as? String, let game = model.game(id) else { return }
             selectedSport = game.league.sport

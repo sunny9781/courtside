@@ -381,6 +381,13 @@ struct TVShell: View {
                 }
             }
         }
+        // 3.121: Back from a stream you swapped to through a Clutch Alert opens that game's feed screen.
+        .onReceive(NotificationCenter.default.publisher(for: .clutchBackToGame)) { note in
+            guard let g = note.object as? Game else { return }
+            nav.tab = .home
+            nav.homeSelection = .league(g.league.id)
+            nav.homePath = [g.id]
+        }
         .onReceive(NotificationCenter.default.publisher(for: .tvSwitchTab)) { note in
             if let tab = note.object as? TVTab { switchTab(tab) }
         }
