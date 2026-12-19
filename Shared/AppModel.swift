@@ -183,8 +183,19 @@ final class AppModel: ObservableObject {
         let main = mainStreams(g.id)
         guard let first = main.first else { notice = "No streams found for \(g.title)"; return }
         let lineup = main.map(\.channel)
-        if nowPlaying != nil { play(first.channel, gameTitle: g.title, lineup: lineup) }
-        else { play(first.channel, gameTitle: g.title, lineup: lineup) }
+        play(first.channel, gameTitle: g.title, lineup: lineup)
+        swapGame = g   // 3.121: Back from this feed goes to that game's feed screen
+    }
+
+    /// 3.121 (Sunny): the game you swapped to through a Clutch Alert; Back on its feed opens that game's feed screen.
+    var swapGame: Game?
+
+    /// Called when full screen closes: if you got here through a Clutch Alert swap, tell the app to open that game.
+    private func openSwapGameOnBack(closing: NowPlaying?) {
+        guard let g = swapGame else { return }
+        swapGame = nil
+        guard let closing, isWatching(g, closing) else { return }
+        NotificationCenter.default.post(name: .clutchBackToGame, object: g)
     }
     /// Every game fetched, including leagues switched off in Settings.
     private var allGames: [Game] = []
@@ -1556,6 +1567,7 @@ final class AppModel: ObservableObject {
             return
         }
         remember(channel.id)
+        if let g = swapGame, g.title != gameTitle { swapGame = nil }
         nowPlaying = NowPlaying(channel: channel, gameTitle: gameTitle, lineup: lineup.isEmpty ? [channel] : lineup)
     }
 
@@ -1633,6 +1645,7 @@ final class AppModel: ObservableObject {
         lastPlayedChannelID = nowPlaying?.channel.id
         let closing = nowPlaying
         nowPlaying = nil
+        openSwapGameOnBack(closing: closing)
         // The stream you were last on carries on in the corner player or transparent browse mode (3.74).
         if let closing {
             backdropSession = transparent ?? UserDefaults.standard.bool(forKey: Prefs.backdropBrowse)
@@ -1689,4 +1702,9 @@ final class AppModel: ObservableObject {
         if creds.isStalker { return await Stalker.link(creds, channel: channel, hls: true) }
         return streamURL(for: channel, hls: true)
     }
+}
+
+extension Notification.Name {
+    /// 3.121: full screen closed after a Clutch Alert swap; the object is that `Game`, whose feed screen should open.
+    static let clutchBackToGame = Notification.Name("clutchBackToGame")
 }

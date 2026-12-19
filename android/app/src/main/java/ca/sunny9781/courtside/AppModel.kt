@@ -602,6 +602,20 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         val first = main.firstOrNull() ?: run { notice = "No streams found for ${g.title}"; return }
         val lineup = main.map { it.channel }
         play(first.channel, g.title, lineup)
+        swapGame = g   // 3.121: Back from this feed goes to that game's feed screen
+    }
+
+    /** 3.121 (Sunny): the game you swapped to through a Clutch Alert; Back on its feed opens that game's feed screen. */
+    private var swapGame: Game? = null
+
+    private fun openSwapGameOnBack(closing: NowPlaying) {
+        val g = swapGame ?: return
+        swapGame = null
+        if (!isWatchingGame(g, closing)) return
+        tab = Tab.HOME
+        homeSelection = HomeSelection.OfLeague(g.league.id)
+        homeDay = 0
+        openGame(g.id)
     }
 
     val home: HomeIndex by derivedStateOf {
@@ -1526,6 +1540,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     fun play(channel: Channel, gameTitle: String? = null, lineup: List<Channel> = emptyList(), from: String = fullScreenFrom) {
         recent.add(channel.id)
         fullScreenFrom = from
+        swapGame?.let { if (it.title != gameTitle) swapGame = null }
         val item = NowPlaying(channel, gameTitle, lineup.ifEmpty { listOf(channel) })
         nowPlaying = item
         clearClutchIfWatching()
@@ -1541,6 +1556,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         backdropSession = (transparent ?: settings.backdropBrowse) && !Premium.locked(Premium.Feature.TRANSPARENT)
         nowPlaying = null
         pinned = closing
+        openSwapGameOnBack(closing)
     }
 
     fun stopPinned() {

@@ -169,6 +169,13 @@ struct IOSShell: View {
         .onChange(of: vod.playing?.id) {
             if let p = vod.playing, vodPlayer.play?.id != p.id, vodPlayer.play?.key != p.key { vodPlayer.open(p) }
         }
+        // 3.121: Back from a stream you swapped to through a Clutch Alert opens that game's feed screen.
+        .onReceive(NotificationCenter.default.publisher(for: .clutchBackToGame)) { note in
+            guard let g = note.object as? Game else { return }
+            nav.tab = .home
+            nav.homeSelection = .league(g.league.id)
+            nav.homePath = [g.id]
+        }
         .onChange(of: showsVod) { if !showsVod && (nav.tab == .movies || nav.tab == .shows) { nav.tab = .home } }
         .onAppear {
             // Picture in Picture: "back to app" returns to the app with the stream still playing. Closing the floating

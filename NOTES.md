@@ -2,6 +2,9 @@
 
 Read this at the start of a session. Keep it short and current.
 
+## 3.123 Back after a Clutch Alert swap (all apps, Sunny 2026-12-18)
+`watchClutch` remembers the game (`swapGame`); `closePlayer` then opens that game's feed screen (Apple: `.clutchBackToGame` notification handled in MainView / CourtsideTVApp / CourtsideiOSApp; Android: `openSwapGameOnBack`). Cleared if you play a different game first. The older 3.98 rule (Back while the banner is still showing) is unchanged. Not device-tested.
+
 ## 3.118 Hide scores (all apps, Sunny 2026-12-18)
 - Sunny: "hide scores option in settings, and if enabled make sure no scores are actually fetched and not just hidden;
   for clutch alerts don't show score". Setting `hideScores` (default off, not Premium), Settings › Hidden on every app
