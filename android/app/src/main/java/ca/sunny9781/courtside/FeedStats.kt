@@ -9,6 +9,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -63,7 +64,7 @@ fun FeedColumnsHeader(compact: Boolean) {
     val c = FeedColumns.spec(compact)
     Row(Modifier.width(c.width).fillMaxHeight(), horizontalArrangement = Arrangement.spacedBy(c.gap),
         verticalAlignment = Alignment.CenterVertically) {
-        @Composable fun head(t: String, w: Dp) = Label(t, size = c.head.sp, weight = FontWeight.Bold, color = Theme.muted, modifier = Modifier.width(w))
+        @Composable fun head(t: String, w: Dp) = Label(t, size = c.head.sp, weight = FontWeight.Bold, color = Theme.muted, modifier = Modifier.width(w), align = TextAlign.Center)
         head("RES", c.res); head("MBPS", c.mbps); head("FPS", c.fps); head("HDR", c.hdr); head("AUDIO", c.audio)
     }
 }
@@ -87,7 +88,7 @@ fun FeedColumnsRow(model: AppModel, channelId: Int, nameQuality: String, playing
     Row(Modifier.width(c.width).fillMaxHeight(), horizontalArrangement = Arrangement.spacedBy(c.gap),
         verticalAlignment = Alignment.CenterVertically) {
         @Composable fun cell(t: String, w: Dp, color: Color, bold: Boolean = false) =
-            Label(t, size = c.text.sp, color = color, weight = if (bold) FontWeight.SemiBold else FontWeight.Normal, modifier = Modifier.width(w))
+            Label(t, size = c.text.sp, color = color, weight = if (bold) FontWeight.SemiBold else FontWeight.Normal, modifier = Modifier.width(w), align = TextAlign.Center)
         val shownRes = res ?: nameQuality.ifEmpty { dash }
         cell(shownRes, c.res, when {
             !played -> if (nameQuality.isEmpty()) faint else Theme.muted

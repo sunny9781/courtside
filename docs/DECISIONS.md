@@ -179,7 +179,8 @@ Details and code pointers are in `NOTES.md`.
 - **Stats for nerds on game screens** (3.113, columns since 3.116 Android, 3.119 Apple apps): plain aligned columns at the end of each
   feed row (RES, MBPS, FPS, HDR, AUDIO), not a separate panel (Sunny). On by default, Settings toggle, Premium (STATS).
   Only real numbers: the playing feed's Mbps live, other feeds from their last real play on this device, never-played
-  feeds only the name's resolution (grey). No background probing of feeds (one-connection plans).
+  feeds only the name's resolution (grey). No background probing of feeds (one-connection plans). Values and
+  headings centred in their columns (3.122, Sunny).
 - **"Stats for nerds" name** (3.112): Sunny chose it as the official user-facing name for the playback stats display.
 - **Playback stats & full-screen overlay** (3.80–3.81): channel info, resolution/fps chips, and compact stream metrics sit
   at the top; recent channel history sits along the bottom. Playback stats are toggle-only on Android (3.30), shown with
