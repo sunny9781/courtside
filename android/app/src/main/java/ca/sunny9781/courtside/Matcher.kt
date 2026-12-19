@@ -746,6 +746,25 @@ object Matcher {
         val byEpg = HashMap<String, MutableList<Int>>()
         for (c in live) if (c.channel.epgId.isNotEmpty()) byEpg.getOrPut(c.channel.epgId) { mutableListOf() }.add(c.channel.id)
 
+        // 3.121: 4K channels with no guide of their own borrow their HD version's guide ("4K: Sportsnet ONE" reads
+        // "Sportsnet ONE"; "4K: Sportsnet", with no plain national channel, reads the regional Sportsnet feeds).
+        fun is4KChannel(c: Indexed) = quality(c.tokenSet).second == 4 || Categories.isUHD(c.channel.categoryName)
+        fun hasGuide(c: Channel) = c.epgId.isNotEmpty() && !guide[c.epgId].isNullOrEmpty()
+        val twinsOf4K = HashMap<Int, List<Int>>()
+        val guideless4K = live.filter { is4KChannel(it) && !hasGuide(it.channel) }
+        if (guideless4K.isNotEmpty()) {
+            val hdByKey = HashMap<String, MutableList<Int>>()
+            for (c in live) if (!is4KChannel(c) && hasGuide(c.channel)) {
+                hdByKey.getOrPut(FourKTwin.key(c.channel.name)) { mutableListOf() }.add(c.channel.id)
+            }
+            for (c in guideless4K) {
+                val k = FourKTwin.key(c.channel.name)
+                if (k.isEmpty()) continue
+                val found = hdByKey[k] ?: FourKTwin.regionalKeys(c.channel.name).flatMap { hdByKey[it] ?: emptyList() }
+                if (found.isNotEmpty()) twinsOf4K[c.channel.id] = found
+            }
+        }
+
         val byKey = keys.associateBy { it.game.id }
         val claimedChannel = HashMap<Int, MutableList<GameKey>>()
         for ((gid, cids) in nameHits) {
@@ -800,8 +819,16 @@ object Matcher {
             // only promotes a network's 4K channel when it is one of them (or none is confirmed).
             val confirmed4K = all.filter { is4KBroadcaster(it.name) }
                 .map { if (it.name.lowercase().startsWith("tsn")) "tsn" else "sportsnet" }.toSet()
+            // 3.121: guide-less 4K channels whose HD version's guide shows this game, with that HD channel's name.
+            val twinShows = HashMap<Int, String>()
+            for ((fourK, hd) in twinsOf4K) {
+                if (fourK in named || fourK in inGuide) continue
+                val hit = hd.firstOrNull { it in named || it in inGuide } ?: continue
+                byId[hit]?.let { twinShows[fourK] = it.channel.name }
+            }
+            val twinFamilies = twinShows.keys.mapNotNull { byId[it]?.let { c -> FourKTwin.family(c.channel.name) } }.toSet()
             val list = mutableListOf<StreamMatch>()
-            for (cid in named + inGuide + broadcast.keys + likely.keys) {
+            for (cid in named + inGuide + broadcast.keys + likely.keys + twinShows.keys) {
                 val c = byId[cid] ?: continue
                 val reasons = mutableListOf<String>()
                 var score = 0
@@ -814,7 +841,20 @@ object Matcher {
                 if (q.second < 4 && Categories.isUHD(c.channel.categoryName)) q = "4K" to 4
                 measured[cid]?.let { q = it to rankOf(it) }
                 // 4K channels mostly carry only chosen events, so the network alone isn't enough.
-                if (q.second == 4 && cid !in named && cid !in inGuide) {
+                val twinHd = twinShows[cid]
+                if (twinHd != null) {
+                    // 3.121: its HD version's guide has this game, so this 4K channel is the one carrying it.
+                    reasons.clear()
+                    reasons += "4K version of $twinHd, whose guide shows this game"
+                    score = 2
+                    fourKFeed += cid
+                } else if (q.second == 4 && cid !in named && cid !in inGuide) {
+                    // 3.121: its HD versions' guides all show another game or sport right now ("4K: Sportsnet" while
+                    // every regional Sportsnet has NHL hockey), or another 4K channel of the same network is the
+                    // one whose HD guide has this game ("4K: Sportsnet ONE"): leave it out.
+                    val judged = twinsOf4K[cid]?.mapNotNull { byId[it]?.channel } ?: emptyList()
+                    if (judged.isNotEmpty() && judged.all { guideShowsDifferentGame(it, k, guide) }) continue
+                    if (FourKTwin.family(c.channel.name) in twinFamilies) continue
                     val homeFeed = cid in fourKFeed
                     if (!homeFeed && !guideAllows(c.channel, k, guide)) continue
                     if (homeFeed && guideShowsDifferentGame(c.channel, k, guide)) continue

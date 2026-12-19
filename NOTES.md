@@ -2,7 +2,7 @@
 
 Read this at the start of a session. Keep it short and current.
 
-## 3.121 Back after a Clutch Alert swap (all apps, Sunny 2026-12-18)
+## 3.122 Back after a Clutch Alert swap (all apps, Sunny 2026-12-18)
 `watchClutch` remembers the game (`swapGame`); `closePlayer` then opens that game's feed screen (Apple: `.clutchBackToGame` notification handled in MainView / CourtsideTVApp / CourtsideiOSApp; Android: `openSwapGameOnBack`). Cleared if you play a different game first. The older 3.98 rule (Back while the banner is still showing) is unchanged. Not device-tested.
 
 ## 3.118 Hide scores (all apps, Sunny 2026-12-18)
@@ -1116,6 +1116,11 @@ Sports IPTV app for Xtream Codes providers. Repo `sunny9781/courtside` (public).
 - Data we have: TSN's published 4K list (tsn.ca), NBA/ESPN broadcaster lists, the channel guide. Not available: a Sportsnet 4K schedule (Sportsnet only confirms days ahead), so "Sportsnet 4K" stays an inference.
 - Sportsnet 4K is assumed for a Raptors home game only when it's not on TSN's 4K list AND the NBA/ESPN lists don't name TSN without Sportsnet (`sportsnet4K(known:)`).
 - `Matcher`: the 3.48 Raptors-network promotion only applies to a network in the game's confirmed 4K set (`confirmed4K`); a confirmed 4K channel is dropped when its guide at game time (now if live) shows another sport or a different matchup (`guideShowsDifferentGame`). Silence/generic titles keep it. Same in Matcher.kt. Not device-tested.
+
+## 3.121 Raptors 4K: HD version's guide (Sunny 2026-12-18)
+- Live check (Warriors at Raptors): the provider's "4K: Sportsnet", "4K: Sportsnet ONE", "4K: TSN East/West" have NO epg id. Their HD versions do: Sportsnet ONE had the Raptors; there's no plain "Sportsnet", only Ontario/East/West/Pacific (NHL that night). ESPN listed only Prime Video; TSN's 4K list didn't have the game.
+- `FourKTwin` (Shared/FourKTwin.swift + FourKTwin.kt): name key without quality tags/leading country tag, "one" = "1"; exact key match, else key + region word. `Matcher.matchAll`: a guide-less 4K channel whose HD version is named/in the guide for the game is added (score 2, top 4K); one whose HD versions all show a different game/sport now (`guideShowsDifferentGame`) is dropped; once one 4K channel of a network (first name word) is confirmed that way, the network's other unconfirmed 4K channels are dropped.
+- Not handled: "4K: TSN East/West" have no name match (HD TSNs are numbered 1-5); "Event Only" 4K channels never match an HD version on purpose. scripts/fourk-twin/make_expected.py regenerates expected.txt from the Kotlin (needs kotlinc). Not device-tested.
 
 ## 3.108 Sports lines up with the TV rail (Sunny 2026-12-16)
 - Rail icon 1 spans 20-92pt (Apple TV, 72 tall) / margin..+40dp (Android). Apple TV: day chips (58 tall) get +7 top padding so their middle matches; the sport list already started at 20. Android: sport list top padding 8 to 3dp so its 34dp first row is centred on the 40dp icon (chips already were). Not device-tested.
