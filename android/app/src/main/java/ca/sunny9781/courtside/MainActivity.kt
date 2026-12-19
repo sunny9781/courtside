@@ -66,7 +66,15 @@ class MainActivity : ComponentActivity() {
                         model.restoreChannelId = st.lastGuideChannel.toIntOrNull()
                         model.restoreEpg = true
                     }
-                    "HOME" -> decodeSelection(st.lastSelection)?.let { model.homeSelection = it; model.pickedSport = true }
+                    "HOME" -> {
+                        decodeSelection(st.lastSelection)?.let { model.homeSelection = it; model.pickedSport = true }
+                        st.lastGameId.takeIf { it.isNotEmpty() }?.let { model.restoreLater(null, it) }
+                    }
+                    "MOVIES", "SHOWS" -> {
+                        val t = Tab.valueOf(st.lastTab)
+                        model.tab = t
+                        model.restoreLater(t, null)
+                    }
                 }
             }
         }
@@ -318,6 +326,7 @@ class MainActivity : ComponentActivity() {
         model.settings.lastTab = model.tab.name
         model.settings.lastSelection = encodeSelection(model.homeSelection)
         model.settings.lastDayAndVersion = stamp()
+        model.settings.lastGameId = if (model.tab == Tab.HOME) model.openGameId ?: "" else ""
         model.settings.lastGuidePath = model.guidePath.joinToString("|")
         model.settings.lastGuideChannel = model.epgFocusedChannel?.toString() ?: ""
         model.onScreen = false

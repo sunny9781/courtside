@@ -144,7 +144,7 @@ private fun PhoneShell(model: AppModel) {
         }
     }
     LaunchedEffect(full) { if (!full) PhoneUi.fullByRotation = false }
-    LaunchedEffect(model.vodTab, model.vod.hasMovies, model.vod.hasShows) { if (!model.showsTab(model.tab)) model.tab = Tab.HOME }
+    LaunchedEffect(model.vodTab, model.vod.hasMovies, model.vod.hasShows) { if (!model.tabAllowed(model.tab)) model.tab = Tab.HOME }
     // Full screen on a phone plays sideways (2.74), even with auto-rotate off. Full screen that came from turning the
     // phone sideways is left free, so turning it back upright still closes it. Tablets turn as they like.
     val activity = androidx.compose.ui.platform.LocalContext.current as? android.app.Activity

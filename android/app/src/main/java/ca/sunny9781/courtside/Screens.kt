@@ -326,7 +326,7 @@ fun Shell(model: AppModel) {
         epgKept = true
     }
     // Movies & Shows switched off (or this account has none): off its tab.
-    LaunchedEffect(model.vodTab, model.vod.hasMovies, model.vod.hasShows) { if (!model.showsTab(model.tab)) model.tab = Tab.HOME }
+    LaunchedEffect(model.vodTab, model.vod.hasMovies, model.vod.hasShows) { if (!model.tabAllowed(model.tab)) model.tab = Tab.HOME }
     // Update messages ("Turn on Courtside here…", "The update didn't install…") show as a notice.
     LaunchedEffect(Updater.message) { Updater.message?.let { model.notice = it } }
 
