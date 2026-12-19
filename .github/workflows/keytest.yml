@@ -1,0 +1,54 @@
+name: Live TV key test (temporary)
+
+on:
+  push:
+    branches: [claude/live-tv-fixes]
+
+jobs:
+  keys:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+      - name: What's new, and a longer demo sports list
+        run: |
+          mkdir -p android/app/src/main/assets
+          python3 android/changelog.py Shared/Changelog.swift > android/app/src/main/assets/changelog.json
+          python3 - <<'EOF'
+          p = "android/app/src/main/java/ca/sunny9781/courtside/Demo.kt"
+          s = open(p).read()
+          old = '"Science Kids")),\n    )'
+          assert old in s
+          s = s.replace(old, old + ' + (1..30).map { Ch(500 + it, "Extra Sports $it", SPORTS, listOf("Show A$it", "Show B$it", "Show C$it", "Show D$it")) }')
+          open(p, "w").write(s)
+          EOF
+      - name: Build TipoffTV (debug)
+        run: gradle -p android assemblePlayDebug --no-daemon
+      - name: Allow the emulator to use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Drive the Live TV screen
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: android-tv
+          arch: x86
+          profile: tv_1080p
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash android/keytest.sh shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: keytest
+          path: shots/
+          retention-days: 3
