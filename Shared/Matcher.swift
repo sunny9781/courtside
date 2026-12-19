@@ -670,6 +670,27 @@ enum Matcher {
             byEPG[c.channel.epgID, default: []].append(c.channel.id)
         }
 
+        // 3.121: 4K channels with no guide of their own borrow their HD version's guide ("4K: Sportsnet ONE" reads
+        // "Sportsnet ONE"; "4K: Sportsnet", with no plain national channel, reads the regional Sportsnet feeds).
+        func is4KChannel(_ c: IndexedChannel) -> Bool {
+            quality(c.tokenSet).rank == 4 || CategoryGrouping.isUHD(c.channel.categoryName)
+        }
+        func hasGuide(_ c: Channel) -> Bool { !c.epgID.isEmpty && !(guide[c.epgID] ?? []).isEmpty }
+        var twinsOf4K: [Int: [Int]] = [:]
+        let guideless4K = channels.filter { is4KChannel($0) && !hasGuide($0.channel) }
+        if !guideless4K.isEmpty {
+            var hdByKey: [String: [Int]] = [:]
+            for c in channels where !is4KChannel(c) && hasGuide(c.channel) {
+                hdByKey[FourKTwin.key(c.channel.name), default: []].append(c.channel.id)
+            }
+            for c in guideless4K {
+                let k = FourKTwin.key(c.channel.name)
+                guard !k.isEmpty else { continue }
+                let found = hdByKey[k] ?? FourKTwin.regionalKeys(c.channel.name).flatMap { hdByKey[$0] ?? [] }
+                if !found.isEmpty { twinsOf4K[c.channel.id] = found }
+            }
+        }
+
         // 3.98: the same game can appear twice in the list; uniqueKeysWithValues crashed on that. Last one wins, as on Android (`associateBy`).
         let byKey = Dictionary(keys.map { ($0.game.id, $0) }, uniquingKeysWith: { _, new in new })
         var claimedChannel: [Int: [GameKey]] = [:]
@@ -725,8 +746,16 @@ enum Matcher {
             // 3.105: which networks' 4K feeds are confirmed for this game ("tsn" / "sportsnet"); the Raptors rule below
             // only promotes a network's 4K channel when it is one of them (or when none is confirmed).
             let confirmed4K = Set(all.filter { is4KBroadcaster($0.name) }.map { $0.name.lowercased().hasPrefix("tsn") ? "tsn" : "sportsnet" })
+            // 3.121: guide-less 4K channels whose HD version's guide shows this game, with that HD channel's name.
+            var twinShows: [Int: String] = [:]
+            for (fourK, hd) in twinsOf4K where !named.contains(fourK) && !inGuide.contains(fourK) {
+                if let hit = hd.first(where: { named.contains($0) || inGuide.contains($0) }), let c = byID[hit] {
+                    twinShows[fourK] = c.channel.name
+                }
+            }
+            let twinFamilies = Set(twinShows.keys.compactMap { byID[$0].map { FourKTwin.family($0.channel.name) } })
             var list: [StreamMatch] = []
-            for cid in named.union(inGuide).union(broadcast.keys).union(likely.keys) {
+            for cid in named.union(inGuide).union(broadcast.keys).union(likely.keys).union(twinShows.keys) {
                 guard let c = byID[cid] else { continue }
                 var reasons: [String] = []
                 var score = 0
@@ -744,7 +773,20 @@ enum Matcher {
                 // 4K channels mostly carry only a few chosen events ("4K: FOX (Event Only)"), so the network
                 // showing the game isn't enough: without the teams in the channel's name or its guide, it goes with
                 // the "likely" channels at the bottom, or is left out if its guide shows something else.
-                if q.rank == 4 && !named.contains(cid) && !inGuide.contains(cid) {
+                if let hd = twinShows[cid] {
+                    // 3.121: its HD version's guide has this game, so this 4K channel is the one carrying it.
+                    reasons = ["4K version of \(hd), whose guide shows this game"]
+                    score = 2
+                    fourKFeed.insert(cid)
+                } else if q.rank == 4 && !named.contains(cid) && !inGuide.contains(cid) {
+                    // 3.121: its HD versions' guides all show another game or sport right now ("4K: Sportsnet" while
+                    // every regional Sportsnet has NHL hockey), or another 4K channel of the same network is the
+                    // one whose HD guide has this game ("4K: Sportsnet ONE"): leave it out.
+                    if let hd = twinsOf4K[cid] {
+                        let judged = hd.compactMap { byID[$0]?.channel }
+                        if !judged.isEmpty, judged.allSatisfy({ guideShowsDifferentGame($0, k, guide: guide) }) { continue }
+                    }
+                    if twinFamilies.contains(FourKTwin.family(c.channel.name)) { continue }
                     let homeFeed = fourKFeed.contains(cid)
                     guard homeFeed || guideAllows(c.channel, k, guide: guide) else { continue }
                     if homeFeed, guideShowsDifferentGame(c.channel, k, guide: guide) { continue }

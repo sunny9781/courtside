@@ -94,3 +94,13 @@ jobs:
           echo "Movies: $(wc -l < /tmp/vod-sorted.txt) placements match Android."
           # The dictionary the apps carry must be Android's.
           cmp Shared/sorting.json android/app/src/main/assets/sorting.json
+      # 3.121: which HD channel a guide-less 4K channel borrows its guide from (FourKTwin) must match Android.
+      - name: Same 4K/HD pairs as Android
+        run: |
+          set -o pipefail
+          swiftc -O -o /tmp/fourk Shared/FourKTwin.swift scripts/fourk-twin/main.swift
+          /tmp/fourk scripts/fourk-twin/fourk.txt scripts/fourk-twin/channels.txt > /tmp/fourk.txt
+          diff -u scripts/fourk-twin/expected.txt /tmp/fourk.txt
+          echo "4K/HD pairs: $(wc -l < /tmp/fourk.txt) match Android."
+          # The Swift copy of Matcher.tokens in main.swift must stay the same as Matcher.swift's.
+          grep -qF 'let cleaned = String(text.lowercased().map { ($0.isLetter || $0.isNumber) ? $0 : " " })' Shared/Matcher.swift
