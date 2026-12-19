@@ -24,6 +24,21 @@ object Demo {
         if (same.size <= 1) league.sport.title else "${league.sport.title} ${same.indexOf(league) + 1}"
     }
 
+    /**
+     * Free test channels: sign in with server "free", username "free", password "free" and the app loads iptv-org's
+     * public sports playlist as an ordinary M3U account. Nothing is hosted by us; the list is fetched from iptv-org
+     * each time. Kept apart from the demo login on purpose: Google Play's reviewers must only see the invented demo.
+     * Some links in a community list are dead or unlicensed, so this is for testing only.
+     */
+    const val FREE_PLAYLIST = "https://iptv-org.github.io/iptv/categories/sports.m3u"
+
+    fun isFreeLogin(creds: Credentials): Boolean =
+        creds.server.trim().lowercase().removePrefix("http://").removePrefix("https://").trimEnd('/') == "free" &&
+            creds.username.trim().lowercase() == "free" && creds.password.trim() == "free"
+
+    /** The login the app really uses: the free test login becomes the iptv-org M3U playlist, anything else is unchanged. */
+    fun resolve(creds: Credentials): Credentials = if (isFreeLogin(creds)) Credentials.m3u(FREE_PLAYLIST, null) else creds
+
     /** "demo", "http://demo", "demo/" all count. */
     fun on(creds: Credentials): Boolean =
         creds.server.trim().lowercase().removePrefix("http://").removePrefix("https://").trimEnd('/') == "demo" &&

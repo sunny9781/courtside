@@ -75,6 +75,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.127", date: "2026-12-19", time: "09:10", title: "Free test channels", changes: [
+            Change(text: "Free test channels for testing: sign in with free / free / free as server, username and password. It loads iptv-org's public sports channel list (about 500 channels) as a normal playlist account. Nothing is hosted by us, and some links may be dead. The demo login is unchanged.", apps: android),
+        ]),
         Release(version: "3.126", date: "2026-12-19", time: "09:10", title: "Favourites stay in place", changes: [
             Change(text: "Favouriting a channel in Live TV keeps it in its folder, in the same place, with a heart, and also adds it to Favourites.", apps: everywhere),
         ]),
