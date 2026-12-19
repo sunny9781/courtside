@@ -253,7 +253,7 @@ struct TVShell: View {
             }
             if let message = model.notice {
                 Text(message)
-                    .font(.system(size: 26, weight: .semibold))
+                    .font(.system(size: 29, weight: .semibold))
                     .foregroundStyle(Theme.text)
                     .padding(.horizontal, 30)
                     .padding(.vertical, 16)
@@ -511,11 +511,11 @@ struct TVRail: View {
                 } label: {
                     HStack(spacing: 20) {
                         Image(systemName: symbol(tab))
-                            .font(.system(size: 28))
+                            .font(.system(size: 29))
                             .frame(width: 40)
                         if open {
                             Text(tab.rawValue)
-                                .font(.system(size: 27, weight: .semibold))
+                                .font(.system(size: 29, weight: .semibold))
                                 .lineLimit(1)
                                 .fixedSize()
                         }
@@ -538,10 +538,10 @@ struct TVRail: View {
             if open {
                 HStack(spacing: 20) {
                     Image(systemName: versions.newer != nil ? "arrow.down.circle.fill" : "info.circle")
-                        .font(.system(size: 24))
+                        .font(.system(size: 29))
                         .frame(width: 40)
                     Text(versions.newer.map { "Update to \($0)" } ?? "Version \(appVersion)")
-                        .font(.system(size: 22, weight: .semibold))
+                        .font(.system(size: 25, weight: .semibold))
                         .lineLimit(1)
                         .fixedSize()
                 }
@@ -551,12 +551,16 @@ struct TVRail: View {
             } else {
             Group {
                 if versions.newer != nil {
-                    Image(systemName: "arrow.down.circle.fill")
-                        .font(.system(size: 24))
-                        .foregroundStyle(Theme.champion)
+                    // 3.124: named, so the yellow icon means something before the rail is opened.
+                    VStack(spacing: 4) {
+                        Image(systemName: "arrow.down.circle.fill")
+                            .font(.system(size: 29))
+                        Text("Update").font(.system(size: 23, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.7)
+                    }
+                    .foregroundStyle(Theme.champion)
                 } else {
                     Text(appVersion)
-                        .font(.system(size: 18, weight: .semibold))
+                        .font(.system(size: 23, weight: .semibold))
                         .foregroundStyle(Theme.muted)
                         .lineLimit(1)
                         .fixedSize()
@@ -574,7 +578,15 @@ struct TVRail: View {
         .frame(width: open ? openWidth : TVLayout.rail, alignment: .leading)
         .frame(maxHeight: .infinity, alignment: .top)
         // Closed, the rail shows the page background; open, full-height dark panel matching Android TV's NavRail (3.76/3.79).
-        .background(open ? Color(hex: 0x0E0D18).opacity(0.96) : Color.clear)
+        // 3.124 (Sunny): fully solid (the page used to show through as ghost text), with a dark veil over the page
+        // to its right so the eye goes to the menu.
+        .background(open ? Color(hex: 0x0E0D18) : Color.clear)
+        .background(alignment: .leading) {
+            Color.black.opacity(open ? 0.6 : 0)
+                .frame(width: 3840)
+                .allowsHitTesting(false)
+                .animation(.easeOut(duration: 0.15), value: open)
+        }
         .overlay(alignment: .trailing) {
             if open { Rectangle().fill(Theme.border).frame(width: 2) }
         }
@@ -622,9 +634,9 @@ struct TVRail: View {
                 // 3.55 (Sunny): the open rail names it beside its icon.
                 let active = model.account?.activeConnections ?? 0
                 HStack(spacing: 20) {
-                    Image(systemName: "person.2.fill").font(.system(size: 20)).frame(width: 40)
-                    Text("Connections").font(.system(size: 22, weight: .semibold))
-                    Text("\(active)/\(max)").font(.system(size: 22, weight: .semibold).monospacedDigit())
+                    Image(systemName: "person.2.fill").font(.system(size: 23)).frame(width: 40)
+                    Text("Connections").font(.system(size: 25, weight: .semibold))
+                    Text("\(active)/\(max)").font(.system(size: 25, weight: .semibold).monospacedDigit())
                 }
                 .lineLimit(1)
                 .fixedSize()
@@ -634,8 +646,10 @@ struct TVRail: View {
             } else if let max = model.account?.maxConnections, max > 0 {
                 let active = model.account?.activeConnections ?? 0
                 VStack(spacing: 4) {
-                    Image(systemName: "person.2.fill").font(.system(size: 20))
-                    Text("\(active)/\(max)").font(.system(size: 17, weight: .semibold).monospacedDigit())
+                    Image(systemName: "person.2.fill").font(.system(size: 23))
+                    // 3.124 (Sunny): "1 of 2" reads as connections in use; "1/2" didn't say much on the closed rail.
+                    Text("\(active) of \(max)").font(.system(size: 23, weight: .semibold).monospacedDigit())
+                        .lineLimit(1).minimumScaleFactor(0.8)
                 }
                 .foregroundStyle(active >= max ? Theme.accent : Theme.muted)
             }

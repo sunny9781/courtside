@@ -35,6 +35,8 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.composed
 import kotlinx.coroutines.launch
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.draw.shadow
@@ -59,11 +61,13 @@ import coil.compose.AsyncImage
 object Theme {
     /** 3.72: true while transparent full-screen browse mode is showing live video behind the app. */
     var backdropActive by mutableStateOf(false)
+    /** 3.124 (Sunny): live scores green/red (true, the default) or white/grey. Mirrors Settings.redGreenScores. */
+    var redGreenScores by mutableStateOf(true)
     val bg = Color(0xFF07080D)
     val sidebar: Color get() = if (backdropActive) Color(0xFF0E0D18).copy(alpha = 0.68f) else Color(0xFF0E0D18)
     val card: Color get() = if (backdropActive) Color(0xFF161527).copy(alpha = 0.56f) else Color(0xFF161527)
     val raised: Color get() = if (backdropActive) Color(0xFF241F3A).copy(alpha = 0.60f) else Color(0xFF241F3A)
-    val border = Color(0xFF332D4D)
+    val border = Color(0xFF4A4270)
     val text = Color(0xFFF5F6FA)
     val soft = Color(0xFFD9DBE6)
     val muted = Color(0xFFA9AEC2)
@@ -74,6 +78,8 @@ object Theme {
     val winning = Color(0xFF4ADE80)
     val losing = Color(0xFFF87171)
     val champion = Color(0xFFFACC15)
+    /** 3.124: the trailing team's name and score when scores are shown in white/grey (Settings › Score colours). */
+    val trailing = Color(0xFF9CA2BA)
     /** Page background: a purple glow from the top right fading into the night colour (bottom stays plain bg). */
     fun pageBrush(size: androidx.compose.ui.geometry.Size): androidx.compose.ui.graphics.Brush =
         androidx.compose.ui.graphics.Brush.radialGradient(
@@ -82,7 +88,7 @@ object Theme {
             radius = size.width * 0.75f)
     /** Something picked (a tab, sport, category, chip): orange to pink, faint enough for white text. */
     val selectedBrush: androidx.compose.ui.graphics.Brush by lazy {
-        androidx.compose.ui.graphics.Brush.linearGradient(listOf(Color(0x59FF8A3D), Color(0x47FF3D77)))
+        androidx.compose.ui.graphics.Brush.linearGradient(listOf(Color(0x80FF8A3D), Color(0x66FF3D77)))
     }
     /** The soft glow around the focused item on the TV. */
     val focusGlow = Color(0xFFFF4F70)
@@ -212,9 +218,25 @@ fun Label(
     scroll: Boolean = false
 ) {
     // scroll: text too long for its space slides along inside it (used on the row you're on, in fixed columns).
-    if (scroll) ScrollingLabel(text, size, color, weight, modifier)
-    else Text(text, modifier = modifier, color = color, fontSize = size, fontWeight = weight, maxLines = maxLines,
+    val sized = tvType(size)
+    if (scroll) ScrollingLabel(text, sized, color, weight, modifier)
+    else Text(text, modifier = modifier, color = color, fontSize = sized, fontWeight = weight, maxLines = maxLines,
         overflow = TextOverflow.Ellipsis, textAlign = align)
+}
+
+/**
+ * 3.124 (Sunny): the TV type scale, readable from the couch (the Apple TV app's 23 / 25 / 29 pt, halved): nothing under
+ * 11.5 sp, secondary lines 12.5, names and rows 14.5. Phones and tablets keep the sizes they're given.
+ */
+fun tvType(size: TextUnit): TextUnit {
+    if (!Device.tv || !size.isSp) return size
+    val v = size.value
+    return when {
+        v < 11.5f -> 11.5.sp
+        v < 12.5f -> 12.5.sp
+        v < 14.5f -> 14.5.sp
+        else -> size
+    }
 }
 
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
@@ -251,8 +273,12 @@ fun ReliabilityDot(channelId: Int, bare: Boolean = false) {
 }
 
 @Composable
-fun Logo(url: String?, size: Dp, fallback: String = "") {
-    Box(Modifier.size(size).clip(CircleShape).background(Theme.raised), contentAlignment = Alignment.Center) {
+fun Logo(url: String?, size: Dp, fallback: String = "", grey: Boolean = false) {
+    // 3.124: grey = a finished game's loser, drawn in greyscale (a saturation blend over the logo) and a little faded.
+    val look = if (grey) Modifier.graphicsLayer(compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen, alpha = 0.6f)
+        .drawWithContent { drawContent(); drawRect(Color.Gray, blendMode = androidx.compose.ui.graphics.BlendMode.Saturation) }
+        else Modifier
+    Box(Modifier.size(size).then(look).clip(CircleShape).background(Theme.raised), contentAlignment = Alignment.Center) {
         if (url != null) {
             SmallLogo(url, size, Modifier.size(size * 0.8f))
         } else if (fallback.isNotEmpty()) {
@@ -261,14 +287,31 @@ fun Logo(url: String?, size: Dp, fallback: String = "") {
     }
 }
 
-/** Live leader green, trailing red; final winner gold, loser grey; tied stays white; not started is grey. */
+/**
+ * Live leader green, trailing red; final winner gold, loser grey; tied stays white; not started is grey.
+ * 3.124 (Sunny): Settings › Red and green scores off = live leader (and a tie) white, trailing grey.
+ */
+/** 3.124: a finished game that this side won (a higher score). False for ties and games without numbers. */
+fun won(game: Game, side: Team): Boolean {
+    val other = if (side == game.away) game.home else game.away
+    val mine = side.score.toDoubleOrNull() ?: return false
+    val theirs = other.score.toDoubleOrNull() ?: return false
+    return game.state == GameState.FINISHED && mine > theirs
+}
+
+/** 3.124 (Sunny): finished score cards are greyscale except the winner's logo, name and score. */
+fun greyed(game: Game, side: Team): Boolean = game.state == GameState.FINISHED && !won(game, side)
+
+/** A team name's colour: white, but grey on a finished game except for the winner (3.124). */
+fun nameColor(game: Game, side: Team): Color = if (game.state == GameState.FINISHED && !won(game, side)) Theme.muted else Theme.text
+
 fun scoreColor(game: Game, side: Team): Color {
     val other = if (side == game.away) game.home else game.away
     val mine = side.score.toDoubleOrNull() ?: return Theme.text
     val theirs = other.score.toDoubleOrNull() ?: return Theme.text
     return when (game.state) {
         GameState.UPCOMING -> Theme.muted
-        GameState.LIVE -> if (mine >= theirs) Theme.winning else Theme.losing
+        GameState.LIVE -> if (Theme.redGreenScores) { if (mine >= theirs) Theme.winning else Theme.losing } else if (mine >= theirs) Theme.text else Theme.trailing
         GameState.FINISHED -> if (mine == theirs) Theme.text else if (mine > theirs) Theme.champion else Theme.muted
     }
 }
@@ -371,6 +414,35 @@ fun startText(game: Game): String {
 // One formatter per thread (made once, not for every programme in the guide), remade if the language or time zone
 // changes.
 private val clockFormat = ThreadLocal<Pair<String, java.text.DateFormat>>()
+/**
+ * 3.124 (Sunny): a channel name for showing, without the provider's clutter: a short country or quality prefix
+ * ("CA | TSN 1 HD", "4K | TSN 1 UHD") and a trailing quality word become small tags, leaving "TSN 1". Display only:
+ * matching, search and sorting still use the full name. Same rules as the Apple apps' `ChannelName`.
+ */
+object ChannelName {
+    private val quality = setOf("UHD", "FHD", "HD", "SD", "4K", "HEVC", "HDR", "1080P", "720P", "RAW")
+    private val cache = java.util.concurrent.ConcurrentHashMap<String, Pair<String, List<String>>>()
+
+    fun split(name: String): Pair<String, List<String>> = cache.getOrPut(name) {
+        var rest = name.trim()
+        val tags = mutableListOf<String>()
+        val bar = rest.indexOfFirst { it == '|' || it == '┃' }
+        if (bar in 1..5) {
+            val head = rest.substring(0, bar).trim()
+            if (head.isNotEmpty() && head.length <= 4 && head.all { it.isLetterOrDigit() }) {
+                tags += head.uppercase(); rest = rest.substring(bar + 1).trim()
+            }
+        }
+        val words = rest.split(' ').toMutableList()
+        while (words.size > 1 && words.last().uppercase().trim('(', ')', '[', ']') in quality) {
+            val q = words.removeAt(words.size - 1).uppercase().trim('(', ')', '[', ']')
+            if (q !in tags) tags += q
+        }
+        val shown = words.joinToString(" ").trim()
+        if (shown.isEmpty()) name to emptyList() else shown to tags
+    }
+}
+
 fun clockTime(ms: Long): String {
     val locale = java.util.Locale.getDefault()
     val key = locale.toString() + "|" + java.util.TimeZone.getDefault().id

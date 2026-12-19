@@ -277,6 +277,10 @@ struct GameStreamLine: View {
             if programmes.isEmpty {
                 Text("No guide information").font(.system(size: 12)).foregroundStyle(Theme.muted).padding(.horizontal, 10)
             }
+            // 3.124 (Sunny): the now line sits behind the programmes, so it never cuts through a title.
+            if now >= start && now <= end {
+                Rectangle().fill(Theme.accent).frame(width: 2).offset(x: now.timeIntervalSince(start) * perSecond - 1)
+            }
             ForEach(programmes, id: \.self) { p in
                 let s = max(p.start, start)
                 let e = min(p.end, end)
@@ -291,6 +295,12 @@ struct GameStreamLine: View {
                     if timing == .live {
                         Rectangle().fill(Color.black.opacity(0.22))
                             .frame(width: min(max(now.timeIntervalSince(s) * perSecond, 0), width))
+                    }
+                    // 3.124: how far the live show has got, as a bar along its bottom.
+                    if timing == .live {
+                        Rectangle().fill(Theme.accent)
+                            .frame(width: min(max(now.timeIntervalSince(s) * perSecond, 0), width), height: 3)
+                            .frame(maxHeight: .infinity, alignment: .bottom)
                     }
                     VStack(alignment: .leading, spacing: 2) {
                         Text(other ? "\(p.start.formatted(date: .omitted, time: .shortened)) · not this game"
@@ -310,9 +320,6 @@ struct GameStreamLine: View {
                 .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(playing && onNow ? Theme.accent : timing.edge,
                                                                        lineWidth: playing && onNow ? 2 : 1))
                 .offset(x: s.timeIntervalSince(start) * perSecond)
-            }
-            if now >= start && now <= end {
-                Rectangle().fill(Theme.accent).frame(width: 2).offset(x: now.timeIntervalSince(start) * perSecond - 1)
             }
         }
         .frame(width: area, height: rowHeight, alignment: .leading)

@@ -410,7 +410,13 @@ fun Shell(model: AppModel) {
             PlayerVideo(place.zIndex(if (backdrop) 0f else 1f))
         }
         // After the video, so a tab popping out of the rail draws on top of the page.
-        if (!full && !multi) Box(Modifier.fillMaxSize().zIndex(2f)) { NavRail(model) }
+        if (!full && !multi) Box(Modifier.fillMaxSize().zIndex(2f)) {
+            // 3.124 (Sunny): a dark veil over the page while the rail is open, so the eye goes to the menu.
+            val veil by androidx.compose.animation.core.animateFloatAsState(
+                if (model.tabsFocused && !model.railLocked) 0.6f else 0f, androidx.compose.animation.core.tween(150), label = "veil")
+            if (veil > 0f) Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = veil)))
+            NavRail(model)
+        }
         if (multi && !full) Box(Modifier.fillMaxSize().zIndex(3f)) { MultiviewScreen(model) }
         model.nowPlaying?.let { Box(Modifier.fillMaxSize().zIndex(3f)) { FullScreenPlayer(model, it) } }
         // Clutch Alert (3.64/3.92): top right, persistent with X dismiss (temporary 10s when in Settings).
@@ -477,7 +483,7 @@ fun NavRail(model: AppModel) {
     // The tabs at the top of the rail (was the middle, 3.104); the status and the update button at the bottom.
     val open = model.tabsFocused && !model.railLocked
     // Closed, the rail shows the page background; open, it covers the page cleanly even in transparent mode (3.76).
-    Box(Modifier.width(if (open) RAIL_OPEN else RAIL_WIDTH).fillMaxHeight().background(if (open) Color(0xFF0E0D18).copy(alpha = 0.96f) else Color.Transparent)
+    Box(Modifier.width(if (open) RAIL_OPEN else RAIL_WIDTH).fillMaxHeight().background(if (open) Color(0xFF0E0D18) else Color.Transparent)   // 3.124: solid, no ghost text
         .then(if (open) Modifier.drawBehind {
             drawRect(Theme.border, topLeft = androidx.compose.ui.geometry.Offset(size.width - 1.dp.toPx(), 0f),
                 size = androidx.compose.ui.geometry.Size(1.dp.toPx(), size.height))
@@ -597,7 +603,7 @@ private fun RailStatus(model: AppModel, open: Boolean = false) {
             }
             else if (max > 0) Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Icon(Icons.Filled.People, null, tint = if (atLimit) Theme.accent else Theme.muted, modifier = Modifier.size(15.dp))
-                Label("$active/$max", size = 10.sp, weight = FontWeight.SemiBold, color = if (atLimit) Theme.accent else Theme.muted)
+                Label("$active of $max", size = 10.sp, weight = FontWeight.SemiBold, color = if (atLimit) Theme.accent else Theme.muted)   // 3.124
             }
         }
     }
@@ -1194,7 +1200,10 @@ private fun SportRow(
             }
             Spacer(Modifier.weight(1f).widthIn(min = 6.dp))
             if (live > 0) Badge("$live", fill = Theme.accent, color = Theme.onAccent)
-            else Label(detail, size = 11.sp, color = color.copy(alpha = 0.6f))
+            // 3.124 (Sunny): one badge shape for counts: orange when live, grey otherwise (was "1 today" text).
+            else if (detail.endsWith(" today") || detail.endsWith(" games"))
+                Badge(detail.substringBefore(' '), fill = if (focused) Theme.bg.copy(alpha = 0.12f) else Color.White.copy(alpha = 0.1f), color = color)
+            else Label(detail, size = 11.sp, color = color.copy(alpha = 0.8f))
         }
     }
 }
@@ -1388,9 +1397,10 @@ private fun GameCard(game: Game, streams: Int, has4K: Boolean, later: Boolean = 
     // change isn't drawn again.
     TvButton(onClick = onClick, onFocus = onFocus, modifier = modifier, background = Theme.card, onLongClick = onHold,
         shape = RoundedCornerShape(12.dp)) { focused ->
-        // Finished games in grey, except the winner's gold score (2.82, Sunny).
+        // Finished games greyscale, except the winner's logo, name and gold score (3.124, Sunny).
         val text = if (focused) Theme.bg else if (game.state == GameState.FINISHED) Theme.muted else Theme.text
         val dim = if (game.state == GameState.UPCOMING && !focused) 0.7f else 1f
+        val done = game.state == GameState.FINISHED
         Column(Modifier.fillMaxWidth().padding(horizontal = 11.dp, vertical = 9.dp).alpha(dim),
             verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -1401,10 +1411,10 @@ private fun GameCard(game: Game, streams: Int, has4K: Boolean, later: Boolean = 
                 Label(status, size = 11.sp, weight = FontWeight.Bold,
                     color = if (focused) Theme.bg else if (game.state == GameState.LIVE) Theme.accent else Theme.muted,
                     modifier = Modifier.weight(1f))
-                if (has4K) Badge("4K", fill = Theme.accent, color = Theme.onAccent)
-                // A later day (3.64): no streams yet, so no count.
-                if (!later) Label(if (streams == 0) "None" else "$streams", size = 11.sp, weight = FontWeight.SemiBold,
-                    color = if (streams == 0 && !focused) Theme.losing else if (focused) Theme.bg else Theme.muted)
+                if (has4K) Badge("4K", fill = if (done) Theme.raised else Theme.accent, color = if (done) Theme.muted else Theme.onAccent)
+                // A later day (3.64): no streams yet, so no count. 3.124: "No feeds" in grey, not a red "None".
+                if (!later) Label(if (streams == 0) "No feeds" else "$streams", size = 11.sp, weight = FontWeight.SemiBold,
+                    color = if (focused) Theme.bg else Theme.muted)
                 // 3.110: game feeds are Premium; locked = a lock where the streams icon goes (OK opens the Premium panel).
                 if (!later && streams > 0) Icon(if (Premium.locked(Premium.Feature.GAME_FEEDS)) Icons.Filled.Lock else Icons.Filled.LiveTv, null, tint = if (focused) Theme.bg else Theme.muted,
                     modifier = Modifier.size(11.dp))
@@ -1423,9 +1433,10 @@ private fun GameCard(game: Game, streams: Int, has4K: Boolean, later: Boolean = 
                     Row(Modifier.heightIn(min = 22.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Logo(team.logo, 20.dp, team.abbr)
+                        Logo(team.logo, 20.dp, team.abbr, grey = greyed(game, team))
                         Column(Modifier.weight(1f)) {
-                            Label(team.shortName.ifEmpty { team.name }, size = 13.sp, weight = FontWeight.SemiBold, color = text, maxLines = 2)
+                            Label(team.shortName.ifEmpty { team.name }, size = 13.sp, weight = FontWeight.SemiBold,
+                                color = if (focused) Theme.bg else nameColor(game, team), maxLines = 2)
                             if (longScore) Label(team.score, size = 11.sp, weight = FontWeight.Bold,
                                 color = if (focused) Theme.bg else scoreColor(game, team), maxLines = 2)
                         }

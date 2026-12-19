@@ -448,6 +448,10 @@ private fun HiddenSection(model: AppModel) {
     Group("Scores", footer = "No scores anywhere, for watching later without spoilers. They aren't kept or saved: the app drops them as soon as the game list arrives, and stops checking live scores every minute. Clutch Alert still tells you a game is close, without the score.") {
         Toggle("Hide scores", s.hideScores) { model.setHideScores(it) }
     }
+    // 3.124 (Sunny).
+    Group("Score colours", footer = "On: the leading team's score is green and the trailing team's red. Off: the leader is white and the other team grey, easier for colour-blind eyes. A finished game's winner stays gold either way.") {
+        Toggle("Red and green scores", s.redGreenScores) { s.redGreenScores = it; Theme.redGreenScores = it }
+    }
     // 3.60: moved here from Playback › Games (Sunny).
     Group("SD streams", footer = "Most providers have HD versions of the same channels.") {
         Toggle("Hide SD streams", s.hideSD) { s.hideSD = it }

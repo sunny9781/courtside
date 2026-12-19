@@ -65,6 +65,8 @@ class Settings(context: Context) {
      * never kept or saved (AppModel.setHideScores, ScoreGate). Free, not Premium.
      */
     var hideScores by Flag("hideScores", false)
+    /** 3.124 (Sunny): live scores green (leader) and red (trailing); off = white and grey. Default on. */
+    var redGreenScores by Flag("redGreenScores", true)
     var clutchLeagues by Words("clutchLeagues", "nba,nfl")
     /** 3.64 (Sunny): the parental PIN that turning Adult content on asks for. Empty = the default, 0000. */
     private var parentalPinSaved by Words("parentalPin")

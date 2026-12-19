@@ -14,7 +14,7 @@ enum Theme {
     static var card: Color { backdropActive ? Color(hex: 0x161527).opacity(0.56) : Color(hex: 0x161527) }
     static let cardHover = Color(hex: 0x1D1A31)
     static var raised: Color { backdropActive ? Color(hex: 0x241F3A).opacity(0.60) : Color(hex: 0x241F3A) }
-    static let border = Color(hex: 0x332D4D)
+    static let border = Color(hex: 0x4A4270)   // 3.124: was 0x332D4D (1.4:1, invisible on bright TVs)
     static let text = Color(hex: 0xF5F6FA)
     static let soft = Color(hex: 0xD9DBE6)
     static let muted = Color(hex: 0xA9AEC2)
@@ -26,13 +26,15 @@ enum Theme {
     static let winning = Color(hex: 0x4ADE80)
     static let losing = Color(hex: 0xF87171)
     static let champion = Color(hex: 0xFACC15)
+    /// 3.124: the trailing team's name and score when scores are white/grey (Settings › Score colours).
+    static let trailing = Color(hex: 0x9CA2BA)
     /// The other end of the TV's orange-to-pink gradient.
     static let accentPink = Color(hex: 0xFF3D77)
     /// The soft glow around the focused item on Apple TV.
     static let focusGlow = Color(hex: 0xFF4F70).opacity(0.55)
     /// Something picked (a tab, sport, category, chip) on every Apple app: orange to pink, faint enough for white text.
     static let selectedFill = AnyShapeStyle(LinearGradient(
-        colors: [Color(hex: 0xFF8A3D).opacity(0.35), Color(hex: 0xFF3D77).opacity(0.28)],
+        colors: [Color(hex: 0xFF8A3D).opacity(0.5), Color(hex: 0xFF3D77).opacity(0.4)],
         startPoint: .topLeading, endPoint: .bottomTrailing))
 
     static func display(_ size: CGFloat) -> Font {
@@ -58,6 +60,42 @@ struct PageBackground: View {
     }
 }
 
+/// 3.124 (Sunny): a channel name for showing, without the provider's clutter: a short country or quality prefix
+/// ("CA | TSN 1 HD", "4K | TSN 1 UHD") and a trailing quality word become small tags, leaving "TSN 1". Display only:
+/// matching, search and sorting still use the full name. Same rules as Android's `ChannelName`.
+enum ChannelName {
+    private static let quality: Set<String> = ["UHD", "FHD", "HD", "SD", "4K", "HEVC", "HDR", "1080P", "720P", "RAW"]
+    nonisolated(unsafe) private static var cache: [String: (String, [String])] = [:]
+    private static let lock = NSLock()
+
+    static func split(_ name: String) -> (name: String, tags: [String]) {
+        lock.lock(); defer { lock.unlock() }
+        if let hit = cache[name] { return hit }
+        var rest = name.trimmingCharacters(in: .whitespaces)
+        var tags: [String] = []
+        if let bar = rest.firstIndex(where: { $0 == "|" || $0 == "┃" }) {
+            let offset = rest.distance(from: rest.startIndex, to: bar)
+            let head = rest[..<bar].trimmingCharacters(in: .whitespaces)
+            if (1...5).contains(offset), !head.isEmpty, head.count <= 4, head.allSatisfy({ $0.isLetter || $0.isNumber }) {
+                tags.append(head.uppercased())
+                rest = rest[rest.index(after: bar)...].trimmingCharacters(in: .whitespaces)
+            }
+        }
+        var words = rest.split(separator: " ").map(String.init)
+        while words.count > 1 {
+            let q = words.last!.uppercased().trimmingCharacters(in: CharacterSet(charactersIn: "()[]"))
+            guard quality.contains(q) else { break }
+            words.removeLast()
+            if !tags.contains(q) { tags.append(q) }
+        }
+        let shown = words.joined(separator: " ").trimmingCharacters(in: .whitespaces)
+        let out = shown.isEmpty ? (name, [String]()) : (shown, tags)
+        if cache.count > 5000 { cache.removeAll() }
+        cache[name] = out
+        return out
+    }
+}
+
 extension Color {
     init(hex: UInt32) {
         self.init(.sRGB,
@@ -74,6 +112,19 @@ extension Game {
     /// Team names and titles: grey once the game is over (2.82, Sunny); the winner's score stays gold.
     var nameColor: Color { state == .finished ? Theme.muted : Theme.text }
 
+    /// 3.124: a finished game that this side won (a higher score). False for ties and games without numbers.
+    func won(_ side: Team) -> Bool {
+        let other = side == away ? home : away
+        guard state == .finished, let mine = Double(side.score), let theirs = Double(other.score) else { return false }
+        return mine > theirs
+    }
+
+    /// 3.124 (Sunny): finished score cards are greyscale except the winner's logo, name and score.
+    func greyed(_ side: Team) -> Bool { state == .finished && !won(side) }
+
+    /// One side's name colour: finished games grey, except the winner (3.124).
+    func nameColor(_ side: Team) -> Color { state == .finished ? (won(side) ? Theme.text : Theme.muted) : nameColor }
+
     func scoreColor(_ side: Team) -> Color {
         let other = side == away ? home : away
         guard let mine = Double(side.score), let theirs = Double(other.score) else { return Theme.text }
@@ -81,6 +132,10 @@ extension Game {
         case .upcoming:
             return Theme.muted
         case .live:
+            // 3.124 (Sunny): Settings › Red and green scores off = leader (and a tie) white, trailing grey.
+            if !(UserDefaults.standard.object(forKey: Prefs.redGreenScores) as? Bool ?? true) {
+                return mine >= theirs ? Theme.text : Theme.trailing
+            }
             if mine == theirs { return Theme.winning }
             return mine > theirs ? Theme.winning : Theme.losing
         case .finished:

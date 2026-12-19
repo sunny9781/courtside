@@ -193,6 +193,10 @@ private struct IOSGuideStrip: View, Equatable {
         let end = base.addingTimeInterval(TimeInterval(width / perSecond))
         let programmes = Array((model.guide[channel.epgID] ?? []).overlapping(base, end))
         ZStack(alignment: .leading) {
+            // The current time, when it's in view. 3.124 (Sunny): behind the programmes, so it never cuts a title.
+            if now >= base && now <= end {
+                Rectangle().fill(Theme.accent).frame(width: 2).offset(x: x(now))
+            }
             ForEach(programmes, id: \.self) { p in
                 let from = max(x(p.start), 0)
                 let to = min(x(p.end), width)
@@ -200,10 +204,6 @@ private struct IOSGuideStrip: View, Equatable {
                     .overlay(RoundedRectangle(cornerRadius: 6)
                         .strokeBorder(playing && p.start <= now && p.end > now ? Theme.accent : .clear, lineWidth: 2))
                     .offset(x: from)
-            }
-            // The current time, when it's in view.
-            if now >= base && now <= end {
-                Rectangle().fill(Theme.accent).frame(width: 2).offset(x: x(now))
             }
         }
         .frame(width: width, height: rowHeight, alignment: .leading)
@@ -220,6 +220,8 @@ private struct IOSGuideStrip: View, Equatable {
         return ZStack(alignment: .leading) {
             GuideColour.shaded(colour, timing)
             Rectangle().fill(Color.black.opacity(0.22)).frame(width: past)
+            Rectangle().fill(Theme.accent).frame(width: past, height: 3)   // 3.124: how far the live show has got
+                .frame(maxHeight: .infinity, alignment: .bottom)
             VStack(alignment: .leading, spacing: 1) {
                 Text(p.title.isEmpty ? "Untitled" : p.title)
                     .font(.caption.weight(timing == .live ? .bold : .medium))
@@ -277,7 +279,9 @@ struct IOSGameGuideHeader: View {
                         .frame(width: start.addingTimeInterval(GameGuide.span).timeIntervalSince(from) * perSecond, height: 22)
                         .offset(x: from.timeIntervalSince(start) * perSecond)
                 }
-                ForEach(0..<5, id: \.self) { i in
+                // 3.124 (Sunny): on a narrow guide only every other half hour is labelled, so times never run together.
+                let every = GameGuide.step * perSecond < 64 ? 2 : 1
+                ForEach(Array(stride(from: 0, to: 5, by: every)), id: \.self) { i in
                     let t = start.addingTimeInterval(Double(i) * GameGuide.step)
                     Text(t.formatted(date: .omitted, time: .shortened))
                         .font(.caption2.weight(.semibold))

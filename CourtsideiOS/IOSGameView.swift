@@ -110,7 +110,7 @@ struct IOSGameView: View {
                     }
                     }
 
-                    if !sections.isEmpty {
+                    if !sections.isEmpty && horizontalSizeClass == .regular {
                         IOSGameGuideHeader(title: game?.start.map { "Tip-off \($0.formatted(date: .omitted, time: .shortened))" } ?? "",
                                            start: start, now: now, tipOff: game?.start, area: area, scrubbed: shift > 0,
                                            columns: endSpec) { shift = 0 }
@@ -188,11 +188,19 @@ struct IOSGameView: View {
             if !header || !folded.contains(section.name) {
                 LazyVStack(spacing: 4) {
                     ForEach(section.streams) { match in
+                        // 3.124 (Sunny): on an iPhone each feed is a card; the sideways timeline was squeezed into
+                        // slivers there. iPad keeps the timeline.
+                        if horizontalSizeClass != .regular {
+                            IOSFeedCard(match: match, playing: match.channel.id == previewID, now: now, gameKey: key)
+                                .onTapGesture { tap(match) }
+                                .contextMenu { IOSWatchAlongsideButton(channel: match.channel, game: game) }
+                        } else {
                         IOSGameGuideRow(match: match, quality: model.measuredQuality[match.channel.id] ?? match.quality,
                                         playing: match.channel.id == previewID, start: start, now: now, area: area, gameKey: key,
                                         columns: endSpec, nameQuality: match.quality)
                             .onTapGesture { tap(match) }
                             .contextMenu { IOSWatchAlongsideButton(channel: match.channel, game: game) }
+                        }
                     }
                 }
             }
@@ -273,6 +281,80 @@ struct IOSStreamRow: View {
         .background(RoundedRectangle(cornerRadius: 12).fill(Theme.card))
         // 3.103: the quality is the outline round the stream (green / amber / red), not a dot.
         .overlay(RoundedRectangle(cornerRadius: 12).stroke(previewing ? Theme.accent : (stats.ratings[match.channel.id].map(ReliabilityDot.colour) ?? Color.clear), lineWidth: 2))
+        .contentShape(Rectangle())
+    }
+}
+
+
+/// 3.124 (Sunny): one of a game's feeds on an iPhone: the channel and its tags, what's on now with a progress bar (or
+/// "not this game"), and what's known about the stream as small chips. Same as Android's PhoneFeedCard.
+struct IOSFeedCard: View {
+    @EnvironmentObject var model: AppModel
+    @ObservedObject private var stats = StreamStats.shared
+    let match: StreamMatch
+    let playing: Bool
+    let now: Date
+    let gameKey: Matcher.GameKey?
+
+    var body: some View {
+        let id = match.channel.id
+        let shown = ChannelName.split(match.channel.name)
+        let p = model.guide[match.channel.epgID]?.first { $0.start <= now && $0.end > now }
+        let other = p.map { p in gameKey.map { !Matcher.isGame(p.title, $0) } ?? false } ?? false
+        let past = stats.measured[id]
+        let res = model.measuredQuality[id] ?? past.flatMap { $0.resolution.isEmpty ? nil : $0.resolution }
+        let fps = model.measuredFrameRate[id].flatMap { $0 >= 10 ? $0 : nil } ?? past.flatMap { $0.fps >= 10 ? $0.fps : nil }
+        let hdr = model.measuredHDR[id].flatMap { $0.isEmpty ? nil : $0 } ?? past.flatMap { $0.hdr.isEmpty ? nil : $0.hdr }
+        let audio = model.measuredAudio[id].flatMap { $0.isEmpty || $0 == StreamSections.noSound ? nil : $0 }
+            ?? past.flatMap { $0.audio.isEmpty ? nil : $0.audio }
+        var chips: [String] = []
+        if let q = res ?? (match.quality.isEmpty ? nil : match.quality) { chips.append(q) }
+        if let past, past.mbps > 0 { chips.append(String(format: "%.1f Mbps", past.mbps)) }
+        if let fps { chips.append(FeedColumns.fps(fps, compact: false)) }
+        if let hdr { chips.append(hdr) }
+        if let audio { chips.append(audio) }
+        return VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 5) {
+                Text(shown.name)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(playing ? Theme.accent : Theme.text)
+                    .lineLimit(1)
+                Spacer(minLength: 4)
+                ForEach(shown.tags, id: \.self) { IOSBadge(text: $0) }
+            }
+            if let p {
+                Text(other ? "\(p.title) · not this game"
+                     : "\(p.title) · \(p.start.formatted(date: .omitted, time: .shortened))–\(p.end.formatted(date: .omitted, time: .shortened))")
+                    .font(.footnote)
+                    .foregroundStyle(other ? Theme.muted : Theme.soft)
+                    .lineLimit(1)
+                if !other {
+                    let frac = min(max(now.timeIntervalSince(p.start) / max(p.end.timeIntervalSince(p.start), 1), 0), 1)
+                    GeometryReader { geo in
+                        ZStack(alignment: .leading) {
+                            Capsule().fill(Theme.raised)
+                            Capsule().fill(LinearGradient(colors: [Theme.accent, Theme.accentPink], startPoint: .leading, endPoint: .trailing))
+                                .frame(width: geo.size.width * frac)
+                        }
+                    }
+                    .frame(height: 4)
+                }
+            } else {
+                Text("No guide information").font(.footnote).foregroundStyle(Theme.muted)
+            }
+            HStack(spacing: 5) {
+                ForEach(chips, id: \.self) { c in
+                    IOSBadge(text: c, fill: c == "4K" ? Theme.accent.opacity(0.22) : Theme.raised,
+                             color: c == "4K" ? Color(hex: 0xFFC59E) : Theme.soft)
+                }
+                if res == nil { Text("Not played yet").font(.caption2).foregroundStyle(Theme.muted) }
+            }
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 11)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 14).fill(Theme.card))
+        .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(playing ? Theme.accent : Theme.border, lineWidth: playing ? 2 : 1))
         .contentShape(Rectangle())
     }
 }

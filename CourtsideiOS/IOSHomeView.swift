@@ -357,7 +357,7 @@ struct IOSGamesList: View {
                     if liveCount > 0 {
                         IOSBadge(text: "\(liveCount)", fill: Theme.accent, color: Theme.onAccent)
                     } else if !games.isEmpty {
-                        Text("\(games.count)").font(.caption.weight(.semibold)).opacity(0.6)
+                        Text("\(games.count)").font(.caption.weight(.semibold)).opacity(0.8)
                     }
                 }
                 .frame(minHeight: 30)
@@ -388,7 +388,7 @@ struct IOSGamesList: View {
                 HStack(spacing: 6) {
                     IOSLeagueLogo(league: league, size: 18)
                     Text(league.name)
-                    if count > 0 { Text("\(count)").opacity(0.6) }
+                    if count > 0 { Text("\(count)").opacity(0.8) }
                 }
             }
             .opacity(count == 0 ? 0.5 : 1)
@@ -417,7 +417,7 @@ struct IOSGamesList: View {
                             if liveCount > 0 {
                                 IOSBadge(text: "\(liveCount)", fill: Theme.accent, color: Theme.onAccent)
                             } else if !games.isEmpty {
-                                Text("\(games.count)").font(.caption.weight(.semibold)).opacity(0.6)
+                                Text("\(games.count)").font(.caption.weight(.semibold)).opacity(0.8)
                             }
                         }
                     }
@@ -449,7 +449,7 @@ struct IOSGamesList: View {
                         HStack(spacing: 6) {
                             IOSLeagueLogo(league: league, size: 18)
                             Text(league.name)
-                            if count > 0 { Text("\(count)").opacity(0.6) }
+                            if count > 0 { Text("\(count)").opacity(0.8) }
                         }
                     }
                     .opacity(count == 0 ? 0.5 : 1)
@@ -527,7 +527,8 @@ struct IOSGameCard: View {
                     .foregroundStyle(game.state == .live ? Theme.accent : Theme.soft)
                     .lineLimit(1)
                 Spacer(minLength: 4)
-                if has4K { IOSBadge(text: "4K", fill: Theme.accent, color: Theme.onAccent) }
+                if has4K { IOSBadge(text: "4K", fill: game.state == .finished ? Theme.raised : Theme.accent,
+                                    color: game.state == .finished ? Theme.muted : Theme.onAccent) }
             }
             if game.isEvent && !game.hasSides {
                 VStack(alignment: .leading, spacing: 4) {
@@ -553,11 +554,12 @@ struct IOSGameCard: View {
     private func teamLine(_ team: Team) -> some View {
         HStack(spacing: compact ? 6 : 10) {
             IOSTeamLogo(team: team, size: compact ? 22 : 28)
+                .grayscale(game.greyed(team) ? 1 : 0).opacity(game.greyed(team) ? 0.6 : 1)   // 3.124 (Sunny)
             VStack(alignment: .leading, spacing: 1) {
                 Text(compact && !team.abbr.isEmpty && (team.shortName.isEmpty ? team.name : team.shortName).count > 11
                      ? team.abbr : (team.shortName.isEmpty ? team.name : team.shortName))
                     .font(compact ? .subheadline.weight(.semibold) : .body.weight(.semibold))
-                    .foregroundStyle(game.nameColor)   // finished: grey, the winner's score stays gold (2.82)
+                    .foregroundStyle(game.nameColor(team))   // finished: grey except the winner (3.124), whose score stays gold
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
                 if game.state != .upcoming && team.hasLongScore {

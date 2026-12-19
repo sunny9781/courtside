@@ -487,7 +487,9 @@ struct GuideView: View {
                         }
                         // 3.63: channels with nothing on now get their next programmes straight from the provider.
                         .task(id: model.gapKey(list)) { await model.fillGuideGapsSoon(list) }
-                        .overlay(alignment: .topLeading) {
+                        // 3.124 (Sunny): behind the rows, so the line shows in the gaps but never cuts through a title;
+                        // the live programme shows how far it has got with a bar along its bottom.
+                        .background(alignment: .topLeading) {
                             // Only while now is in view.
                             GuideNowLine(scrub: scrub, x: x(now, windowStart), area: area, slotWidth: slotWidth)
                                 .offset(x: column + 8)
@@ -1052,6 +1054,10 @@ struct ProgrammeBlock: View {
                 GuideColour.shaded(colour, timing).brightness(hovering ? 0.08 : 0)
                 // The part of the live show that's already been on is darker.
                 if isNow { Rectangle().fill(Color.black.opacity(0.22)).frame(width: past) }
+                if isNow {
+                    Rectangle().fill(Theme.accent).frame(width: past, height: 3)
+                        .frame(maxHeight: .infinity, alignment: .bottom)
+                }
             }
             .clipShape(RoundedRectangle(cornerRadius: 8))
         )

@@ -45,7 +45,7 @@ struct TVRowButtonStyle: ButtonStyle {
                 .frame(maxWidth: .infinity, minHeight: 72, alignment: .leading)
                 .foregroundStyle(focused ? Theme.bg : Theme.text)
                 .background(
-                    RoundedRectangle(cornerRadius: 16)
+                    RoundedRectangle(cornerRadius: 20)
                         .fill(focused ? AnyShapeStyle(Theme.text) : (selected ? Theme.selectedFill : AnyShapeStyle(Color.clear)))
                 )
                 .tvFocusGlow(focused, corner: 16)
@@ -70,7 +70,7 @@ struct TVTabButtonStyle: ButtonStyle {
 
         var body: some View {
             configuration.label
-                .font(.system(size: 28, weight: .semibold))
+                .font(.system(size: 29, weight: .semibold))
                 .padding(.horizontal, 34)
                 .frame(height: 70)
                 .foregroundStyle(focused ? Theme.bg : (selected ? Theme.text : Theme.muted))
@@ -114,7 +114,7 @@ struct TVBackButton: View {
     var body: some View {
         Button(action: action) {
             Label("Back", systemImage: "chevron.left")
-                .font(.system(size: 24, weight: .semibold))
+                .font(.system(size: 29, weight: .semibold))
         }
         .buttonStyle(TVPillButtonStyle())
     }
@@ -176,7 +176,7 @@ struct TVConnectionsPill: View {
             let active = account?.activeConnections ?? 0
             let full = active >= max
             Label("\(active)/\(max)", systemImage: "person.2.fill")
-                .font(.system(size: 22, weight: .semibold).monospacedDigit())
+                .font(.system(size: 25, weight: .semibold).monospacedDigit())
                 .foregroundStyle(full ? Theme.onAccent : Theme.muted)
                 .padding(.horizontal, 18)
                 .frame(height: 44)
@@ -241,7 +241,7 @@ struct TVBadge: View {
 
     var body: some View {
         Text(text)
-            .font(.system(size: 19, weight: .bold))
+            .font(.system(size: 23, weight: .bold))
             .foregroundStyle(color)
             .padding(.horizontal, 11)
             .padding(.vertical, 4)
@@ -283,12 +283,12 @@ struct TVSectionTitle: View {
     var body: some View {
         HStack(spacing: 12) {
             Text(text.uppercased())
-                .font(.system(size: 21, weight: .bold))
+                .font(.system(size: 23, weight: .bold))
                 .foregroundStyle(Theme.muted)
                 .kerning(1)
             if let count {
                 Text("\(count)")
-                    .font(.system(size: 19, weight: .semibold))
+                    .font(.system(size: 23, weight: .semibold))
                     .foregroundStyle(Theme.muted.opacity(0.7))
             }
         }

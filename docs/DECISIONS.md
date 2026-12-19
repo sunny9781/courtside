@@ -70,6 +70,15 @@ Details and code pointers are in `NOTES.md`.
 
 ## Navigation and layout
 
+- **UI review rules (3.124, Sunny 2026-12-18; review page https://claude.ai/artifact/NgRix9pjJniPQ6S1VvAE5i):**
+  score cards strictly by start time (finished games stay in place); finished cards greyscale except the winner's
+  logo, name and gold score; "No feeds" in grey, red only for real problems; live score colours are a Settings
+  choice ("Red and green scores", default on; off = white leader, grey trailing); TV text never under 23 pt on Apple
+  TV / 11.5 sp on Android TV (scale 23 / 25 / 29 / 34 / 48, Android `tvType` in `Label`); the guide's now line sits
+  behind programmes and live shows get a bottom progress bar; the open TV rail is solid with a dark veil over the page;
+  TV Settings uses switches, left-aligned headings and a right margin. Phone sports/leagues stay at the bottom of the
+  screen for thumb reach (Sunny: don't move them to the top).
+
 - **TVs: navigation from a left rail,** no top bar (Android 2.4, Apple TV 2.24). The rail shows names while focused
   (3.38, undoing the icons-only 2.38); open rail shows "Connections" and "Version x" / "Update to x" (3.55).
 - **Moving through rail tabs doesn't switch pages;** click or Right opens the tab. Right lands on the page's left

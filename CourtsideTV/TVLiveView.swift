@@ -130,7 +130,7 @@ struct TVLiveView: View {
             VStack(spacing: 20) {
                 if model.isLoading || model.downloadingChannels { ProgressView() }
                 Text(model.downloadingChannels || model.guideDownloading ? "Refreshing EPG…" : (model.errorMessage ?? "No channels yet."))
-                    .font(.system(size: 28))
+                    .font(.system(size: 29))
                     .foregroundStyle(Theme.muted)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -233,7 +233,16 @@ struct TVLiveView: View {
             // inside the ScrollView never bounces tvOS focus up to the Filter bar.
             HStack(spacing: 8) {
                 TextField("Filter", text: $search)
-                    .font(.system(size: 24))
+                    .font(.system(size: 29))
+                    // 3.124 (Sunny): a dark field that turns white when focused, like every other control (the system
+                    // style was a bright white slab before it was even picked).
+                    .textFieldStyle(.plain)
+                    .padding(.horizontal, 24)
+                    .frame(height: 70)
+                    .foregroundStyle(filterFocused ? Theme.bg : Theme.text)
+                    .background(Capsule().fill(filterFocused ? Theme.text : Theme.card))
+                    .overlay(Capsule().strokeBorder(filterFocused ? Color.clear : Theme.border, lineWidth: 2))
+                    .tvFocusGlow(filterFocused, corner: 35)
                     // Done on the keyboard goes to the first result.
                     .onSubmit {
                         runSearch()
@@ -248,7 +257,7 @@ struct TVLiveView: View {
                 if !search.isEmpty {
                     Button { clearFilter() } label: {
                         Image(systemName: "xmark")
-                            .font(.system(size: 24, weight: .semibold))
+                            .font(.system(size: 29, weight: .semibold))
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(TVRowButtonStyle())
@@ -267,12 +276,12 @@ struct TVLiveView: View {
                     } label: {
                         HStack(spacing: 14) {
                             Image(systemName: "square.stack.3d.up")
-                                .font(.system(size: 22))
+                                .font(.system(size: 25))
                             Text("Group Categories")
-                                .font(.system(size: 22, weight: .medium))
+                                .font(.system(size: 25, weight: .medium))
                             Spacer()
                             Text(grouped ? "On" : "Off")
-                                .font(.system(size: 21, weight: .semibold))
+                                .font(.system(size: 23, weight: .semibold))
                                 .opacity(0.75)
                         }
                     }
@@ -301,9 +310,9 @@ struct TVLiveView: View {
                         } label: {
                             HStack(spacing: 14) {
                                 Image(systemName: "chevron.left")
-                                    .font(.system(size: 20, weight: .semibold))
+                                    .font(.system(size: 23, weight: .semibold))
                                 Text(openNodes.map(\.name).joined(separator: " › "))
-                                    .font(.system(size: 24, weight: .bold))
+                                    .font(.system(size: 29, weight: .bold))
                                     .lineLimit(1)
                                 Spacer()
                             }
@@ -320,21 +329,21 @@ struct TVLiveView: View {
                             } label: {
                                 HStack(spacing: 14) {
                                     Image(systemName: "folder.fill")
-                                        .font(.system(size: 20))
+                                        .font(.system(size: 23))
                                         .opacity(0.7)
                                     Text(node.name)
-                                        .font(.system(size: 24, weight: .semibold))
+                                        .font(.system(size: 29, weight: .semibold))
                                         .lineLimit(1)
                                     if model.isFavorite(category: node.id) {
-                                        Image(systemName: "heart.fill").font(.system(size: 18)).foregroundStyle(Theme.accent)
+                                        Image(systemName: "heart.fill").font(.system(size: 23)).foregroundStyle(Theme.accent)
                                     }
                                     Spacer(minLength: 8)
                                     Text("\(node.categories.count)")
-                                        .font(.system(size: 19))
-                                        .opacity(0.55)
+                                        .font(.system(size: 23))
+                                        .opacity(0.8)
                                     Image(systemName: "chevron.right")
-                                        .font(.system(size: 18, weight: .semibold))
-                                        .opacity(0.6)
+                                        .font(.system(size: 23, weight: .semibold))
+                                        .opacity(0.8)
                                 }
                             }
                             .buttonStyle(TVRowButtonStyle(selected: currentID == "g:" + node.id))
@@ -395,18 +404,18 @@ struct TVLiveView: View {
         } label: {
             HStack(spacing: 14) {
                 if let symbol {
-                    Image(systemName: symbol).font(.system(size: 20)).foregroundStyle(Theme.accent)
+                    Image(systemName: symbol).font(.system(size: 23)).foregroundStyle(Theme.accent)
                 }
                 Text(entry.name)
-                    .font(.system(size: 24, weight: .medium))
+                    .font(.system(size: 29, weight: .medium))
                     .lineLimit(1)
                 if favorite {
-                    Image(systemName: "heart.fill").font(.system(size: 18)).foregroundStyle(Theme.accent)
+                    Image(systemName: "heart.fill").font(.system(size: 23)).foregroundStyle(Theme.accent)
                 }
                 Spacer(minLength: 8)
                 Text("\(count ?? channelCount(entry.categories))")
-                    .font(.system(size: 19))
-                    .opacity(0.55)
+                    .font(.system(size: 23))
+                    .opacity(0.8)
             }
         }
         .buttonStyle(TVRowButtonStyle(selected: entry.id == currentID))
@@ -512,7 +521,7 @@ struct TVLiveView: View {
     private func searchResults(start: Date, now: Date) -> some View {
         if hits.isEmpty {
             Text("Nothing matches \"\(search)\".")
-                .font(.system(size: 24))
+                .font(.system(size: 29))
                 .foregroundStyle(Theme.muted)
                 .padding(22)
         }
@@ -522,16 +531,16 @@ struct TVLiveView: View {
             } label: {
                 HStack(spacing: 16) {
                     Image(systemName: isOpen(hit) ? "chevron.down" : "chevron.right")
-                        .font(.system(size: 20, weight: .bold))
+                        .font(.system(size: 23, weight: .bold))
                         .frame(width: 26)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(hit.category.name).font(.system(size: 24, weight: .bold)).lineLimit(1)
+                        Text(hit.category.name).font(.system(size: 29, weight: .bold)).lineLimit(1)
                         if !hit.path.isEmpty {
-                            Text(hit.path).font(.system(size: 18)).opacity(0.6).lineLimit(1)
+                            Text(hit.path).font(.system(size: 23)).opacity(0.8).lineLimit(1)
                         }
                     }
                     Spacer()
-                    Text("\(hit.channels.count)").font(.system(size: 20)).opacity(0.6)
+                    Text("\(hit.channels.count)").font(.system(size: 23)).opacity(0.8)
                 }
             }
             .buttonStyle(TVRowButtonStyle())
@@ -746,25 +755,25 @@ struct TVChannelRow: View {
             HStack(spacing: 16) {
                 TVChannelIcon(url: channel.icon, size: 48)
                 if showNext {
-                    TVScrollingText(text: channel.name, font: .system(size: 23, weight: .semibold), active: focused)
+                    TVScrollingText(text: channel.name, font: .system(size: 25, weight: .semibold), active: focused)
                         .foregroundStyle(playing && !focused ? Theme.accent : (focused ? Theme.bg : Theme.text))
                     ReliabilityDot(channelID: channel.id, size: 12, bare: true)
                 } else {
                     // Game screen and channel sports (2.21): long names wrap onto a second line.
                     Text(channel.name)
-                        .font(.system(size: 23, weight: .semibold))
+                        .font(.system(size: 25, weight: .semibold))
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
                         .foregroundStyle(playing && !focused ? Theme.accent : (focused ? Theme.bg : Theme.text))
                 }
                 if playing {
                     Image(systemName: "speaker.wave.2.fill")
-                        .font(.system(size: 18))
+                        .font(.system(size: 23))
                         .foregroundStyle(focused ? Theme.bg : Theme.accent)
                 }
                 if model.isFavorite(channel: channel.id) {
                     Image(systemName: "heart.fill")
-                        .font(.system(size: 16))
+                        .font(.system(size: 23))
                         .foregroundStyle(Theme.accent)
                 }
             }
@@ -775,10 +784,10 @@ struct TVChannelRow: View {
             if !expandName {
                 VStack(alignment: .leading, spacing: 6) {
                     if showNext {
-                        TVScrollingText(text: now?.title ?? "–", font: .system(size: 22, weight: .medium), active: focused)
+                        TVScrollingText(text: now?.title ?? "–", font: .system(size: 25, weight: .medium), active: focused)
                     } else {
                         Text(now?.title ?? "–")
-                            .font(.system(size: 22, weight: .medium))
+                            .font(.system(size: 25, weight: .medium))
                             .lineLimit(2)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -794,7 +803,7 @@ struct TVChannelRow: View {
 
             if showNext {
                 TVScrollingText(text: next.map { "\($0.start.formatted(date: .omitted, time: .shortened))  \($0.title)" } ?? "",
-                                font: .system(size: 21), active: focused)
+                                font: .system(size: 23), active: focused)
                     .opacity(0.65)
                     .padding(.trailing, 24)
                     .frame(width: Self.nextWidth, alignment: .leading)
@@ -858,7 +867,7 @@ enum TVGuide {
         GuideColour.sport(title: title, channel: channel, games: games)
     }
 
-    static func time(_ d: Date) -> String { d.formatted(date: .omitted, time: .shortened) }
+    static func time(_ d: Date) -> String { d.formatted(date: .omitted, time: .shortened).replacingOccurrences(of: "\u{202F}", with: " ") }
 
     static func left(_ seconds: TimeInterval) -> String {
         let m = max(Int(seconds / 60), 0)
@@ -899,7 +908,7 @@ struct TVGuideHeader: View {
                     Text("◀ Now").fixedSize()
                 }
             }
-            .font(.system(size: 19, weight: .bold))
+            .font(.system(size: 23, weight: .bold))
             .foregroundStyle(Theme.muted)
             .frame(width: TVGuide.channelWidth, alignment: .leading)
             GeometryReader { geo in
@@ -913,18 +922,26 @@ struct TVGuideHeader: View {
                             .frame(width: start.addingTimeInterval(TVGuide.span).timeIntervalSince(from) * perSecond, height: 30)
                             .offset(x: from.timeIntervalSince(start) * perSecond, y: -2)
                     }
+                    // 3.124 (Sunny): a half-hour label the "now" pill would touch is left out, so they never overlap.
+                    let nowX = now.timeIntervalSince(start) * perSecond
+                    let showNow = now >= start && now <= start.addingTimeInterval(TVGuide.span)
                     ForEach(0..<5, id: \.self) { i in
                         let t = start.addingTimeInterval(Double(i) * 1800)
+                        let x = CGFloat(i) * 1800 * perSecond
+                        // On a narrow guide (the game screen with Stats for nerds) only every other half hour.
+                        let every = 1800 * perSecond < 100 ? 2 : 1
+                        let covered = (showNow && x < nowX + 50 + 14 && x + 88 > nowX - 28 - 14) || i % every != 0
                         Text(i == 0 && otherDay ? "\(t.formatted(.dateTime.weekday(.abbreviated))) \(TVGuide.time(t))" : TVGuide.time(t))
-                            .font(.system(size: 19, weight: i == 0 && otherDay ? .bold : .medium))
+                            .font(.system(size: 23, weight: i == 0 && otherDay ? .bold : .medium))
                             .foregroundStyle(Theme.muted)
                             .fixedSize()
-                            .offset(x: CGFloat(i) * 1800 * perSecond)
+                            .offset(x: x)
+                            .opacity(covered ? 0 : 1)
                     }
                     if now >= start && now <= start.addingTimeInterval(TVGuide.span) {
                         Text(now.formatted(date: .omitted, time: .shortened).replacingOccurrences(of: " AM", with: "")
                             .replacingOccurrences(of: " PM", with: ""))
-                            .font(.system(size: 17, weight: .bold))
+                            .font(.system(size: 23, weight: .bold))
                             .foregroundStyle(Theme.onAccent)
                             .padding(.horizontal, 10)
                             .padding(.vertical, 3)
@@ -994,23 +1011,25 @@ struct TVGuideRow: View, Equatable {
             ZStack(alignment: .topLeading) {
                 if programmes.isEmpty {
                     Text("No guide information")
-                        .font(.system(size: 20))
+                        .font(.system(size: 23))
                         .foregroundStyle(Theme.muted)
                         .padding(.horizontal, 16)
                         .frame(width: timelineWidth, height: TVGuide.rowHeight, alignment: .leading)
-                        .background(RoundedRectangle(cornerRadius: 10).fill(Theme.card))
+                        .background(RoundedRectangle(cornerRadius: 12).fill(Theme.card))
                 } else if dense {
                     denseCell(programmes: programmes, height: TVGuide.rowHeight)
                 } else {
-                    ForEach(programmes, id: \.self) { p in
-                        cell(p, perSecond: perSecond, height: TVGuide.rowHeight)
-                    }
-                    // The current time, when it's in view (not once scrubbed later, 2.91).
+                    // The current time, when it's in view (not once scrubbed later, 2.91). 3.124 (Sunny): drawn behind
+                    // the programmes, so it shows in the gaps but never cuts through a title; the live programme shows
+                    // how far it has got with a bar along its bottom instead.
                     if now >= start && now <= end {
                         Rectangle()
                             .fill(Theme.accent)
                             .frame(width: 3, height: TVGuide.rowHeight)
                             .offset(x: now.timeIntervalSince(start) * perSecond - 1)
+                    }
+                    ForEach(programmes, id: \.self) { p in
+                        cell(p, perSecond: perSecond, height: TVGuide.rowHeight)
                     }
                 }
             }
@@ -1029,19 +1048,32 @@ struct TVGuideRow: View, Equatable {
     }
 
     private var tile: some View {
+        // 3.124 (Sunny): the name without the provider's "CA |" prefix or trailing "HD"; those become small tags.
+        let shown = ChannelName.split(channel.name)
         return HStack(spacing: 12) {
             TVChannelIcon(url: channel.icon, size: 56)
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 8) {
-                    Text(channel.name)
-                        .font(.system(size: 22, weight: .semibold))
-                        .lineLimit(3)
+                    Text(shown.name)
+                        .font(.system(size: 25, weight: .semibold))
+                        .lineLimit(shown.tags.isEmpty ? 3 : 2)
                         .minimumScaleFactor(0.75)
                         .foregroundStyle(playing && !focused ? Theme.accent : (focused ? Theme.bg : Theme.text))
                     // 3.103: on the game screen the quality shows as the outline round the channel, not a dot.
                     if tags == nil { ReliabilityDot(channelID: channel.id, size: 12, bare: true) }
                     if favorite {
-                        Image(systemName: "heart.fill").font(.system(size: 15)).foregroundStyle(Theme.accent)
+                        Image(systemName: "heart.fill").font(.system(size: 23)).foregroundStyle(Theme.accent)
+                    }
+                }
+                if !shown.tags.isEmpty {
+                    HStack(spacing: 6) {
+                        ForEach(shown.tags, id: \.self) { t in
+                            Text(t)
+                                .font(.system(size: 19, weight: .bold))
+                                .foregroundStyle(focused ? Theme.text : Theme.soft)
+                                .padding(.horizontal, 8).padding(.vertical, 2)
+                                .background(RoundedRectangle(cornerRadius: 6).fill(focused ? Theme.bg : Theme.raised))
+                        }
                     }
                 }
             }
@@ -1049,10 +1081,10 @@ struct TVGuideRow: View, Equatable {
         .padding(.horizontal, 10)
         .frame(width: TVGuide.channelWidth, alignment: .leading)
         .frame(maxHeight: .infinity)
-        .background(RoundedRectangle(cornerRadius: 10).fill(focused ? Theme.text : Theme.card))
+        .background(RoundedRectangle(cornerRadius: 12).fill(focused ? Theme.text : Theme.card))
 
         // What's playing: an orange outline on its channel and the show on now (2.21, like Android; no speaker icon).
-        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(playing ? Theme.accent : Color.clear, lineWidth: 3))
+        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(playing ? Theme.accent : Color.clear, lineWidth: 3))
     }
 
     /// 3.109: the game screen's feed quality (green / amber / red, like the old dots) as a bar outside the channel, left of it.
@@ -1099,23 +1131,23 @@ struct TVGuideRow: View, Equatable {
         let sub = lit ? Color(hex: 0x4A4F5C) : timing.detail
         let frac = isNow ? min(max(now.timeIntervalSince(p.start) / max(p.end.timeIntervalSince(p.start), 1), 0), 1) : 0
         ZStack(alignment: .leading) {
-            if lit { RoundedRectangle(cornerRadius: 10).fill(Theme.text) } else { GuideColour.shadedHex(colourHex, timing) }
+            if lit { RoundedRectangle(cornerRadius: 12).fill(Theme.text) } else { GuideColour.shadedHex(colourHex, timing) }
             if isNow { Rectangle().fill(Color.black.opacity(lit ? 0.07 : 0.22)).frame(width: timelineWidth * frac) }
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 12) {
                     Text("\(TVGuide.time(p.start)) – \(TVGuide.time(p.end))")
                     if isNow { Text(TVGuide.left(p.end.timeIntervalSince(now))) }
                 }
-                .font(.system(size: 16))
+                .font(.system(size: 23))
                 .foregroundStyle(sub)
                 .lineLimit(1)
                 Text(p.title)
-                    .font(.system(size: 21, weight: .bold))
+                    .font(.system(size: 23, weight: .bold))
                     .foregroundStyle(lit ? Theme.bg : timing.title)
                     .lineLimit(1)
                 if let upNext {
                     Text("Next: \(upNext.title)")
-                        .font(.system(size: 16))
+                        .font(.system(size: 23))
                         .foregroundStyle(sub)
                         .lineLimit(1)
                 }
@@ -1124,8 +1156,8 @@ struct TVGuideRow: View, Equatable {
             .frame(maxHeight: .infinity, alignment: .center)
         }
         .frame(width: timelineWidth, height: height, alignment: .leading)
-        .clipShape(RoundedRectangle(cornerRadius: 10))
-        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(lit || (playing && isNow) ? Theme.accent : timing.edge,
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(lit || (playing && isNow) ? Theme.accent : timing.edge,
                                                                  lineWidth: lit ? 4 : (playing && isNow) ? 3 : 1.5))
     }
 
@@ -1141,28 +1173,36 @@ struct TVGuideRow: View, Equatable {
         // The row you're on lights what's on at the left edge of the window (now, or later once scrubbed, 2.91).
         let at = max(now, start)
         let isAt = p.start <= at && p.end > at
-        let lit = focused && isAt
+        // 3.124 (Sunny): on the game screen only the channel turns white on the row you're on; its show keeps its
+        // colour with an orange ring, so two things don't look focused at once.
+        let ringed = focused && isAt
+        let lit = ringed && tags == nil
         let colourHex = GuideColour.fillHex(title: p.title, channel: channel, games: model.games)
         let timing: GuideColour.Timing = other && onNow ? .upcoming : GuideColour.Timing(p, now: now)
         let sub = lit ? Color(hex: 0x4A4F5C) : timing.detail
         let elapsed = min(max(now.timeIntervalSince(s) * perSecond, 0), width)
         ZStack(alignment: .leading) {
-            if lit { RoundedRectangle(cornerRadius: 10).fill(Theme.text) } else { GuideColour.shadedHex(colourHex, timing) }
+            if lit { RoundedRectangle(cornerRadius: 12).fill(Theme.text) } else { GuideColour.shadedHex(colourHex, timing) }
             // The part of the live show that's already been on is a shade darker.
             if isNow { Rectangle().fill(Color.black.opacity(lit ? 0.07 : 0.22)).frame(width: elapsed) }
+            // 3.124: how far the live show has got, as a bar along the bottom (the now line no longer crosses the title).
+            if isNow {
+                Rectangle().fill(Theme.accent).frame(width: elapsed, height: 5)
+                    .frame(maxHeight: .infinity, alignment: .bottom)
+            }
             // Times on top, then the title over up to two lines (three on the row you're on).
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 12) {
-                    Text(lit ? "\(TVGuide.time(p.start)) – \(TVGuide.time(p.end))" : other ? "\(TVGuide.time(p.start)) · not this game" : TVGuide.time(p.start))
-                    if lit {
+                    Text(ringed ? "\(TVGuide.time(p.start)) – \(TVGuide.time(p.end))" : other ? "\(TVGuide.time(p.start)) · not this game" : TVGuide.time(p.start))
+                    if ringed {
                         Text(onNow ? TVGuide.left(p.end.timeIntervalSince(now)) : p.end <= now ? "ended" : TVGuide.until(p.start.timeIntervalSince(now)))
                     }
                 }
-                .font(.system(size: 16))
+                .font(.system(size: 23))
                 .foregroundStyle(sub)
                 .lineLimit(1)
                 Text(p.title)
-                    .font(.system(size: 20, weight: focused || isNow ? .bold : .medium))
+                    .font(.system(size: 23, weight: focused || isNow ? .bold : .medium))
                     .foregroundStyle(lit ? Theme.bg : timing.title)
                     .lineLimit(2)
                     .minimumScaleFactor(0.85)
@@ -1171,9 +1211,9 @@ struct TVGuideRow: View, Equatable {
             .frame(maxHeight: .infinity, alignment: .center)
         }
         .frame(width: width, height: height, alignment: .leading)
-        .clipShape(RoundedRectangle(cornerRadius: 10))
-        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(lit || (playing && isNow) ? Theme.accent : timing.edge,
-                                                                 lineWidth: lit ? 4 : (playing && isNow) ? 3 : 1.5))
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(ringed || (playing && isNow) ? Theme.accent : timing.edge,
+                                                                 lineWidth: ringed ? 4 : (playing && isNow) ? 3 : 1.5))
         .offset(x: s.timeIntervalSince(start) * perSecond)
     }
 }

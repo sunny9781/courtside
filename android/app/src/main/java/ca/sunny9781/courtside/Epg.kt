@@ -611,8 +611,8 @@ internal fun CategoryRow(
             if (icon != null) Icon(icon, null, tint = color.copy(alpha = 0.75f), modifier = Modifier.size(14.dp))
             Label(name, size = 14.sp, weight = if (bold) FontWeight.Bold else FontWeight.SemiBold, color = color, modifier = Modifier.weight(1f))
             if (favorite) Icon(Icons.Filled.Favorite, null, tint = if (focused) Theme.bg else Theme.accent, modifier = Modifier.size(12.dp))
-            if (value != null) Label(value, size = 11.sp, color = color.copy(alpha = 0.6f))
-            if (trailing != null) Icon(trailing, null, tint = color.copy(alpha = 0.6f), modifier = Modifier.size(13.dp))
+            if (value != null) Label(value, size = 11.sp, color = color.copy(alpha = 0.8f))
+            if (trailing != null) Icon(trailing, null, tint = color.copy(alpha = 0.8f), modifier = Modifier.size(13.dp))
         }
     }
 }
@@ -719,9 +719,9 @@ private fun HitHeader(hit: EpgSearch.Hit, open: Boolean, onClick: () -> Unit) {
             Icon(if (open) Icons.Filled.ExpandMore else Icons.Filled.ChevronRight, null, tint = color, modifier = Modifier.size(15.dp))
             Column(Modifier.weight(1f)) {
                 Label(hit.category.name, size = 13.sp, weight = FontWeight.Bold, color = color)
-                if (hit.path.isNotEmpty()) Label(hit.path, size = 10.sp, color = color.copy(alpha = 0.6f))
+                if (hit.path.isNotEmpty()) Label(hit.path, size = 10.sp, color = color.copy(alpha = 0.8f))
             }
-            Label("${hit.channels.size}", size = 11.sp, color = color.copy(alpha = 0.6f))
+            Label("${hit.channels.size}", size = 11.sp, color = color.copy(alpha = 0.8f))
         }
     }
 }
@@ -737,7 +737,8 @@ internal object Guide {
     val channelWidth = 165.dp
     /** 3.103: room at the end of a game-screen row for the quality / fps / sound tags. */
     val chipsWidth = 88.dp
-    val rowHeight = 46.dp
+    /** 3.124: taller on TVs, for the bigger TV type (two title lines plus the time). */
+    val rowHeight get() = if (Device.tv) 58.dp else 46.dp
 
     /** The guide starts at the last half hour, so up to 30 minutes of what's on is behind the line. */
     fun windowStart(now: Long): Long = now - now % STEP
@@ -894,11 +895,20 @@ internal fun GuideHeader(title: String, start: Long, now: Long, scrubbed: Boolea
         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f).fillMaxHeight()) {
             val perMs = maxWidth.value / Guide.SPAN
             val day = Guide.dayIfNotToday(start, now)
+            // 3.124 (Sunny): labels never run into each other or the "now" pill: on a narrow guide only every other
+            // half hour is labelled, and a label the pill would touch is left out.
+            val labelW = 46f
+            val every = if (Guide.STEP * perMs < labelW + 6f) 2 else 1
+            val nowX = (now - start) * perMs
+            val showNow = now >= start && now <= start + Guide.SPAN
             for (i in 0 until 5) {
                 val t = start + i * Guide.STEP
+                val x = i * Guide.STEP * perMs
+                if (i % every != 0) continue
+                if (showNow && x < nowX + 22f + 6f && x + labelW > nowX - 14f - 6f) continue
                 Label(if (i == 0 && day.isNotEmpty()) "$day ${clockTime(t)}" else clockTime(t), size = 10.sp, color = Theme.muted,
                     weight = if (i == 0 && day.isNotEmpty()) FontWeight.Bold else FontWeight.Normal,
-                    modifier = Modifier.offset(x = (i * Guide.STEP * perMs).dp))
+                    modifier = Modifier.offset(x = x.dp))
             }
             if (now >= start && now <= start + Guide.SPAN) {
                 Box(Modifier.offset(x = ((now - start) * perMs).dp - 14.dp)
@@ -960,16 +970,21 @@ internal fun GuideRow(model: AppModel, channel: Channel, playing: Boolean, start
                 .then(if (playing) Modifier.border(2.dp, Theme.accent, shape) else Modifier)
                 .padding(horizontal = 5.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 ChannelIcon(channel.icon, 30.dp)
+                // 3.124 (Sunny): the name without the provider's "CA |" prefix or trailing "HD"; those become small tags.
+                val (shownName, nameTags) = ChannelName.split(channel.name)
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                        if (tags != null) Label(channel.name, size = 12.sp, weight = FontWeight.SemiBold, color = color,
+                        if (tags != null) Label(shownName, size = 12.sp, weight = FontWeight.SemiBold, color = color,
                             scroll = focused, modifier = Modifier.weight(1f, fill = false))
-                        else Label(channel.name, size = 13.sp, weight = FontWeight.SemiBold, color = color, maxLines = 3,
+                        else Label(shownName, size = 13.sp, weight = FontWeight.SemiBold, color = color, maxLines = if (nameTags.isEmpty()) 3 else 2,
                             modifier = Modifier.weight(1f, fill = false))
                         // 3.103: on the game screen the quality is the outline round the channel, not a dot.
                         if (tags == null) ReliabilityDot(channel.id, bare = true)
                         if (model.isFavoriteChannel(channel.id))
                             Icon(Icons.Filled.Favorite, null, tint = if (focused) Theme.bg else Theme.accent, modifier = Modifier.size(8.dp))
+                    }
+                    if (nameTags.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                        nameTags.forEach { Badge(it, fill = if (focused) Theme.bg else Theme.raised, color = if (focused) Theme.text else Theme.soft) }
                     }
                 }
             }
@@ -992,20 +1007,20 @@ internal fun GuideRow(model: AppModel, channel: Channel, playing: Boolean, start
                     val baseFill = when {
                         lit -> Theme.text
                         isNow -> sport
-                        ended -> Guide.greyscale(sport)
+                        ended -> androidx.compose.ui.graphics.lerp(Theme.card, Guide.greyscale(sport), 0.45f)
                         else -> androidx.compose.ui.graphics.lerp(Theme.card, sport, 0.32f)
                     }
                     val fill = if (Theme.backdropActive && !lit) baseFill.copy(alpha = 0.56f) else baseFill
                     val sub = when {
                         lit -> androidx.compose.ui.graphics.Color(0xFF4A4F5C)
-                        isNow -> androidx.compose.ui.graphics.Color.White.copy(alpha = 0.85f)
+                        isNow -> androidx.compose.ui.graphics.Color.White
                         ended -> Theme.muted
                         else -> Theme.muted.copy(alpha = 0.8f)
                     }
                     val titleColor = when {
                         lit -> Theme.bg
                         isNow -> androidx.compose.ui.graphics.Color.White
-                        ended -> Theme.soft.copy(alpha = 0.7f)
+                        ended -> Theme.soft
                         else -> Theme.soft.copy(alpha = 0.75f)
                     }
                     val edge = when {
@@ -1018,6 +1033,9 @@ internal fun GuideRow(model: AppModel, channel: Channel, playing: Boolean, start
                         if (isNow)
                             Box(Modifier.fillMaxWidth(frac).fillMaxHeight()
                                 .background(androidx.compose.ui.graphics.Color.Black.copy(alpha = if (lit) 0.07f else 0.22f)))
+                        // 3.124: how far the live show has got, as a bar along its bottom.
+                        if (isNow)
+                            Box(Modifier.align(Alignment.BottomStart).fillMaxWidth(frac).height(3.dp).background(Theme.accent))
                         Column(Modifier.fillMaxHeight().padding(horizontal = 8.dp), verticalArrangement = Arrangement.Center) {
                             Label("${clockTime(p.start)} – ${clockTime(p.end)}" + if (isNow) "   ${Guide.left(p.end - now)}" else "",
                                 size = 8.sp, color = sub)
@@ -1029,6 +1047,8 @@ internal fun GuideRow(model: AppModel, channel: Channel, playing: Boolean, start
                 // Everything laid out, moved along by the scrub (only a translation per frame: no new layout).
                 Box(Modifier.wrapContentWidth(Alignment.Start, unbounded = true).requiredWidth(timelineWidth * (span.toFloat() / Guide.SPAN))
                     .fillMaxHeight().then(if (slideMs != null) Modifier.graphicsLayer { translationX = -(slideMs() * perMs).dp.toPx() } else Modifier)) {
+                if (now in start..end)
+                    Box(Modifier.offset(x = ((now - start) * perMs).dp - 1.dp).width(2.dp).fillMaxHeight().background(Theme.accent))
                 programmes.forEachIndexed { idx, p ->
                     val s = maxOf(p.start, start)
                     val e = minOf(p.end, end)
@@ -1036,7 +1056,10 @@ internal fun GuideRow(model: AppModel, channel: Channel, playing: Boolean, start
                     val other = others?.get(idx) == true
                     val isNow = p.start <= now && p.end > now && !other
                     val ended = p.end <= now
-                    val lit = focused && p.start <= at && p.end > at
+                    // 3.124 (Sunny): on the game screen only the channel turns white on the row you're on; its show
+                    // keeps its colour with an orange ring, so two things don't look focused at once.
+                    val ringed = focused && p.start <= at && p.end > at
+                    val lit = ringed && tags == null
                     val elapsed = ((now - s) * perMs).coerceIn(0f, width)
                     // 3.41 (Sunny): what's on now pops out (full colour, a light edge, bright title); what is still to
                     // come is dulled toward the card colour. 3.42: what has ended stays a full block, in greyscale
@@ -1045,26 +1068,26 @@ internal fun GuideRow(model: AppModel, channel: Channel, playing: Boolean, start
                     val baseFill = when {
                         lit -> Theme.text
                         isNow -> sport
-                        ended -> Guide.greyscale(sport)
+                        ended -> androidx.compose.ui.graphics.lerp(Theme.card, Guide.greyscale(sport), 0.45f)
                         else -> androidx.compose.ui.graphics.lerp(Theme.card, sport, 0.32f)
                     }
                     // 3.72: keep EPG cells semi-transparent over live video in backdrop browse mode.
                     val fill = if (Theme.backdropActive && !lit) baseFill.copy(alpha = 0.56f) else baseFill
                     val sub = when {
                         lit -> androidx.compose.ui.graphics.Color(0xFF4A4F5C)
-                        isNow -> androidx.compose.ui.graphics.Color.White.copy(alpha = 0.85f)
+                        isNow -> androidx.compose.ui.graphics.Color.White
                         ended -> Theme.muted
                         else -> Theme.muted.copy(alpha = 0.8f)
                     }
                     val titleColor = when {
                         lit -> Theme.bg
                         isNow -> androidx.compose.ui.graphics.Color.White
-                        ended -> Theme.soft.copy(alpha = 0.7f)
+                        ended -> Theme.soft
                         else -> Theme.soft.copy(alpha = 0.75f)
                     }
                     // What's playing: an orange outline (the colour of the time line) around its channel and show.
                     val edge = when {
-                        lit || (playing && isNow) -> Modifier.border(2.dp, Theme.accent, shape)
+                        ringed || (playing && isNow) -> Modifier.border(2.dp, Theme.accent, shape)
                         isNow -> Modifier.border(1.dp, androidx.compose.ui.graphics.Color.White.copy(alpha = 0.45f), shape)
                         else -> Modifier
                     }
@@ -1074,8 +1097,12 @@ internal fun GuideRow(model: AppModel, channel: Channel, playing: Boolean, start
                         if (isNow)
                             Box(Modifier.width(elapsed.dp).fillMaxHeight()
                                 .background(androidx.compose.ui.graphics.Color.Black.copy(alpha = if (lit) 0.07f else 0.22f)))
+                        // 3.124 (Sunny): how far the live show has got, as a bar along its bottom; the now line is drawn
+                        // behind the programmes, so it no longer cuts through a title.
+                        if (isNow)
+                            Box(Modifier.align(Alignment.BottomStart).width(elapsed.dp).height(3.dp).background(Theme.accent))
                         Column(Modifier.fillMaxHeight().padding(horizontal = 6.dp), verticalArrangement = Arrangement.Center) {
-                            Label(if (lit) "${clockTime(p.start)} – ${clockTime(p.end)}   ${if (p.start <= now && p.end > now) Guide.left(p.end - now) else if (ended) "ended" else Guide.until(p.start - now)}"
+                            Label(if (ringed) "${clockTime(p.start)} – ${clockTime(p.end)}   ${if (p.start <= now && p.end > now) Guide.left(p.end - now) else if (ended) "ended" else Guide.until(p.start - now)}"
                                   else if (other) "${clockTime(p.start)} · not this game" else clockTime(p.start),
                                 size = 8.sp, color = sub)
                             Label(p.title, size = 10.sp, weight = if (lit || isNow) FontWeight.Bold else FontWeight.Medium,
@@ -1083,8 +1110,6 @@ internal fun GuideRow(model: AppModel, channel: Channel, playing: Boolean, start
                         }
                     }
                 }
-                if (now in start..end)
-                    Box(Modifier.offset(x = ((now - start) * perMs).dp - 1.dp).width(2.dp).fillMaxHeight().background(Theme.accent))
                 }
                 }
             }

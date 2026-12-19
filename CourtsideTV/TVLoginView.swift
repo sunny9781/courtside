@@ -53,7 +53,7 @@ struct TVLoginView: View {
                 .font(.system(size: 64, weight: .bold))
                 .foregroundStyle(Theme.text)
             Text(intro)
-                .font(.system(size: 26))
+                .font(.system(size: 29))
                 .foregroundStyle(Theme.muted)
 
             // Edit keeps the account's type, so the choice is only offered when signing in or adding.
@@ -72,7 +72,7 @@ struct TVLoginView: View {
                         .keyboardType(.URL)
                     TextField("MAC address, like 00:1A:79:AB:CD:EF", text: $mac)
                     Text("The portal and MAC address your provider gave you for a MAG box. Most portals allow one stream at a time.")
-                        .font(.system(size: 22))
+                        .font(.system(size: 25))
                         .foregroundStyle(Theme.muted)
                 } else if m3u {
                     TextField("Playlist address (M3U)", text: $playlist)
@@ -80,7 +80,7 @@ struct TVLoginView: View {
                     TextField("Guide address (XMLTV, optional)", text: $guide)
                         .keyboardType(.URL)
                     Text("Leave the guide empty to use the one the playlist names, if any.")
-                        .font(.system(size: 22))
+                        .font(.system(size: 25))
                         .foregroundStyle(Theme.muted)
                 } else {
                     TextField("Server, for example http://example.com:8080", text: $server)
@@ -95,7 +95,7 @@ struct TVLoginView: View {
 
             if let error {
                 Text(error)
-                    .font(.system(size: 24))
+                    .font(.system(size: 29))
                     .foregroundStyle(Theme.danger)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: 900)

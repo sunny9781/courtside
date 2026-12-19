@@ -84,7 +84,7 @@ struct TVGameView: View {
                     .focusSection()
             } else {
                 Text("This game is no longer on today's schedule.")
-                    .font(.system(size: 28))
+                    .font(.system(size: 29))
                     .foregroundStyle(Theme.muted)
                 Spacer()
             }
@@ -146,12 +146,12 @@ struct TVGameView: View {
                     Button { selected = item.name } label: {
                         HStack {
                             Text(item.name)
-                                .font(.system(size: 26, weight: .semibold))
+                                .font(.system(size: 29, weight: .semibold))
                                 .lineLimit(1)
                             Spacer(minLength: 8)
                             Text("\(item.streams.count)")
-                                .font(.system(size: 21))
-                                .opacity(0.6)
+                                .font(.system(size: 23))
+                                .opacity(0.8)
                         }
                     }
                     .buttonStyle(TVRowButtonStyle(selected: selected == item.name))
@@ -187,10 +187,10 @@ struct TVGameView: View {
                         if list.isEmpty {
                             VStack(alignment: .leading, spacing: 20) {
                                 Text(model.channels.isEmpty ? "Channels are still loading…" : "No streams found for this game yet.")
-                                    .font(.system(size: 26))
+                                    .font(.system(size: 29))
                                     .foregroundStyle(Theme.muted)
                                 Button("Back to the games") { if !nav.homePath.isEmpty { nav.homePath.removeLast() } }
-                                    .font(.system(size: 22, weight: .semibold))
+                                    .font(.system(size: 25, weight: .semibold))
                                     .buttonStyle(TVPillButtonStyle())
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -199,7 +199,7 @@ struct TVGameView: View {
                         ForEach(shown, id: \.name) { group in
                             if selected == "All" && !group.streams.isEmpty {
                                 Text(group.name.uppercased())
-                                    .font(.system(size: 19, weight: .bold))
+                                    .font(.system(size: 23, weight: .bold))
                                     .foregroundStyle(Theme.muted)
                                     .frame(maxWidth: .infinity, alignment: .leading)
                                     .padding(.leading, 12)

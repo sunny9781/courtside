@@ -2,6 +2,33 @@
 
 Read this at the start of a session. Keep it short and current.
 
+## 3.124 UI polish from the UI review (all apps, Sunny 2026-12-18)
+- Review page: https://claude.ai/artifact/NgRix9pjJniPQ6S1VvAE5i. Sunny OK'd findings 1–8 and 10 (5 as a setting), plus
+  cards by start time and greyscale finished games; NOT 9 (phone filters stay at the bottom for thumb reach).
+- Colours: `Theme.border` 0x4A4270, picked fill 50%/40%, `Theme.trailing` 0x9CA2BA; ended guide blocks = grey mixed 45%
+  into the card (`GuideColour.Timing.strength`, Android `lerp(card, grey, 0.45)`), title soft / detail muted; faded
+  text (0.55/0.6 opacity) raised to 0.8.
+- Ordering: `sortedGames` (Swift) / `GameProgress.order` (Kotlin) = start time, then live progress.
+- Finished cards: `Game.won/greyed/nameColor(side)` (Palette.swift) and `won/greyed/nameColor` (Components.kt); logos
+  greyscale via `.grayscale(1)` / Android `Logo(grey=)` saturation blend. 4K badge grey on finished cards.
+- Setting `redGreenScores` (default true): Apple `Prefs.redGreenScores` read in `scoreColor`; Android
+  `Settings.redGreenScores` mirrored into `Theme.redGreenScores`. In the Scores group / TV Filters panel.
+- Guide: now line drawn behind programmes (TV `TVGuideRow`, Android `GuideRow`, iOS `IOSGuideStrip`, Mac `GuideView`
+  `.background` + `GameDetailView`); live cell gets a 3–5 pt accent bar at its bottom. Ruler hides labels the now pill
+  touches and labels only every other half hour when narrow (`TVGuideHeader`, Android `GuideHeader`, iOS game header).
+- TV type: Apple TV `.system(size:)` remapped in CourtsideTV (≤21→23, 22–23→25, 24–28→29, 29–32→34); Android TV
+  `tvType()` inside `Label` (phones unaffected); `Guide.rowHeight` 58 dp on TV. Corners in CourtsideTV: 10–13→12,
+  14–24→20.
+- TV rail: solid when open + 60% black veil (Apple `TVRail` background, Android box in Screens.kt). Closed rail says
+  "1 of 2" and "Update".
+- TV Settings: `TVSwitch` / `TvSwitch` for on/off rows, headings left-aligned grey, right padding 80 pt / 40 dp.
+- Phones: game feeds are `PhoneFeedCard` / `IOSFeedCard` (iPad/tablets keep the timeline). `ChannelName.split`
+  (display only) strips "CA |" / "4K |" prefixes and trailing HD/UHD/FHD into tags (TV tiles, Android guide rows, phone cards).
+- Game screen rows: only the channel turns white on the focused row; its show keeps colour with an orange ring.
+- Clutch banner: raised panel colour + orange-to-pink edge, TV text ≥ 24 pt, iPhone close 44 pt. Apple TV Filter
+  field is dark until focused. Times use a plain space before AM/PM.
+- Not device-tested.
+
 ## 3.123 Back after a Clutch Alert swap (all apps, Sunny 2026-12-18)
 `watchClutch` remembers the game (`swapGame`); `closePlayer` then opens that game's feed screen (Apple: `.clutchBackToGame` notification handled in MainView / CourtsideTVApp / CourtsideiOSApp; Android: `openSwapGameOnBack`). Cleared if you play a different game first. The older 3.98 rule (Back while the banner is still showing) is unchanged. Not device-tested.
 
