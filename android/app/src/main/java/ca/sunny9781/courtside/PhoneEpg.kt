@@ -121,7 +121,7 @@ private fun title(model: AppModel, id: String): String {
 /** The channels of a category, or of every category in a group, favourites first. */
 private fun channelsOf(model: AppModel, id: String): List<Channel> {
     val cats = CategoryGrouping.find(id, model.categoryTree)?.categories ?: model.categories.filter { it.id == id }
-    return model.favoritesFirst(cats.flatMap { model.channelsByCategory[it.id] ?: emptyList() }.distinctBy { it.id })
+    return cats.flatMap { model.channelsByCategory[it.id] ?: emptyList() }.distinctBy { it.id }
 }
 
 private fun count(model: AppModel, cats: List<ChannelCategory>) = cats.sumOf { model.channelsByCategory[it.id]?.size ?: 0 }

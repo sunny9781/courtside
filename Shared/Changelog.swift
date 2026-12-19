@@ -75,6 +75,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.126", date: "2026-12-19", time: "09:10", title: "Favourites stay in place", changes: [
+            Change(text: "Favouriting a channel in Live TV keeps it in its folder, in the same place, with a heart, and also adds it to Favourites.", apps: everywhere),
+        ]),
         Release(version: "3.125", date: "2026-12-19", time: "00:00", title: "Live TV filter box fix", changes: [
             Change(text: "Apple TV: the Filter box on Live TV no longer shows a double white highlight when you scroll to it.", apps: [.tv]),
             Change(text: "Live TV: scrolling through channels now lights only the channel; the current show gets an orange outline instead of turning white too.", apps: tvAndroid),

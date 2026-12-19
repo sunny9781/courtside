@@ -105,7 +105,7 @@ struct TVLiveView: View {
     private var channels: [Channel] {
         guard let selected else { return [] }
         if selected.id == Self.favoritesID { return model.favoriteChannelList }
-        return model.favoritesFirst(selected.categories.flatMap { model.channelsByCategory[$0.id] ?? [] })
+        return selected.categories.flatMap { model.channelsByCategory[$0.id] ?? [] }
     }
 
     /// Favourite categories and groups, shown first at the top of the list (a group shows all its channels).
