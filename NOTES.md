@@ -1194,3 +1194,16 @@ Sports IPTV app for Xtream Codes providers. Repo `sunny9781/courtside` (public).
 
 ## 3.138 Quality badges on film/show pages (Android)
 `VodDetails.badges` (Vod.kt `streamBadges`) reads `info.video` / `info.audio` / `info.bitrate` from get_vod_info (and the first episode's `info` for shows) and `VodDetail` (VodScreens.kt) draws them with `Badge` under the genre line. Only what the server sends; empty when it sends nothing (many providers do). The player's own chips (3.6, `mediaInfo`) still show what is really playing. Apple apps not done yet. Not device-tested.
+
+## 3.139 Android TV home screen row (Sunny 2026-12-19)
+- `HomeChannel.kt` (Android): androidx.tvprovider preview channel "Live games" on Android TV / Google TV (not phones). Same
+  picking rules as the Apple TV Top Shelf (3.51): favourite sports' games first (live then upcoming, max 10), then each other
+  sport with live games (max 6 each, 4 sports in all), two-team leagues only, hidden sports/leagues out; nothing live: one card
+  per sport. One flat row (Android has no sections). Card = home team logo (ESPN combiner, 400 px), else league logo, else banner.
+- Hide scores: scores are already dropped by `ScoreGate` as ESPN is read (the background worker sets `ScoreGate.hidden` first).
+  ESPN blocked: `Espn.scheduleDetailed` falls back to NBA/NHL/MLB official lists; a league that failed outright shows nothing.
+- Tapping a card: `courtside://game/<id>` or `courtside://sport/<SPORT>` -> `MainActivity.openLink` -> `AppModel.openLink`
+  (opens the game screen; Premium GAME_FEEDS gate still applies). MainActivity is now `singleTask` so a card reuses the running app.
+- Refresh: after each score download in the app (at most every 2 min, only if the cards changed) and `HomeChannelWorker`
+  every 30 min while closed. A brand-new row makes the TV ask once to show it (`requestChannelBrowsable`, app only, never background).
+- No WatchNext entry (that row is for things partway watched). Not device-tested: launchers differ (Google TV vs Android TV).
