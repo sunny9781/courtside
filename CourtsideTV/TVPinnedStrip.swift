@@ -106,8 +106,10 @@ struct TVNowPlayingBar: View {
                 }
                 Spacer(minLength: 0)
                 // The EPG refresh at the right end (the closed rail only has room for "EPG…").
-                if let epg = tvEPGStatus(model), epg.busy {
-                    Text(epg.text).font(.system(size: 23)).foregroundStyle(Theme.muted).lineLimit(1).fixedSize()
+                GuideLoadWatcher(load: model.guideLoad) {
+                    if let epg = tvEPGStatus(model), epg.busy {
+                        Text(epg.text).font(.system(size: 23)).foregroundStyle(Theme.muted).lineLimit(1).fixedSize()
+                    }
                 }
             }
             .padding(.horizontal, TVLayout.margin + 8)

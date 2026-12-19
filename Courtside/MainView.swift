@@ -448,10 +448,12 @@ struct EPGProgress: View {
     @EnvironmentObject var model: AppModel
 
     var body: some View {
-        Text(model.refreshState?.label ?? "Refreshing EPG…")
-            .font(.system(size: 12, weight: .medium))
-            .foregroundStyle(Theme.muted)
-            .padding(.horizontal, 12)
+        GuideLoadWatcher(load: model.guideLoad) {
+            Text(model.refreshState?.label ?? "Refreshing EPG…")
+                .font(.system(size: 12, weight: .medium))
+                .foregroundStyle(Theme.muted)
+                .padding(.horizontal, 12)
+        }
     }
 }
 

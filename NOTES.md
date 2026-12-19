@@ -3,6 +3,12 @@
 Look things up here by searching for the feature you touch (it is long; don't read it all). Keep sections current.
 Workflow since 2026-12-19: checks run on every branch push; merge with `scripts/merge-main.sh` (see docs/DECISIONS.md).
 
+## 3.132 Guide download progress apart from the model (Apple, Sunny 2026-12-19)
+- `GuideLoad` (Shared/RefreshBar.swift) holds the download's fraction and megabytes; `AppModel.guideProgress` /
+  `guideMegabytes` forward to it without publishing on the model. Views that show the label or bar wrap it in
+  `GuideLoadWatcher(load: model.guideLoad)` (RefreshStrip, Mac EPGProgress, Apple TV pinned strip). First step of moving
+  AppModel to @Observable (the full move is still open, see the 3.128 back-end review).
+
 ## 3.131 Matcher lookup tables built once (all apps, Sunny 2026-12-19)
 - `Matcher.tables(_:)` / `Matcher.tables()` build the never-live filter, word, call-sign, id and guide-id lookups once per
   channel list (in `applyFilters`, kept as `matchTables`) and `matchAll` takes them (`tables:` Swift, `prepared` Kotlin).

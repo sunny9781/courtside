@@ -733,8 +733,17 @@ final class AppModel: ObservableObject {
     @Published var downloadingChannels = false
     /// The guide is downloading: how far along (0...1, nil when the provider doesn't say the size) and megabytes so far.
     @Published var guideDownloading = false
-    @Published var guideProgress: Double?
-    @Published var guideMegabytes = 0
+    /// 3.132: how far a guide download has got lives in its own small object (`guideLoad`), so each new megabyte only
+    /// redraws the progress line and label (they watch it), not every view that watches the model.
+    let guideLoad = GuideLoad()
+    var guideProgress: Double? {
+        get { guideLoad.fraction }
+        set { guideLoad.fraction = newValue }
+    }
+    var guideMegabytes: Int {
+        get { guideLoad.megabytes }
+        set { guideLoad.megabytes = newValue }
+    }
     /// The download is done and the file is being read (no provider connection in use): "Reading EPG…", not 100%.
     @Published var guideReading = false
     /// A refresh waits for the stream to stop, so only one connection to the provider is ever in use.

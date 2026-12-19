@@ -75,6 +75,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.132", date: "2026-12-19", time: "12:00", title: "Smoother while the guide downloads", changes: [
+            Change(text: "While the guide downloads, only the progress line and its label update as it comes in; the rest of the screen no longer redraws with every megabyte, so browsing and playback stay smooth.", apps: [.mac, .tv, .ios]),
+        ]),
         Release(version: "3.131", date: "2026-12-19", time: "11:30", title: "Quicker stream matching", changes: [
             Change(text: "Matching streams to games is quicker: the channel lookups are built once when the channel list changes, not every time scores or the guide update.", apps: everywhere),
         ]),
