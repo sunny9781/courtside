@@ -1,6 +1,7 @@
 # Courtside: project notes
 
-Read this at the start of a session. Keep it short and current.
+Look things up here by searching for the feature you touch (it is long; don't read it all). Keep sections current.
+Workflow since 2026-12-19: checks run on every branch push; merge with `scripts/merge-main.sh` (see docs/DECISIONS.md).
 
 ## 3.123 Back after a Clutch Alert swap (all apps, Sunny 2026-12-18)
 `watchClutch` remembers the game (`swapGame`); `closePlayer` then opens that game's feed screen (Apple: `.clutchBackToGame` notification handled in MainView / CourtsideTVApp / CourtsideiOSApp; Android: `openSwapGameOnBack`). Cleared if you play a different game first. The older 3.98 rule (Back while the banner is still showing) is unchanged. Not device-tested.

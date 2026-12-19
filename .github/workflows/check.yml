@@ -1,10 +1,14 @@
 name: Check
 
-# Compiles the Apple apps without publishing anything. Started by hand (it uses GitHub's Mac minutes).
+# Compiles the Apple apps without publishing anything. Runs by itself on every push to a branch other than main
+# (3.124 workflow: nobody has to remember to start it; Android-only and docs-only pushes skip it), or by hand:
 #   gh workflow run check.yml --ref <branch>                 # all three apps
 #   gh workflow run check.yml --ref <branch> -f apps=tv      # only the Apple TV app
 # Pick "all" whenever Shared/ or more than one app changed.
 on:
+  push:
+    branches-ignore: [main]
+    paths-ignore: ["android/**", "**.md", "store/**", "shortcuts/**", ".github/workflows/android.yml"]
   workflow_dispatch:
     inputs:
       apps:
@@ -104,3 +108,32 @@ jobs:
           echo "4K/HD pairs: $(wc -l < /tmp/fourk.txt) match Android."
           # The Swift copy of Matcher.tokens in main.swift must stay the same as Matcher.swift's.
           grep -qF 'let cleaned = String(text.lowercased().map { ($0.isLetter || $0.isNumber) ? $0 : " " })' Shared/Matcher.swift
+
+  # Quick rules that used to live only in prose (CLAUDE.md). Runs on every push to a branch and takes seconds.
+  guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: House rules
+        run: |
+          # GEMINI.md must stay an exact copy of AGENTS.md.
+          cmp AGENTS.md GEMINI.md || { echo "::error::GEMINI.md must be an exact copy of AGENTS.md (cp AGENTS.md GEMINI.md)"; exit 1; }
+          # No signing keys in the repo.
+          if git ls-files | grep -Ei '\.(jks|keystore|p12)$'; then echo "::error::A signing key is committed"; exit 1; fi
+          # The Changelog must still parse (a typo there once broke the Mac build).
+          python3 -I android/changelog.py Shared/Changelog.swift > /dev/null
+          # The newest version must be higher than main's when this branch adds an entry, and used once.
+          git fetch -q origin main
+          base=$(git merge-base HEAD origin/main || true)
+          if [ -n "$base" ] && git diff --quiet "$base" HEAD -- Shared/Changelog.swift; then
+            echo "This branch adds no Changelog entry, so no version check."; exit 0
+          fi
+          new=$(grep -o 'Release(version: "[0-9.]*"' Shared/Changelog.swift | head -1 | grep -o '[0-9][0-9.]*')
+          old=$(git show origin/main:Shared/Changelog.swift | grep -o 'Release(version: "[0-9.]*"' | head -1 | grep -o '[0-9][0-9.]*')
+          echo "Newest version here: $new, on main: $old"
+          [ "$(printf '%s\n%s\n' "$old" "$new" | sort -V | tail -1)" = "$new" ] && [ "$new" != "$old" ] \
+            || { echo "::error::Version $new is not above main's $old. Run scripts/merge-main.sh"; exit 1; }
+          [ "$(grep -c "Release(version: \"$new\"" Shared/Changelog.swift)" -le 1 ] || { echo "::error::Version $new is used twice"; exit 1; }

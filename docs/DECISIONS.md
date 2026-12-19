@@ -208,8 +208,13 @@ Details and code pointers are in `NOTES.md`.
   folder kept its own ~6.4 GB copy of VLCKit/FFmpegKit/KSPlayer. Keep it when cleaning build caches.
 - **Clean local build caches** (`build-tv`, `build-mac`, `build-ios`) after local `xcodebuild` checks, and save the latest
   TipoffTV `.aab` into `shortcuts/` (replacing the previous version) after Android releases, using `scripts/fetch-aab.sh` on the Mac.
-- **Keep handoff docs in sync:** `AGENTS.md`, `GEMINI.md` (identical copy), `CLAUDE.md`, `NOTES.md`, `docs/DECISIONS.md`,
-  and `docs/CHANGELOG.md`.
+- **Checks run by themselves; merge with `scripts/merge-main.sh` (2026-12-19).** Reason: the Apple/Android checks used to
+  be started by hand and were skipped (3.33 broke Android on main); parallel threads kept taking the same version number.
+  Every non-main push runs `check.yml` (+ `android.yml` for `android/`); `merge-main.sh` merges main and renumbers the
+  Changelog entry. Branch protection on main is deliberately NOT on: threads merge `--no-ff` straight to main and it would
+  stop them. For visible changes the report says whether the screen was looked at (demo mode) or is "not device-tested".
+- **Keep handoff docs in sync:** `AGENTS.md`, `GEMINI.md` (identical copy), `CLAUDE.md`, `NOTES.md`, `docs/DECISIONS.md`.
+  `docs/CHANGELOG.md` is history only now (no new line per release; `Changelog.swift` is the source).
 - **Build features on Android first, then port to Apple apps in one batch.** Reason: saves time and credits.
 - **Local Apple builds: one app at a time, never parallel, with `scripts/build-guard.sh`** (2026-12-17). Reason: Mac +
   Apple TV + iPhone built together pushed the project to ~129 GB and froze the MacBook Air. Supersedes the 2026-12-16

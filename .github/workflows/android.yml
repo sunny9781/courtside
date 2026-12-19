@@ -6,10 +6,9 @@ name: Android TV app
 #   installed apps check for updates.
 # - TipoffTV (play flavor, Google Play): a signed app bundle (.aab), kept as this run's download ("artifact") for
 #   uploading in Play Console by hand. Never put on the public releases.
-# Other branches: run it by hand with "publish" off to just check that both build.
+# Other branches: also built on every push that touches android/ (nothing published), or by hand with "publish" off.
 on:
   push:
-    branches: [main]
     paths: ["android/**", ".github/workflows/android.yml"]
   workflow_dispatch:
     inputs:
@@ -30,7 +29,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      PUBLISH: ${{ github.event_name == 'push' || inputs.publish }}
+      PUBLISH: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/main') || inputs.publish }}
     steps:
       - uses: actions/checkout@v4
 
