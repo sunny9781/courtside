@@ -1569,9 +1569,8 @@ fun GameScreen(model: AppModel, gameId: String) {
         now = System.currentTimeMillis()
         while (true) { delay(60_000 - System.currentTimeMillis() % 60_000 + 50); now = System.currentTimeMillis() }
     }
-    var shift by remember(gameId) { mutableIntStateOf(0) }
     val baseStart = Guide.gameWindowStart(game, now)
-    val guideStart = baseStart + shift * Guide.STEP
+    val guideStart = baseStart
     val isGame = rememberGameMarks(model, game, all, baseStart)
 
     fun select(m: StreamMatch) {
@@ -1602,25 +1601,14 @@ fun GameScreen(model: AppModel, gameId: String) {
         }
         // 3.97 (Sunny): the channels in that category as a mini Live TV guide: each stream's programmes by time from the
         // half hour before tip-off (the game in its sport colour, other shows dulled), its quality tags under its name.
-        // Right moves the guide on half an hour at a time, Left moves it back (then on to the categories).
+        // 3.120: no time scrubbing on the TV game screen; only up/down through categories and channels.
         Box(Modifier.weight(1f).fillMaxHeight()) { BehindPlayerBar(model) {
         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().clipToBounds()) {
         val timelineWidth = (maxWidth - Guide.channelWidth - endWidth - 16.dp).coerceAtLeast(1.dp)
         Column(Modifier.fillMaxSize().padding(top = 11.dp)) {
-        GuideHeader(game.start?.let { "Tip-off ${clockTime(it)}" } ?: "", guideStart, now, scrubbed = shift > 0, tipOff = game.start,
+        GuideHeader(game.start?.let { "Tip-off ${clockTime(it)}" } ?: "", guideStart, now, scrubbed = false, tipOff = game.start,
             trailing = endWidth + 4.dp, leading = 4.dp, columns = nerds)
-        LazyColumn(Modifier.weight(1f).fillMaxWidth().enterAt { rows[lastRow ?: "s:$previewId"] }.onPreviewKeyEvent { e ->
-            if (e.type != androidx.compose.ui.input.key.KeyEventType.KeyDown) return@onPreviewKeyEvent false
-            when (e.key.nativeKeyCode) {
-                android.view.KeyEvent.KEYCODE_DPAD_RIGHT -> {
-                    val most = ((Guide.latestStart(model, lineup, now) - baseStart) / Guide.STEP).toInt().coerceAtMost(12)
-                    if (shift < most) shift++
-                    true
-                }
-                android.view.KeyEvent.KEYCODE_DPAD_LEFT -> if (shift > 0) { shift--; true } else false
-                else -> false
-            }
-        }, verticalArrangement = Arrangement.spacedBy(3.dp), contentPadding = PaddingValues(top = 3.dp, bottom = 6.dp + barInset(model))) {
+        LazyColumn(Modifier.weight(1f).fillMaxWidth().enterAt { rows[lastRow ?: "s:$previewId"] }, verticalArrangement = Arrangement.spacedBy(3.dp), contentPadding = PaddingValues(top = 3.dp, bottom = 6.dp + barInset(model))) {
             if (current.isEmpty()) item(key = "none") {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(10.dp)) {
                     Label(if (model.channels.isEmpty()) "Channels are still loading…" else "No streams found for this game yet.",
