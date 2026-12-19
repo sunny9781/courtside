@@ -199,7 +199,7 @@ struct IOSEPGView: View {
         } else {
             cats = model.categories.filter { $0.id == id }
         }
-        return model.favoritesFirst(cats.flatMap { model.channelsByCategory[$0.id] ?? [] })
+        return cats.flatMap { model.channelsByCategory[$0.id] ?? [] }
     }
 
     private func count(_ categories: [ChannelCategory]) -> Int {

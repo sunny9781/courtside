@@ -142,7 +142,7 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
     }
     val channels = remember(selected?.id, model.channelsByCategory, favList) {
         if (selected?.id == FAVORITES) favList
-        else model.favoritesFirst((selected?.categories ?: emptyList()).flatMap { model.channelsByCategory[it.id] ?: emptyList() }.distinctBy { it.id })
+        else (selected?.categories ?: emptyList()).flatMap { model.channelsByCategory[it.id] ?: emptyList() }.distinctBy { it.id }
     }
     LaunchedEffect(selected?.id, searching) { shift = 0 }
     // 3.63: channels in this category with nothing on now get their next programmes from the provider.

@@ -126,7 +126,7 @@ Details and code pointers are in `NOTES.md`.
 - **Timeline guide** (option C mock-up): cells coloured by sport, orange now line, live programmes stand out,
   ended/upcoming dimmed (ended in grey on Android) (3.41/3.42). Inspired by the UHF app on Apple TV.
 - **No what's-playing panel;** the bottom now-playing bar shows it.
-- **Favourites first, hide by hold;** Settings › Hidden lists everything hidden.
+- **Favourite channels stay in their folder (with a heart) and are also in Favourites (3.126);** favourite folders still come first. Hide by hold; Settings › Hidden lists everything hidden.
 - **Folders for any provider:** own countries (USA, UK, Canada, Australia, NZ, Ireland, Caribbean) at the top level,
   others under Country › Foreign; Sports has 4K, PPV, International, leagues. Swift and Android must place every
   category identically (CI-checked).
