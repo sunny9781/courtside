@@ -368,7 +368,7 @@ struct TVShell: View {
         .task { await model.refresh() }
         .onChange(of: scenePhase) {
             if scenePhase != .active { vodPlayer.pauseAndSave() }
-            if scenePhase == .active { Task { await model.refresh() } }
+            if scenePhase == .active { Task { await model.cameBack() } }
             // Leaving the app or Apple TV going to sleep (3.90): stop any active/pinned live stream and reset HDR so
             // waking up later never leaves a dead black backdrop covering the purple gradient or holds a stale connection.
             if scenePhase == .background {

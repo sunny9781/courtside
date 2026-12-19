@@ -75,6 +75,12 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.130", date: "2026-12-19", time: "11:00", title: "Faster start, and today's games after 5 AM", changes: [
+            Change(text: "Left open overnight, the app now switches to the new day's games at 5 AM instead of showing yesterday's until it's restarted.", apps: [.mac, .tv, .ios]),
+            Change(text: "Opening the app shows today's saved games sooner, before the saved guide has finished loading.", apps: [.mac, .tv, .ios]),
+            Change(text: "Sorting and filtering the channel list happens in the background, so opening the app or hiding a channel no longer stalls the screen.", apps: [.mac, .tv, .ios]),
+            Change(text: "Coming back to the app within a minute no longer downloads everything again.", apps: [.tv, .ios]),
+        ]),
         Release(version: "3.129", date: "2026-12-19", time: "10:30", title: "Steadier streams and guide, less work in the background", changes: [
             Change(text: "MAC portal accounts: the app no longer signs in to the portal again every minute while you watch, which could cut the stream off on some portals.", apps: android),
             Change(text: "A guide download that breaks off part way (a network blip, or a stream starting) no longer replaces your guide with a half one; the old guide stays and the download is tried again later.", apps: android),
