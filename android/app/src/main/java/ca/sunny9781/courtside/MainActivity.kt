@@ -50,12 +50,12 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         shot(intent)
+        Device.detect(this)
         // 3.125 (Sunny): closed on a Settings screen, reopened on that Settings screen (not Sports with the menu open).
         if (savedInstanceState == null && intent?.getStringExtra("shot") == null) {
             val saved = model.settings.lastSettingsSection
             if (saved.isNotEmpty()) { model.settingsSection = saved; model.tab = Tab.SETTINGS }
         }
-        Device.detect(this)
         // 3.63: keeps the guide fresh while the app is closed.
         GuideWorker.schedule(applicationContext)
         if (Device.tv) {
