@@ -1,8 +1,8 @@
 # AGENTS.md: Courtside / TipoffTV
 
-Handoff guide for AI coding tools (Codex, Gemini, Cursor, Claude and others). Read this first, then `NOTES.md`
-(the detailed, always-current working notes), `docs/DECISIONS.md` (settled product rules) and `docs/CHANGELOG.md`
-(history). `CLAUDE.md` holds the same short rules for Claude Code.
+Handoff guide for AI coding tools (Codex, Gemini, Cursor, Claude and others). Read this first. Look up `NOTES.md`
+(long per-feature working notes: search it for what you touch, don't read it all), `docs/DECISIONS.md` (settled product
+rules) and `docs/CHANGELOG.md` (history) when needed. `CLAUDE.md` holds the short rules for Claude Code.
 
 ## What the app does
 
@@ -125,6 +125,10 @@ side, check whether the other side needs the same change (see "Parity" below).
 ## How to test
 
 There are **no unit test suites**. Quality gates are:
+- **Automatic checks (since 3.124):** every push to a branch other than `main` runs `check.yml` (Apple compiles, skipped for
+  Android-only/docs-only pushes, plus `grouping` and a quick `guard` job: GEMINI.md == AGENTS.md, no signing keys committed,
+  Changelog parses, newest version above main's) and, when `android/` changed, `android.yml` (builds only, publishes nothing).
+  Wait for them to be green before merging. You can still start them by hand:
 - **Apple compile check:** `gh workflow run check.yml --ref <branch>` (all three apps in parallel, plus the
   `grouping` job). Use `-f apps=tv|mac|ios` when only that folder changed; use `all` whenever `Shared/` changed.
   Required before merging anything that changes Apple behaviour (see CLAUDE.md).
@@ -179,8 +183,9 @@ Merging to `main` is a release. Each app has its own path:
 7. Secrets live only in GitHub Actions secrets (Android keystore + password, Play upload keystore + password, a
    legacy releases token). Never commit a keystore (`tipofftv-upload.jks`, etc.) or print a secret.
 
-Many branches merge to main in quick succession: re-fetch `main` right before merging and renumber your
-Changelog entry if someone else took your version number. Re-check `Changelog.swift` after resolving any merge
+Many branches merge to main in quick succession: run `scripts/merge-main.sh` on your branch right before merging. It
+merges `main` and, if someone else took your version number, renumbers your Changelog entry (nothing is pushed). Merge
+one branch at a time. Re-check `Changelog.swift` after resolving any merge
 conflict in it (a typo there once broke the Mac build).
 
 ## Coding conventions and gotchas

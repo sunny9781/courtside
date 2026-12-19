@@ -1,6 +1,7 @@
 # Courtside: project notes
 
-Read this at the start of a session. Keep it short and current.
+Look things up here by searching for the feature you touch (it is long; don't read it all). Keep sections current.
+Workflow since 2026-12-19: checks run on every branch push; merge with `scripts/merge-main.sh` (see docs/DECISIONS.md).
 
 ## 3.124 UI polish from the UI review (all apps, Sunny 2026-12-18)
 - Review page: https://claude.ai/artifact/NgRix9pjJniPQ6S1VvAE5i. Sunny OK'd findings 1–8 and 10 (5 as a setting), plus

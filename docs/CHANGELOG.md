@@ -7,8 +7,8 @@ android = Android TV/phones/TipoffTV) · title. For the full text of each change
 Most work merges to `main` directly as `--no-ff` merges of `claude/*` branches; only some releases went through
 pull requests (listed separately below).
 
-To add to this file: when you add a release to `Shared/Changelog.swift`, add a matching line at the top of
-"Releases".
+This file is history up to 3.123. From 3.124 on, don't add a line per release here (it caused merge conflicts);
+`Shared/Changelog.swift` is the source.
 
 ## Pull requests (merged)
 

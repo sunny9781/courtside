@@ -1,24 +1,35 @@
 # Courtside notes for Claude
 
-- Read `NOTES.md` first: what the app is, the release flow, the layout, and Sunny's working preferences.
-  Update it when something there changes.
+Look things up when you need them; don't read whole files up front. `NOTES.md` is a long per-feature log (look up the
+section for what you touch with grep); `AGENTS.md` has the layout, how to build and how releases go; `docs/DECISIONS.md`
+has settled product rules. The checks below are enforced by CI where possible, so a failing check means fix it, not skip it.
 
-- Every release that changes what the user sees: add an entry at the top of `Shared/Changelog.swift`
-  (next version number — one up from the newest — date and time in Eastern time, short title, and each change
-  tagged with the apps it applies to: mac, tv, ios, android). It shows in
-  Settings › Updates › What's new, filtered to that app.
-- Never log or share stream URLs (they contain the Xtream username and password).
-- Check builds with `gh workflow run check.yml --ref <branch>` (and `android.yml -f publish=false` for Android changes)
-  before merging to main.
-- Sunny's workflow preferences:
-  - Reply in plain, simple English (no code jargon) and include a brief time breakdown when a task finishes.
-  - Standing permission to run git commits, `--no-ff` merges, pushes, and CI checks automatically without asking.
-    Never commit `tipofftv-upload.jks` or touch unrelated local files.
-  - Build Apple apps locally one at a time (never parallel): `scripts/build-guard.sh before`, then `scripts/build-guard.sh after`
-    between apps (disk spiked to ~129 GB once). This overrides any "build in parallel" advice.
-    Keep at least 10 GB free; only one Apple build at a time across all threads; close Xcode/simulator when idle; clear old DerivedData now and then. Install scripts queue via `scripts/build-lock.sh`; skip Apple builds for Android/docs-only changes.
-    Compile for simulator/Mac only (no signing/install unless needed); run one quick `scripts/compile-check.sh mac|tv|ios` first.
-  - Clean local `build-tv`/`build-mac`/`build-ios` caches after local `xcodebuild` checks, and save the latest
-    TipoffTV `.aab` into `shortcuts/` after Android releases: run `scripts/fetch-aab.sh` on the Mac (Remote Control); a release is not done until it is there.
-  - Keep `docs/CHANGELOG.md`, `docs/DECISIONS.md`, `NOTES.md`, `AGENTS.md`, and `GEMINI.md` (an exact copy of
-    `AGENTS.md`) up to date.
+## Releases
+- A release that changes what the user sees needs an entry at the top of `Shared/Changelog.swift` (next version, Eastern
+  time, short title, each change tagged mac/tv/ios/android). The newest entry is the version number of every app, so two
+  branches taking the same number clash. Before merging to main run `scripts/merge-main.sh`: it merges main and renumbers
+  your entry if another release took the number. Don't hand-edit that file during a merge.
+- Merge one branch at a time, and don't run threads on the same code together (they conflict in Changelog.swift and Shared/).
+- Checks run by themselves on every branch push (Apple compile + a quick house-rules job; Android build if `android/` changed).
+  Wait for them to be green, then merge to main (`--no-ff`) and push without asking. Android changes are not covered by
+  `check.yml`'s Apple jobs, but the Android build runs on push; confirm both before merging.
+- A green compile is not proof the screen works. For a visible change, say plainly in the report whether you looked at it
+  (demo login `demo`/`demo`/`demo`, `-demo -screen …` on Apple, `--es shot …` on Android) or it is "not device-tested".
+- After an Android release, run `scripts/fetch-aab.sh` on the Mac (Remote Control) so the latest TipoffTV `.aab` is in
+  `shortcuts/`; the release is not done until it is there.
+- Keep `docs/DECISIONS.md` and `NOTES.md` current when a rule changes. `GEMINI.md` must stay an exact copy of `AGENTS.md`
+  (CI checks it). `docs/CHANGELOG.md` no longer needs a line per release; `Changelog.swift` is the source.
+
+## Apple builds on Sunny's MacBook Air
+- One Apple build at a time across all threads (parallel builds once grew the folder to ~129 GB and froze the Mac).
+  Use `scripts/build-guard.sh before` / `after` around each app; keep at least 10 GB free.
+- Start with one quick `scripts/compile-check.sh mac|tv|ios` (simulator/Mac, unsigned). Skip Apple builds for Android-only or
+  docs-only changes. Delete `build-tv`/`build-mac`/`build-ios` afterwards; keep `build-packages/`.
+
+## Safety
+- Never log or share stream URLs: they contain the Xtream username and password.
+- Never commit `tipofftv-upload.jks` or any signing key (CI fails if one is committed), and don't touch unrelated local files.
+
+## How Sunny likes replies
+- Plain, simple English without code jargon, plus a brief time breakdown when a task finishes.
+- Standing permission for git commits, `--no-ff` merges, pushes and CI runs.
