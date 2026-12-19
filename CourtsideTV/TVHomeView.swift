@@ -253,6 +253,9 @@ struct TVSportList: View {
                 Spacer(minLength: 8)
                 if live > 0 {
                     TVBadge(text: "\(live)", fill: Theme.accent, color: Theme.onAccent)
+                } else if total > 0 && detail != "Channels" {
+                    // 3.124 (Sunny): one badge shape for counts: orange when live, grey otherwise (was "1 today" text).
+                    TVBadge(text: "\(total)", fill: Color.white.opacity(0.1), color: Theme.soft)
                 } else {
                     Text(detail)
                         .font(.system(size: 23))
@@ -970,7 +973,7 @@ struct TVCardButtonStyle: ButtonStyle {
                 .padding(.horizontal, 20)
                 .padding(.vertical, vertical)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(RoundedRectangle(cornerRadius: 18).fill(focused ? Theme.text : Theme.card))
+                .background(RoundedRectangle(cornerRadius: 20).fill(focused ? Theme.text : Theme.card))
                 .tvFocusGlow(focused, corner: 18)
                 .scaleEffect(configuration.isPressed ? 0.98 : 1)
         }

@@ -51,8 +51,9 @@ fun ClutchBanner(model: AppModel, tv: Boolean, fullScreen: Boolean, inSettings: 
         "${g.away.abbr.ifEmpty { g.away.shortName }} at ${g.home.abbr.ifEmpty { g.home.shortName }} · Close game"
     else "${g.away.abbr.ifEmpty { g.away.shortName }} ${g.away.score} – ${g.home.score} ${g.home.abbr.ifEmpty { g.home.shortName }}"
     val shape = RoundedCornerShape(14.dp)
-    Row(modifier.widthIn(max = 460.dp).clip(shape).background(Color.Black.copy(alpha = 0.84f))
-        .border(1.dp, Theme.accent.copy(alpha = 0.7f), shape)
+    // 3.124 (Sunny): the app's raised panel colour with an orange-to-pink edge (it was plain black with a thin orange line).
+    Row(modifier.widthIn(max = 460.dp).clip(shape).background(Color(0xF7241F3A))
+        .border(1.5.dp, androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Theme.accent, Theme.accentPink)), shape)
         .then(if (tv) Modifier else Modifier.clickable { model.watchClutch() })
         .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {

@@ -363,8 +363,8 @@ struct TVPlayerView: View {
                     .padding(.horizontal, 16)
                     .padding(.vertical, 14)
                     .frame(width: 360, alignment: .leading)
-                    .background(RoundedRectangle(cornerRadius: 16).fill(.black.opacity(picked ? 0.35 : 0.18)))
-                    .overlay(RoundedRectangle(cornerRadius: 16).stroke(picked ? Theme.accent : .white.opacity(0.08),
+                    .background(RoundedRectangle(cornerRadius: 20).fill(.black.opacity(picked ? 0.35 : 0.18)))
+                    .overlay(RoundedRectangle(cornerRadius: 20).stroke(picked ? Theme.accent : .white.opacity(0.08),
                                                                      lineWidth: picked ? 4 : 1))
                     .scaleEffect(picked ? 1.04 : 1)
                     .animation(.easeOut(duration: 0.15), value: recentIndex)
@@ -389,8 +389,8 @@ struct TVPlayerView: View {
             .font(.system(size: 34, weight: .semibold))
             .foregroundStyle(.white.opacity(picked ? 0.9 : 0.6))
             .frame(width: 76, height: 76)
-            .background(RoundedRectangle(cornerRadius: 16).fill(.black.opacity(picked ? 0.35 : 0.18)))
-            .overlay(RoundedRectangle(cornerRadius: 16).stroke(picked ? Theme.accent : .white.opacity(0.08),
+            .background(RoundedRectangle(cornerRadius: 20).fill(.black.opacity(picked ? 0.35 : 0.18)))
+            .overlay(RoundedRectangle(cornerRadius: 20).stroke(picked ? Theme.accent : .white.opacity(0.08),
                                                              lineWidth: picked ? 4 : 1))
             .scaleEffect(picked ? 1.04 : 1)
             .animation(.easeOut(duration: 0.15), value: picked)

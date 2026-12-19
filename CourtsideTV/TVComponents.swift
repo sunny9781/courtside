@@ -45,7 +45,7 @@ struct TVRowButtonStyle: ButtonStyle {
                 .frame(maxWidth: .infinity, minHeight: 72, alignment: .leading)
                 .foregroundStyle(focused ? Theme.bg : Theme.text)
                 .background(
-                    RoundedRectangle(cornerRadius: 16)
+                    RoundedRectangle(cornerRadius: 20)
                         .fill(focused ? AnyShapeStyle(Theme.text) : (selected ? Theme.selectedFill : AnyShapeStyle(Color.clear)))
                 )
                 .tvFocusGlow(focused, corner: 16)

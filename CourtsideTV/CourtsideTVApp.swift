@@ -551,9 +551,13 @@ struct TVRail: View {
             } else {
             Group {
                 if versions.newer != nil {
-                    Image(systemName: "arrow.down.circle.fill")
-                        .font(.system(size: 29))
-                        .foregroundStyle(Theme.champion)
+                    // 3.124: named, so the yellow icon means something before the rail is opened.
+                    VStack(spacing: 4) {
+                        Image(systemName: "arrow.down.circle.fill")
+                            .font(.system(size: 29))
+                        Text("Update").font(.system(size: 23, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.7)
+                    }
+                    .foregroundStyle(Theme.champion)
                 } else {
                     Text(appVersion)
                         .font(.system(size: 23, weight: .semibold))
@@ -643,7 +647,9 @@ struct TVRail: View {
                 let active = model.account?.activeConnections ?? 0
                 VStack(spacing: 4) {
                     Image(systemName: "person.2.fill").font(.system(size: 23))
-                    Text("\(active)/\(max)").font(.system(size: 23, weight: .semibold).monospacedDigit())
+                    // 3.124 (Sunny): "1 of 2" reads as connections in use; "1/2" didn't say much on the closed rail.
+                    Text("\(active) of \(max)").font(.system(size: 23, weight: .semibold).monospacedDigit())
+                        .lineLimit(1).minimumScaleFactor(0.8)
                 }
                 .foregroundStyle(active >= max ? Theme.accent : Theme.muted)
             }

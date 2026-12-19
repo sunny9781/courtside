@@ -406,8 +406,8 @@ struct TVSettingsView: View {
             content()
         }
         .padding(10)
-        .background(RoundedRectangle(cornerRadius: 18).fill(Theme.backdropActive ? Color.clear : Theme.card))
-        .overlay(RoundedRectangle(cornerRadius: 18).stroke(on ? Theme.accent.opacity(0.7) : (Theme.backdropActive ? Color.white.opacity(0.24) : Theme.border), lineWidth: 2))
+        .background(RoundedRectangle(cornerRadius: 20).fill(Theme.backdropActive ? Color.clear : Theme.card))
+        .overlay(RoundedRectangle(cornerRadius: 20).stroke(on ? Theme.accent.opacity(0.7) : (Theme.backdropActive ? Color.white.opacity(0.24) : Theme.border), lineWidth: 2))
         .padding(.bottom, 14)
         .focusSection()
     }
@@ -470,8 +470,8 @@ struct TVSettingsView: View {
             content()
         }
         .padding(10)
-        .background(RoundedRectangle(cornerRadius: 18).fill(Theme.backdropActive ? Color.clear : Theme.card))
-        .overlay(RoundedRectangle(cornerRadius: 18).stroke(Theme.backdropActive ? Color.white.opacity(0.24) : Theme.border, lineWidth: 2))
+        .background(RoundedRectangle(cornerRadius: 20).fill(Theme.backdropActive ? Color.clear : Theme.card))
+        .overlay(RoundedRectangle(cornerRadius: 20).stroke(Theme.backdropActive ? Color.white.opacity(0.24) : Theme.border, lineWidth: 2))
         .padding(.bottom, 14)
         .focusSection()
     }
@@ -575,8 +575,8 @@ struct TVTipPanelStyle: ButtonStyle {
             let fill = Theme.backdropActive ? (focused ? Color.white.opacity(0.08) : Color.clear) : (focused ? Theme.raised : Theme.card)
             let stroke = focused ? Theme.accent : (Theme.backdropActive ? Color.white.opacity(0.24) : Color.clear)
             configuration.label
-                .background(RoundedRectangle(cornerRadius: 24).fill(fill))
-                .overlay(RoundedRectangle(cornerRadius: 24).stroke(stroke, lineWidth: focused ? 3 : 2))
+                .background(RoundedRectangle(cornerRadius: 20).fill(fill))
+                .overlay(RoundedRectangle(cornerRadius: 20).stroke(stroke, lineWidth: focused ? 3 : 2))
         }
     }
 }

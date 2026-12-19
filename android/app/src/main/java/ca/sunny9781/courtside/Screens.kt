@@ -603,7 +603,7 @@ private fun RailStatus(model: AppModel, open: Boolean = false) {
             }
             else if (max > 0) Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Icon(Icons.Filled.People, null, tint = if (atLimit) Theme.accent else Theme.muted, modifier = Modifier.size(15.dp))
-                Label("$active/$max", size = 10.sp, weight = FontWeight.SemiBold, color = if (atLimit) Theme.accent else Theme.muted)
+                Label("$active of $max", size = 10.sp, weight = FontWeight.SemiBold, color = if (atLimit) Theme.accent else Theme.muted)   // 3.124
             }
         }
     }
@@ -1200,6 +1200,9 @@ private fun SportRow(
             }
             Spacer(Modifier.weight(1f).widthIn(min = 6.dp))
             if (live > 0) Badge("$live", fill = Theme.accent, color = Theme.onAccent)
+            // 3.124 (Sunny): one badge shape for counts: orange when live, grey otherwise (was "1 today" text).
+            else if (detail.endsWith(" today") || detail.endsWith(" games"))
+                Badge(detail.substringBefore(' '), fill = if (focused) Theme.bg.copy(alpha = 0.12f) else Color.White.copy(alpha = 0.1f), color = color)
             else Label(detail, size = 11.sp, color = color.copy(alpha = 0.8f))
         }
     }

@@ -234,6 +234,15 @@ struct TVLiveView: View {
             HStack(spacing: 8) {
                 TextField("Filter", text: $search)
                     .font(.system(size: 29))
+                    // 3.124 (Sunny): a dark field that turns white when focused, like every other control (the system
+                    // style was a bright white slab before it was even picked).
+                    .textFieldStyle(.plain)
+                    .padding(.horizontal, 24)
+                    .frame(height: 70)
+                    .foregroundStyle(filterFocused ? Theme.bg : Theme.text)
+                    .background(Capsule().fill(filterFocused ? Theme.text : Theme.card))
+                    .overlay(Capsule().strokeBorder(filterFocused ? Color.clear : Theme.border, lineWidth: 2))
+                    .tvFocusGlow(filterFocused, corner: 35)
                     // Done on the keyboard goes to the first result.
                     .onSubmit {
                         runSearch()
@@ -858,7 +867,7 @@ enum TVGuide {
         GuideColour.sport(title: title, channel: channel, games: games)
     }
 
-    static func time(_ d: Date) -> String { d.formatted(date: .omitted, time: .shortened) }
+    static func time(_ d: Date) -> String { d.formatted(date: .omitted, time: .shortened).replacingOccurrences(of: "\u{202F}", with: " ") }
 
     static func left(_ seconds: TimeInterval) -> String {
         let m = max(Int(seconds / 60), 0)
@@ -1006,7 +1015,7 @@ struct TVGuideRow: View, Equatable {
                         .foregroundStyle(Theme.muted)
                         .padding(.horizontal, 16)
                         .frame(width: timelineWidth, height: TVGuide.rowHeight, alignment: .leading)
-                        .background(RoundedRectangle(cornerRadius: 10).fill(Theme.card))
+                        .background(RoundedRectangle(cornerRadius: 12).fill(Theme.card))
                 } else if dense {
                     denseCell(programmes: programmes, height: TVGuide.rowHeight)
                 } else {
@@ -1072,10 +1081,10 @@ struct TVGuideRow: View, Equatable {
         .padding(.horizontal, 10)
         .frame(width: TVGuide.channelWidth, alignment: .leading)
         .frame(maxHeight: .infinity)
-        .background(RoundedRectangle(cornerRadius: 10).fill(focused ? Theme.text : Theme.card))
+        .background(RoundedRectangle(cornerRadius: 12).fill(focused ? Theme.text : Theme.card))
 
         // What's playing: an orange outline on its channel and the show on now (2.21, like Android; no speaker icon).
-        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(playing ? Theme.accent : Color.clear, lineWidth: 3))
+        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(playing ? Theme.accent : Color.clear, lineWidth: 3))
     }
 
     /// 3.109: the game screen's feed quality (green / amber / red, like the old dots) as a bar outside the channel, left of it.
@@ -1122,7 +1131,7 @@ struct TVGuideRow: View, Equatable {
         let sub = lit ? Color(hex: 0x4A4F5C) : timing.detail
         let frac = isNow ? min(max(now.timeIntervalSince(p.start) / max(p.end.timeIntervalSince(p.start), 1), 0), 1) : 0
         ZStack(alignment: .leading) {
-            if lit { RoundedRectangle(cornerRadius: 10).fill(Theme.text) } else { GuideColour.shadedHex(colourHex, timing) }
+            if lit { RoundedRectangle(cornerRadius: 12).fill(Theme.text) } else { GuideColour.shadedHex(colourHex, timing) }
             if isNow { Rectangle().fill(Color.black.opacity(lit ? 0.07 : 0.22)).frame(width: timelineWidth * frac) }
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 12) {
@@ -1147,9 +1156,9 @@ struct TVGuideRow: View, Equatable {
             .frame(maxHeight: .infinity, alignment: .center)
         }
         .frame(width: timelineWidth, height: height, alignment: .leading)
-        .clipShape(RoundedRectangle(cornerRadius: 10))
-        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(lit || (playing && isNow) ? Theme.accent : timing.edge,
-                                                                 lineWidth: lit ? 4 : (playing && isNow) ? 3 : 1.5))
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(ringed || (playing && isNow) ? Theme.accent : timing.edge,
+                                                                 lineWidth: ringed ? 4 : (playing && isNow) ? 3 : 1.5))
     }
 
     @ViewBuilder
@@ -1164,13 +1173,16 @@ struct TVGuideRow: View, Equatable {
         // The row you're on lights what's on at the left edge of the window (now, or later once scrubbed, 2.91).
         let at = max(now, start)
         let isAt = p.start <= at && p.end > at
-        let lit = focused && isAt
+        // 3.124 (Sunny): on the game screen only the channel turns white on the row you're on; its show keeps its
+        // colour with an orange ring, so two things don't look focused at once.
+        let ringed = focused && isAt
+        let lit = ringed && tags == nil
         let colourHex = GuideColour.fillHex(title: p.title, channel: channel, games: model.games)
         let timing: GuideColour.Timing = other && onNow ? .upcoming : GuideColour.Timing(p, now: now)
         let sub = lit ? Color(hex: 0x4A4F5C) : timing.detail
         let elapsed = min(max(now.timeIntervalSince(s) * perSecond, 0), width)
         ZStack(alignment: .leading) {
-            if lit { RoundedRectangle(cornerRadius: 10).fill(Theme.text) } else { GuideColour.shadedHex(colourHex, timing) }
+            if lit { RoundedRectangle(cornerRadius: 12).fill(Theme.text) } else { GuideColour.shadedHex(colourHex, timing) }
             // The part of the live show that's already been on is a shade darker.
             if isNow { Rectangle().fill(Color.black.opacity(lit ? 0.07 : 0.22)).frame(width: elapsed) }
             // 3.124: how far the live show has got, as a bar along the bottom (the now line no longer crosses the title).
@@ -1181,8 +1193,8 @@ struct TVGuideRow: View, Equatable {
             // Times on top, then the title over up to two lines (three on the row you're on).
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 12) {
-                    Text(lit ? "\(TVGuide.time(p.start)) – \(TVGuide.time(p.end))" : other ? "\(TVGuide.time(p.start)) · not this game" : TVGuide.time(p.start))
-                    if lit {
+                    Text(ringed ? "\(TVGuide.time(p.start)) – \(TVGuide.time(p.end))" : other ? "\(TVGuide.time(p.start)) · not this game" : TVGuide.time(p.start))
+                    if ringed {
                         Text(onNow ? TVGuide.left(p.end.timeIntervalSince(now)) : p.end <= now ? "ended" : TVGuide.until(p.start.timeIntervalSince(now)))
                     }
                 }
@@ -1199,9 +1211,9 @@ struct TVGuideRow: View, Equatable {
             .frame(maxHeight: .infinity, alignment: .center)
         }
         .frame(width: width, height: height, alignment: .leading)
-        .clipShape(RoundedRectangle(cornerRadius: 10))
-        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(lit || (playing && isNow) ? Theme.accent : timing.edge,
-                                                                 lineWidth: lit ? 4 : (playing && isNow) ? 3 : 1.5))
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(ringed || (playing && isNow) ? Theme.accent : timing.edge,
+                                                                 lineWidth: ringed ? 4 : (playing && isNow) ? 3 : 1.5))
         .offset(x: s.timeIntervalSince(start) * perSecond)
     }
 }

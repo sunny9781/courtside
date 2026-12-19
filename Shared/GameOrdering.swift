@@ -14,9 +14,11 @@ extension Game {
 
     var startText: String {
         guard let start else { return statusText }
-        return Calendar.current.isDateInToday(start)
+        // 3.124: a plain space before AM/PM (the system's narrow one looked like "11:28PM" on Apple TV cards).
+        return (Calendar.current.isDateInToday(start)
             ? start.formatted(date: .omitted, time: .shortened)
-            : start.formatted(.dateTime.weekday(.abbreviated).hour().minute())
+            : start.formatted(.dateTime.weekday(.abbreviated).hour().minute()))
+            .replacingOccurrences(of: "\u{202F}", with: " ")
     }
 }
 

@@ -1056,7 +1056,10 @@ internal fun GuideRow(model: AppModel, channel: Channel, playing: Boolean, start
                     val other = others?.get(idx) == true
                     val isNow = p.start <= now && p.end > now && !other
                     val ended = p.end <= now
-                    val lit = focused && p.start <= at && p.end > at
+                    // 3.124 (Sunny): on the game screen only the channel turns white on the row you're on; its show
+                    // keeps its colour with an orange ring, so two things don't look focused at once.
+                    val ringed = focused && p.start <= at && p.end > at
+                    val lit = ringed && tags == null
                     val elapsed = ((now - s) * perMs).coerceIn(0f, width)
                     // 3.41 (Sunny): what's on now pops out (full colour, a light edge, bright title); what is still to
                     // come is dulled toward the card colour. 3.42: what has ended stays a full block, in greyscale
@@ -1084,7 +1087,7 @@ internal fun GuideRow(model: AppModel, channel: Channel, playing: Boolean, start
                     }
                     // What's playing: an orange outline (the colour of the time line) around its channel and show.
                     val edge = when {
-                        lit || (playing && isNow) -> Modifier.border(2.dp, Theme.accent, shape)
+                        ringed || (playing && isNow) -> Modifier.border(2.dp, Theme.accent, shape)
                         isNow -> Modifier.border(1.dp, androidx.compose.ui.graphics.Color.White.copy(alpha = 0.45f), shape)
                         else -> Modifier
                     }
@@ -1099,7 +1102,7 @@ internal fun GuideRow(model: AppModel, channel: Channel, playing: Boolean, start
                         if (isNow)
                             Box(Modifier.align(Alignment.BottomStart).width(elapsed.dp).height(3.dp).background(Theme.accent))
                         Column(Modifier.fillMaxHeight().padding(horizontal = 6.dp), verticalArrangement = Arrangement.Center) {
-                            Label(if (lit) "${clockTime(p.start)} – ${clockTime(p.end)}   ${if (p.start <= now && p.end > now) Guide.left(p.end - now) else if (ended) "ended" else Guide.until(p.start - now)}"
+                            Label(if (ringed) "${clockTime(p.start)} – ${clockTime(p.end)}   ${if (p.start <= now && p.end > now) Guide.left(p.end - now) else if (ended) "ended" else Guide.until(p.start - now)}"
                                   else if (other) "${clockTime(p.start)} · not this game" else clockTime(p.start),
                                 size = 8.sp, color = sub)
                             Label(p.title, size = 10.sp, weight = if (lit || isNow) FontWeight.Bold else FontWeight.Medium,
