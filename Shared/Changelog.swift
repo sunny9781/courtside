@@ -75,6 +75,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.126", date: "2026-12-19", time: "09:10", title: "Free test channels", changes: [
+            Change(text: "Free test channels for testing: sign in with free / free / free as server, username and password. It loads iptv-org's public sports channel list (about 500 channels) as a normal playlist account. Nothing is hosted by us, and some links may be dead. The demo login is unchanged.", apps: android),
+        ]),
         Release(version: "3.125", date: "2026-12-19", time: "00:00", title: "Live TV filter box fix", changes: [
             Change(text: "Apple TV: the Filter box on Live TV no longer shows a double white highlight when you scroll to it.", apps: [.tv]),
             Change(text: "Live TV: scrolling through channels now lights only the channel; the current show gets an orange outline instead of turning white too.", apps: tvAndroid),

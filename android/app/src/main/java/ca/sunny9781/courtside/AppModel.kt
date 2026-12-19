@@ -748,7 +748,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     // MARK: Login
 
-    suspend fun signIn(creds: Credentials): String? = try {
+    suspend fun signIn(login: Credentials): String? = try {
+        val creds = Demo.resolve(login)
         val info = XtreamClient(creds).login()
         account = info
         credentials = creds
@@ -762,7 +763,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Settings › Account › Add account: checks the login and saves it switched off (the current one stays on). */
-    suspend fun addAccount(creds: Credentials): String? {
+    suspend fun addAccount(login: Credentials): String? {
+        val creds = Demo.resolve(login)
         try {
             XtreamClient(creds).login()
         } catch (e: Exception) {
