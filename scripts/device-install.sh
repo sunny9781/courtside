@@ -123,7 +123,7 @@ fi
 
 # Swift packages (VLCKit, FFmpegKit, KSPlayer…, about 6 GB) live in one shared folder, build-packages, used by the
 # Apple TV, iPhone and Mac builds, so they are downloaded and stored only once.
-PACKAGES_DIR="$PWD/build-packages"
+PACKAGES_DIR="${PACKAGES_DIR:-$PWD/build-packages}"  # the automatic installer points this at the main folder's copy
 # One time: move an older per-build copy into the shared folder instead of downloading it again.
 if [ ! -d "$PACKAGES_DIR" ] && [ -d "$BUILD_DIR/SourcePackages" ]; then
   mv "$BUILD_DIR/SourcePackages" "$PACKAGES_DIR"

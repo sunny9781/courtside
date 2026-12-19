@@ -21,6 +21,9 @@ has settled product rules. The checks below are enforced by CI where possible, s
   (CI checks it). `docs/CHANGELOG.md` no longer needs a line per release; `Changelog.swift` is the source.
 
 ## Apple builds on Sunny's MacBook Air
+- Installs on the Apple TV and iPhone are automatic: a launchd job runs `scripts/auto-install.sh` every 10 minutes and
+  installs when `main` has Apple changes, so don't run an install by hand after a merge. Its log is
+  `~/Library/Logs/courtside-auto-install.log`; `--off` turns it off. It builds in `../courtside-tv-install`.
 - One Apple build at a time across all threads (parallel builds once grew the folder to ~129 GB and froze the Mac).
   Use `scripts/build-guard.sh before` / `after` around each app; keep at least 10 GB free.
 - Start with one quick `scripts/compile-check.sh mac|tv|ios` (simulator/Mac, unsigned). Skip Apple builds for Android-only or
