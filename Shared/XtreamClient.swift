@@ -478,8 +478,14 @@ enum M3U {
                     categories.append(ChannelCategory(id: cat, name: cat))
                 }
                 // Ids must stay the same between downloads (favourites, hidden channels, measured quality).
-                var id = stableID(cat + "|" + title + "|" + (info["tvg-id"] ?? ""))
-                while !usedIDs.insert(id).inserted { id = id % 2_000_000_000 + 1 }
+                let idKey = cat + "|" + title + "|" + (info["tvg-id"] ?? "")
+                var id = stableID(idKey)
+                // Only a repeat gets the stream path (no login) added, so first entries keep their old ids.
+                if !usedIDs.insert(id).inserted {
+                    let tail = line.split(separator: "?").first.map { String($0.split(separator: "/").last ?? "") } ?? ""
+                    id = stableID(idKey + "|" + tail)
+                    while !usedIDs.insert(id).inserted { id = id % 2_000_000_000 + 1 }
+                }
                 var icon: URL?
                 if let logo = info["tvg-logo"], logo.lowercased().hasPrefix("http") { icon = URL(string: logo) }
                 channels.append(Channel(id: id, number: info["tvg-chno"].flatMap { Int($0) } ?? position, name: title,

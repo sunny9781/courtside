@@ -75,6 +75,12 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.133", date: "2026-12-19", time: "11:00", title: "More college games, fewer small glitches", changes: [
+            Change(text: "College basketball and football now list every game ESPN has, not just the featured ones.", apps: everywhere),
+            Change(text: "Two channels with the same name in an M3U playlist keep separate favourites; channels that were already unique keep their favourites.", apps: everywhere),
+            Change(text: "The saved schedule is only written when something changed, which saves battery and storage wear during live games.", apps: everywhere),
+            Change(text: "Android TV focus no longer keeps old buttons in memory, and some unused code was removed.", apps: android),
+        ]),
         Release(version: "3.132", date: "2026-12-19", time: "12:00", title: "Smoother while the guide downloads", changes: [
             Change(text: "While the guide downloads, only the progress line and its label update as it comes in; the rest of the screen no longer redraws with every megabyte, so browsing and playback stay smooth.", apps: [.mac, .tv, .ios]),
         ]),

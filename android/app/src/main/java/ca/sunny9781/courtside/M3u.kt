@@ -120,8 +120,13 @@ object M3U {
                 val cat = group.ifEmpty { "Other" }
                 if (categorySeen.add(cat)) categories.add(ChannelCategory(cat, cat))
                 // Ids must stay the same between downloads (favourites, hidden channels, measured quality).
-                var id = stableId(cat + "|" + title + "|" + (info["tvg-id"] ?: ""))
-                while (!usedIds.add(id)) id = id % 2_000_000_000 + 1
+                val idKey = cat + "|" + title + "|" + (info["tvg-id"] ?: "")
+                var id = stableId(idKey)
+                // Only a repeat gets the stream path (no login) added, so first entries keep their old ids.
+                if (!usedIds.add(id)) {
+                    id = stableId(idKey + "|" + line.substringBefore('?').substringAfterLast('/'))
+                    while (!usedIds.add(id)) id = id % 2_000_000_000 + 1
+                }
                 val icon = info["tvg-logo"]?.takeIf { it.lowercase().startsWith("http") }
                 channels.add(Channel(id, info["tvg-chno"]?.toIntOrNull() ?: position, title, cat, cat,
                     (info["tvg-id"] ?: "").trim().lowercase(), icon, url = line))

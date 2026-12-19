@@ -159,17 +159,6 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     private var guideJob: kotlinx.coroutines.Job? = null
     private var refreshJob: kotlinx.coroutines.Job? = null
 
-    /** A stream is open (or about to be). Downloads wait until it's closed, so only one connection is ever in use. */
-    private val streamOpen get() = Playback.currentUrl != null || Cast.hasMedia || tilePlayers.any { it.isOpen }
-
-    /** 2.49 (Sunny): downloads no longer wait for the stream to stop (kept so callers don't change). */
-    @Suppress("RedundantSuspendModifier")
-    private suspend fun waitForNoStream() {}
-
-    /** A stream is starting (downloads used to pause; 2.49 they carry on). */
-    private fun pauseDownloads() {
-        // 2.49: a guide download carries on when a stream starts.
-    }
 
     /**
      * When the channel list is due (2.49, Sunny): at fixed times, every 6 hours from 3 PM (3 PM, 9 PM, 3 AM, 9 AM
@@ -244,7 +233,6 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     private fun startGuide(client: XtreamClient, action: GuideRefresh.Action = GuideRefresh.Action.DOWNLOAD) {
         guideJob?.cancel()
         guideJob = viewModelScope.launch {
-            waitForNoStream()
             loadGuide(client, action)
         }
     }
@@ -926,7 +914,6 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 }
                 // M3U (2.96): downloading the playlist below is the check, so it isn't fetched twice.
                 if (creds.isM3U) account = AccountInfo.m3u else runCatching { account = client.login() }
-                waitForNoStream()
                 downloadingChannels = true
                 val (cats, chans) = try { client.live() } finally { downloadingChannels = false }
                 // The hourly check usually finds the same list: then nothing on screen is rebuilt.
@@ -1507,7 +1494,6 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     /** Opens a stream here, or on the Chromecast while one is connected (phone app; the phone's player then stops). */
     private fun startStream(item: NowPlaying) {
         val (ts, hls) = urls(item.channel) ?: return
-        pauseDownloads()
         if (Cast.connected) {
             Playback.stop()
             val creds = credentials ?: return
@@ -1901,7 +1887,6 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         recent.add(m.channel.id)
         noteInHistory(item)
         tileFallback[slot]?.cancel()
-        pauseDownloads()
         if (slot == 0) {
             pinned = item
             noteWatching(item)

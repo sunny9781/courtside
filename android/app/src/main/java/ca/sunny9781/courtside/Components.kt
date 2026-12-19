@@ -329,6 +329,14 @@ class FocusTargets {
 
     fun requester(key: Any): FocusRequester = requesters.getOrPut(key) { FocusRequester() }
 
+    /**
+     * 3.133: an item joined or left the screen. Only items on screen are kept, so the list no longer grows with every
+     * channel, game or film ever shown. The item's own requester is put back as it rejoins (it may rejoin without being
+     * composed again).
+     */
+    internal fun attached(key: Any, requester: FocusRequester) { requesters[key] = requester; live.add(key) }
+    internal fun detached(key: Any) { live.remove(key); requesters.remove(key) }
+
     /** The item's requester if it's on screen, otherwise the normal "nearest item" behaviour. */
     operator fun get(key: Any?): FocusRequester =
         if (key != null && key in live) requester(key) else FocusRequester.Default
@@ -349,9 +357,11 @@ fun Modifier.leftPanel(model: AppModel): Modifier =
         .then(WhileAttached(model, { model.leftPanelsShown++ }, { model.leftPanelsShown-- }))
 
 /** Tags an item so FocusTargets can find it (2.87: only while it's attached to the screen, see leftPanel). */
-fun Modifier.tracked(targets: FocusTargets, key: Any): Modifier =
-    this.focusRequester(targets.requester(key))
-        .then(WhileAttached(targets to key, { targets.live.add(key) }, { targets.live.remove(key) }))
+fun Modifier.tracked(targets: FocusTargets, key: Any): Modifier {
+    val requester = targets.requester(key)
+    return this.focusRequester(requester)
+        .then(WhileAttached(targets to key, { targets.attached(key, requester) }, { targets.detached(key) }))
+}
 
 /** Runs [attached] when the modifier's node joins the screen and [detached] when it leaves (2.87). */
 private class WhileAttached(val key: Any, val attached: () -> Unit, val detached: () -> Unit) :

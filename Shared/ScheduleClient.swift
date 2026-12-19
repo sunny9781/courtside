@@ -205,6 +205,15 @@ struct ScheduleClient {
         throw ScheduleError.badResponse
     }
 
+    /// ESPN's college scoreboards only list "featured" games unless asked for the whole division (men's and women's D1 = 50, FBS = 80).
+    static func collegeGroups(_ leagueID: String) -> String {
+        switch leagueID {
+        case "ncaam", "ncaaw": return "&groups=50&limit=400"
+        case "ncaaf": return "&groups=80&limit=400"
+        default: return ""
+        }
+    }
+
     private func leagueSchedule(_ league: League, now: Date, day on: String? = nil) async throws -> (games: [Game], logo: URL?) {
         if league.path.isEmpty { return ([], nil) }          // guide-only sports (pickleball)
         if league.id == "cricket" { return try await cricketSchedule(league, now: now) }
@@ -215,7 +224,7 @@ struct ScheduleClient {
         day.dateFormat = "yyyyMMdd"
         let dayString = on ?? day.string(from: now.addingTimeInterval(-5 * 3600))
 
-        let data = try await fetchESPN(path: "apis/site/v2/sports/\(league.path)/scoreboard?dates=\(dayString)")
+        let data = try await fetchESPN(path: "apis/site/v2/sports/\(league.path)/scoreboard?dates=\(dayString)\(Self.collegeGroups(league.id))")
         guard let root = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
               let events = root["events"] as? [[String: Any]] else {
             throw ScheduleError.badResponse
@@ -472,7 +481,7 @@ struct ScheduleClient {
 
 /// 3.94: Disk cache for daily schedules so game cards appear immediately on launch and survive ESPN/VPN blocks.
 enum ScheduleCache {
-    private struct CachedTeam: Codable {
+    private struct CachedTeam: Codable, Equatable {
         let name: String
         let nickname: String
         let shortName: String
@@ -484,7 +493,7 @@ enum ScheduleCache {
         let linescores: [String]
     }
 
-    private struct CachedGame: Codable {
+    private struct CachedGame: Codable, Equatable {
         let id: String
         let leagueID: String
         let start: Date?
@@ -499,7 +508,7 @@ enum ScheduleCache {
         let venue: String
     }
 
-    private struct Store: Codable {
+    private struct Store: Codable, Equatable {
         var days: [String: [CachedGame]] = [:]
         var logos: [String: String] = [:]
     }
@@ -554,7 +563,8 @@ enum ScheduleCache {
         lock.lock()
         defer { lock.unlock() }
         let url = fileURL
-        var store = (try? Data(contentsOf: url)).flatMap { try? JSONDecoder().decode(Store.self, from: $0) } ?? Store()
+        let existing = (try? Data(contentsOf: url)).flatMap { try? JSONDecoder().decode(Store.self, from: $0) }
+        var store = existing ?? Store()
         let keepFrom = ScheduleClient.dayAfter(-1, now: now)
         store.days = store.days.filter { $0.key >= keepFrom }
 
@@ -591,6 +601,11 @@ enum ScheduleCache {
             }
         }
         for (k, v) in logos { store.logos[k] = v.absoluteString }
+        // Logos only for leagues the app still has, so the list can't grow forever.
+        let knownIDs = Set(League.all.map(\.id))
+        store.logos = store.logos.filter { knownIDs.contains($0.key) }
+        // Write only when something changed (it used to be rewritten every minute during live games).
+        if let existing, existing == store { return }
 
         if let data = try? JSONEncoder().encode(store) {
             try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)

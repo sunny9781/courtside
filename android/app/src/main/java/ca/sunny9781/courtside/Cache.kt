@@ -202,15 +202,18 @@ object Cache {
             // 3.118 Hide scores: nothing saved holds a score (older days included).
             if (ScoreGate.hidden) for (d in pruned.keys.toList()) pruned[d] = ScoreGate.clean(pruned[d] ?: emptyList())
             existingLogos.putAll(logos)
+            // Logos only for leagues the app still has, so the list can't grow forever.
+            val knownIds = League.all.map { it.id }.toSet()
+            existingLogos.keys.retainAll(knownIds)
 
-            val tmp = File(context.filesDir, "schedule.tmp")
-            JsonWriter(tmp.bufferedWriter()).use { w ->
+            val out = java.io.ByteArrayOutputStream()
+            JsonWriter(out.bufferedWriter()).use { w ->
                 w.beginObject()
                 w.name("logos").beginObject()
-                for ((k, v) in existingLogos) w.name(k).value(v)
+                for ((k, v) in existingLogos.toSortedMap()) w.name(k).value(v)
                 w.endObject()
                 w.name("days").beginObject()
-                for ((d, list) in pruned) {
+                for ((d, list) in pruned.toSortedMap()) {
                     w.name(d).beginArray()
                     for (g in list) writeGame(w, g)
                     w.endArray()
@@ -218,6 +221,11 @@ object Cache {
                 w.endObject()
                 w.endObject()
             }
+            val bytes = out.toByteArray()
+            // Write only when something changed (it used to be rewritten every minute during live games).
+            if (file.exists() && file.length() == bytes.size.toLong() && file.readBytes().contentEquals(bytes)) return@runCatching
+            val tmp = File(context.filesDir, "schedule.tmp")
+            tmp.writeBytes(bytes)
             tmp.renameTo(file)
         }
     }
