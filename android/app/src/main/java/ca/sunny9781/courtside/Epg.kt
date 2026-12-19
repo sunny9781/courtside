@@ -20,6 +20,7 @@ import kotlinx.coroutines.launch
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.background
 import androidx.compose.ui.draw.clip
@@ -38,6 +39,7 @@ import kotlinx.coroutines.delay
  * level). Click a channel to play it in the player at the top, click it again for full screen, where up/down flips
  * through the category.
  */
+@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
 fun EpgScreen(model: AppModel, shown: Boolean = true) {
     // 3.9: the page stays composed after you first open it (and a moment after the channels load), hidden while
@@ -353,16 +355,20 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
     // 3.136 (Sunny): reopened on Live TV: the selector goes back on the channel it was on, not the category list.
     // 3.138: the reopen cover (AppModel.startCover) comes off once it's there and drawn.
     LaunchedEffect(shown, model.restoreEpg, channels) {
+        Dbg.log("restore effect shown=$shown restore=${model.restoreEpg} channels=${channels.size}")
         if (!shown || !model.restoreEpg) return@LaunchedEffect
         if (channels.isEmpty()) { if (model.channels.isNotEmpty()) { model.restoreEpg = false; model.ready() }; return@LaunchedEffect }
         val id = model.restoreChannelId?.takeIf { want -> channels.any { it.id == want } } ?: channels.first().id
         val index = channels.indexOfFirst { it.id == id }.coerceAtLeast(0)
+        Dbg.log("restore start c:$id of ${channels.size}")
         listState.scrollToItem((index - 2).coerceAtLeast(0))
         for (i in 0 until 60) {
             androidx.compose.runtime.withFrameNanos { }
             if (focusedChannel == id) break
-            rows.focus("c:$id")
+            val ok = rows.focus("c:$id")
+            Dbg.log("restore try $i live=${"c:$id" in rows.live} ok=$ok focused=$focusedChannel")
         }
+        Dbg.log("restore end focused=$focusedChannel")
         model.restoreEpg = false
         androidx.compose.runtime.withFrameNanos { }
         model.ready()
@@ -483,12 +489,15 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
                 // could undo the jump (down from the last channel never stuck). Keep asking until the focus has stayed on
                 // the target for a few frames.
                 var steady = 0
+                Dbg.log("wrap start to $key index=$index first=${listState.firstVisibleItemIndex}")
                 for (i in 0 until 40) {
                     androidx.compose.runtime.withFrameNanos { }
                     if (focusedChannel == id && lastRow == key) { if (++steady >= 4) break; continue }
                     steady = 0
-                    rows.focus(key)
+                    val ok = rows.focus(key)
+                    Dbg.log("wrap try $i $key live=${key in rows.live} ok=$ok focused=$focusedChannel first=${listState.firstVisibleItemIndex}")
                 }
+                Dbg.log("wrap end focused=$focusedChannel")
               } finally { wrapping = false }
             }
         }
@@ -519,7 +528,11 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
             Column(Modifier.fillMaxSize().padding(top = 11.dp)) {
                 // 3.93: Keep the time bar fixed at the top while channels scroll underneath.
                 GuideHeader("", start, now, scrubbed = shift > 0)
-                LazyColumn(Modifier.weight(1f).fillMaxWidth().enterAt { enterTop() }.onPreviewKeyEvent { e ->
+                LazyColumn(Modifier.weight(1f).fillMaxWidth()
+                    // Only a move with the remote (Right from a category) goes to the top: a channel asked for by
+                    // name (reopening, back from full screen, the filter) is let through as it is.
+                    .focusProperties { enter = { d -> if (d == androidx.compose.ui.focus.FocusDirection.Enter) androidx.compose.ui.focus.FocusRequester.Default else enterTop() } }
+                    .focusGroup().onPreviewKeyEvent { e ->
                     if (e.type != androidx.compose.ui.input.key.KeyEventType.KeyDown) return@onPreviewKeyEvent false
                     // Scrubbing (2.91): half an hour a press, held keys repeat. Only the shift changes, so the rows on
                     // screen just move their programmes along (no new list, no focus change).

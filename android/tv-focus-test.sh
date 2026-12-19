@@ -18,9 +18,12 @@ adb install -r android/app/build/outputs/apk/play/debug/app-play-debug.apk
 adb root >/dev/null 2>&1; sleep 3
 adb shell setprop persist.sys.timezone America/Toronto || true
 
-log() { adb logcat -d -s TVTEST:D | grep -o 'TVTEST.*' ; }
+adb logcat -G 16M || true
+log() { adb logcat -d -v time -s TVTEST:D ; }
+mark() { adb shell log -t TVTEST "mark $1"; }
+since() { adb logcat -d -v time -s TVTEST:D | sed -n "/mark $1\$/,\$p"; }
 focus() { adb logcat -d -s TVTEST:D | grep -o 'focus [A-Za-z]*:.*' | tail -1 | sed 's/^focus [A-Za-z]*://'; }
-clearlog() { adb logcat -c; }
+clearlog() { :; }
 key() { adb shell input keyevent "$1"; sleep "${2:-0.8}"; }
 shot() { adb exec-out screencap -p > "$OUT/$1.png"; }
 check() {   # check <name> <want regex> <got>
@@ -72,6 +75,7 @@ key DPAD_RIGHT 1.5
 check "back-to-sports-top" "c:101" "$(focus)"
 
 # 2. Wrap: Up on the first channel → the last; Down on the last → the first. Several times, then quick presses.
+mark wraps
 for round in 1 2 3; do
   key DPAD_UP 1.5
   check "wrap-up-$round" "c:130" "$(focus)"
@@ -100,14 +104,14 @@ sleep 1
 check "on-channel-before-close" "c:110" "$(focus)"
 key HOME 2
 adb shell am force-stop $APP; sleep 2
-clearlog
+mark reopen-epg
 adb shell "screenrecord --time-limit 8 --size 960x540 /sdcard/reopen-epg.mp4" & REC=$!
 sleep 0.5
 adb shell am start -n "$APP/$ACTIVITY" >/dev/null
 sleep 9; wait $REC 2>/dev/null
 adb pull /sdcard/reopen-epg.mp4 "$OUT/reopen-epg.mp4" >/dev/null 2>&1 || true
 shot 08-reopened-epg
-log > "$OUT/reopen-epg-log.txt"
+since reopen-epg > "$OUT/reopen-epg-log.txt"
 if grep -q "rail hasFocus=true" "$OUT/reopen-epg-log.txt"; then echo "FAIL reopen-epg: side menu opened" | tee -a "$OUT/result.txt"; FAILS=$((FAILS+1)); else echo "PASS reopen-epg: side menu stayed shut" | tee -a "$OUT/result.txt"; fi
 if grep -q "loading-channels" "$OUT/reopen-epg-log.txt"; then echo "FAIL reopen-epg: Loading channels showed" | tee -a "$OUT/result.txt"; FAILS=$((FAILS+1)); else echo "PASS reopen-epg: no Loading channels" | tee -a "$OUT/result.txt"; fi
 check "reopen-epg-focus" "c:110" "$(focus)"
@@ -126,14 +130,14 @@ check "on-games-before-close" "game:.*" "$(focus)"
 shot 09-sports-games
 key HOME 2
 adb shell am force-stop $APP; sleep 2
-clearlog
+mark reopen-sports
 adb shell "screenrecord --time-limit 8 --size 960x540 /sdcard/reopen-sports.mp4" & REC=$!
 sleep 0.5
 adb shell am start -n "$APP/$ACTIVITY" >/dev/null
 sleep 9; wait $REC 2>/dev/null
 adb pull /sdcard/reopen-sports.mp4 "$OUT/reopen-sports.mp4" >/dev/null 2>&1 || true
 shot 10-reopened-sports
-log > "$OUT/reopen-sports-log.txt"
+since reopen-sports > "$OUT/reopen-sports-log.txt"
 if grep -q "rail hasFocus=true" "$OUT/reopen-sports-log.txt"; then echo "FAIL reopen-sports: side menu opened" | tee -a "$OUT/result.txt"; FAILS=$((FAILS+1)); else echo "PASS reopen-sports: side menu stayed shut" | tee -a "$OUT/result.txt"; fi
 check "reopen-sports-focus" "game:.*" "$(focus)"
 
@@ -141,6 +145,7 @@ check "reopen-sports-focus" "game:.*" "$(focus)"
 for v in reopen-epg reopen-sports; do
   [ -s "$OUT/$v.mp4" ] && ffmpeg -loglevel error -i "$OUT/$v.mp4" -vf fps=4 "$OUT/$v-%02d.png" || true
 done
-adb logcat -d > "$OUT/logcat.txt"
+adb logcat -d -v time > "$OUT/logcat.txt"
+log > "$OUT/tvtest-log.txt"
 echo "FAILS=$FAILS" | tee -a "$OUT/result.txt"
 exit 0
