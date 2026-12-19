@@ -518,7 +518,7 @@ private fun PhoneGameCard(model: AppModel, game: Game, modifier: Modifier, onCli
             if (!later && Premium.locked(Premium.Feature.GAME_FEEDS)) Icon(Icons.Filled.Lock, "Premium", tint = Theme.muted, modifier = Modifier.size(12.dp))
             // A later day (3.64): no streams yet, so no count.
             if (later) Unit
-            else if (main.isEmpty()) Label("No feeds", size = 11.sp, color = Theme.muted)   // 3.124: grey, not a red "None"
+            else if (main.isEmpty()) Label("No feeds", size = 11.sp, color = Theme.losing)   // 3.133 (Sunny): red
             else {
                 Label("${main.size}", size = 11.sp, color = Theme.muted)
                 Icon(Icons.Filled.LiveTv, null, tint = Theme.muted, modifier = Modifier.size(11.dp))
@@ -660,7 +660,7 @@ fun PhoneGame(model: AppModel, gameId: String) {
         if (sections.isNotEmpty() && !cards) item(key = "times") {
             Box(Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 2.dp)) {
                 GuideHeader(game.start?.let { "Tip-off ${clockTime(it)}" } ?: "", guideStart, now, scrubbed = shift > 0, tipOff = game.start,
-                    trailing = endWidth + 4.dp, leading = 4.dp, channelWidth = PHONE_FEED_CHANNEL, columns = nerds,
+                    trailing = endWidth, leading = 4.dp, channelWidth = PHONE_FEED_CHANNEL, columns = nerds,
                     compactColumns = !tablet)
             }
         }
@@ -784,7 +784,7 @@ private fun PhoneFeedCard(model: AppModel, m: StreamMatch, playing: Boolean, now
     val hdr = model.measuredHdr[id]?.takeIf { it.isNotEmpty() } ?: past?.hdr?.takeIf { it.isNotEmpty() }
     val audio = model.measuredAudio[id]?.takeIf { it.isNotEmpty() && it != Playback.NO_SOUND } ?: past?.audio?.takeIf { it.isNotEmpty() }
     val live = playing && !model.multiview && Playback.resolution.isNotEmpty()
-    val mbps = if (live) LiveStats.avgMbps.takeIf { it >= 0 } ?: LiveStats.nowMbps.takeIf { it >= 0 } else past?.mbps
+    val mbps = if (live) LiveStats.feedMbps.takeIf { it >= 0 } ?: LiveStats.nowMbps.takeIf { it >= 0 } else past?.mbps
     val shape = RoundedCornerShape(14.dp)
     Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp).fillMaxWidth().clip(shape).background(Theme.card)
         .then(if (playing) Modifier.border(2.dp, Theme.accent, shape) else Modifier.border(1.dp, Theme.border, shape))

@@ -692,7 +692,7 @@ struct TVGameRow: View {
                                                            color: game.state == .finished ? Theme.muted : Theme.onAccent) }
                 Text(main.isEmpty ? "No feeds" : "\(main.count)")
                     .font(.system(size: 23, weight: .semibold))
-                    .foregroundStyle(main.isEmpty && !focused ? Theme.muted : text)
+                    .foregroundStyle(main.isEmpty && !focused ? Theme.losing : text)
                 if !main.isEmpty { Image(systemName: "play.tv").font(.system(size: 23)).foregroundStyle(text) }
             }
         }
@@ -810,7 +810,7 @@ struct TVScoreCard: View, Equatable {
                 if !isLaterDay {
                     Text(streamCount == 0 ? "No feeds" : "\(streamCount)")
                         .font(.system(size: 23, weight: .semibold))
-                        .foregroundStyle(focused ? Theme.bg : Theme.muted)
+                        .foregroundStyle(focused ? Theme.bg : (streamCount == 0 ? Theme.losing : Theme.muted))
                 }
                 if !isLaterDay && streamCount > 0 {
                     Image(systemName: "play.tv").font(.system(size: 23)).foregroundStyle(focused ? Theme.bg : Theme.muted)
