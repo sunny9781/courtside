@@ -178,6 +178,8 @@ class Settings(context: Context) {
     var lastHomeFocus by Words("lastHomeFocus")
     var hiddenSports by Words("hiddenSports")
     var hiddenLeagues by Words("hiddenLeagues")
+    /** 3.143: leagues whose score cards are folded away on Sports (the heading stays), per league id. */
+    var collapsedLeagues by Words("collapsedLeagues")
     var favoriteSports by Words("favoriteSports")
     /** EPG favourites, in the order added: channel ids (comma-separated) and category or group ids (one per line). */
     private var favoriteChannelsSaved by Words("favoriteChannels")
@@ -208,6 +210,13 @@ class Settings(context: Context) {
     fun toggleFavorite(sport: Sport) {
         val set = favoriteSet.toMutableSet().apply { if (sport in this) remove(sport) else add(sport) }
         favoriteSports = Sport.entries.filter { it in set }.joinToString(",") { it.name }
+    }
+
+    val collapsedLeagueSet: Set<String> get() = collapsedLeagues.split(",").filter { it.isNotEmpty() }.toSet()
+
+    fun toggleLeagueCollapsed(id: String) {
+        val set = collapsedLeagueSet.toMutableSet().apply { if (id in this) remove(id) else add(id) }
+        collapsedLeagues = set.sorted().joinToString(",")
     }
 
     fun setLeagueHidden(id: String, hide: Boolean) {

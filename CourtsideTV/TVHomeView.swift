@@ -282,6 +282,7 @@ struct TVGamesPane: View {
     @EnvironmentObject var nav: TVNav
     @AppStorage(Prefs.hiddenSports) private var hiddenSports = ""
     @AppStorage(Prefs.hiddenLeagues) private var hiddenLeagues = ""
+    @AppStorage(Prefs.collapsedLeagues) private var collapsedLeagues = ""
     @AppStorage(Prefs.sportOrder) private var sportOrder = ""
     @AppStorage(Prefs.multiview) private var multiviewOn = true
     /// Width available for the cards, so they stretch to fill the row (like the Mac) instead of leaving a gap.
@@ -456,8 +457,35 @@ struct TVGamesPane: View {
         model.notice = "\(league.name) is hidden. Settings › Hidden brings it back."
     }
 
+    private func isFolded(_ section: PaneSection) -> Bool {
+        section.league != nil && League.hidden(collapsedLeagues).contains(section.id)
+    }
+
+    /// 3.143 (Sunny): OK on a league heading folds or unfolds its score cards (remembered per league).
+    private func toggleFold(_ id: String) {
+        var set = League.hidden(collapsedLeagues)
+        if set.contains(id) { set.remove(id) } else { set.insert(id) }
+        collapsedLeagues = set.sorted().joined(separator: ",")
+    }
+
+    /// 3.143: the heading takes focus; OK folds the league, hold offers Hide.
+    @ViewBuilder
+    private func focusableHeading(_ section: PaneSection) -> some View {
+        if let league = section.league {
+            let folded = isFolded(section)
+            Button { toggleFold(section.id) } label: { sectionHeading(section, folded: folded) }
+                .buttonStyle(TVRowButtonStyle())
+                .contextMenu {
+                    Button(folded ? "Show scores" : "Minimise scores", systemImage: folded ? "chevron.down" : "chevron.up") { toggleFold(section.id) }
+                    Button("Hide \(league.name)", systemImage: "eye.slash") { hide(league) }
+                }
+        } else {
+            sectionHeading(section)
+        }
+    }
+
     /// 3.34 (as Android 3.11): a league's logo and name in the middle, with a faint line each side.
-    private func sectionHeading(_ section: PaneSection) -> some View {
+    private func sectionHeading(_ section: PaneSection, folded: Bool? = nil) -> some View {
         HStack(spacing: 16) {
             Rectangle().fill(Theme.border.opacity(0.7)).frame(height: 1)
             HStack(spacing: 12) {
@@ -467,6 +495,11 @@ struct TVGamesPane: View {
                     .foregroundStyle(Theme.muted)
                     .lineLimit(1)
                     .fixedSize()
+                if let folded {
+                    if folded { Text("\(section.games.count)").font(.system(size: 21)).foregroundStyle(Theme.muted) }
+                    Image(systemName: folded ? "chevron.down" : "chevron.up")
+                        .font(.system(size: 21, weight: .semibold)).foregroundStyle(Theme.muted)
+                }
             }
             Rectangle().fill(Theme.border.opacity(0.7)).frame(height: 1)
         }
@@ -528,12 +561,12 @@ struct TVGamesPane: View {
                     } else if let section = pack.first {
                         // Shown even when the sport has only one league on screen (Sunny 2026-12-07).
                         if !section.title.isEmpty {
-                            sectionHeading(section)
+                            focusableHeading(section)
                                 .padding(.horizontal, 22)
                                 .padding(.top, firstStartsPage && section.id == packs.first?.first?.id ? 0 : 16)
                                 .padding(.bottom, 4)
                         }
-                        gameGrid(section.games)
+                        if !isFolded(section) { gameGrid(section.games) }
                     }
                 }
 

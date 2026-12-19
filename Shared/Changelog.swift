@@ -75,6 +75,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.143", date: "2026-12-19", time: "17:00", title: "Minimise or hide a league on Sports", changes: [
+            Change(text: "Sports: the league headings (NCAA, NBA, a league under Live Now…) can now be selected. OK folds that league's score cards away, OK again brings them back, and it's remembered per league. Hold OK on a heading to Minimise or Hide the league (Settings › Hidden brings it back).", apps: tvAndroid),
+        ]),
         Release(version: "3.142", date: "2026-12-19", time: "16:30", title: "Side menu centred, Install update feedback, Live TV tidy-up", changes: [
             Change(text: "Android TV: the side menu's Sports, Live TV, Movies, TV Shows and Settings are back in the vertical centre of the left rail (Connections and Version stay at the bottom).", apps: android),
             Change(text: "Install update: after you press it, the button shows a spinner and \"Opening installer…\" until Android's installer comes up (TV side menu, phone, and Settings).", apps: android),

@@ -1313,6 +1313,15 @@ private fun GamesPane(model: AppModel, targets: FocusTargets, onOpen: (String) -
     val alongside = model.canWatchAlongside
     // Hold select on a card: Watch alongside (while a stream plays), and Hide this league (3.11: it was on the league
     // menu, which is gone; Settings › Hidden brings it back).
+    val collapsed = model.settings.collapsedLeagueSet
+    fun leagueHold(l: League, folded: Boolean) = HoldPrompt(l.label, listOf(
+        HoldOption(if (folded) "Show scores" else "Minimise scores", if (folded) Icons.Filled.ExpandMore else Icons.Filled.ExpandLess) {
+            model.settings.toggleLeagueCollapsed(l.id) },
+        HoldOption("Hide ${l.label}", Icons.Filled.VisibilityOff) {
+            if (model.homeSelection == HomeSelection.OfLeague(l.id)) model.homeSelection = HomeSelection.OfSport(l.sport)
+            model.setLeagueHidden(l.id, true)
+            model.notice = "${l.label} is hidden. Settings › Hidden brings it back."
+        }))
     fun cardHold(game: Game, canAlongside: Boolean) = HoldPrompt(game.title, listOfNotNull(
         if (canAlongside) HoldOption("Watch alongside", if (Premium.locked(Premium.Feature.MULTIVIEW)) Icons.Filled.Lock else Icons.Filled.ViewColumn) { model.watchAlongside(game.id) } else null,
         HoldOption("Hide ${game.league.label}", Icons.Filled.VisibilityOff) {
@@ -1392,18 +1401,31 @@ private fun GamesPane(model: AppModel, targets: FocusTargets, onOpen: (String) -
         for (section in open) {
             // 3.11 (Sunny): the league's logo and name in the middle, with a faint line out to each side.
             // Shown even when the sport has only one league on screen (Sunny 2026-12-07).
+            val folded = section.league != null && section.id in collapsed
             if (section.title.isNotEmpty()) item(key = "h:${section.id}", contentType = "heading") {
-                Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, top = if (section == open.first()) 2.dp else 10.dp, bottom = 3.dp),
-                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                    Box(Modifier.weight(1f).height(1.dp).background(Theme.border))
-                    if (section.league != null) LeagueLogo(model, section.league, 15.dp)
-                    Label(section.title.uppercase(), size = 10.sp, weight = FontWeight.Bold, color = Theme.muted)
-                    Box(Modifier.weight(1f).height(1.dp).background(Theme.border))
+                // 3.143 (Sunny): the heading takes focus. OK folds/unfolds this league's cards (remembered); hold offers Hide.
+                TvButton(onClick = { if (section.league != null) model.settings.toggleLeagueCollapsed(section.id) },
+                    onLongClick = section.league?.let { l -> { prompt = leagueHold(l, folded) } },
+                    focusedFill = Theme.raised,
+                    modifier = Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = if (section == open.first()) 2.dp else 10.dp, bottom = 3.dp)
+                        .tracked(targets, "head:${section.id}")) { focused ->
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 3.dp),
+                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                        Box(Modifier.weight(1f).height(1.dp).background(Theme.border))
+                        if (section.league != null) LeagueLogo(model, section.league, 15.dp)
+                        Label(section.title.uppercase(), size = 10.sp, weight = FontWeight.Bold, color = if (focused) Theme.text else Theme.muted)
+                        if (section.league != null) {
+                            if (folded) Label("${section.games.size}", size = 10.sp, color = Theme.muted)
+                            Icon(if (folded) Icons.Filled.ExpandMore else Icons.Filled.ExpandLess, null,
+                                tint = if (focused) Theme.text else Theme.muted, modifier = Modifier.size(14.dp))
+                        }
+                        Box(Modifier.weight(1f).height(1.dp).background(Theme.border))
+                    }
                 }
             }
             // Same content type: switching sports reuses the rows already built (new text, same row) instead of
             // building new ones.
-            cardRows(section.games, section.id, headed = section.title.isNotEmpty(),
+            if (!folded) cardRows(section.games, section.id, headed = section.title.isNotEmpty(),
                 first = section == open.first() && redZone == null)
         }
     }

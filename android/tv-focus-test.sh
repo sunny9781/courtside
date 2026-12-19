@@ -128,6 +128,17 @@ echo "sports list: $(focus)" | tee -a "$OUT/result.txt"
 key DPAD_RIGHT 2
 check "on-games-before-close" "game:.*" "$(focus)"
 shot 09-sports-games
+# 3.143: Up from the games reaches the league heading; OK folds its cards (Down no longer lands on a game), OK again unfolds.
+for i in 1 2 3 4; do key DPAD_UP 0.8; case "$(focus)" in head:*) break ;; esac; done
+check "up-reaches-league-heading" "head:.*" "$(focus)"
+shot 09a-heading
+key DPAD_CENTER 1; shot 09b-folded
+key DPAD_DOWN 0.8
+echo "after fold + down: $(focus)" | tee -a "$OUT/result.txt"
+key DPAD_UP 0.8
+key DPAD_CENTER 1; shot 09c-unfolded
+key DPAD_DOWN 0.8
+check "unfolded-down-reaches-games" "game:.*" "$(focus)"
 key HOME 2
 adb shell am force-stop $APP; sleep 2
 mark reopen-sports

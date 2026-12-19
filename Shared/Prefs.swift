@@ -8,6 +8,7 @@ enum Prefs {
     static let hideSD = "hideSDStreams"          // renamed so it starts switched on
     static let hiddenSports = "hiddenSports"     // comma-separated Sport raw values
     static let hiddenLeagues = "hiddenLeagues"   // comma-separated League ids
+    static let collapsedLeagues = "collapsedLeagues"   // 3.143: leagues whose score cards are folded away on Sports
     static let guideHours = "guideHours"
     static let guideCategory = "guideCategory"
     static let recentChannels = "recentChannels"
