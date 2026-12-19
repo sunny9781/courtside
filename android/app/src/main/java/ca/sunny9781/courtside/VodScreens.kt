@@ -495,6 +495,11 @@ private fun VodDetail(model: AppModel, item: VodItem, tv: Boolean) {
                     (d?.rating ?: item.rating)?.let { "★ $it" }, d?.seasons?.takeIf { it.isNotEmpty() }?.let { "${it.size} season${if (it.size == 1) "" else "s"}" })
                 if (meta.isNotEmpty()) Label(meta.joinToString("  ·  "), size = 14.sp, color = Theme.soft)
                 d?.genre?.let { Label(it, size = 13.sp, color = Theme.muted, maxLines = 2) }
+                if (d != null && d.badges.isNotEmpty()) {
+                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        d.badges.forEach { Badge(it) }
+                    }
+                }
                 PlayButtons(model, item, d, first, tv)
                 if (tv) Description(d)
             }

@@ -95,6 +95,8 @@ data class VodDetails(
     val rating: String?,
     val ext: String?,
     val seasons: List<VodSeason> = emptyList(),
+    /** 3.138: what the server says the file is: "1080p", "HEVC", "24 fps", "5.1", "8.2 Mbps". Empty when it doesn't say. */
+    val badges: List<String> = emptyList(),
 )
 
 /** What the movie player opens: one film, or an episode followed by the rest of the show (the next ones play on). */
@@ -821,7 +823,56 @@ class VodStore(private val context: Context, private val scope: CoroutineScope, 
             backdrop = httpOnly(info.text("backdrop_path", "cover_big", "movie_image")),
             rating = info.text("rating")?.takeIf { it != "0" },
             ext = data.text("container_extension"),
+            badges = streamBadges(info),
         )
+    }
+
+    /**
+     * 3.138: quality badges from the details the provider already sends (`video`, `audio`, `bitrate` in `info`), so a
+     * film page can show them before anything plays. Only what the server actually says; nothing is guessed.
+     */
+    private fun streamBadges(info: JSONObject): List<String> {
+        val out = ArrayList<String>()
+        val v = info.optJSONObject("video")
+        val a = info.optJSONObject("audio")
+        if (v != null) {
+            val w = v.flexInt("width") ?: 0
+            val h = v.flexInt("height") ?: 0
+            when {
+                w >= 3200 || h >= 2000 -> out.add("4K")
+                w >= 1800 || h >= 1000 -> out.add("1080p")
+                w >= 1200 || h >= 700 -> out.add("720p")
+                h > 0 -> out.add("${h}p")
+            }
+            val tf = (v.optString("color_transfer") + " " + v.optString("profile")).lowercase()
+            if ("smpte2084" in tf) out.add("HDR10") else if ("hlg" in tf || "arib-std-b67" in tf) out.add("HLG")
+            val rate = (v.optString("avg_frame_rate").ifBlank { v.optString("r_frame_rate") }).split("/")
+            val fps = (rate.getOrNull(0)?.toDoubleOrNull() ?: 0.0) / (rate.getOrNull(1)?.toDoubleOrNull()?.takeIf { it > 0 } ?: 1.0)
+            if (fps in 10.0..120.0) out.add(Playback.fpsLabel(fps.toFloat()))
+            when (v.optString("codec_name").lowercase()) {
+                "hevc", "h265" -> "HEVC"
+                "h264", "avc" -> "H.264"
+                "av1" -> "AV1"
+                "vp9" -> "VP9"
+                "mpeg2video" -> "MPEG-2"
+                else -> null
+            }?.let(out::add)
+        }
+        if (a != null) {
+            val ch = a.flexInt("channels") ?: 0
+            when (a.optString("codec_name").lowercase()) {
+                "eac3" -> "Dolby+"
+                "ac3" -> "Dolby"
+                "aac" -> "AAC"
+                "dts" -> "DTS"
+                "truehd" -> "TrueHD"
+                else -> null
+            }?.let { out.add(if (ch >= 6) "${if (ch == 6) "5.1" else if (ch == 8) "7.1" else "$ch ch"} $it" else it) }
+                ?: if (ch >= 6) out.add(if (ch == 6) "5.1" else if (ch == 8) "7.1" else "$ch ch")
+        }
+        val kbps = info.optString("bitrate").toDoubleOrNull() ?: 0.0
+        if (kbps >= 500) out.add("%.1f Mbps".format(java.util.Locale.US, kbps / 1000))
+        return out
     }
 
     private suspend fun seriesDetails(file: File): VodDetails = withContext(Dispatchers.IO) {
@@ -829,11 +880,13 @@ class VodStore(private val context: Context, private val scope: CoroutineScope, 
         val info = root.optJSONObject("info") ?: JSONObject()
         // Episodes come as {"1": [...], "2": [...]} on most servers, as a list of lists on some.
         val episodes = ArrayList<VodEpisode>()
+        var badges: List<String> = emptyList()
         fun addFrom(list: JSONArray, seasonHint: Int) {
             for (i in 0 until list.length()) {
                 val e = list.optJSONObject(i) ?: continue
                 val id = e.flexInt("id") ?: continue
                 val ei = e.optJSONObject("info") ?: JSONObject()
+                if (badges.isEmpty()) badges = streamBadges(ei)
                 episodes.add(VodEpisode(id, e.flexInt("season") ?: seasonHint, e.flexInt("episode_num") ?: (i + 1),
                     e.text("title") ?: "Episode ${i + 1}", e.text("container_extension"), ei.seconds(),
                     ei.text("plot", "overview"), httpOnly(ei.text("movie_image", "cover_big"))))
@@ -858,6 +911,7 @@ class VodStore(private val context: Context, private val scope: CoroutineScope, 
             rating = info.text("rating")?.takeIf { it != "0" },
             ext = null,
             seasons = seasonsOf(episodes, names),
+            badges = badges,
         )
     }
 
