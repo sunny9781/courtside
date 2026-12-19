@@ -120,6 +120,8 @@ dependencies {
     implementation("androidx.profileinstaller:profileinstaller:1.4.1")
     // 3.63: keeps the guide fresh in the background while the app is closed (GuideWorker).
     implementation("androidx.work:work-runtime-ktx:2.10.0")
+    // 3.139: the Android TV / Google TV home screen row of games (HomeChannel).
+    implementation("androidx.tvprovider:tvprovider:1.0.0")
     // 3.110: Google Play Billing for TipoffTV Premium. Play build only: Courtside (sideload) never gets the billing
     // permission or library.
     "playImplementation"("com.android.billingclient:billing:8.0.0")

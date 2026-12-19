@@ -50,6 +50,15 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)
         shot(intent)
+        openLink(intent)
+    }
+
+    /** 3.139: a card on the TV home screen row (HomeChannel). Handled once: the link is cleared from the intent. */
+    private fun openLink(intent: android.content.Intent?) {
+        val uri = intent?.data ?: return
+        if (uri.scheme != "courtside") return
+        intent.data = null
+        model.openLink(uri)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -103,6 +112,8 @@ class MainActivity : ComponentActivity() {
         }
         // 3.63: keeps the guide fresh while the app is closed.
         GuideWorker.schedule(applicationContext)
+        HomeChannel.schedule(applicationContext)   // 3.139: the Android TV home screen row, kept fresh while closed
+        if (savedInstanceState == null) openLink(intent)
         if (Device.tv) {
             requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
         } else {
@@ -186,6 +197,14 @@ class MainActivity : ComponentActivity() {
         }
         setContent {
             CourtsideApp(model)
+            // 3.139: a brand new home screen row: the TV asks, once, whether to show it.
+            val ask = HomeChannel.pendingAsk
+            LaunchedEffect(ask) {
+                if (ask != null) {
+                    HomeChannel.pendingAsk = null
+                    runCatching { androidx.tvprovider.media.tv.TvContractCompat.requestChannelBrowsable(this@MainActivity, ask) }
+                }
+            }
             // 3.110: the Premium panel (never opens while Premium.LOCKS_ON is false).
             PremiumPanel()
             // In full screen, switch the TV to a refresh rate that matches the stream (Settings › Player).

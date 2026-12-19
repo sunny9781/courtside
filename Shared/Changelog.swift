@@ -75,10 +75,16 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
-        Release(version: "3.138", date: "2026-12-19", time: "15:00", title: "Live TV wrap fixed for good, instant reopen", changes: [
+        Release(version: "3.140", date: "2026-12-19", time: "15:00", title: "Live TV wrap fixed for good, instant reopen", changes: [
             Change(text: "Live TV: Up on the first channel goes to the last and Down on the last goes to the first, every time, with the selector on that channel. The cause was found: after scrolling, the app was trying to focus a channel row with an out-of-date handle, so the jump silently failed.", apps: android),
             Change(text: "Live TV: Right from a category goes to that category's top channel.", apps: android),
             Change(text: "Reopening the app on Live TV or on the Sports games goes straight back to the channel or game you were on, without the side menu popping open or \"Loading channels\" showing first.", apps: android),
+        ]),
+        Release(version: "3.139", date: "2026-12-19", time: "15:30", title: "Games on the Android TV home screen", changes: [
+            Change(text: "Android TV and Google TV: a \"Live games\" row on the home screen, like the Apple TV Top Shelf. Your favourite sports' games come first (live, then coming up), then each other sport with games live right now. Pick a card to open that game's feed screen. It follows Hide scores and your hidden sports, and still fills in when ESPN is blocked (official NBA, NHL and MLB lists). The TV asks once whether to show the row; it keeps itself fresh even while the app is closed.", apps: android),
+        ]),
+        Release(version: "3.138", date: "2026-12-19", time: "14:10", title: "Quality badges on film and show pages", changes: [
+            Change(text: "Movie and TV show pages now show badges for what the provider says the file is (resolution, HDR, frame rate, codec, sound, speed in Mbps) before you press play. Shows use the first episode's details. A badge only appears when the provider sends it.", apps: android),
         ]),
         Release(version: "3.137", date: "2026-12-19", time: "14:30", title: "Reopens on the game and on Movies or Shows", changes: [
             Change(text: "Reopening the app also brings back the game screen you had open, and Movies or Shows. Only a new sports day (after 5 AM Eastern) starts Sports fresh with Live selected; updates never reset it.", apps: android),

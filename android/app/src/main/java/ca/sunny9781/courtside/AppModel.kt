@@ -865,7 +865,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         Prefs.saveCredentials(context, null)
         accounts = accounts.filterNot { it.sameAccount(old) }
         Prefs.saveAccounts(context, accounts)
-        accounts.firstOrNull()?.let { switchAccount(it) }
+        accounts.firstOrNull()?.let { switchAccount(it) } ?: HomeChannel.remove(context)
     }
 
     private fun clearAccountData() {
@@ -1083,6 +1083,41 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         updateGames(visible(merged) + games.filter { it.id.startsWith("guide-") })
         if (!unchanged) rematch()
         if (res.games.isNotEmpty()) checkClutch(merged)
+        // 3.139: the Android TV home screen row of games (the leagues that failed outright show nothing, not old scores).
+        val fresh = res.games.filter { it.league.id !in res.failedLeagues }
+        viewModelScope.launch(Dispatchers.IO) { HomeChannel.publish(context, fresh, leagueLogos, settings, fromApp = true) }
+    }
+
+    /**
+     * 3.139: a card on the Android TV home screen row: courtside://game/nba-401585123 opens that game's feed screen,
+     * courtside://sport/BASKETBALL opens that sport on Home. Waits for today's games if the app was just started.
+     */
+    fun openLink(uri: android.net.Uri) {
+        if (credentials == null) return
+        when (uri.host) {
+            "sport" -> {
+                val sport = Sport.entries.firstOrNull { it.name == uri.lastPathSegment } ?: return
+                closePlayer()
+                openGameId = null; restoreEpg = false
+                tab = Tab.HOME
+                homeSelection = HomeSelection.OfSport(sport); pickedSport = true
+            }
+            "game" -> {
+                val id = uri.lastPathSegment?.takeIf { it.isNotEmpty() } ?: return
+                closePlayer()
+                restoreEpg = false
+                tab = Tab.HOME
+                viewModelScope.launch {
+                    val ok = withTimeoutOrNull(30_000) { androidx.compose.runtime.snapshotFlow { games.any { it.id == id } }.first { it } }
+                    if (ok == null) return@launch
+                    val g = games.firstOrNull { it.id == id } ?: return@launch
+                    tab = Tab.HOME
+                    homeSelection = HomeSelection.OfLeague(g.league.id); pickedSport = true
+                    homeDay = 0
+                    openGame(id)
+                }
+            }
+        }
     }
 
     /**
