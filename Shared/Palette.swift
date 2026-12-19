@@ -60,6 +60,42 @@ struct PageBackground: View {
     }
 }
 
+/// 3.124 (Sunny): a channel name for showing, without the provider's clutter: a short country or quality prefix
+/// ("CA | TSN 1 HD", "4K | TSN 1 UHD") and a trailing quality word become small tags, leaving "TSN 1". Display only:
+/// matching, search and sorting still use the full name. Same rules as Android's `ChannelName`.
+enum ChannelName {
+    private static let quality: Set<String> = ["UHD", "FHD", "HD", "SD", "4K", "HEVC", "HDR", "1080P", "720P", "RAW"]
+    nonisolated(unsafe) private static var cache: [String: (String, [String])] = [:]
+    private static let lock = NSLock()
+
+    static func split(_ name: String) -> (name: String, tags: [String]) {
+        lock.lock(); defer { lock.unlock() }
+        if let hit = cache[name] { return hit }
+        var rest = name.trimmingCharacters(in: .whitespaces)
+        var tags: [String] = []
+        if let bar = rest.firstIndex(where: { $0 == "|" || $0 == "┃" }) {
+            let offset = rest.distance(from: rest.startIndex, to: bar)
+            let head = rest[..<bar].trimmingCharacters(in: .whitespaces)
+            if (1...5).contains(offset), !head.isEmpty, head.count <= 4, head.allSatisfy({ $0.isLetter || $0.isNumber }) {
+                tags.append(head.uppercased())
+                rest = rest[rest.index(after: bar)...].trimmingCharacters(in: .whitespaces)
+            }
+        }
+        var words = rest.split(separator: " ").map(String.init)
+        while words.count > 1 {
+            let q = words.last!.uppercased().trimmingCharacters(in: CharacterSet(charactersIn: "()[]"))
+            guard quality.contains(q) else { break }
+            words.removeLast()
+            if !tags.contains(q) { tags.append(q) }
+        }
+        let shown = words.joined(separator: " ").trimmingCharacters(in: .whitespaces)
+        let out = shown.isEmpty ? (name, [String]()) : (shown, tags)
+        if cache.count > 5000 { cache.removeAll() }
+        cache[name] = out
+        return out
+    }
+}
+
 extension Color {
     init(hex: UInt32) {
         self.init(.sRGB,

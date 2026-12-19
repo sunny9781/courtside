@@ -414,6 +414,35 @@ fun startText(game: Game): String {
 // One formatter per thread (made once, not for every programme in the guide), remade if the language or time zone
 // changes.
 private val clockFormat = ThreadLocal<Pair<String, java.text.DateFormat>>()
+/**
+ * 3.124 (Sunny): a channel name for showing, without the provider's clutter: a short country or quality prefix
+ * ("CA | TSN 1 HD", "4K | TSN 1 UHD") and a trailing quality word become small tags, leaving "TSN 1". Display only:
+ * matching, search and sorting still use the full name. Same rules as the Apple apps' `ChannelName`.
+ */
+object ChannelName {
+    private val quality = setOf("UHD", "FHD", "HD", "SD", "4K", "HEVC", "HDR", "1080P", "720P", "RAW")
+    private val cache = java.util.concurrent.ConcurrentHashMap<String, Pair<String, List<String>>>()
+
+    fun split(name: String): Pair<String, List<String>> = cache.getOrPut(name) {
+        var rest = name.trim()
+        val tags = mutableListOf<String>()
+        val bar = rest.indexOfFirst { it == '|' || it == '┃' }
+        if (bar in 1..5) {
+            val head = rest.substring(0, bar).trim()
+            if (head.isNotEmpty() && head.length <= 4 && head.all { it.isLetterOrDigit() }) {
+                tags += head.uppercase(); rest = rest.substring(bar + 1).trim()
+            }
+        }
+        val words = rest.split(' ').toMutableList()
+        while (words.size > 1 && words.last().uppercase().trim('(', ')', '[', ']') in quality) {
+            val q = words.removeAt(words.size - 1).uppercase().trim('(', ')', '[', ']')
+            if (q !in tags) tags += q
+        }
+        val shown = words.joinToString(" ").trim()
+        if (shown.isEmpty()) name to emptyList() else shown to tags
+    }
+}
+
 fun clockTime(ms: Long): String {
     val locale = java.util.Locale.getDefault()
     val key = locale.toString() + "|" + java.util.TimeZone.getDefault().id

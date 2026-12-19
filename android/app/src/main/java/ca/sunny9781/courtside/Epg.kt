@@ -970,16 +970,21 @@ internal fun GuideRow(model: AppModel, channel: Channel, playing: Boolean, start
                 .then(if (playing) Modifier.border(2.dp, Theme.accent, shape) else Modifier)
                 .padding(horizontal = 5.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 ChannelIcon(channel.icon, 30.dp)
+                // 3.124 (Sunny): the name without the provider's "CA |" prefix or trailing "HD"; those become small tags.
+                val (shownName, nameTags) = ChannelName.split(channel.name)
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                        if (tags != null) Label(channel.name, size = 12.sp, weight = FontWeight.SemiBold, color = color,
+                        if (tags != null) Label(shownName, size = 12.sp, weight = FontWeight.SemiBold, color = color,
                             scroll = focused, modifier = Modifier.weight(1f, fill = false))
-                        else Label(channel.name, size = 13.sp, weight = FontWeight.SemiBold, color = color, maxLines = 3,
+                        else Label(shownName, size = 13.sp, weight = FontWeight.SemiBold, color = color, maxLines = if (nameTags.isEmpty()) 3 else 2,
                             modifier = Modifier.weight(1f, fill = false))
                         // 3.103: on the game screen the quality is the outline round the channel, not a dot.
                         if (tags == null) ReliabilityDot(channel.id, bare = true)
                         if (model.isFavoriteChannel(channel.id))
                             Icon(Icons.Filled.Favorite, null, tint = if (focused) Theme.bg else Theme.accent, modifier = Modifier.size(8.dp))
+                    }
+                    if (nameTags.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                        nameTags.forEach { Badge(it, fill = if (focused) Theme.bg else Theme.raised, color = if (focused) Theme.text else Theme.soft) }
                     }
                 }
             }

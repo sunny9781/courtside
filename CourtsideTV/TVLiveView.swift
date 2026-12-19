@@ -1039,19 +1039,32 @@ struct TVGuideRow: View, Equatable {
     }
 
     private var tile: some View {
+        // 3.124 (Sunny): the name without the provider's "CA |" prefix or trailing "HD"; those become small tags.
+        let shown = ChannelName.split(channel.name)
         return HStack(spacing: 12) {
             TVChannelIcon(url: channel.icon, size: 56)
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 8) {
-                    Text(channel.name)
+                    Text(shown.name)
                         .font(.system(size: 25, weight: .semibold))
-                        .lineLimit(3)
+                        .lineLimit(shown.tags.isEmpty ? 3 : 2)
                         .minimumScaleFactor(0.75)
                         .foregroundStyle(playing && !focused ? Theme.accent : (focused ? Theme.bg : Theme.text))
                     // 3.103: on the game screen the quality shows as the outline round the channel, not a dot.
                     if tags == nil { ReliabilityDot(channelID: channel.id, size: 12, bare: true) }
                     if favorite {
                         Image(systemName: "heart.fill").font(.system(size: 23)).foregroundStyle(Theme.accent)
+                    }
+                }
+                if !shown.tags.isEmpty {
+                    HStack(spacing: 6) {
+                        ForEach(shown.tags, id: \.self) { t in
+                            Text(t)
+                                .font(.system(size: 19, weight: .bold))
+                                .foregroundStyle(focused ? Theme.text : Theme.soft)
+                                .padding(.horizontal, 8).padding(.vertical, 2)
+                                .background(RoundedRectangle(cornerRadius: 6).fill(focused ? Theme.bg : Theme.raised))
+                        }
                     }
                 }
             }

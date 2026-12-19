@@ -587,6 +587,9 @@ fun PhoneGame(model: AppModel, gameId: String) {
     // 3.116: Stats for nerds (Settings, on by default): each row ends in RES / MBPS / FPS / HDR / AUDIO columns
     // (narrower on phones).
     val nerds = s.feedStats
+    // 3.124 (Sunny): on phones each feed is a card (channel, what's on with a progress bar, its stats as chips);
+    // the sideways timeline was squeezed into slivers there. Tablets keep the timeline.
+    val cards = !tablet
     val endWidth = if (nerds) FeedColumns.spec(!tablet).width else PHONE_FEED_CHIPS
     LaunchedEffect(landscape) {
         val p = model.pinned
@@ -623,7 +626,10 @@ fun PhoneGame(model: AppModel, gameId: String) {
                 Label("${sec.streams.size}", size = 12.sp, color = Theme.muted)
             }
         }
-        if (open) items(sec.streams, key = { "${sec.name}:${it.channel.id}" }, contentType = { "stream" }) { m ->
+        if (open && cards) items(sec.streams, key = { "${sec.name}:${it.channel.id}" }, contentType = { "card" }) { m ->
+            PhoneFeedCard(model, m, m.channel.id == previewId, now, isGame) { tap(m) }
+        }
+        else if (open) items(sec.streams, key = { "${sec.name}:${it.channel.id}" }, contentType = { "stream" }) { m ->
             GuideRow(model, m.channel, m.channel.id == previewId, guideStart, now, timelineWidth,
                 Modifier.padding(horizontal = 16.dp, vertical = 2.dp), tags = model.measuredQuality[m.channel.id] ?: m.quality,
                 isGame = isGame, channelWidth = PHONE_FEED_CHANNEL, chipsWidth = endWidth,
@@ -651,7 +657,7 @@ fun PhoneGame(model: AppModel, gameId: String) {
             TouchField("Filter", search, { search = it }, height = 40.dp, leading = Icons.Filled.Search,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
         }
-        if (sections.isNotEmpty()) item(key = "times") {
+        if (sections.isNotEmpty() && !cards) item(key = "times") {
             Box(Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 2.dp)) {
                 GuideHeader(game.start?.let { "Tip-off ${clockTime(it)}" } ?: "", guideStart, now, scrubbed = shift > 0, tipOff = game.start,
                     trailing = endWidth + 4.dp, leading = 4.dp, channelWidth = PHONE_FEED_CHANNEL, columns = nerds,
@@ -760,4 +766,58 @@ private fun finishedText(game: Game) = if (game.state == GameState.FINISHED) The
 
 /** 3.107: on a phone's game screen the channel is narrower and the tags (2 x 2) sit at the row's end. */
 private val PHONE_FEED_CHANNEL = 118.dp
+
+/**
+ * 3.124 (Sunny): one of a game's feeds on a phone: the channel and its tags, what's on now with a progress bar (or
+ * "not this game"), and what's known about the stream as small chips. Tap plays it, like the guide rows.
+ */
+@Composable
+private fun PhoneFeedCard(model: AppModel, m: StreamMatch, playing: Boolean, now: Long, isGame: ((Programme) -> Boolean)?,
+                          onTap: () -> Unit) {
+    val id = m.channel.id
+    val (name, nameTags) = ChannelName.split(m.channel.name)
+    val p = model.guide[m.channel.epgId]?.firstOrNull { it.start <= now && it.end > now }
+    val other = p != null && isGame?.invoke(p) == false
+    val past = StreamStats.measured[id]
+    val res = model.measuredQuality[id] ?: past?.resolution?.takeIf { it.isNotEmpty() }
+    val fps = model.measuredFrameRate[id]?.takeIf { it > 0f } ?: past?.fps?.takeIf { it > 0f }
+    val hdr = model.measuredHdr[id]?.takeIf { it.isNotEmpty() } ?: past?.hdr?.takeIf { it.isNotEmpty() }
+    val audio = model.measuredAudio[id]?.takeIf { it.isNotEmpty() && it != Playback.NO_SOUND } ?: past?.audio?.takeIf { it.isNotEmpty() }
+    val live = playing && !model.multiview && Playback.resolution.isNotEmpty()
+    val mbps = if (live) LiveStats.avgMbps.takeIf { it >= 0 } ?: LiveStats.nowMbps.takeIf { it >= 0 } else past?.mbps
+    val shape = RoundedCornerShape(14.dp)
+    Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp).fillMaxWidth().clip(shape).background(Theme.card)
+        .then(if (playing) Modifier.border(2.dp, Theme.accent, shape) else Modifier.border(1.dp, Theme.border, shape))
+        .clickable(onClick = onTap).padding(horizontal = 14.dp, vertical = 11.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+            Label(name, size = 15.sp, weight = FontWeight.SemiBold, color = if (playing) Theme.accent else Theme.text,
+                modifier = Modifier.weight(1f))
+            nameTags.forEach { Badge(it) }
+        }
+        if (p != null) {
+            Label(if (other) "${p.title} · not this game" else "${p.title} · ${clockTime(p.start)}–${clockTime(p.end)}",
+                size = 13.sp, color = if (other) Theme.muted else Theme.soft, maxLines = 1)
+            if (!other) {
+                val frac = ((now - p.start).toFloat() / (p.end - p.start).coerceAtLeast(1L)).coerceIn(0f, 1f)
+                Box(Modifier.fillMaxWidth().height(4.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Theme.raised)) {
+                    Box(Modifier.fillMaxWidth(frac).fillMaxHeight()
+                        .background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Theme.accent, Theme.accentPink))))
+                }
+            }
+        } else Label("No guide information", size = 13.sp, color = Theme.muted)
+        val chips = buildList {
+            (res ?: m.quality.takeIf { it.isNotEmpty() })?.let { add(it) }
+            mbps?.let { add("%.1f Mbps".format(java.util.Locale.US, it)) }
+            fps?.let { add(Playback.fpsLabel(it)) }
+            hdr?.let { add(it) }
+            audio?.let { add(it) }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
+            chips.forEach { c -> Badge(c, fill = if (c == "4K") Theme.accent.copy(alpha = 0.22f) else Theme.raised,
+                color = if (c == "4K") androidx.compose.ui.graphics.Color(0xFFFFC59E) else Theme.soft) }
+            if (res == null) Label("Not played yet", size = 11.sp, color = Theme.muted)
+        }
+    }
+}
 private val PHONE_FEED_CHIPS = 80.dp
