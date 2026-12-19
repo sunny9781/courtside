@@ -173,6 +173,7 @@ class Settings(context: Context) {
     /** 3.136: Live TV as it was left: the folder path ("a|b") and the channel the selector was on. */
     var lastGuidePath by Words("lastGuidePath")
     var lastGuideChannel by Words("lastGuideChannel")
+    var lastGameId by Words("lastGameId")
     var hiddenSports by Words("hiddenSports")
     var hiddenLeagues by Words("hiddenLeagues")
     var favoriteSports by Words("favoriteSports")

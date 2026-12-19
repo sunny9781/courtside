@@ -13,6 +13,8 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -68,6 +70,27 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     /** 3.84: Movies and TV Shows tabs show automatically whenever the account provides them. */
     val vodTab: Boolean get() = vod.available
     /** Whether a tab is in the rail / tab bar (Movies and TV Shows each only when the account has them). */
+    /** 3.137: reopened on Movies or Shows / a game screen: kept until the lists have loaded (then opened), or given up on. */
+    var pendingTab: Tab? = null
+    var pendingGameId: String? = null
+    /** The tab is there, or it's the one being restored while Movies & Shows load. */
+    fun tabAllowed(t: Tab): Boolean = showsTab(t) || pendingTab == t
+    fun restoreLater(tab: Tab?, gameId: String?) {
+        pendingTab = tab; pendingGameId = gameId
+        viewModelScope.launch {
+            // The game screen opens as soon as that game is in today's list.
+            if (gameId != null) {
+                val ok = withTimeoutOrNull(30_000) { androidx.compose.runtime.snapshotFlow { games.any { it.id == gameId } }.first { it } }
+                if (ok == true && openGameId == null && this@AppModel.tab == Tab.HOME && !Premium.locked(Premium.Feature.GAME_FEEDS)) openGameId = gameId
+                pendingGameId = null
+            }
+        }
+        if (tab != null) viewModelScope.launch {
+            val ok = withTimeoutOrNull(20_000) { androidx.compose.runtime.snapshotFlow { showsTab(tab) }.first { it } }
+            if (ok == null && this@AppModel.tab == tab) this@AppModel.tab = Tab.HOME
+            pendingTab = null
+        }
+    }
     fun showsTab(t: Tab): Boolean = when (t) {
         Tab.MOVIES -> vodTab && vod.hasMovies
         Tab.SHOWS -> vodTab && vod.hasShows
