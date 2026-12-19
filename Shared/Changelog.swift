@@ -75,6 +75,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.131", date: "2026-12-19", time: "11:30", title: "Quicker stream matching", changes: [
+            Change(text: "Matching streams to games is quicker: the channel lookups are built once when the channel list changes, not every time scores or the guide update.", apps: everywhere),
+        ]),
         Release(version: "3.130", date: "2026-12-19", time: "11:00", title: "Faster start, and today's games after 5 AM", changes: [
             Change(text: "Left open overnight, the app now switches to the new day's games at 5 AM instead of showing yesterday's until it's restarted.", apps: [.mac, .tv, .ios]),
             Change(text: "Opening the app shows today's saved games sooner, before the saved guide has finished loading.", apps: [.mac, .tv, .ios]),
