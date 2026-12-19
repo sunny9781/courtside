@@ -75,6 +75,10 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.144", date: "2026-12-19", time: "18:30", title: "Sports: league headings reachable from any card", changes: [
+            Change(text: "Android TV Sports: Up from the left or right card of a league's first row now reaches its heading (before, only the middle card did), and Down from the heading goes to the league's first card.", apps: android),
+            Change(text: "Android TV Sports: Right from a sport in the side list goes back to the card you were last on for that sport, or the top card the first time, not a card in the middle.", apps: android),
+        ]),
         Release(version: "3.143", date: "2026-12-19", time: "17:00", title: "Minimise or hide a league on Sports", changes: [
             Change(text: "Sports: the league headings (NCAA, NBA, a league under Live Now…) can now be selected. OK folds that league's score cards away, OK again brings them back, and it's remembered per league. Hold OK on a heading to Minimise or Hide the league (Settings › Hidden brings it back).", apps: tvAndroid),
         ]),
