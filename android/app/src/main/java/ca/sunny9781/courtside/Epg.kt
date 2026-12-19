@@ -499,6 +499,7 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
             if (searching) hits.firstOrNull { it.startsOpen(hits.size) != (it.id in flipped) }
                 ?.let { h -> h.channels.firstOrNull()?.let { "h:${h.id}:${it.id}" } }
             else channels.firstOrNull()?.let { "c:${it.id}" }
+        @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
         fun enterTop(): androidx.compose.ui.focus.FocusRequester {
             val k = topKey() ?: return androidx.compose.ui.focus.FocusRequester.Default
             if (k in rows.live) return rows[k]
