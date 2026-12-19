@@ -75,7 +75,7 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
-        Release(version: "3.140", date: "2026-12-19", time: "15:00", title: "Live TV wrap fixed for good, instant reopen", changes: [
+        Release(version: "3.140", date: "2026-12-19", time: "15:50", title: "Live TV wrap fixed for good, instant reopen", changes: [
             Change(text: "Live TV: Up on the first channel goes to the last and Down on the last goes to the first, every time, with the selector on that channel. The cause was found: after scrolling, the app was trying to focus a channel row with an out-of-date handle, so the jump silently failed.", apps: android),
             Change(text: "Live TV: Right from a category goes to that category's top channel.", apps: android),
             Change(text: "Reopening the app on Live TV or on the Sports games goes straight back to the channel or game you were on, without the side menu popping open or \"Loading channels\" showing first.", apps: android),

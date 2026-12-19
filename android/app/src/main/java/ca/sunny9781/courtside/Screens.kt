@@ -89,7 +89,7 @@ fun CourtsideApp(model: AppModel) {
             model.addingAccount -> LoginScreen(model, adding = true) { model.addingAccount = false }
             else -> Shell(model)
         }
-        // 3.138: reopening on Live TV or Sports, the app's plain background covers the screen until the selector is
+        // 3.140: reopening on Live TV or Sports, the app's plain background covers the screen until the selector is
         // back on your channel or game (AppModel.startCover), so nothing half-built flashes up first.
         if (model.startCover && model.credentials != null) Box(Modifier.fillMaxSize().zIndex(10f).background(Theme.bg).drawWithCache {
             val brush = Theme.pageBrush(size)
@@ -340,7 +340,7 @@ fun Shell(model: AppModel) {
         Modifier.fillMaxSize().onPreviewKeyEvent { e ->
             // Holding select stopped the corner player: the rest of that press (it's still held) mustn't reach
             // whatever has focus now (it opened that channel's Favourites menu).
-            // 3.138: remote presses wait while the reopen cover is up (a few hundred ms, 4 s at most).
+            // 3.140: remote presses wait while the reopen cover is up (a few hundred ms, 4 s at most).
             if (model.startCover) return@onPreviewKeyEvent true
             if (model.swallowSelect && e.nativeKeyEvent.keyCode in listOf(KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER,
                     KeyEvent.KEYCODE_NUMPAD_ENTER, KeyEvent.KEYCODE_BUTTON_A)) {
@@ -508,7 +508,7 @@ fun NavRail(model: AppModel) {
             open(tab)
             true
         }
-        // 3.138: nor while the reopen cover is up: Android gives the first focusable thing focus as the app opens, and
+        // 3.140: nor while the reopen cover is up: Android gives the first focusable thing focus as the app opens, and
         // with the page still loading that was the side menu, which popped open (Sports stayed that way).
         .enterAt(blocked = { model.railLocked || model.startCover }) { tabs[model.tab] }
         .padding(horizontal = 8.dp, vertical = Theme.margin)) {
@@ -1052,7 +1052,7 @@ fun HomeScreen(model: AppModel) {
     LaunchedEffect(Unit) {
         model.focusMoves.collect { if (it == "side") side.focus(sideKey()) }
     }
-    // 3.138 (Sunny): reopened on Sports: focus goes straight back to the game you were on (the first game if it's gone),
+    // 3.140 (Sunny): reopened on Sports: focus goes straight back to the game you were on (the first game if it's gone),
     // or to the sports list, as soon as they're on screen; then the reopen cover comes off.
     LaunchedEffect(model.restoreHome) {
         val want = model.restoreHome ?: return@LaunchedEffect

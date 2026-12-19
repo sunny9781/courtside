@@ -3,7 +3,7 @@
 Look things up here by searching for the feature you touch (it is long; don't read it all). Keep sections current.
 Workflow since 2026-12-19: checks run on every branch push; merge with `scripts/merge-main.sh` (see docs/DECISIONS.md).
 
-## 3.138 Live TV wrap root cause, Right-to-top, instant reopen (Android TV, Sunny 2026-12-19)
+## 3.140 Live TV wrap root cause, Right-to-top, instant reopen (Android TV, Sunny 2026-12-19)
 - Wrap (3.134-3.137 retries never worked): `FocusTargets` (Components.kt) kept a key→FocusRequester map. A row that
   left the screen and came back was rebuilt with a new requester, but the map still returned the old one, which had no
   node: `requestFocus()` threw (swallowed by runCatching), focus stayed on the pinned off-screen last row, and the next

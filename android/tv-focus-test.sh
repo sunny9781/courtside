@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 3.138: checks the Android TV remote behaviour that kept breaking, on a real Android TV emulator with real remote key
+# 3.140: checks the Android TV remote behaviour that kept breaking, on a real Android TV emulator with real remote key
 # presses (called by .github/workflows/tv-focus.yml). Debug build, demo login with 30 sports channels.
 #  1. Live TV: Right from a category lands on its top channel.
 #  2. Live TV: Up on the first channel goes to the last, Down on the last back to the first.

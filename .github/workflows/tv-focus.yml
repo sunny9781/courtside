@@ -1,6 +1,6 @@
 name: TV remote check
 
-# 3.138: drives the Android TV app on an Android TV emulator with real remote key presses (android/tv-focus-test.sh):
+# 3.140: drives the Android TV app on an Android TV emulator with real remote key presses (android/tv-focus-test.sh):
 # Live TV wrap, Right from a category, and reopening on Live TV / Sports. Runs on pushes to claude/ branches that touch
 # the Android app, or by hand. The screenshots, short videos and a PASS/FAIL list are this run's download, and are
 # also kept on the tv-focus-results branch (overwritten each run) for easy reading.

@@ -1,7 +1,7 @@
 package ca.sunny9781.courtside
 
 /**
- * 3.138: debug builds only. Writes where focus goes (tag TVTEST in logcat), so the Android TV emulator check
+ * 3.140: debug builds only. Writes where focus goes (tag TVTEST in logcat), so the Android TV emulator check
  * (android/tv-focus-test.sh, .github/workflows/tv-focus.yml) can tell which row has focus after each remote press.
  * Release builds log nothing.
  */

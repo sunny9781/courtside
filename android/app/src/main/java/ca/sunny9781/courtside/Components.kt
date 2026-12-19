@@ -335,7 +335,7 @@ class FocusTargets {
     /**
      * 3.133: an item joined or left the screen. Only items on screen are kept, so the list no longer grows with every
      * channel, game or film ever shown.
-     * 3.138: root cause of the Live TV wrap failing (Down on the last channel left focus on that row, off screen). A row
+     * 3.140: root cause of the Live TV wrap failing (Down on the last channel left focus on that row, off screen). A row
      * that left the screen and came back was built again with a NEW requester, but this list still handed out the old
      * one, which no longer belonged to anything: asking it for focus threw, so nothing moved. Now each item registers
      * the exact requester its modifier uses (WhileAttached is re-run when that requester changes), and an item leaving
@@ -369,7 +369,7 @@ fun Modifier.leftPanel(model: AppModel): Modifier =
 /** Tags an item so FocusTargets can find it (2.87: only while it's attached to the screen, see leftPanel). */
 fun Modifier.tracked(targets: FocusTargets, key: Any): Modifier {
     val requester = targets.requester(key)
-    // Keyed on the requester too, so a rebuilt item with a new requester registers that one (3.138).
+    // Keyed on the requester too, so a rebuilt item with a new requester registers that one (3.140).
     return this.focusRequester(requester)
         .then(WhileAttached(Triple(targets, key, requester), { targets.attached(key, requester) }, { targets.detached(key, requester) }))
         .then(if (BuildConfig.DEBUG) Modifier.onFocusChanged { if (it.isFocused) Dbg.log("focus ${key::class.simpleName}:$key") } else Modifier)

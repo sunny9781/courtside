@@ -90,7 +90,7 @@ class MainActivity : ComponentActivity() {
                         val game = st.lastGameId.takeIf { it.isNotEmpty() }
                         if (game != null) model.restoreLater(null, game)
                         else {
-                            // 3.138: back on the games (or the sports list) you were on, side menu shut.
+                            // 3.140: back on the games (or the sports list) you were on, side menu shut.
                             model.restoreHome = st.lastHomeFocus.ifEmpty { "side" }
                             model.coverUntilReady()
                         }
@@ -103,7 +103,7 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
-        // 3.138: a fresh start on Sports (a new sports day, or nothing saved) also lands in the page, on the sports list
+        // 3.140: a fresh start on Sports (a new sports day, or nothing saved) also lands in the page, on the sports list
         // with Live selected, instead of the side menu popping open while the games load.
         if (savedInstanceState == null && intent?.getStringExtra("shot") == null && model.tab == Tab.HOME &&
             model.openGameId == null && model.pendingGameId == null && model.restoreHome == null && model.credentials != null) {

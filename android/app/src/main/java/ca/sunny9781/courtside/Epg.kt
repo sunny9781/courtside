@@ -164,7 +164,7 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
     // it was: on that channel if it's still there, otherwise on the next one (the previous one at the end).
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
     // 3.135 (Sunny): a new category starts at its first channel, not wherever the last list was scrolled to.
-    // 3.138: only on a real change, not when the page is first built (that would undo putting a reopened guide back on
+    // 3.140: only on a real change, not when the page is first built (that would undo putting a reopened guide back on
     // its channel).
     val shownCategory = remember { arrayOfNulls<String>(1) }
     LaunchedEffect(selected?.id) {
@@ -353,7 +353,7 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
     }
 
     // 3.136 (Sunny): reopened on Live TV: the selector goes back on the channel it was on, not the category list.
-    // 3.138: the reopen cover (AppModel.startCover) comes off once it's there and drawn.
+    // 3.140: the reopen cover (AppModel.startCover) comes off once it's there and drawn.
     LaunchedEffect(shown, model.restoreEpg, channels) {
         Dbg.log("restore effect shown=$shown restore=${model.restoreEpg} channels=${channels.size}")
         if (!shown || !model.restoreEpg) return@LaunchedEffect
@@ -487,7 +487,7 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
             wrapScope.launch {
               try {
                 listState.scrollToItem(index)
-                // 3.138: the target row is built by the next frame or two; then one request moves focus (the retries of
+                // 3.140: the target row is built by the next frame or two; then one request moves focus (the retries of
                 // 3.134-3.136 were working around FocusTargets handing out a dead requester, fixed at its root).
                 Dbg.log("wrap start to $key")
                 for (i in 0 until 10) {
@@ -498,7 +498,7 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
               } finally { wrapping = false }
             }
         }
-        // 3.138 (Sunny): Right from a category always lands on that category's top channel. Before, the rows remembered the
+        // 3.140 (Sunny): Right from a category always lands on that category's top channel. Before, the rows remembered the
         // last row you were on; once that row had left the screen (another category, or scrolled away) Compose fell back
         // to its own pick, the row level with the category, so you landed mid-list.
         fun topKey(): String? =

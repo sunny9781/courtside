@@ -138,7 +138,7 @@ There are **no unit test suites**. Quality gates are:
   `VodGrouping` with `scripts/grouping/main.swift` and diffs against Android's own output in
   `scripts/grouping/expected.txt` / `vod-expected.txt`; also `cmp`s the two `sorting.json` copies. If you change
   grouping on either side, rerun `scripts/grouping/make_expected.py` (needs kotlinc + org.json jar).
-- **TV remote check** (`tv-focus.yml`, 3.138): on every claude/ branch push touching android/, an Android TV emulator
+- **TV remote check** (`tv-focus.yml`, 3.140): on every claude/ branch push touching android/, an Android TV emulator
   presses real D-pad keys (`android/tv-focus-test.sh`): Live TV wrap, Right from a category, reopen on Live TV and
   Sports. PASS/FAIL, screenshots and reopen videos land on branch `tv-focus-results`. Extend it when you change TV focus.
 - **Manual:** the demo login, the screenshot workflows (`screenshots.yml` for Android, `ios-screens.yml`), and the
