@@ -1002,7 +1002,8 @@ internal fun GuideRow(model: AppModel, channel: Channel, playing: Boolean, start
                     val upNext = programmes.getOrNull(idx + 1)
                     val isNow = p.start <= now && p.end > now
                     val ended = p.end <= now
-                    val lit = focused
+                    // 3.125 (Sunny): only the channel turns white; this card gets the orange ring.
+                    val lit = false
                     val sport = remember(p.title, channel.id, model.games) { Guide.fill(p.title, channel, model.games) }
                     val baseFill = when {
                         lit -> Theme.text
@@ -1024,7 +1025,7 @@ internal fun GuideRow(model: AppModel, channel: Channel, playing: Boolean, start
                         else -> Theme.soft.copy(alpha = 0.75f)
                     }
                     val edge = when {
-                        lit || (playing && isNow) -> Modifier.border(2.dp, Theme.accent, shape)
+                        focused || (playing && isNow) -> Modifier.border(2.dp, Theme.accent, shape)
                         isNow -> Modifier.border(1.dp, androidx.compose.ui.graphics.Color.White.copy(alpha = 0.45f), shape)
                         else -> Modifier
                     }
@@ -1059,7 +1060,8 @@ internal fun GuideRow(model: AppModel, channel: Channel, playing: Boolean, start
                     // 3.124 (Sunny): on the game screen only the channel turns white on the row you're on; its show
                     // keeps its colour with an orange ring, so two things don't look focused at once.
                     val ringed = focused && p.start <= at && p.end > at
-                    val lit = ringed && tags == null
+                    // 3.125 (Sunny): same on Live TV: only the channel turns white, the show gets the ring.
+                    val lit = false
                     val elapsed = ((now - s) * perMs).coerceIn(0f, width)
                     // 3.41 (Sunny): what's on now pops out (full colour, a light edge, bright title); what is still to
                     // come is dulled toward the card colour. 3.42: what has ended stays a full block, in greyscale

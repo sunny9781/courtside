@@ -75,6 +75,11 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.125", date: "2026-12-19", time: "00:00", title: "Live TV filter box fix", changes: [
+            Change(text: "Apple TV: the Filter box on Live TV no longer shows a double white highlight when you scroll to it.", apps: [.tv]),
+            Change(text: "Live TV: scrolling through channels now lights only the channel; the current show gets an orange outline instead of turning white too.", apps: tvAndroid),
+            Change(text: "Closing the app on a Settings screen and opening it again brings you back to that Settings screen, not Sports with the side menu open.", apps: [.android]),
+        ]),
         Release(version: "3.124", date: "2026-12-18", time: "22:55", title: "A cleaner, easier-to-read look", changes: [
             Change(text: "Score cards stay in order of start time; finished games no longer move to the end.", apps: everywhere),
             Change(text: "Finished games are shown in grey, except the winner's logo, name and gold score. \"No feeds\" in grey replaces the red \"None\".", apps: everywhere),

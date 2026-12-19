@@ -243,6 +243,9 @@ struct TVLiveView: View {
                     .background(Capsule().fill(filterFocused ? Theme.text : Theme.card))
                     .overlay(Capsule().strokeBorder(filterFocused ? Color.clear : Theme.border, lineWidth: 2))
                     .tvFocusGlow(filterFocused, corner: 35)
+                    // 3.125: tvOS also draws its own white focus platter on a text field, which showed up as a second
+                    // white selector behind ours. Ours is the only one now.
+                    .focusEffectDisabled()
                     // Done on the keyboard goes to the first result.
                     .onSubmit {
                         runSearch()
@@ -1125,7 +1128,8 @@ struct TVGuideRow: View, Equatable {
         let p = programmes[idx]
         let upNext = idx + 1 < programmes.count ? programmes[idx + 1] : nil
         let isNow = p.start <= now && p.end > now
-        let lit = focused
+        let lit = false  // 3.125: only the channel turns white; this card gets the ring
+        let ring = focused
         let colourHex = GuideColour.fillHex(title: p.title, channel: channel, games: model.games)
         let timing = GuideColour.Timing(p, now: now)
         let sub = lit ? Color(hex: 0x4A4F5C) : timing.detail
@@ -1157,8 +1161,8 @@ struct TVGuideRow: View, Equatable {
         }
         .frame(width: timelineWidth, height: height, alignment: .leading)
         .clipShape(RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(lit || (playing && isNow) ? Theme.accent : timing.edge,
-                                                                 lineWidth: lit ? 4 : (playing && isNow) ? 3 : 1.5))
+        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(ring || (playing && isNow) ? Theme.accent : timing.edge,
+                                                                 lineWidth: ring ? 4 : (playing && isNow) ? 3 : 1.5))
     }
 
     @ViewBuilder
@@ -1176,7 +1180,8 @@ struct TVGuideRow: View, Equatable {
         // 3.124 (Sunny): on the game screen only the channel turns white on the row you're on; its show keeps its
         // colour with an orange ring, so two things don't look focused at once.
         let ringed = focused && isAt
-        let lit = ringed && tags == nil
+        // 3.125 (Sunny): same on Live TV: only the channel turns white, the show gets the ring.
+        let lit = false
         let colourHex = GuideColour.fillHex(title: p.title, channel: channel, games: model.games)
         let timing: GuideColour.Timing = other && onNow ? .upcoming : GuideColour.Timing(p, now: now)
         let sub = lit ? Color(hex: 0x4A4F5C) : timing.detail
