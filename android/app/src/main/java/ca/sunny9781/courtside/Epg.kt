@@ -447,8 +447,12 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
         fun wrapTo(index: Int, key: String) {
             wrapScope.launch {
                 listState.scrollToItem(index)
-                androidx.compose.runtime.withFrameNanos { }
-                rows.focus(key)
+                // 3.133: the row needs a moment to join the screen after the jump; try for a few frames (down from the
+                // last channel to the first used to miss it).
+                repeat(12) {
+                    androidx.compose.runtime.withFrameNanos { }
+                    if (rows.focus(key)) return@launch
+                }
             }
         }
         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f).fillMaxHeight().padding(bottom = bottomGap).clipToBounds()) {

@@ -75,6 +75,11 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.134", date: "2026-12-19", time: "12:30", title: "Guide wrap, red No feeds, steadier feed stats", changes: [
+            Change(text: "Live TV guide: pressing Down on the last channel now always jumps back to the first one.", apps: android),
+            Change(text: "Games with no feeds show \"No feeds\" in red.", apps: everywhere),
+            Change(text: "Game screen: the Stats for nerds column names line up with their numbers, and MBPS is a 30-second average that updates every 30 seconds instead of flickering.", apps: android),
+        ]),
         Release(version: "3.133", date: "2026-12-19", time: "11:00", title: "More college games, fewer small glitches", changes: [
             Change(text: "College basketball and football now list every game ESPN has, not just the featured ones.", apps: everywhere),
             Change(text: "Two channels with the same name in an M3U playlist keep separate favourites; channels that were already unique keep their favourites.", apps: everywhere),

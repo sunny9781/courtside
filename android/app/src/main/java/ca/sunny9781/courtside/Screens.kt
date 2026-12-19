@@ -1414,7 +1414,7 @@ private fun GameCard(game: Game, streams: Int, has4K: Boolean, later: Boolean = 
                 if (has4K) Badge("4K", fill = if (done) Theme.raised else Theme.accent, color = if (done) Theme.muted else Theme.onAccent)
                 // A later day (3.64): no streams yet, so no count. 3.124: "No feeds" in grey, not a red "None".
                 if (!later) Label(if (streams == 0) "No feeds" else "$streams", size = 11.sp, weight = FontWeight.SemiBold,
-                    color = if (focused) Theme.bg else Theme.muted)
+                    color = if (focused) Theme.bg else if (streams == 0) Theme.losing else Theme.muted)
                 // 3.110: game feeds are Premium; locked = a lock where the streams icon goes (OK opens the Premium panel).
                 if (!later && streams > 0) Icon(if (Premium.locked(Premium.Feature.GAME_FEEDS)) Icons.Filled.Lock else Icons.Filled.LiveTv, null, tint = if (focused) Theme.bg else Theme.muted,
                     modifier = Modifier.size(11.dp))
@@ -1618,7 +1618,7 @@ fun GameScreen(model: AppModel, gameId: String) {
         val timelineWidth = (maxWidth - Guide.channelWidth - endWidth - 16.dp).coerceAtLeast(1.dp)
         Column(Modifier.fillMaxSize().padding(top = 11.dp)) {
         GuideHeader(game.start?.let { "Tip-off ${clockTime(it)}" } ?: "", guideStart, now, scrubbed = false, tipOff = game.start,
-            trailing = endWidth + 4.dp, leading = 4.dp, columns = nerds)
+            trailing = endWidth, leading = 4.dp, columns = nerds)
         LazyColumn(Modifier.weight(1f).fillMaxWidth().enterAt { rows[lastRow ?: "s:$previewId"] }, verticalArrangement = Arrangement.spacedBy(3.dp), contentPadding = PaddingValues(top = 3.dp, bottom = 6.dp + barInset(model))) {
             if (current.isEmpty()) item(key = "none") {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(10.dp)) {

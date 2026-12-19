@@ -275,7 +275,7 @@ struct MacSportChannels: View {
                 ForEach(groups, id: \.category) { group in
                     Text(group.category.uppercased())
                         .font(.system(size: 12, weight: .bold))
-                        .foregroundStyle(Theme.muted)
+                        .foregroundStyle(count == 0 ? Theme.losing : Theme.muted)
                         .padding(.top, 14)
                     ForEach(group.channels) { MacChannelLine(channel: $0, lineup: lineup) }
                 }

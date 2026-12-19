@@ -22,7 +22,7 @@ import androidx.compose.ui.unit.sp
  *
  * Honest numbers only. Nothing is tested in the background (most plans allow one connection; a probe would cut the
  * stream you're watching):
- * - The feed playing in the corner player: MBPS is live (1-minute average, orange), the rest as the player reports it.
+ * - The feed playing in the corner player: MBPS is live (30-second average, refreshed every 30 s, orange), the rest as the player reports it.
  * - A feed played before: what it really played at. This session's readings first (AppModel.measured*), then its last
  *   real play on this device of 30 s or more (StreamStats.measured, kept across restarts).
  * - Never played: only the resolution its name or category says, greyed; the other columns show "–".
@@ -82,7 +82,7 @@ fun FeedColumnsRow(model: AppModel, channelId: Int, nameQuality: String, playing
         ?: past?.audio?.takeIf { it.isNotEmpty() }
     // Live only for the feed in the player right now (and not in multiview, whose tiles aren't counted).
     val live = playing && !model.multiview && Playback.resolution.isNotEmpty()
-    val mbps = if (live) LiveStats.avgMbps.takeIf { it >= 0 } ?: LiveStats.nowMbps.takeIf { it >= 0 } else past?.mbps
+    val mbps = if (live) LiveStats.feedMbps.takeIf { it >= 0 } ?: LiveStats.nowMbps.takeIf { it >= 0 } else past?.mbps
     val dash = "–"
     val faint = Theme.muted.copy(alpha = 0.8f)
     Row(Modifier.width(c.width).fillMaxHeight(), horizontalArrangement = Arrangement.spacedBy(c.gap),
