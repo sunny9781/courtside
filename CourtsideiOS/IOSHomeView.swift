@@ -221,7 +221,7 @@ struct IOSGamesList: View {
                             VStack(alignment: .leading, spacing: 10) {
                                 foldHeading(section)
                                 if !isFolded(section) { ForEach(section.games) { game in
-                                    IOSCardLink(game: game) { IOSGameCard(game: game, compact: true) }
+                                    IOSCardLink(game: game) { IOSGameCard(game: game, compact: true).equatable() }
                                         .contextMenu { if game.state == .live { IOSWatchAlongsideButton(game: game) } }
                                 } }
                             }
@@ -245,7 +245,7 @@ struct IOSGamesList: View {
                                   alignment: .leading, spacing: showsSportChips ? 10 : 12) {
                             ForEach(shown) { game in
                                 IOSCardLink(game: game) {
-                                    IOSGameCard(game: game, compact: showsSportChips)
+                                    IOSGameCard(game: game, compact: showsSportChips).equatable()
                                 }
                                 .contextMenu { if game.state == .live { IOSWatchAlongsideButton(game: game) } }
                             }
@@ -528,16 +528,22 @@ struct IOSDayTabs: View {
     }
 }
 
-struct IOSGameCard: View {
+struct IOSGameCard: View, Equatable {
     @Environment(AppModel.self) var model
     let game: Game
     var showLeague = false
     /// iPhone: two cards to a row, so smaller logos, text and padding.
     var compact = false
 
+    /// 3.148: redrawn only when what it shows changes, not every time another game's score does.
+    static func == (a: Self, b: Self) -> Bool { a.game == b.game && a.showLeague == b.showLeague && a.compact == b.compact }
+    /// Watched here so the Red and green scores switch still redraws the card.
+    @AppStorage(Prefs.redGreenScores) private var redGreen = true
+
     private var has4K: Bool { model.mainStreams(game.id).contains { $0.is4K } }
 
     var body: some View {
+        let _ = redGreen
         VStack(alignment: .leading, spacing: compact ? 8 : 12) {
             HStack(spacing: 6) {
                 Text(showLeague ? "\(game.league.name) · \(game.headerText)" : game.headerText)

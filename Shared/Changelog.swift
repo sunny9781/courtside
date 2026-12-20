@@ -75,6 +75,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.148", date: "2026-12-20", time: "13:20", title: "Smoother Sports during live games", changes: [
+            Change(text: "iPhone, iPad and Mac: on Sports, a score update now redraws only the cards whose game changed.", apps: macIOS),
+        ]),
         Release(version: "3.147", date: "2026-12-20", time: "13:00", title: "Fold a league's scores on phones, iPad and Mac", changes: [
             Change(text: "Sports on phones, tablets and the Mac: tap (click) a league's heading to fold its score cards away, tap again to show them. It's remembered per league, like on the TVs.", apps: [.mac, .ios, .android]),
         ]),

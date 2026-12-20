@@ -279,6 +279,7 @@ struct DashboardView: View {
                                     LiveGameCard(game: game, streams: model.streamCount(game.id), showLeague: true) {
                                         onOpenGame(game)
                                     }
+                                    .equatable()
                                 }
                             }
                         }
@@ -291,7 +292,7 @@ struct DashboardView: View {
                             LazyVGrid(columns: [GridItem(.adaptive(minimum: finalWidth, maximum: finalWidth), spacing: 12, alignment: .top)],
                                       alignment: .leading, spacing: 12) {
                                 ForEach(finals.prefix(9)) { game in
-                                    FinalScoreCard(game: game) { onOpenGame(game) }
+                                    FinalScoreCard(game: game) { onOpenGame(game) }.equatable()
                                 }
                             }
                         }
@@ -497,9 +498,14 @@ struct LeagueRow: View {
     }
 }
 
-struct FinalScoreCard: View {
+struct FinalScoreCard: View, Equatable {
     let game: Game
     let action: () -> Void
+
+    /// 3.148: redrawn only when what it shows changes, not every time another game's score does.
+    static func == (a: Self, b: Self) -> Bool { a.game == b.game }
+    /// Watched here so the Red and green scores switch still redraws the card.
+    @AppStorage(Prefs.redGreenScores) private var redGreen = true
 
     private func line(_ team: Team, winner: Bool) -> some View {
         HStack(spacing: 10) {
@@ -518,6 +524,7 @@ struct FinalScoreCard: View {
     }
 
     var body: some View {
+        let _ = redGreen
         let away = Int(game.away.score) ?? 0
         let home = Int(game.home.score) ?? 0
         CardButton(radius: 14, action: action) {
