@@ -122,7 +122,7 @@ struct SportView: View {
                                     LeagueSummary(league: item, games: games)
                                     HStack(alignment: .top, spacing: 16) {
                                         ForEach(sortedGames(games)) { game in
-                                            LiveGameCard(game: game, streams: model.streamCount(game.id)) { onOpen(game) }
+                                            LiveGameCard(game: game, streams: model.streamCount(game.id)) { onOpen(game) }.equatable()
                                                 .frame(width: card)
                                         }
                                     }
@@ -226,7 +226,7 @@ struct LeagueSection: View {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: width), spacing: 16, alignment: .top)],
                       alignment: .leading, spacing: 16) {
                 ForEach(cards) { game in
-                    LiveGameCard(game: game, streams: model.streamCount(game.id)) { onOpen(game) }
+                    LiveGameCard(game: game, streams: model.streamCount(game.id)) { onOpen(game) }.equatable()
                 }
             }
         }
@@ -381,12 +381,17 @@ func streamCountText(_ n: Int) -> String {
 }
 
 /// A live game, or one starting soon (greyed out with its start time, still clickable).
-struct LiveGameCard: View {
+struct LiveGameCard: View, Equatable {
     @Environment(AppModel.self) var model
     let game: Game
     let streams: Int
     var showLeague = false
     let action: () -> Void
+
+    /// 3.148: redrawn only when what it shows changes, not every time another game's score does.
+    static func == (a: Self, b: Self) -> Bool { a.game == b.game && a.streams == b.streams && a.showLeague == b.showLeague }
+    /// Watched here so the Red and green scores switch still redraws the card.
+    @AppStorage(Prefs.redGreenScores) private var redGreen = true
 
     private var has4K: Bool {
         model.mainStreams(game.id).contains { $0.is4K }
@@ -404,6 +409,7 @@ struct LiveGameCard: View {
     }
 
     var body: some View {
+        let _ = redGreen
         CardButton(radius: 16, action: action) {
             VStack(alignment: .leading, spacing: 16) {
                 HStack {
