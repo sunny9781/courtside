@@ -2,7 +2,7 @@ import SwiftUI
 
 @main
 struct CourtsideApp: App {
-    @StateObject private var model = AppModel()
+    @State private var model = AppModel()
 
     init() {
         Prefs.register()
@@ -11,7 +11,7 @@ struct CourtsideApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
-                .environmentObject(model)
+                .environment(model)
                 .frame(minWidth: 1000, minHeight: 680)
                 .preferredColorScheme(.dark)
                 .task { AppUpdater.shared.start() }
@@ -22,7 +22,7 @@ struct CourtsideApp: App {
         // The pinned player popped out into its own window.
         Window("Player", id: PopOutPlayer.windowID) {
             PopOutPlayer()
-                .environmentObject(model)
+                .environment(model)
                 .preferredColorScheme(.dark)
         }
         .defaultSize(width: 960, height: 540)
@@ -30,7 +30,7 @@ struct CourtsideApp: App {
 }
 
 struct RootView: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
 
     var body: some View {
         if model.credentials == nil {

@@ -3,7 +3,7 @@ import SwiftUI
 /// Home. iPhone: sport chips across the top, games below. iPad: sports down the left like the Mac, games on the
 /// right. Tap a game for its streams.
 struct IOSHomeView: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @EnvironmentObject var nav: IOSNav
     @Environment(\.horizontalSizeClass) private var sizeClass
 
@@ -31,7 +31,7 @@ struct IOSHomeView: View {
 // MARK: iPad sidebar
 
 struct IOSSportSidebar: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @EnvironmentObject var nav: IOSNav
     @AppStorage(Prefs.sportOrder) private var sportOrderPref = ""
     @AppStorage(Prefs.hiddenSports) private var hiddenSports = ""
@@ -103,7 +103,7 @@ struct IOSGamesList: View {
     /// The sport Home picked by itself (not you), and when Home opened.
     @State private var autoSport: Sport?
     @State private var openedAt = Date()
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @EnvironmentObject var nav: IOSNav
     @AppStorage(Prefs.hiddenSports) private var hiddenSports = ""
     @AppStorage(Prefs.sportOrder) private var sportOrderPref = ""
@@ -470,7 +470,7 @@ struct IOSGamesList: View {
 /// A game card: status and stream count on top, then both teams with logos and scores.
 /// A score card that opens its game; on a later day (3.64) it only says when the game starts.
 struct IOSCardLink<Label: View>: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     let game: Game
     @ViewBuilder let label: () -> Label
 
@@ -485,7 +485,7 @@ struct IOSCardLink<Label: View>: View {
 
 /// 3.64/3.65 (Sunny): Today, then the next six days ("Thu 10th"…), above the scores.
 struct IOSDayTabs: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
 
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
@@ -511,7 +511,7 @@ struct IOSDayTabs: View {
 }
 
 struct IOSGameCard: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     let game: Game
     var showLeague = false
     /// iPhone: two cards to a row, so smaller logos, text and padding.

@@ -5,7 +5,7 @@ import SwiftUI
 /// timeline from the half hour before tip-off (3.97: the game in its sport colour, other shows dulled, each stream's
 /// quality under its name; right/left move it along). Click a channel to play it in the player, again for full screen.
 struct TVGameView: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @EnvironmentObject var nav: TVNav
     @AppStorage(Prefs.hideSD) private var hideSD = true
     @AppStorage(Prefs.multiview) private var multiviewOn = true

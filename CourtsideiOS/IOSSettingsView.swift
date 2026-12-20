@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct IOSSettingsView: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @AppStorage(Prefs.autoSwitch) private var autoSwitch = false
     @AppStorage(Prefs.clutchAlert) private var clutchAlert = true
     @AppStorage(Prefs.clutchLeagues) private var clutchLeaguesRaw = "nba,nfl"
@@ -391,11 +391,11 @@ struct IOSSettingsView: View {
             }
             .sheet(isPresented: $editingAccount) {
                 IOSLoginView(editing: model.credentials) { editingAccount = false }
-                    .environmentObject(model)
+                    .environment(model)
             }
             .sheet(isPresented: $addingAccount) {
                 IOSLoginView(adding: true) { addingAccount = false }
-                    .environmentObject(model)
+                    .environment(model)
             }
             .parentalPin($pinStep) { hideAdultContent = false; model.adultContentChanged() }
         }
@@ -529,7 +529,7 @@ struct IOSSettingsView: View {
 }
 
 struct IOSLoginView: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     /// Settings › Account › Edit account: starts filled in, and saves instead of signing in.
     var editing: XtreamCredentials? = nil
     /// Settings › Account › Add account (2.91): saves another login, switched off.

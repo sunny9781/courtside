@@ -4,7 +4,7 @@ import SwiftUI
 /// while you watch, when another game in a favourite sport is close near the end. Stays until dismissed, watched, or
 /// the game stops being close — except in Settings, where it alerts temporarily for 10 seconds so it never blocks controls.
 struct ClutchBanner: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     /// Apple TV: whether full screen is showing (Select watches, Right + Select dismisses).
     var fullScreen = false
     /// 3.92: in Settings, show temporarily for 10 seconds then hide so it doesn't block settings panels.

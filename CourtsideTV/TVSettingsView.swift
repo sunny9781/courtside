@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Settings, laid out like the Mac: sections down the left, the selected section on the right.
 struct TVSettingsView: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @Environment(\.backdropActive) private var backdrop   // 3.96: redraw panels when the transparent player turns on/off
     @EnvironmentObject var nav: TVNav
     @AppStorage(Prefs.clutchAlert) private var clutchAlert = true
@@ -102,12 +102,12 @@ struct TVSettingsView: View {
         }
         .fullScreenCover(isPresented: $editingAccount) {
             TVLoginView(editing: model.credentials) { editingAccount = false }
-                .environmentObject(model)
+                .environment(model)
                 .background(TVPageBackground())
         }
         .fullScreenCover(isPresented: $addingAccount) {
             TVLoginView(adding: true) { addingAccount = false }
-                .environmentObject(model)
+                .environment(model)
                 .background(TVPageBackground())
         }
         .parentalPin($pinStep) { hideAdultContent = false; model.adultContentChanged() }

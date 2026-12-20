@@ -7,7 +7,7 @@ import SwiftUI
 /// sound in the player at the top. The logic (connections, picking streams, opening and closing) is shared with the
 /// Mac and Apple TV in Shared/Multiview.swift.
 struct IOSMultiviewView: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @ObservedObject private var mv = Multiview.shared
 
     var body: some View {
@@ -204,7 +204,7 @@ private struct IOSSecondTile: View {
 /// A tile's video with the score (or channel) top left, the sound top right and an orange outline on the tile with
 /// the sound. The player at the top is hidden while multiview is open, so each tile records what it measures.
 private struct IOSMultiviewTileFrame<Video: View>: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     let tile: Multiview.Tile
     let sound: Bool
     let picture: Bool
@@ -290,7 +290,7 @@ private struct IOSSecondTileCaption: View {
 
 /// Under a tile: reliability dot, channel name, quality.
 private struct IOSMultiviewCaption: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     let channel: Channel
     let resolution: String
     let frameRate: Double
@@ -315,7 +315,7 @@ private struct IOSMultiviewCaption: View {
 /// "Watch alongside" for press-and-hold menus (game-screen streams, game cards, EPG channels): only while a stream
 /// plays in the player at the top (not on a Chromecast) and multiview is on in Settings › Playback.
 struct IOSWatchAlongsideButton: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @AppStorage(Prefs.multiview) private var multiviewOn = true
     @ObservedObject private var cast = CastManager.shared
     var channel: Channel? = nil

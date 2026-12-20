@@ -75,6 +75,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.146", date: "2026-12-20", time: "02:05", title: "Smoother screens during live scores", changes: [
+            Change(text: "Apple TV, iPhone, iPad and Mac: a score or guide update now redraws only the parts of the screen that show it, instead of every screen.", apps: all),
+        ]),
         Release(version: "3.145", date: "2026-12-20", time: "01:30", title: "TipoffTV Premium is on", changes: [
             Change(text: "TipoffTV (Google Play): Premium is now switched on. Free keeps the guide, live scores, one login, channel playback, and movies and series. Premium ($1 a month, $6 a year or $12 once) adds game feeds, multiview, several logins, country and language folders, Clutch Alert, Stats for nerds, favourites and more. Locked items show a lock and open the Premium panel.", apps: android),
         ]),

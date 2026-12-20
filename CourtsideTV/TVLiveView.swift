@@ -4,7 +4,7 @@ import SwiftUI
 /// top, and the channels with what's on now and next below. Moving onto a channel previews it; clicking it
 /// goes full screen, where up/down flips through the category.
 struct TVLiveView: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @EnvironmentObject var nav: TVNav
     /// The category you're on: kept in memory while you're on the EPG and saved when you leave it (2.28), so moving
     /// through the list doesn't write settings on every stop.
@@ -560,7 +560,7 @@ struct TVLiveView: View {
 /// category list on the left doesn't redraw it. The first click on a channel previews it in the corner, a second
 /// goes full screen.
 struct TVGuideChannels: View, Equatable {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     let title: String
     let channels: [Channel]
     let playingID: Int?
@@ -732,7 +732,7 @@ struct TVGuideChannels: View, Equatable {
 
 /// A channel row in the EPG: logo and name, what's on now (with progress), and what's next.
 struct TVChannelRow: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @Environment(\.isFocused) private var focused
     let channel: Channel
     var playing = false
@@ -795,7 +795,8 @@ struct TVChannelRow: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     if let now {
-                        ProgressView(value: progress(now))
+                        // Its own clock: the row no longer redraws with every score update.
+                        TimelineView(.periodic(from: .now, by: 60)) { _ in ProgressView(value: progress(now)) }
                     }
                 }
                 .padding(.horizontal, 24)
@@ -967,7 +968,7 @@ struct TVGuideHeader: View {
 /// One channel in the timeline guide. The row you're on opens up: two lines per programme, time left on what's
 /// on now, and the stream's tags under the channel's name.
 struct TVGuideRow: View, Equatable {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @Environment(\.isFocused) private var focused
     @Environment(\.backdropActive) private var backdrop   // 3.96: redraw when the transparent player turns on/off
     @ObservedObject private var stats = StreamStats.shared

@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct TVLoginView: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     /// Settings › Account › Edit account: starts filled in, and saves instead of signing in.
     var editing: XtreamCredentials? = nil
     /// Settings › Account › Add account (2.91): saves another login, switched off.

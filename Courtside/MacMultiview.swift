@@ -7,7 +7,7 @@ import AppKit
 /// stream, pick another game or remove it; Esc or Done leaves, keeping the tile with the sound in the mini player.
 /// The logic (connections, picking streams, opening and closing) is shared with Apple TV in Shared/Multiview.swift.
 struct MacMultiviewView: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @ObservedObject private var mv = Multiview.shared
     @AppStorage(Prefs.multiviewSelect) private var selectMode = "big"
 
@@ -194,7 +194,7 @@ struct MacMultiviewView: View {
 /// One tile's video, with the score (or channel) top left, the sound top right and an orange outline on the tile with
 /// the sound.
 struct MacMultiviewTile: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @ObservedObject var controller: PlaybackController
     let index: Int
     let tile: Multiview.Tile
@@ -282,7 +282,7 @@ struct MacMultiviewTile: View {
 
 /// Under a tile: reliability dot, channel name, quality.
 struct MacMultiviewCaption: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @ObservedObject var controller: PlaybackController
     let channel: Channel
 
@@ -305,7 +305,7 @@ struct MacMultiviewCaption: View {
 /// "Watch alongside" for right-click menus (game-screen streams, score cards, EPG channels): only while a stream plays
 /// in the mini player and multiview is on in Settings › Playback.
 struct MacWatchAlongsideButton: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @AppStorage(Prefs.multiview) private var multiviewOn = true
     var channel: Channel? = nil
     var game: Game? = nil

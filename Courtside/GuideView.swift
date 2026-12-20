@@ -4,7 +4,7 @@ import AppKit
 /// TiviMate-style guide: categories on the left, a preview and details of the selected channel on top,
 /// and the channel grid below. Click selects, double-click (or Return) watches full screen.
 struct GuideView: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @AppStorage(Prefs.guideHours) private var guideHours = 6
     @AppStorage(Prefs.guideCategory) private var categoryID = ""
     @AppStorage(Prefs.guideGrouped) private var grouped = true
@@ -1080,7 +1080,7 @@ struct ProgrammeBlock: View {
 /// Small live preview of the selected channel, like TiviMate. It shares one player with full screen,
 /// so going full screen (and back) carries on without reconnecting.
 struct GuidePreview: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @AppStorage(Prefs.bufferMs) private var bufferMs = 2000
     @AppStorage(Prefs.guidePreview) private var enabled = true
     @ObservedObject private var controller = PlaybackController.shared

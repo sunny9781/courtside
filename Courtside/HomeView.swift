@@ -2,7 +2,7 @@ import SwiftUI
 
 /// 3.69: Live Now or 4K games across all sports, grouped into league sections just like SportView.
 struct SpecialGamesView: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     let only4K: Bool
     let onOpen: (Game) -> Void
 
@@ -56,7 +56,7 @@ struct SpecialGamesView: View {
 /// A sport's games grouped into league sections (logo and name as the heading),
 /// or a single league when one is picked in the left column.
 struct SportView: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     let sport: Sport
     var leagueID: String? = nil
     let onOpen: (Game) -> Void
@@ -168,7 +168,7 @@ struct SportView: View {
 
 /// One league's games: live cards, then coming up, then finished.
 struct LeagueSection: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     let league: League
     let games: [Game]
     let showHeading: Bool
@@ -263,7 +263,7 @@ struct FoldButton: View {
 /// A channel sport (pickleball): its channels under the category each comes from, like the TVs. Click to play in
 /// the player, double-click for full screen.
 struct MacSportChannels: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     let sport: Sport
 
     var body: some View {
@@ -289,7 +289,7 @@ struct MacSportChannels: View {
 
 /// One channel as a line: logo, name, what's on now, and its resolution, frame rate and sound once played.
 struct MacChannelLine: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     let channel: Channel
     let lineup: [Channel]
 
@@ -337,7 +337,7 @@ struct MacChannelLine: View {
 
 /// A league's logo from the schedule feed, or the sport icon when there isn't one.
 struct LeagueLogo: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     let league: League
     var size: CGFloat = 24
 
@@ -365,7 +365,7 @@ func streamCountText(_ n: Int) -> String {
 
 /// A live game, or one starting soon (greyed out with its start time, still clickable).
 struct LiveGameCard: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     let game: Game
     let streams: Int
     var showLeague = false

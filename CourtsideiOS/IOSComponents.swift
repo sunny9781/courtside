@@ -29,7 +29,7 @@ struct IOSTeamLogo: View {
 }
 
 struct IOSLeagueLogo: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     let league: League
     var size: CGFloat = 22
 

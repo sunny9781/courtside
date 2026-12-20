@@ -13,7 +13,7 @@ enum Route: Hashable {
 
 /// Top bar plus the selected screen, with the player covering everything when a stream is open.
 struct ShellView: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     /// The window's size, so the player can be capped at half of it.
     @State private var windowSize = CGSize(width: 1400, height: 900)
     /// What's typed in the top bar's filter box (EPG and game screens); cleared when you move on.
@@ -188,7 +188,7 @@ struct ShellView: View {
 /// Along the top: Courtside (home and sports), Live TV (the guide) and Settings.
 /// It sits in the window's title bar area, so it leaves room for the window buttons on the left.
 struct TopBar: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @ObservedObject private var updater = AppUpdater.shared
     @ObservedObject private var vod = VodStore.shared
     @AppStorage(Prefs.vodTab) private var vodTab = true
@@ -445,7 +445,7 @@ extension Notification.Name {
 /// "Refreshing EPG…" while the channels or guide download (2.4: no percentage or bar; the download comes in a burst
 /// and most of the wait is reading the file afterwards, so the bar sat at 100%).
 struct EPGProgress: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
 
     var body: some View {
         GuideLoadWatcher(load: model.guideLoad) {

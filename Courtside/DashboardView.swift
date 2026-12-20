@@ -6,7 +6,7 @@ struct DashboardView: View {
     /// The sport Home picked by itself (not you), and when Home opened.
     @State private var autoSport: Sport?
     @State private var openedAt = Date()
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @AppStorage(Prefs.sportOrder) private var sportOrder = ""
     @AppStorage(Prefs.favoriteSports) private var favoriteSports = ""
     @AppStorage(Prefs.hiddenSports) private var hiddenSports = ""

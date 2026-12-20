@@ -11,7 +11,7 @@ import CoreMedia
 /// - Play/Pause: pause. Back (Menu): close.
 /// A stream that fails, stops, or buffers for 10 seconds switches to the next one (USA and Canada first).
 struct TVPlayerView: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @EnvironmentObject var nav: TVNav
     @AppStorage(Prefs.bufferMs) private var bufferMs = 2000
     @AppStorage(Prefs.autoSwitch) private var autoSwitch = false

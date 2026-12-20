@@ -4,7 +4,7 @@ import UIKit
 @main
 struct CourtsideiOSApp: App {
     @UIApplicationDelegateAdaptor(IOSAppDelegate.self) private var appDelegate
-    @StateObject private var model = AppModel()
+    @State private var model = AppModel()
     @StateObject private var nav = IOSNav()
 
     init() {
@@ -14,7 +14,7 @@ struct CourtsideiOSApp: App {
     var body: some Scene {
         WindowGroup {
             IOSRootView()
-                .environmentObject(model)
+                .environment(model)
                 .environmentObject(nav)
                 .preferredColorScheme(.dark)
                 .tint(Theme.accent)
@@ -65,7 +65,7 @@ final class IOSNav: ObservableObject {
 }
 
 struct IOSRootView: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
 
     var body: some View {
         ZStack {
@@ -80,7 +80,7 @@ struct IOSRootView: View {
 }
 
 struct IOSShell: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @EnvironmentObject var nav: IOSNav
     @ObservedObject private var playback = IOSPlayback.shared
     @ObservedObject private var multiview = Multiview.shared
@@ -107,7 +107,7 @@ struct IOSShell: View {
                     set: { if !$0 { multiview.leave(model: model) } }
                 )) {
                     IOSMultiviewView()
-                        .environmentObject(model)
+                        .environment(model)
                 }
         }
         .background(PageBackground())
@@ -156,7 +156,7 @@ struct IOSShell: View {
                 IOSPlayerView(item: item)
                     // Clutch Alert (3.64): Watch switches this full screen to that game.
                     .overlay(alignment: .top) { ClutchBanner().padding(.top, 10).padding(.horizontal, 12) }
-                    .environmentObject(model)
+                    .environment(model)
             }
         }
         // 3.35: films and episodes play in their own player, over everything.
@@ -245,7 +245,7 @@ private extension View {
 
 /// iPad: the pinned player at the top of this tab's content, shown only on the tab you're on (one player at a time).
 private struct PinnedPlayerSlot: ViewModifier {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @EnvironmentObject var nav: IOSNav
     @ObservedObject private var multiview = Multiview.shared
     @Environment(\.horizontalSizeClass) private var sizeClass
@@ -278,7 +278,7 @@ final class IOSAppDelegate: NSObject, UIApplicationDelegate {
 /// A short message along the bottom (3.3, Sunny: easier to see): dark text on the orange accent, with a shadow so it
 /// stands out over cards and video. Goes after 4 seconds (a new message starts the 4 seconds again).
 struct IOSNotice: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
 
     var body: some View {
         if let message = model.notice {

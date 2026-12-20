@@ -1,5 +1,6 @@
 import Foundation
 import Combine
+import Observation
 #if os(macOS)
 import AppKit
 #else
@@ -7,33 +8,35 @@ import UIKit
 #endif
 
 @MainActor
-final class AppModel: ObservableObject {
-    @Published var credentials: XtreamCredentials? {
+@Observable
+final class AppModel {
+    var credentials: XtreamCredentials? {
         // 3.35: Movies & Shows follows the account that's on.
         didSet { if credentials != oldValue { VodStore.shared.setAccount(credentials) } }
     }
     /// Saved logins (2.91), the one switched on (`credentials`) included. Only one is on at a time.
-    @Published private(set) var accounts: [XtreamCredentials] = []
+    private(set) var accounts: [XtreamCredentials] = []
     /// An account is being switched on (Settings shows it until its channels start downloading).
-    @Published private(set) var switchingAccount = false
-    @Published var account: AccountInfo?
-    @Published var categories: [ChannelCategory] = []
-    @Published var categoryTree: [CategoryGrouping.Node] = []
-    @Published var channels: [Channel] = [] { didSet { redZoneCache = nil } }
-    private var redZoneCache: [Channel]?
+    private(set) var switchingAccount = false
+    var account: AccountInfo?
+    var categories: [ChannelCategory] = []
+    var categoryTree: [CategoryGrouping.Node] = []
+    var channels: [Channel] = [] { didSet { redZoneCache = nil } }
+    @ObservationIgnored private var redZoneCache: [Channel]?
 
     /// NFL RedZone channels (their name says RedZone or Red Zone), worked out once per channel list.
     func redZoneChannels() -> [Channel] {
+        let channels = self.channels   // read even on a cache hit, so the view redraws when the list changes
         if let redZoneCache { return redZoneCache }
         let list = channels.filter { let n = $0.name.lowercased(); return n.contains("redzone") || n.contains("red zone") }
         redZoneCache = list
         return list
     }
-    @Published var channelsByCategory: [String: [Channel]] = [:] { didSet { channelsVersion &+= 1 } }
+    var channelsByCategory: [String: [Channel]] = [:] { didSet { channelsVersion &+= 1 } }
     /// Goes up whenever `channelsByCategory` changes, so screens can keep their own lists until then (2.28).
     private(set) var channelsVersion = 0
-    @Published var channelByID: [Int: Channel] = [:]
-    @Published var games: [Game] = [] { didSet { gamesByLeague = Dictionary(grouping: games, by: \.league.id) } }
+    var channelByID: [Int: Channel] = [:]
+    var games: [Game] = [] { didSet { gamesByLeague = Dictionary(grouping: games, by: \.league.id) } }
     /// 3.37: `games` by league, kept with it, so Home's sections don't filter every game once per league per redraw.
     private(set) var gamesByLeague: [String: [Game]] = [:]
     /// Home's games for a league: today's, or a later day's when a day tab is picked (3.64).
@@ -58,12 +61,12 @@ final class AppModel: ObservableObject {
 
     /// Sports' day tabs (3.64, expanded to 6 future days in 3.65): 0 = today (the live list), 1...6 = the next six
     /// sports days (start times only, no streams). Keyed by "yyyyMMdd" (3.67) so crossing 5 AM never shows stale days.
-    @Published private(set) var homeDay = 0
-    @Published private(set) var dayGames: [String: [Game]] = [:]
-    @Published private(set) var dayLoading = false
+    private(set) var homeDay = 0
+    private(set) var dayGames: [String: [Game]] = [:]
+    private(set) var dayLoading = false
     private var dayTask: Task<Void, Never>?
-    private var cachedDayTabsKey = ""
-    private var cachedDayTabs: [String] = []
+    @ObservationIgnored private var cachedDayTabsKey = ""
+    @ObservationIgnored private var cachedDayTabs: [String] = []
 
     /// Today, then the next six days ("Thu 10th"…), cached per sports day so Home redraws don't rebuild DateFormatters.
     var dayTabs: [String] {
@@ -100,7 +103,7 @@ final class AppModel: ObservableObject {
     // MARK: Clutch Alert (3.64, Sunny)
 
     /// A close game near its end, shown as a small banner while you watch another stream; nil = no banner.
-    @Published private(set) var clutch: Game?
+    private(set) var clutch: Game?
     private var clutchShown: Set<String> = []
     private var clutchClear: Task<Void, Never>?
 
@@ -199,17 +202,17 @@ final class AppModel: ObservableObject {
     }
     /// Every game fetched, including leagues switched off in Settings.
     private var allGames: [Game] = []
-    @Published var leagueLogos: [String: URL] = [:]
-    @Published var matches: [String: [StreamMatch]] = [:]
-    @Published var guide: [String: [Programme]] = [:]
-    @Published var guideLinks: [String: String] = [:]
-    @Published var extraBroadcasts: [String: [Broadcast]] = [:]
-    @Published var guideStatus: String?
-    @Published var guideUpdated: Date?
-    @Published var isLoading = false
-    @Published var errorMessage: String?
-    @Published var lastRefresh: Date?
-    @Published var nowPlaying: NowPlaying? { didSet { streamsChanged(); noteWatching(); fullScreenChanged(); clearClutchIfWatching() } }
+    var leagueLogos: [String: URL] = [:]
+    var matches: [String: [StreamMatch]] = [:]
+    var guide: [String: [Programme]] = [:]
+    var guideLinks: [String: String] = [:]
+    var extraBroadcasts: [String: [Broadcast]] = [:]
+    var guideStatus: String?
+    var guideUpdated: Date?
+    var isLoading = false
+    var errorMessage: String?
+    var lastRefresh: Date?
+    var nowPlaying: NowPlaying? { didSet { streamsChanged(); noteWatching(); fullScreenChanged(); clearClutchIfWatching() } }
 
     /// Full screen on one stream (not multiview): the app stays quiet behind the player (2.67, Sunny): no scores,
     /// no connection count, guide clocks paused, so the pages behind it don't redraw.
@@ -226,17 +229,17 @@ final class AppModel: ObservableObject {
         }
     }
     /// What the pinned player at the top is playing (iPhone/iPad and Mac). Nil hides it.
-    @Published var pinned: NowPlaying? { didSet { if pinned == nil { backdropSession = false }; streamsChanged(); noteWatching(); clearClutchIfWatching() } }
+    var pinned: NowPlaying? { didSet { if pinned == nil { backdropSession = false }; streamsChanged(); noteWatching(); clearClutchIfWatching() } }
     /// 3.74: true when the current pinned stream is in transparent full-screen browse mode (rather than the corner player).
-    @Published var backdropSession = false
+    var backdropSession = false
     /// Streams watched before the current one, most recent first (2.4): the full-screen info shows them along the
     /// bottom so you can flip back. A stream only counts once it has played for 5 seconds (flipping past doesn't).
-    @Published private(set) var watched: [NowPlaying] = []
+    private(set) var watched: [NowPlaying] = []
     private var watching: NowPlaying?
     private var watchingSince = Date()
     private var watchCheckQueued = false
     /// Mac: the pinned player is showing in its own window.
-    @Published var poppedOut = false
+    var poppedOut = false
 
     /// The game the pinned player's stream was started from, if any (its score shows beside the video).
     var pinnedGame: Game? {
@@ -249,28 +252,28 @@ final class AppModel: ObservableObject {
         guard let id = pinned?.channel.id else { return false }
         return (matches[gameID] ?? []).contains { $0.channel.id == id }
     }
-    @Published var notice: String?
+    var notice: String?
     /// The channel that was playing when full screen closed, so the mini player can pick it up.
-    @Published var lastPlayedChannelID: Int?
+    var lastPlayedChannelID: Int?
     /// How many mini players are on screen (game screen, guide).
     var miniPlayers = 0
     /// The channel the mini player is showing right now.
     var previewChannel: Channel?
     /// Set when you switch tabs while a mini player is playing: it keeps playing (sound in the background),
     /// and the next screen with a mini player picks it up instead of starting something else.
-    @Published var backgroundChannel: Channel?
+    var backgroundChannel: Channel?
     /// Real resolutions seen while playing, by channel id, so stream lists show "720p" instead of a guess.
-    @Published var measuredQuality: [Int: String] = [:]
+    var measuredQuality: [Int: String] = [:]
     /// Frame rates seen while playing, by channel id ("60 fps" on stream lists once a stream has been watched).
-    @Published var measuredFrameRate: [Int: Double] = [:]
+    var measuredFrameRate: [Int: Double] = [:]
     /// EPG favourites, in the order they were added: channels by id, categories by id (a provider category, or a
     /// "__node:" group). Favourites are listed first.
-    @Published private(set) var favoriteChannels: [Int] =
+    private(set) var favoriteChannels: [Int] =
         (UserDefaults.standard.string(forKey: Prefs.favoriteChannels) ?? "").split(separator: ",").compactMap { Int($0) }
     /// Hidden categories, groups and channels (Settings › Hidden shows them again).
-    @Published private(set) var hiddenChannelIDs: [Int] =
+    private(set) var hiddenChannelIDs: [Int] =
         (UserDefaults.standard.string(forKey: Prefs.hiddenChannels) ?? "").split(separator: ",").compactMap { Int($0) }
-    @Published private(set) var hiddenCategoryIDs: [String] =
+    private(set) var hiddenCategoryIDs: [String] =
         (UserDefaults.standard.string(forKey: Prefs.hiddenCategories) ?? "").split(separator: "\n").map(String.init)
     /// Leagues whose games have been fetched today (a sport shown again is fetched on the next minute's update).
     private var fetchedLeagues: Set<String> = []
@@ -279,7 +282,7 @@ final class AppModel: ObservableObject {
     private var prefetchedFutureDay = ""
     private static let scoresNotice = "Live scores unavailable — showing scheduled games"
     private static let guideNotice = "Live scores unavailable — no games to show right now"
-    @Published private(set) var favoriteCategories: [String] =
+    private(set) var favoriteCategories: [String] =
         (UserDefaults.standard.string(forKey: Prefs.favoriteCategories) ?? "").split(separator: "\n").map(String.init)
 
     private var indexed: [Matcher.IndexedChannel] = []
@@ -385,10 +388,10 @@ final class AppModel: ObservableObject {
     }
 
     /// The sound each channel played with ("Stereo", "5.1 Dolby"), shown with its quality and frame rate.
-    @Published var measuredAudio: [Int: String] = [:]
+    var measuredAudio: [Int: String] = [:]
 
     /// Each channel's HDR kind ("HDR10", "HLG", "Dolby Vision"), once it has played; shown with its other tags.
-    @Published var measuredHDR: [Int: String] = [:]
+    var measuredHDR: [Int: String] = [:]
 
     func recordHDR(_ channelID: Int, _ label: String) {
         guard !label.isEmpty, measuredHDR[channelID] != label else { return }
@@ -631,7 +634,7 @@ final class AppModel: ObservableObject {
     }
 
     /// When most channels' guide runs out (GuideRefresh.end), worked out once per guide rather than every minute.
-    private var guideEndCache: (count: Int, updated: Date?, end: Date?)?
+    @ObservationIgnored private var guideEndCache: (count: Int, updated: Date?, end: Date?)?
     private var guideEnd: Date? {
         if let c = guideEndCache, c.count == guide.count, c.updated == guideUpdated { return c.end }
         let end = GuideRefresh.end(of: guide)
@@ -728,11 +731,11 @@ final class AppModel: ObservableObject {
     }
 
     /// When the saved channels and guide were last downloaded.
-    @Published var savedAt: Date?
+    var savedAt: Date?
     /// True only while channels are actually being downloaded from the provider (not for score updates).
-    @Published var downloadingChannels = false
+    var downloadingChannels = false
     /// The guide is downloading: how far along (0...1, nil when the provider doesn't say the size) and megabytes so far.
-    @Published var guideDownloading = false
+    var guideDownloading = false
     /// 3.132: how far a guide download has got lives in its own small object (`guideLoad`), so each new megabyte only
     /// redraws the progress line and label (they watch it), not every view that watches the model.
     let guideLoad = GuideLoad()
@@ -745,9 +748,9 @@ final class AppModel: ObservableObject {
         set { guideLoad.megabytes = newValue }
     }
     /// The download is done and the file is being read (no provider connection in use): "Reading EPG…", not 100%.
-    @Published var guideReading = false
+    var guideReading = false
     /// A refresh waits for the stream to stop, so only one connection to the provider is ever in use.
-    @Published var refreshWaiting = false
+    var refreshWaiting = false
     private var channelsPending = false
     /// The waiting channel download was asked for (download the guide again too).
     private var channelsPendingForce = false
