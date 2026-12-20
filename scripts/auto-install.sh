@@ -1,10 +1,15 @@
 #!/bin/bash
-# Puts new Apple releases on Sunny's Apple TV and iPhone by itself. A launchd job on the Mac runs this every
-# 10 minutes from its own copy of the repo (../courtside-tv-install), so it never touches the folder you work in.
-#   scripts/auto-install.sh --setup   one time, from the main folder: makes that copy and turns the job on
+# Keeps Sunny's devices and Play upload file current by itself. A launchd job on the Mac runs this every 10 minutes:
+#   - puts new Apple releases on the Apple TV and iPhone
+#   - saves the .aab of each new successful Android build on main in shortcuts/ and deletes the older ones
+# The job reads this file (and fetch-aab.sh) from origin/main, and builds from a throwaway copy of origin/main in
+# build-auto/, so it never checks out, pulls or changes anything you are working on in the main folder.
+#   scripts/auto-install.sh --setup   one time: turns the job on
 #   scripts/auto-install.sh --off     turns the job off
-#   scripts/auto-install.sh           one check: install if main has Apple changes a device doesn't have yet
+#   scripts/auto-install.sh           one check
 # A device that is off or locked is tried again later. Log: ~/Library/Logs/courtside-auto-install.log
+REPO="${COURTSIDE_REPO:-$(cd "$(dirname "$0")/.." && pwd)}"
+export PATH="$PATH:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin"  # launchd's PATH has no gh
 LABEL="ca.sunny9781.courtside.auto-install"
 PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
 STATE="$HOME/Library/Application Support/courtside-auto-install"
@@ -12,15 +17,13 @@ LOG_FILE="$HOME/Library/Logs/courtside-auto-install.log"
 # What goes into the Apple TV and iPhone apps. Android, docs and script changes don't start an install.
 APPLE_PATHS=(Shared Courtside CourtsideTV CourtsideiOS CourtsideTopShelf Courtside.xcodeproj '*.plist' '*.entitlements')
 RETRY_SECONDS=3600
+SRC="$REPO/build-auto"
 
 notify() { osascript -e "display notification \"$1\" with title \"Courtside\"" >/dev/null 2>&1 || true; }
 
 setup() {
-  local main copy
-  main=$(cd "$(dirname "$0")/.." && pwd)
-  copy="$main-install"
-  git -C "$main" fetch -q origin main || exit 1
-  [ -d "$copy" ] || git -C "$main" worktree add -q --detach "$copy" origin/main || exit 1
+  local run
+  run="cd '$REPO' || exit 1; git fetch -q origin main; git show origin/main:scripts/auto-install.sh | COURTSIDE_REPO='$REPO' /bin/bash"
   mkdir -p "$STATE" "$(dirname "$PLIST")" "$(dirname "$LOG_FILE")"
   cat > "$PLIST" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
@@ -29,7 +32,7 @@ setup() {
 <dict>
   <key>Label</key><string>$LABEL</string>
   <key>ProgramArguments</key>
-  <array><string>/bin/bash</string><string>$copy/scripts/auto-install.sh</string></array>
+  <array><string>/bin/bash</string><string>-c</string><string>$run</string></array>
   <key>StartInterval</key><integer>600</integer>
   <key>RunAtLoad</key><true/>
   <key>StandardOutPath</key><string>$LOG_FILE</string>
@@ -60,10 +63,17 @@ PY
 }
 
 check() {
-  cd "$(dirname "$0")/.." || exit 1
-  # Only ever move the dedicated copy; never check out over someone's working folder.
-  case "$PWD" in *-install) ;; *) echo "Run this with --setup first."; exit 1 ;; esac
+  cd "$REPO" || exit 1
   git fetch -q origin main || exit 0
+  # The newest Android .aab first: it takes seconds, an Apple build takes minutes.
+  local out
+  if out=$(git show origin/main:scripts/fetch-aab.sh | COURTSIDE_REPO="$REPO" /bin/bash 2>&1); then
+    if grep -q '^Saved' <<< "$out"; then
+      echo "=== $(date '+%Y-%m-%d %H:%M') $(grep '^Saved' <<< "$out") ==="; notify "New TipoffTV .aab is in shortcuts."
+    fi
+  else
+    echo "=== $(date '+%Y-%m-%d %H:%M') Android .aab: $out"
+  fi
   local head kind platform nice done_sha failed
   head=$(git rev-parse origin/main)
   mkdir -p "$STATE"
@@ -75,9 +85,10 @@ check() {
     failed="$STATE/$kind.failed"
     if [ "$(cat "$failed" 2>/dev/null)" = "$head" ] && [ $(($(date +%s) - $(stat -f %m "$failed"))) -lt $RETRY_SECONDS ]; then continue; fi
     reachable "$platform" || continue
-    git checkout -q --detach "$head" || exit 1
+    # A fresh copy of main's files, so the main folder's branch and local changes are left alone.
+    rm -rf "$SRC" && mkdir -p "$SRC" && git archive "$head" | tar -x -C "$SRC" || exit 1
     echo "=== $(date '+%Y-%m-%d %H:%M') $nice: installing ${head:0:7} ==="
-    if PACKAGES_DIR="${PWD%-install}/build-packages" scripts/device-install.sh "$kind"; then
+    if (cd "$SRC" && PACKAGES_DIR="$REPO/build-packages" scripts/device-install.sh "$kind"); then
       echo "$head" > "$STATE/$kind"
       rm -f "$failed"
       notify "$nice updated."
@@ -85,7 +96,10 @@ check() {
       echo "$head" > "$failed"
       notify "$nice update failed. It will try again in an hour."
     fi
-    scripts/build-guard.sh after
+    # Keep the build log, then delete the copy and its build output.
+    cp "$SRC"/build-"$kind".log "$HOME/Library/Logs/courtside-auto-install-$kind-build.log" 2>/dev/null
+    rm -rf "$SRC"
+    echo "Cleaned. Free space now: $(df -g . | awk 'NR==2{print $4}') GB"
   done
 }
 

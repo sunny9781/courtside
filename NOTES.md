@@ -311,7 +311,7 @@ Opening a game puts focus on the first feed row (4K fine). Android used the corn
   git/CI without asking; clean local `build-tv`/`build-mac`/`build-ios` caches (keep the shared `build-packages/`
   Swift packages folder, 2026-12-15); build Apple apps locally ONE AT A TIME, never in parallel, using
   `scripts/build-guard.sh before|after` (2026-12-17: parallel builds spiked the folder to ~129 GB); save latest TipoffTV `.aab` to
-  `shortcuts/` replacing the previous one: run `scripts/fetch-aab.sh` on the Mac (Remote Control) after every Android release.
+  `shortcuts/` replacing the previous one: the Mac's auto-install job (`scripts/auto-install.sh`, 2026-12-20) does this after every successful Android build on main.
 
 ## 3.69 Live Now & 4K categories on Sports + Android 4K H.264 decode-limit notice (all apps, Sunny 2026-12-10)
 - Sports categories: added **Live Now** (`HomeSelection.LiveNow` / `.liveNow`) and **4K** (`HomeSelection.Live4K` /

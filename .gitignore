@@ -12,3 +12,4 @@ build-ios/
 build-mac/
 build-mac.log
 build-packages/
+build-auto/

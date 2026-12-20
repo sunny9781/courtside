@@ -158,10 +158,11 @@ Merging to `main` is a release. Each app has its own path:
    update themselves. To republish by hand: `gh workflow run mac.yml --ref main`.
 4. **Android:** `android.yml` builds on push to main touching `android/**`: publishes `Courtside.apk` + `android.json`
    on the `android` release (installed apps update; TVs auto-download only while nothing plays), and keeps
-   `TipoffTV-<version>-<build>.aab` as a 30-day workflow artifact for manual upload to Google Play. After the workflow
-   finishes, **run `scripts/fetch-aab.sh` on the owner's Mac** (needs `gh` signed in; downloads the newest `.aab` into
-   `shortcuts/` and deletes the old one). Do not report an Android release done until `ls shortcuts/*.aab` shows the
-   new version. Cloud sessions can't download the artifact (blocked host), so use Remote Control for this step.
+   `TipoffTV-<version>-<build>.aab` as a 30-day workflow artifact for manual upload to Google Play. The auto-install
+   job on the owner's Mac (`scripts/auto-install.sh`, every 10 min) saves it into `shortcuts/` and deletes older ones.
+   Do not report an Android release done until `ls shortcuts/*.aab` shows the new version (by hand:
+   `scripts/fetch-aab.sh`, needs `gh` signed in, or double-click `shortcuts/Get Android bundle.command`).
+   Cloud sessions can't download the artifact (blocked host), so use Remote Control for this step.
    The owner can also double-click `shortcuts/Get Android bundle.command`.
    It fails if the Play bundle contains `REQUEST_INSTALL_PACKAGES` or a VPN service.
 5. **Apple TV / iPhone:** no store. The owner runs the "Update Apple TV and iPhone" shortcut on their Mac
