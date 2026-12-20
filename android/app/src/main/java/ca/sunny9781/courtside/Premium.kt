@@ -10,7 +10,7 @@ import androidx.compose.runtime.setValue
  * Free: the guide (Live TV), live scores, one login, channel playback, movies and series.
  * Premium: tapping a game to open its feeds, multiview, several logins, the automatic country and language folders,
  * and Clutch Alert; added the same day: playback stats, the green/amber/red feed indicators, the transparent player,
- * the parental PIN / adult content switch, favourites and recently watched. Prices: $1 a month, $5 a year, $10 for life (set in Play Console; the app shows Play's prices).
+ * the parental PIN / adult content switch, favourites and recently watched. Prices: $1 a month, $6 a year, $12 for life (set in Play Console; the app shows Play's prices).
  *
  * One switch, [LOCKS_ON], decides whether any of this is enforced. While it is false (as shipped) every feature works
  * for everyone, nothing shows a lock and the Premium panel never opens. Locks only ever apply to the Google Play build
@@ -21,8 +21,8 @@ import androidx.compose.runtime.setValue
  * Premium through Play itself (license testers buy for free; promo codes for the lifetime product).
  */
 object Premium {
-    /** THE master switch. false = no locks anywhere (shipped this way in 3.110). Flip to true to enforce. */
-    const val LOCKS_ON = false
+    /** THE master switch. false = no locks anywhere (3.110 shipped this way; on since the launch release). Flip to true to enforce. */
+    const val LOCKS_ON = true
 
     /**
      * Use Play's free-trial offer on monthly and yearly when Play Console has one (the trial's length lives there,
@@ -57,8 +57,8 @@ object Premium {
     /** The prices Sunny chose, shown (greyed, not buyable) only when Play can't be reached. Play's own prices win. */
     val fallbackPlans = listOf(
         Plan(PLAN_MONTHLY, "Monthly", "$1.00", "month", null),
-        Plan(PLAN_YEARLY, "Yearly", "$5.00", "year", null),
-        Plan(LIFETIME, "Lifetime", "$10.00", "one time", null),
+        Plan(PLAN_YEARLY, "Yearly", "$6.00", "year", null),
+        Plan(LIFETIME, "Lifetime", "$12.00", "one time", null),
     )
 
     /** Owns Premium on Google Play (a live subscription or the lifetime purchase). Set by `Billing`. */
