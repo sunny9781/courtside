@@ -75,7 +75,7 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
-        Release(version: "3.145", date: "2026-12-20", time: "13:00", title: "Fold a league's scores on phones", changes: [
+        Release(version: "3.147", date: "2026-12-20", time: "13:00", title: "Fold a league's scores on phones", changes: [
             Change(text: "Sports on phones and tablets: tap a league's heading to fold its score cards away, tap again to show them. It's remembered per league, like on the TVs.", apps: iosAndroid),
         ]),
         Release(version: "3.146", date: "2026-12-20", time: "02:05", title: "Smoother screens during live scores", changes: [

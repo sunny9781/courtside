@@ -328,7 +328,7 @@ private fun GameList(model: AppModel, selection: HomeSelection, sport: Sport?, c
     }
 }
 
-/** 3.145 (Sunny): tap a league's heading to fold its score cards away (and again to show them); remembered per league. */
+/** 3.147 (Sunny): tap a league's heading to fold its score cards away (and again to show them); remembered per league. */
 @Composable
 private fun FoldableLeagueHeading(model: AppModel, league: League, modifier: Modifier) {
     val folded = league.id in model.settings.collapsedLeagueSet

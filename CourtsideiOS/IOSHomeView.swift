@@ -423,7 +423,7 @@ struct IOSGamesList: View {
         section.league != nil && League.hidden(collapsedLeagues).contains(section.id)
     }
 
-    /// 3.145 (Sunny): tap a league's heading to fold its score cards away (and again to show them); remembered per league.
+    /// 3.147 (Sunny): tap a league's heading to fold its score cards away (and again to show them); remembered per league.
     private func foldHeading(_ section: GameSection) -> some View {
         let folded = isFolded(section)
         return Button {
