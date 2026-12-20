@@ -75,6 +75,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.145", date: "2026-12-20", time: "01:30", title: "TipoffTV Premium is on", changes: [
+            Change(text: "TipoffTV (Google Play): Premium is now switched on. Free keeps the guide, live scores, one login, channel playback, and movies and series. Premium ($1 a month, $6 a year or $12 once) adds game feeds, multiview, several logins, country and language folders, Clutch Alert, Stats for nerds, favourites and more. Locked items show a lock and open the Premium panel.", apps: android),
+        ]),
         Release(version: "3.144", date: "2026-12-19", time: "18:30", title: "Sports: league headings reachable from any card", changes: [
             Change(text: "Android TV Sports: Up from the left or right card of a league's first row now reaches its heading (before, only the middle card did), and Down from the heading goes to the league's first card.", apps: android),
             Change(text: "Android TV Sports: Right from a sport in the side list goes back to the card you were last on for that sport, or the top card the first time, not a card in the middle.", apps: android),
