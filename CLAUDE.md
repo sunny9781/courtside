@@ -15,15 +15,16 @@ has settled product rules. The checks below are enforced by CI where possible, s
   `check.yml`'s Apple jobs, but the Android build runs on push; confirm both before merging.
 - A green compile is not proof the screen works. For a visible change, say plainly in the report whether you looked at it
   or it is "not device-tested". The `verify` skill (`.claude/skills/verify`) has the steps: demo-mode screenshots from CI, read as pictures.
-- After an Android release, run `scripts/fetch-aab.sh` on the Mac (Remote Control) so the latest TipoffTV `.aab` is in
-  `shortcuts/`; the release is not done until it is there.
+- After an Android release, the Mac's auto-install job puts the latest TipoffTV `.aab` in `shortcuts/` within about
+  10 minutes; the release is not done until it is there (`scripts/fetch-aab.sh` does the same by hand).
 - Keep `docs/DECISIONS.md` and `NOTES.md` current when a rule changes. `GEMINI.md` must stay an exact copy of `AGENTS.md`
   (CI checks it). `docs/CHANGELOG.md` no longer needs a line per release; `Changelog.swift` is the source.
 
 ## Apple builds on Sunny's MacBook Air
 - Installs on the Apple TV and iPhone are automatic: a launchd job runs `scripts/auto-install.sh` every 10 minutes and
   installs when `main` has Apple changes, so don't run an install by hand after a merge. Its log is
-  `~/Library/Logs/courtside-auto-install.log`; `--off` turns it off. It builds in `../courtside-tv-install`.
+  `~/Library/Logs/courtside-auto-install.log`; `--off` turns it off. It builds from a throwaway copy of `origin/main` in
+  `build-auto/` and never touches your branch or local changes.
 - One Apple build at a time across all threads (parallel builds once grew the folder to ~129 GB and froze the Mac).
   Use `scripts/build-guard.sh before` / `after` around each app; keep at least 10 GB free.
 - Start with one quick `scripts/compile-check.sh mac|tv|ios` (simulator/Mac, unsigned). Skip Apple builds for Android-only or
