@@ -75,8 +75,8 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
-        Release(version: "3.147", date: "2026-12-20", time: "13:00", title: "Fold a league's scores on phones", changes: [
-            Change(text: "Sports on phones and tablets: tap a league's heading to fold its score cards away, tap again to show them. It's remembered per league, like on the TVs.", apps: iosAndroid),
+        Release(version: "3.147", date: "2026-12-20", time: "13:00", title: "Fold a league's scores on phones, iPad and Mac", changes: [
+            Change(text: "Sports on phones, tablets and the Mac: tap (click) a league's heading to fold its score cards away, tap again to show them. It's remembered per league, like on the TVs.", apps: [.mac, .ios, .android]),
         ]),
         Release(version: "3.146", date: "2026-12-20", time: "02:05", title: "Smoother screens during live scores", changes: [
             Change(text: "Apple TV, iPhone, iPad and Mac: a score or guide update now redraws only the parts of the screen that show it, instead of every screen.", apps: all),

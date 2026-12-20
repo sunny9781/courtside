@@ -177,8 +177,11 @@ struct LeagueSection: View {
     var finishedPage = false
     /// Finished games show under the cards (as on the TVs); "Finished · 6" folds them away.
     @State private var showFinished = true
+    @AppStorage(Prefs.collapsedLeagues) private var collapsedLeagues = ""
 
     var body: some View {
+        // 3.147 (Sunny): click the league heading to fold its score cards away (remembered per league).
+        let folded = showHeading && League.hidden(collapsedLeagues).contains(league.id)
         let live = games.filter { $0.state == .live }
         let upcoming = games.filter { $0.state == .upcoming }
         let finished = games.filter { $0.state == .finished }
@@ -186,8 +189,21 @@ struct LeagueSection: View {
         VStack(alignment: .leading, spacing: 16) {
             if showHeading {
                 // Compact: a small logo and the name on one short line (it used to take a tall row).
-                LeagueSummary(league: league, games: games)
+                Button {
+                    var set = League.hidden(collapsedLeagues)
+                    if folded { set.remove(league.id) } else { set.insert(league.id) }
+                    collapsedLeagues = set.sorted().joined(separator: ",")
+                } label: {
+                    HStack(spacing: 10) {
+                        LeagueSummary(league: league, games: games)
+                        Image(systemName: folded ? "chevron.down" : "chevron.up")
+                            .font(.system(size: 11, weight: .bold)).foregroundStyle(Theme.muted)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
             }
+            if !folded {
 
             // Live first, then coming up (greyed, by start time). "Finished" folds below, each
             // heading above its own cards (as on the TVs).
@@ -199,6 +215,7 @@ struct LeagueSection: View {
             if !finished.isEmpty && !finishedPage {
                 FoldButton(text: "Finished · \(finished.count)", open: $showFinished)
                 if showFinished { grid(finished.sorted(by: byStart), width: width) }
+            }
             }
         }
     }
