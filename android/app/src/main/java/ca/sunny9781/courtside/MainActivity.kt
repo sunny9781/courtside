@@ -114,8 +114,11 @@ class MainActivity : ComponentActivity() {
         GuideWorker.schedule(applicationContext)
         HomeChannel.schedule(applicationContext)   // 3.139: the Android TV home screen row, kept fresh while closed
         if (savedInstanceState == null) openLink(intent)
+        // 3.146: edge to edge on every device (Play's Android 15 warning); newer androidx.activity no longer calls the
+        // deprecated status/navigation bar colour and cutout APIs on Android 15+.
         if (Device.tv) {
             requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+            enableEdgeToEdge()
         } else {
             // Phones: drawn edge to edge (the app pads for the bars itself), light icons on the dark app, and free to
             // turn sideways (sideways on a game goes full screen, like the iPhone app).
