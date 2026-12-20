@@ -5,7 +5,7 @@ import SwiftUI
 /// Under the video: resolution and frame rate, then hide video (keeps the sound), full screen and stop (ends the
 /// stream, so it stops using a connection).
 struct IOSPinnedPlayer: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @AppStorage(Prefs.bufferMs) private var bufferMs = 2000
     /// Width as a share of the screen; 0 means the default (full width on iPhone, under half on iPad).
     @AppStorage(Prefs.pinnedCollapsed) private var collapsed = false

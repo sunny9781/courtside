@@ -3,7 +3,7 @@ import TVServices
 
 @main
 struct CourtsideTVApp: App {
-    @StateObject private var model = AppModel()
+    @State private var model = AppModel()
     @StateObject private var nav = TVNav()
 
     init() {
@@ -13,7 +13,7 @@ struct CourtsideTVApp: App {
     var body: some Scene {
         WindowGroup {
             TVRootView()
-                .environmentObject(model)
+                .environment(model)
                 .environmentObject(nav)
                 .preferredColorScheme(.dark)
         }
@@ -136,7 +136,7 @@ final class TVNav: ObservableObject {
 }
 
 struct TVRootView: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @EnvironmentObject var nav: TVNav
     @State private var shelfTold = Date.distantPast
     // 3.19: what the Top Shelf needs to pick games like Home (ShelfShare).
@@ -191,7 +191,7 @@ struct TVRootView: View {
 /// The same layout as the Mac: tabs centred along the top, connections on the left, last update on the right,
 /// and the selected screen below. The player covers everything.
 struct TVShell: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @EnvironmentObject var nav: TVNav
     @Environment(\.scenePhase) private var scenePhase
     @ObservedObject private var multiview = TVMultiview.shared
@@ -466,7 +466,7 @@ func tvEPGStatus(_ model: AppModel) -> (text: String, busy: Bool)? {
 /// the games. Icons only (2.38), so it never covers the player. Moving through the tabs doesn't switch the page; clicking a tab, or going right off it, does.
 /// At the bottom: connections and the version button (its text pops out when focused).
 struct TVRail: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @EnvironmentObject var nav: TVNav
     @ObservedObject private var versions = VersionCheck.shared
     // The Movies and TV Shows tabs come and go with the account (TVTab.shown reads these).
@@ -662,7 +662,7 @@ struct TVRail: View {
 /// 3.83: keeps HDR/SDR display mode in sync when switching channels in transparent/corner mode without prematurely
 /// resetting to SDR (eliminates HDR10 → SDR → HLG double-flicker and HDR10 → HDR10 flicker).
 private struct TVDisplaySync: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @ObservedObject private var controller = PlaybackController.shared
     @AppStorage(Prefs.matchFrameRate) private var matchFrameRate = true
 

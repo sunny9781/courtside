@@ -6,7 +6,7 @@ enum PinStep { case unlock, checkOld, new }
 
 /// The parental PIN sheet for Settings › Hidden (all Apple apps; Android has its own number pad).
 struct ParentalPinSheet: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @Binding var step: PinStep?
     /// Called when the PIN is right on `unlock`.
     let unlock: () -> Void

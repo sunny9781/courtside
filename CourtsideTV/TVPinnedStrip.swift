@@ -6,7 +6,7 @@ import UIKit
 /// the page fills the space to its right. Move down onto the video and click it for full screen. Play/Pause on the
 /// remote stops it.
 struct TVPinnedStrip: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @EnvironmentObject var nav: TVNav
     @AppStorage(Prefs.bufferMs) private var bufferMs = 2000
     @ObservedObject private var controller = PlaybackController.shared
@@ -38,7 +38,7 @@ struct TVPinnedStrip: View {
 /// 3.84: Keeps the pinned stream playing and records its quality/fps/audio/HDR in BOTH corner and transparent modes
 /// (previously lived inside TVPinnedStrip, which wasn't mounted in transparent mode so picking a new feed did nothing).
 struct TVPinnedStreamSync: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @AppStorage(Prefs.bufferMs) private var bufferMs = 2000
     @ObservedObject private var controller = PlaybackController.shared
     @ObservedObject private var multiview = TVMultiview.shared
@@ -74,7 +74,7 @@ struct TVPinnedStreamSync: View {
 /// What's playing, on one line along the very bottom of the screen: the channel, what's on with its times and
 /// progress, and what's next. It never takes focus; pages scroll under it.
 struct TVNowPlayingBar: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @ObservedObject private var controller = PlaybackController.shared
     let item: NowPlaying
 

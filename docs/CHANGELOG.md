@@ -36,6 +36,7 @@ number (#13 shipped as 3.56, #12 as 3.54 + 3.55, #14 as 3.58, #18 as 3.64).
 
 ## Releases
 
+- **3.146** · 2026-12-20 · mac, tv, ios · Apple apps: AppModel is @Observable, so score and guide updates redraw only the views that read them
 - **3.124** · 2026-12-18 · all · A cleaner look (UI review): cards by start time, greyscale finished games, Red and green scores switch, guide ruler/now line fixes, TV type scale, solid rail with veil, Settings switches, phone feed cards, channel-name tags
 - **3.123** · 2026-12-18 · all · Back from a feed you swapped to via a Clutch Alert opens that game's feed screen
 - **3.122** · 2026-12-18 · mac, tv, ios, android · Apple TV game screen times visible again (Sports + game screen level with Live TV); Stats for nerds values centred

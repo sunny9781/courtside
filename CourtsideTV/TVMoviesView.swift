@@ -5,7 +5,7 @@ import SwiftUI
 /// Moving onto a category shows its posters; a poster opens its page in their place (Back closes it). Hold select on a
 /// category: Favourites, Move to folder, Hide; on a folder: Hide all.
 struct TVMoviesView: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @EnvironmentObject var nav: TVNav
     @ObservedObject private var vod = VodStore.shared
     @AppStorage(Prefs.vodGrouped) private var grouped = true
@@ -401,7 +401,7 @@ struct TVMoviesView: View {
 
 /// 3.87: Isolated poster grid so poster @FocusState changes never redraw TVMoviesView or recompute category folders.
 private struct TVVodPosterGrid: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @ObservedObject private var vod = VodStore.shared
     let kind: VodKind
     let items: [VodItem]

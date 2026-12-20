@@ -665,7 +665,7 @@ extension PlaybackController: MultiviewPlayer {
 /// Mac and iPhone/iPad menus (3.9): what to put in a new tile (`target` nil, Add stream) or in tile `target`
 /// (Replace with): live games by sport, favourite channels, and every guide category's channels.
 struct MultiviewBrowseMenu: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @ObservedObject private var mv = Multiview.shared
     let target: Int?
 

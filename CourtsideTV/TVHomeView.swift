@@ -3,7 +3,7 @@ import SwiftUI
 /// Home, laid out like the Mac: Live Now and the sports down the left (leagues open under the sport you're on),
 /// games on the right. Moving onto a sport shows its games; clicking a game opens its streams.
 struct TVHomeView: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @EnvironmentObject var nav: TVNav
 
     var body: some View {
@@ -45,7 +45,7 @@ struct TVHomeView: View {
 // MARK: Left column
 
 struct TVSportList: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @EnvironmentObject var nav: TVNav
     @AppStorage(Prefs.sportOrder) private var sportOrder = ""
     @AppStorage(Prefs.hiddenSports) private var hiddenSports = ""
@@ -278,7 +278,7 @@ struct TVSportList: View {
 // MARK: Right side
 
 struct TVGamesPane: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @EnvironmentObject var nav: TVNav
     @AppStorage(Prefs.hiddenSports) private var hiddenSports = ""
     @AppStorage(Prefs.hiddenLeagues) private var hiddenLeagues = ""
@@ -670,7 +670,7 @@ struct TVGamesPane: View {
 /// A game as an EPG row, all on one line: when (or LIVE and the clock), the teams with their scores, and how many
 /// streams it has. Upcoming games are grey and finished ones a little dimmer, so live games stand out in white.
 struct TVGameRow: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @Environment(\.isFocused) private var focused
     let game: Game
     var showLeague = false
@@ -750,7 +750,7 @@ struct TVGameRow: View {
 /// Every channel showing a channel sport (its own channels and today's shows), like the EPG. Click to play in the
 /// player, again for full screen.
 struct TVSportChannels: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     let sport: Sport
     @FocusState private var focused: Int?
 

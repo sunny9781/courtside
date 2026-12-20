@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct GameDetailView: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @AppStorage(Prefs.hideSD) private var hideSD = true
     /// The filter box in the top bar.
     @Binding var search: String
@@ -185,7 +185,7 @@ struct GameDetailView: View {
 /// frame rate and sound, then its programmes by time, the game in its sport colour and other shows dulled. Click plays
 /// it full screen.
 struct GameStreamLine: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     static let channelWidth: CGFloat = 300
     /// 3.103: the tags sit at the end of the row.
     static let chipsWidth: CGFloat = 130
@@ -382,7 +382,7 @@ struct GameGuideHeader: View {
 /// A stream card for the grid: full name and why it matched (wrapping, never cut off) and badges.
 /// Click goes full screen.
 struct StreamRow: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     let match: StreamMatch
     let previewing: Bool
     let onSelect: () -> Void
@@ -434,7 +434,7 @@ struct StreamRow: View {
 /// A game's score, box score, venue, start time and broadcasters: on the game screen, or beside the video in the
 /// player strip while one of the game's streams plays.
 struct GameScorePanel: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     let game: Game
     /// Below 1 in the player strip, where everything has to fit the video's height (it grows as you drag the
     /// player bigger).

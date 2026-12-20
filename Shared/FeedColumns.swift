@@ -73,7 +73,7 @@ struct FeedColumnsHeader: View {
 /// One feed's columns. `nameQuality` = what its name says (shown greyed when it has never played). `live` = the
 /// player's stats when this feed is the one playing (only that row reads the live speed).
 struct FeedColumnsRow: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @ObservedObject private var stats = StreamStats.shared
     let channelID: Int
     let nameQuality: String

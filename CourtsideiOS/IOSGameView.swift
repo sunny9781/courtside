@@ -5,7 +5,7 @@ import SwiftUI
 /// Tap a stream to play it in the mini player; tap it again, double-tap the player, or turn the phone sideways
 /// for full screen.
 struct IOSGameView: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     @AppStorage(Prefs.hideSD) private var hideSD = true
     @State private var showLocal = false
@@ -289,7 +289,7 @@ struct IOSStreamRow: View {
 /// 3.124 (Sunny): one of a game's feeds on an iPhone: the channel and its tags, what's on now with a progress bar (or
 /// "not this game"), and what's known about the stream as small chips. Same as Android's PhoneFeedCard.
 struct IOSFeedCard: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @ObservedObject private var stats = StreamStats.shared
     let match: StreamMatch
     let playing: Bool

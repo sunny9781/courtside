@@ -8,7 +8,7 @@ import AppKit
 /// Hovering over the video shows see-through buttons along its bottom: shrink to a slim bar (keeps the sound), full screen, pop out to its own window, and stop (ends the stream, so it stops
 /// using a connection). Click the video for full screen. Drag the handle under it to resize (it stays 16:9).
 struct PinnedPlayerBar<Details: View>: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @AppStorage(Prefs.bufferMs) private var bufferMs = 2000
     @AppStorage(Prefs.pinnedCollapsed) private var collapsed = false
     @Environment(\.openWindow) private var openWindow
@@ -279,7 +279,7 @@ struct PinnedDetails: View {
 
 /// What's playing: title, channel, resolution and frame rate, and what's on now.
 struct PinnedInfo: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @ObservedObject private var controller = PlaybackController.shared
     let item: NowPlaying
     /// Below 1 when there's less room beside the video.
@@ -355,7 +355,7 @@ struct PopOutPlayer: View {
     static var window: NSWindow? {
         NSApp.windows.first { $0.identifier?.rawValue.hasPrefix(windowID) == true && $0.isVisible }
     }
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @ObservedObject private var controller = PlaybackController.shared
     @ObservedObject private var multiview = Multiview.shared
     @Environment(\.dismissWindow) private var dismissWindow

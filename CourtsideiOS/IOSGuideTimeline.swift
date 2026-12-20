@@ -5,7 +5,7 @@ import SwiftUI
 /// at the current time and what's already been on a shade darker. Tap a row to play it (again for full screen).
 /// Drag sideways to scrub through the schedule; "Now" brings it back.
 struct IOSGuideTimeline: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     let channels: [Channel]
     let playingID: Int?
     let onTap: (Channel) -> Void
@@ -170,7 +170,7 @@ struct IOSGuideTimeline: View {
 
 /// One channel's programmes from `base`, a little wider than the screen, with the now line and past shading.
 private struct IOSGuideStrip: View, Equatable {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     let channel: Channel
     let playing: Bool
     let base: Date
@@ -299,7 +299,7 @@ struct IOSGameGuideHeader: View {
 
 /// 3.97: one of a game's streams in its mini guide: logo, name and the stream's tags, then its programmes by time.
 struct IOSGameGuideRow: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @ObservedObject private var stats = StreamStats.shared
     static let channelWidth: CGFloat = 112
     /// 3.107: the tags sit at the end of the row, stacked 2 x 2.

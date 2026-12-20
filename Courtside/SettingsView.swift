@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct SettingsView: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @AppStorage(Prefs.bufferMs) private var bufferMs = 2000
     @AppStorage(Prefs.hideSD) private var hideSD = true
     @AppStorage(Prefs.hideScores) private var hideScores = false
@@ -98,12 +98,12 @@ struct SettingsView: View {
         }
         .sheet(isPresented: $editingAccount) {
             LoginView(editing: model.credentials) { editingAccount = false }
-                .environmentObject(model)
+                .environment(model)
                 .frame(width: 560, height: 480)
         }
         .sheet(isPresented: $addingAccount) {
             LoginView(adding: true) { addingAccount = false }
-                .environmentObject(model)
+                .environment(model)
                 .frame(width: 560, height: 480)
         }
         .parentalPin($pinStep) { hideAdultContent = false; model.adultContentChanged() }

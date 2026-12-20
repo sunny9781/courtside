@@ -10,7 +10,7 @@ typealias TVMultiview = Multiview
 /// (3.9), Add stream a pill at the bottom (or the empty fourth cell). Arrows move between tiles (focus doesn't move
 /// the sound), Select moves the sound (and makes the tile big), hold Select opens the tile's left panel, Back leaves.
 struct TVMultiviewView: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @ObservedObject private var mv = TVMultiview.shared
     @AppStorage(Prefs.multiviewSelect) private var selectMode = "big"
     @FocusState private var focusedTile: Int?
@@ -178,7 +178,7 @@ struct TVMultiviewView: View {
 
 /// One tile's video, with the score (or channel) top left, the sound top right and the orange outline when focused.
 struct TVMultiviewTile: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @ObservedObject var controller: PlaybackController
     let index: Int
     let tile: TVMultiview.Tile
@@ -266,7 +266,7 @@ struct TVMultiviewTile: View {
 
 /// On a tile's video, bottom left (3.14): reliability dot, channel name, quality.
 struct TVMultiviewCaption: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @ObservedObject var controller: PlaybackController
     let channel: Channel
 
@@ -288,7 +288,7 @@ struct TVMultiviewCaption: View {
 /// "Replace with…", "Add another stream…" and "Remove tile". Add stream and Replace with… browse live games (by
 /// sport), favourite channels and the guide's categories (3.9). Back goes up a level, then closes it.
 struct TVMultiviewPanel: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @ObservedObject private var mv = TVMultiview.shared
     @FocusState private var focused: String?
     /// Browsing one category's channels.
@@ -587,7 +587,7 @@ struct TVMultiviewPanel: View {
 /// Hold select on an EPG channel (2.39): watch this channel beside the stream that's playing.
 struct WatchAlongsideButton: View {
     let channel: Channel
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @AppStorage(Prefs.multiview) private var multiviewOn = true
 
     var body: some View {

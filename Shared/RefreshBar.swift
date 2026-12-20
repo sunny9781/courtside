@@ -70,7 +70,7 @@ struct RefreshBar: View {
 /// While channels or the guide refresh: the bar along the very bottom, and (when `showLabel`) what it's doing at its
 /// right end, just above it. Nothing otherwise. Never takes focus or clicks.
 struct RefreshStrip: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     var showLabel = true
     var labelSize: CGFloat = 12
     var barHeight: CGFloat = 3

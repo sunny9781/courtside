@@ -8,7 +8,7 @@ import UIKit
 /// - AirPlay and Chromecast buttons send it to a TV.
 /// A stream that fails, stops, or buffers for 10 seconds switches to the next one (USA and Canada first).
 struct IOSPlayerView: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @AppStorage(Prefs.bufferMs) private var bufferMs = 2000
     @AppStorage(Prefs.autoSwitch) private var autoSwitch = false
     @AppStorage(Prefs.statsOverlay) private var statsOverlay = false

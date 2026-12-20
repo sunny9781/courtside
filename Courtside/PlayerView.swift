@@ -24,7 +24,7 @@ struct VideoSurface: NSViewRepresentable {
 }
 
 struct PlayerView: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @AppStorage(Prefs.bufferMs) private var bufferMs = 2000
     @AppStorage(Prefs.autoSwitch) private var autoSwitch = false
     @AppStorage(Prefs.statsOverlay) private var statsOverlay = false

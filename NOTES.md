@@ -23,8 +23,9 @@ Workflow since 2026-12-19: checks run on every branch push; merge with `scripts/
 ## 3.132 Guide download progress apart from the model (Apple, Sunny 2026-12-19)
 - `GuideLoad` (Shared/RefreshBar.swift) holds the download's fraction and megabytes; `AppModel.guideProgress` /
   `guideMegabytes` forward to it without publishing on the model. Views that show the label or bar wrap it in
-  `GuideLoadWatcher(load: model.guideLoad)` (RefreshStrip, Mac EPGProgress, Apple TV pinned strip). First step of moving
-  AppModel to @Observable (the full move is still open, see the 3.128 back-end review).
+  `GuideLoadWatcher(load: model.guideLoad)` (RefreshStrip, Mac EPGProgress, Apple TV pinned strip). `AppModel` is now
+  `@Observable` (3.146): views take it with `@Environment(AppModel.self)`; caches filled while a view draws are
+  `@ObservationIgnored` and must still read their source; rows with time-based progress need their own `TimelineView`.
 
 ## 3.131 Matcher lookup tables built once (all apps, Sunny 2026-12-19)
 - `Matcher.tables(_:)` / `Matcher.tables()` build the never-live filter, word, call-sign, id and guide-id lookups once per

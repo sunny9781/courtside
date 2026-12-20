@@ -4,7 +4,7 @@ import SwiftUI
 /// watching on top, then favourites, folders and categories A–Z; search at the top), then posters (newest release
 /// first), then a film's or show's page. Press and hold a category: Favourites, Move to folder, Hide.
 struct IOSMoviesView: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @ObservedObject private var vod = VodStore.shared
     @AppStorage(Prefs.vodGrouped) private var grouped = true
     let kind: VodKind

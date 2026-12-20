@@ -5,7 +5,7 @@ import SwiftUI
 /// Tap a channel to play it in the pinned player at the top; tap it again for full screen (swipe up/down flips
 /// through the category). The heart on a row adds it to (or removes it from) favourites.
 struct IOSEPGView: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @AppStorage(Prefs.guideGrouped) private var grouped = true
     @State private var search = ""
     /// Opened groups (node ids), then possibly a category ("cat:<id>") at the end.
@@ -310,7 +310,7 @@ struct IOSEPGView: View {
 }
 
 struct IOSChannelRow: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     let channel: Channel
     var playing = false
 
@@ -334,7 +334,8 @@ struct IOSChannelRow: View {
                 }
                 if let now {
                     Text(now.title).font(.footnote).foregroundStyle(Theme.soft).lineLimit(1)
-                    ProgressView(value: progress(now)).tint(Theme.accent)
+                    // Its own clock: the row no longer redraws with every score update.
+                    TimelineView(.periodic(from: .now, by: 60)) { _ in ProgressView(value: progress(now)).tint(Theme.accent) }
                 }
                 if let next {
                     Text("Next: \(next.start.formatted(date: .omitted, time: .shortened)) \(next.title)")
