@@ -106,6 +106,7 @@ struct IOSGamesList: View {
     @Environment(AppModel.self) var model
     @EnvironmentObject var nav: IOSNav
     @AppStorage(Prefs.hiddenSports) private var hiddenSports = ""
+    @AppStorage(Prefs.collapsedLeagues) private var collapsedLeagues = ""
     @AppStorage(Prefs.sportOrder) private var sportOrderPref = ""
     @AppStorage(Prefs.favoriteSports) private var favoriteSports = ""
     let showsSportChips: Bool
@@ -218,14 +219,11 @@ struct IOSGamesList: View {
                     HStack(alignment: .top, spacing: 10) {
                         ForEach(pack) { section in
                             VStack(alignment: .leading, spacing: 10) {
-                                HStack(spacing: 8) {
-                                    if let league = section.league { IOSLeagueLogo(league: league, size: 24) }
-                                    Text(section.title).font(.title3.bold()).foregroundStyle(Theme.text).lineLimit(1)
-                                }
-                                ForEach(section.games) { game in
+                                foldHeading(section)
+                                if !isFolded(section) { ForEach(section.games) { game in
                                     IOSCardLink(game: game) { IOSGameCard(game: game, compact: true) }
                                         .contextMenu { if game.state == .live { IOSWatchAlongsideButton(game: game) } }
-                                }
+                                } }
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
                         }
@@ -233,21 +231,13 @@ struct IOSGamesList: View {
                     .padding(.horizontal)
                   } else if let section = pack.first {
                     VStack(alignment: .leading, spacing: 10) {
-                        HStack(spacing: 8) {
-                            if let league = section.league {
-                                IOSLeagueLogo(league: league, size: 24)
-                            } else if let symbol = section.symbol {
-                                Image(systemName: symbol).foregroundStyle(Theme.accent)
-                            }
-                            Text(section.title).font(.title3.bold()).foregroundStyle(Theme.text)
-                        }
-                        .padding(.horizontal)
+                        foldHeading(section).padding(.horizontal)
 
                         let width = cardWidth(for: section.league.map { model.games(for: $0.sport) }
                                                 ?? (section.id == "finals" ? section.games
                                                     : model.games(for: Sport(rawValue: section.title) ?? .basketball)),
                                               charWidth: 9.5, fixed: 90, minimum: 280, maximum: 560)
-                        let shown = section.games
+                        let shown = isFolded(section) ? [] : section.games
                         // iPhone: two cards side by side; iPad: as many as fit.
                         LazyVGrid(columns: showsSportChips
                                       ? [GridItem(.flexible(), spacing: 10, alignment: .top), GridItem(.flexible(), spacing: 10, alignment: .top)]
@@ -427,6 +417,34 @@ struct IOSGamesList: View {
             }
             .padding(.horizontal)
         }
+    }
+
+    private func isFolded(_ section: GameSection) -> Bool {
+        section.league != nil && League.hidden(collapsedLeagues).contains(section.id)
+    }
+
+    /// 3.145 (Sunny): tap a league's heading to fold its score cards away (and again to show them); remembered per league.
+    private func foldHeading(_ section: GameSection) -> some View {
+        let folded = isFolded(section)
+        return Button {
+            guard section.league != nil else { return }
+            var set = League.hidden(collapsedLeagues)
+            if folded { set.remove(section.id) } else { set.insert(section.id) }
+            collapsedLeagues = set.sorted().joined(separator: ",")
+        } label: {
+            HStack(spacing: 8) {
+                if let league = section.league {
+                    IOSLeagueLogo(league: league, size: 24)
+                } else if let symbol = section.symbol {
+                    Image(systemName: symbol).foregroundStyle(Theme.accent)
+                }
+                Text(section.title).font(.title3.bold()).foregroundStyle(Theme.text).lineLimit(1)
+                if section.league != nil {
+                    Image(systemName: folded ? "chevron.down" : "chevron.up").font(.footnote.weight(.semibold)).foregroundStyle(Theme.muted)
+                }
+            }
+        }
+        .buttonStyle(.plain)
     }
 
     /// Chips when the sport has several leagues.
