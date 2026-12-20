@@ -310,12 +310,8 @@ private fun GameList(model: AppModel, selection: HomeSelection, sport: Sport?, c
             item(key = "pk:${pack.first().id}") {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     for (sec in pack) Column(Modifier.weight(sec.games.size.toFloat())) {
-                        Row(Modifier.padding(top = 14.dp, bottom = 9.dp), verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            LeagueLogo(model, sec.league, 24.dp)
-                            Label(sec.league.label, size = 20.sp, weight = FontWeight.Bold)
-                        }
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        FoldableLeagueHeading(model, sec.league, Modifier.padding(top = 14.dp, bottom = 9.dp))
+                        if (sec.id !in model.settings.collapsedLeagueSet) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             for (game in sec.games) PhoneGameCard(model, game, Modifier.weight(1f)) { openCard(model, game) }
                         }
                     }
@@ -325,14 +321,23 @@ private fun GameList(model: AppModel, selection: HomeSelection, sport: Sport?, c
             }
         } else for (s in pack) {
             item(key = "h:${s.id}") {
-                Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    LeagueLogo(model, s.league, 24.dp)
-                    Label(s.league.label, size = 20.sp, weight = FontWeight.Bold)
-                }
+                FoldableLeagueHeading(model, s.league, Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 4.dp))
             }
-            cards(s.games, s.id)
+            if (s.id !in model.settings.collapsedLeagueSet) cards(s.games, s.id)
         }
+    }
+}
+
+/** 3.147 (Sunny): tap a league's heading to fold its score cards away (and again to show them); remembered per league. */
+@Composable
+private fun FoldableLeagueHeading(model: AppModel, league: League, modifier: Modifier) {
+    val folded = league.id in model.settings.collapsedLeagueSet
+    Row(modifier.clickable { model.settings.toggleLeagueCollapsed(league.id) }, verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        LeagueLogo(model, league, 24.dp)
+        Label(league.label, size = 20.sp, weight = FontWeight.Bold)
+        Icon(if (folded) Icons.Filled.ExpandMore else Icons.Filled.ExpandLess, if (folded) "Show scores" else "Minimise scores",
+            tint = Theme.muted, modifier = Modifier.size(20.dp))
     }
 }
 
