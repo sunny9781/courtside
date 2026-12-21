@@ -130,3 +130,27 @@ jobs:
               --notes "Courtside for Android TV. Install with the Downloader app: $URL"
           gh release upload android Courtside.apk android.json --clobber
           echo "Published $VERSION (build $BUILD): $URL"
+
+      # 3.146: the repo is private, so the app updates from tipofftv.ca/courtside instead (files in the website repo,
+      # which Cloudflare deploys by itself). Needs the TIPOFFTV_SITE_TOKEN secret: a token that can write to
+      # sunnysideappsca/tipofftv.
+      - name: Publish to tipofftv.ca
+        if: env.PUBLISH == 'true'
+        env:
+          SITE_TOKEN: ${{ secrets.TIPOFFTV_SITE_TOKEN }}
+        run: |
+          if [ -z "$SITE_TOKEN" ]; then
+            echo "::error::No TIPOFFTV_SITE_TOKEN secret: Courtside on Fire Stick can't update until it is added."; exit 1
+          fi
+          URL="https://tipofftv.ca/courtside/Courtside.apk"
+          printf '{\n  "build": %s,\n  "version": "%s",\n  "url": "%s"\n}\n' "$BUILD" "$VERSION" "$URL" > site-android.json
+          git clone --depth 1 "https://x-access-token:${SITE_TOKEN}@github.com/sunnysideappsca/tipofftv.git" site
+          mkdir -p site/public/courtside
+          cp Courtside.apk site/public/courtside/Courtside.apk
+          cp site-android.json site/public/courtside/android.json
+          cd site
+          git config user.name "courtside-ci"; git config user.email "ci@users.noreply.github.com"
+          git add public/courtside
+          git commit -m "Courtside $VERSION (build $BUILD)"
+          for i in 1 2 3; do git push origin HEAD:main && break; git pull --rebase origin main; done
+          echo "Published $VERSION to tipofftv.ca/courtside"

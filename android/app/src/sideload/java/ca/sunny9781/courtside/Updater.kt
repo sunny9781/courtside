@@ -17,12 +17,12 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 /**
- * Keeps the app up to date from the courtside repo on GitHub: every build publishes Courtside.apk and android.json
- * on the "android" release. When a newer build exists it downloads in the background, then Android asks you to
+ * Keeps the app up to date from tipofftv.ca/courtside (3.146; the GitHub repo is private now): every build publishes
+ * Courtside.apk and android.json there. When a newer build exists it downloads in the background, then Android asks you to
  * confirm the install (one click).
  */
 object Updater {
-    private const val FEED = "https://github.com/sunny9781/courtside/releases/download/android/android.json"
+    private const val FEED = "https://tipofftv.ca/courtside/android.json"
 
     /** The version that's downloaded and ready to install, if any. */
     var readyVersion by mutableStateOf<String?>(null)
@@ -238,7 +238,7 @@ object Updater {
                 } else {
                     message = "The update didn't finish installing. Try Install update again. If it keeps failing, " +
                         "it's usually storage: free up some space in Settings › System › Storage, or reinstall with " +
-                        "Downloader (is.gd/courtsidetv); your login and settings stay."
+                        "Downloader (tipofftv.ca/courtside); your login and settings stay."
                 }
             }
         } else {
