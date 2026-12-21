@@ -81,9 +81,13 @@ object Cache {
         val tmp = File(context.filesDir, "guide.tmp")
         JsonWriter(tmp.bufferedWriter()).use { w ->
             w.beginObject()
+            val now = System.currentTimeMillis()
             for ((id, list) in guide) {
+                // 3.150: programmes that are already over aren't saved (loadGuide dropped them anyway).
+                val keep = list.filter { it.end > now }
+                if (keep.isEmpty()) continue
                 w.name(id).beginArray()
-                for (p in list) w.beginArray().value(p.title).value(p.start).value(p.end).endArray()
+                for (p in keep) w.beginArray().value(p.title).value(p.start).value(p.end).endArray()
                 w.endArray()
             }
             w.endObject()

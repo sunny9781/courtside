@@ -164,6 +164,28 @@ struct IOSGamesList: View {
         }
     }
 
+    /// NFL RedZone (2.42): a slim bar across the row; opens a game screen of its channels.
+    @ViewBuilder
+    private func redZoneBar(_ redZone: Game) -> some View {
+        NavigationLink(value: redZone.id) {
+            HStack(spacing: 10) {
+                Text("LIVE").font(.caption.bold()).foregroundStyle(Theme.accent)
+                Text(redZone.title).font(.subheadline.bold()).foregroundStyle(Theme.text)
+                Spacer(minLength: 8)
+                let n = model.streamCount(redZone.id)
+                Text(n == 1 ? "1 channel" : "\(n) channels").font(.caption).foregroundStyle(Theme.muted)
+                Image(systemName: "chevron.right").font(.caption.bold()).foregroundStyle(Theme.muted)
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 11)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: 12).fill(Theme.card))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .padding(.horizontal)
+    }
+
     var body: some View {
         ScrollView {
             // "Updated" lives in Settings; pull down to refresh.
@@ -181,27 +203,8 @@ struct IOSGamesList: View {
                 }
                 let redZone = HomeFolds.redZone(model: model, sport: nav.homeSelection == .league("nfl") ? .football
                                                 : (nav.homeSelection == .sport(.football) ? .football : nil))
-                if let redZone {
-                    // A card (2.41): opens a game screen of RedZone's channels, grouped like any game's streams.
-                    // A slim bar across the whole row (2.42).
-                    NavigationLink(value: redZone.id) {
-                        HStack(spacing: 10) {
-                            Text("LIVE").font(.caption.bold()).foregroundStyle(Theme.accent)
-                            Text(redZone.title).font(.subheadline.bold()).foregroundStyle(Theme.text)
-                            Spacer(minLength: 8)
-                            let n = model.streamCount(redZone.id)
-                            Text(n == 1 ? "1 channel" : "\(n) channels").font(.caption).foregroundStyle(Theme.muted)
-                            Image(systemName: "chevron.right").font(.caption.bold()).foregroundStyle(Theme.muted)
-                        }
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 11)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(RoundedRectangle(cornerRadius: 12).fill(Theme.card))
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .padding(.horizontal)
-                }
+                // 3.150 (Sunny): RedZone sits at the top of the NFL league's cards; only when NFL isn't listed does it go on top.
+                if let redZone, !sections.contains(where: { $0.id == "nfl" }) { redZoneBar(redZone) }
 
                 if sections.isEmpty {
                     Text(model.homeDay > 0 ? (model.dayLoading ? "Loading…" : "No games on \(model.dayTabs[model.homeDay]).")
@@ -212,7 +215,7 @@ struct IOSGamesList: View {
 
                 // iPhone (two cards to a row): leagues with one game share a row (2.43), each with its name above.
                 let packs = showsSportChips && sections.count > 1
-                    ? packRows(sections, columns: 2) { $0.games.count }
+                    ? packRows(sections, columns: 2) { redZone != nil && $0.id == "nfl" ? 99 : $0.games.count }
                     : sections.map { [$0] }
                 ForEach(packs, id: \.first!.id) { pack in
                   if pack.count > 1 {
@@ -232,6 +235,7 @@ struct IOSGamesList: View {
                   } else if let section = pack.first {
                     VStack(alignment: .leading, spacing: 10) {
                         foldHeading(section).padding(.horizontal)
+                        if let redZone, section.id == "nfl" { redZoneBar(redZone) }
 
                         let width = cardWidth(for: section.league.map { model.games(for: $0.sport) }
                                                 ?? (section.id == "finals" ? section.games

@@ -191,6 +191,8 @@ class MainActivity : ComponentActivity() {
             // Logos in 16-bit colour: half the memory, so less clearing up (pauses) on 2 GB TVs.
             .allowRgb565(true)
             .respectCacheHeaders(false)
+            // 3.150: logos on disk are capped at 30 MB (Coil's own limit is up to 250 MB), oldest used go first.
+            .diskCache { coil.disk.DiskCache.Builder().directory(cacheDir.resolve("image_cache")).maximumMaxSizeBytes(30L * 1024 * 1024).build() }
             .build())
         if (!Device.tv) {
             // Chromecast (phone app only).

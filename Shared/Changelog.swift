@@ -75,6 +75,10 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.150", date: "2026-12-21", time: "00:40", title: "NFL RedZone moved, smaller app data", changes: [
+            Change(text: "NFL RedZone now sits at the top of the NFL games on Sports and Live Now, not above every league.", apps: [.mac, .tv, .ios, .android]),
+            Change(text: "Android: uses less storage. Logos are capped at 30 MB, downloaded updates that are already installed are deleted, and the saved guide no longer keeps programmes that have ended.", apps: [.android]),
+        ]),
         Release(version: "3.149", date: "2026-12-20", time: "21:30", title: "Courtside opens again on older Fire Sticks", changes: [
             Change(text: "Android: Courtside closed straight away on older Fire Sticks (Fire OS 6) since 3.135. Fixed. Updates now also come from tipofftv.ca.", apps: [.android]),
         ]),
