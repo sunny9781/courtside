@@ -1189,12 +1189,9 @@ struct TVGuideRow: View, Equatable {
         let elapsed = min(max(now.timeIntervalSince(s) * perSecond, 0), width)
         ZStack(alignment: .leading) {
             if lit { RoundedRectangle(cornerRadius: 12).fill(Theme.text) } else { GuideColour.shadedHex(colourHex, timing) }
-            // The part of the live show that's already been on is a shade darker.
-            if isNow { Rectangle().fill(Color.black.opacity(lit ? 0.07 : 0.22)).frame(width: elapsed) }
-            // 3.124: how far the live show has got, as a bar along the bottom (the now line no longer crosses the title).
+            // 3.151 (Sunny): just a thin line where "now" is, no shading or bar.
             if isNow {
-                Rectangle().fill(Theme.accent).frame(width: elapsed, height: 5)
-                    .frame(maxHeight: .infinity, alignment: .bottom)
+                Rectangle().fill(Theme.accent).frame(width: 3).frame(maxHeight: .infinity).offset(x: max(elapsed - 1.5, 0))
             }
             // Times on top, then the title over up to two lines (three on the row you're on).
             VStack(alignment: .leading, spacing: 3) {
