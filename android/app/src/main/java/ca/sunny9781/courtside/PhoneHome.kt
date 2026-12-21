@@ -283,18 +283,8 @@ private fun GameList(model: AppModel, selection: HomeSelection, sport: Sport?, c
 
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(vertical = 12.dp)) {
         item(key = "status") { HomeStatus(model) }
-        if (redZone != null) item(key = "rz") {
-            // A slim bar across the row (2.42), above the cards.
-            val n = model.mainStreams(redZone.id).size
-            Row(Modifier.padding(horizontal = 16.dp, vertical = 5.dp).fillMaxWidth().clip(RoundedCornerShape(12.dp))
-                .background(Theme.card).clickable { model.openGame(redZone.id) }.padding(horizontal = 12.dp, vertical = 11.dp),
-                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Label("LIVE", size = 11.sp, weight = FontWeight.Bold, color = Theme.accent)
-                Label(redZone.title, size = 15.sp, weight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                Label(if (n == 1) "1 channel" else "$n channels", size = 12.sp, color = Theme.muted)
-                Icon(Icons.Filled.ChevronRight, null, tint = Theme.muted, modifier = Modifier.size(16.dp))
-            }
-        }
+        val rzInNfl = redZone != null && sections.any { it.id == "nfl" }
+        if (redZone != null && !rzInNfl) item(key = "rz") { RedZoneRow(model, redZone) }
         if (sections.isEmpty()) item(key = "empty") {
             Label(when {
                 model.homeDay > 0 && model.dayLoading -> "Loading…"
@@ -305,7 +295,7 @@ private fun GameList(model: AppModel, selection: HomeSelection, sport: Sport?, c
                 size = 15.sp, color = Theme.muted, modifier = Modifier.padding(16.dp))
         }
         // Leagues with only one game (with two to a row) share a row (2.43), each with its name above its card.
-        val packs = packRows(sections, columns) { sec -> sec.games.size }
+        val packs = packRows(sections, columns) { sec -> if (rzInNfl && sec.id == "nfl") columns else sec.games.size }
         for (pack in packs) if (pack.size > 1) {
             item(key = "pk:${pack.first().id}") {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -323,6 +313,7 @@ private fun GameList(model: AppModel, selection: HomeSelection, sport: Sport?, c
             item(key = "h:${s.id}") {
                 FoldableLeagueHeading(model, s.league, Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 4.dp))
             }
+            if (rzInNfl && s.id == "nfl") item(key = "rz") { RedZoneRow(model, redZone!!) }
             if (s.id !in model.settings.collapsedLeagueSet) cards(s.games, s.id)
         }
     }
@@ -831,3 +822,18 @@ private fun PhoneFeedCard(model: AppModel, m: StreamMatch, playing: Boolean, now
     }
 }
 private val PHONE_FEED_CHIPS = 80.dp
+
+/** NFL RedZone (2.42): a slim bar across the row, at the top of the NFL league's cards (3.150). */
+@Composable
+private fun RedZoneRow(model: AppModel, redZone: Game) {
+    // A slim bar across the row (2.42), above the cards.
+        val n = model.mainStreams(redZone.id).size
+        Row(Modifier.padding(horizontal = 16.dp, vertical = 5.dp).fillMaxWidth().clip(RoundedCornerShape(12.dp))
+            .background(Theme.card).clickable { model.openGame(redZone.id) }.padding(horizontal = 12.dp, vertical = 11.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Label("LIVE", size = 11.sp, weight = FontWeight.Bold, color = Theme.accent)
+            Label(redZone.title, size = 15.sp, weight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            Label(if (n == 1) "1 channel" else "$n channels", size = 12.sp, color = Theme.muted)
+            Icon(Icons.Filled.ChevronRight, null, tint = Theme.muted, modifier = Modifier.size(16.dp))
+        }
+}

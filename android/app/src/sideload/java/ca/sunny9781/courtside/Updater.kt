@@ -214,6 +214,16 @@ object Updater {
             install(context)
             return
         }
+        // 3.150: a downloaded update that is already installed (or older) is just wasted space: delete it.
+        if (readyFile == null && downloading == null) runCatching {
+            val old = File(File(context.cacheDir, "updates"), "Courtside.apk")
+            if (old.exists()) {
+                val code = context.packageManager.getPackageArchiveInfo(old.path, 0)?.let {
+                    if (android.os.Build.VERSION.SDK_INT >= 28) it.longVersionCode else it.versionCode.toLong()
+                }
+                if (code == null || code <= BuildConfig.VERSION_CODE) old.delete()
+            }
+        }
         val prefs = context.getSharedPreferences("courtside", Context.MODE_PRIVATE)
         val attempt = prefs.getInt("installAttempt", 0)
         val at = prefs.getLong("installAttemptAt", 0)

@@ -1308,7 +1308,9 @@ private fun GamesPane(model: AppModel, targets: FocusTargets, onOpen: (String) -
     val nflLive = selection.let { it is HomeSelection.LiveNow || selectedSport(it) == Sport.FOOTBALL ||
         (it is HomeSelection.OfLeague && it.leagueId == "nfl") } && model.gamesIn("nfl").any { it.state == GameState.LIVE }
     val redZone = if (nflLive) model.redZoneGame() else null
-    val first = redZone?.id ?: open.firstOrNull()?.games?.firstOrNull()?.id
+    // 3.150 (Sunny): RedZone sits at the top of the NFL league's own cards, not above the whole list.
+    val rzInNfl = redZone != null && open.any { it.id == "nfl" }
+    val first = (if (rzInNfl && open.first().id != "nfl") null else redZone?.id) ?: open.firstOrNull()?.games?.firstOrNull()?.id
     SideEffect { onFirst(first) }
     // Right on the last card of a row goes nowhere (no jumping to another tab).
     val toEpg = Modifier
@@ -1391,7 +1393,7 @@ private fun GamesPane(model: AppModel, targets: FocusTargets, onOpen: (String) -
     if (model.homeSelection != HomeSelection.LiveNow) DayTabs(model)
     LazyColumn(Modifier.weight(1f), state = model.homeList, verticalArrangement = Arrangement.spacedBy(2.dp),
         contentPadding = PaddingValues(top = 6.dp, bottom = 6.dp + barInset(model))) {
-        if (redZone != null) item(key = "rz", contentType = "redzone") {
+        if (redZone != null && !rzInNfl) item(key = "rz", contentType = "redzone") {
             RedZoneBar(redZone, model.mainStreams(redZone.id).size,
                 Modifier.padding(horizontal = 4.dp, vertical = 4.dp).tracked(targets, "game:${redZone.id}"),
                 onFocus = { onFocusGame(redZone.id); showHeading("rz", false, true) }) { onOpen(redZone.id) }
@@ -1423,7 +1425,7 @@ private fun GamesPane(model: AppModel, targets: FocusTargets, onOpen: (String) -
                         // 3.144: Down from the heading goes to the league's first card (not whichever is nearest).
                         .onPreviewKeyEvent { e ->
                             !folded && e.type == KeyEventType.KeyDown && e.key.nativeKeyCode == KeyEvent.KEYCODE_DPAD_DOWN &&
-                                targets.focus("game:${section.games.first().id}")
+                                targets.focus("game:${if (rzInNfl && section.id == "nfl") redZone!!.id else section.games.first().id}")
                         }) { focused ->
                     Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 3.dp),
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
@@ -1438,6 +1440,11 @@ private fun GamesPane(model: AppModel, targets: FocusTargets, onOpen: (String) -
                         Box(Modifier.weight(1f).height(1.dp).background(Theme.border))
                     }
                 }
+            }
+            if (rzInNfl && section.id == "nfl") item(key = "rz", contentType = "redzone") {
+                RedZoneBar(redZone!!, model.mainStreams(redZone.id).size,
+                    Modifier.padding(horizontal = 4.dp, vertical = 4.dp).tracked(targets, "game:${redZone.id}"),
+                    onFocus = { onFocusGame(redZone.id); showHeading("rz", false, true) }) { onOpen(redZone.id) }
             }
             // Same content type: switching sports reuses the rows already built (new text, same row) instead of
             // building new ones.

@@ -17,31 +17,17 @@ struct SpecialGamesView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 32) {
                 if let error = model.errorMessage { Banner(text: error) }
-                if !only4K, let redZone = HomeFolds.redZone(model: model, sport: .football) {
-                    Button { onOpen(redZone) } label: {
-                        HStack(spacing: 12) {
-                            Text("LIVE").font(.system(size: 11, weight: .bold)).foregroundStyle(Theme.accent)
-                            Text(redZone.title).font(.system(size: 14, weight: .bold)).foregroundStyle(Theme.text)
-                            Spacer(minLength: 8)
-                            let n = model.streamCount(redZone.id)
-                            Text(n == 1 ? "1 channel" : "\(n) channels").font(.system(size: 12)).foregroundStyle(Theme.muted)
-                            Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold)).foregroundStyle(Theme.muted)
-                        }
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 10)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(RoundedRectangle(cornerRadius: 10).fill(Theme.card))
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                }
+                // 3.150 (Sunny): RedZone sits at the top of the NFL league's cards; only when NFL isn't listed does it go on top.
+                let redZone = only4K ? nil : HomeFolds.redZone(model: model, sport: .football)
+                if let redZone, !leagueSections.contains(where: { $0.league.id == "nfl" }) { MacRedZoneBar(game: redZone, onOpen: onOpen) }
                 let sections = leagueSections
                 if sections.isEmpty {
                     Text(only4K ? "No live 4K games right now." : "No live games right now.")
                         .font(.system(size: 15)).foregroundStyle(Theme.muted)
                 } else {
                     ForEach(sections, id: \.league.id) { item in
-                        LeagueSection(league: item.league, games: item.games, showHeading: true, onOpen: onOpen)
+                        LeagueSection(league: item.league, games: item.games, showHeading: true, onOpen: onOpen,
+                                      redZone: item.league.id == "nfl" ? redZone : nil)
                     }
                 }
             }
@@ -84,25 +70,7 @@ struct SportView: View {
                 }
 
                 let redZone = HomeFolds.redZone(model: model, sport: leagueID == nil || leagueID == "nfl" ? sport : nil)
-                if let redZone {
-                    // A card (2.41): opens a game screen of RedZone's channels, grouped like any game's streams.
-                    // A slim bar across the whole row (2.42).
-                    Button { onOpen(redZone) } label: {
-                        HStack(spacing: 12) {
-                            Text("LIVE").font(.system(size: 11, weight: .bold)).foregroundStyle(Theme.accent)
-                            Text(redZone.title).font(.system(size: 14, weight: .bold)).foregroundStyle(Theme.text)
-                            Spacer(minLength: 8)
-                            let n = model.streamCount(redZone.id)
-                            Text(n == 1 ? "1 channel" : "\(n) channels").font(.system(size: 12)).foregroundStyle(Theme.muted)
-                            Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold)).foregroundStyle(Theme.muted)
-                        }
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 10)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(RoundedRectangle(cornerRadius: 10).fill(Theme.card))
-                        .contentShape(Rectangle())
-                    }
-                }
+                if let redZone, !sections.contains(where: { $0.id == "nfl" }) { MacRedZoneBar(game: redZone, onOpen: onOpen) }
 
                 if sections.isEmpty || sections.allSatisfy({ l in !allGames.contains { $0.league == l } }) {
                     emptyState
@@ -133,7 +101,8 @@ struct SportView: View {
                         // One league on screen with the chip row above: its name sits at the end of that row instead.
                         LeagueSection(league: item, games: allGames.filter { $0.league == item },
                                       showHeading: sections.count > 1 || model.leagues(for: sport).count <= 1 || finishedPage,
-                                      onOpen: onOpen, finishedPage: finishedPage)
+                                      onOpen: onOpen, finishedPage: finishedPage,
+                                      redZone: item.id == "nfl" ? redZone : nil)
                     }
                 }
             }
@@ -175,6 +144,8 @@ struct LeagueSection: View {
     let onOpen: (Game) -> Void
     /// The Finished chip's page (2.45): the finished games as ordinary cards, no fold.
     var finishedPage = false
+    /// NFL RedZone (3.150): its bar sits under the NFL heading, above the cards.
+    var redZone: Game? = nil
     /// Finished games show under the cards (as on the TVs); "Finished · 6" folds them away.
     @State private var showFinished = true
     @AppStorage(Prefs.collapsedLeagues) private var collapsedLeagues = ""
@@ -204,6 +175,7 @@ struct LeagueSection: View {
                 .buttonStyle(.plain)
             }
             if !folded {
+            if let redZone { MacRedZoneBar(game: redZone, onOpen: onOpen) }
 
             // Live first, then coming up (greyed, by start time). "Finished" folds below, each
             // heading above its own cards (as on the TVs).
@@ -622,5 +594,30 @@ struct EventLines: View {
             Spacer(minLength: 0)
         }
         .frame(minHeight: big ? 110 : 90, alignment: .top)
+    }
+}
+
+/// NFL RedZone (2.42): a slim bar across the row; opens a game screen of its channels.
+struct MacRedZoneBar: View {
+    @Environment(AppModel.self) var model
+    let game: Game
+    let onOpen: (Game) -> Void
+    var body: some View {
+        Button { onOpen(game) } label: {
+            HStack(spacing: 12) {
+                Text("LIVE").font(.system(size: 11, weight: .bold)).foregroundStyle(Theme.accent)
+                Text(game.title).font(.system(size: 14, weight: .bold)).foregroundStyle(Theme.text)
+                Spacer(minLength: 8)
+                let n = model.streamCount(game.id)
+                Text(n == 1 ? "1 channel" : "\(n) channels").font(.system(size: 12)).foregroundStyle(Theme.muted)
+                Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold)).foregroundStyle(Theme.muted)
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: 10).fill(Theme.card))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 }

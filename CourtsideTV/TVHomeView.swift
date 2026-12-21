@@ -524,6 +524,16 @@ struct TVGamesPane: View {
         .padding(.horizontal, 8)
     }
 
+    /// NFL RedZone (2.42): a slim bar across the whole row.
+    private func redZoneBar(_ redZone: Game) -> some View {
+        Button { nav.lockRail(); nav.homePath.append(redZone.id) } label: {
+            TVRedZoneBar(game: redZone, streams: model.mainStreams(redZone.id).count)
+        }
+        .buttonStyle(TVCardButtonStyle(vertical: 12))
+        .padding(.horizontal, 8)
+        .padding(.bottom, 8)
+    }
+
     /// Score cards under a heading per league (like the Mac and iPhone), running to the bottom of the screen under
     /// the now-playing bar.
     private var cards: some View {
@@ -533,15 +543,8 @@ struct TVGamesPane: View {
             LazyVStack(alignment: .leading, spacing: 6) {
                 // 3.64 (Sunny): Today and the next six days, above the scores (3.78/3.79: hidden on Live Now).
                 if nav.homeSelection != .liveNow { dayTabs }
-                if let redZone {
-                    // A slim bar across the whole row (2.42), above the cards.
-                    Button { nav.lockRail(); nav.homePath.append(redZone.id) } label: {
-                        TVRedZoneBar(game: redZone, streams: model.mainStreams(redZone.id).count)
-                    }
-                    .buttonStyle(TVCardButtonStyle(vertical: 12))
-                    .padding(.horizontal, 8)
-                    .padding(.bottom, 8)
-                }
+                // 3.150 (Sunny): RedZone sits at the top of the NFL league's cards; only when NFL isn't listed does it go on top.
+                if let redZone, !open.contains(where: { $0.id == "nfl" }) { redZoneBar(redZone) }
 
                 // Only when there's nothing at all (no "Nothing live or coming up": the folds below say it).
                 if open.isEmpty && finished.isEmpty {
@@ -566,6 +569,7 @@ struct TVGamesPane: View {
                                 .padding(.top, firstStartsPage && section.id == packs.first?.first?.id ? 0 : 16)
                                 .padding(.bottom, 4)
                         }
+                        if let redZone, section.id == "nfl" { redZoneBar(redZone) }
                         if !isFolded(section) { gameGrid(section.games) }
                     }
                 }
