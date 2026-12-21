@@ -75,6 +75,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.149", date: "2026-12-20", time: "21:30", title: "Courtside opens again on older Fire Sticks", changes: [
+            Change(text: "Android: Courtside closed straight away on older Fire Sticks (Fire OS 6) since 3.135. Fixed. Updates now also come from tipofftv.ca.", apps: [.android]),
+        ]),
         Release(version: "3.148", date: "2026-12-20", time: "13:20", title: "Smoother Sports during live games", changes: [
             Change(text: "iPhone, iPad and Mac: on Sports, a score update now redraws only the cards whose game changed.", apps: macIOS),
         ]),

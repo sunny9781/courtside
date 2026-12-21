@@ -342,7 +342,9 @@ class MainActivity : ComponentActivity() {
 
     /** The sports day (it turns over at 5 AM Eastern) and app version: a different one next time = a fresh start. */
     private fun stamp(): String =
-        "${java.time.ZonedDateTime.now(java.time.ZoneId.of("America/Toronto")).minusHours(5).toLocalDate()}|${BuildConfig.VERSION_NAME}"
+        // 3.149: java.util only: java.time doesn't exist on Fire OS 6 (Android 7.1), and using it crashed the app at launch.
+        "${java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).apply { timeZone = java.util.TimeZone.getTimeZone("America/Toronto") }
+            .format(java.util.Date(System.currentTimeMillis() - 5 * 3_600_000L))}|${BuildConfig.VERSION_NAME}"
 
     private fun encodeSelection(s: HomeSelection): String = when (s) {
         is HomeSelection.LiveNow -> "live"
