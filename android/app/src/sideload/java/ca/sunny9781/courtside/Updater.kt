@@ -24,7 +24,7 @@ import java.net.URL
 object Updater {
     /** The feed sits at a secret, unlisted address (nothing links to it). To rotate it: change this, the SITE_PATH in
      *  .github/workflows/android.yml and the folder name in the tipofftv repo's public/ together. */
-    private const val FEED = "https://tipofftv.ca/33c4744bd3deba94/android.json"
+    private const val FEED = "https://tipofftv.ca/c9x4m/android.json"
 
     /** The version that's downloaded and ready to install, if any. */
     var readyVersion by mutableStateOf<String?>(null)
