@@ -118,7 +118,7 @@ class MainActivity : ComponentActivity() {
         // deprecated status/navigation bar colour and cutout APIs on Android 15+.
         if (Device.tv) {
             requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
-            enableEdgeToEdge()
+            // 3.151: no enableEdgeToEdge() on TV (3.148-3.149 had it; the Chromecast flickered black going Home and back).
         } else {
             // Phones: drawn edge to edge (the app pads for the bars itself), light icons on the dark app, and free to
             // turn sideways (sideways on a game goes full screen, like the iPhone app).
