@@ -17,12 +17,14 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 /**
- * Keeps the app up to date from tipofftv.ca/courtside (3.146; the GitHub repo is private now): every build publishes
+ * Keeps the app up to date from a hidden address on tipofftv.ca (3.146; the GitHub repo is private now): every build publishes
  * Courtside.apk and android.json there. When a newer build exists it downloads in the background, then Android asks you to
  * confirm the install (one click).
  */
 object Updater {
-    private const val FEED = "https://tipofftv.ca/courtside/android.json"
+    /** The feed sits at a secret, unlisted address (nothing links to it). To rotate it: change this, the SITE_PATH in
+     *  .github/workflows/android.yml and the folder name in the tipofftv repo's public/ together. */
+    private const val FEED = "https://tipofftv.ca/33c4744bd3deba94/android.json"
 
     /** The version that's downloaded and ready to install, if any. */
     var readyVersion by mutableStateOf<String?>(null)
@@ -238,7 +240,7 @@ object Updater {
                 } else {
                     message = "The update didn't finish installing. Try Install update again. If it keeps failing, " +
                         "it's usually storage: free up some space in Settings › System › Storage, or reinstall with " +
-                        "Downloader (tipofftv.ca/courtside); your login and settings stay."
+                        "Downloader (the install link Sunny sent you); your login and settings stay."
                 }
             }
         } else {

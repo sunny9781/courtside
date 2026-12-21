@@ -42,7 +42,7 @@ Nvidia Shield, Chromecast with Google TV, Google TV Streamer, and TVs with Googl
 
 **3. Install Courtside.**
 
-- Open Downloader, type `tipofftv.ca/courtside`, choose **Install**, then **Open**.
+- Open Downloader, type the private install link, choose **Install**, then **Open**.
 - **"App not installed" or blocked:** Downloader isn't allowed yet. Go back to step 2.
 - **The short link doesn't work:** type
   `https://github.com/sunny9781/courtside/releases/download/android/Courtside.apk` instead.

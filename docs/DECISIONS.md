@@ -42,7 +42,7 @@ Details and code pointers are in `NOTES.md`.
 - **Mac builds and releases stay on GitHub** (self-updating zip, no DMG). Reason: the owner doesn't want anything
   running in the background on their Mac or to double-click local builds.
 - **Apple TV and iPhone are installed from the owner's Mac** with free signing (weekly reinstall) via a shortcut.
-- **Android is sideloaded** (Downloader app, `tipofftv.ca/courtside`) and updates itself.
+- **Android is sideloaded** (Downloader app, the private install link) and updates itself.
 - **TipoffTV** is the Google Play build of the Android app (flavor `play`, package `com.sunnysideappsca.tipofftv`,
   studio Sunnyside Apps, one app for TV and phones). Name chosen over GridlineTV/TidyTV/CourtsideTV because those
   were unclear or taken. Plan: launch free to see if Play accepts it, then consider a private repo and a paid tier.
