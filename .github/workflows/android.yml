@@ -132,7 +132,7 @@ jobs:
           echo "Published $VERSION (build $BUILD): $URL"
 
       # 3.146: the repo is private, so the app updates from a hidden tipofftv.ca folder. 3.151: the website now lives in
-      # this repo (website/), so the build just commits the APK there and Cloudflare deploys it. No extra secret needed.
+      # this repo (website/; no [skip ci] in the commit, Cloudflare would skip the deploy), so the build just commits the APK there and Cloudflare deploys it. No extra secret needed.
       - name: Publish to tipofftv.ca
         if: env.PUBLISH == 'true'
         run: |
@@ -146,6 +146,6 @@ jobs:
           cp site-android.json "website/public/$OLD_PATH/android.json"
           git config user.name "courtside-ci"; git config user.email "ci@users.noreply.github.com"
           git add "website/public/$SITE_PATH" "website/public/$OLD_PATH"
-          git commit -m "Courtside $VERSION (build $BUILD) on tipofftv.ca [skip ci]"
+          git commit -m "Courtside $VERSION (build $BUILD) on tipofftv.ca"
           for i in 1 2 3; do git push origin HEAD:main && break; git pull --rebase origin main; done
           echo "Published $VERSION to tipofftv.ca (hidden folder)"
