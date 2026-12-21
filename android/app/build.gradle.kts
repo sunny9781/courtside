@@ -20,7 +20,8 @@ android {
         versionCode = buildNumber
         versionName = appVersion
         // TV boxes are ARM; leaving out the x86 copies of the sound decoder keeps the app small.
-        ndk { abiFilters += listOf("armeabi-v7a", "arm64-v8a") }
+        // -PtestAbi=x86 is for the launch check on an emulator (launch-check.yml); real builds are ARM only.
+        ndk { abiFilters += (project.findProperty("testAbi")?.toString()?.split(",") ?: listOf("armeabi-v7a", "arm64-v8a")) }
     }
 
     // The signing key lives in GitHub secrets (never in the code). Updates only install over the top when every

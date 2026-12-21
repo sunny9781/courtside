@@ -27,7 +27,7 @@ jobs:
           mkdir -p android/app/src/main/assets
           python3 android/changelog.py Shared/Changelog.swift > android/app/src/main/assets/changelog.json
       - name: Build Courtside release
-        run: gradle -p android assembleSideloadRelease --no-daemon
+        run: gradle -p android assembleSideloadRelease -PtestAbi=x86 --no-daemon
       - name: Allow the emulator to use KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
