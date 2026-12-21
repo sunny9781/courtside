@@ -140,7 +140,7 @@ jobs:
           SITE_TOKEN: ${{ secrets.TIPOFFTV_SITE_TOKEN }}
         run: |
           if [ -z "$SITE_TOKEN" ]; then
-            echo "::error::No TIPOFFTV_SITE_TOKEN secret: Courtside on Fire Stick can't update until it is added."; exit 1
+            echo "::warning::No TIPOFFTV_SITE_TOKEN secret yet: this build was NOT copied to tipofftv.ca, so Fire Stick can not update."; exit 0
           fi
           SITE_PATH=33c4744bd3deba94   # secret folder; must match Updater.kt
           URL="https://tipofftv.ca/$SITE_PATH/Courtside.apk"
