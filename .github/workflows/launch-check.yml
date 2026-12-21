@@ -1,0 +1,53 @@
+name: Launch check
+
+# 3.149: installs the Courtside (sideload) release build on Android TV emulators that match Fire OS (API 25 = Fire OS 6,
+# API 28 = Fire OS 7), opens it, and fails if it crashes. The crash log and a screenshot are this run's download.
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/**"]
+    paths: ["android/**", ".github/workflows/launch-check.yml"]
+
+jobs:
+  launch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [25, 28]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.13" }
+      - name: What's new
+        run: |
+          mkdir -p android/app/src/main/assets
+          python3 android/changelog.py Shared/Changelog.swift > android/app/src/main/assets/changelog.json
+      - name: Build Courtside release
+        run: gradle -p android assembleSideloadRelease --no-daemon
+      - name: Allow the emulator to use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Open it on the emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: android-tv
+          arch: x86
+          profile: tv_1080p
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash android/launch-check.sh out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: launch-api${{ matrix.api }}
+          path: out/
+          retention-days: 7
+      - name: Fail if it crashed
+        run: grep -q "CRASH=0" out/result.txt
