@@ -807,7 +807,7 @@ struct CategoryRow: View {
     var onFavorite: (() -> Void)? = nil
     /// Right-click › Hide (as on the TVs); Settings › Hidden shows it again.
     var onHide: (() -> Void)? = nil
-    /// Right-click › Lock with PIN (3.156): the category or folder this row is.
+    /// Right-click › Lock with PIN (3.157): the category or folder this row is.
     var lockID: String? = nil
     @Environment(AppModel.self) private var model
     /// An icon before the name (the Favourites row).

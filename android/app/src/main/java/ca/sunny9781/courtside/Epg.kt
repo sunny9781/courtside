@@ -631,7 +631,7 @@ internal fun stayOn(id: Int, before: List<Int>, after: List<Int>): Int? {
 /** One choice in the menu that holding the select button on a row opens. */
 internal class HoldOption(val label: String, val icon: androidx.compose.ui.graphics.vector.ImageVector, val action: () -> Unit)
 
-/** 3.156: "Lock with PIN" / "Unlock" for a hold menu, while the parental PIN is switched on. `set` gets true to lock. */
+/** 3.157: "Lock with PIN" / "Unlock" for a hold menu, while the parental PIN is switched on. `set` gets true to lock. */
 internal fun lockOption(model: AppModel, locked: Boolean, set: (Boolean) -> Unit): HoldOption? =
     if (!model.lock.on) null
     else HoldOption(if (locked) "Unlock" else "Lock with PIN", if (locked) Icons.Filled.LockOpen else Icons.Filled.Lock) { set(!locked) }

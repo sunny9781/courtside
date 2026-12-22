@@ -283,7 +283,7 @@ private fun GameList(model: AppModel, selection: HomeSelection, sport: Sport?, c
 
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(vertical = 12.dp)) {
         item(key = "status") { HomeStatus(model) }
-        // 3.155 (Sunny): why the cards have no scores without Premium; tap for the panel.
+        // 3.156 (Sunny): why the cards have no scores without Premium; tap for the panel.
         if (Premium.locked(Premium.Feature.SCORES)) item(key = "scoresLock") {
             Row(Modifier.padding(horizontal = 16.dp, vertical = 5.dp).fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Theme.card)
                 .clickable { Premium.open(Premium.Feature.SCORES) }.padding(horizontal = 12.dp, vertical = 11.dp),

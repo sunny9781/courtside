@@ -67,7 +67,7 @@ struct TVSettingsView: View {
         }
     }
 
-    /// 3.155 (Sunny): "Live scores" is the old Hide scores switch turned round (the pref still says "hide").
+    /// 3.156 (Sunny): "Live scores" is the old Hide scores switch turned round (the pref still says "hide").
     private var liveScores: Binding<Bool> { Binding(get: { !hideScores }, set: { hideScores = !$0 }) }
 
     var body: some View {
@@ -183,7 +183,7 @@ struct TVSettingsView: View {
             let chans = model.hiddenChannelNames
             let films = vod.hidden.sorted { NaturalOrder.less($0.value.lowercased(), $1.value.lowercased()) }
             settingsPanel("Filters & Parental Controls") {
-                // 3.156 (Sunny): the PIN locks channels.
+                // 3.157 (Sunny): the PIN locks channels.
                 toggle("Parental PIN", detail: "Channels and categories you lock ask for a PIN to open. Hold select on one in Live TV, Movies or TV Shows and choose Lock with PIN. Any with 18+ in the name start out locked.", pinLock)
                 if model.lock.on {
                     action("Change PIN", detail: "It's 0000 until you change it.", value: "Change") { pinStep = .checkOld }
@@ -498,7 +498,7 @@ struct TVSettingsView: View {
         .frame(minHeight: 72)
     }
 
-    /// 3.156: Settings › Hidden › Parental PIN; turning it off asks for the PIN.
+    /// 3.157: Settings › Hidden › Parental PIN; turning it off asks for the PIN.
     private var pinLock: Binding<Bool> {
         Binding(get: { model.lock.on }, set: { on in
             if on { model.lock.turn(true) } else { pinStep = .turnOff }

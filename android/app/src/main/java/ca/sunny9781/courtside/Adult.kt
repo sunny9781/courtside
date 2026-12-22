@@ -1,7 +1,7 @@
 package ca.sunny9781.courtside
 
 /**
- * Names that mark a channel or category as 18+. Since 3.156 (Sunny) this only decides what starts out locked once the
+ * Names that mark a channel or category as 18+. Since 3.157 (Sunny) this only decides what starts out locked once the
  * parental PIN is switched on (`ChannelLock`); nothing is hidden because of its name any more. Keep the word list in step
  * with `AppModel.isAdult` in Shared/AppModel.swift. The app itself never shows the word "adult" (Sunny 2026-12-22).
  */

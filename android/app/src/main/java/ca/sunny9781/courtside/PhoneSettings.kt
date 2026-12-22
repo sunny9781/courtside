@@ -27,7 +27,7 @@ import java.util.Date
 
 private enum class PhoneSection(val title: String, val icon: ImageVector) {
     ACCOUNT("Account", Icons.Filled.AccountCircle),
-    /** 3.155 (Sunny): Premium and About on their own (Premium was under Account, About under General). TipoffTV only. */
+    /** 3.156 (Sunny): Premium and About on their own (Premium was under Account, About under General). TipoffTV only. */
     PREMIUM("Premium", Icons.Filled.WorkspacePremium), PLAYBACK("Playback", Icons.Filled.Slideshow),
     CLUTCH("Clutch Alert", Icons.Filled.Whatshot),
     GENERAL("General", Icons.Filled.Tune), MOVIES("Movies & Shows", Icons.Filled.Movie), HIDDEN("Hidden", Icons.Filled.VisibilityOff),
@@ -237,7 +237,7 @@ private fun AccountSection(model: AppModel) {
         })
 }
 
-/** 3.110: Premium status, plans, restore and manage (TipoffTV, only while the locks are on). 3.155: its own tab. */
+/** 3.110: Premium status, plans, restore and manage (TipoffTV, only while the locks are on). 3.156: its own tab. */
 @Composable
 private fun PremiumSection() {
     Group("Premium", footer = if (Premium.owned) "Manage or cancel it in Google Play." else
@@ -462,7 +462,7 @@ private fun HiddenSection(model: AppModel) {
             }
         }
     }
-    // 3.156 (Sunny): the PIN locks channels; turning it off, or changing it, asks for it (0000 until changed).
+    // 3.157 (Sunny): the PIN locks channels; turning it off, or changing it, asks for it (0000 until changed).
     var pinStep by remember { mutableStateOf<PinStep?>(null) }
     ParentalPinFlow(model, pinStep) { pinStep = it }
     Group("Parental PIN", footer = "Channels and categories you lock ask for a PIN to open. Press and hold one in Live TV, Movies or TV Shows and choose Lock with PIN. Any with 18+ in the name start out locked.") {
@@ -479,7 +479,7 @@ private fun HiddenSection(model: AppModel) {
             Line(name, "Unlock", valueColor = Theme.accent, onClick = { model.unlockFromList(key, name) })
         }
     }
-    // 3.118 (Sunny); 3.155: "Hide scores" turned round, and Premium.
+    // 3.118 (Sunny); 3.156: "Hide scores" turned round, and Premium.
     Group("Scores", footer = "On: every game shows its score, updated each minute. Off: no scores anywhere, for watching later without spoilers. They aren't kept or saved: the app drops them as soon as the game list arrives. Clutch Alert still tells you a game is close, without the score.") {
         Toggle("Live scores", !s.hideScores, lock = Premium.Feature.SCORES) { model.setHideScores(!it) }
     }

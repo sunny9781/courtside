@@ -164,9 +164,9 @@ final class VodStore: ObservableObject {
 
     /// Called just before a film plays: the live stream stops first (one connection). Set by AppModel.
     var beforePlay: () -> Void = {}
-    /// 3.156: (is it locked, what to do once the PIN is right) → true when the PIN is being asked for first.
+    /// 3.157: (is it locked, what to do once the PIN is right) → true when the PIN is being asked for first.
     var asksPin: (Bool, @escaping () -> Void) -> Bool = { _, _ in false }
-    /// 3.156: locked with the parental PIN (the film's own category, when its list has loaded). Set by AppModel.
+    /// 3.157: locked with the parental PIN (the film's own category, when its list has loaded). Set by AppModel.
     var isLocked: (VodItem, VodCategory?) -> Bool = { _, _ in false }
     private func locked(_ item: VodItem) -> Bool {
         isLocked(item, (item.kind == .movie ? movieCategories : seriesCategories).first { $0.id == item.categoryID })

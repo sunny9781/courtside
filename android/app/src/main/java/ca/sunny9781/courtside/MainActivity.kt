@@ -380,7 +380,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onStop() {
         super.onStop()
-        if (!isChangingConfigurations) model.lock.close()   // 3.156: the parental PIN is asked for again next time
+        if (!isChangingConfigurations) model.lock.close()   // 3.157: the parental PIN is asked for again next time
         model.settings.lastSettingsSection = if (model.tab == Tab.SETTINGS) model.settingsSection else ""
         model.settings.lastTab = model.tab.name
         model.settings.lastSelection = encodeSelection(model.homeSelection)

@@ -10,7 +10,7 @@ import androidx.compose.runtime.setValue
  * Free: the guide (Live TV), today's games without their scores, one login, channel playback, movies and series.
  * Premium: tapping a game to open its feeds, multiview, several logins, the automatic country and language folders,
  * and Clutch Alert; added the same day: playback stats, the green/amber/red feed indicators, the transparent player,
- * the parental PIN, favourites and recently watched. 3.155 (Sunny 2026-12-22): also live scores,
+ * the parental PIN, favourites and recently watched. 3.156 (Sunny 2026-12-22): also live scores,
  * hiding channels and categories, and Hide SD streams. Prices: $1 a month, $6 a year, $12 for life (set in Play Console; the app shows Play's prices).
  *
  * One switch, [LOCKS_ON], decides whether any of this is enforced. While it is false (as shipped) every feature works

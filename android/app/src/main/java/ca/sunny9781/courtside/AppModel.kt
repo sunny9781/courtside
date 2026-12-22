@@ -45,7 +45,7 @@ sealed class HomeSelection {
 class AppModel(app: Application) : AndroidViewModel(app) {
     private val context get() = getApplication<Application>()
     val settings = Settings(app).also { ScoreGate.hidden = it.hideScores; Theme.redGreenScores = it.redGreenScores }
-    /** 3.156: channels and categories locked with the parental PIN. */
+    /** 3.157: channels and categories locked with the parental PIN. */
     val lock = ChannelLock(settings)
     val whatsNew by lazy { WhatsNew.load(app) }   // 3.152: read when Settings asks, not at launch
     /**
@@ -105,7 +105,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     init {
         // Movies & Shows follows the account that's on (switching, signing in or out).
         viewModelScope.launch { androidx.compose.runtime.snapshotFlow { credentials }.collect { vod.setAccount(it) } }
-        // 3.155: Live scores is Premium. Buying it brings the scores in straight away; losing it drops them.
+        // 3.156: Live scores is Premium. Buying it brings the scores in straight away; losing it drops them.
         viewModelScope.launch {
             androidx.compose.runtime.snapshotFlow { settings.hideScores }.collect { if (it != ScoreGate.hidden) applyScores() }
         }
@@ -439,7 +439,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     // Hidden categories, groups and channels (Settings › Hidden turns them back on).
     val hiddenChannelIds: List<Int> get() = settings.hiddenChannels.split(",").mapNotNull { it.toIntOrNull() }
     val hiddenCategoryIds: List<String> get() = settings.hiddenCategories.split("\n").filter { it.isNotEmpty() }
-    /** 3.155 (Sunny): hiding is Premium; showing something again never is, and what's hidden stays hidden without it. */
+    /** 3.156 (Sunny): hiding is Premium; showing something again never is, and what's hidden stays hidden without it. */
     fun setChannelHidden(id: Int, hidden: Boolean) {
         if (hidden && Premium.gate(Premium.Feature.HIDE)) return
         val list = hiddenChannelIds - id
@@ -1339,7 +1339,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
     /**
-     * 3.118 Hide scores (Sunny; since 3.155 the Live scores switch, turned round): on = scores are dropped as soon as a game list arrives (ScoreGate), the ones already
+     * 3.118 Hide scores (Sunny; since 3.156 the Live scores switch, turned round): on = scores are dropped as soon as a game list arrives (ScoreGate), the ones already
      * in memory and on disk are wiped now, and the minute-by-minute live score checks stop (the list is refreshed
      * every 5 minutes, only for live/finished). Off = scores come back with the next download, straight away.
      */
@@ -1366,7 +1366,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    // Parental PIN (3.156): see ChannelLock.
+    // Parental PIN (3.157): see ChannelLock.
     /** Multiview tiles don't ask for the PIN: true (and a notice) when this channel has to be opened on its own first. */
     private fun lockedTile(channel: Channel?): Boolean {
         if (channel == null || !lock.blocks(channel)) return false

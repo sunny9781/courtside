@@ -102,7 +102,7 @@ struct ClutchBanner: View {
     }
 }
 
-/// 3.155 (Sunny): what a Clutch Alert looks like, in Settings › Clutch Alert: a small screen with a game on and the
+/// 3.156 (Sunny): what a Clutch Alert looks like, in Settings › Clutch Alert: a small screen with a game on and the
 /// banner in its corner. Made-up teams and a drawn court, no real logos. Only a picture: nothing in it can be picked.
 struct ClutchPreview: View {
     @AppStorage(Prefs.hideScores) private var hideScores = false

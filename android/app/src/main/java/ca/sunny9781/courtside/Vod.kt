@@ -267,9 +267,9 @@ class VodStore(private val context: Context, private val scope: CoroutineScope, 
     val progress = VodProgress(context)
     /** Called just before a film plays: the live stream stops first (one connection). Set by AppModel. */
     var beforePlay: () -> Unit = {}
-    /** 3.156: (is it locked, what to do once the PIN is right) → true when the PIN is being asked for first. */
+    /** 3.157: (is it locked, what to do once the PIN is right) → true when the PIN is being asked for first. */
     var asksPin: (Boolean, () -> Unit) -> Boolean = { _, _ -> false }
-    /** 3.156: locked with the parental PIN (the film's own category, when its list has loaded). Set by AppModel. */
+    /** 3.157: locked with the parental PIN (the film's own category, when its list has loaded). Set by AppModel. */
     var isLocked: (VodItem, VodCategory?) -> Boolean = { _, _ -> false }
     private fun locked(item: VodItem) =
         isLocked(item, (if (item.kind == VodKind.MOVIE) movieCategories else seriesCategories).firstOrNull { it.id == item.categoryId })

@@ -168,7 +168,7 @@ shot 11-settings-0
 for i in 1 2 3 4 5 6 7 8; do key DPAD_DOWN 0.8; shot "11-settings-$i"; done
 echo "settings walked down 8 rows: see 11-settings-*.png (read by eye)" | tee -a "$OUT/result.txt"
 
-# 6. (3.155) Without Premium: hiding a channel opens the Premium panel and hides nothing; Sports has no scores and says why;
+# 6. (3.156) Without Premium: hiding a channel opens the Premium panel and hides nothing; Sports has no scores and says why;
 #    getting Premium (the `free` option off, app still running) brings the scores back. Pictures, plus a check on the hide.
 free() { adb shell am start "$@" -n "$APP/$ACTIVITY" >/dev/null; }
 free -S -W --es shot epg-sports --ez free true; sleep 12
@@ -189,7 +189,7 @@ key DPAD_RIGHT 1; key DPAD_UP 1; key DPAD_UP 1; shot 13-free-up-to-pill
 free --es shot home; sleep 4; shot 14-premium-at-once
 sleep 62; shot 14-premium-minute-later
 
-# 7. (3.156) Parental PIN: lock a channel from its hold menu, opening it asks for the PIN, a wrong PIN is refused, 0000 plays it;
+# 7. (3.157) Parental PIN: lock a channel from its hold menu, opening it asks for the PIN, a wrong PIN is refused, 0000 plays it;
 #    after leaving the app it's asked for again.
 free -S -W --es shot epg-sports --ez pin true; sleep 12
 for i in 1 2 3 4; do case "$(focus)" in c:*) break ;; *) key DPAD_RIGHT 1.5 ;; esac; done

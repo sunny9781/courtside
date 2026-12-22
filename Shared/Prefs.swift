@@ -25,7 +25,7 @@ enum Prefs {
     static let hdrPlayerForAll = "hdrPlayerForAll" // Apple TV: every channel plays with the HDR player (2.13 test); default on
     static let hideAdult = "hideAdult"             // old "Adult categories" switch: no longer read
     static let adultHandled = "adultHandled"       // before 3.26: adult category ids put in Hidden automatically; 3.26 takes them out once
-    static let hideAdultContent = "hideAdultContent" // 3.26–3.155: the Adult content switch (gone in 3.156, see pinLock)
+    static let hideAdultContent = "hideAdultContent" // 3.26–3.156: the Adult content switch (gone in 3.157, see pinLock)
     static let pinnedVideoHeight = "pinnedVideoHeight" // Mac: height of the pinned player's video (dragged)
     static let pinnedVideoScale = "pinnedVideoScale"   // iPhone/iPad: pinned player's width, as a share of the screen
     static let showForeignStreams = "showForeignStreams" // game screens: list foreign-language streams too
@@ -43,12 +43,12 @@ enum Prefs {
     static let vodGrouped = "vodGrouped"         // 3.35: Movies / TV Shows categories in folders (Group Categories); default on
     static let clutchAlert = "clutchAlert"       // 3.64: Clutch Alert banner while watching; default on
     static let clutchLeagues = "clutchLeagues"   // 3.95: comma-separated League ids watched by Clutch Alert; default nba,nfl
-    static let hideScores = "hideScores"         // 3.118: Settings › Hidden › Live scores switched off (3.155: the switch is the opposite of this): no scores fetched-and-kept anywhere; default off
+    static let hideScores = "hideScores"         // 3.118: Settings › Hidden › Live scores switched off (3.156: the switch is the opposite of this): no scores fetched-and-kept anywhere; default off
     static let redGreenScores = "redGreenScores" // 3.124: live scores green/red (default) or white/grey
     static let parentalPin = "parentalPin"       // 3.64: what locked channels ask for; "0000" until changed
-    static let pinLock = "pinLock"               // 3.156: Settings › Hidden › Parental PIN switched on; default off
-    static let pinLocked = "pinLocked"           // 3.156: locked by hand, key → name (ChannelLock)
-    static let pinUnlocked = "pinUnlocked"       // 3.156: unlocked by hand (18+ names start out locked)
+    static let pinLock = "pinLock"               // 3.157: Settings › Hidden › Parental PIN switched on; default off
+    static let pinLocked = "pinLocked"           // 3.157: locked by hand, key → name (ChannelLock)
+    static let pinUnlocked = "pinUnlocked"       // 3.157: unlocked by hand (18+ names start out locked)
 
     /// 3.64: the parental PIN (0000 until changed).
     static var pin: String {

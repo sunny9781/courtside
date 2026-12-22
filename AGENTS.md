@@ -65,7 +65,7 @@ Shared/                    Code used by all three Apple apps:
   PlaybackController.swift VLC playback, FreezeWatch, reconnects
   Changelog.swift          What's new, one entry per release; ALSO the source of every app's version number
   ClutchBanner.swift       Clutch Alert banner (3.64); the rule is `Clutch.isClose` in Models.swift
-  ParentalPin.swift        parental PIN sheet (PIN in Prefs.pin, 0000); ChannelLock.swift: what it locks (3.156)
+  ParentalPin.swift        parental PIN sheet (PIN in Prefs.pin, 0000); ChannelLock.swift: what it locks (3.157)
   ScheduleClient.swift     ESPN scores; also later days for Sports' day tabs (`games(on:for:)`, 3.64)
   Tips.swift, Prefs.swift, Palette.swift (theme colours), BroadcastSources.swift, StreamStats.swift, ...
   sorting.json, vod-world.json   data for category sorting (sorting.json must equal Android's copy)

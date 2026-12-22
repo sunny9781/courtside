@@ -10,7 +10,7 @@ import UIKit
 @MainActor
 @Observable
 final class AppModel {
-    /// 3.156: channels and categories locked with the parental PIN.
+    /// 3.157: channels and categories locked with the parental PIN.
     let lock = ChannelLock()
 
     var credentials: XtreamCredentials? {
@@ -851,7 +851,7 @@ final class AppModel {
     /// The iPhone app's own player stops here too (it doesn't use PlaybackController.shared).
     var onStopForFilm: (() -> Void)?
 
-    /// 3.26: a name that marks a category or channel as 18+. Since 3.156 it only decides what starts out locked once the
+    /// 3.26: a name that marks a category or channel as 18+. Since 3.157 it only decides what starts out locked once the
     /// parental PIN is on (`ChannelLock`); nothing is hidden by it. Keep the words in step with Android's Adult.kt.
     nonisolated static func isAdult(_ name: String) -> Bool {
         // "Adult Swim" is cartoons.
@@ -890,7 +890,7 @@ final class AppModel {
         }
     }
 
-    // MARK: Parental PIN (3.156): see ChannelLock
+    // MARK: Parental PIN (3.157): see ChannelLock
 
     /// Multiview tiles don't ask for the PIN: true (and a notice) when this channel has to be opened on its own first.
     func lockedTile(_ channel: Channel?) -> Bool {

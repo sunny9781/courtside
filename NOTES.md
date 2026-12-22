@@ -3,7 +3,7 @@
 Look things up here by searching for the feature you touch (it is long; don't read it all). Keep sections current.
 Workflow since 2026-12-19: checks run on every branch push; merge with `scripts/merge-main.sh` (see docs/DECISIONS.md).
 
-## 3.156 Parental PIN locks channels (all apps, Sunny 2026-12-22)
+## 3.157 Parental PIN locks channels (all apps, Sunny 2026-12-22)
 - Sunny: "remove the toggle in settings and leave the parental pin as a premium toggle. Get rid of the wording adult content
   and just explain it as a way to lock channels". `hideAdultContent` and all filtering by name are gone.
 - `ChannelLock` (ChannelLock.kt / Shared/ChannelLock.swift, `model.lock`): prefs `pinLock` (on/off), `pinLocked` (key → name),
@@ -17,7 +17,7 @@ Workflow since 2026-12-19: checks run on every branch push; merge with `scripts/
 - On to begin with only for someone who had chosen a PIN or (Android) had switched the old setting to hidden themselves.
 - Android debug: `--ez pin true` with `--es shot`.
 
-## 3.155 Live scores switch, more in Premium, Premium/About tabs (all apps, Sunny 2026-12-22)
+## 3.156 Live scores switch, more in Premium, Premium/About tabs (all apps, Sunny 2026-12-22)
 
 - `Settings.hideScores` (Android) = saved choice OR `Premium.locked(SCORES)`; the UI shows the opposite as "Live scores".
   `ScoreGate.hidden` follows it: set in `AppModel.demoChanged()` (demo counts as Premium) and by a `snapshotFlow` that calls

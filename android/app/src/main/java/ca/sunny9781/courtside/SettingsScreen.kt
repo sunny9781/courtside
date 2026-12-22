@@ -45,7 +45,7 @@ private enum class Section(val title: String, val icon: ImageVector) {
     SCORES("Score sources", Icons.Filled.NetworkCheck),
     /** 3.84: Account moved after Tips; holds saved accounts and Channels & Guide refresh. */
     ACCOUNT("Account", Icons.Filled.AccountCircle),
-    /** 3.155 (Sunny): Premium and About on their own (they were panels at the bottom of Account). TipoffTV only. */
+    /** 3.156 (Sunny): Premium and About on their own (they were panels at the bottom of Account). TipoffTV only. */
     PREMIUM("Premium", Icons.Filled.WorkspacePremium),
     ABOUT("About", Icons.Filled.Info),
     CHANGELOG("Changelog", Icons.Filled.AutoAwesome);
@@ -175,7 +175,7 @@ private fun Account(model: AppModel) {
     }
 }
 
-/** 3.110: Premium status, plans, restore and manage (TipoffTV, only while the locks are on). 3.155: its own tab. */
+/** 3.110: Premium status, plans, restore and manage (TipoffTV, only while the locks are on). 3.156: its own tab. */
 @Composable
 private fun PremiumSection() {
     SettingsPanel("Premium", isTop = true) {
@@ -286,7 +286,7 @@ private fun PlaybackSection(model: AppModel) {
             val list = listOf(1000, 2000, 3000, 5000)
             s.bufferMs = list[(list.indexOf(s.bufferMs) + 1) % list.size]
         }
-        if (!BuildConfig.PLAY) ConnectionLog()   // 3.156 (Sunny): only in Courtside
+        if (!BuildConfig.PLAY) ConnectionLog()   // 3.157 (Sunny): only in Courtside
         LastCrash()
     }
 }
@@ -471,7 +471,7 @@ private fun Hidden(model: AppModel) {
     val cats = model.hiddenCategoryNames()
     val chans = model.hiddenChannelNames()
     val vodCats = model.vod.hidden.entries.sortedBy { it.value.lowercase() }
-    // 3.156 (Sunny): the PIN locks channels; turning it off, or changing it, asks for it (0000 until changed).
+    // 3.157 (Sunny): the PIN locks channels; turning it off, or changing it, asks for it (0000 until changed).
     var pinStep by remember { mutableStateOf<PinStep?>(null) }
     ParentalPinFlow(model, pinStep) { pinStep = it }
     SettingsPanel("Filters & Parental Controls", isTop = true) {
@@ -482,13 +482,13 @@ private fun Hidden(model: AppModel) {
         }
         // 3.60: moved here from General (Sunny).
         Toggle("Hide SD streams", "Most providers have HD versions of the same channels.", s.hideSD, lock = Premium.Feature.SD) { s.hideSD = it }
-        // 3.118 (Sunny); 3.155: "Hide scores" turned round, and Premium.
+        // 3.118 (Sunny); 3.156: "Hide scores" turned round, and Premium.
         Toggle("Live scores", "On: every game shows its score, updated each minute. Off: no scores anywhere, for watching later without spoilers. They aren't kept or saved: the app drops them as soon as the game list arrives. Clutch Alert still tells you a game is close, without the score.",
             !s.hideScores, lock = Premium.Feature.SCORES) { model.setHideScores(!it) }
         // 3.124 (Sunny).
         if (!Premium.locked(Premium.Feature.SCORES)) Toggle("Red and green scores", "On: the leading team's score is green and the trailing team's red. Off: the leader is white and the other team grey, easier for colour-blind eyes. A finished game's winner stays gold either way.", s.redGreenScores) { s.redGreenScores = it; Theme.redGreenScores = it }
     }
-    // 3.156: what the PIN locks.
+    // 3.157: what the PIN locks.
     val locked = model.lockedList()
     if (locked.isNotEmpty()) SettingsPanel("Locked With PIN") {
         for ((key, name) in locked) Action(name, null, value = "Unlock") { model.unlockFromList(key, name) }

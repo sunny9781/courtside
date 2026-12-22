@@ -62,7 +62,7 @@ class Settings(context: Context) {
         set(value) { if (value && Premium.gate(Premium.Feature.CLUTCH)) return; clutchAlertSaved = value }
     private var hideScoresSaved by Flag("hideScores", false)
     /**
-     * Settings › Hidden › Live scores (3.155, Sunny; it was "Hide scores", 3.118), kept as its opposite so a choice
+     * Settings › Hidden › Live scores (3.156, Sunny; it was "Hide scores", 3.118), kept as its opposite so a choice
      * made before carries over. True = no scores anywhere; they're dropped as soon as a game list is downloaded and
      * never kept or saved (AppModel.applyScores, ScoreGate). Premium (SCORES): locked = no scores, the saved choice stays.
      */
@@ -143,7 +143,7 @@ class Settings(context: Context) {
     /** 3.1: the Movies & Shows tab (only shown when the account has movies or series at all). */
     var vodTab by Flag("vodTab", true)
     /**
-     * 3.156: Settings › Hidden › Parental PIN: locked channels and categories ask for the PIN (`ChannelLock`). Premium
+     * 3.157: Settings › Hidden › Parental PIN: locked channels and categories ask for the PIN (`ChannelLock`). Premium
      * (PIN): locked = off. Off by default, but on for anyone who had chosen a PIN or used the old Adult content switch
      * to hide things, so what they kept out of reach doesn't open up.
      */
@@ -155,7 +155,7 @@ class Settings(context: Context) {
     var pinLocked by Words("pinLocked")
     var pinUnlocked by Words("pinUnlocked")
     private var hideSDSaved by Flag("hideSD", true)
-    /** 3.155: Premium (SD). Locked = reads Off (SD streams listed) and turning it on opens the panel; the saved choice stays. */
+    /** 3.156: Premium (SD). Locked = reads Off (SD streams listed) and turning it on opens the panel; the saved choice stays. */
     var hideSD: Boolean
         get() = hideSDSaved && !Premium.locked(Premium.Feature.SD)
         set(value) { if (value && Premium.gate(Premium.Feature.SD)) return; hideSDSaved = value }

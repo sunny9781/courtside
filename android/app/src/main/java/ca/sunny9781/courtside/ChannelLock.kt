@@ -5,7 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 
 /**
- * 3.156 (Sunny 2026-12-22): the parental PIN locks channels. Settings › Hidden › Parental PIN switches it on (Premium in
+ * 3.157 (Sunny 2026-12-22): the parental PIN locks channels. Settings › Hidden › Parental PIN switches it on (Premium in
  * TipoffTV); holding a channel or a category (Live TV, Movies, TV Shows) then offers "Lock with PIN" / "Unlock". A locked
  * one stays listed and asks for the PIN to open, until the app is left; up/down passes over it and multiview won't take it.
  *

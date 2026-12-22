@@ -54,14 +54,14 @@ struct IOSSettingsView: View {
         }
     }
 
-    /// 3.156: Settings › Hidden › Parental PIN; turning it off asks for the PIN.
+    /// 3.157: Settings › Hidden › Parental PIN; turning it off asks for the PIN.
     private var pinLock: Binding<Bool> {
         Binding(get: { model.lock.on }, set: { on in
             if on { model.lock.turn(true) } else { pinStep = .turnOff }
         })
     }
 
-    /// 3.155 (Sunny): "Live scores" is the old Hide scores switch turned round (the pref still says "hide").
+    /// 3.156 (Sunny): "Live scores" is the old Hide scores switch turned round (the pref still says "hide").
     private var liveScores: Binding<Bool> { Binding(get: { !hideScores }, set: { hideScores = !$0 }) }
 
     var body: some View {
@@ -197,7 +197,7 @@ struct IOSSettingsView: View {
                 }
 
                 if section == .hidden {
-                // 3.156 (Sunny): the PIN locks channels.
+                // 3.157 (Sunny): the PIN locks channels.
                 Section {
                     Toggle("Parental PIN", isOn: pinLock)
                     if model.lock.on { Button("Change PIN") { pinStep = .checkOld } }

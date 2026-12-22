@@ -1490,7 +1490,7 @@ private fun DayTabs(model: AppModel) {
     }
 }
 
-/** 3.155 (Sunny): why the cards have no scores without Premium: a small pill at the end of the day tabs; OK opens the panel. */
+/** 3.156 (Sunny): why the cards have no scores without Premium: a small pill at the end of the day tabs; OK opens the panel. */
 @Composable
 private fun ScoresLock() {
     TvButton(onClick = { Premium.open(Premium.Feature.SCORES) }, shape = RoundedCornerShape(16.dp), background = Theme.card) { focused ->
