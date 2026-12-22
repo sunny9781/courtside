@@ -276,7 +276,7 @@ struct IOSSettingsView: View {
                         Task { await model.refresh(force: true) }
                     }
                     .disabled(model.downloadingChannels)
-                    LabeledContent("Version", value: "\(version) · TipoffTV (unlocked)")
+                    LabeledContent("TipoffTV (unlocked)", value: version)
                 } header: {
                     Text("Updates")
                 } footer: {
