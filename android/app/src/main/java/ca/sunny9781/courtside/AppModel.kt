@@ -44,7 +44,7 @@ sealed class HomeSelection {
 
 class AppModel(app: Application) : AndroidViewModel(app) {
     private val context get() = getApplication<Application>()
-    val settings = Settings(app).also { ScoreGate.hidden = it.hideScores; Theme.redGreenScores = it.redGreenScores }
+    val settings = Settings(app).also { ScoreGate.set(it); Theme.redGreenScores = it.redGreenScores }
     /** 3.157: channels and categories locked with the parental PIN. */
     val lock = ChannelLock(settings)
     val whatsNew by lazy { WhatsNew.load(app) }   // 3.152: read when Settings asks, not at launch
@@ -60,7 +60,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     val isDemo: Boolean get() = credentials?.let(Demo::on) == true
     init { demoChanged(); M3U.init(app) }
     /** The demo login counts as Premium, so whether scores are kept (Live scores) can change with it. */
-    private fun demoChanged() { Demo.active = isDemo; ScoreGate.hidden = settings.hideScores }
+    private fun demoChanged() { Demo.active = isDemo; ScoreGate.set(settings) }
     /** Movies & Shows (3.1): the provider's films and series, and the movie player's state. */
     val vod = VodStore(app, viewModelScope, settings).also { v ->
         v.asksPin = lock::asks
@@ -107,7 +107,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch { androidx.compose.runtime.snapshotFlow { credentials }.collect { vod.setAccount(it) } }
         // 3.156: Live scores is Premium. Buying it brings the scores in straight away; losing it drops them.
         viewModelScope.launch {
-            androidx.compose.runtime.snapshotFlow { settings.hideScores }.collect { if (it != ScoreGate.hidden) applyScores() }
+            androidx.compose.runtime.snapshotFlow { settings.hideScores to Premium.locked(Premium.Feature.SCORES) }.collect { applyScores() }
         }
     }
     var account by mutableStateOf<AccountInfo?>(null)
@@ -1349,10 +1349,12 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun applyScores() {
-        val off = settings.hideScores
-        if (off == ScoreGate.hidden) return
-        ScoreGate.hidden = off
-        if (off) {
+        val hadScores = !ScoreGate.hidden
+        val hadClock = !ScoreGate.noClock
+        ScoreGate.set(settings)
+        if (hadScores == !ScoreGate.hidden && hadClock == !ScoreGate.noClock) return
+        // Something went away: drop it from what's here. (3.163: the game clock goes and comes back with Premium.)
+        if ((hadScores && ScoreGate.hidden) || (hadClock && ScoreGate.noClock)) {
             Espn.recent.clear(); Espn.later.clear()
             allGames = ScoreGate.clean(allGames)
             updateGames(ScoreGate.clean(games))

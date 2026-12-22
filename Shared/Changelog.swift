@@ -75,6 +75,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.163", date: "2026-12-22", time: "18:25", title: "The game clock goes with live scores", changes: [
+            Change(text: "TipoffTV: the running game clock (quarter, period, inning and time left) is now part of Premium, together with live scores. Without Premium, games still show their start time and a plain LIVE or Final.", apps: [.android]),
+        ]),
         Release(version: "3.162", date: "2026-12-22", time: "17:40", title: "Pictures of every Premium feature, tidier Settings", changes: [
             Change(text: "TipoffTV: Settings › Premium now shows a small picture of what each Premium feature does. The Clutch Alert picture moved there too.", apps: [.android]),
             Change(text: "Settings › Sports: the sports and leagues to show now come before Clutch Alert.", apps: [.mac, .tv, .ios, .android]),
