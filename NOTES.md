@@ -1244,3 +1244,12 @@ Sports IPTV app for Xtream Codes providers. Repo `sunny9781/courtside` (public).
   spot). `VodStore`/`Vod.kt` progress keys are `m:` / `s:` / `e:`; category keys are `MOVIE:` / `SERIES:`; don't mix them.
   Left on purpose: Apple reads big movie lists whole into memory (needs a streaming reader), Top Shelf keeps the same card
   for 1x and 2x (which one tvOS asks for is untested), Regex/redraw polish.
+
+## 3.153 / 3.154 Guide judged over the whole game (Sunny 2026-12-22)
+- Knicks at Cavaliers: Sky Sports Main Event 4K channels stayed because an earlier guide entry (Knicks 6:30-8:00) made them
+  "in the guide", while the NFL filled the game's time. 3.153: `inGuide` drops channels whose guide shows a different game/sport.
+- 3.154: `GameKey.winStart/winEnd` = start .. start + the sport's usual length. `guideMostlyDifferent` (Matcher.swift /
+  Matcher.kt) says a channel is wrong when programmes of another sport or another matchup fill MORE THAN HALF of that window
+  (naming either team, news, filler, or no guide never count). Replaces the old "what's on at checkAt" test, so overtime and
+  finished games are judged on the scheduled game window. Multi-day events (tennis, golf, live Tests) keep the old moment test.
+- No guide = never dropped (Raptors TSN/Sportsnet 4K keep working). Not device-tested; no unit test for it (Matcher can't build alone).

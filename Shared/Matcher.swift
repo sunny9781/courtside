@@ -35,6 +35,10 @@ enum Matcher {
         let to: Date
         /// 3.45: the moment a channel's guide is judged at: now for a live game, its start for a later one.
         let checkAt: Date
+        /// 3.154: the game's expected window (start to start + its sport's usual length); a channel's guide is judged
+        /// over all of it, not at one moment. One second long for multi-day events (tennis, golf, live Tests): judged at checkAt.
+        let winStart: Date
+        let winEnd: Date
     }
 
     static func tokens(_ text: String) -> [String] {
@@ -154,6 +158,8 @@ enum Matcher {
         if let first = homeLoc.first { triggers.insert(first) }
         var from: Date
         var to: Date
+        var winStart = max(now, game.start ?? now)
+        var winEnd = winStart.addingTimeInterval(1)
         if game.league.sport == .tennis || game.league.sport == .golf ||
             (game.league.sport == .cricket && game.state == .live) {
             // Multi-day tournaments / live Test matches: whatever is on around now.
@@ -171,12 +177,15 @@ enum Matcher {
             }
             from = start.addingTimeInterval(-20 * 60)
             let end = start.addingTimeInterval(length)
+            winStart = start
+            winEnd = end
             // 3.69: a live game running past its expected length still matches current guide entries.
             to = game.state == .live ? max(end, now.addingTimeInterval(2 * 3600)) : end
         }
         return GameKey(game: game, away: away, home: home, awayLocation: awayLoc, homeLocation: homeLoc,
                        leagueWords: game.league.keywords, eventAliases: events, conflicts: conflicts,
-                       triggers: triggers, from: from, to: to, checkAt: max(now, game.start ?? now))
+                       triggers: triggers, from: from, to: to, checkAt: max(now, game.start ?? now),
+                       winStart: winStart, winEnd: winEnd)
     }
 
     static func matches(_ hay: [String], _ set: Set<String>, _ key: GameKey) -> Bool {
@@ -409,11 +418,25 @@ enum Matcher {
     /// Sky Sports Main Event UHD with "NFL Football: Cowboys at Seahawks" while the Heat play: a network match
     /// doesn't count for that channel.
     static func guideShowsOtherSport(_ channel: Channel, _ key: GameKey, guide: [String: [Programme]]) -> Bool {
-        guard key.checkAt < key.to else { return false }
-        let progs = (guide[channel.epgID] ?? []).overlapping(key.checkAt, key.checkAt.addingTimeInterval(1))
-        guard !progs.isEmpty else { return false }
         let other = otherSportWords(key)
-        return progs.allSatisfy { p in p.words.contains { other.contains($0) } }
+        return guideMostlyDifferent(channel, key, guide: guide) { p in p.words.contains { other.contains($0) } }
+    }
+
+    /// 3.154: the channel's guide, over the game's whole expected window, spends more than half of it on programmes
+    /// `isDifferent` calls another game or sport. A short entry before the game (Knicks 6:30-8:00 ahead of an NFL game
+    /// that fills 8:00-11:30) loses to the long one; a game running into overtime keeps a channel whose next game starts
+    /// late in the window. No guide, or news and filler, never counts as different.
+    private static func guideMostlyDifferent(_ channel: Channel, _ key: GameKey, guide: [String: [Programme]],
+                                             _ isDifferent: (Programme) -> Bool) -> Bool {
+        let progs = (guide[channel.epgID] ?? []).overlapping(key.winStart, key.winEnd)
+        guard !progs.isEmpty else { return false }
+        let length = key.winEnd.timeIntervalSince(key.winStart)
+        if length <= 1 { return progs.allSatisfy(isDifferent) }
+        var different: TimeInterval = 0
+        for p in progs where isDifferent(p) {
+            different += max(0, min(p.end, key.winEnd).timeIntervalSince(max(p.start, key.winStart)))
+        }
+        return different > length / 2
     }
 
     /// "Packers at Bears", "Celtics vs. Raptors", "Rangers @ Bruins": a guide title that names two sides (used by the 4K check).
@@ -425,9 +448,6 @@ enum Matcher {
     /// game's time (now for a live game), shows another sport or a different game ("Heat at Pacers" for Raptors v Celtics).
     /// Silence, generic titles and anything naming either team keep it.
     static func guideShowsDifferentGame(_ channel: Channel, _ key: GameKey, guide: [String: [Programme]]) -> Bool {
-        guard key.checkAt < key.to else { return false }
-        let progs = (guide[channel.epgID] ?? []).overlapping(key.checkAt, key.checkAt.addingTimeInterval(1))
-        guard !progs.isEmpty else { return false }
         let other = otherSportWords(key)
         func namesTeam(_ lower: String) -> Bool {
             let hay = " " + lower.map { $0.isLetter || $0.isNumber ? String($0) : " " }.joined() + " "
@@ -438,7 +458,7 @@ enum Matcher {
                 }
             }
         }
-        return progs.allSatisfy { p in
+        return guideMostlyDifferent(channel, key, guide: guide) { p in
             let lower = p.title.lowercased()
             if namesTeam(lower) { return false }
             return p.words.contains { other.contains($0) } || looksLikeMatchup(lower)

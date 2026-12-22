@@ -75,6 +75,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.154", date: "2026-12-21", time: "21:40", title: "Feeds judged over the whole game", changes: [
+            Change(text: "A channel's guide is now compared with the whole game, not one moment. A short Knicks entry before a long NFL game no longer keeps the channel on the Knicks game, and a game running into overtime keeps its channel when the next game only starts late in the window. Finished games are judged the same way.", apps: [.mac, .tv, .ios, .android]),
+        ]),
         Release(version: "3.153", date: "2026-12-21", time: "21:10", title: "Wrong 4K feeds on a game", changes: [
             Change(text: "A game's feeds no longer include a channel whose guide has moved on to another game or sport (Sky Sports Main Event showing NFL while the Knicks play). It had stayed because of an earlier guide entry.", apps: [.mac, .tv, .ios, .android]),
         ]),

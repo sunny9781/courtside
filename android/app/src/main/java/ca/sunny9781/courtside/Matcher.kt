@@ -296,7 +296,10 @@ object Matcher {
         val eventAliases: List<List<String>>, val conflicts: Set<String>, val triggers: Set<String>,
         val from: Long, val to: Long,
         /** 3.45: the moment a channel's guide is judged at: now for a live game, its start for a later one. */
-        val checkAt: Long
+        val checkAt: Long,
+        /** 3.154: the game's expected window (start to start + its sport's usual length); a channel's guide is judged over
+         *  all of it. One millisecond long for multi-day events: judged at checkAt. */
+        val winStart: Long, val winEnd: Long
     )
 
     /** Lowercase words (letters and digits), in one pass. */
@@ -407,6 +410,8 @@ object Matcher {
         homeLoc.firstOrNull()?.let(triggers::add)
         val from: Long
         val to: Long
+        var winStart = maxOf(now, game.start ?: now)
+        var winEnd = winStart + 1
         when {
             game.league.sport == Sport.TENNIS || game.league.sport == Sport.GOLF ||
                 (game.league.sport == Sport.CRICKET && game.state == GameState.LIVE) -> {
@@ -423,12 +428,14 @@ object Matcher {
                 }
                 from = start - 20 * 60_000L
                 val end = start + length
+                winStart = start
+                winEnd = end
                 // 3.69: a live game running past its expected length (overtime, rain delay) still matches current guide entries.
                 to = if (game.state == GameState.LIVE) maxOf(end, now + 2 * 3600_000L) else end
             }
         }
         return GameKey(game, away, home, awayLoc, homeLoc, game.league.keywords, events, conflicts, triggers, from, to,
-            maxOf(now, game.start ?: now))
+            maxOf(now, game.start ?: now), winStart, winEnd)
     }
 
     fun matches(hay: List<String>, set: Set<String>, key: GameKey): Boolean {
@@ -595,20 +602,29 @@ object Matcher {
     /** 3.45: what the channel's guide shows at the game's time (now for a live game) is another sport ("NFL
      *  Football" on Sky Sports while the Heat play), so a network match doesn't count for the channel. */
     private fun guideShowsOtherSport(channel: Channel, key: GameKey, guide: Map<String, List<Programme>>): Boolean {
-        if (key.checkAt >= key.to) return false
-        val progs = (guide[channel.epgId] ?: emptyList()).overlapping(key.checkAt, key.checkAt + 1)
-        if (progs.isEmpty()) return false
         val other = otherSportWords(key)
-        return progs.all { p -> p.words.any { it in other } }
+        return guideMostlyDifferent(channel, key, guide) { p -> p.words.any { it in other } }
+    }
+
+    /** 3.154: the channel's guide, over the game's whole expected window, spends more than half of it on programmes
+     *  `isDifferent` calls another game or sport. A short entry before the game (Knicks 6:30-8:00 ahead of an NFL game
+     *  that fills 8:00-11:30) loses to the long one; a game running into overtime keeps a channel whose next game starts
+     *  late in the window. No guide, or news and filler, never counts as different. */
+    private fun guideMostlyDifferent(channel: Channel, key: GameKey, guide: Map<String, List<Programme>>,
+                                     isDifferent: (Programme) -> Boolean): Boolean {
+        val progs = (guide[channel.epgId] ?: emptyList()).overlapping(key.winStart, key.winEnd)
+        if (progs.isEmpty()) return false
+        val length = key.winEnd - key.winStart
+        if (length <= 1) return progs.all(isDifferent)
+        var different = 0L
+        for (p in progs) if (isDifferent(p)) different += maxOf(0L, minOf(p.end, key.winEnd) - maxOf(p.start, key.winStart))
+        return different > length / 2
     }
 
     /** 3.105: a 4K channel confirmed for a game is dropped when its guide, at the game's time (now for a live game),
      *  shows another sport or a different game ("Heat at Pacers" for Raptors v Celtics). Silence, generic titles and
      *  anything naming either team keep it. */
     private fun guideShowsDifferentGame(channel: Channel, key: GameKey, guide: Map<String, List<Programme>>): Boolean {
-        if (key.checkAt >= key.to) return false
-        val progs = (guide[channel.epgId] ?: emptyList()).overlapping(key.checkAt, key.checkAt + 1)
-        if (progs.isEmpty()) return false
         val other = otherSportWords(key)
         fun namesTeam(lower: String): Boolean {
             val hay = " " + lower.map { if (it.isLetterOrDigit()) it else ' ' }.joinToString("") + " "
@@ -619,7 +635,7 @@ object Matcher {
                 }
             }
         }
-        return progs.all { p ->
+        return guideMostlyDifferent(channel, key, guide) { p ->
             val lower = p.title.lowercase()
             if (namesTeam(lower)) false else p.words.any { it in other } || looksLikeMatchup(lower)
         }
