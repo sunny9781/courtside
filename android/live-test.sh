@@ -12,7 +12,7 @@ HERE=http://10.0.2.2:$PORT
 mkdir -p "$OUT"; : > "$OUT/result.txt"
 FAILS=0
 
-python3 android/live-test/server.py live-streams $PORT & SERVER=$!
+python3 android/live-test/server.py live-streams $PORT > "$OUT/server.txt" & SERVER=$!
 trap 'kill $SERVER 2>/dev/null' EXIT
 adb logcat -G 16M || true
 adb install -r android/app/build/outputs/apk/sideload/debug/app-sideload-debug.apk

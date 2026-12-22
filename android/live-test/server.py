@@ -68,13 +68,16 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self.end_headers()
             data, seconds, offsets = FILES[name]
             at = bisect.bisect(seconds, (time.time() - START) % (seconds[-1] - 60))
-            begin, base = time.time(), seconds[at]
+            begin, base, said = time.time(), seconds[at], 0
             while mine == drops and at + 1 < len(seconds):
                 if seconds[at] - base > time.time() - begin + BURST:
                     time.sleep(0.02)
                     continue
                 self.wfile.write(data[offsets[at]:offsets[at + 1]])
                 at += 1
+                if time.time() - said > 2:
+                    said = time.time()
+                    print(f"{time.strftime('%H:%M:%S')} {name} #{opened[name]}: sent {seconds[at] - base:.1f} s of video in {said - begin:.1f} s", flush=True)
         except (BrokenPipeError, ConnectionResetError, TimeoutError):
             pass
         finally:

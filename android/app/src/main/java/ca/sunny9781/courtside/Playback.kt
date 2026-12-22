@@ -137,6 +137,7 @@ object Playback {
     private var firstFrameAt = 0L
     private var fallbackUrl: String? = null
     private val freeze = FreezeWatch()
+    private var eventLog = false
     private var loggedAt = 0L   // debug builds: android/live-test.sh reads these lines
     private var liveProgress = -1L
     private var liveProgressAt = 0L
@@ -288,6 +289,11 @@ object Playback {
         currentUrl = url
         StreamStats.begin(url)
         LiveTracks.newChannel(player)
+        // The live TV check's invented channels only (android/live-test.sh), never a real address.
+        if (BuildConfig.DEBUG && Demo.testUrls.isNotEmpty() && !eventLog) {
+            eventLog = true
+            player.addAnalyticsListener(androidx.media3.exoplayer.util.EventLogger())
+        }
         open(url)
     }
 
@@ -518,7 +524,7 @@ object Playback {
         bufferedMs = player.totalBufferedDuration
         if (BuildConfig.DEBUG && now - loggedAt >= 1000) {
             loggedAt = now
-            Dbg.log("live $status at=${player.currentPosition} buffer=$bufferedMs picture=$firstFrame sound=$audio")
+            Dbg.log("live $status at=${player.currentPosition} buffer=$bufferedMs picture=$firstFrame sound=$audio got=${LiveStats.totalBytes() / 1000}")
         }
         // 2.85: a picture that stopped moving for over a second counts as a stall too, not only buffering.
         val position = player.currentPosition
