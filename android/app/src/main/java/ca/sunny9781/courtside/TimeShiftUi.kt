@@ -40,7 +40,7 @@ fun TimeShiftBar(paused: Boolean, modifier: Modifier = Modifier, hint: String? =
                 paused -> "Paused · ${behindLabel(TimeShift.behind)} behind live"
                 else -> "${behindLabel(TimeShift.behind)} behind live"
             }, size = 14.sp, weight = FontWeight.Bold, color = Color.White, modifier = Modifier.weight(1f))
-            Label("LIVE", size = 11.sp, weight = FontWeight.Bold, color = if (TimeShift.behind == 0 && !paused) Theme.live else Theme.muted)
+            Label("LIVE", size = 11.sp, weight = FontWeight.Bold, color = if (TimeShift.behind == 0 && !paused) Theme.losing else Theme.muted)
         }
         Box(Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(3.dp)).background(Color.White.copy(alpha = 0.2f))) {
             Box(Modifier.fillMaxHeight().fillMaxWidth((TimeShift.back.toFloat() / whole).coerceIn(0.01f, 1f))
