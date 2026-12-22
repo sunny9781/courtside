@@ -65,7 +65,7 @@ Shared/                    Code used by all three Apple apps:
   PlaybackController.swift VLC playback, FreezeWatch, reconnects
   Changelog.swift          What's new, one entry per release; ALSO the source of every app's version number
   ClutchBanner.swift       Clutch Alert banner (3.64); the rule is `Clutch.isClose` in Models.swift
-  ParentalPin.swift        parental PIN sheet for Settings › Hidden › Adult content (3.64; PIN in Prefs.pin, 0000)
+  ParentalPin.swift        parental PIN sheet (PIN in Prefs.pin, 0000); ChannelLock.swift: what it locks (3.157)
   ScheduleClient.swift     ESPN scores; also later days for Sports' day tabs (`games(on:for:)`, 3.64)
   Tips.swift, Prefs.swift, Palette.swift (theme colours), BroadcastSources.swift, StreamStats.swift, ...
   sorting.json, vod-world.json   data for category sorting (sorting.json must equal Android's copy)
@@ -198,7 +198,7 @@ conflict in it (a typo there once broke the Mac build).
   by channel id; M3U and VOD logs by id only; KSPlayer logging is set to panic for this reason. Never commit logins.
 - **Parity:** features are designed once and implemented on both platforms with matching names
   (`AppModel.pick`, `Multiview`, `StreamSections.byQuality`, `Categories.country`...). Shared word lists must stay in
-  step: adult words (`Adult.kt` / `AppModel.isAdult`), `sorting.json` (both copies), the grouping table, Tips per device
+  step: 18+ words (`Adult.kt` / `AppModel.isAdult`), `sorting.json` (both copies), the grouping table, Tips per device
   (`Shared/Tips.swift`, `android/.../Tips.kt`: update them when a shortcut, hold menu or gesture changes).
 - Android work usually lands first; Apple ports follow in batches. Android-only on purpose: auto-download updates,
   background-kill handling. Mac has no "full screen when you pick a channel".
@@ -207,7 +207,7 @@ conflict in it (a typo there once broke the Mac build).
 - **Premium (3.110, Android/TipoffTV only):** `Premium.kt` (master switch `LOCKS_ON`, ON since 3.145 (Play build only); feature list;
   `Premium.gate(feature)` before a paid action opens the panel instead), `PremiumPanel.kt` (the one panel),
   `Billing.kt` per flavor (Play Billing 8 in `src/play`, a do-nothing copy in `src/sideload`). Settings getters
-  (`multiview`, `grouped`, `vodGrouped`, `clutchAlert`, `statsOverlay`, `feedStats`, `backdropBrowse`, `hideAdultContent`,
+  (`multiview`, `grouped`, `vodGrouped`, `clutchAlert`, `statsOverlay`, `feedStats`, `backdropBrowse`, `pinLock`,
   favourites) already apply the locks, so new code reading them needs nothing extra. Rules in docs/DECISIONS.md.
 - **Website and Android updates (3.150):** the tipofftv.ca site lives in `website/` (static files in `website/public/`,
   `wrangler.jsonc`), deployed by Cloudflare Workers Builds (project "tipofftv", root directory `website`). Courtside
@@ -231,7 +231,7 @@ conflict in it (a typo there once broke the Mac build).
 - Apple TV: the Top Shelf target must stay `com.apple.product-type.app-extension`; the free Apple ID means no App
   Groups (prefs are shared through a Keychain access group instead).
 - Code names lag UI names: the "Sports" tab is `Tab.HOME` / `.home`, the "Live TV" tab is `Tab.EPG` / `TVTab.epg`,
-  "Group Categories" is the `vodGrouped` / auto-group pref, the "Adult content" switch writes `hideAdultContent`
+  "Group Categories" is the `vodGrouped` / auto-group pref, "Live scores" writes `hideScores`
   inverted. Don't rename code identifiers or prefs just to match labels (it breaks saved settings).
 - Scores come from ESPN's public endpoints, polled every minute only while a game is live or starts within 15 min,
   and skipped behind full screen. Channels refresh at fixed slots (3/9/15/21 h local), even while watching; the guide by need (3.63, see

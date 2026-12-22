@@ -1394,6 +1394,8 @@ private fun GamesPane(model: AppModel, targets: FocusTargets, onOpen: (String) -
     Column(Modifier.fillMaxHeight()) {
     // 3.64 (Sunny): Today and the next six days, above the scores (3.78/3.79: hidden on Live Now).
     if (model.homeSelection != HomeSelection.LiveNow) DayTabs(model)
+    else if (Premium.locked(Premium.Feature.SCORES)) Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 6.dp, bottom = 2.dp),
+        horizontalArrangement = Arrangement.End) { ScoresLock() }
     LazyColumn(Modifier.weight(1f), state = model.homeList, verticalArrangement = Arrangement.spacedBy(2.dp),
         contentPadding = PaddingValues(top = 6.dp, bottom = 6.dp + barInset(model))) {
         if (redZone != null && !rzInNfl) item(key = "rz", contentType = "redzone") {
@@ -1470,7 +1472,8 @@ fun laterNotice(model: AppModel, game: Game): String =
 @Composable
 private fun DayTabs(model: AppModel) {
     val tabs = model.dayTabs()
-    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(start = 4.dp, end = 4.dp, top = 6.dp, bottom = 2.dp),
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()).padding(start = 4.dp, end = 4.dp, top = 6.dp, bottom = 2.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
         tabs.forEachIndexed { i, name ->
             val on = model.homeDay == i
@@ -1482,6 +1485,20 @@ private fun DayTabs(model: AppModel) {
             }
         }
         if (model.homeDay > 0 && model.dayLoading) Label("Loading…", size = 11.sp, color = Theme.muted)
+    }
+    if (Premium.locked(Premium.Feature.SCORES)) Box(Modifier.padding(start = 6.dp, end = 4.dp, top = 6.dp, bottom = 2.dp)) { ScoresLock() }
+    }
+}
+
+/** 3.156 (Sunny): why the cards have no scores without Premium: a small pill at the end of the day tabs; OK opens the panel. */
+@Composable
+private fun ScoresLock() {
+    TvButton(onClick = { Premium.open(Premium.Feature.SCORES) }, shape = RoundedCornerShape(16.dp), background = Theme.card) { focused ->
+        Row(Modifier.padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Icon(Icons.Filled.Lock, null, tint = if (focused) Theme.bg else Theme.accent, modifier = Modifier.size(12.dp))
+            Label("Live scores: Premium", size = 12.sp, weight = FontWeight.SemiBold, color = if (focused) Theme.bg else Theme.soft)
+        }
     }
 }
 

@@ -209,10 +209,13 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
     fun holdCategory(id: String, name: String) {
         val key = id.removePrefix("g:")
         val fav = model.isFavoriteCategory(key)
-        prompt = HoldPrompt(name, listOf(
+        val cats = model.categoriesAt(key)
+        prompt = HoldPrompt(name, listOfNotNull(
             HoldOption(if (fav) "Remove from Favourites" else "Add to Favourites",
                 if (fav) Icons.Filled.HeartBroken else if (Premium.locked(Premium.Feature.FAVOURITES)) Icons.Filled.Lock else Icons.Filled.Favorite) { model.toggleFavoriteCategory(key) },
-            HoldOption("Hide", Icons.Filled.VisibilityOff) {
+            lockOption(model, cats.isNotEmpty() && cats.all { model.lock.locked(it) }) { model.setLocked(name, cats, it) },
+            HoldOption("Hide", if (Premium.locked(Premium.Feature.HIDE)) Icons.Filled.Lock else Icons.Filled.VisibilityOff) {
+                if (Premium.gate(Premium.Feature.HIDE)) return@HoldOption
                 if (fav) model.toggleFavoriteCategory(key)
                 model.setCategoryHidden(key, true)
                 model.notice = "$name is hidden. Settings › Hidden brings it back."
@@ -223,10 +226,12 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
         // 2.39: Watch alongside, while another stream plays.
         val alongside = if (model.canWatchAlongside && ch.id != model.pinned?.channel?.id)
             listOf(HoldOption("Watch alongside", if (Premium.locked(Premium.Feature.MULTIVIEW)) Icons.Filled.Lock else Icons.Filled.ViewColumn) { model.watchChannelAlongside(ch) }) else emptyList()
-        prompt = HoldPrompt(ch.name, alongside + listOf(
+        prompt = HoldPrompt(ch.name, alongside + listOfNotNull(
             HoldOption(if (fav) "Remove from Favourites" else "Add to Favourites",
                 if (fav) Icons.Filled.HeartBroken else if (Premium.locked(Premium.Feature.FAVOURITES)) Icons.Filled.Lock else Icons.Filled.Favorite) { keepPlace(ch); model.toggleFavoriteChannel(ch.id) },
-            HoldOption("Hide", Icons.Filled.VisibilityOff) {
+            lockOption(model, model.lock.locked(ch)) { model.setLocked(ch, it) },
+            HoldOption("Hide", if (Premium.locked(Premium.Feature.HIDE)) Icons.Filled.Lock else Icons.Filled.VisibilityOff) {
+                if (Premium.gate(Premium.Feature.HIDE)) return@HoldOption
                 keepPlace(ch)
                 if (fav) model.toggleFavoriteChannel(ch.id)
                 model.setChannelHidden(ch.id, true)
@@ -625,6 +630,11 @@ internal fun stayOn(id: Int, before: List<Int>, after: List<Int>): Int? {
 
 /** One choice in the menu that holding the select button on a row opens. */
 internal class HoldOption(val label: String, val icon: androidx.compose.ui.graphics.vector.ImageVector, val action: () -> Unit)
+
+/** 3.157: "Lock with PIN" / "Unlock" for a hold menu, while the parental PIN is switched on. `set` gets true to lock. */
+internal fun lockOption(model: AppModel, locked: Boolean, set: (Boolean) -> Unit): HoldOption? =
+    if (!model.lock.on) null
+    else HoldOption(if (locked) "Unlock" else "Lock with PIN", if (locked) Icons.Filled.LockOpen else Icons.Filled.Lock) { set(!locked) }
 
 /** What holding the select button on a row asks about: its name and the choices. */
 internal class HoldPrompt(val name: String, val options: List<HoldOption>)

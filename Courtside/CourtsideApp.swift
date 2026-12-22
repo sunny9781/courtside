@@ -11,6 +11,7 @@ struct CourtsideApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
+                .pinQuestion()
                 .environment(model)
                 .frame(minWidth: 1000, minHeight: 680)
                 .preferredColorScheme(.dark)

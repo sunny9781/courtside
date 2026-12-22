@@ -75,6 +75,18 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.157", date: "2026-12-22", time: "14:00", title: "Lock channels with a PIN", changes: [
+            Change(text: "The parental PIN now locks channels. Switch on Settings › Hidden › Parental PIN, then hold a channel or category in Live TV, Movies or TV Shows (right-click on a Mac) and choose Lock with PIN. Opening it asks for the PIN, once until you leave the app. In TipoffTV it's part of Premium.", apps: [.mac, .tv, .ios, .android]),
+            Change(text: "The switch that hid channels by their name is gone. With the PIN on, channels and categories with 18+ in the name start out locked.", apps: [.mac, .tv, .ios, .android]),
+            Change(text: "TipoffTV: the connection log is gone from Settings.", apps: [.android]),
+        ]),
+        Release(version: "3.156", date: "2026-12-22", time: "13:00", title: "Live scores switch, new Settings tabs", changes: [
+            Change(text: "Settings › Hidden: Hide scores is now Live scores (on shows them, off drops them). Your earlier choice is kept.", apps: [.mac, .tv, .ios, .android]),
+            Change(text: "Settings › Clutch Alert shows a picture of what the banner looks like while you watch.", apps: [.mac, .tv, .ios, .android]),
+            Change(text: "TipoffTV: live scores, hiding channels and categories, and Hide SD streams are now part of Premium. Anything already hidden stays hidden and can still be shown again.", apps: [.android]),
+            Change(text: "TipoffTV: Premium and About have their own tabs in Settings.", apps: [.android]),
+            Change(text: "iPhone and iPad: Settings › Clutch Alert no longer lists everything twice.", apps: [.ios]),
+        ]),
         Release(version: "3.155", date: "2026-12-22", time: "12:35", title: "Sports tab no longer gets stuck", changes: [
             Change(text: "The Sports tab no longer gets stuck on a game that has left today's schedule. It goes back to the Sports list by itself, and the message has a Back to Sports button.", apps: [.tv]),
         ]),

@@ -124,6 +124,7 @@ struct IOSMoviesView: View {
                     Text("\(cats.count)").foregroundStyle(Theme.muted)
                 }
                 .contextMenu {
+                    LockButton(locked: cats.allSatisfy { model.lock.locked($0) }) { model.setLocked(name, vod: cats, $0) }
                     Button("Hide all \(cats.count) categories", systemImage: "eye.slash", role: .destructive) {
                         vod.setHidden(cats, hide: true)
                         model.notice = "\(name) is hidden. Settings › Hidden brings its categories back."
@@ -153,6 +154,7 @@ struct IOSMoviesView: View {
                 Button("No folder") { move(cat, "", "no folder") }
                 if vod.moved[cat.key] != nil { Button("Sort automatically") { move(cat, nil, "") } }
             }
+            LockButton(locked: model.lock.locked(cat)) { model.setLocked(cat.label, vod: [cat], $0) }
             Button("Hide", systemImage: "eye.slash", role: .destructive) {
                 vod.setHidden([cat], hide: true)
                 model.notice = "\(cat.label) is hidden. Settings › Hidden brings it back."

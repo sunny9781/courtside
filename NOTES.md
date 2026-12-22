@@ -3,6 +3,31 @@
 Look things up here by searching for the feature you touch (it is long; don't read it all). Keep sections current.
 Workflow since 2026-12-19: checks run on every branch push; merge with `scripts/merge-main.sh` (see docs/DECISIONS.md).
 
+## 3.157 Parental PIN locks channels (all apps, Sunny 2026-12-22)
+- Sunny: "remove the toggle in settings and leave the parental pin as a premium toggle. Get rid of the wording adult content
+  and just explain it as a way to lock channels". `hideAdultContent` and all filtering by name are gone.
+- `ChannelLock` (ChannelLock.kt / Shared/ChannelLock.swift, `model.lock`): prefs `pinLock` (on/off), `pinLocked` (key → name),
+  `pinUnlocked`. Keys `ch:ID`, `cat:ID`, `MOVIE:ID`, `SERIES:ID`. A channel's own choice wins over its category's; with none,
+  `Adult.matches` / `AppModel.isAdult` names start out locked. Locking a category forgets its channels' own unlocks; locking a
+  folder locks each category in it. Ids are shared by all saved logins, like the Hidden list.
+- `lock.asks(...)` guards `play` and films/episodes (`VodStore.asksPin` + `isLocked`); `stepLineup` passes over locked
+  channels; multiview refuses them (`lockedTile`) and never picks them. The question is `PinQuestion` / `.pinQuestion()`, once
+  at each app's root. Entered = open until the app is left (Android `onStop`, Apple background, Mac hidden); locking anything
+  closes it again.
+- On to begin with only for someone who had chosen a PIN or (Android) had switched the old setting to hidden themselves.
+- Android debug: `--ez pin true` with `--es shot`.
+
+## 3.156 Live scores switch, more in Premium, Premium/About tabs (all apps, Sunny 2026-12-22)
+
+- `Settings.hideScores` (Android) = saved choice OR `Premium.locked(SCORES)`; the UI shows the opposite as "Live scores".
+  `ScoreGate.hidden` follows it: set in `AppModel.demoChanged()` (demo counts as Premium) and by a `snapshotFlow` that calls
+  `applyScores()` when Premium is bought or lost. `HomeChannelWorker` reads the saved Premium state first (cold process).
+- New `Premium.Feature`s: SCORES, HIDE (gate in the hold menus and in `setChannelHidden`/`setCategoryHidden`, only when
+  hiding), SD. The Sports page shows a "Live scores: Premium" pill after the day tabs (TV) or a row above the games (phone).
+- `ClutchPreview` (Clutch.kt, ClutchBanner.swift) is drawn, with made-up teams; it takes no focus.
+- Look at the locks: debug builds take `--ez free true` (demo login without Premium) and `--es section HIDDEN`;
+  `screenshots.yml` saves every Settings tab both ways in `check/`.
+
 ## 3.140 Live TV wrap root cause, Right-to-top, instant reopen (Android TV, Sunny 2026-12-19)
 - Wrap (3.134-3.137 retries never worked): `FocusTargets` (Components.kt) kept a key→FocusRequester map. A row that
   left the screen and came back was rebuilt with a new requester, but the map still returned the old one, which had no

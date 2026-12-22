@@ -10,6 +10,9 @@ import UIKit
 @MainActor
 @Observable
 final class AppModel {
+    /// 3.157: channels and categories locked with the parental PIN.
+    let lock = ChannelLock()
+
     var credentials: XtreamCredentials? {
         // 3.35: Movies & Shows follows the account that's on.
         didSet { if credentials != oldValue { VodStore.shared.setAccount(credentials) } }
@@ -310,6 +313,8 @@ final class AppModel {
         VodStore.shared.setAccount(credentials)
         // A film or episode only plays once the live stream has stopped (one connection to the provider).
         VodStore.shared.beforePlay = { [weak self] in self?.stopForFilm() }
+        VodStore.shared.asksPin = { [weak self] locked, then in self?.lock.asks(locked, then: then) ?? false }
+        VodStore.shared.isLocked = { [weak self] item, category in self?.lock.locked(item, category: category) ?? false }
         PlaybackController.shared.onChange = { [weak self] in self?.checkConnectionsSoon() }
         PlaybackController.shared.onRepeatedFreezing = { [weak self] in self?.skipFrozenStream() }
         if DemoData.isOn { loadDemo() }
@@ -821,7 +826,7 @@ final class AppModel {
         }
     }
 
-    /// Everything from the provider, before Settings filters (Hidden, adult content) are applied.
+    /// Everything from the provider, before Settings › Hidden is applied.
     private var rawCategories: [ChannelCategory] = []
     private var rawChannels: [Channel] = []
 
@@ -846,15 +851,16 @@ final class AppModel {
     /// The iPhone app's own player stops here too (it doesn't use PlaybackController.shared).
     var onStopForFilm: (() -> Void)?
 
-    /// 3.26: a category or channel whose name looks adult. Keep the words in step with Android's Adult.kt.
+    /// 3.26: a name that marks a category or channel as 18+. Since 3.157 it only decides what starts out locked once the
+    /// parental PIN is on (`ChannelLock`); nothing is hidden by it. Keep the words in step with Android's Adult.kt.
     nonisolated static func isAdult(_ name: String) -> Bool {
         // "Adult Swim" is cartoons.
         let n = name.lowercased().replacingOccurrences(of: "adult swim", with: "")
         return ["adult", "xxx", "18+", "porn", "erotic"].contains { n.contains($0) }
     }
 
-    /// Before 3.26, adult categories were put in Settings › Hidden the first time they were seen. The Adult content
-    /// switch does that job now, so those go back out of Hidden once (ones you hid yourself stay).
+    /// Before 3.26, adult categories were put in Settings › Hidden the first time they were seen. That
+    /// stopped, so those go back out of Hidden once (ones you hid yourself stay).
     private func releaseAutoHiddenAdult() {
         let d = UserDefaults.standard
         let auto = Set((d.string(forKey: Prefs.adultHandled) ?? "").split(separator: "\n").map(String.init))
@@ -884,27 +890,76 @@ final class AppModel {
         }
     }
 
-    /// Settings › Hidden › Hide adult content changed (the views write the setting through @AppStorage).
-    func adultContentChanged() {
-        Task { await applyFilters(); await rematch() }
-        VodStore.shared.hideAdultChanged()
+    // MARK: Parental PIN (3.157): see ChannelLock
+
+    /// Multiview tiles don't ask for the PIN: true (and a notice) when this channel has to be opened on its own first.
+    func lockedTile(_ channel: Channel?) -> Bool {
+        guard let channel, lock.blocks(channel) else { return false }
+        notice = "Open \(channel.name) on its own first: it asks for the parental PIN"
+        return true
+    }
+    /// Up/down and "next stream" pass over locked channels until the PIN has been entered.
+    private func stepLineup(_ item: NowPlaying) -> [Channel] {
+        item.lineup.filter { $0.id == item.channel.id || !lock.blocks($0) }
     }
 
-    /// Hides what's in Settings › Hidden, and adult content while that switch is on, everywhere (EPG, game streams). Called again when that changes.
+    /// The menu on a channel; unlocking asks for the PIN.
+    func setLocked(_ channel: Channel, _ on: Bool) {
+        setLocked(channel.name, [ChannelLock.key(channel): channel.name], on)
+    }
+    /// The live categories behind a row of the category list: one, or every one in a folder.
+    func categories(at id: String) -> [ChannelCategory] {
+        CategoryGrouping.find(id, in: categoryTree)?.categories ?? categories.filter { $0.id == id }
+    }
+    func isLocked(category id: String) -> Bool {
+        guard lock.on else { return false }
+        let cats = categories(at: id)
+        return !cats.isEmpty && cats.allSatisfy { lock.locked($0) }
+    }
+    func setLocked(category id: String, name: String, _ on: Bool) {
+        let cats = categories(at: id), ids = Set(cats.map(\.id))
+        setLocked(name, Dictionary(cats.map { (ChannelLock.key($0), $0.name) }, uniquingKeysWith: { a, _ in a }), on,
+                  also: on ? Set(rawChannels.filter { ids.contains($0.categoryID) }.map(ChannelLock.key)) : [])
+    }
+    func setLocked(_ name: String, vod cats: [VodCategory], _ on: Bool) {
+        setLocked(name, Dictionary(cats.map { ($0.key, $0.label) }, uniquingKeysWith: { a, _ in a }), on)
+    }
+    private func setLocked(_ name: String, _ items: [String: String], _ on: Bool, also: Set<String> = []) {
+        if on {
+            lock.lock(items, also: also)
+            notice = "\(name) is locked. Opening it asks for the PIN."
+        } else {
+            lock.withPin { [weak self] in
+                self?.lock.unlock(Set(items.keys))
+                self?.notice = "\(name) is unlocked"
+            }
+        }
+    }
+    /// Everything locked, for Settings › Hidden: what you locked, and the categories that start out locked.
+    var lockedList: [(key: String, name: String)] {
+        guard lock.on else { return [] }
+        var all: [String: String] = [:]
+        for c in rawCategories where lock.locked(c) { all[ChannelLock.key(c)] = c.name }
+        for c in VodStore.shared.movieCategories + VodStore.shared.seriesCategories where lock.locked(c) { all[c.key] = c.label }
+        all.merge(lock.chosen) { _, mine in mine }
+        return all.map { (key: $0.key, name: $0.value) }.sorted { NaturalOrder.less($0.name.lowercased(), $1.name.lowercased()) }
+    }
+    func unlockFromList(_ key: String, _ name: String) { setLocked(name, [key: name], false) }
+
+    /// Hides what's in Settings › Hidden everywhere (EPG, game streams). Called again when that changes.
     func applyFilters() async {
         releaseAutoHiddenAdult()
         let hiddenCats = Set(hiddenCategoryIDs)
         let hiddenChans = Set(hiddenChannelIDs)
-        let noAdult = UserDefaults.standard.bool(forKey: Prefs.hideAdultContent)
         let rawCats = rawCategories
         let rawChans = rawChannels
         // 3.129 (as on Android): all of it off the main thread (tens of thousands of channels on a big provider), so
         // opening the app or hiding something doesn't stall the screen; only the results are handed over.
         let f = await Task.detached(priority: .userInitiated) { () -> Filtered in
-            let cats = rawCats.filter { !hiddenCats.contains($0.id) && !(noAdult && Self.isAdult($0.name)) }
+            let cats = rawCats.filter { !hiddenCats.contains($0.id) }
             let kept = Set(cats.map(\.id))
             let list = rawChans.filter {
-                kept.contains($0.categoryID) && !hiddenChans.contains($0.id) && !(noAdult && Self.isAdult($0.name))
+                kept.contains($0.categoryID) && !hiddenChans.contains($0.id)
             }
             // Hidden groups ("__node:" ids) leave the tree; their categories stay wherever else they're listed.
             func prune(_ nodes: [CategoryGrouping.Node]) -> [CategoryGrouping.Node] {
@@ -1647,6 +1702,7 @@ final class AppModel {
 
     /// The lineup is what up/down flips through while watching.
     func play(_ channel: Channel, gameTitle: String? = nil, lineup: [Channel] = []) {
+        if lock.asks(lock.locked(channel), then: { [weak self] in self?.play(channel, gameTitle: gameTitle, lineup: lineup) }) { return }
         // Mac: while the player has its own window, "watch" plays it there and leaves the app alone.
         if poppedOut {
             pin(channel, gameTitle: gameTitle, lineup: lineup)
@@ -1675,16 +1731,16 @@ final class AppModel {
 
     /// Previous/next stream in the pinned player.
     func stepPinned(_ delta: Int) {
-        guard let current = pinned, current.lineup.count > 1 else { return }
-        let index = current.lineup.firstIndex(where: { $0.id == current.channel.id }) ?? 0
-        let count = current.lineup.count
-        let next = current.lineup[((index + delta) % count + count) % count]
+        guard let current = pinned, case let list = stepLineup(current), list.count > 1 else { return }
+        let index = list.firstIndex(where: { $0.id == current.channel.id }) ?? 0
+        let count = list.count
+        let next = list[((index + delta) % count + count) % count]
         remember(next.id)
         pinned = NowPlaying(channel: next, gameTitle: current.gameTitle, lineup: current.lineup)
     }
 
     func switchStream(to channel: Channel) {
-        guard let current = nowPlaying, channel.id != current.channel.id else { return }
+        guard let current = nowPlaying, channel.id != current.channel.id, !lockedTile(channel) else { return }
         remember(channel.id)
         nowPlaying = NowPlaying(channel: channel, gameTitle: current.gameTitle, lineup: current.lineup)
     }
@@ -1711,10 +1767,10 @@ final class AppModel {
     }
 
     func step(_ delta: Int) {
-        guard let current = nowPlaying, current.lineup.count > 1 else { return }
-        let index = current.lineup.firstIndex(where: { $0.id == current.channel.id }) ?? 0
-        let count = current.lineup.count
-        switchStream(to: current.lineup[((index + delta) % count + count) % count])
+        guard let current = nowPlaying, case let list = stepLineup(current), list.count > 1 else { return }
+        let index = list.firstIndex(where: { $0.id == current.channel.id }) ?? 0
+        let count = list.count
+        switchStream(to: list[((index + delta) % count + count) % count])
     }
 
     func playerTitle(_ item: NowPlaying) -> String {
