@@ -8,6 +8,8 @@ APP=com.sunnysideappsca.tipofftv
 ACTIVITY=ca.sunny9781.courtside.MainActivity
 mkdir -p "$OUT"
 
+# The emulator's own "Pixel Launcher isn't responding" stays off the pictures.
+adb shell settings put global hide_error_dialogs 1
 adb install -r android/app/build/outputs/apk/play/debug/app-play-debug.apk
 
 # Toronto time, so the guide and game times read like an evening in Canada.
@@ -59,7 +61,6 @@ for s in PLAYBACK CLUTCH HIDDEN ACCOUNT PREMIUM ABOUT; do
 done
 more free-home home 15 --ez free true
 if [ "$DEVICE" = phone ]; then   # Hidden's switches are below the sports.
-  adb shell settings put global hide_error_dialogs 1   # the emulator's own "Pixel Launcher isn't responding"
   for who in free premium; do
     [ $who = free ] && how="--ez free true" || how="--ez pin true"
     more "$who-HIDDEN" settings 9 $how --es section HIDDEN
