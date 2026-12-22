@@ -135,7 +135,7 @@ object Billing {
         c.queryProductDetailsAsync(once) { r, result ->
             if (r.responseCode == BillingResponseCode.OK) result.productDetailsList.forEach { pd ->
                 val offer = lifetimeOffer(pd)
-                if (offer != null) synchronized(details) { details[Premium.LIFETIME] = pd to offer.offerToken }
+                if (offer != null) synchronized(details) { details[Premium.LIFETIME] = pd to (if (pd.oneTimePurchaseOfferDetails != null) null else offer.offerToken) }
             }
             answered(Premium.LIFETIME, r, result, synchronized(details) { Premium.LIFETIME in details }, tries)
             publish()
@@ -143,11 +143,11 @@ object Billing {
     }
 
     /**
-     * The price of Lifetime. 3.160: Play Console now gives a one-time product "purchase options", which arrive as a list; the
-     * older single field is only filled for the option marked backwards compatible.
+     * The price of Lifetime: the single field first, bought without an offer token, which is proven against the real store
+     * (Sunny's TV, 3.157). Only when that's empty, Play's list of "purchase options" (3.160), bought with that option's token.
      */
     private fun lifetimeOffer(pd: ProductDetails): ProductDetails.OneTimePurchaseOfferDetails? =
-        pd.oneTimePurchaseOfferDetailsList?.minByOrNull { it.priceAmountMicros } ?: pd.oneTimePurchaseOfferDetails
+        pd.oneTimePurchaseOfferDetails ?: pd.oneTimePurchaseOfferDetailsList?.minByOrNull { it.priceAmountMicros }
 
     /** Monthly and yearly: the trial offer when there is one (and [Premium.USE_TRIAL]), else the plain base plan. */
     private fun addSubscription(pd: ProductDetails) {
