@@ -28,9 +28,9 @@ if [ "$DEVICE" = phone ]; then
 fi
 
 shot() {
-  local name="$1" screen="$2" wait="$3"
+  local name="$1" screen="$2" wait="$3"; shift 3
   # A fresh start each time (-S), so the screen to open is always read.
-  adb shell am start -S -W -n "$APP/$ACTIVITY" --es shot "$screen" >/dev/null
+  adb shell am start -S -W -n "$APP/$ACTIVITY" --es shot "$screen" "$@" >/dev/null
   sleep "$wait"
   adb exec-out screencap -p > "$OUT/$name.png"
   echo "$OUT/$name.png"
@@ -45,7 +45,8 @@ adb exec-out screencap -p > "$OUT/0-signin.png"
 shot 1-home home 45
 shot 2-game game 25
 shot 3-epg epg-sports 20
-shot 4-settings settings 12
+shot 4-settings settings 12 --es section ACCOUNT
+mkdir -p "$OUT/check"; adb shell am start -S -W -n "$APP/$ACTIVITY" --es shot settings >/dev/null; sleep 9; adb exec-out screencap -p > "$OUT/check/settings-first-tab.png"
 
 # For checking by eye, not for the store: every Settings tab, then what someone without Premium sees (the locks).
 mkdir -p "$OUT/check"

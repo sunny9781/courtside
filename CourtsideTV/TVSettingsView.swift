@@ -25,7 +25,7 @@ struct TVSettingsView: View {
     @AppStorage(Prefs.multiview) private var multiview = true
     @AppStorage(Prefs.multiviewSelect) private var multiviewSelect = "big"
     /// Remembered while you're on other tabs, so coming back lands on the section you were in.
-    private var section: Section { Section(rawValue: nav.settingsSection) ?? .playback }
+    private var section: Section { Section(rawValue: nav.settingsSection) ?? .sports }
     @State private var confirmSignOut = false
     /// 3.161: Clutch Alert's own list of leagues, and one sport's leagues, folded away until asked for.
     @State private var choosingClutch = false
@@ -41,18 +41,19 @@ struct TVSettingsView: View {
     @ObservedObject private var sourceCheck = SourceCheck.shared
 
     enum Section: String, CaseIterable, Identifiable {
-        /// How streams play: background player, multiview, frame rate, buffer.
-        case playback = "Playback"
-        /// 3.161 (Sunny): scores, Clutch Alert (it had this tab to itself), and the sports and leagues to show.
+        // 3.163 (Sunny): the same order on every app.
+        /// 3.161 (Sunny): scores, the sports and leagues to show, and Clutch Alert (it had this tab to itself).
         case sports = "Sports"
-        /// The parental PIN, SD streams, and hidden categories and channels, to show them again.
+        /// Saved accounts and Channels & Guide refresh.
+        case account = "Account"
+        /// How streams play: background player, multiview, frame rate, SD streams, buffer.
+        case playback = "Playback"
+        /// The parental PIN, and hidden categories and channels, to show them again.
         case hidden = "Hidden"
         /// Shortcuts that aren't obvious (hold Play/Pause, scrubbing the EPG…).
         case tips = "Tips"
         /// 3.99: tests ESPN and the official score feeds with the VPN off and on.
         case scores = "Score sources"
-        /// 3.84: Account moved after Tips; holds saved accounts and Channels & Guide refresh.
-        case account = "Account"
         case changelog = "Changelog"
 
         var id: String { rawValue }

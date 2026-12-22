@@ -39,6 +39,8 @@ Details and code pointers are in `NOTES.md`.
   kept anywhere, not just hidden: scores are dropped the moment a game list is read (ESPN's list always carries them,
   but it's still needed for start times, live/finished and matching), wiped from the saved list, and the minute-by-minute
   live checks stop (list every 5 min). Clutch Alert still fires, keeping only "close or not", and never shows the score.
+  **Game clock** (3.163, Sunny): quarter, period, inning and time left are Premium together with live scores (TipoffTV). Free shows
+  start times and a plain LIVE or Final. With Premium and Live scores switched off, the clock stays.
 - **Keep it free:** free GitHub Actions minutes (the repo stays public until Google Play puts TipoffTV live in production, then goes private; Sunny 2026-12-22), free Apple ID signing for Apple TV/iPhone, $0 Actions
   budget. The $99/yr Apple developer account is parked.
 
@@ -126,8 +128,9 @@ Details and code pointers are in `NOTES.md`.
   outline instead of a dot, and once the game is on the mini guide starts at its half hour.
 - **Game feed rows, again (3.107, Sunny):** quality (green/amber/red) is a thin bar on the left edge of the row, inside the orange now-playing outline (which stays), not an outline of its own. Chips stay on the right but are stacked 2 x 2 (up to four: quality, fps, sound, HDR) on every app, phones included (phones narrow the channel column to make room). Supersedes the 3.103 outline and "phones keep tags under the name".
 - **Quality bar outside the row (3.109, Sunny):** the 3.107 bar moved from inside the channel tile to the gutter just left of it (always reserved on game rows so they line up; the time header is shifted to match). Same colours, all apps.
-- **Settings structure (3.84, updated 3.162):** TV tabs ordered `Playback → Sports → Hidden → Tips → Account →
-  Changelog`. Removed `General` and `Movies & Shows` tabs. `Channels & Guide` (including `Refresh now`) lives under
+- **Settings structure (3.84, updated 3.163):** tabs ordered `Premium → Sports → Account → Playback → Hidden → Tips → About`
+  (Sunny, 3.163), then `Score sources → Changelog`; each app shows the ones it has, and phones and the Mac keep General and
+  Movies & Shows after Playback. On phones they read left to right. Settings first opens on the first tab. On TVs: Removed `General` and `Movies & Shows` tabs. `Channels & Guide` (including `Refresh now`) lives under
   `Account`; Version sits at the top of `Changelog` (or `Account` on TipoffTV). Movies & Shows tabs always appear when
   the provider has VOD, with in-screen `Refresh list`, `Clear Continue watching`, and press-hold per-title watch
   history reset. `Changelog` shows only the last 25 entries relevant to the current device.

@@ -7,7 +7,7 @@ import androidx.compose.runtime.setValue
 /**
  * TipoffTV Premium (3.110, Sunny 2026-12-17): the paywall, built but SWITCHED OFF.
  *
- * Free: the guide (Live TV), today's games without their scores, one login, channel playback, movies and series.
+ * Free: the guide (Live TV), today's games without their scores or game clock (3.163), one login, channel playback, movies and series.
  * Premium: tapping a game to open its feeds, multiview, several logins, the automatic country and language folders,
  * and Clutch Alert; added the same day: playback stats, the green/amber/red feed indicators, the transparent player,
  * the parental PIN, favourites and recently watched. 3.156 (Sunny 2026-12-22): also live scores,
@@ -40,7 +40,7 @@ object Premium {
     /** The paid features, each with the short reason shown beside its lock and at the top of the panel. */
     enum class Feature(val title: String, val why: String) {
         GAME_FEEDS("Game feeds", "Tap a game to see every channel showing it, matched for you. Free: find it in Live TV."),
-        SCORES("Live scores", "Scores on every game, updated each minute. Free: the games, their start times and which are live."),
+        SCORES("Live scores and game clock", "The score and the time left on every game, updated each minute. Free: the games, their start times and which are live."),
         MULTIVIEW("Multiview", "Watch up to four streams at once."),
         ACCOUNTS("Several logins", "Save more than one login and switch between them. Free: one login."),
         FOLDERS("Country and language folders", "Channels, movies and series sorted into folders for you (Country › India › Punjabi). Free: your provider's own categories, A to Z."),

@@ -22,7 +22,7 @@ struct SettingsView: View {
     @AppStorage(Prefs.multiview) private var multiview = true
     @AppStorage(Prefs.multiviewSelect) private var multiviewSelect = "big"
     /// (`-settingsTab "Sports"` at launch opens that one, for screenshots.)
-    @State private var section = SettingsSection(rawValue: UserDefaults.standard.string(forKey: "settingsTab") ?? "") ?? .account
+    @State private var section = SettingsSection(rawValue: UserDefaults.standard.string(forKey: "settingsTab") ?? "") ?? .sports
     @State private var openSport: Sport?
     /// 3.161: Clutch Alert's own list of leagues, folded away until asked for.
     @State private var choosingClutch = false
@@ -35,16 +35,16 @@ struct SettingsView: View {
     @State private var clearedProgress = false
 
     enum SettingsSection: String, CaseIterable, Identifiable {
-        // The same sections as on the TVs.
+        // The same sections as on the TVs, in the same order (3.163, Sunny); the Mac's own follow Playback.
+        /// 3.161 (Sunny): scores, the sports and leagues to show, and Clutch Alert (it had this tab to itself).
+        case sports = "Sports"
         case account = "Account"
         case playback = "Playback"
-        /// 3.161 (Sunny): scores, Clutch Alert (it had this tab to itself), and the sports and leagues to show.
-        case sports = "Sports"
         case general = "General"
-        /// The parental PIN, SD streams, and hidden categories and channels.
-        case hidden = "Hidden"
         /// 3.35: the Movies and TV Shows tabs, Continue watching, the saved lists.
         case movies = "Movies & Shows"
+        /// The parental PIN, and hidden categories and channels.
+        case hidden = "Hidden"
         /// Shortcuts that aren't obvious (right-click menus, keys, scrubbing the EPG…).
         case tips = "Tips"
         /// 3.99: tests ESPN and the official score feeds with the VPN off and on.

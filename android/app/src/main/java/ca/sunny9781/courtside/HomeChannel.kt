@@ -102,7 +102,7 @@ object HomeChannel {
         val time = g.start?.let { DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(it)) } ?: g.statusText
         val state = when (g.state) {
             GameState.UPCOMING -> time
-            GameState.LIVE -> "LIVE" + g.statusText.takeIf { it.isNotEmpty() }?.let { " · $it" }.orEmpty()
+            GameState.LIVE -> g.liveText
             GameState.FINISHED -> "Final"
         }
         val score = if (scores && g.state != GameState.UPCOMING) "${name(first)} ${first.score} · ${name(second)} ${second.score} · " else ""
@@ -218,7 +218,7 @@ class HomeChannelWorker(context: Context, params: WorkerParameters) : CoroutineW
         if (Demo.on(creds)) return Result.success()
         Premium.loadSaved(context)   // before Settings answers: live scores are Premium (3.156)
         val settings = Settings(context)
-        ScoreGate.hidden = settings.hideScores   // a cold background process: Hide scores applies as the games are read
+        ScoreGate.set(settings)   // a cold background process: Hide scores applies as the games are read
         val leagues = League.all.filter {
             it.path.isNotEmpty() && !it.isEvent && it.id != "cricket" &&
                 it.sport !in settings.hiddenSportSet && it.id !in settings.hiddenLeagueSet

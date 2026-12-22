@@ -652,10 +652,17 @@ fun TouchChip(selected: Boolean, modifier: Modifier = Modifier, onLongClick: (()
  * fit; centred when it does. Give it the chips right to left.
  */
 @Composable
-fun TrailingRow(content: @Composable RowScope.() -> Unit) {
+fun TrailingRow(content: @Composable RowScope.() -> Unit) = ChipRow(fromRight = true, content)
+
+/** The same, starting from the left edge: chips read left to right (Settings' tabs, 3.163). */
+@Composable
+fun LeadingRow(content: @Composable RowScope.() -> Unit) = ChipRow(fromRight = false, content)
+
+@Composable
+private fun ChipRow(fromRight: Boolean, content: @Composable RowScope.() -> Unit) {
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val width = maxWidth
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState(), reverseScrolling = true)) {
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState(), reverseScrolling = fromRight)) {
             Row(Modifier.widthIn(min = width).padding(horizontal = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
                 verticalAlignment = Alignment.CenterVertically) {
