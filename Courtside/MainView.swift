@@ -104,6 +104,14 @@ struct ShellView: View {
             await model.refresh()
         }
         .onGeometryChange(for: CGSize.self) { $0.size } action: { windowSize = $0 }
+        // 3.152: the Mac going to sleep (lid closed) stops the stream, so it doesn't hold a connection meanwhile.
+        .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.willSleepNotification)) { _ in
+            multiview.end(model: model)
+            model.nowPlaying = nil
+            model.pinned = nil
+            PlaybackController.shared.stop()
+            vodPlayer.pauseAndSave()
+        }
         .onChange(of: route) { filter = "" }
         .onChange(of: openGameID) { filter = "" }
         // 3.121: Back from a stream you swapped to through a Clutch Alert opens that game's feed screen.

@@ -50,11 +50,16 @@ class PhoneSetupServer(private val onLogin: suspend (Credentials) -> String?) {
         val s = runCatching { ServerSocket().apply { reuseAddress = true; bind(InetSocketAddress(PORT)) } }
             .recoverCatching { ServerSocket(0) }.getOrNull() ?: return false
         socket = s
+        // 3.152: at most 8 requests at a time (a page needs one or two), so nothing on the Wi-Fi can swamp the TV.
+        val pool = java.util.concurrent.ThreadPoolExecutor(0, 8, 10, java.util.concurrent.TimeUnit.SECONDS,
+            java.util.concurrent.SynchronousQueue()) { r -> Thread(r, "phone-setup-page").apply { isDaemon = true } }
         thread(name = "phone-setup", isDaemon = true) {
             while (!s.isClosed) {
                 val client = runCatching { s.accept() }.getOrNull() ?: break
-                thread(isDaemon = true) { runCatching { handle(client) }; runCatching { client.close() } }
+                runCatching { pool.execute { runCatching { handle(client) }; runCatching { client.close() } } }
+                    .onFailure { runCatching { client.close() } }
             }
+            pool.shutdown()
         }
         ConnLog.add("Phone setup page on")
         return true
@@ -70,7 +75,9 @@ class PhoneSetupServer(private val onLogin: suspend (Credentials) -> String?) {
         val input = BufferedInputStream(client.getInputStream())
         val requestLine = readLine(input) ?: return
         var length = 0
+        var headers = 0
         while (true) {
+            if (++headers > 100) return
             val h = readLine(input) ?: break
             if (h.isEmpty()) break
             if (h.lowercase().startsWith("content-length:")) length = h.substringAfter(':').trim().toIntOrNull() ?: 0
@@ -242,7 +249,7 @@ class PhoneSetupServer(private val onLogin: suspend (Credentials) -> String?) {
 
     companion object {
         const val PORT = 8642
-        private fun newPin() = (1000..9999).random().toString()
+        private fun newPin() = (1000 + java.security.SecureRandom().nextInt(9000)).toString()
 
         /** The TV's address on the home network (Wi-Fi or Ethernet), or null when it isn't on one. */
         fun localAddress(): String? = runCatching {

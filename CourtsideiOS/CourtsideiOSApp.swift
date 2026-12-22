@@ -136,7 +136,10 @@ struct IOSShell: View {
                 multiview.end(model: model)
                 // Leaving the app stops the sound unless it went into Picture in Picture (which starts on its own
                 // as you swipe up). Checked a moment later so Picture in Picture has time to start.
+                let app = UIApplication.shared
+                let time = app.beginBackgroundTask()   // so iOS doesn't freeze the app before the stream is closed
                 Task {
+                    defer { app.endBackgroundTask(time) }
                     try? await Task.sleep(for: .seconds(1.5))
                     if scenePhase == .background, !playback.av.pipActive, !playback.av.pipStarting, !CastManager.shared.isCasting { stopEverything() }
                 }
@@ -198,9 +201,11 @@ struct IOSShell: View {
     private var showsVod: Bool { vod.available && vodTab }
 
     private func stopEverything() {
-        playback.stop()
+        // 3.152: closing full screen hands its stream to the player at the top, so that goes last; before, locking the
+        // phone in full screen opened the stream again there.
+        model.nowPlaying = nil
         model.pinned = nil
-        model.closePlayer()
+        playback.stop()
     }
 
     private var tabs: some View {

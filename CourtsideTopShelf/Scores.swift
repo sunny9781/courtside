@@ -152,11 +152,14 @@ enum Scores {
     }
 
     /// Bounded batches (max 6 concurrent) so VPNs don't rate-limit a 23-request burst.
+    /// 3.152: no new requests after 15 s (favourites are asked first), so a slow network shows the games it has instead
+    /// of tvOS giving up on the whole row.
     static func fetch(_ leagues: [League]) async -> [ShelfGame] {
-        await withTaskGroup(of: [ShelfGame].self) { group in
+        let deadline = Date().addingTimeInterval(15)
+        return await withTaskGroup(of: [ShelfGame].self) { group in
             var next = 0
             func enqueue() {
-                guard next < leagues.count else { return }
+                guard next < leagues.count, Date() < deadline else { return }
                 let league = leagues[next]; next += 1
                 group.addTask { await fetch(league) }
             }

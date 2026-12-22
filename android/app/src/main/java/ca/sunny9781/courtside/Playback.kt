@@ -157,6 +157,10 @@ object Playback {
         // 2.83: the main player's downloads are counted for the on-screen stats (LiveStats); multiview's tile isn't.
         countedHttp = httpFactory().setTransferListener(LiveStats.listener)
         player = ExoPlayer.Builder(context, FreshDecoderRenderers(context)).setLoadControl(load).build().apply {
+            // 3.152: phones: the stream pauses for a call and when another app starts playing, like films do. TVs don't
+            // (nothing there should be able to pause a game).
+            if (!Device.tv) setAudioAttributes(androidx.media3.common.AudioAttributes.Builder().setUsage(C.USAGE_MEDIA)
+                .setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(), true)
             // 3.52: the player never asks the TV for a refresh rate itself; MainActivity.matchRefreshRate does it (in
             // full screen, as a channel starts, 59.94 and 60 counting as the same). The player's own request (on in
             // full screen until 3.52) went from e.g. 59.94 back to nothing on leaving full screen, and the TV went
@@ -387,6 +391,7 @@ object Playback {
     fun viewChanged() {
         if (!::player.isInitialized || currentUrl == null || !firstFrame) return
         android.os.Handler(android.os.Looper.getMainLooper()).post {
+            if (currentUrl == null || pendingOpen != null) return@post   // stopped or switched meanwhile (3.152)
             firstFrame = false
             openedAt = System.currentTimeMillis()
             player.stop()

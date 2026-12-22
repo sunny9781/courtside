@@ -13,7 +13,9 @@ final class ConnLog: ObservableObject {
         return f
     }()
 
-    static func add(_ text: String) {
+    static func add(_ message: String) {
+        // 3.152: whatever a message carries, an address (it can hold the login) never gets in.
+        let text = message.replacingOccurrences(of: "(?i)https?://\\S+", with: "(address hidden)", options: .regularExpression)
         let now = Date()
         // 3.67: format on the main queue so DateFormatter is never touched concurrently from background threads.
         DispatchQueue.main.async {

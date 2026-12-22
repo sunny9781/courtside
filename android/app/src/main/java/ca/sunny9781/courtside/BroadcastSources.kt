@@ -117,10 +117,11 @@ object BroadcastSources {
     }
 
     /**
-     * The whole season's schedule is several MB, too much to keep parsed on a 2 GB TV: it's streamed straight to a file
-     * and read with JsonReader (3.68), skipping every day except today's so we never build a 50+ MB DOM tree.
+     * The season's schedule file, downloaded again when it's over 12 hours old (an old copy is better than none).
+     * 3.152: one download at a time, and shared by both readers (two at once wrote over each other's file).
      */
-    private fun nbaSchedule(context: Context, games: List<Game>): Any? {
+    @Synchronized
+    private fun nbaFile(context: Context): File? {
         val file = File(context.cacheDir, "nba-schedule.json")
         val fresh = file.exists() && System.currentTimeMillis() - file.lastModified() < 12 * 3600_000L
         if (!fresh) runCatching {
@@ -136,7 +137,15 @@ object BroadcastSources {
                 }
             } finally { conn.disconnect() }
         }
-        if (!file.exists()) return null
+        return file.takeIf { it.exists() }
+    }
+
+    /**
+     * The whole season's schedule is several MB, too much to keep parsed on a 2 GB TV: it's streamed straight to a file
+     * and read with JsonReader (3.68), skipping every day except today's so we never build a 50+ MB DOM tree.
+     */
+    private fun nbaSchedule(context: Context, games: List<Game>): Any? {
+        val file = nbaFile(context) ?: return null
         val days = games.mapNotNull { it.start }.flatMap { listOf(it - 12 * 3600_000L, it, it + 12 * 3600_000L) }
             .map { dayFormat("MM/dd/yyyy", "UTC").format(java.util.Date(it)) }.toSet()
         if (days.isEmpty()) return null
@@ -404,23 +413,7 @@ object BroadcastSources {
         }
 
         val target = slashDay(day) ?: return emptyList()
-        val file = File(context.cacheDir, "nba-schedule.json")
-        if (!file.exists()) {
-            runCatching {
-                val conn = (URL("https://cdn.nba.com/static/json/staticData/scheduleLeagueV2.json").openConnection() as HttpURLConnection).apply {
-                    connectTimeout = 10_000; readTimeout = 20_000
-                    setRequestProperty("User-Agent", "Mozilla/5.0")
-                }
-                try {
-                    if (conn.responseCode in 200..299) {
-                        val tmp = File(context.cacheDir, "nba-schedule.json.tmp")
-                        conn.inputStream.use { inp -> tmp.outputStream().use { out -> inp.copyTo(out) } }
-                        tmp.renameTo(file)
-                    }
-                } finally { conn.disconnect() }
-            }
-        }
-        if (!file.exists()) return emptyList()
+        val file = nbaFile(context) ?: return emptyList()
         val matchedGames = runCatching {
             val kept = JSONArray()
             JsonReader(file.bufferedReader()).use { r ->
@@ -433,7 +426,10 @@ object BroadcastSources {
                         if (r.nextName() != "gameDates") { r.skipValue(); continue }
                         r.beginArray()
                         while (r.hasNext()) {
-                            readMatchingDate(r, setOf(target))?.let { kept.put(it) }
+                            // 3.152: the day's games, not the day itself (which has no gameId, so nothing was ever found).
+                            readMatchingDate(r, setOf(target))?.optJSONArray("games")?.let { a ->
+                                for (i in 0 until a.length()) kept.put(a.get(i))
+                            }
                         }
                         r.endArray()
                     }

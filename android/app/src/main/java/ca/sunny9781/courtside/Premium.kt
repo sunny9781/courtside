@@ -64,6 +64,11 @@ object Premium {
     /** Owns Premium on Google Play (a live subscription or the lifetime purchase). Set by `Billing`. */
     var owned by mutableStateOf(false)
 
+    /** 3.152: what Google Play said last time, read as the app opens (before anything asks what's locked). */
+    fun loadSaved(context: android.content.Context) {
+        if (enforcing && !owned) owned = context.getSharedPreferences("courtside", android.content.Context.MODE_PRIVATE).getBoolean("premiumOwned", false)
+    }
+
     /** The Premium panel: open, and the feature that opened it (null = opened from Settings). */
     var panelOpen by mutableStateOf(false)
         private set

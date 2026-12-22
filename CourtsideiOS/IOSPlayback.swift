@@ -437,6 +437,9 @@ final class IOSPlayback: ObservableObject {
             self.vlcOnly.insert(channel.id)
             UserDefaults.standard.set(Array(self.vlcOnly), forKey: "vlcOnlyChannels")
             self.av.stop()
+            // 3.152: the provider needs a moment to see the first connection gone (as when switching channels).
+            try? await Task.sleep(for: .milliseconds(400))
+            guard !Task.isCancelled, self.channelID == channel.id else { return }
             self.startVLC(channel, model: model, bufferMs: bufferMs)
         }
     }

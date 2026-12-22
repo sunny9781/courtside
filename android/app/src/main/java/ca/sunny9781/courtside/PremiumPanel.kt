@@ -83,9 +83,10 @@ fun PremiumPanel() {
             Billing.message?.let { Label(it, size = 12.sp, color = Theme.losing, maxLines = 3) }
             if (!Billing.available || Billing.plans.isEmpty()) Label(
                 if (!Billing.available) "Purchases are made in the Google Play version, TipoffTV."
-                else "Loading prices from Google Play…", size = 11.sp, color = Theme.muted, maxLines = 2)
+                else if (Billing.message == null) "Loading prices from Google Play…"
+                else "Prices above are in US dollars. Google Play shows yours once it can be reached.", size = 11.sp, color = Theme.muted, maxLines = 2)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (!owned) PanelButton("Restore purchases", null, enabled = Billing.available, modifier = Modifier.weight(1f)) { Billing.restore() }
+                if (!owned) PanelButton("Restore purchases", null, enabled = Billing.available, modifier = Modifier.weight(1f)) { Billing.restore(asked = true) }
                 PanelButton("Manage or cancel", null, enabled = true,
                     modifier = Modifier.weight(1f).then(if (owned) Modifier.focusRequester(first) else Modifier)) {
                     runCatching {

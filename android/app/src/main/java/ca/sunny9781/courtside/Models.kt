@@ -275,12 +275,13 @@ data class StreamMatch(
             return PpvWord.containsMatchIn(text) || text.contains("pay per view") || text.contains("pay-per-view")
         }
 
-    /** 4K only when the channel's own name says so ("4K", "UHD"). */
+    /** 4K only when the channel's own name says so ("4K", "UHD", "2160p", "ᵁᴴᴰ"). */
     val is4K: Boolean
         get() {
             val upper = channel.name.uppercase()
             val words = upper.split(NonWord).toSet()
-            return "4K" in words || "UHD" in words || upper.contains("4K")
+            return "4K" in words || "UHD" in words || upper.contains("4K") || upper.contains("2160P") ||
+                channel.name.contains("ᵁᴴᴰ") || channel.name.contains("ᵘʰᵈ") || channel.name.contains("⁴ᴷ") || channel.name.contains("⁴ᵏ")
         }
 }
 

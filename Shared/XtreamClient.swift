@@ -352,6 +352,9 @@ final class XMLTVParser: NSObject, XMLParserDelegate {
     private func date(_ text: String?) -> Date? {
         guard let text else { return nil }
         if let d = withZone.date(from: text) { return d }
+        // 3.152: some guides leave out the space ("20261221190000-0500"); read as UTC those were hours off.
+        let zone = text.dropFirst(14)
+        if zone.first == "+" || zone.first == "-", let d = withZone.date(from: "\(text.prefix(14)) \(zone)") { return d }
         return plain.date(from: String(text.prefix(14)))
     }
 
@@ -430,7 +433,9 @@ enum M3U {
         return parse(text)
     }
 
-    static func parse(_ text: String) -> Playlist {
+    static func parse(_ whole: String) -> Playlist {
+        // 3.152: an invisible mark some files start with (BOM) hid the first line, and with it the guide's address.
+        let text = whole.hasPrefix("\u{FEFF}") ? String(whole.dropFirst()) : whole
         var categories: [ChannelCategory] = []
         var categorySeen = Set<String>()
         var channels: [Channel] = []

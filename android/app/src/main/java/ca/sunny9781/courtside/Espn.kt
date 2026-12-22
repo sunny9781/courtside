@@ -201,7 +201,8 @@ object Espn {
         val day = on ?: SimpleDateFormat("yyyyMMdd", Locale.US).apply { timeZone = TimeZone.getTimeZone("America/New_York") }
             .format(Date(now - 5 * 3600_000L))
         val root = JSONObject(fetch("https://site.api.espn.com/apis/site/v2/sports/${league.path}/scoreboard?dates=$day${collegeGroups(league.id)}"))
-        val events = root.optJSONArray("events") ?: JSONArray()
+        // 3.152: an answer without a games list is an error page, not "no games" (the Apple apps already treat it so).
+        val events = root.optJSONArray("events") ?: throw java.io.IOException("no events")
         val logos = root.optJSONArray("leagues")?.optJSONObject(0)?.optJSONArray("logos")
         var logo: String? = null
         if (logos != null) {

@@ -17,7 +17,8 @@ object Billing {
     fun start(context: Context) {}
     @Suppress("UNUSED_PARAMETER")
     fun buy(activity: Activity, plan: Premium.Plan) {}
-    fun restore() {}
+    @Suppress("UNUSED_PARAMETER")
+    fun restore(asked: Boolean = false) {}
     @Suppress("UNUSED_PARAMETER")
     fun manageUrl(packageName: String): String = "https://play.google.com/store/account/subscriptions"
 }

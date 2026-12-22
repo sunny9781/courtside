@@ -43,6 +43,9 @@ final class VodPlayerController: ObservableObject {
     private var lastSaved = Date.distantPast
     private var reopened = false
     private var started = false
+    /// 3.152: paused with its connection closed (the app is in the background, or the Mac asleep). Play opens it again
+    /// at the same spot.
+    private var released = false
     /// A seek asked for before the film reported its length.
     private var pendingSeek: Int?
 
@@ -145,6 +148,7 @@ final class VodPlayerController: ObservableObject {
         resolution = ""
         audioTracks = []; subtitleTracks = []
         openedAt = Date()
+        released = false
         #if os(iOS) && canImport(VLCKitSPM)
         usingAV = !forceVLC && Self.avPlays(u)
         avView.isHidden = !usingAV
@@ -309,6 +313,9 @@ final class VodPlayerController: ObservableObject {
     func togglePause() {
         #if os(iOS) && canImport(VLCKitSPM)
         if castingTo != nil { CastManager.shared.filmTogglePause(); return }
+        #endif
+        if released, let url { start(url, at: position); return }
+        #if os(iOS) && canImport(VLCKitSPM)
         if usingAV {
             if av.timeControlStatus == .paused { av.play() } else { av.pause(); save() }
             return
@@ -344,6 +351,7 @@ final class VodPlayerController: ObservableObject {
         #if os(iOS) && canImport(VLCKitSPM)
         if castingTo != nil { position = target; CastManager.shared.filmSeek(to: target); return }
         #endif
+        if released { position = target; return }
         guard started else { pendingSeek = target; return }
         position = target
         #if os(iOS) && canImport(VLCKitSPM)
@@ -403,7 +411,22 @@ final class VodPlayerController: ObservableObject {
         VodStore.shared.playing = nil
     }
 
+    /// 3.152: pauses, saves your place and closes the connection, so a film left paused on a sleeping Apple TV, phone or
+    /// Mac doesn't use up the account's stream. Play carries on from the same spot.
+    func release() {
+        guard play != nil, !released, failed == nil else { return }
+        #if os(iOS) && canImport(VLCKitSPM)
+        if castingTo != nil { save(); return }
+        #endif
+        if let s = pendingSeek { position = s; pendingSeek = nil }
+        if started { save() }
+        stopPlayer()
+        buffering = false
+        released = true
+    }
+
     private func stopPlayer() {
+        released = false
         timer?.invalidate()
         timer = nil
         #if os(iOS) && canImport(VLCKitSPM)
@@ -421,7 +444,7 @@ final class VodPlayerController: ObservableObject {
         playing = false
     }
 
-    /// The app went to the background: pause and save (Android's onStop).
+    /// The app went to the background: pause, save and close the connection (`release`).
     func pauseAndSave() {
         guard play != nil else { return }
         #if os(iOS) && canImport(VLCKitSPM)
@@ -431,12 +454,12 @@ final class VodPlayerController: ObservableObject {
             save()
             Task { @MainActor in
                 try? await Task.sleep(for: .seconds(1.5))
-                if !self.pipActive && !self.pipStarting && UIApplication.shared.applicationState == .background { self.pause() }
+                if !self.pipActive && !self.pipStarting && UIApplication.shared.applicationState == .background { self.release() }
             }
             return
         }
         #endif
-        pause()
+        release()
     }
 
     /// Chips under the title: resolution and the sound, when known.

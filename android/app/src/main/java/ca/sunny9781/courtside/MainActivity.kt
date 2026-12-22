@@ -63,6 +63,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // 3.152: before the model is made (below), so someone who owns Premium never starts locked.
+        Premium.loadSaved(this)
         if (BuildConfig.DEBUG) Demo.many = getSharedPreferences("courtside", MODE_PRIVATE).getBoolean("demoMany", false)
         shot(intent)
         Device.detect(this)

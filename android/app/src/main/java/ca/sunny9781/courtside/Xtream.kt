@@ -293,7 +293,9 @@ class XtreamClient(private val creds: Credentials) {
         private fun date(text: String?): Long? {
             if (text == null || text.length < 14) return null
             if (text.length > 14 && (text[14] == ' ' || text[14] == '+' || text[14] == '-')) {
-                try { withZone.get()?.parse(text)?.time?.let { return it } } catch (_: Exception) {}
+                // 3.152: some guides leave out the space ("20261221190000-0500"); read as UTC those were hours off.
+                val spaced = if (text[14] == ' ') text else text.take(14) + " " + text.drop(14)
+                try { withZone.get()?.parse(spaced)?.time?.let { return it } } catch (_: Exception) {}
             }
             return try { plain.get()?.parse(text.take(14))?.time } catch (_: Exception) { null }
         }
