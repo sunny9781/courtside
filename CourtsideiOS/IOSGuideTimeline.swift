@@ -219,9 +219,9 @@ private struct IOSGuideStrip: View, Equatable {
         let past = timing == .live ? min(max(x(now) - from, 0), width) : 0
         return ZStack(alignment: .leading) {
             GuideColour.shaded(colour, timing)
-            Rectangle().fill(Color.black.opacity(0.22)).frame(width: past)
-            Rectangle().fill(Theme.accent).frame(width: past, height: 3)   // 3.124: how far the live show has got
-                .frame(maxHeight: .infinity, alignment: .bottom)
+            if timing == .live {   // 3.151 (Sunny): just a thin line where "now" is
+                Rectangle().fill(Theme.accent).frame(width: 2).frame(maxHeight: .infinity).offset(x: max(past - 1, 0))
+            }
             VStack(alignment: .leading, spacing: 1) {
                 Text(p.title.isEmpty ? "Untitled" : p.title)
                     .font(.caption.weight(timing == .live ? .bold : .medium))

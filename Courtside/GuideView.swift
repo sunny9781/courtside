@@ -1052,11 +1052,10 @@ struct ProgrammeBlock: View {
         .background(
             ZStack(alignment: .leading) {
                 GuideColour.shaded(colour, timing).brightness(hovering ? 0.08 : 0)
-                // The part of the live show that's already been on is darker.
-                if isNow { Rectangle().fill(Color.black.opacity(0.22)).frame(width: past) }
+                // 3.151 (Sunny): just a thin line where "now" is, no shading or bar.
                 if isNow {
-                    Rectangle().fill(Theme.accent).frame(width: past, height: 3)
-                        .frame(maxHeight: .infinity, alignment: .bottom)
+                    Rectangle().fill(Theme.accent).frame(width: 2)
+                        .frame(maxHeight: .infinity).offset(x: max(past - 1, 0))
                 }
             }
             .clipShape(RoundedRectangle(cornerRadius: 8))

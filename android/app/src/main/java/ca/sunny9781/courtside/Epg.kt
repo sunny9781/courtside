@@ -1194,14 +1194,9 @@ internal fun GuideRow(model: AppModel, channel: Channel, playing: Boolean, start
                     }
                     Box(Modifier.offset(x = ((s - start) * perMs).dp).width(width.dp).fillMaxHeight().clip(shape)
                         .background(fill).then(edge)) {
-                        // The part of the live show that's already been on is a shade darker.
+                        // 3.151 (Sunny): just a thin line where "now" is, no shading or bar.
                         if (isNow)
-                            Box(Modifier.width(elapsed.dp).fillMaxHeight()
-                                .background(androidx.compose.ui.graphics.Color.Black.copy(alpha = if (lit) 0.07f else 0.22f)))
-                        // 3.124 (Sunny): how far the live show has got, as a bar along its bottom; the now line is drawn
-                        // behind the programmes, so it no longer cuts through a title.
-                        if (isNow)
-                            Box(Modifier.align(Alignment.BottomStart).width(elapsed.dp).height(3.dp).background(Theme.accent))
+                            Box(Modifier.offset(x = (elapsed - 1f).coerceAtLeast(0f).dp).width(2.dp).fillMaxHeight().background(Theme.accent))
                         Column(Modifier.fillMaxHeight().padding(horizontal = 6.dp), verticalArrangement = Arrangement.Center) {
                             Label(if (ringed) "${clockTime(p.start)} – ${clockTime(p.end)}   ${if (p.start <= now && p.end > now) Guide.left(p.end - now) else if (ended) "ended" else Guide.until(p.start - now)}"
                                   else if (other) "${clockTime(p.start)} · not this game" else clockTime(p.start),

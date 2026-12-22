@@ -75,6 +75,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.151", date: "2026-12-21", time: "01:10", title: "Cleaner guide: a simple now line", changes: [
+            Change(text: "The guide no longer shades the part of a live show that has passed or draws a bar along its bottom. A thin line now marks where the current time is.", apps: [.mac, .tv, .ios, .android]),
+        ]),
         Release(version: "3.150", date: "2026-12-21", time: "00:40", title: "NFL RedZone moved, smaller app data", changes: [
             Change(text: "NFL RedZone now sits at the top of the NFL games on Sports and Live Now, not above every league.", apps: [.mac, .tv, .ios, .android]),
             Change(text: "Android: uses less storage. Logos are capped at 30 MB, downloaded updates that are already installed are deleted, and the saved guide no longer keeps programmes that have ended.", apps: [.android]),
