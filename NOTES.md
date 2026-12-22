@@ -3,11 +3,13 @@
 Look things up here by searching for the feature you touch (it is long; don't read it all). Keep sections current.
 Workflow since 2026-12-19: checks run on every branch push; merge with `scripts/merge-main.sh` (see docs/DECISIONS.md).
 
-## 3.163 Game clock locked with live scores (Android, Sunny 2026-12-22)
+## 3.163 Game clock locked with live scores, Settings tab order (all apps, Sunny 2026-12-22)
 - `ScoreGate.noClock` = live scores locked. `Game.withoutClock` empties a live game's `statusText` and turns a finished one's into "Final" ("FT",
   "Final/OT"…; Postponed, Canceled and the like stay) where scores are dropped, so cards, game screens, player, multiview and the TV
   home row all follow. Show a live game with `Game.liveText`, never "LIVE · " + statusText. `AppModel.applyScores` handles Premium coming or going.
 - Live scores switched off by someone with Premium: the clock stays, as before (not decided by Sunny).
+- Settings tabs, all apps: the order of the `Section` enums (see docs/DECISIONS.md). Phones and iPhones read left to right (`LeadingRow`), no longer
+  from the thumb's side. `AppModel.settingsSection` starts on Premium (Sports without the paywall).
 
 ## 3.162 Premium pictures, Settings order (all apps, Sunny 2026-12-22)
 - Settings › Premium (Android, TipoffTV) shows a picture for each `Premium.Feature`, with and without Premium. `PremiumPictures.kt` holds the

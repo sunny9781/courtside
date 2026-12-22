@@ -35,12 +35,12 @@ struct IOSSettingsView: View {
     @State private var choosingClutch = false
     /// The section showing; the bar at the bottom switches it (like Home's sports), so nothing needs long scrolling.
     /// (`-settingsTab "Sports"` at launch opens that one, for screenshots.)
-    @State private var section = SettingsSection(rawValue: UserDefaults.standard.string(forKey: "settingsTab") ?? "") ?? .account
+    @State private var section = SettingsSection(rawValue: UserDefaults.standard.string(forKey: "settingsTab") ?? "") ?? .sports
     @State private var barWidth: CGFloat = 390
 
     enum SettingsSection: String, CaseIterable, Identifiable {
-        // The same sections as on the TVs.
-        case account = "Account", playback = "Playback", sports = "Sports", general = "General", hidden = "Hidden", tips = "Tips", scores = "Score sources", changelog = "Changelog"
+        // The same sections as on the TVs, in the same order (3.163, Sunny); General follows Playback.
+        case sports = "Sports", account = "Account", playback = "Playback", general = "General", hidden = "Hidden", tips = "Tips", scores = "Score sources", changelog = "Changelog"
         var id: String { rawValue }
         var symbol: String {
             switch self {
@@ -374,11 +374,11 @@ struct IOSSettingsView: View {
         }
     }
 
-    /// The sections as chips along the bottom, centred (they scroll from the right edge if they ever overflow).
+    /// The sections as chips along the bottom, centred (they scroll from the left if they ever overflow; 3.163: left to right).
     private var sectionBar: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                ForEach(SettingsSection.allCases.reversed()) { item in
+                ForEach(SettingsSection.allCases) { item in
                     IOSChip(selected: section == item, action: { section = item }) {
                         HStack(spacing: 6) {
                             // A fixed-size box keeps every icon centred, whatever its shape.
@@ -393,7 +393,7 @@ struct IOSSettingsView: View {
             .padding(.horizontal)
             .frame(minWidth: barWidth, alignment: .center)
         }
-        .defaultScrollAnchor(.trailing)
+        .defaultScrollAnchor(.leading)
         .padding(.vertical, 8)
         .background(.ultraThinMaterial)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { barWidth = $0 }

@@ -88,7 +88,7 @@ final class TVNav: ObservableObject {
     var leaguesFocused = false
     @Published var sportRequest = 0
     /// Each tab remembers where you were: the Settings section and the EPG groups you'd opened.
-    @Published var settingsSection = "Playback"
+    @Published var settingsSection = "Sports"   // the first tab (3.163)
     @Published var guidePath: [String] = []
     /// The EPG timeline is scrubbed later than now (2.91): left steps back in time instead of leaving the guide, so
     /// the rail, the corner player and the category list can't take focus meanwhile. Set only when it turns on or

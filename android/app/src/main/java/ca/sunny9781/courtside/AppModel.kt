@@ -284,7 +284,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     /** Focus is in a screen's left panel (sports, EPG categories, settings sections, game categories). */
     var sideFocused by mutableStateOf(false)
     /** Settings' section, kept while you visit other tabs (coming back lands where you were). */
-    var settingsSection by mutableStateOf("PLAYBACK")
+    var settingsSection by mutableStateOf(if (Premium.enforcing) "PREMIUM" else "SPORTS")   // 3.163: the first tab
     /**
      * Back moves focus up one level: "side" (from a page to its left panel, onto the selected item) or "tabs" (from a
      * left panel to the tab you're on). Each screen listens and moves focus itself.

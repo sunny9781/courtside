@@ -33,21 +33,22 @@ import java.text.DateFormat
 import java.util.Date
 
 private enum class Section(val title: String, val icon: ImageVector) {
+    // 3.163 (Sunny): Premium, Sports, Account, Playback, Hidden, Tips, About; what only Courtside has comes last.
+    /** 3.156 (Sunny): Premium and About on their own (they were panels at the bottom of Account). TipoffTV only. */
+    PREMIUM("Premium", Icons.Filled.WorkspacePremium),
+    /** 3.161 (Sunny): everything about sports: scores, sports and leagues to show, Clutch Alert (it had this tab to itself). */
+    SPORTS("Sports", Icons.Filled.EmojiEvents),
+    /** Saved accounts and Channels & Guide refresh. */
+    ACCOUNT("Account", Icons.Filled.AccountCircle),
     /** How streams play: background player, multiview, frame rate, format, buffer. */
     PLAYBACK("Playback", Icons.Filled.PlayCircle),
-    /** 3.161 (Sunny): everything about sports: scores, Clutch Alert (it had this tab to itself), sports and leagues to show. */
-    SPORTS("Sports", Icons.Filled.EmojiEvents),
     /** Hidden categories, groups and channels (hold the select button on one to hide it). */
     HIDDEN("Hidden", Icons.Filled.VisibilityOff),
     /** Shortcuts that aren't obvious (hold Back, scrubbing the EPG…). */
     TIPS("Tips", Icons.Filled.Lightbulb),
+    ABOUT("About", Icons.Filled.Info),
     /** 3.99: tests ESPN and the official score feeds with the VPN off and on. */
     SCORES("Score sources", Icons.Filled.NetworkCheck),
-    /** 3.84: Account moved after Tips; holds saved accounts and Channels & Guide refresh. */
-    ACCOUNT("Account", Icons.Filled.AccountCircle),
-    /** 3.156 (Sunny): Premium and About on their own (they were panels at the bottom of Account). TipoffTV only. */
-    PREMIUM("Premium", Icons.Filled.WorkspacePremium),
-    ABOUT("About", Icons.Filled.Info),
     CHANGELOG("Changelog", Icons.Filled.AutoAwesome);
 
     val shown: Boolean get() = when (this) {
@@ -62,12 +63,12 @@ private enum class Section(val title: String, val icon: ImageVector) {
 @Composable
 fun SettingsScreen(model: AppModel) {
     // Kept in the model: coming back from another tab lands on the section you were in.
-    val section = Section.entries.firstOrNull { it.name == model.settingsSection && it.shown } ?: Section.PLAYBACK
+    val section = Section.entries.firstOrNull { it.name == model.settingsSection && it.shown } ?: Section.entries.first { it.shown }
     val side = remember { FocusTargets() }
     val settle = rememberSettle()
     // Back from a setting: its section on the left.
     LaunchedEffect(Unit) {
-        model.focusMoves.collect { m -> if (m == "side") side.focus(Section.entries.firstOrNull { it.name == model.settingsSection }) }
+        model.focusMoves.collect { m -> if (m == "side") side.focus(Section.entries.firstOrNull { it.name == model.settingsSection && it.shown } ?: Section.entries.first { it.shown }) }
     }
     Row(Modifier.fillMaxSize().padding(end = 40.dp).enterAt { side[section] },   // 3.124: clear of the TV's right edge
         horizontalArrangement = Arrangement.spacedBy(24.dp)) {

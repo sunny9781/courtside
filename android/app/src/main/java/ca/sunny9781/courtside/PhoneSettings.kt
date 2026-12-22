@@ -5,6 +5,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -27,14 +29,15 @@ import java.text.DateFormat
 import java.util.Date
 
 private enum class PhoneSection(val title: String, val icon: ImageVector) {
-    ACCOUNT("Account", Icons.Filled.AccountCircle),
+    // 3.163 (Sunny): the TVs' order; General and Movies & Shows, which only phones have, follow Playback.
     /** 3.156 (Sunny): Premium and About on their own (Premium was under Account, About under General). TipoffTV only. */
-    PREMIUM("Premium", Icons.Filled.WorkspacePremium), PLAYBACK("Playback", Icons.Filled.Slideshow),
-    /** 3.161 (Sunny): scores, Clutch Alert, sports and leagues to show. */
+    PREMIUM("Premium", Icons.Filled.WorkspacePremium),
+    /** 3.161 (Sunny): scores, sports and leagues to show, Clutch Alert. */
     SPORTS("Sports", Icons.Filled.EmojiEvents),
+    ACCOUNT("Account", Icons.Filled.AccountCircle), PLAYBACK("Playback", Icons.Filled.Slideshow),
     GENERAL("General", Icons.Filled.Tune), MOVIES("Movies & Shows", Icons.Filled.Movie), HIDDEN("Hidden", Icons.Filled.VisibilityOff),
-    TIPS("Tips", Icons.Filled.Lightbulb), SCORES("Score sources", Icons.Filled.NetworkCheck), CHANGELOG("Changelog", Icons.Filled.AutoAwesome),
-    ABOUT("About", Icons.Filled.Info);
+    TIPS("Tips", Icons.Filled.Lightbulb), ABOUT("About", Icons.Filled.Info),
+    SCORES("Score sources", Icons.Filled.NetworkCheck), CHANGELOG("Changelog", Icons.Filled.AutoAwesome);
 
     val shown: Boolean get() = when (this) {
         CHANGELOG, SCORES -> !BuildConfig.PLAY
@@ -45,9 +48,10 @@ private enum class PhoneSection(val title: String, val icon: ImageVector) {
 }
 
 /** Settings: the same sections as the TVs, switched with chips along the bottom so nothing needs long scrolling. */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun PhoneSettings(model: AppModel) {
-    var section by remember { mutableStateOf(PhoneSection.entries.firstOrNull { it.name == model.settingsSection && it.shown } ?: PhoneSection.ACCOUNT) }
+    var section by remember { mutableStateOf(PhoneSection.entries.firstOrNull { it.name == model.settingsSection && it.shown } ?: PhoneSection.entries.first { it.shown }) }
     Column(Modifier.fillMaxSize()) {
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -66,9 +70,12 @@ fun PhoneSettings(model: AppModel) {
             }
         }
         Column(Modifier.fillMaxWidth().background(Theme.sidebar.copy(alpha = 0.96f)).padding(vertical = 8.dp)) {
-            TrailingRow {
-                for (item in PhoneSection.entries.reversed().filter { it.shown && (it != PhoneSection.MOVIES || model.vod.available) }) {
-                    TouchChip(section == item, onClick = { section = item; model.settingsSection = item.name }) { color ->
+            // 3.163: left to right in Sunny's order, starting at the left; the chosen one is always scrolled into view.
+            LeadingRow {
+                for (item in PhoneSection.entries.filter { it.shown && (it != PhoneSection.MOVIES || model.vod.available) }) {
+                    val bring = remember { BringIntoViewRequester() }
+                    if (section == item) LaunchedEffect(Unit) { bring.bringIntoView() }
+                    TouchChip(section == item, Modifier.bringIntoViewRequester(bring), onClick = { section = item; model.settingsSection = item.name }) { color ->
                         Icon(item.icon, item.title, tint = color, modifier = Modifier.size(20.dp))
                         if (section == item) Label(item.title, size = 14.sp, weight = FontWeight.SemiBold, color = color)
                     }
