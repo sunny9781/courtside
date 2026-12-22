@@ -48,7 +48,7 @@ fun PremiumPanel() {
     val owned = Premium.owned
     val plans = Billing.plans.ifEmpty { Premium.fallbackPlans }
     val buyable = Billing.available && Billing.plans.isNotEmpty() && !Billing.busy
-    // Prices are asked for again too (3.160), in case one didn't come the first time.
+    // Prices are asked for again too (3.161), in case one didn't come the first time.
     LaunchedEffect(Unit) { Billing.start(context) }
     // A purchase that goes through closes the panel by itself.
     LaunchedEffect(owned) { if (owned && feature != null) Premium.close() }
@@ -88,7 +88,7 @@ fun PremiumPanel() {
                 else "Prices above are in US dollars. Google Play shows yours once it can be reached.", size = 11.sp, color = Theme.muted, maxLines = 2)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (!owned) PanelButton("Restore purchases", null, enabled = Billing.available, modifier = Modifier.weight(1f)) { Billing.restore(asked = true) }
-                // 3.160 (Sunny): not on TVs. They have no browser or Play page for it, so a Fire TV opened the link in
+                // 3.161 (Sunny): not on TVs. They have no browser or Play page for it, so a Fire TV opened the link in
                 // Downloader; the words above say where to do it instead.
                 if (!Device.tv) PanelButton("Manage or cancel", null, enabled = true,
                     modifier = Modifier.weight(1f).then(if (owned) Modifier.focusRequester(first) else Modifier)) {

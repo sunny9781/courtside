@@ -197,7 +197,7 @@ enum Stalker {
             if Flex.string(profile?["blocked"]) == "1" { throw fail("The portal says this MAC address is blocked.") }
             // Some portals want a login and password on top of the MAC (status 2): not supported.
             if Flex.int(profile?["status"]) == 2 {
-                throw fail("This portal also asks for a username and password, which Courtside can't send yet.")
+                throw fail("This portal also asks for a username and password, which TipoffTV can't send yet.")
             }
             return Session(endpoint: endpoint, portal: portal, token: token, at: Date(),
                            expires: Flex.string(profile?["expire_billing_date"]))

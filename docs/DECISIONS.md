@@ -31,9 +31,9 @@ Details and code pointers are in `NOTES.md`.
 - **Clutch Alert** (3.64, updated 3.92 & 3.95): a small banner while watching when a watched league's game is close
   near the end, with a one-press switch. Stays on screen with live score updates until watched, dismissed (`✕`
   button; Right + Select in TV full screen), or the game stops being close; auto-hides after 10 s when on the Settings
-  tab. Configured in Settings › **Sports** (3.160) with whole-sport and individual league toggles (NBA and NFL
+  tab. Configured in Settings › **Sports** (3.161) with whole-sport and individual league toggles (NBA and NFL
   on by default, independent of favourite sports).
-- **Live scores** (3.156, Sunny 2026-12-22; it was "Hide scores", 3.118): a Settings › Sports switch (3.160), stored as
+- **Live scores** (3.156, Sunny 2026-12-22; it was "Hide scores", 3.118): a Settings › Sports switch (3.161), stored as
   `hideScores` (its opposite). Premium in TipoffTV: off and locked without it (a lock on Sports says so), on once someone
   has Premium. Courtside and the Apple apps have no paywall, so it's on there unless switched off. Off means no score is
   kept anywhere, not just hidden: scores are dropped the moment a game list is read (ESPN's list always carries them,
@@ -64,6 +64,8 @@ Details and code pointers are in `NOTES.md`.
   Android 7.1 (3.135 used `java.time`, so Courtside closed at launch there until 3.149), so the Android build now runs
   lint's `NewApi` rule and stops on them. It doesn't check what's inside libraries or other on-device behaviour. Play services
   features such as Chromecast must stay optional. Fire OS 5 and older are below `minSdk 25` and not supported.
+- **Apple apps are called TipoffTV** (3.160, Sunny 2026-12-22): same name and artwork as the Play build, fully unlocked,
+  marked "TipoffTV (unlocked)" in Settings. "Courtside" remains the Android sideload app and the internal names.
 
 ## Premium (TipoffTV paywall, Sunny 2026-12-17)
 
@@ -72,9 +74,9 @@ Details and code pointers are in `NOTES.md`.
   (Live TV and Movies/Shows "Group Categories"), Clutch Alert, playback stats, green/amber/red feed indicators,
   transparent player, parental PIN (locking channels), favourites, recently watched. Since 3.156 (Sunny
   2026-12-22) also live scores, hiding channels / categories / folders and Hide
-  SD streams; since 3.160 (Sunny 2026-12-22) also favouriting and hiding sports and leagues,
+  SD streams; since 3.161 (Sunny 2026-12-22) also favouriting and hiding sports and leagues,
   and pausing and rewinding live TV (audio language and subtitles stay free). What's already hidden stays hidden without Premium, and showing it again is always free.
-- **Manage or cancel (3.160, Sunny):** no button on TVs (no browser or Play page there; Fire TV opened Downloader). The panel says to use
+- **Manage or cancel (3.161, Sunny):** no button on TVs (no browser or Play page there; Fire TV opened Downloader). The panel says to use
   the Play Store on a phone or play.google.com on a computer instead. Phones keep the button, which opens Google Play.
 - Settings has its own **Premium** and **About** tabs in TipoffTV (3.156; they were under Account / General).
 - **Prices:** $1/month, $6/year, $12 lifetime, set in Play Console (the app shows Play's prices). A free trial is an
@@ -124,12 +126,12 @@ Details and code pointers are in `NOTES.md`.
   outline instead of a dot, and once the game is on the mini guide starts at its half hour.
 - **Game feed rows, again (3.107, Sunny):** quality (green/amber/red) is a thin bar on the left edge of the row, inside the orange now-playing outline (which stays), not an outline of its own. Chips stay on the right but are stacked 2 x 2 (up to four: quality, fps, sound, HDR) on every app, phones included (phones narrow the channel column to make room). Supersedes the 3.103 outline and "phones keep tags under the name".
 - **Quality bar outside the row (3.109, Sunny):** the 3.107 bar moved from inside the channel tile to the gutter just left of it (always reserved on game rows so they line up; the time header is shifted to match). Same colours, all apps.
-- **Settings structure (3.84, updated 3.160):** TV tabs ordered `Playback → Sports → Hidden → Tips → Account →
+- **Settings structure (3.84, updated 3.161):** TV tabs ordered `Playback → Sports → Hidden → Tips → Account →
   Changelog`. Removed `General` and `Movies & Shows` tabs. `Channels & Guide` (including `Refresh now`) lives under
   `Account`; Version sits at the top of `Changelog` (or `Account` on TipoffTV). Movies & Shows tabs always appear when
   the provider has VOD, with in-screen `Refresh list`, `Clear Continue watching`, and press-hold per-title watch
   history reset. `Changelog` shows only the last 25 entries relevant to the current device.
-  **Sports** (3.160, Sunny: "put everything sports related in there") holds scores, Clutch Alert and the sports and leagues to
+  **Sports** (3.161, Sunny: "put everything sports related in there") holds scores, Clutch Alert and the sports and leagues to
   show; **Hidden** keeps the parental PIN, SD streams and hidden channels and categories. Same on every app.
 - **Sports & score cards (3.69–3.84):** Removed `Live (4K)` section; `Live` / `Live Now` have no future day tabs.
   Score cards stay 3 per row by default (including NCAA); only Cricket and Fighting widen to 2 cards per row for long
@@ -211,7 +213,7 @@ Details and code pointers are in `NOTES.md`.
   headings centred in their columns (3.122, Sunny).
 - **Pause and rewind live TV** (3.159, Android): 5 minutes at most, "very cautious of storage" (Sunny): always leaves 750 MB
   free, turns itself off when room is short, deletes what it saved when the channel changes or the app closes. Small devices
-  save only while paused. Premium in TipoffTV (3.160, Sunny); locked, nothing is saved. Not on Apple (see NOTES.md).
+  save only while paused. Premium in TipoffTV (3.161, Sunny); locked, nothing is saved. Not on Apple (see NOTES.md).
 - **Audio language and subtitles on live TV** (3.158): shown only when the channel really sends a choice, never as an
   empty menu. The choice is remembered for later channels. Free.
 - **"Stats for nerds" name** (3.112): Sunny chose it as the official user-facing name for the playback stats display.

@@ -169,7 +169,7 @@ within "nearly full: nothing saved, KB" "$(saved)" 0 40
 key MEDIA_PLAY_PAUSE 3; has "nearly full: pauses" "live PAUSED" " $(live)"; shot 19-full-paused
 key MEDIA_PLAY_PAUSE 6; moving "nearly full: plays on"
 
-# Without Premium (3.160): never saved, a lock on the pause icon, and Play/Pause pauses the old way.
+# Without Premium (3.161): never saved, a lock on the pause icon, and Play/Pause pauses the old way.
 start "$HERE/plain.ts?locked" --ei keep 2 --ez locked true
 moving "locked: plays"
 has "locked: it knows" "shift locked" "$(logs)"

@@ -16,7 +16,7 @@
 		</dict>
 	</array>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Courtside shows a sign-in page on your home network so you can type your Xtream details on your phone.</string>
+	<string>TipoffTV shows a sign-in page on your home network so you can type your Xtream details on your phone.</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsArbitraryLoads</key>

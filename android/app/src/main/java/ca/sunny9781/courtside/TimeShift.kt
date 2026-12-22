@@ -37,7 +37,7 @@ import java.io.File
  * - What's saved is deleted when the channel changes, the app closes or you're back at live, and anything a crash left
  *   behind is deleted when the app opens.
  * - One connection to the provider throughout, the same one the channel already had.
- * - Premium in TipoffTV (3.160, Sunny): locked, no session is made, so nothing is ever saved and Play/Pause is the plain pause.
+ * - Premium in TipoffTV (3.161, Sunny): locked, no session is made, so nothing is ever saved and Play/Pause is the plain pause.
  * Off = channels play exactly as before 3.159. TS channels only; HLS ones just pause.
  */
 @OptIn(UnstableApi::class)

@@ -208,7 +208,7 @@ free --es shot settings --es section HIDDEN; sleep 5; shot 18-pin-settings
 key DPAD_RIGHT 1.5; key DPAD_RIGHT 1.5; key DPAD_CENTER 1.5; shot 18-pin-turn-off
 key BACK 1
 
-# 8. (3.160) Sports: without Premium, hiding or favouriting one opens the Premium panel and saves nothing; with it, Settings › Sports
+# 8. (3.161) Sports: without Premium, hiding or favouriting one opens the Premium panel and saves nothing; with it, Settings › Sports
 #    switches one off and on again. The Premium panel says how to manage it from a phone or computer (no button on TVs).
 none() { if saved "$2" | grep -q '>[A-Za-z]'; then echo "FAIL $1: $(saved "$2")" | tee -a "$OUT/result.txt"; FAILS=$((FAILS+1)); else echo "PASS $1: nothing saved" | tee -a "$OUT/result.txt"; fi; }
 some() { if saved "$2" | grep -q '>[A-Za-z]'; then echo "PASS $1: $(saved "$2")" | tee -a "$OUT/result.txt"; else echo "FAIL $1: nothing saved" | tee -a "$OUT/result.txt"; FAILS=$((FAILS+1)); fi; }

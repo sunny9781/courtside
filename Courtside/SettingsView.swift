@@ -24,7 +24,7 @@ struct SettingsView: View {
     /// (`-settingsTab "Sports"` at launch opens that one, for screenshots.)
     @State private var section = SettingsSection(rawValue: UserDefaults.standard.string(forKey: "settingsTab") ?? "") ?? .account
     @State private var openSport: Sport?
-    /// 3.160: Clutch Alert's own list of leagues, folded away until asked for.
+    /// 3.161: Clutch Alert's own list of leagues, folded away until asked for.
     @State private var choosingClutch = false
     @State private var editingAccount = false
     @State private var addingAccount = false
@@ -38,7 +38,7 @@ struct SettingsView: View {
         // The same sections as on the TVs.
         case account = "Account"
         case playback = "Playback"
-        /// 3.160 (Sunny): scores, Clutch Alert (it had this tab to itself), and the sports and leagues to show.
+        /// 3.161 (Sunny): scores, Clutch Alert (it had this tab to itself), and the sports and leagues to show.
         case sports = "Sports"
         case general = "General"
         /// The parental PIN, SD streams, and hidden categories and channels.
@@ -649,7 +649,7 @@ struct AppVersionPanel: View {
                 .foregroundStyle(Theme.text)
             HStack {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Courtside \(updater.currentVersion)")
+                    Text("TipoffTV (unlocked) \(updater.currentVersion)")
                         .font(.system(size: 14, weight: .semibold))
                         .foregroundStyle(Theme.text)
                     Text(statusText)

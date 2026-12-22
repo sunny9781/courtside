@@ -27,7 +27,7 @@ struct TVSettingsView: View {
     /// Remembered while you're on other tabs, so coming back lands on the section you were in.
     private var section: Section { Section(rawValue: nav.settingsSection) ?? .playback }
     @State private var confirmSignOut = false
-    /// 3.160: Clutch Alert's own list of leagues, and one sport's leagues, folded away until asked for.
+    /// 3.161: Clutch Alert's own list of leagues, and one sport's leagues, folded away until asked for.
     @State private var choosingClutch = false
     @State private var openSport: Sport?
     @State private var editingAccount = false
@@ -43,7 +43,7 @@ struct TVSettingsView: View {
     enum Section: String, CaseIterable, Identifiable {
         /// How streams play: background player, multiview, frame rate, buffer.
         case playback = "Playback"
-        /// 3.160 (Sunny): scores, Clutch Alert (it had this tab to itself), and the sports and leagues to show.
+        /// 3.161 (Sunny): scores, Clutch Alert (it had this tab to itself), and the sports and leagues to show.
         case sports = "Sports"
         /// The parental PIN, SD streams, and hidden categories and channels, to show them again.
         case hidden = "Hidden"
@@ -101,7 +101,7 @@ struct TVSettingsView: View {
             .focusSection()
         }
         .padding(.trailing, 80)   // 3.124 (Sunny): the panels used to run to the screen's right edge
-        .confirmationDialog("Sign out of Courtside?", isPresented: $confirmSignOut) {
+        .confirmationDialog("Sign out of TipoffTV?", isPresented: $confirmSignOut) {
             Button("Sign out", role: .destructive) { model.signOut() }
             Button("Cancel", role: .cancel) {}
         }
@@ -342,8 +342,8 @@ struct TVSettingsView: View {
             }
         case .changelog:
             settingsPanel("Version") {
-                info("Current version", version)
-                Text("To update, double-click \"Update Apple TV and iPhone\" in the Courtside shortcuts folder on your Mac (at least weekly).")
+                info("Current version", "\(version) · TipoffTV (unlocked)")
+                Text("To update, double-click \"Update Apple TV and iPhone\" in the shortcuts folder on your Mac (at least weekly).")
                     .font(.system(size: 23))
                     .foregroundStyle(Theme.muted)
                     .padding(.horizontal, 22)
@@ -407,7 +407,7 @@ struct TVSettingsView: View {
         .focusSection()
     }
 
-    /// 3.160 (Sunny): a switch for every sport, then the leagues of the sports that have several.
+    /// 3.161 (Sunny): a switch for every sport, then the leagues of the sports that have several.
     @ViewBuilder
     private var sportsToShow: some View {
         let hidden = Sport.hidden(hiddenSports)

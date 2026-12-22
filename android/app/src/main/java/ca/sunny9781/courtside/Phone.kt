@@ -460,7 +460,7 @@ private fun PhoneFullScreen(model: AppModel, item: NowPlaying) {
         // 3.159: pause and rewind, with the other controls (they stay up while paused).
         if (showControls && !showTracks && TimeShift.available && Playback.status in listOf(Playback.Status.PLAYING, Playback.Status.PAUSED))
             TimeShiftControls(Playback.status == Playback.Status.PAUSED, Modifier.align(Alignment.Center)) { poke++ }
-        // 3.160: without Premium the pause button has a lock and opens the Premium panel.
+        // 3.161: without Premium the pause button has a lock and opens the Premium panel.
         else if (showControls && !showTracks && TimeShift.needsPremium && Playback.status == Playback.Status.PLAYING)
             Box(Modifier.align(Alignment.Center)) {
                 RoundButton(Icons.Filled.Pause, "Pause", size = 58.dp) { poke++; Premium.open(Premium.Feature.PAUSE) }

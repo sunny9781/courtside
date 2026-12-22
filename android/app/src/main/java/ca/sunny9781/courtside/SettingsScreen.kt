@@ -35,7 +35,7 @@ import java.util.Date
 private enum class Section(val title: String, val icon: ImageVector) {
     /** How streams play: background player, multiview, frame rate, format, buffer. */
     PLAYBACK("Playback", Icons.Filled.PlayCircle),
-    /** 3.160 (Sunny): everything about sports: scores, Clutch Alert (it had this tab to itself), sports and leagues to show. */
+    /** 3.161 (Sunny): everything about sports: scores, Clutch Alert (it had this tab to itself), sports and leagues to show. */
     SPORTS("Sports", Icons.Filled.EmojiEvents),
     /** Hidden categories, groups and channels (hold the select button on one to hide it). */
     HIDDEN("Hidden", Icons.Filled.VisibilityOff),
@@ -296,7 +296,7 @@ private fun PlaybackSection(model: AppModel) {
     }
 }
 
-/** 3.160 (Sunny): everything about sports in one place: scores, Clutch Alert, and which sports and leagues show. */
+/** 3.161 (Sunny): everything about sports in one place: scores, Clutch Alert, and which sports and leagues show. */
 @Composable
 private fun SportsSection(model: AppModel) {
     val s = model.settings

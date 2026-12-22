@@ -29,7 +29,7 @@ private enum class PhoneSection(val title: String, val icon: ImageVector) {
     ACCOUNT("Account", Icons.Filled.AccountCircle),
     /** 3.156 (Sunny): Premium and About on their own (Premium was under Account, About under General). TipoffTV only. */
     PREMIUM("Premium", Icons.Filled.WorkspacePremium), PLAYBACK("Playback", Icons.Filled.Slideshow),
-    /** 3.160 (Sunny): scores, Clutch Alert, sports and leagues to show. */
+    /** 3.161 (Sunny): scores, Clutch Alert, sports and leagues to show. */
     SPORTS("Sports", Icons.Filled.EmojiEvents),
     GENERAL("General", Icons.Filled.Tune), MOVIES("Movies & Shows", Icons.Filled.Movie), HIDDEN("Hidden", Icons.Filled.VisibilityOff),
     TIPS("Tips", Icons.Filled.Lightbulb), SCORES("Score sources", Icons.Filled.NetworkCheck), CHANGELOG("Changelog", Icons.Filled.AutoAwesome),
@@ -304,7 +304,7 @@ private fun PlaybackSettings(model: AppModel) {
     }
 }
 
-/** 3.160 (Sunny): everything about sports in one place: scores, Clutch Alert, and which sports and leagues show. */
+/** 3.161 (Sunny): everything about sports in one place: scores, Clutch Alert, and which sports and leagues show. */
 @Composable
 private fun SportsSection(model: AppModel) {
     val s = model.settings

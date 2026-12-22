@@ -27,9 +27,11 @@ struct LoginView: View {
             HStack(alignment: .center, spacing: 20) {
             VStack(alignment: .leading, spacing: 18) {
                 HStack(spacing: 10) {
-                    Image(systemName: "basketball.fill")
-                        .foregroundStyle(Theme.accent)
-                    Text("Courtside")
+                    Image("BrandMark")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(height: 30)
+                    Text("Tipoff\(Text("TV").foregroundStyle(Theme.accent))")
                         .foregroundStyle(Theme.text)
                 }
                 .font(Theme.display(28))

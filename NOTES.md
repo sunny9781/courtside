@@ -3,7 +3,7 @@
 Look things up here by searching for the feature you touch (it is long; don't read it all). Keep sections current.
 Workflow since 2026-12-19: checks run on every branch push; merge with `scripts/merge-main.sh` (see docs/DECISIONS.md).
 
-## 3.160 Settings › Sports, sports hiding in Premium (all apps, Sunny 2026-12-22)
+## 3.161 Settings › Sports, sports hiding in Premium (all apps, Sunny 2026-12-22)
 - The Clutch Alert tab is now **Sports**: Scores (Live scores, Red and green), Clutch Alert with its picture and a folded "Leagues
   Clutch Alert watches" list, then sports and leagues to show. Android `SportsSection` in SettingsScreen.kt / PhoneSettings.kt (enum
   `SPORTS`; `SCORES` is Score sources); Apple `case sports` in the three settings views. TVs got a switch per sport and league.
@@ -16,10 +16,17 @@ Workflow since 2026-12-19: checks run on every branch push; merge with `scripts/
 - `Premium.Feature.PAUSE`: checked once, in `TimeShift.begin`; locked = no session, so nothing is written, and `needsPremium` puts a lock on
   the pause icon. Play/Pause on the remote is the plain pause from before 3.159. A new purchase counts from the next channel opened.
 
+## 3.160 Apple apps renamed TipoffTV (Apple, Sunny 2026-12-22)
+- Name, icons, Top Shelf art, sign-in screens and on-screen text say TipoffTV; still the unlocked build (no paywall).
+  Settings shows "TipoffTV (unlocked)" by the version number. Android (Courtside on Fire Stick) unchanged.
+- Kept on purpose: bundle ids, keychain groups, `courtside://`, data folders, scheme/product names. The Mac file stays
+  `Courtside.app` (the updater and `mac-install.sh` look for it); Finder/Dock show TipoffTV through
+  `LSHasLocalizedDisplayName` + `Courtside/en.lproj/InfoPlist.strings`.
+
 ## 3.159 Pause and rewind live TV (Android, Sunny 2026-12-22)
 - Up to 5 minutes, TS channels, main player only. Settings › Playback: Off / Pause only / Pause and rewind. Default: Pause
   only on phones and small TV devices (under 3 GB memory or 12 GB storage: Fire Sticks, Chromecast), Pause and rewind on
-  the rest. Premium since 3.160.
+  the rest. Premium since 3.161.
 - **Storage rules** (`TapeRoom`): always leaves 750 MB free, uses at most 300 MB on small devices and 700 MB on others, off
   under 60 MB of room. Asked again with every 4–8 MB file. Pause only writes nothing until you pause (flash wear). Files
   are in cacheDir/live-pause, deleted on channel change, leaving the app, back at live, and at the next start after a crash.

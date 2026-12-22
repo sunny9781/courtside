@@ -1487,13 +1487,13 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         return League.all.filter { it.sport !in sports && it.id !in leagues }
     }
 
-    /** Favourite a sport (it moves to the top of the Sports tab). 3.160 (Sunny): Premium; taking it off again is free. */
+    /** Favourite a sport (it moves to the top of the Sports tab). 3.161 (Sunny): Premium; taking it off again is free. */
     fun toggleFavoriteSport(sport: Sport) {
         if (sport !in settings.favoriteSet && Premium.gate(Premium.Feature.SPORTS)) return
         settings.toggleFavorite(sport)
     }
 
-    /** Hide (switch off) or show a sport: nothing is fetched or matched for it while hidden. 3.160: hiding is Premium. */
+    /** Hide (switch off) or show a sport: nothing is fetched or matched for it while hidden. 3.161: hiding is Premium. */
     fun setSportHidden(sport: Sport, hidden: Boolean) {
         if (hidden && Premium.gate(Premium.Feature.SPORTS)) return
         settings.setHidden(sport, hidden)

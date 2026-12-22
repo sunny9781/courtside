@@ -64,7 +64,7 @@ struct IOSSportSidebar: View {
         // Arena Night (3.60): the sidebar panel colour instead of the system's grey.
         .scrollContentBackground(.hidden)
         .background(Theme.sidebar)
-        .navigationTitle("Courtside")
+        .navigationTitle("TipoffTV")
         .refreshable { await model.refresh(force: true) }
     }
 

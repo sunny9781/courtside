@@ -231,8 +231,8 @@ final class PhoneSetupServer: ObservableObject {
           <button type="submit">Send to \(Self.deviceWord)</button>
         """
         return """
-        <!doctype html><html><head><title>Courtside setup</title>\(style)</head><body>
-        <h1>Courtside</h1><p>Send your login to \(Self.deviceWord).</p>
+        <!doctype html><html><head><title>TipoffTV setup</title>\(style)</head><body>
+        <h1>TipoffTV</h1><p>Send your login to \(Self.deviceWord).</p>
         <div class="tabs"><a href="#" id="t-" class="\(on(""))" onclick="return pick('')">Xtream Codes</a>
           <a href="#" id="t-m3u" class="\(on("m3u"))" onclick="return pick('m3u')">M3U playlist</a>
           <a href="#" id="t-stalker" class="\(on("stalker"))" onclick="return pick('stalker')">Stalker portal</a></div>
@@ -274,8 +274,8 @@ final class PhoneSetupServer: ObservableObject {
 
     private func done() -> String {
         """
-        <!doctype html><html><head><title>Courtside setup</title>\(style)</head><body style="text-align:center">
-        <div class="ok">✓</div><h1>Signed in</h1><p>Courtside is loading your channels. You can close this page.</p>
+        <!doctype html><html><head><title>TipoffTV setup</title>\(style)</head><body style="text-align:center">
+        <div class="ok">✓</div><h1>Signed in</h1><p>TipoffTV is loading your channels. You can close this page.</p>
         </body></html>
         """
     }

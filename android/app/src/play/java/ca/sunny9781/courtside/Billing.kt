@@ -41,7 +41,7 @@ object Billing {
     /** A short message for the panel ("Couldn't reach Google Play", "Purchase pending"…), or null. */
     var message by mutableStateOf<String?>(null)
         private set
-    /** 3.160: a plan Play didn't send, and Play's own reason ("Lifetime isn't available…: … (Google Play code 4)"), or null. */
+    /** 3.161: a plan Play didn't send, and Play's own reason ("Lifetime isn't available…: … (Google Play code 4)"), or null. */
     var missing by mutableStateOf<String?>(null)
     var busy by mutableStateOf(false)
         private set
@@ -98,7 +98,7 @@ object Billing {
     private val reasons = mutableMapOf<String, String>()
 
     /**
-     * Notes what Play said about a product that didn't arrive. 3.160: Lifetime was missing on a TV and nothing said why.
+     * Notes what Play said about a product that didn't arrive. 3.161: Lifetime was missing on a TV and nothing said why.
      * An error (not "we don't have it") is asked again after 5 s and 30 s.
      */
     private fun answered(product: String, r: BillingResult, result: QueryProductDetailsResult, got: Boolean, tries: Int) {
@@ -145,7 +145,7 @@ object Billing {
 
     /**
      * The price of Lifetime: the single field first, bought without an offer token, which is proven against the real store
-     * (Sunny's TV, 3.157). Only when that's empty, Play's list of "purchase options" (3.160), bought with that option's token.
+     * (Sunny's TV, 3.157). Only when that's empty, Play's list of "purchase options" (3.161), bought with that option's token.
      */
     private fun lifetimeOffer(pd: ProductDetails): ProductDetails.OneTimePurchaseOfferDetails? =
         pd.oneTimePurchaseOfferDetails ?: pd.oneTimePurchaseOfferDetailsList?.minByOrNull { it.priceAmountMicros }
