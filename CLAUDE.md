@@ -10,6 +10,7 @@ has settled product rules. The checks below are enforced by CI where possible, s
   just the D-pad remote and light on memory, and keep the Courtside self-update working.
 - Before merging, the `Launch check` (opens the app on API 25 and 28 emulators) must be green too. It only proves the
   app opens. It runs by itself on `claude/` branches; elsewhere start `launch-check.yml` by hand.
+- The Android build also fails on calls too new for Android 7.1 (lint `NewApi`). Add a version check; don't suppress it.
 
 ## Releases
 - A release that changes what the user sees needs an entry at the top of `Shared/Changelog.swift` (next version, Eastern
