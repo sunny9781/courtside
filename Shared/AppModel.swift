@@ -310,6 +310,7 @@ final class AppModel {
         VodStore.shared.setAccount(credentials)
         // A film or episode only plays once the live stream has stopped (one connection to the provider).
         VodStore.shared.beforePlay = { [weak self] in self?.stopForFilm() }
+        VodStore.shared.asksPin = { [weak self] adult, then in self?.asksPin(adult, then: then) ?? false }
         PlaybackController.shared.onChange = { [weak self] in self?.checkConnectionsSoon() }
         PlaybackController.shared.onRepeatedFreezing = { [weak self] in self?.skipFrozenStream() }
         if DemoData.isOn { loadDemo() }
@@ -884,8 +885,39 @@ final class AppModel {
         }
     }
 
+    /// 3.156: the parental PIN was entered since the app opened, so adult channels and films play.
+    @ObservationIgnored private var adultOpen = false
+    /// What to open once the PIN is right (`adultPin()` shows the question while this is set).
+    var adultAsk: (() -> Void)?
+
+    /// Before opening something: true = it's adult and the PIN is asked first (`then` runs once it's right).
+    func asksPin(_ adult: Bool, then: @escaping () -> Void) -> Bool {
+        guard adult, !adultOpen else { return false }
+        adultAsk = then
+        return true
+    }
+    func adultPinRight() {
+        let then = adultAsk
+        adultOpen = true
+        adultAsk = nil
+        // Once the PIN sheet is gone: iPhone and Apple TV won't open the player over a sheet that's still closing.
+        Task { try? await Task.sleep(for: .milliseconds(600)); then?() }
+    }
+    nonisolated static func isAdult(_ channel: Channel) -> Bool { isAdult(channel.name) || isAdult(channel.categoryName) }
+    /// Multiview tiles don't ask for the PIN: true (and a notice) when this channel has to be opened on its own first.
+    func adultTile(_ channel: Channel?) -> Bool {
+        guard let channel, !adultOpen, Self.isAdult(channel) else { return false }
+        notice = "Open \(channel.name) on its own first: it asks for the parental PIN"
+        return true
+    }
+    /// Up/down and "next stream" pass over adult channels until the PIN has been entered.
+    private func stepLineup(_ item: NowPlaying) -> [Channel] {
+        adultOpen ? item.lineup : item.lineup.filter { $0.id == item.channel.id || !Self.isAdult($0) }
+    }
+
     /// Settings › Hidden › Hide adult content changed (the views write the setting through @AppStorage).
     func adultContentChanged() {
+        adultOpen = !UserDefaults.standard.bool(forKey: Prefs.hideAdultContent)   // showing it asked for the PIN just now
         Task { await applyFilters(); await rematch() }
         VodStore.shared.hideAdultChanged()
     }
@@ -1639,6 +1671,7 @@ final class AppModel {
 
     /// The lineup is what up/down flips through while watching.
     func play(_ channel: Channel, gameTitle: String? = nil, lineup: [Channel] = []) {
+        if asksPin(Self.isAdult(channel), then: { [weak self] in self?.play(channel, gameTitle: gameTitle, lineup: lineup) }) { return }
         // Mac: while the player has its own window, "watch" plays it there and leaves the app alone.
         if poppedOut {
             pin(channel, gameTitle: gameTitle, lineup: lineup)
@@ -1667,16 +1700,16 @@ final class AppModel {
 
     /// Previous/next stream in the pinned player.
     func stepPinned(_ delta: Int) {
-        guard let current = pinned, current.lineup.count > 1 else { return }
-        let index = current.lineup.firstIndex(where: { $0.id == current.channel.id }) ?? 0
-        let count = current.lineup.count
-        let next = current.lineup[((index + delta) % count + count) % count]
+        guard let current = pinned, case let list = stepLineup(current), list.count > 1 else { return }
+        let index = list.firstIndex(where: { $0.id == current.channel.id }) ?? 0
+        let count = list.count
+        let next = list[((index + delta) % count + count) % count]
         remember(next.id)
         pinned = NowPlaying(channel: next, gameTitle: current.gameTitle, lineup: current.lineup)
     }
 
     func switchStream(to channel: Channel) {
-        guard let current = nowPlaying, channel.id != current.channel.id else { return }
+        guard let current = nowPlaying, channel.id != current.channel.id, !adultTile(channel) else { return }
         remember(channel.id)
         nowPlaying = NowPlaying(channel: channel, gameTitle: current.gameTitle, lineup: current.lineup)
     }
@@ -1703,10 +1736,10 @@ final class AppModel {
     }
 
     func step(_ delta: Int) {
-        guard let current = nowPlaying, current.lineup.count > 1 else { return }
-        let index = current.lineup.firstIndex(where: { $0.id == current.channel.id }) ?? 0
-        let count = current.lineup.count
-        switchStream(to: current.lineup[((index + delta) % count + count) % count])
+        guard let current = nowPlaying, case let list = stepLineup(current), list.count > 1 else { return }
+        let index = list.firstIndex(where: { $0.id == current.channel.id }) ?? 0
+        let count = list.count
+        switchStream(to: list[((index + delta) % count + count) % count])
     }
 
     func playerTitle(_ item: NowPlaying) -> String {

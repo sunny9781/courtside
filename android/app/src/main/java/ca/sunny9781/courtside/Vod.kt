@@ -267,6 +267,9 @@ class VodStore(private val context: Context, private val scope: CoroutineScope, 
     val progress = VodProgress(context)
     /** Called just before a film plays: the live stream stops first (one connection). Set by AppModel. */
     var beforePlay: () -> Unit = {}
+    /** 3.156: (is it adult, what to do once the PIN is right) → true when the PIN is being asked for first. */
+    var asksPin: (Boolean, () -> Unit) -> Boolean = { _, _ -> false }
+    private fun adult(item: VodItem) = Adult.matches(item.name) || "${item.kind.name}:${item.categoryId}" in adultCategories
 
     /** The account has films or series (remembered per account, so the tab shows straight away next time). */
     var available by mutableStateOf(false)
@@ -368,12 +371,11 @@ class VodStore(private val context: Context, private val scope: CoroutineScope, 
     }
 
     private fun shown(list: List<VodCategory>): List<VodCategory> {
-        if (!settings.hideAdultContent) return list
         val (adult, rest) = list.partition { Adult.matches(it.name) }
         adultCategories = adultCategories + adult.map { it.key }
-        return rest
+        return if (settings.hideAdultContent) rest else list
     }
-    /** 3.152: keys of the adult categories left out, so Continue watching leaves their films out too. */
+    /** 3.152: keys of the adult categories, so Continue watching leaves their films out too (and, 3.156, they ask for the PIN). */
     private var adultCategories by mutableStateOf<Set<String>>(emptySet())
 
     /** Category ids that are shown (for search, which looks through everything). */
@@ -479,7 +481,7 @@ class VodStore(private val context: Context, private val scope: CoroutineScope, 
 
     /** Continue watching for one tab. */
     fun recentOf(k: VodKind) = progress.recent.filter {
-        it.item.kind == k && !(settings.hideAdultContent && (Adult.matches(it.item.name) || "${k.name}:${it.item.categoryId}" in adultCategories))
+        it.item.kind == k && !(settings.hideAdultContent && adult(it.item))
     }
 
     /** After the live channels load: does this account have films or series? (Cached for a day; M3U never downloads here.) */
@@ -663,6 +665,7 @@ class VodStore(private val context: Context, private val scope: CoroutineScope, 
     }
 
     fun playMovie(item: VodItem, fromStart: Boolean = false) {
+        if (asksPin(adult(item)) { playMovie(item, fromStart) }) return
         val url = movieAddress(item) ?: return
         val spot = progress.spot(item.key)
         val start = if (fromStart || spot == null || spot.finished) 0L else spot.position
@@ -673,6 +676,7 @@ class VodStore(private val context: Context, private val scope: CoroutineScope, 
     }
 
     fun playEpisode(item: VodItem, episode: VodEpisode, fromStart: Boolean = false) {
+        if (asksPin(adult(item)) { playEpisode(item, episode, fromStart) }) return
         val url = episodeAddress(episode) ?: return
         val all = details[item.key]?.seasons?.flatMap { it.episodes } ?: listOf(episode)
         val after = all.dropWhile { it.id != episode.id }.drop(1).take(40).mapNotNull { e -> episodeAddress(e)?.let { e to it } }

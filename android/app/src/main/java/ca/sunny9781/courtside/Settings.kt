@@ -146,14 +146,18 @@ class Settings(context: Context) {
      * 3.26: Settings › Adult content, for live channels and Movies & Shows alike (`Adult`). Starts from the old
      * switches (3.1's Movies & Shows one, the first "Adult categories" one), so a choice made there carries over.
      */
-    private var hideAdultSaved by Flag("hideAdultContent", p.getBoolean("vodHideAdult", true) && p.getBoolean("hideAdult", true))
+    private var hideAdultSaved by Flag("hideAdultContent",
+        if (p.contains("vodHideAdult") || p.contains("hideAdult")) p.getBoolean("vodHideAdult", true) && p.getBoolean("hideAdult", true)
+        else !Adult.SHOWN_BY_DEFAULT)
     /**
      * 3.110: Premium (ADULT). Locked = adult content is ALWAYS hidden (the safe side) and turning it on opens the Premium
      * panel. With the locks off (as shipped) it works exactly as before.
      */
     var hideAdultContent: Boolean
-        get() = hideAdultSaved || Premium.locked(Premium.Feature.ADULT)
-        set(value) { if (!value && Premium.gate(Premium.Feature.ADULT)) return; hideAdultSaved = value }
+        get() = hideAdultSaved || adultLocked
+        set(value) { if (!value && adultLocked) { Premium.open(Premium.Feature.ADULT); return }; hideAdultSaved = value }
+    /** 3.156: showing adult content is only Premium where it's hidden by default (changing the PIN always is). */
+    val adultLocked: Boolean get() = !Adult.SHOWN_BY_DEFAULT && Premium.locked(Premium.Feature.ADULT)
     private var hideSDSaved by Flag("hideSD", true)
     /** 3.155: Premium (SD). Locked = reads Off (SD streams listed) and turning it on opens the panel; the saved choice stays. */
     var hideSD: Boolean

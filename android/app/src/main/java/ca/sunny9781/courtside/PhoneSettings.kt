@@ -465,8 +465,8 @@ private fun HiddenSection(model: AppModel) {
     // 3.64 (Sunny): turning it on asks for the parental PIN (0000 until changed).
     var pinStep by remember { mutableStateOf<PinStep?>(null) }
     ParentalPinFlow(model, pinStep) { pinStep = it }
-    Group("Adult content", footer = "Off: adult categories and channels stay out of Live TV, game streams, search, Movies and TV Shows. On: they show, after the parental PIN (0000 until you change it).") {
-        Toggle("Adult content", !s.hideAdultContent, lock = Premium.Feature.ADULT) { if (it) pinStep = PinStep.UNLOCK else model.setAdultHidden(true) }
+    Group("Adult content", footer = "On: adult categories and channels show, and opening one asks for the parental PIN (0000 until you change it). Off: they stay out of Live TV, game streams, search, Movies and TV Shows.") {
+        Toggle("Adult content", !s.hideAdultContent, lock = if (s.adultLocked) Premium.Feature.ADULT else null) { if (it) pinStep = PinStep.UNLOCK else model.setAdultHidden(true) }
         Divider()
         if (Premium.locked(Premium.Feature.ADULT)) PremiumLine("Parental PIN", Premium.Feature.ADULT)
         else Line("Parental PIN", "Change", valueColor = Theme.accent, onClick = { pinStep = PinStep.CHECK_OLD })

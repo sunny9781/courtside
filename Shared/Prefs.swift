@@ -25,7 +25,7 @@ enum Prefs {
     static let hdrPlayerForAll = "hdrPlayerForAll" // Apple TV: every channel plays with the HDR player (2.13 test); default on
     static let hideAdult = "hideAdult"             // old "Adult categories" switch: only read once, to start hideAdultContent from it
     static let adultHandled = "adultHandled"       // before 3.26: adult category ids put in Hidden automatically; 3.26 takes them out once
-    static let hideAdultContent = "hideAdultContent" // 3.26: Settings › Hidden › Hide adult content (all apps); default on
+    static let hideAdultContent = "hideAdultContent" // 3.26: Settings › Hidden › Hide adult content (all apps); default off since 3.156 (opening it asks for the PIN)
     static let pinnedVideoHeight = "pinnedVideoHeight" // Mac: height of the pinned player's video (dragged)
     static let pinnedVideoScale = "pinnedVideoScale"   // iPhone/iPad: pinned player's width, as a share of the screen
     static let showForeignStreams = "showForeignStreams" // game screens: list foreign-language streams too
@@ -82,6 +82,12 @@ enum Prefs {
         // 3.26: the Adult content switch starts from the old one (on unless someone had turned adult categories on).
         if d.object(forKey: hideAdultContent) == nil {
             d.set(d.bool(forKey: hideAdult), forKey: hideAdultContent)
+        }
+        // 3.156 (Sunny): adult content is shown by default, and opening it asks for the PIN. Every install had "hidden"
+        // saved whether or not anyone chose it, so it's switched on once for everyone; after that it's your choice.
+        if !d.bool(forKey: "adultShown3156") {
+            d.set(false, forKey: hideAdultContent)
+            d.set(true, forKey: "adultShown3156")
         }
         // 1.96: switching to the next stream when one stalls is off by default; turned off once for everyone.
         if !d.bool(forKey: "autoSwitchOff196") {

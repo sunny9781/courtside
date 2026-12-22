@@ -12,7 +12,7 @@ struct IOSSettingsView: View {
     @AppStorage(Prefs.hideSD) private var hideSD = true
     @AppStorage(Prefs.hideScores) private var hideScores = false
     @AppStorage(Prefs.redGreenScores) private var redGreenScores = true
-    @AppStorage(Prefs.hideAdultContent) private var hideAdultContent = true
+    @AppStorage(Prefs.hideAdultContent) private var hideAdultContent = false
     @AppStorage(Prefs.guidePreview) private var guidePreview = true
     @AppStorage(Prefs.bufferMs) private var bufferMs = 2000
     @AppStorage(Prefs.multiview) private var multiview = true
@@ -206,7 +206,7 @@ struct IOSSettingsView: View {
                 } header: {
                     Text("Adult content")
                 } footer: {
-                    Text("Off: adult categories and channels stay out of Live TV, game streams, search, Movies and TV Shows. On: they show, after the parental PIN (0000 until you change it).")
+                    Text("On: adult categories and channels show, and opening one asks for the parental PIN (0000 until you change it). Off: they stay out of Live TV, game streams, search, Movies and TV Shows.")
                 }
 
                 // 3.118 (Sunny).

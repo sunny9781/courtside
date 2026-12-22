@@ -164,6 +164,11 @@ final class VodStore: ObservableObject {
 
     /// Called just before a film plays: the live stream stops first (one connection). Set by AppModel.
     var beforePlay: () -> Void = {}
+    /// 3.156: (is it adult, what to do once the PIN is right) → true when the PIN is being asked for first.
+    var asksPin: (Bool, @escaping () -> Void) -> Bool = { _, _ in false }
+    private func adult(_ item: VodItem) -> Bool {
+        AppModel.isAdult(item.name) || adultCategories.contains(VodCategory(id: item.categoryID, name: "", kind: item.kind).key)
+    }
 
     /// The account has films or series (remembered per account, so the tabs show straight away next time).
     @Published private(set) var available = false
@@ -258,11 +263,11 @@ final class VodStore: ObservableObject {
         loadCategories()
     }
 
-    private var hideAdult: Bool { UserDefaults.standard.object(forKey: Prefs.hideAdultContent) as? Bool ?? true }
+    private var hideAdult: Bool { UserDefaults.standard.object(forKey: Prefs.hideAdultContent) as? Bool ?? false }
 
     private func shown(_ list: [VodCategory]) -> [VodCategory] {
-        guard hideAdult else { return list }
         adultCategories.formUnion(list.filter { AppModel.isAdult($0.name) }.map(\.key))
+        guard hideAdult else { return list }
         return list.filter { !AppModel.isAdult($0.name) }
     }
     /// 3.152: keys of the adult categories left out, so Continue watching leaves their films out too.
@@ -354,8 +359,7 @@ final class VodStore: ObservableObject {
     func recentOf(_ k: VodKind) -> [VodRecent] {
         let hide = hideAdult
         return recent.filter {
-            $0.item.kind == k && !(hide && (AppModel.isAdult($0.item.name)
-                || adultCategories.contains(VodCategory(id: $0.item.categoryID, name: "", kind: k).key)))
+            $0.item.kind == k && !(hide && adult($0.item))
         }
     }
 
@@ -539,6 +543,7 @@ final class VodStore: ObservableObject {
     }
 
     func playMovie(_ item: VodItem, fromStart: Bool = false) {
+        if asksPin(adult(item), { [weak self] in self?.playMovie(item, fromStart: fromStart) }) { return }
         guard let url = movieAddress(item) else { return }
         let spot = spots[item.key]
         let start = fromStart || spot == nil || spot!.finished ? 0 : spot!.position
@@ -548,6 +553,7 @@ final class VodStore: ObservableObject {
     }
 
     func playEpisode(_ item: VodItem, _ episode: VodEpisode, fromStart: Bool = false) {
+        if asksPin(adult(item), { [weak self] in self?.playEpisode(item, episode, fromStart: fromStart) }) { return }
         guard let url = episodeAddress(episode) else { return }
         let all = details[item.key]?.seasons.flatMap(\.episodes) ?? [episode]
         let after = all.drop(while: { $0.id != episode.id }).dropFirst().prefix(40)

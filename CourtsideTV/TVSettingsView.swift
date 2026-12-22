@@ -18,7 +18,7 @@ struct TVSettingsView: View {
     @AppStorage(Prefs.hideSD) private var hideSD = true
     @AppStorage(Prefs.hideScores) private var hideScores = false
     @AppStorage(Prefs.redGreenScores) private var redGreenScores = true
-    @AppStorage(Prefs.hideAdultContent) private var hideAdultContent = true
+    @AppStorage(Prefs.hideAdultContent) private var hideAdultContent = false
     @AppStorage(Prefs.bufferMs) private var bufferMs = 2000
     @AppStorage(Prefs.hiddenSports) private var hiddenSports = ""
     @AppStorage(Prefs.hiddenLeagues) private var hiddenLeagues = ""
@@ -184,8 +184,8 @@ struct TVSettingsView: View {
             let chans = model.hiddenChannelNames
             let films = vod.hidden.sorted { NaturalOrder.less($0.value.lowercased(), $1.value.lowercased()) }
             settingsPanel("Filters & Parental Controls") {
-                toggle("Adult content", detail: "Off (the default) leaves adult categories and channels out of Live TV, game streams, search, Movies and TV Shows. On shows them, after the parental PIN.", adultBinding)
-                action("Parental PIN", detail: "Asked for when Adult content is turned on. It's 0000 until you change it.", value: "Change") {
+                toggle("Adult content", detail: "On shows adult categories and channels; opening one asks for the parental PIN. Off leaves them out of Live TV, game streams, search, Movies and TV Shows.", adultBinding)
+                action("Parental PIN", detail: "Asked for when adult content is turned on or opened. It's 0000 until you change it.", value: "Change") {
                     pinStep = .checkOld
                 }
                 // 3.60: moved here from General (Sunny).

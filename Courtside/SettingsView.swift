@@ -6,7 +6,7 @@ struct SettingsView: View {
     @AppStorage(Prefs.hideSD) private var hideSD = true
     @AppStorage(Prefs.hideScores) private var hideScores = false
     @AppStorage(Prefs.redGreenScores) private var redGreenScores = true
-    @AppStorage(Prefs.hideAdultContent) private var hideAdultContent = true
+    @AppStorage(Prefs.hideAdultContent) private var hideAdultContent = false
     @AppStorage(Prefs.guideHours) private var guideHours = 6
     @AppStorage(Prefs.refreshHours) private var refreshHours = 6
     @AppStorage(Prefs.autoSwitch) private var autoSwitch = false
@@ -194,10 +194,10 @@ struct SettingsView: View {
             }
 
             panel("Adult content") {
-                setting("Adult content", "Off (the default) leaves adult categories and channels out of Live TV, game streams, search, Movies and TV Shows. On shows them, after the parental PIN.") {
+                setting("Adult content", "On shows adult categories and channels; opening one asks for the parental PIN. Off leaves them out of Live TV, game streams, search, Movies and TV Shows.") {
                     Toggle("", isOn: adultBinding).toggleStyle(.switch).tint(Theme.accent)
                 }
-                setting("Parental PIN", "Asked for when Adult content is turned on. It's 0000 until you change it.") {
+                setting("Parental PIN", "Asked for when adult content is turned on or opened. It's 0000 until you change it.") {
                     Button("Change…") { pinStep = .checkOld }
                 }
             }

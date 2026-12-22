@@ -475,9 +475,9 @@ private fun Hidden(model: AppModel) {
     var pinStep by remember { mutableStateOf<PinStep?>(null) }
     ParentalPinFlow(model, pinStep) { pinStep = it }
     SettingsPanel("Filters & Parental Controls", isTop = true) {
-        Toggle("Adult content", "Off (the default) leaves adult categories and channels out of Live TV, game streams, search, Movies and TV Shows. On shows them, after the parental PIN.",
-            !s.hideAdultContent, lock = Premium.Feature.ADULT) { if (it) pinStep = PinStep.UNLOCK else model.setAdultHidden(true) }
-        Action("Parental PIN", "Asked for when Adult content is turned on. It's 0000 until you change it.", value = "Change", lock = Premium.Feature.ADULT) {
+        Toggle("Adult content", "On shows adult categories and channels; opening one asks for the parental PIN. Off leaves them out of Live TV, game streams, search, Movies and TV Shows.",
+            !s.hideAdultContent, lock = if (s.adultLocked) Premium.Feature.ADULT else null) { if (it) pinStep = PinStep.UNLOCK else model.setAdultHidden(true) }
+        Action("Parental PIN", "Asked for when adult content is turned on or opened. It's 0000 until you change it.", value = "Change", lock = Premium.Feature.ADULT) {
             pinStep = PinStep.CHECK_OLD
         }
         // 3.60: moved here from General (Sunny).

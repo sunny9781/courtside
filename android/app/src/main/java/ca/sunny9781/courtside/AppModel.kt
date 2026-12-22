@@ -61,6 +61,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     private fun demoChanged() { Demo.active = isDemo; ScoreGate.hidden = settings.hideScores }
     /** Movies & Shows (3.1): the provider's films and series, and the movie player's state. */
     val vod = VodStore(app, viewModelScope, settings).also { v ->
+        v.asksPin = ::asksPin
         // A film uses the connection: the live stream (and multiview) stop first.
         v.beforePlay = {
             stopMultiview()
@@ -1364,7 +1365,35 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** 3.156: the parental PIN was entered since the app opened, so adult channels and films play. */
+    private var adultOpen = false
+    /** What to open once the PIN is right (AdultPin shows the question while this is set). */
+    var adultAsk by mutableStateOf<(() -> Unit)?>(null)
+
+    /** Before opening something: true = it's adult and the PIN is asked first (`then` runs once it's right). */
+    private fun asksPin(adult: Boolean, then: () -> Unit): Boolean {
+        if (!adult || adultOpen) return false
+        adultAsk = then
+        return true
+    }
+    fun adultPinRight() {
+        val then = adultAsk
+        adultOpen = true
+        adultAsk = null
+        then?.invoke()
+    }
+    /** Multiview tiles don't ask for the PIN: true (and a notice) when this channel has to be opened on its own first. */
+    private fun adultTile(channel: Channel?): Boolean {
+        if (channel == null || adultOpen || !Adult.matches(channel)) return false
+        notice = "Open ${channel.name} on its own first: it asks for the parental PIN"
+        return true
+    }
+    /** Up/down and "next stream" pass over adult channels until the PIN has been entered. */
+    private fun stepLineup(item: NowPlaying): List<Channel> =
+        if (adultOpen) item.lineup else item.lineup.filter { it.id == item.channel.id || !Adult.matches(it) }
+
     fun setAdultHidden(hide: Boolean) {
+        adultOpen = !hide   // showing it asked for the PIN just now
         settings.hideAdultContent = hide
         filtersChanged()
         vod.hideAdultChanged()
@@ -1637,6 +1666,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     /** Full screen. */
     fun play(channel: Channel, gameTitle: String? = null, lineup: List<Channel> = emptyList(), from: String = fullScreenFrom) {
+        if (asksPin(Adult.matches(channel)) { play(channel, gameTitle, lineup, from) }) return
         recent.add(channel.id)
         fullScreenFrom = from
         swapGame?.let { if (it.title != gameTitle) swapGame = null }
@@ -1668,19 +1698,21 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     fun step(delta: Int) {
         val current = nowPlaying ?: return
-        if (current.lineup.size < 2) return
-        val i = current.lineup.indexOfFirst { it.id == current.channel.id }.coerceAtLeast(0)
-        val n = current.lineup.size
-        val next = current.lineup[((i + delta) % n + n) % n]
+        val list = stepLineup(current)
+        if (list.size < 2) return
+        val i = list.indexOfFirst { it.id == current.channel.id }.coerceAtLeast(0)
+        val n = list.size
+        val next = list[((i + delta) % n + n) % n]
         play(next, current.gameTitle, current.lineup)
     }
 
     fun stepPinned(delta: Int) {
         val current = pinned ?: return
-        if (current.lineup.size < 2) return
-        val i = current.lineup.indexOfFirst { it.id == current.channel.id }.coerceAtLeast(0)
-        val n = current.lineup.size
-        pin(current.lineup[((i + delta) % n + n) % n], current.gameTitle, current.lineup)
+        val list = stepLineup(current)
+        if (list.size < 2) return
+        val i = list.indexOfFirst { it.id == current.channel.id }.coerceAtLeast(0)
+        val n = list.size
+        pin(list[((i + delta) % n + n) % n], current.gameTitle, current.lineup)
     }
 
     /** The stream kept freezing even after restarting it: say so and move on to the next one. */
@@ -1871,7 +1903,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
      * (`pick`, or the best one for it). The provider's count is checked first: there must be a free connection.
      */
     fun watchAlongside(gameId: String?, pick: StreamMatch? = null) {
-        if (Premium.gate(Premium.Feature.MULTIVIEW)) return
+        if (Premium.gate(Premium.Feature.MULTIVIEW) || adultTile(pick?.channel)) return
         if (multiview || multiviewChecking || nowPlaying == null && pinned == null) return
         multiviewChecking = true
         viewModelScope.launch {
@@ -1912,7 +1944,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
      * on a free player, once the provider says one more connection is free. Nothing else closes.
      */
     fun addTile(gameId: String?, pick: StreamMatch? = null) {
-        if (!multiview || handingOver || addingTile) return
+        if (!multiview || handingOver || addingTile || adultTile(pick?.channel)) return
         addTileBlocked?.let { notice = it; return }
         val playing = tiles.map { it.item.channel.id }.toSet()
         if (pick != null && pick.channel.id in playing) { notice = "${pick.channel.name} is already playing"; return }
@@ -2019,7 +2051,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     /** A channel or stream picked by hand for tile `i` (it then comes first for that game this session). */
     private fun replaceTile(i: Int, m: StreamMatch, gameId: String?) {
-        if (!multiview || handingOver || tiles.getOrNull(i)?.item?.channel?.id == m.channel.id) return
+        if (!multiview || handingOver || tiles.getOrNull(i)?.item?.channel?.id == m.channel.id || adultTile(m.channel)) return
         if (tiles.withIndex().any { (j, t) -> j != i && t.item.channel.id == m.channel.id }) {
             notice = "Another tile is playing ${m.channel.name}"; return
         }

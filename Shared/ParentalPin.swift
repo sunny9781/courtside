@@ -84,7 +84,23 @@ struct ParentalPinSheet: View {
     }
 }
 
+/// 3.156: asked when an adult channel or film is opened, once each time the app is opened.
+private struct AdultPin: ViewModifier {
+    @Environment(AppModel.self) private var model
+    @State private var step: PinStep?
+
+    func body(content: Content) -> some View {
+        content
+            .parentalPin($step) { model.adultPinRight() }
+            .onChange(of: model.adultAsk != nil) { _, asking in if asking { step = .unlock } }
+            .onChange(of: step) { _, now in if now == nil { model.adultAsk = nil } }   // cancelled
+    }
+}
+
 extension View {
+    /// The parental PIN question for adult channels and films, once on each app's main screen.
+    func adultPin() -> some View { modifier(AdultPin()) }
+
     /// Shows the parental PIN sheet while `step` is set.
     func parentalPin(_ step: Binding<PinStep?>, unlock: @escaping () -> Void) -> some View {
         sheet(isPresented: Binding(get: { step.wrappedValue != nil }, set: { if !$0 { step.wrappedValue = nil } })) {

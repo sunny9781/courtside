@@ -93,6 +93,16 @@ fun PinDialog(title: String, detail: String? = null, dismiss: () -> Unit, entere
     LaunchedEffect(Unit) { delay(50); runCatching { first.requestFocus() } }
 }
 
+/** 3.156: asked when an adult channel or film is opened, once each time the app is opened. */
+@Composable
+fun AdultPin(model: AppModel) {
+    if (model.adultAsk == null) return
+    PinDialog("Parental PIN", "This is adult content. The PIN is 0000 until you change it in Settings › Hidden.",
+        dismiss = { model.adultAsk = null }) { pin ->
+        if (pin == model.settings.parentalPin) { model.adultPinRight(); null } else "Wrong PIN"
+    }
+}
+
 /** What the Adult content switch and Change PIN need: which dialog is open. */
 enum class PinStep { UNLOCK, CHECK_OLD, NEW }
 
