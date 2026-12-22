@@ -359,7 +359,7 @@ object Clutch {
 }
 
 /**
- * 3.118 Hide scores (Sunny, Settings › Hidden): when on, scores are dropped the moment ESPN's (or a league's) game list
+ * 3.118 Hide scores (Sunny, Settings › Sports): when on, scores are dropped the moment ESPN's (or a league's) game list
  * is read, before anything keeps them: nothing on screen, in memory or on disk holds a score. The list itself is
  * still needed for start times, live/finished and matching channels. Clutch Alert keeps only "close or not".
  */

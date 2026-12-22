@@ -43,7 +43,7 @@ enum Prefs {
     static let vodGrouped = "vodGrouped"         // 3.35: Movies / TV Shows categories in folders (Group Categories); default on
     static let clutchAlert = "clutchAlert"       // 3.64: Clutch Alert banner while watching; default on
     static let clutchLeagues = "clutchLeagues"   // 3.95: comma-separated League ids watched by Clutch Alert; default nba,nfl
-    static let hideScores = "hideScores"         // 3.118: Settings › Hidden › Live scores switched off (3.156: the switch is the opposite of this): no scores fetched-and-kept anywhere; default off
+    static let hideScores = "hideScores"         // 3.118: Settings › Sports › Live scores switched off (3.156: the switch is the opposite of this): no scores fetched-and-kept anywhere; default off
     static let redGreenScores = "redGreenScores" // 3.124: live scores green/red (default) or white/grey
     static let parentalPin = "parentalPin"       // 3.64: what locked channels ask for; "0000" until changed
     static let pinLock = "pinLock"               // 3.157: Settings › Hidden › Parental PIN switched on; default off

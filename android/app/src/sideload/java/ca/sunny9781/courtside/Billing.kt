@@ -11,6 +11,7 @@ object Billing {
     const val available = false
     val plans: List<Premium.Plan> = emptyList()
     val message: String? = null
+    var missing: String? = null
     val busy = false
 
     @Suppress("UNUSED_PARAMETER")

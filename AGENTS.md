@@ -251,7 +251,7 @@ conflict in it (a typo there once broke the Mac build).
 - Background player & Settings (3.71–3.98): `Background player` is On by default (Transparent browse
   mode; Off = Corner mini player). The 30s live score delay was removed in 3.98 (no setting, no delay logic; the old
   `scoreDelay` pref is deleted at launch). Settings tabs
-  are `Playback → Clutch Alert → Hidden → Tips → Account → Changelog`; `Changelog` is capped at the 25 most recent
+  are `Playback → Sports → Hidden → Tips → Account → Changelog`; `Changelog` is capped at the 25 most recent
   updates for the current device.
 - Apple TV see-through redraw (3.96): `Theme.backdropActive` is a plain static SwiftUI can't watch, so panels drawn
   before it flipped stayed dark until focus moved. `TVShell` now also sets `.environment(\.backdropActive, …)`; any TV

@@ -29,7 +29,8 @@ private enum class PhoneSection(val title: String, val icon: ImageVector) {
     ACCOUNT("Account", Icons.Filled.AccountCircle),
     /** 3.156 (Sunny): Premium and About on their own (Premium was under Account, About under General). TipoffTV only. */
     PREMIUM("Premium", Icons.Filled.WorkspacePremium), PLAYBACK("Playback", Icons.Filled.Slideshow),
-    CLUTCH("Clutch Alert", Icons.Filled.Whatshot),
+    /** 3.161 (Sunny): scores, Clutch Alert, sports and leagues to show. */
+    SPORTS("Sports", Icons.Filled.EmojiEvents),
     GENERAL("General", Icons.Filled.Tune), MOVIES("Movies & Shows", Icons.Filled.Movie), HIDDEN("Hidden", Icons.Filled.VisibilityOff),
     TIPS("Tips", Icons.Filled.Lightbulb), SCORES("Score sources", Icons.Filled.NetworkCheck), CHANGELOG("Changelog", Icons.Filled.AutoAwesome),
     ABOUT("About", Icons.Filled.Info);
@@ -54,7 +55,7 @@ fun PhoneSettings(model: AppModel) {
                 PhoneSection.PREMIUM -> PremiumSection()
                 PhoneSection.ABOUT -> AboutSection()
                 PhoneSection.PLAYBACK -> PlaybackSettings(model)
-                PhoneSection.CLUTCH -> ClutchSettings(model)
+                PhoneSection.SPORTS -> SportsSection(model)
                 PhoneSection.GENERAL -> GeneralSection(model)
                 PhoneSection.MOVIES -> MoviesSection(model)
                 PhoneSection.HIDDEN -> HiddenSection(model)
@@ -282,7 +283,8 @@ private fun PlaybackSettings(model: AppModel) {
                 onClick = if (Cast.ready && Cast.routes.isNotEmpty()) ({ PhoneUi.castPicker = true }) else null)
         }
     }
-    Group("Pause and rewind live TV", footer = TimeShiftWords.explain(TimeShift.choice) + (if (TimeShift.choice == TimeShift.OFF) "" else " " + TimeShift.roomLabel()) +
+    if (Premium.locked(Premium.Feature.PAUSE)) Group("Pause and rewind live TV") { PremiumLine("Pause live TV", Premium.Feature.PAUSE) }
+    else Group("Pause and rewind live TV", footer = TimeShiftWords.explain(TimeShift.choice) + (if (TimeShift.choice == TimeShift.OFF) "" else " " + TimeShift.roomLabel()) +
         " Changes start with the next channel you open.") {
         Choice("Pause live TV", listOf(TimeShift.OFF to "Off", TimeShift.PAUSE to "Pause", TimeShift.REWIND to "Rewind too"), TimeShift.choice) { TimeShift.choose(it) }
     }
@@ -302,19 +304,97 @@ private fun PlaybackSettings(model: AppModel) {
     }
 }
 
+/** 3.161 (Sunny): everything about sports in one place: scores, Clutch Alert, and which sports and leagues show. */
+@Composable
+private fun SportsSection(model: AppModel) {
+    val s = model.settings
+    // 3.118 (Sunny); 3.156: "Hide scores" turned round, and Premium.
+    Group("Scores", footer = "On: every game shows its score, updated each minute. Off: no scores anywhere, for watching later without spoilers. They aren't kept or saved: the app drops them as soon as the game list arrives. Clutch Alert still tells you a game is close, without the score.") {
+        Toggle("Live scores", !s.hideScores, lock = Premium.Feature.SCORES) { model.setHideScores(!it) }
+    }
+    // 3.124 (Sunny).
+    if (!Premium.locked(Premium.Feature.SCORES)) Group("Score colours", footer = "On: the leading team's score is green and the trailing team's red. Off: the leader is white and the other team grey, easier for colour-blind eyes. A finished game's winner stays gold either way.") {
+        Toggle("Red and green scores", s.redGreenScores) { s.redGreenScores = it; Theme.redGreenScores = it }
+    }
+    ClutchSettings(model)
+    SportsToShow(model)
+}
+
+/** Every sport (heart = first on the Sports tab, switch = shown) and its leagues. */
+@Composable
+private fun SportsToShow(model: AppModel) {
+    val s = model.settings
+    if (Premium.locked(Premium.Feature.SPORTS)) {
+        // Without Premium: what it's for, then anything already hidden or favourited, to undo (always free).
+        Group("Sports and leagues") {
+            PremiumLine(Premium.Feature.SPORTS.title, Premium.Feature.SPORTS)
+            for (sport in Sport.entries.filter { it in s.favoriteSet }) {
+                Divider()
+                Line(sport.title, "Unfavourite", detail = "Favourite", valueColor = Theme.accent, onClick = { model.toggleFavoriteSport(sport) })
+            }
+            for (sport in Sport.entries.filter { it in s.hiddenSportSet }) {
+                Divider()
+                Line(sport.title, "Show", detail = "Hidden", valueColor = Theme.accent, onClick = { model.setSportHidden(sport, false) })
+            }
+            for (league in League.all.filter { it.id in s.hiddenLeagueSet && it.sport !in s.hiddenSportSet }) {
+                Divider()
+                Line(league.label, "Show", detail = "Hidden", valueColor = Theme.accent, onClick = { model.setLeagueHidden(league.id, false) })
+            }
+        }
+        return
+    }
+    var openSport by remember { mutableStateOf<Sport?>(null) }
+    Group("Sports to show", footer = "Tap a sport for its leagues. Switch one off to hide it; the heart keeps it first on the Sports tab.") {
+        Sport.entries.forEachIndexed { i, sport ->
+            if (i > 0) Divider()
+            val hidden = sport in s.hiddenSportSet
+            val fav = sport in s.favoriteSet
+            val leagues = sport.leagues
+            Row(Modifier.fillMaxWidth().heightIn(min = 50.dp).padding(end = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(48.dp).clickable { model.toggleFavoriteSport(sport) }, contentAlignment = Alignment.Center) {
+                    Icon(if (fav) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, if (fav) "Unfavourite" else "Favourite",
+                        tint = if (fav) Theme.accent else Theme.muted, modifier = Modifier.size(20.dp))
+                }
+                Row(Modifier.weight(1f).heightIn(min = 50.dp).then(if (leagues.size > 1) Modifier.clickable {
+                    openSport = if (openSport == sport) null else sport } else Modifier),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Icon(sport.icon, null, tint = Theme.accent, modifier = Modifier.size(20.dp))
+                    Label(sport.title, size = 15.sp, modifier = Modifier.weight(1f, fill = false))
+                    if (leagues.size > 1) Icon(Icons.Filled.ChevronRight, null, tint = Theme.muted,
+                        modifier = Modifier.size(16.dp).rotate(if (openSport == sport) 90f else 0f))
+                }
+                TouchSwitch(!hidden) { model.setSportHidden(sport, !it) }
+            }
+            if (openSport == sport) for (league in leagues) {
+                Row(Modifier.fillMaxWidth().heightIn(min = 46.dp).padding(start = 58.dp, end = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    LeagueLogo(model, league, 22.dp)
+                    Label(league.label, size = 14.sp, color = Theme.soft, modifier = Modifier.weight(1f))
+                    TouchSwitch(league.id !in s.hiddenLeagueSet) { model.setLeagueHidden(league.id, !it) }
+                }
+            }
+        }
+    }
+}
+
 @Composable
 private fun ClutchSettings(model: AppModel) {
     val s = model.settings
     val selected = Clutch.selectedLeagues(s.clutchLeagues)
+    var choosing by remember { mutableStateOf(false) }
     Group("Clutch Alert", footer = "A banner while you watch when another game in a selected league is close near the end. Tap Watch to switch.") {
         Toggle("Clutch Alert", s.clutchAlert, lock = Premium.Feature.CLUTCH) { s.clutchAlert = it }
         ClutchPreview(scores = !s.scoresTurnedOff, modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp).widthIn(max = 460.dp).fillMaxWidth())
+        if (s.clutchAlert && !Premium.locked(Premium.Feature.CLUTCH)) {
+            Divider()
+            Line("Leagues Clutch Alert watches", if (choosing) "Close" else "${selected.size} chosen", valueColor = Theme.accent, onClick = { choosing = !choosing })
+        }
     }
-    if (s.clutchAlert) {
+    if (s.clutchAlert && choosing) {
         for (sport in Clutch.supportedSports) {
             val leagues = Clutch.leagues(sport)
             if (leagues.isEmpty()) continue
-            Group(sport.title) {
+            Group("Clutch Alert: ${sport.title}") {
                 if (leagues.size > 1) {
                     val ids = leagues.map { it.id }.toSet()
                     Toggle("All ${sport.title}", ids.all { it in selected }) { on ->
@@ -430,42 +510,10 @@ private fun MoviesSection(model: AppModel) {
     }
 }
 
-/** Every sport (heart = first on Home, switch = shown), its leagues, then the hidden EPG categories and channels. */
+/** The parental PIN, SD streams, and the hidden Live TV, movie and TV show categories and channels. */
 @Composable
 private fun HiddenSection(model: AppModel) {
     val s = model.settings
-    var openSport by remember { mutableStateOf<Sport?>(null) }
-    Group("Sports", footer = "Tap a sport for its leagues. Switch one off to hide it; the heart keeps it first on the Sports tab.") {
-        Sport.entries.forEachIndexed { i, sport ->
-            if (i > 0) Divider()
-            val hidden = sport in s.hiddenSportSet
-            val fav = sport in s.favoriteSet
-            val leagues = sport.leagues
-            Row(Modifier.fillMaxWidth().heightIn(min = 50.dp).padding(end = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(48.dp).clickable { s.toggleFavorite(sport) }, contentAlignment = Alignment.Center) {
-                    Icon(if (fav) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, if (fav) "Unfavourite" else "Favourite",
-                        tint = if (fav) Theme.accent else Theme.muted, modifier = Modifier.size(20.dp))
-                }
-                Row(Modifier.weight(1f).heightIn(min = 50.dp).then(if (leagues.size > 1) Modifier.clickable {
-                    openSport = if (openSport == sport) null else sport } else Modifier),
-                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Icon(sport.icon, null, tint = Theme.accent, modifier = Modifier.size(20.dp))
-                    Label(sport.title, size = 15.sp, modifier = Modifier.weight(1f, fill = false))
-                    if (leagues.size > 1) Icon(Icons.Filled.ChevronRight, null, tint = Theme.muted,
-                        modifier = Modifier.size(16.dp).rotate(if (openSport == sport) 90f else 0f))
-                }
-                TouchSwitch(!hidden) { model.setSportHidden(sport, !it) }
-            }
-            if (openSport == sport) for (league in leagues) {
-                Row(Modifier.fillMaxWidth().heightIn(min = 46.dp).padding(start = 58.dp, end = 14.dp),
-                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    LeagueLogo(model, league, 22.dp)
-                    Label(league.label, size = 14.sp, color = Theme.soft, modifier = Modifier.weight(1f))
-                    TouchSwitch(league.id !in s.hiddenLeagueSet) { model.setLeagueHidden(league.id, !it) }
-                }
-            }
-        }
-    }
     // 3.157 (Sunny): the PIN locks channels; turning it off, or changing it, asks for it (0000 until changed).
     var pinStep by remember { mutableStateOf<PinStep?>(null) }
     ParentalPinFlow(model, pinStep) { pinStep = it }
@@ -482,14 +530,6 @@ private fun HiddenSection(model: AppModel) {
             if (i > 0) Divider()
             Line(name, "Unlock", valueColor = Theme.accent, onClick = { model.unlockFromList(key, name) })
         }
-    }
-    // 3.118 (Sunny); 3.156: "Hide scores" turned round, and Premium.
-    Group("Scores", footer = "On: every game shows its score, updated each minute. Off: no scores anywhere, for watching later without spoilers. They aren't kept or saved: the app drops them as soon as the game list arrives. Clutch Alert still tells you a game is close, without the score.") {
-        Toggle("Live scores", !s.hideScores, lock = Premium.Feature.SCORES) { model.setHideScores(!it) }
-    }
-    // 3.124 (Sunny).
-    if (!Premium.locked(Premium.Feature.SCORES)) Group("Score colours", footer = "On: the leading team's score is green and the trailing team's red. Off: the leader is white and the other team grey, easier for colour-blind eyes. A finished game's winner stays gold either way.") {
-        Toggle("Red and green scores", s.redGreenScores) { s.redGreenScores = it; Theme.redGreenScores = it }
     }
     // 3.60: moved here from Playback › Games (Sunny).
     Group("SD streams", footer = "Most providers have HD versions of the same channels.") {

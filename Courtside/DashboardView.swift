@@ -165,7 +165,7 @@ struct DashboardView: View {
         return [scored, channels, empty].filter { !$0.isEmpty }
     }
 
-    /// Right-click › Hide: switches the sport off (as on the TVs); Settings › Hidden brings it back.
+    /// Right-click › Hide: switches the sport off (as on the TVs); Settings › Sports brings it back.
     private func hide(_ sport: Sport) {
         var set = Sport.hidden(hiddenSports)
         set.insert(sport)
@@ -175,7 +175,7 @@ struct DashboardView: View {
             selectedLeague = nil
         }
         model.sportsChanged()
-        model.notice = "\(sport.rawValue) is hidden. Settings › Hidden brings it back."
+        model.notice = "\(sport.rawValue) is hidden. Settings › Sports brings it back."
     }
 
     /// The chosen sport's leagues as chips along the top ("All" first, then leagues with games).

@@ -169,6 +169,18 @@ within "nearly full: nothing saved, KB" "$(saved)" 0 40
 key MEDIA_PLAY_PAUSE 3; has "nearly full: pauses" "live PAUSED" " $(live)"; shot 19-full-paused
 key MEDIA_PLAY_PAUSE 6; moving "nearly full: plays on"
 
+# Without Premium (3.161): never saved, a lock on the pause icon, and Play/Pause pauses the old way.
+start "$HERE/plain.ts?locked" --ei keep 2 --ez locked true
+moving "locked: plays"
+has "locked: it knows" "shift locked" "$(logs)"
+hasnt "locked: not offered" "available=true" "$(logs)"
+sleep 6; within "locked: nothing saved, KB" "$(saved)" 0 40
+key MEDIA_PLAY_PAUSE 8; has "locked: pauses" "live PAUSED" " $(live)"; within "locked and paused: nothing saved, KB" "$(saved)" 0 40
+key MEDIA_PLAY_PAUSE 6; moving "locked: plays on"
+key DPAD_CENTER 1; for i in 1 2 3 4; do key DPAD_LEFT 0.6; done; shot 20-locked-strip
+key DPAD_RIGHT 0.6; key DPAD_LEFT 0.6; key DPAD_CENTER 2; shot 21-locked-panel; key BACK 2
+moving "locked: still playing after the panel"
+
 # Off: as before.
 start "$HERE/plain.ts?off" --ei keep 0
 moving "off: plays"

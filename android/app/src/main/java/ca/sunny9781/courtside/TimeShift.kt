@@ -37,6 +37,7 @@ import java.io.File
  * - What's saved is deleted when the channel changes, the app closes or you're back at live, and anything a crash left
  *   behind is deleted when the app opens.
  * - One connection to the provider throughout, the same one the channel already had.
+ * - Premium in TipoffTV (3.161, Sunny): locked, no session is made, so nothing is ever saved and Play/Pause is the plain pause.
  * Off = channels play exactly as before 3.159. TS channels only; HLS ones just pause.
  */
 @OptIn(UnstableApi::class)
@@ -62,6 +63,9 @@ object TimeShift {
 
     /** This channel can be paused and carried on from there. */
     var available by mutableStateOf(false)
+        private set
+    /** This channel could be paused and carried on, but that needs Premium: the pause icon has a lock. */
+    var needsPremium by mutableStateOf(false)
         private set
     /** Seconds behind live (0 = live), and how many more seconds back can be played. */
     var behind by mutableIntStateOf(0)
@@ -119,6 +123,11 @@ object TimeShift {
     internal fun begin(upstream: DataSource.Factory, flags: Int): Session? {
         end()
         if (choice == OFF || quiet || !::root.isInitialized) return null
+        if (Premium.locked(Premium.Feature.PAUSE)) {
+            needsPremium = true
+            if (BuildConfig.DEBUG) Dbg.log("shift locked")
+            return null
+        }
         return Session(upstream, flags).also { session = it }
     }
 
@@ -132,6 +141,7 @@ object TimeShift {
         liveLagUs = 0L
         pausedAt = 0L
         if (available) available = false
+        if (needsPremium) needsPremium = false
         if (behind != 0) behind = 0
         if (back != 0) back = 0
     }

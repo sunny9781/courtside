@@ -565,7 +565,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     private val clutchShown = HashSet<String>()
     private var clutchClear: Job? = null
 
-    /** 3.95: The leagues Clutch Alert watches, configured in Settings › Clutch Alert (no longer tied to favourite sports). */
+    /** 3.95: The leagues Clutch Alert watches, configured in Settings › Sports (no longer tied to favourite sports). */
     private fun clutchLeagues(): List<League> {
         val ids = Clutch.selectedLeagues(settings.clutchLeagues)
         return activeLeagues().filter { it.id in ids }
@@ -1487,8 +1487,15 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         return League.all.filter { it.sport !in sports && it.id !in leagues }
     }
 
-    /** Hide (switch off) or show a sport: nothing is fetched or matched for it while hidden. */
+    /** Favourite a sport (it moves to the top of the Sports tab). 3.161 (Sunny): Premium; taking it off again is free. */
+    fun toggleFavoriteSport(sport: Sport) {
+        if (sport !in settings.favoriteSet && Premium.gate(Premium.Feature.SPORTS)) return
+        settings.toggleFavorite(sport)
+    }
+
+    /** Hide (switch off) or show a sport: nothing is fetched or matched for it while hidden. 3.161: hiding is Premium. */
     fun setSportHidden(sport: Sport, hidden: Boolean) {
+        if (hidden && Premium.gate(Premium.Feature.SPORTS)) return
         settings.setHidden(sport, hidden)
         scheduleSignature = ""
         invalidateDayGames()
@@ -1496,6 +1503,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun setLeagueHidden(id: String, hidden: Boolean) {
+        if (hidden && Premium.gate(Premium.Feature.SPORTS)) return
         settings.setLeagueHidden(id, hidden)
         scheduleSignature = ""
         invalidateDayGames()

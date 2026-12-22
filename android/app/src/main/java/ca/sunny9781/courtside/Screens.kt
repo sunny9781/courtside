@@ -761,7 +761,7 @@ fun FullScreenPlayer(model: AppModel, item: NowPlaying) {
     var centrePending by remember { mutableStateOf(false) }
     var centreHeld by remember { mutableStateOf(false) }
     val stripItems = (if (LiveTracks.available) listOf(-3) else emptyList()) +
-        (if (TimeShift.available) listOf(-4) else emptyList()) + (if (TimeShift.behind > 0) listOf(-5) else emptyList()) + listOf(-2) +
+        (if (TimeShift.available || TimeShift.needsPremium) listOf(-4) else emptyList()) + (if (TimeShift.behind > 0) listOf(-5) else emptyList()) + listOf(-2) +
         (if (recents.isEmpty()) emptyList() else listOf(-1) + recents.indices)
     val picked = recentIndex.takeIf { it in stripItems } ?: if (recents.isEmpty()) -2 else 0
     // Back hides the information first, then closes full screen.
@@ -876,7 +876,7 @@ fun FullScreenPlayer(model: AppModel, item: NowPlaying) {
                         val forward = e.key.nativeKeyCode == KeyEvent.KEYCODE_MEDIA_FAST_FORWARD || e.key.nativeKeyCode == KeyEvent.KEYCODE_MEDIA_SKIP_FORWARD
                         // Held: a step for every few repeats.
                         if (e.nativeKeyEvent.repeatCount % 4 == 0 && !Playback.step(forward) && e.nativeKeyEvent.repeatCount == 0)
-                            message(if (forward) "This is live" else if (TimeShift.available) "Nothing saved to go back to yet" else "This channel can't be rewound")
+                            message(if (TimeShift.needsPremium) "Rewinding live TV is available with Premium" else if (forward) "This is live" else if (TimeShift.available) "Nothing saved to go back to yet" else "This channel can't be rewound")
                         poke++; true
                     }
                     KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> {
@@ -899,7 +899,7 @@ fun FullScreenPlayer(model: AppModel, item: NowPlaying) {
                                     tracksTick++
                                 }
                                 -5 -> Playback.goLive()
-                                -4 -> Playback.togglePause()
+                                -4 -> if (TimeShift.needsPremium) Premium.open(Premium.Feature.PAUSE) else Playback.togglePause()
                                 -2 -> { Playback.reconnect(); message("Reconnecting…") }
                                 -1 -> model.clearWatched()
                                 else -> recents[picked].let { model.play(it.channel, it.gameTitle, it.lineup) }
@@ -996,7 +996,7 @@ fun FullScreenPlayer(model: AppModel, item: NowPlaying) {
                 Label(when (picked) {
                     -3 -> "${trackTitle().uppercase()} · OK"
                     -5 -> "BACK TO LIVE · OK"
-                    -4 -> if (paused) "PLAY · OK" else "PAUSE · OK"
+                    -4 -> if (TimeShift.needsPremium) "PAUSE AND REWIND · PREMIUM · OK" else if (paused) "PLAY · OK" else "PAUSE · OK"
                     -2 -> "RECONNECT TO THIS STREAM · OK"
                     -1 -> "CLEAR RECENT STREAMS · OK"
                     else -> if (model.settings.multiview) "RECENTLY WATCHED · OK TO SWITCH · HOLD OK TO WATCH ALONGSIDE"
@@ -1017,7 +1017,7 @@ fun FullScreenPlayer(model: AppModel, item: NowPlaying) {
                 }
                 LazyRow(state = stripState, userScrollEnabled = false, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (LiveTracks.available) this.item { TracksButton(picked = picked == -3) }
-                    if (TimeShift.available) this.item { PauseButton(paused, picked = picked == -4) }
+                    if (TimeShift.available || TimeShift.needsPremium) this.item { PauseButton(paused, picked = picked == -4) }
                     if (TimeShift.behind > 0) this.item { LiveButton(picked = picked == -5) }
                     this.item { ReconnectButton(picked = picked == -2) }
                     if (recents.isNotEmpty()) this.item { ClearRecentButton(picked = picked == -1) }
@@ -1050,7 +1050,7 @@ fun trackTitle(): String = when {
 /** 3.159: pause or play a live channel, for remotes without a Play/Pause button. */
 @Composable
 fun PauseButton(paused: Boolean, picked: Boolean, modifier: Modifier = Modifier) =
-    StripIcon(if (paused) Icons.Filled.PlayArrow else Icons.Filled.Pause, if (paused) "Play" else "Pause", picked, modifier)
+    StripIcon(if (paused) Icons.Filled.PlayArrow else Icons.Filled.Pause, if (paused) "Play" else "Pause", picked, modifier, locked = TimeShift.needsPremium)
 
 /** Back to the live moment, when behind it. */
 @Composable
@@ -1064,12 +1064,13 @@ fun ReconnectButton(picked: Boolean, modifier: Modifier = Modifier) =
 
 @Composable
 private fun StripIcon(icon: androidx.compose.ui.graphics.vector.ImageVector, description: String, picked: Boolean,
-                      modifier: Modifier) {
+                      modifier: Modifier, locked: Boolean = false) {
     Box(modifier.size(38.dp).clip(RoundedCornerShape(10.dp))
         .background(Color.Black.copy(alpha = if (picked) 0.35f else 0.18f))
         .border(if (picked) 2.dp else 1.dp, if (picked) Theme.accent else Color.White.copy(alpha = 0.08f), RoundedCornerShape(10.dp)),
         contentAlignment = Alignment.Center) {
         Icon(icon, description, tint = Color.White.copy(alpha = if (picked) 0.9f else 0.6f), modifier = Modifier.size(18.dp))
+        if (locked) Icon(Icons.Filled.Lock, "Premium", tint = Theme.accent, modifier = Modifier.align(Alignment.BottomEnd).padding(3.dp).size(11.dp))
     }
 }
 
@@ -1302,11 +1303,12 @@ private fun SportList(model: AppModel, targets: FocusTargets, compact: Boolean, 
                         val fav = sport in favs
                         prompt = HoldPrompt(sport.title, listOf(
                             HoldOption(if (fav) "Remove from Favourites" else "Add to Favourites",
-                                if (fav) Icons.Filled.HeartBroken else Icons.Filled.Favorite) { model.settings.toggleFavorite(sport) },
-                            HoldOption("Hide", Icons.Filled.VisibilityOff) {
+                                if (fav) Icons.Filled.HeartBroken else if (Premium.locked(Premium.Feature.SPORTS)) Icons.Filled.Lock else Icons.Filled.Favorite) { model.toggleFavoriteSport(sport) },
+                            HoldOption("Hide", if (Premium.locked(Premium.Feature.SPORTS)) Icons.Filled.Lock else Icons.Filled.VisibilityOff) {
+                                if (Premium.gate(Premium.Feature.SPORTS)) return@HoldOption
                                 model.setSportHidden(sport, true)
                                 if (open == sport) model.homeSelection = HomeSelection.LiveNow
-                                model.notice = "${sport.title} is hidden. Settings › Hidden brings it back."
+                                model.notice = "${sport.title} is hidden. Settings › Sports brings it back."
                             }))
                     },
                     // Coming back to the sport whose league you picked on the right keeps that league.
@@ -1411,22 +1413,24 @@ private fun GamesPane(model: AppModel, targets: FocusTargets, onOpen: (String) -
     prompt?.let { p -> HoldMenu(p) { prompt = null } }
     val alongside = model.canWatchAlongside
     // Hold select on a card: Watch alongside (while a stream plays), and Hide this league (3.11: it was on the league
-    // menu, which is gone; Settings › Hidden brings it back).
+    // menu, which is gone; Settings › Sports brings it back).
     val collapsed = model.settings.collapsedLeagueSet
     fun leagueHold(l: League, folded: Boolean) = HoldPrompt(l.label, listOf(
         HoldOption(if (folded) "Show scores" else "Minimise scores", if (folded) Icons.Filled.ExpandMore else Icons.Filled.ExpandLess) {
             model.settings.toggleLeagueCollapsed(l.id) },
-        HoldOption("Hide ${l.label}", Icons.Filled.VisibilityOff) {
+        HoldOption("Hide ${l.label}", if (Premium.locked(Premium.Feature.SPORTS)) Icons.Filled.Lock else Icons.Filled.VisibilityOff) {
+            if (Premium.gate(Premium.Feature.SPORTS)) return@HoldOption
             if (model.homeSelection == HomeSelection.OfLeague(l.id)) model.homeSelection = HomeSelection.OfSport(l.sport)
             model.setLeagueHidden(l.id, true)
-            model.notice = "${l.label} is hidden. Settings › Hidden brings it back."
+            model.notice = "${l.label} is hidden. Settings › Sports brings it back."
         }))
     fun cardHold(game: Game, canAlongside: Boolean) = HoldPrompt(game.title, listOfNotNull(
         if (canAlongside) HoldOption("Watch alongside", if (Premium.locked(Premium.Feature.MULTIVIEW)) Icons.Filled.Lock else Icons.Filled.ViewColumn) { model.watchAlongside(game.id) } else null,
-        HoldOption("Hide ${game.league.label}", Icons.Filled.VisibilityOff) {
+        HoldOption("Hide ${game.league.label}", if (Premium.locked(Premium.Feature.SPORTS)) Icons.Filled.Lock else Icons.Filled.VisibilityOff) {
+            if (Premium.gate(Premium.Feature.SPORTS)) return@HoldOption
             if (model.homeSelection == HomeSelection.OfLeague(game.league.id)) model.homeSelection = HomeSelection.OfSport(game.league.sport)
             model.setLeagueHidden(game.league.id, true)
-            model.notice = "${game.league.label} is hidden. Settings › Hidden brings it back."
+            model.notice = "${game.league.label} is hidden. Settings › Sports brings it back."
         }))
     // An EPG-like list, like the channel sports: a row per game (status, the teams and scores), under a heading per
     // league. It runs to the bottom of the screen, under the now-playing bar.

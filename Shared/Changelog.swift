@@ -75,6 +75,14 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.161", date: "2026-12-22", time: "15:45", title: "A Sports tab in Settings", changes: [
+            Change(text: "Settings › Clutch Alert is now Settings › Sports, with everything about sports in one place: live scores and their colours, Clutch Alert, and which sports and leagues to show. Settings › Hidden keeps the parental PIN, SD streams, and hidden channels and categories.", apps: [.mac, .tv, .ios, .android]),
+            Change(text: "On TVs, every sport and league now has a switch there to show or hide it.", apps: [.tv, .android]),
+            Change(text: "TipoffTV: favouriting and hiding sports and leagues is now part of Premium. Anything already hidden stays hidden and can still be shown again.", apps: [.android]),
+            Change(text: "TipoffTV: pausing and rewinding live TV is now part of Premium. Without it nothing is saved on your device. Choosing the audio language and subtitles stays free.", apps: [.android]),
+            Change(text: "TipoffTV on TVs: the Premium panel says how to manage or cancel from your phone or computer, instead of a button that opened the wrong app.", apps: [.android]),
+            Change(text: "TipoffTV: the Premium panel asks Google Play again when a price doesn't come, and says why when a plan isn't available.", apps: [.android]),
+        ], titleApps: everywhere),
         Release(version: "3.160", date: "2026-12-22", time: "14:25", title: "Courtside is now TipoffTV on Apple devices", changes: [
             Change(text: "New name and icon: Courtside on Apple TV, iPhone, iPad and Mac is now TipoffTV. Everything stays unlocked, and your logins and settings carry over. On a Mac the file in Applications is still called Courtside.app.", apps: [.mac, .tv, .ios]),
         ]),

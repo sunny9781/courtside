@@ -110,7 +110,7 @@ final class AppModel {
     private var clutchShown: Set<String> = []
     private var clutchClear: Task<Void, Never>?
 
-    /// 3.95: The leagues Clutch Alert watches, configured in Settings › Clutch Alert (no longer tied to favourite sports).
+    /// 3.95: The leagues Clutch Alert watches, configured in Settings › Sports (no longer tied to favourite sports).
     private var clutchLeagues: [League] {
         let ids = Clutch.selectedLeagues(from: UserDefaults.standard.string(forKey: Prefs.clutchLeagues))
         return League.active.filter { ids.contains($0.id) }

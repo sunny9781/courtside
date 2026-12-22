@@ -21,9 +21,11 @@ struct SettingsView: View {
     @AppStorage(Prefs.hiddenLeagues) private var hiddenLeagues = ""
     @AppStorage(Prefs.multiview) private var multiview = true
     @AppStorage(Prefs.multiviewSelect) private var multiviewSelect = "big"
-    /// (`-settingsTab "Clutch Alert"` at launch opens that one, for screenshots.)
+    /// (`-settingsTab "Sports"` at launch opens that one, for screenshots.)
     @State private var section = SettingsSection(rawValue: UserDefaults.standard.string(forKey: "settingsTab") ?? "") ?? .account
     @State private var openSport: Sport?
+    /// 3.161: Clutch Alert's own list of leagues, folded away until asked for.
+    @State private var choosingClutch = false
     @State private var editingAccount = false
     @State private var addingAccount = false
     /// The saved account whose Remove was clicked once (3.34): a second click removes it.
@@ -36,9 +38,10 @@ struct SettingsView: View {
         // The same sections as on the TVs.
         case account = "Account"
         case playback = "Playback"
-        case clutch = "Clutch Alert"
+        /// 3.161 (Sunny): scores, Clutch Alert (it had this tab to itself), and the sports and leagues to show.
+        case sports = "Sports"
         case general = "General"
-        /// Sports and leagues switched off, and hidden categories and channels.
+        /// The parental PIN, SD streams, and hidden categories and channels.
         case hidden = "Hidden"
         /// 3.35: the Movies and TV Shows tabs, Continue watching, the saved lists.
         case movies = "Movies & Shows"
@@ -54,7 +57,7 @@ struct SettingsView: View {
             switch self {
             case .account: return "person.crop.circle"
             case .playback: return "play.rectangle"
-            case .clutch: return "flame.fill"
+            case .sports: return "trophy.fill"
             case .general: return "slider.horizontal.3"
             case .hidden: return "eye.slash"
             case .movies: return "film"
@@ -174,24 +177,6 @@ struct SettingsView: View {
             }
 
         case .hidden:
-            panel("Sports and leagues") {
-                Text("Order of the sports on the Sports tab (you can also drag them there). Switch a sport or league off to hide it. Click a sport to see its leagues.")
-                    .font(.system(size: 12))
-                    .foregroundStyle(Theme.muted)
-                    .fixedSize(horizontal: false, vertical: true)
-                let order = Sport.ordered(sportOrder)
-                VStack(spacing: 6) {
-                    ForEach(Array(order.enumerated()), id: \.element) { index, sport in
-                        sportRow(sport, index: index, count: order.count)
-                        if openSport == sport && sport.leagues.count > 1 {
-                            ForEach(sport.leagues) { league in
-                                leagueRow(league, sportHidden: Sport.hidden(hiddenSports).contains(sport))
-                            }
-                        }
-                    }
-                }
-            }
-
             // 3.157 (Sunny): the PIN locks channels.
             panel("Parental PIN") {
                 setting("Parental PIN", "Channels and categories you lock ask for a PIN to open. Right-click one in Live TV, Movies or TV Shows and choose Lock with PIN. Any with 18+ in the name start out locked.") {
@@ -208,18 +193,6 @@ struct SettingsView: View {
                     ForEach(model.lockedList, id: \.key) { item in
                         hiddenRow(item.name, icon: "lock", button: "Unlock") { model.unlockFromList(item.key, item.name) }
                     }
-                }
-            }
-
-            // 3.118 (Sunny).
-            panel("Scores") {
-                setting("Live scores", "On: every game shows its score, updated each minute. Off: no scores anywhere, for watching later without spoilers. They aren't kept or saved: the app drops them as soon as the game list arrives. Clutch Alert still tells you a game is close, without the score.") {
-                    Toggle("", isOn: liveScores).toggleStyle(.switch).tint(Theme.accent)
-                        .onChange(of: hideScores) { model.hideScoresChanged() }
-                }
-                // 3.124 (Sunny).
-                setting("Red and green scores", "On: the leading team's score is green and the trailing team's red. Off: the leader is white and the other team grey, easier for colour-blind eyes. A finished game's winner stays gold either way.") {
-                    Toggle("", isOn: $redGreenScores).toggleStyle(.switch).tint(Theme.accent)
                 }
             }
 
@@ -304,17 +277,35 @@ struct SettingsView: View {
                 }
             }
 
-        case .clutch:
+        case .sports:
+            // 3.118 (Sunny).
+            panel("Scores") {
+                setting("Live scores", "On: every game shows its score, updated each minute. Off: no scores anywhere, for watching later without spoilers. They aren't kept or saved: the app drops them as soon as the game list arrives. Clutch Alert still tells you a game is close, without the score.") {
+                    Toggle("", isOn: liveScores).toggleStyle(.switch).tint(Theme.accent)
+                        .onChange(of: hideScores) { model.hideScoresChanged() }
+                }
+                // 3.124 (Sunny).
+                setting("Red and green scores", "On: the leading team's score is green and the trailing team's red. Off: the leader is white and the other team grey, easier for colour-blind eyes. A finished game's winner stays gold either way.") {
+                    Toggle("", isOn: $redGreenScores).toggleStyle(.switch).tint(Theme.accent)
+                }
+            }
+
             let selected = Clutch.selectedLeagues(from: clutchLeaguesRaw)
             panel("Clutch Alert") {
                 toggle("Clutch Alert (a banner while you watch when another selected-league game is close near the end)", $clutchAlert)
                 ClutchPreview().frame(width: 420)
+                if clutchAlert {
+                    setting("Leagues Clutch Alert watches", "\(selected.count) chosen.") {
+                        Button(choosingClutch ? "Close" : "Choose…") { choosingClutch.toggle() }
+                            .buttonStyle(GhostButtonStyle())
+                    }
+                }
             }
-            if clutchAlert {
+            if clutchAlert && choosingClutch {
                 ForEach(Clutch.supportedSports) { sport in
                     let leagues = Clutch.leagues(for: sport)
                     if !leagues.isEmpty {
-                        panel(sport.rawValue) {
+                        panel("Clutch Alert: \(sport.rawValue)") {
                             if leagues.count > 1 {
                                 let ids = Set(leagues.map(\.id))
                                 toggle("All \(sport.rawValue)", Binding(
@@ -335,6 +326,24 @@ struct SettingsView: View {
                                         clutchLeaguesRaw = Clutch.encode(next)
                                     }
                                 ))
+                            }
+                        }
+                    }
+                }
+            }
+
+            panel("Sports and leagues") {
+                Text("Order of the sports on the Sports tab (you can also drag them there). Switch a sport or league off to hide it. Click a sport to see its leagues.")
+                    .font(.system(size: 12))
+                    .foregroundStyle(Theme.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                let order = Sport.ordered(sportOrder)
+                VStack(spacing: 6) {
+                    ForEach(Array(order.enumerated()), id: \.element) { index, sport in
+                        sportRow(sport, index: index, count: order.count)
+                        if openSport == sport && sport.leagues.count > 1 {
+                            ForEach(sport.leagues) { league in
+                                leagueRow(league, sportHidden: Sport.hidden(hiddenSports).contains(sport))
                             }
                         }
                     }

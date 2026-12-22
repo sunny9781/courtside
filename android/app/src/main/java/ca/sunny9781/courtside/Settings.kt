@@ -53,7 +53,7 @@ class Settings(context: Context) {
     var matchFrameRate by Flag("matchFrameRate", true)
     /**
      * 3.64 Clutch Alert (Sunny): while you watch, a small banner when another game in a watched league is close near
-     * the end, with a way to switch to it. 3.95: configurable per sport/league in Settings › Clutch Alert.
+     * the end, with a way to switch to it. 3.95: configurable per sport/league in Settings › Sports.
      */
     private var clutchAlertSaved by Flag("clutchAlert", true)
     /** 3.110: Premium (CLUTCH). Locked = reads Off and turning it on opens the Premium panel; the saved choice stays. */
@@ -62,7 +62,7 @@ class Settings(context: Context) {
         set(value) { if (value && Premium.gate(Premium.Feature.CLUTCH)) return; clutchAlertSaved = value }
     private var hideScoresSaved by Flag("hideScores", false)
     /**
-     * Settings › Hidden › Live scores (3.156, Sunny; it was "Hide scores", 3.118), kept as its opposite so a choice
+     * Settings › Sports › Live scores (3.156, Sunny; it was "Hide scores", 3.118), kept as its opposite so a choice
      * made before carries over. True = no scores anywhere; they're dropped as soon as a game list is downloaded and
      * never kept or saved (AppModel.applyScores, ScoreGate). Premium (SCORES): locked = no scores, the saved choice stays.
      */

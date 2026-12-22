@@ -51,7 +51,9 @@ object Premium {
         PIN("Parental PIN", "Lock any channel or category with a four-digit PIN."),
         FAVOURITES("Favourites", "Keep your favourite channels and categories at the top of Live TV."),
         HIDE("Hide channels and categories", "Clear out the channels, categories and folders you never watch. Anything already hidden stays hidden, and you can always show it again."),
+        SPORTS("Favourite and hide sports", "Keep your sports at the top and switch off the sports and leagues you don't follow. Anything already hidden stays hidden, and you can always show it again."),
         SD("Hide SD streams", "Leaves the low-quality copies of a channel off game screens."),
+        PAUSE("Pause and rewind live TV", "Pause a live channel and carry on from there, or go back up to 5 minutes."),
         RECENT("Recently watched", "Jump back to the channels you just watched."),
     }
 
@@ -79,8 +81,8 @@ object Premium {
     var panelFeature by mutableStateOf<Premium.Feature?>(null)
         private set
 
-    /** Locks are enforced: the master switch is on and this is TipoffTV. */
-    val enforcing: Boolean get() = LOCKS_ON && BuildConfig.PLAY
+    /** Locks are enforced: the master switch is on and this is TipoffTV (or a debug build asked to show the locks). */
+    val enforcing: Boolean get() = LOCKS_ON && (BuildConfig.PLAY || (BuildConfig.DEBUG && debugFree))
 
     /** Debug builds only (the `free` start option): the demo login shows the locks, to look at them in screenshots. */
     var debugFree by mutableStateOf(false)

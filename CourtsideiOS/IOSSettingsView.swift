@@ -31,20 +31,22 @@ struct IOSSettingsView: View {
     @ObservedObject private var vod = VodStore.shared
     @AppStorage(Prefs.vodTab) private var vodTab = true
     @State private var clearedProgress = false
+    /// 3.161: Clutch Alert's own list of leagues, folded away until asked for.
+    @State private var choosingClutch = false
     /// The section showing; the bar at the bottom switches it (like Home's sports), so nothing needs long scrolling.
-    /// (`-settingsTab "Clutch Alert"` at launch opens that one, for screenshots.)
+    /// (`-settingsTab "Sports"` at launch opens that one, for screenshots.)
     @State private var section = SettingsSection(rawValue: UserDefaults.standard.string(forKey: "settingsTab") ?? "") ?? .account
     @State private var barWidth: CGFloat = 390
 
     enum SettingsSection: String, CaseIterable, Identifiable {
         // The same sections as on the TVs.
-        case account = "Account", playback = "Playback", clutch = "Clutch Alert", general = "General", hidden = "Hidden", tips = "Tips", scores = "Score sources", changelog = "Changelog"
+        case account = "Account", playback = "Playback", sports = "Sports", general = "General", hidden = "Hidden", tips = "Tips", scores = "Score sources", changelog = "Changelog"
         var id: String { rawValue }
         var symbol: String {
             switch self {
             case .account: return "person.crop.circle"
             case .playback: return "play.rectangle"
-            case .clutch: return "flame.fill"
+            case .sports: return "trophy.fill"
             case .general: return "slider.horizontal.3"
             case .hidden: return "eye.slash"
             case .tips: return "lightbulb"
@@ -144,19 +146,37 @@ struct IOSSettingsView: View {
 
                 }
 
-                if section == .clutch {
+                if section == .sports {
+                // 3.118 (Sunny).
+                Section {
+                    Toggle("Live scores", isOn: liveScores)
+                        .onChange(of: hideScores) { model.hideScoresChanged() }
+                    // 3.124 (Sunny).
+                    Toggle("Red and green scores", isOn: $redGreenScores)
+                } header: {
+                    Text("Scores")
+                } footer: {
+                    Text("On: every game shows its score, updated each minute. Off: no scores anywhere, for watching later without spoilers. They aren't kept or saved: the app drops them as soon as the game list arrives. Clutch Alert still tells you a game is close, without the score. Red and green scores: green for the team ahead, red for the team behind; off, they're white and grey (easier for colour-blind eyes).")
+                }
+
                 let selected = Clutch.selectedLeagues(from: clutchLeaguesRaw)
                 Section {
                     Toggle("Clutch Alert", isOn: $clutchAlert)
                     ClutchPreview().frame(maxWidth: 460).padding(.vertical, 6)
+                    if clutchAlert {
+                        Button { choosingClutch.toggle() } label: {
+                            LabeledContent("Leagues Clutch Alert watches") { Text(choosingClutch ? "Close" : "\(selected.count) chosen").foregroundStyle(.tint) }
+                        }
+                        .foregroundStyle(Theme.text)
+                    }
                 } footer: {
                     Text("A banner while you watch when another game in a selected league is close near the end. Tap Watch to switch.")
                 }
-                if clutchAlert {
+                if clutchAlert && choosingClutch {
                     ForEach(Clutch.supportedSports) { sport in
                         let leagues = Clutch.leagues(for: sport)
                         if !leagues.isEmpty {
-                            Section(sport.rawValue) {
+                            Section("Clutch Alert: \(sport.rawValue)") {
                                 if leagues.count > 1 {
                                     let ids = Set(leagues.map(\.id))
                                     Toggle("All \(sport.rawValue)", isOn: Binding(
@@ -184,13 +204,13 @@ struct IOSSettingsView: View {
                 }
                 }
 
-                if section == .hidden {
+                if section == .sports {
                 Section {
                     ForEach(Sport.ordered(sportOrderPref)) { sport in
                         sportRow(sport)
                     }
                 } header: {
-                    Text("Sports")
+                    Text("Sports to show")
                 } footer: {
                     Text("Tap a sport for its leagues. Switch one off to hide it; the heart keeps it first on the Sports tab.")
                 }
@@ -212,18 +232,6 @@ struct IOSSettingsView: View {
                             }
                         }
                     }
-                }
-
-                // 3.118 (Sunny).
-                Section {
-                    Toggle("Live scores", isOn: liveScores)
-                        .onChange(of: hideScores) { model.hideScoresChanged() }
-                    // 3.124 (Sunny).
-                    Toggle("Red and green scores", isOn: $redGreenScores)
-                } header: {
-                    Text("Scores")
-                } footer: {
-                    Text("On: every game shows its score, updated each minute. Off: no scores anywhere, for watching later without spoilers. They aren't kept or saved: the app drops them as soon as the game list arrives. Clutch Alert still tells you a game is close, without the score. Red and green scores: green for the team ahead, red for the team behind; off, they're white and grey (easier for colour-blind eyes).")
                 }
 
                 // 3.60: moved here from Playback › Games (Sunny).
