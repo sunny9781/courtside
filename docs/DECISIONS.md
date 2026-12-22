@@ -195,6 +195,9 @@ Details and code pointers are in `NOTES.md`.
   Only real numbers: the playing feed's Mbps live, other feeds from their last real play on this device, never-played
   feeds only the name's resolution (grey). No background probing of feeds (one-connection plans). Values and
   headings centred in their columns (3.122, Sunny).
+- **Pause and rewind live TV** (3.156, Android): 5 minutes at most, "very cautious of storage" (Sunny): always leaves 750 MB
+  free, turns itself off when room is short, deletes what it saved when the channel changes or the app closes. Small devices
+  save only while paused. Free. Not on Apple (see NOTES.md).
 - **Audio language and subtitles on live TV** (3.155): shown only when the channel really sends a choice, never as an
   empty menu. The choice is remembered for later channels. Free.
 - **"Stats for nerds" name** (3.112): Sunny chose it as the official user-facing name for the playback stats display.

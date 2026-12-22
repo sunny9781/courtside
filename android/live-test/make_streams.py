@@ -170,5 +170,7 @@ place_subtitles("two.ts")
 for name, video in (("captions.ts", "captions.h264"), ("plain.ts", "video.h264")):
     ffmpeg(*VIDEO(video), *AUDIO, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "96k", "-ac", "2",
            "-metadata:s:a:0", "language=eng", *MUX, path(name))
+for name, codec in (("mp2.ts", ["mp2", "-b:a", "128k"]), ("ac3.ts", ["ac3", "-b:a", "192k"])):
+    ffmpeg(*VIDEO("video.h264"), *AUDIO, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", *codec, "-ac", "2", *MUX, path(name))
 for name in ("video.h264", "captions.h264", "fr.sup"):
     os.remove(path(name))

@@ -453,10 +453,13 @@ private fun PhoneFullScreen(model: AppModel, item: NowPlaying) {
                     Label("The stream stopped.", size = 15.sp, color = Color.White.copy(alpha = 0.85f))
                     PillButton("Reconnect") { Playback.stop(); model.play(item.channel, item.gameTitle, item.lineup) }
                 }
-                Playback.Status.PAUSED -> Icon(Icons.Filled.Pause, null, tint = Color.White.copy(alpha = 0.85f), modifier = Modifier.size(54.dp))
+                Playback.Status.PAUSED -> if (!TimeShift.available) Icon(Icons.Filled.Pause, null, tint = Color.White.copy(alpha = 0.85f), modifier = Modifier.size(54.dp))
                 else -> {}
             }
         }
+        // 3.156: pause and rewind, with the other controls (they stay up while paused).
+        if (showControls && !showTracks && TimeShift.available && Playback.status in listOf(Playback.Status.PLAYING, Playback.Status.PAUSED))
+            TimeShiftControls(Playback.status == Playback.Status.PAUSED, Modifier.align(Alignment.Center)) { poke++ }
         if (model.settings.statsOverlay && showControls) LiveStatsBox(Modifier.align(Alignment.TopEnd).padding(top = 24.dp, end = 24.dp))
         flip?.let {
             Box(Modifier.align(Alignment.TopCenter).padding(top = 60.dp).clip(RoundedCornerShape(20.dp))

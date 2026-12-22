@@ -751,13 +751,17 @@ fun FullScreenPlayer(model: AppModel, item: NowPlaying) {
     var tracksTick by remember { mutableIntStateOf(0) }
     LaunchedEffect(tracksTick) { if (showTracks) { delay(15_000); showTracks = false } }
     LaunchedEffect(item.channel.id, LiveTracks.available) { if (!LiveTracks.available) showTracks = false }
-    // What's picked in the strip: -3 = audio and subtitles (when the channel has a choice), -2 = Reconnect, -1 = the bin,
+    // 3.156: paused, or behind live: Left/Right move 10 seconds, and the bar at the bottom shows where.
+    val paused = Playback.status == Playback.Status.PAUSED
+    val shifted = TimeShift.available && (paused || TimeShift.behind > 0)
+    // What's picked in the strip: -5 = back to live (when behind), -4 = pause or play (when it can be), -3 = audio and subtitles (when the channel has a choice), -2 = Reconnect, -1 = the bin,
     // 0… = a recent stream.
     var recentIndex by remember { mutableIntStateOf(0) }
     // 3.16: OK on a recent stream acts when it's let go (a press switches to it); held, it watches it alongside.
     var centrePending by remember { mutableStateOf(false) }
     var centreHeld by remember { mutableStateOf(false) }
-    val stripItems = (if (LiveTracks.available) listOf(-3) else emptyList()) + listOf(-2) +
+    val stripItems = (if (LiveTracks.available) listOf(-3) else emptyList()) +
+        (if (TimeShift.available) listOf(-4) else emptyList()) + (if (TimeShift.behind > 0) listOf(-5) else emptyList()) + listOf(-2) +
         (if (recents.isEmpty()) emptyList() else listOf(-1) + recents.indices)
     val picked = recentIndex.takeIf { it in stripItems } ?: if (recents.isEmpty()) -2 else 0
     // Back hides the information first, then closes full screen.
@@ -771,7 +775,7 @@ fun FullScreenPlayer(model: AppModel, item: NowPlaying) {
 
     fun message(text: String) { flip = text; flipTick++ }
 
-    LaunchedEffect(poke, item.channel.id, Playback.status) {
+    LaunchedEffect(poke, item.channel.id, Playback.status, TimeShift.jumps) {
         showInfo = true
         delay(4000)
         if (Playback.status == Playback.Status.PLAYING) showInfo = false
@@ -868,12 +872,21 @@ fun FullScreenPlayer(model: AppModel, item: NowPlaying) {
                     KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_MEDIA_PLAY, KeyEvent.KEYCODE_MEDIA_PAUSE -> {
                         Playback.togglePause(); poke++; true
                     }
+                    KeyEvent.KEYCODE_MEDIA_REWIND, KeyEvent.KEYCODE_MEDIA_FAST_FORWARD, KeyEvent.KEYCODE_MEDIA_SKIP_BACKWARD, KeyEvent.KEYCODE_MEDIA_SKIP_FORWARD -> {
+                        val forward = e.key.nativeKeyCode == KeyEvent.KEYCODE_MEDIA_FAST_FORWARD || e.key.nativeKeyCode == KeyEvent.KEYCODE_MEDIA_SKIP_FORWARD
+                        // Held: a step for every few repeats.
+                        if (e.nativeKeyEvent.repeatCount % 4 == 0 && !Playback.step(forward) && e.nativeKeyEvent.repeatCount == 0)
+                            message(if (forward) "This is live" else if (TimeShift.available) "Nothing saved to go back to yet" else "This channel can't be rewound")
+                        poke++; true
+                    }
                     KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> {
                         // 3.64/3.92: while Clutch Alert shows, OK watches (or dismisses if X is selected via Right).
                         if (!showDetails && model.clutch != null) {
                             if (model.clutchDismissSelected) model.dismissClutch() else model.watchClutch()
                             poke++; return@onKeyEvent true
                         }
+                        // 3.156: paused, OK plays (remotes without a Play/Pause button).
+                        if (!showDetails && paused) { Playback.togglePause(); poke++; return@onKeyEvent true }
                         if (showDetails) {
                             // The strip is showing: reconnect, clear the list (the bin), or play the picked stream.
                             showDetails = false
@@ -885,6 +898,8 @@ fun FullScreenPlayer(model: AppModel, item: NowPlaying) {
                                     showTracks = true
                                     tracksTick++
                                 }
+                                -5 -> Playback.goLive()
+                                -4 -> Playback.togglePause()
                                 -2 -> { Playback.reconnect(); message("Reconnecting…") }
                                 -1 -> model.clearWatched()
                                 else -> recents[picked].let { model.play(it.channel, it.gameTitle, it.lineup) }
@@ -900,6 +915,8 @@ fun FullScreenPlayer(model: AppModel, item: NowPlaying) {
                             val d = if (e.key.nativeKeyCode == KeyEvent.KEYCODE_DPAD_LEFT) -1 else 1
                             recentIndex = stripItems[(stripItems.indexOf(picked) + d).coerceIn(0, stripItems.size - 1)]
                             detailsTick++
+                        } else if (shifted && TimeShift.canMove && model.clutch == null) {
+                            if (e.nativeKeyEvent.repeatCount % 4 == 0) Playback.step(forward = e.key.nativeKeyCode == KeyEvent.KEYCODE_DPAD_RIGHT)
                         } else if (model.clutch != null) {
                             // 3.92: Left highlights Watch, Right highlights X dismiss on the Clutch Alert banner.
                             model.clutchDismissSelected = e.key.nativeKeyCode == KeyEvent.KEYCODE_DPAD_RIGHT
@@ -964,6 +981,13 @@ fun FullScreenPlayer(model: AppModel, item: NowPlaying) {
             }
         }
         }
+        if (shifted && !showDetails && !showTracks && (paused || showInfo)) TimeShiftBar(paused,
+            Modifier.align(Alignment.BottomCenter).padding(bottom = if (flip == null) 30.dp else 78.dp).width(520.dp),
+            hint = when {
+                paused && TimeShift.canMove -> "OK to play · Left and right move 10 seconds"
+                paused -> "OK to play"
+                else -> "Left and right move 10 seconds · OK for back to live"
+            })
         if (showTracks) TrackPicker(trackLines(), trackLine, Modifier.align(Alignment.CenterEnd).padding(end = 40.dp))
         if (showDetails) {
             Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth()
@@ -971,6 +995,8 @@ fun FullScreenPlayer(model: AppModel, item: NowPlaying) {
                 .padding(horizontal = 40.dp, vertical = 20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Label(when (picked) {
                     -3 -> "${trackTitle().uppercase()} · OK"
+                    -5 -> "BACK TO LIVE · OK"
+                    -4 -> if (paused) "PLAY · OK" else "PAUSE · OK"
                     -2 -> "RECONNECT TO THIS STREAM · OK"
                     -1 -> "CLEAR RECENT STREAMS · OK"
                     else -> if (model.settings.multiview) "RECENTLY WATCHED · OK TO SWITCH · HOLD OK TO WATCH ALONGSIDE"
@@ -991,6 +1017,8 @@ fun FullScreenPlayer(model: AppModel, item: NowPlaying) {
                 }
                 LazyRow(state = stripState, userScrollEnabled = false, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (LiveTracks.available) this.item { TracksButton(picked = picked == -3) }
+                    if (TimeShift.available) this.item { PauseButton(paused, picked = picked == -4) }
+                    if (TimeShift.behind > 0) this.item { LiveButton(picked = picked == -5) }
                     this.item { ReconnectButton(picked = picked == -2) }
                     if (recents.isNotEmpty()) this.item { ClearRecentButton(picked = picked == -1) }
                     itemsIndexed(recents, key = { _, r -> r.channel.id }) { i, r ->
@@ -1018,6 +1046,16 @@ fun trackTitle(): String = when {
     LiveTracks.audio.isEmpty() -> "Subtitles"
     else -> "Audio and subtitles"
 }
+
+/** 3.156: pause or play a live channel, for remotes without a Play/Pause button. */
+@Composable
+fun PauseButton(paused: Boolean, picked: Boolean, modifier: Modifier = Modifier) =
+    StripIcon(if (paused) Icons.Filled.PlayArrow else Icons.Filled.Pause, if (paused) "Play" else "Pause", picked, modifier)
+
+/** Back to the live moment, when behind it. */
+@Composable
+fun LiveButton(picked: Boolean, modifier: Modifier = Modifier) =
+    StripIcon(Icons.Filled.SkipNext, "Back to live", picked, modifier)
 
 /** Closes and reopens the stream (for a feed that's stuck or looping). */
 @Composable

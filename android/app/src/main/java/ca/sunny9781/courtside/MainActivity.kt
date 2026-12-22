@@ -48,6 +48,9 @@ class MainActivity : ComponentActivity() {
                         Channel(101 + i, i + 1, "Test ${u.substringAfterLast('/')}", "1", "Test", "", null)
                     }
                     Playback.bare = intent.hasExtra("bare")
+                    // How much storage to pretend is free (MB), and which way to keep live TV.
+                    if (intent.hasExtra("free")) TimeShift.testFree = intent.getIntExtra("free", 0) * 1048576L
+                    if (intent.hasExtra("keep")) TimeShift.choose(intent.getIntExtra("keep", TimeShift.PAUSE))
                     Demo.testUrls = list.indices.associate { list[it].id to urls[it] }
                     model.play(list.first(), null, list)
                 }
@@ -238,6 +241,8 @@ class MainActivity : ComponentActivity() {
             // Not from multiview (3.40): leaving the app ends it, like the iPhone.
             // Films and episodes too (3.40).
             val film = model.vod.playing != null
+            // 3.156: multiview goes to live and saves nothing.
+            LaunchedEffect(model.multiview) { Playback.quiet(model.multiview) }
             LaunchedEffect(awake, film, Cast.connected, model.multiview) {
                 if (!Device.tv) updatePip((awake || film) && !Cast.connected && !model.multiview)
             }

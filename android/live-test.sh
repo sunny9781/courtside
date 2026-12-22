@@ -3,9 +3,12 @@
 # (live-test/make_streams.py, sent at live speed by live-test/server.py). Called by .github/workflows/live-tv.yml.
 #  1. Audio and subtitles picker: offered only when the channel has a choice, picking works without reopening the
 #     stream, captions inside the picture are found, and the choice is remembered on the next channel.
-# PASS/FAIL lines go to $OUT/result.txt; screenshots are for reading by eye. Usage: live-test.sh outdir
+#  2. Pause and rewind (3.156): nothing saved until paused, carrying on, jumps, back to live, one connection, clean-up
+#     after a crash or leaving, nearly full storage, and switched off.
+# PASS/FAIL lines go to $OUT/result.txt; screenshots are for reading by eye. Usage: live-test.sh outdir [tracks|pause]
 set -u
 OUT="$1"
+WHAT="${2:-tracks}"   # tracks, or pause
 APP=ca.sunny9781.courtside
 PORT=8090
 HERE=http://10.0.2.2:$PORT
@@ -31,15 +34,21 @@ same() { if [ "$2" = "$3" ]; then say "PASS $1 ($3)"; else say "FAIL $1: wanted 
 moving() {   # moving <name>: the picture is moving on
   local a b; a=$(live | grep -o 'at=[0-9]*'); sleep 3; b=$(live)
   if echo "$b" | grep -q PLAYING && [ "$a" != "$(echo "$b" | grep -o 'at=[0-9]*')" ]; then say "PASS $1"; else say "FAIL $1: $a then $b"; FAILS=$((FAILS+1)); fi; }
-picker() { key DPAD_CENTER 1; key DPAD_LEFT 0.6; key DPAD_LEFT 0.6; key DPAD_LEFT 0.6; }   # the strip, far left
+picker() { key DPAD_CENTER 1; for n in 1 2 3 4 5; do key DPAD_LEFT 0.5; done; }   # the strip, far left
 
-for how in "--es bare yes" "" "--es bare yes" ""; do
+python3 - <<'PY' > "$OUT/slice.ts"
+import sys
+d = open("live-streams/plain.ts", "rb").read(); at = len(d) // 188 // 4 * 188
+sys.stdout.buffer.write(d[at:at + 188 * 4000])
+PY
+for name in plain mp2 ac3; do
   adb shell am force-stop $APP; sleep 1
-  adb shell am start -W -n "$APP/$APP.MainActivity" --es shot play --es urls "$HERE/plain.ts" $how >/dev/null
-  sleep 14; say "plain ($how): $(live)"
+  adb shell am start -W -n "$APP/$APP.MainActivity" --es shot play --es urls "$HERE/$name.ts" --ei keep 0 >/dev/null
+  sleep 12; say "$name: $(live)"
 done
 adb shell am force-stop $APP; sleep 1
 
+if [ "$WHAT" = tracks ]; then
 adb shell am start -W -n "$APP/$APP.MainActivity" --es shot play --es urls "$HERE/two.ts,$HERE/captions.ts,$HERE/plain.ts" >/dev/null
 sleep 25
 moving "two languages: plays"
@@ -81,6 +90,100 @@ key DPAD_UP 10; key DPAD_UP 14
 T=$(tracks); say "tracks: $T"
 has "Spanish remembered" "Spanish · Mono*" "$T"
 has "subtitles stay off" "Off*" "$T"
+
+else
+shift_() { logs | grep -o 'shift available.*' | tail -1 | tr -d '\r'; }
+num() { echo "$2" | grep -o "$1=[0-9]*" | cut -d= -f2; }
+within() { if [ -n "$2" ] && [ "$2" -ge "$3" ] && [ "$2" -le "$4" ]; then say "PASS $1 ($2)"; else say "FAIL $1: wanted $3 to $4, got '$2'"; FAILS=$((FAILS+1)); fi; }
+saved() { adb shell "run-as $APP du -sk cache/live-pause 2>/dev/null" | awk '{print $1+0} END {if (!NR) print 0}' | tail -1; }
+RUN=0
+start() { adb logcat -d > "$OUT/logcat-$((RUN++)).txt"; adb shell am force-stop $APP; sleep 1; adb logcat -c; adb shell am start -W -n "$APP/$APP.MainActivity" --es shot play --es urls "$1" "${@:2}" >/dev/null; sleep 14; }
+
+# Pause only: nothing on storage until paused, 5-minute limit elsewhere (android/tape-test), one connection throughout.
+start "$HERE/two.ts,$HERE/plain.ts" --ei keep 1
+moving "pause only: plays"
+S=$(shift_); say "$S"
+has "pause is offered" "available=true" "$S"
+within "nothing saved while watching live, KB" "$(saved)" 0 40
+shot 10-live
+key MEDIA_PLAY_PAUSE 20
+has "paused" "live PAUSED" " $(live)"
+within "seconds behind while paused" "$(num behind "$(shift_)")" 15 26
+within "saved while paused, KB" "$(saved)" 500 20000
+shot 11-paused
+key DPAD_CENTER 3
+moving "OK plays on from there"
+within "still behind" "$(num behind "$(shift_)")" 15 27
+shot 12-behind
+sleep 16
+key DPAD_LEFT 4
+within "left: 10 seconds further back" "$(num behind "$(shift_)")" 24 42
+moving "plays after going back"
+shot 13-back
+key DPAD_RIGHT 4
+within "right: 10 seconds forward" "$(num behind "$(shift_)")" 10 32
+moving "plays after going forward"
+key DPAD_CENTER 1; shot 14-strip; key DPAD_LEFT 0.6; key DPAD_LEFT 0.6; key DPAD_LEFT 0.6; key DPAD_LEFT 0.6; shot 15-strip-left
+key DPAD_RIGHT 0.6; key DPAD_RIGHT 0.6; shot 16-strip-live; key DPAD_CENTER 8
+S=$(shift_); say "$S"
+has "back to live from the strip" "live=true behind=0" "$S"
+moving "plays at live"
+sleep 6
+has "at live the saving stops" "saving=false" "$(shift_)"
+within "at live the storage is empty again, KB" "$(saved)" 0 40
+same "one connection for all of that" 1 "$(opened two.ts)"
+shot 17-live-again
+
+# The provider hangs up while paused.
+key MEDIA_PLAY_PAUSE 5; curl -s localhost:$PORT/drop >/dev/null; sleep 8; key MEDIA_PLAY_PAUSE 4
+moving "hung up while paused: plays on"
+within "hung up while paused: still behind" "$(num behind "$(shift_)")" 8 24
+same "hung up while paused: opened once more" 2 "$(opened two.ts)"
+
+# Another channel: what was saved goes, and the new one is live.
+key DPAD_DOWN 14
+moving "next channel plays"
+has "next channel is live" "live=true behind=0" "$(shift_)"
+within "next channel: storage empty, KB" "$(saved)" 0 40
+
+# Crash while paused, and what it left behind.
+key MEDIA_PLAY_PAUSE 12; K=$(saved); say "saved before the crash: $K KB"
+adb shell am force-stop $APP; sleep 1
+within "left behind by the crash, KB" "$(saved)" 200 20000
+start "$HERE/plain.ts" --ei keep 1
+within "cleaned up at the next start, KB" "$(saved)" 0 40
+
+# Leaving the app.
+key MEDIA_PLAY_PAUSE 6; key HOME 4
+within "left the app while paused: storage empty, KB" "$(saved)" 0 40
+sleep 2; say "open after leaving: $(curl -s localhost:$PORT/count)"
+
+# Pause and rewind: going back without having paused.
+start "$HERE/captions.ts" --ei keep 2
+sleep 14; S=$(shift_); say "$S"
+within "rewind: seconds that can be gone back" "$(num back "$S")" 12 45
+key MEDIA_REWIND 0.3; key MEDIA_REWIND 5
+within "rewind key twice: behind" "$(num behind "$(shift_)")" 14 34
+moving "plays after rewinding"
+shot 18-rewound
+key MEDIA_FAST_FORWARD 0.3; key MEDIA_FAST_FORWARD 0.3; key MEDIA_FAST_FORWARD 0.3; key MEDIA_FAST_FORWARD 6
+has "forward to the end is live" "live=true behind=0" "$(shift_)"
+moving "plays at live again"
+same "rewind: one connection" 1 "$(opened captions.ts)"
+
+# Nearly full storage: off, and Play/Pause still works the old way.
+start "$HERE/plain.ts?full" --ei keep 2 --ei free 780
+moving "nearly full: plays"
+S=$(shift_); say "$S"; has "nearly full: not offered" "available=false" "$S"
+within "nearly full: nothing saved, KB" "$(saved)" 0 40
+key MEDIA_PLAY_PAUSE 3; has "nearly full: pauses" "live PAUSED" " $(live)"; shot 19-full-paused
+key MEDIA_PLAY_PAUSE 6; moving "nearly full: plays on"
+
+# Off: as before.
+start "$HERE/plain.ts?off" --ei keep 0
+moving "off: plays"
+hasnt "off: not offered" "available=true" "$(logs | tail -20)"
+fi
 
 adb logcat -d > "$OUT/logcat.txt"
 if grep -q "Process: $APP" "$OUT/logcat.txt"; then say "FAIL the app crashed"; FAILS=$((FAILS+1)); fi
