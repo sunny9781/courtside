@@ -75,6 +75,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.155", date: "2026-12-22", time: "12:35", title: "Sports tab no longer gets stuck", changes: [
+            Change(text: "The Sports tab no longer gets stuck on a game that has left today's schedule. It goes back to the Sports list by itself, and the message has a Back to Sports button.", apps: [.tv]),
+        ]),
         Release(version: "3.154", date: "2026-12-21", time: "21:40", title: "Feeds judged over the whole game", changes: [
             Change(text: "A channel's guide is now compared with the whole game, not one moment. A short Knicks entry before a long NFL game no longer keeps the channel on the Knicks game, and a game running into overtime keeps its channel when the next game only starts late in the window. Finished games are judged the same way.", apps: [.mac, .tv, .ios, .android]),
         ]),
