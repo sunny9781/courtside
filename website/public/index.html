@@ -1,0 +1,741 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TipoffTV · The sports-first IPTV player for Android TV and phones</title>
+<meta name="description" content="TipoffTV puts live scores beside your TV guide and finds every feed for each game automatically. Multiview of up to 4 streams (depending on your provider), movies and series, tidy country and language folders. Bring your own IPTV provider.">
+<meta name="theme-color" content="#07080D">
+<meta property="og:title" content="TipoffTV · Sports-first IPTV player">
+<meta property="og:description" content="Live scores beside your guide, every feed for each game found for you, multiview up to 4 streams. Bring your own provider.">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css?v=19">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap nav">
+    <a class="brand" href="index.html" aria-label="TipoffTV home">
+      <img class="logo" src="assets/logo.svg" alt="">
+      <span>Tipoff<span class="grad-text">TV</span></span>
+    </a>
+    <nav class="nav-links" aria-label="Main">
+      <a class="navtab" href="#panel-sports">Sports</a>
+      <a class="navtab" href="#panel-livetv">Live TV</a>
+      <a class="navtab" href="#panel-config">Config</a>
+      <a href="#devices">Devices</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#privacy">Privacy</a>
+      <a href="support.html">Support</a>
+      <a class="btn btn-primary btn-sm" href="#get">Get the app</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- HERO -->
+<section class="hero" style="padding-top:64px">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Every game.<br><span class="grad-text">Every feed.</span><br>One&nbsp;remote.</h1>
+      <p class="lead">TipoffTV is the sports-first IPTV player. Live scores sit right beside your TV guide, and tapping a game
+        shows every channel carrying it, already matched for you. No more scrolling through a thousand channels at tip-off.</p>
+      <div class="cta-row" id="get">
+        <a class="play-badge" href="#" aria-label="Get TipoffTV on Google Play (coming soon)">
+          <svg viewBox="0 0 26 28" aria-hidden="true"><path d="M3 2l20 12L3 26z" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></svg>
+          <span><small>Get it on</small><strong>Google Play</strong></span>
+        </a>
+      </div>
+      <p class="fineprint">For Android TV, Google TV and Android phones. Free to start. You bring your own IPTV provider.</p>
+    </div>
+
+    <!-- Placeholder mockups drawn in HTML/CSS. Swap for real screenshots later. -->
+    <div class="devices" aria-label="Illustration of the TipoffTV app on a TV and a phone">
+      <div class="tv">
+        <div class="screen" aria-hidden="true">
+          <div class="rail">
+            <div class="logo-row"><img src="assets/logo.svg" alt="" style="width:1.6em;height:1.6em">TipoffTV</div>
+            <div class="item on"><span class="ico"></span>Sports</div>
+            <div class="item"><span class="ico"></span>Live TV</div>
+            <div class="item"><span class="ico"></span>Movies</div>
+            <div class="item"><span class="ico"></span>Series</div>
+            <div class="item"><span class="ico"></span>Multiview</div>
+            <div class="item"><span class="ico"></span>Settings</div>
+          </div>
+          <div class="main">
+            <div class="tabs">
+              <span class="chip on">Today</span><span class="chip">Basketball</span><span class="chip">Hockey</span><span class="chip">Football</span><span class="chip">Soccer</span>
+            </div>
+            <div class="games">
+              <div class="game focus">
+                <div class="row"><span class="team"><span class="badge" style="background:#2563eb"></span>Velvet Narwhals</span><span class="score lead-score">98</span></div>
+                <div class="row"><span class="team"><span class="badge" style="background:#ea580c"></span>Copper Armadillos</span><span class="score">95</span></div>
+                <div class="meta"><span class="live">● Q4 2:14</span><span class="feeds">6 feeds</span></div>
+              </div>
+              <div class="game">
+                <div class="row"><span class="team"><span class="badge" style="background:#16a34a"></span>Glacier Owls</span><span class="score">2</span></div>
+                <div class="row"><span class="team"><span class="badge" style="background:#9333ea"></span>Pinecone Lynx</span><span class="score lead-score">3</span></div>
+                <div class="meta"><span class="live">● P3 8:40</span><span class="feeds">4 feeds</span></div>
+              </div>
+              <div class="game">
+                <div class="row"><span class="team"><span class="badge" style="background:#dc2626"></span>Tidewater Puffins</span><span class="score">–</span></div>
+                <div class="row"><span class="team"><span class="badge" style="background:#0891b2"></span>Ironbark Wombats</span><span class="score">–</span></div>
+                <div class="meta"><span>8:30 PM</span><span class="feeds">3 feeds</span></div>
+              </div>
+            </div>
+            <div class="guide">
+              <div class="g-row"><div class="g-ch"><span class="q g"></span>Sports 1 4K</div><div class="g-now">Basketball: Narwhals at Armadillos</div><div class="g-next">Post-game show</div></div>
+              <div class="g-row"><div class="g-ch"><span class="q g"></span>Sports 2 HD</div><div class="g-now">Hockey: Glacier Owls at Pinecone Lynx</div><div class="g-next">Highlights</div></div>
+              <div class="g-row"><div class="g-ch"><span class="q a"></span>Basketball HD</div><div class="g-now">Basketball: Narwhals at Armadillos (alt)</div><div class="g-next">Tonight's recap</div></div>
+              <div class="g-row"><div class="g-ch"><span class="q g"></span>Weather Channel</div><div class="g-next" style="color:var(--soft)">Weekend forecast</div><div class="g-next">Storm watch</div></div>
+              <div class="g-row"><div class="g-ch"><span class="q r"></span>News 24</div><div class="g-next" style="color:var(--soft)">Evening news</div><div class="g-next">World tonight</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="phone" aria-hidden="true">
+        <div class="pscreen">
+          <div class="p-video"><span class="bug">98–95 · Q4</span></div>
+          <div class="p-body">
+            <div class="p-title">Narwhals at Armadillos</div>
+            <div class="p-feed on"><span><span class="q g"></span>Sports 1</span><span class="tag">4K</span></div>
+            <div class="p-feed"><span><span class="q g"></span>Basketball HD</span><span class="tag">60fps</span></div>
+            <div class="p-feed"><span><span class="q a"></span>Sports 3</span><span class="tag">HD</span></div>
+            <div class="p-feed"><span><span class="q g"></span>Local 5</span><span class="tag">HD</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<!-- SPOTLIGHT FEATURES -->
+<section id="features" style="padding-top:48px">
+  <div class="wrap">
+    <div class="section-head center">
+      <div class="kicker">Why TipoffTV</div>
+      <h2>Your provider's channels, organised for <span class="grad-text">sports&nbsp;fans</span>.</h2>
+    </div>
+    <div class="tabpanel" role="tabpanel" id="panel-sports" aria-labelledby="tab-sports">
+      <h2 class="group-title"><span class="grad-text">Sports</span></h2>
+    <div class="spot-block reveal">
+      <div class="spot-head">
+        <div class="kicker" id="f-feeds">Scores + guide</div>
+        <h3 class="spot-title">Tap a game. Every feed is already there.</h3>
+      </div>
+    <div class="spot flip">
+      <div>
+        <p>TipoffTV reads today's schedule and live scores, then looks through your provider's guide to find every channel
+          showing each game. Tap the game and pick a feed: home, away, national, 4K or alternate.</p>
+        <ul class="ticks">
+          <li>Live scores and game clocks next to the guide, with day tabs for upcoming games</li>
+          <li>Each game opens as a mini guide of just its feeds</li>
+          <li>Feeds showing a different sport are left out, so the list stays clean</li>
+        </ul>
+      </div>
+      <div class="spot-art">
+        <div class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+            <b style="font-size:18px">Narwhals at Armadillos</b><span class="live" style="font-size:14px">● LIVE · Q4 2:14 · 98–95</span>
+          </div>
+          <div style="display:grid;gap:8px;font-size:15px">
+            <div class="p-feed on" style="padding:12px 14px"><span><span class="q g"></span>Sports 1 4K</span><span><span class="tag">4K</span> <span class="tag">HDR</span></span></div>
+            <div class="p-feed" style="padding:12px 14px"><span><span class="q g"></span>Basketball HD</span><span><span class="tag">HD</span> <span class="tag">60fps</span></span></div>
+            <div class="p-feed" style="padding:12px 14px"><span><span class="q a"></span>Sports 3 (home feed)</span><span><span class="tag">HD</span></span></div>
+            <div class="p-feed" style="padding:12px 14px"><span><span class="q g"></span>Local 5 (away feed)</span><span><span class="tag">HD</span> <span class="tag">5.1</span></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    </div>
+
+    <div class="spot-block reveal" id="layout">
+      <div class="spot-head">
+        <div class="kicker" id="f-layout">Every pixel earns its place</div>
+        <h3 class="spot-title">More games on screen. Zero wasted space.</h3>
+        <p class="spot-sub">The Sports screen runs edge to edge: a full grid of games with the sports down the side, and nothing in between you and the score.</p>
+      </div>
+    <div class="space-demo">
+      <div class="tv big-tv">
+        <div class="screen sports-screen" aria-hidden="true">
+          <div class="sports-cats">
+            <div class="logo-row"><img src="assets/logo.svg" alt="">Sports</div>
+              <div class="sc on"><span><i class="livedot"></i>Live now</span><b>7</b></div>
+              <div class="sc"><span>Basketball</span><b>9</b></div>
+              <div class="sc"><span>Football</span><b>4</b></div>
+              <div class="sc"><span>Hockey</span><b>6</b></div>
+              <div class="sc"><span>Soccer</span><b>12</b></div>
+              <div class="sc"><span>Baseball</span><b>3</b></div>
+              <div class="sc"><span>Boxing &amp; MMA</span><b>1</b></div>
+              <div class="corner-player"><div class="cp-pic"></div><div class="cp-bar"><span><i class="livedot"></i>98–95</span><span>Q4 2:14</span></div></div>
+          </div>
+          <div class="sports-main">
+            <div class="day-tabs"><span class="chip on">Today</span><span class="chip">Fri 19th</span><span class="chip">Sat 20th</span><span class="sp"></span><span class="clock">7:42 PM</span></div>
+            <div class="game-grid">
+              <div class="gc focus">
+                <div class="gr"><span><i class="badge" style="background:#2563eb"></i>Velvet Narwhals</span><b class="win">98</b></div>
+                <div class="gr"><span><i class="badge" style="background:#dc2626"></i>Copper Armadillos</span><b>95</b></div>
+                <div class="gm"><span class="live">● Q4 2:14</span><span class="chips"><em class="q4k">4K</em><em class="fc">6 feeds</em></span></div>
+              </div>
+              <div class="gc">
+                <div class="gr"><span><i class="badge" style="background:#ea580c"></i>Glacier Owls</span><b>2</b></div>
+                <div class="gr"><span><i class="badge" style="background:#0891b2"></i>Pinecone Lynx</span><b class="win">3</b></div>
+                <div class="gm"><span class="live">● P3 8:40</span><span class="chips"><em class="q4k">4K</em><em class="fc">4 feeds</em></span></div>
+              </div>
+              <div class="gc">
+                <div class="gr"><span><i class="badge" style="background:#16a34a"></i>Tidewater Puffins</span><b>1</b></div>
+                <div class="gr"><span><i class="badge" style="background:#ca8a04"></i>Ironbark Wombats</span><b>1</b></div>
+                <div class="gm"><span class="live">● 71'</span><span class="chips"><em class="q4k">HD</em><em class="fc">5 feeds</em></span></div>
+              </div>
+              <div class="gc">
+                <div class="gr"><span><i class="badge" style="background:#9333ea"></i>Saltflat Herons</span><b class="win">24</b></div>
+                <div class="gr"><span><i class="badge" style="background:#db2777"></i>Quarry Badgers</span><b>17</b></div>
+                <div class="gm"><span class="live">● Q3 6:02</span><span class="chips"><em class="q4k">4K</em><em class="fc">3 feeds</em></span></div>
+              </div>
+              <div class="gc">
+                <div class="gr"><span><i class="badge" style="background:#dc2626"></i>Marble Ospreys</span><b>54</b></div>
+                <div class="gr"><span><i class="badge" style="background:#4f46e5"></i>Driftwood Bison</span><b class="win">61</b></div>
+                <div class="gm"><span class="live">● Q2 0:48</span><span class="chips"><em class="q4k">HD</em><em class="fc">4 feeds</em></span></div>
+              </div>
+              <div class="gc">
+                <div class="gr"><span><i class="badge" style="background:#0891b2"></i>Lantern Bay</span><b class="win">4</b></div>
+                <div class="gr"><span><i class="badge" style="background:#2563eb"></i>Harvest Moths</span><b>2</b></div>
+                <div class="gm"><span class="live">● Top 7</span><span class="chips"><em class="q4k">HD</em><em class="fc">2 feeds</em></span></div>
+              </div>
+              <div class="gc">
+                <div class="gr"><span><i class="badge" style="background:#ca8a04"></i>Copper Armadillos</span><b>–</b></div>
+                <div class="gr"><span><i class="badge" style="background:#ea580c"></i>Velvet Narwhals</span><b>–</b></div>
+                <div class="gm"><span class="soon">8:30 PM</span><span class="chips"></span></div>
+              </div>
+              <div class="gc">
+                <div class="gr"><span><i class="badge" style="background:#db2777"></i>Pinecone Lynx</span><b>–</b></div>
+                <div class="gr"><span><i class="badge" style="background:#16a34a"></i>Glacier Owls</span><b>–</b></div>
+                <div class="gm"><span class="soon">9:00 PM</span><span class="chips"><em class="q4k">4K</em><em class="fc">5 feeds</em></span></div>
+              </div>
+              <div class="gc">
+                <div class="gr"><span><i class="badge" style="background:#4f46e5"></i>Ironbark Wombats</span><b>–</b></div>
+                <div class="gr"><span><i class="badge" style="background:#9333ea"></i>Saltflat Herons</span><b>–</b></div>
+                <div class="gm"><span class="soon">10:30 PM</span><span class="chips"><em class="q4k">HD</em><em class="fc">3 feeds</em></span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="callouts">
+        <div class="co"><b>1</b><div><h4>A full grid of games</h4><p>Nine games at a glance on a TV, each with score, clock and quality, without scrolling.</p></div></div>
+        <div class="co"><b>2</b><div><h4>Only what matters on each card</h4><p>Live score, game clock, a 4K chip and how many feeds were found. No filler.</p></div></div>
+        <div class="co"><b>3</b><div><h4>A corner player in the menu</h4><p>Keep the game you're watching playing in a small window at the bottom of the Sports menu while you browse the grid, so you never miss a play.</p></div></div>
+        <div class="co"><b>4</b><div><h4>Edge to edge, no clutter</h4><p>No banners, no ads, no empty margins. Day tabs let you look ahead without leaving the screen.</p></div></div>
+      </div>
+    </div>
+    </div>
+
+    <div class="spot-block reveal">
+      <div class="spot-head">
+        <div class="kicker" id="f-nerds">Stats for nerds &amp; feed colours</div>
+        <h3 class="spot-title">Know which feed is best.</h3>
+      </div>
+    <div class="spot">
+      <div>
+        <p>Stats for nerds measures every feed for a game while it plays: bitrate, resolution, frame rate and dropped
+          frames. TipoffTV then labels the best-quality feed for that game automatically, so the sharpest, smoothest
+          stream is always at the top.</p>
+        <ul class="ticks">
+          <li>Live bitrate and dropped-frame counts, per feed</li>
+          <li>"Best quality" label picked for you, game by game</li>
+          <li>A green, amber or red dot beside every feed shows how smoothly it is playing right now</li>
+          <li>Open the full Stats for nerds panel while you watch, or keep it hidden</li>
+        </ul>
+      </div>
+      <div class="spot-art">
+        <div class="panel nerd" aria-hidden="true">
+          <div class="nerd-head"><b>Narwhals at Armadillos</b><span class="mono">Stats for nerds</span></div>
+          <div class="nerd-table">
+            <div class="nr th"><span>Feed</span><span>Bitrate</span><span>Dropped</span><span>Video</span></div>
+            <div class="nr best"><span><span class="q g"></span>Sports 1 4K <em class="best-tag">★ Best quality</em></span><span class="mono">18.4 Mbps<i class="bar" style="--w:92%"></i></span><span class="mono ok">0</span><span class="mono">2160p · 60</span></div>
+            <div class="nr"><span><span class="q g"></span>Basketball HD</span><span class="mono">7.9 Mbps<i class="bar" style="--w:48%"></i></span><span class="mono ok">2</span><span class="mono">1080p · 60</span></div>
+            <div class="nr"><span><span class="q a"></span>Sports 3</span><span class="mono">5.1 Mbps<i class="bar" style="--w:32%"></i></span><span class="mono warn">41</span><span class="mono">1080p · 30</span></div>
+            <div class="nr"><span><span class="q r"></span>Local 5</span><span class="mono">2.3 Mbps<i class="bar" style="--w:15%"></i></span><span class="mono bad">212</span><span class="mono">720p · 30</span></div>
+          </div>
+          <div class="nerd-foot mono">codec HEVC · audio 5.1 · buffer 4.2 s · measured over the last 60 s</div>
+        </div>
+      </div>
+    </div>
+    </div>
+
+    <div class="spot-block reveal">
+      <div class="spot-head">
+        <div class="kicker" id="f-clutch">Clutch Alert</div>
+        <h3 class="spot-title">Never miss a close finish.</h3>
+      </div>
+    <div class="spot flip">
+      <div>
+        <p>When a game you follow gets tight late on, Clutch Alert pops up a banner with the live score. One press takes you
+          straight to it, even if you're watching something else.</p>
+        <ul class="ticks">
+          <li>Choose which sports and leagues can alert you</li>
+          <li>Banner keeps the score updating while it's on screen</li>
+          <li>Jump in full screen, then press back to return to the game screen</li>
+        </ul>
+      </div>
+      <div class="spot-art">
+        <div class="panel clutch" aria-hidden="true">
+          <div class="alert">
+            <div class="bolt"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></div>
+            <div><b>Clutch Alert · Basketball</b><small>Narwhals 98, Armadillos 95 · 2:14 left in the 4th</small></div>
+            <span class="watch">Watch</span>
+          </div>
+          <div class="scoreline"><span>Glacier Owls at Pinecone Lynx</span><span class="s">2 – 3 <span style="color:var(--muted);font-weight:500">P3</span></span></div>
+          <div class="scoreline"><span>Tidewater Puffins v Ironbark Wombats</span><span class="s" style="color:var(--muted);font-weight:600">8:30 PM</span></div>
+        </div>
+      </div>
+    </div>
+    </div>
+
+    <div class="spot-block reveal">
+      <div class="spot-head">
+        <div class="kicker" id="f-multiview">Multiview</div>
+        <h3 class="spot-title">Up to four games on one screen.<a class="ast" href="#mv-note" aria-label="See note on multiview">*</a></h3>
+      </div>
+    <div class="spot">
+      <div>
+        <p>Watching the late window? Put up to four streams side by side, move the sound to whichever tile you like, and swap
+          any tile for another game without leaving multiview.</p>
+        <ul class="ticks">
+          <li>Add a stream or replace one from the game list</li>
+          <li>Pick a tile to make it full screen, with a smooth hand-over</li>
+          <li>Works on TVs and on phones and tablets (tiles stack on a phone)</li>
+        </ul>
+        <p class="footnote" id="mv-note">* How many streams you can watch at once depends on your IPTV provider and plan (its connection limit), your internet connection and your device.</p>
+      </div>
+      <div class="spot-art">
+        <div class="panel">
+          <div class="mv" aria-hidden="true">
+            <div class="t1" data-label="Narwhals at Armadillos"><span class="sound">🔊 Sound</span></div>
+            <div class="t2" data-label="Glacier Owls at Pinecone Lynx"></div>
+            <div class="t3" data-label="Puffins v Wombats"></div>
+            <div class="t4" data-label="Late game"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    </div>
+    </div>
+
+    <div class="tabpanel" role="tabpanel" id="panel-livetv" aria-labelledby="tab-livetv">
+      <h2 class="group-title"><span class="grad-text">Live TV</span></h2>
+    <div class="spot-block reveal">
+      <div class="spot-head">
+        <div class="kicker" id="f-folders">Live TV folders</div>
+        <h3 class="spot-title">Thousands of channels, sorted for you.</h3>
+      </div>
+    <div class="spot flip">
+      <div>
+        <p>Live TV gets the same treatment. However your provider labels its channel groups, TipoffTV files them into
+          clear folders like Sports, News and Kids, with countries and languages nested inside, so the channel you want is
+          a couple of presses away.</p>
+        <ul class="ticks">
+          <li>Sports first, with pay-per-view and international sports in their own folders</li>
+          <li>Country and language folders for everything else, such as India › Punjabi, Hindi or Canada › English, French</li>
+          <li>Movies and series are sorted the same way</li>
+          <li>Works the same whichever provider you sign in with</li>
+        </ul>
+      </div>
+      <div class="spot-art">
+        <div class="panel" aria-hidden="true">
+          <div class="before-after">
+            <div>
+              <div class="ba-label">Your provider's groups</div>
+              <div class="messy">
+                <span>US| SPORTS FHD</span><span>CA ✦ SPORTS</span><span>PPV EVENTS 01</span><span>|UK| NEWS 24/7</span>
+                <span>KIDS ★ HD</span><span>IN: PUNJABI LIVE</span><span>INTL SPORT VIP</span><span>CARTOONS 4K</span>
+              </div>
+            </div>
+            <div class="ba-arrow">→</div>
+            <div class="tree">
+              <div class="node"><span class="dot-ic" style="background:#FF8A3D"></span>Sports<span class="count">164</span></div>
+              <div class="node l2 on">USA<span class="count">72</span></div>
+              <div class="node l2">Canada<span class="count">38</span></div>
+              <div class="node l2">PPV<span class="count">20</span></div>
+              <div class="node l2">International<span class="count">34</span></div>
+              <div class="node"><span class="dot-ic" style="background:#60a5fa"></span>News<span class="count">58</span></div>
+              <div class="node"><span class="dot-ic" style="background:#4ade80"></span>Kids<span class="count">41</span></div>
+              <div class="node"><span class="dot-ic" style="background:#c084fc"></span>India › Punjabi<span class="count">26</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    </div>
+
+    <div class="spot-block reveal">
+      <div class="spot-head">
+        <div class="kicker" id="f-guide">Live TV guide</div>
+        <h3 class="spot-title">A guide that shows what's on now.</h3>
+      </div>
+    <div class="spot">
+      <div>
+        <p>A clean, fast guide of your provider's channels. What's live right now stands out, and programmes that have ended or are still to come are dimmed. It refreshes itself only when it needs to, so it stays quick on TV boxes and streaming sticks.</p>
+        <ul class="ticks"><li>Live programmes highlighted at a glance</li><li>Refreshes only when it needs to</li><li>Live scores and game days sit alongside it, with day tabs for upcoming games</li></ul>
+      </div>
+      <div class="spot-art">
+        <div class="panel" aria-hidden="true"><div class="guide" style="font-size:15px"><div class="g-row"><div class="g-ch"><span class="q g"></span>Sports 1 4K</div><div class="g-now">Basketball: Narwhals at Armadillos</div><div class="g-next">Post-game show</div></div><div class="g-row"><div class="g-ch"><span class="q g"></span>Sports 2 HD</div><div class="g-now">Hockey: Glacier Owls at Pinecone Lynx</div><div class="g-next">Highlights</div></div><div class="g-row"><div class="g-ch"><span class="q g"></span>Weather Channel</div><div class="g-now" style="color:var(--soft)">Weekend forecast</div><div class="g-next">Storm watch</div></div><div class="g-row"><div class="g-ch"><span class="q a"></span>News 24</div><div class="g-now" style="color:var(--soft)">Evening news</div><div class="g-next">World tonight</div></div></div></div>
+      </div>
+    </div>
+    </div>
+
+    <div class="spot-block reveal">
+      <div class="spot-head">
+        <div class="kicker" id="f-vod">Movies &amp; series</div>
+        <h3 class="spot-title">Movies and shows, with Continue watching.</h3>
+      </div>
+    <div class="spot flip">
+      <div>
+        <p>Browse your provider's movies and series with posters, seasons and episodes. "Continue watching" puts you back exactly where you stopped.</p>
+        <ul class="ticks"><li>Posters, seasons and episodes</li><li>Continue watching row</li><li>Sorted into country and language folders with Premium</li></ul>
+      </div>
+      <div class="spot-art">
+        <div class="panel" aria-hidden="true"><div style="font-size:13px;color:var(--muted);margin-bottom:10px;font-weight:700">CONTINUE WATCHING</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px"><div style="aspect-ratio:2/3;border-radius:10px;background:linear-gradient(150deg,#5e1330,#1b1a33);position:relative;overflow:hidden"><span style="position:absolute;left:8px;bottom:8px;right:8px;font-size:12px;font-weight:700">Night Harbor</span><i style="position:absolute;left:0;bottom:0;height:4px;width:70%;background:var(--accent)"></i></div><div style="aspect-ratio:2/3;border-radius:10px;background:linear-gradient(150deg,#13315e,#1b1a33);position:relative;overflow:hidden"><span style="position:absolute;left:8px;bottom:8px;right:8px;font-size:12px;font-weight:700">Salt Road</span><i style="position:absolute;left:0;bottom:0;height:4px;width:35%;background:var(--accent)"></i></div><div style="aspect-ratio:2/3;border-radius:10px;background:linear-gradient(150deg,#2c5e2e,#1b1a33);position:relative;overflow:hidden"><span style="position:absolute;left:8px;bottom:8px;right:8px;font-size:12px;font-weight:700">Pine Lake</span></div><div style="aspect-ratio:2/3;border-radius:10px;background:linear-gradient(150deg,#3b1f6b,#1b1a33);position:relative;overflow:hidden"><span style="position:absolute;left:8px;bottom:8px;right:8px;font-size:12px;font-weight:700">Lantern Yard</span></div></div></div>
+      </div>
+    </div>
+    </div>
+
+    <div class="spot-block reveal">
+      <div class="spot-head">
+        <div class="kicker" id="f-favs">Favourites and recently watched</div>
+        <h3 class="spot-title">Your channels, one press away.</h3>
+      </div>
+    <div class="spot">
+      <div>
+        <p>Mark channels as favourites to keep them at the top, and jump back to what you were just watching from the recently watched list.</p>
+        <ul class="ticks"><li>Favourites pinned at the top</li><li>Recently watched to jump back in</li></ul>
+      </div>
+      <div class="spot-art">
+        <div class="panel" aria-hidden="true"><div class="tree"><div class="node on">★ Favourites<span class="count">3</span></div><div class="node l2">Sports 1 4K</div><div class="node l2">Basketball HD</div><div class="node">⟲ Recently watched<span class="count">5</span></div><div class="node l2">Local 5</div></div></div>
+      </div>
+    </div>
+    </div>
+    </div>
+
+    <div class="tabpanel" role="tabpanel" id="panel-config" aria-labelledby="tab-config">
+      <h2 class="group-title"><span class="grad-text">Config</span></h2>
+    <div class="spot-block reveal">
+      <div class="spot-head">
+        <div class="kicker" id="f-hide">Hide what you don't follow</div>
+        <h3 class="spot-title">Not your sport? Hide it.</h3>
+      </div>
+    <div class="spot flip">
+      <div>
+        <p>Only care about two leagues? Hold select on a league's score card (press and hold on a phone) and hide it, or hide any
+          channel folder you never open. It disappears from Home, the guide and search. Settings › Hidden brings anything back.</p>
+        <ul class="ticks">
+          <li>Hide leagues you don't follow, and whole channel folders</li>
+          <li>One switch keeps adult content out of the guide, game feeds and search</li>
+          <li>One switch hides scores, so you can watch a game later without spoilers</li>
+          <li>Everything hidden is listed in Settings › Hidden, one tap to bring back</li>
+        </ul>
+      </div>
+      <div class="spot-art">
+        <div class="panel" aria-hidden="true"><div class="tree">
+          <div class="node">Basketball<span class="count">shown</span></div>
+          <div class="node">Hockey<span class="count">shown</span></div>
+          <div class="node" style="opacity:.45;text-decoration:line-through">Curling<span class="count">hidden</span></div>
+          <div class="node" style="opacity:.45;text-decoration:line-through">Darts<span class="count">hidden</span></div>
+          <div class="node on">Hide adult content<span class="count">on</span></div>
+          <div class="node on">Hide scores<span class="count">on</span></div>
+          <div class="node">Narwhals <span class="count">– : –</span></div>
+        </div></div>
+      </div>
+    </div>
+    </div>
+
+    <div class="spot-block reveal">
+      <div class="spot-head">
+        <div class="kicker" id="f-logins">Provider logins</div>
+        <h3 class="spot-title">Sign in however your provider does.</h3>
+      </div>
+    <div class="spot">
+      <div>
+        <p>Use Xtream Codes, an M3U playlist link or a portal (MAC) login, and send it from your phone to the TV over home Wi-Fi so you never type a long password with a remote. Free keeps one login. Premium saves several and switches between them in a couple of presses, one active at a time.</p>
+        <ul class="ticks"><li>Xtream, M3U or portal (MAC)</li><li>Set up from your phone</li><li>Several saved logins with Premium</li></ul>
+      </div>
+      <div class="spot-art">
+        <div class="panel" aria-hidden="true"><div class="tree"><div class="node on"><span class="dot-ic" style="background:#4ade80"></span>Home provider (Xtream)<span class="count">Active</span></div><div class="node"><span class="dot-ic" style="background:#60a5fa"></span>Backup (M3U link)</div><div class="node"><span class="dot-ic" style="background:#c084fc"></span>Cabin (portal / MAC)</div></div></div>
+      </div>
+    </div>
+    </div>
+
+    <div class="spot-block reveal">
+      <div class="spot-head">
+        <div class="kicker" id="f-pin">Parental PIN and adult content</div>
+        <h3 class="spot-title">Adult content stays hidden.</h3>
+      </div>
+    <div class="spot flip">
+      <div>
+        <p>Adult content is always hidden by default. Showing it, or changing the four-digit PIN, needs Premium and your code.</p>
+        <ul class="ticks"><li>Hidden by default</li><li>Four-digit PIN to show it or change the PIN</li></ul>
+      </div>
+      <div class="spot-art">
+        <div class="panel" aria-hidden="true"><div style="text-align:center;padding:10px"><div style="font-weight:700;margin-bottom:14px">Enter your PIN</div><div style="display:flex;gap:12px;justify-content:center"><span style="width:44px;height:52px;border-radius:10px;background:var(--card);border:1px solid var(--border);display:grid;place-items:center;font-size:22px">●</span><span style="width:44px;height:52px;border-radius:10px;background:var(--card);border:1px solid var(--border);display:grid;place-items:center;font-size:22px">●</span><span style="width:44px;height:52px;border-radius:10px;background:var(--card);border:1px solid var(--border);display:grid;place-items:center;font-size:22px">●</span><span style="width:44px;height:52px;border-radius:10px;background:var(--card);border:1px solid rgba(255,138,61,.6)"></span></div></div></div>
+      </div>
+    </div>
+    </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- DEVICES -->
+<section id="devices">
+  <div class="wrap">
+    <div class="section-head center">
+      <div class="kicker">Devices</div>
+      <h2>Big screen first. Pocket&nbsp;ready.</h2>
+      <p>Designed for the remote, with a touch layout for phones and tablets.</p>
+    </div>
+    <div class="sub-row reveal">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="3" y="8" width="30" height="20" rx="3"/><path d="M12 36h12M18 28v8"/><rect x="34" y="16" width="11" height="22" rx="2.5"/></svg>
+      <span><b>One subscription for all your devices.</b> Premium unlocks every Android TV, phone and tablet on your Google Play account.</span>
+    </div>
+    <div class="platforms">
+      <div class="card platform reveal">
+        <svg viewBox="0 0 48 48"><rect x="4" y="8" width="40" height="26" rx="3"/><path d="M16 42h16M24 34v8"/></svg>
+        <h3>Android TV &amp; Google TV</h3>
+        <p>Smart TVs, streaming boxes and sticks. Remote-friendly, with focus glow you can see from the couch.</p>
+      </div>
+      <div class="card platform reveal">
+        <svg viewBox="0 0 48 48"><rect x="14" y="4" width="20" height="40" rx="4"/><path d="M22 38h4"/></svg>
+        <h3>Android phones</h3>
+        <p>Check scores, open a game and watch on the go, with multiview tiles stacked to fit your screen.</p>
+      </div>
+      <div class="card platform reveal">
+        <svg viewBox="0 0 48 48"><rect x="6" y="6" width="36" height="36" rx="4"/><path d="M22 38h4"/></svg>
+        <h3>Android tablets</h3>
+        <p>A roomier layout with the sidebar, guide and games all in view at once.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing">
+  <div class="wrap">
+    <div class="section-head center">
+      <div class="kicker">Pricing</div>
+      <h2>Free to watch. <span class="grad-text">Premium</span> for game&nbsp;day.</h2>
+      <p>Start free with no time limit. Upgrade when you want the sports superpowers: monthly, yearly or once for life, all at founders pricing.</p>
+    </div>
+    <div class="compare pricing-table reveal">
+      <table>
+        <caption class="sr-only">Free vs Premium: prices and features</caption>
+        <thead>
+          <tr>
+            <th scope="col" class="feat-head">Plans</th>
+            <th scope="col" class="plan-head">
+              <span class="ph-name">Free</span>
+              <span class="ph-price">$0</span>
+              <span class="ph-note">forever</span>
+            </th>
+            <th scope="col" class="plan-head prem">
+              <span class="ribbon">Founders pricing</span>
+              <span class="ph-name">Premium</span>
+              <span class="ph-opts">
+                <span><b>$1</b>per month</span>
+                <span class="best"><b>$6</b>per year<em>Save 50%</em></span>
+                <span><b>$12</b>lifetime<em>Pay once</em></span>
+              </span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row"><a class="rowlink" href="#f-guide">Live TV guide</a></th><td class="yes" aria-label="Included">✓</td><td class="yes" aria-label="Included">✓</td></tr>
+          <tr><th scope="row"><a class="rowlink" href="#layout">Live scores and schedules</a></th><td class="yes" aria-label="Included">✓</td><td class="yes" aria-label="Included">✓</td></tr>
+          <tr><th scope="row">Channel playback</th><td class="yes" aria-label="Included">✓</td><td class="yes" aria-label="Included">✓</td></tr>
+          <tr><th scope="row"><a class="rowlink" href="#f-vod">Movies &amp; series, with Continue watching</a></th><td class="yes" aria-label="Included">✓</td><td class="yes" aria-label="Included">✓</td></tr>
+          <tr><th scope="row"><a class="rowlink" href="#f-logins">Provider login (Xtream, M3U or portal)</a></th><td class="txt">1 login</td><td class="txt">Several</td></tr>
+          <tr><th scope="row"><a class="rowlink" href="#f-feeds">Tap a game to see all its matched feeds</a></th><td class="no" aria-label="Not included">–</td><td class="yes" aria-label="Included">✓</td></tr>
+          <tr><th scope="row"><a class="rowlink" href="#f-multiview">Multiview, up to 4 streams</a><a class="ast" href="#mv-note" aria-label="See note on multiview">*</a></th><td class="no" aria-label="Not included">–</td><td class="yes" aria-label="Included">✓</td></tr>
+          <tr><th scope="row"><a class="rowlink" href="#f-folders">Automatic country and language folders</a></th><td class="no" aria-label="Not included">–</td><td class="yes" aria-label="Included">✓</td></tr>
+          <tr><th scope="row"><a class="rowlink" href="#f-clutch">Clutch Alert for close finishes</a></th><td class="no" aria-label="Not included">–</td><td class="yes" aria-label="Included">✓</td></tr>
+          <tr><th scope="row"><a class="rowlink" href="#f-nerds">Stats for nerds and best-feed labels</a></th><td class="no" aria-label="Not included">–</td><td class="yes" aria-label="Included">✓</td></tr>
+          <tr><th scope="row"><a class="rowlink" href="#f-nerds">Feed quality colours</a></th><td class="no" aria-label="Not included">–</td><td class="yes" aria-label="Included">✓</td></tr>
+          <tr><th scope="row"><a class="rowlink" href="#f-pin">Parental PIN and adult content</a></th><td class="no" aria-label="Not included">–</td><td class="yes" aria-label="Included">✓</td></tr>
+          <tr><th scope="row"><a class="rowlink" href="#f-favs">Favourites and recently watched</a></th><td class="no" aria-label="Not included">–</td><td class="yes" aria-label="Included">✓</td></tr>
+          <tr><th scope="row"><a class="rowlink" href="#f-hide">Hide leagues, folders, adult content and scores</a></th><td class="yes" aria-label="Included">✓</td><td class="yes" aria-label="Included">✓</td></tr>
+        </tbody>
+      </table>
+      <p class="table-foot">Billed through Google Play in US dollars; local prices may differ. Subscriptions can be cancelled any time in Google Play. One subscription covers all your <a href="#devices">Android devices</a>.<br>* How many streams you can watch at once depends on your IPTV provider and plan (its connection limit), your internet connection and your device.</p>
+    </div>
+  </div>
+</section>
+
+<!-- BYO PROVIDER NOTICE -->
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="notice reveal">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v5M12 16.5v.5"/></svg>
+      <div>
+        <h3>TipoffTV includes no channels or content</h3>
+        <p>TipoffTV is a media player only. It does not provide, host, sell or recommend any channels, streams, movies or
+          series. To watch anything, you sign in with your own IPTV provider's login. Please only use content you have the
+          right to watch.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq" style="padding-top:20px">
+  <div class="wrap">
+    <div class="section-head center">
+      <div class="kicker">FAQ</div>
+      <h2>Questions,&nbsp;answered.</h2>
+    </div>
+    <div class="faq">
+      <details>
+        <summary>Does TipoffTV come with channels?</summary>
+        <p>No. TipoffTV is a player. You need a subscription with an IPTV provider, and you sign in with the details they give you.</p>
+      </details>
+      <details>
+        <summary>Which logins does it support?</summary>
+        <p>Xtream Codes (server, username and password), M3U playlist links, and portal (MAC address) logins.</p>
+      </details>
+      <details>
+        <summary>How does it know which channel is showing a game?</summary>
+        <p>It reads public game schedules and scores, then compares them with your provider's TV guide and channel names.
+          Matching depends on your provider's guide, so a feed can occasionally be missed or misplaced.</p>
+      </details>
+      <details>
+        <summary>Is there a free trial of Premium?</summary>
+        <p>The free version has no time limit, so you can try the guide, scores and playback for as long as you like before deciding.
+          Any trial offered for Premium will be shown in Google Play before you subscribe.</p>
+      </details>
+      <details>
+        <summary>Does Premium work on all my devices?</summary>
+        <p>Yes. One subscription covers all your devices: Premium follows your Google Play account, so it unlocks on every Android TV, phone or tablet signed in with that account.</p>
+      </details>
+      <details>
+        <summary>Do you collect my data?</summary>
+        <p>No. Your login stays on your device and is only sent to your provider. There are no ads and no analytics.
+          Read the <a href="#privacy">privacy policy</a> below.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- PRIVACY POLICY (also at privacy.html; keep both in step) -->
+<section id="privacy">
+  <div class="wrap">
+    <div class="section-head center">
+      <div class="kicker">Privacy</div>
+      <h2>Privacy&nbsp;policy</h2>
+      <p>Last updated: December 18, 2026</p>
+    </div>
+    <div class="policy">
+<p class="tldr"><strong>In short:</strong> TipoffTV has no accounts, no ads and no analytics, and we don't collect any personal data.</p>
+<p>TipoffTV ("the app") is a media player for Android TV, Google TV and Android phones and tablets, made by Sunnyside Apps.
+This policy explains what the app does with information.</p>
+
+<h3>Your provider login</h3>
+<p>The server address, username and password you enter are stored only on your device, in the app's private storage.
+They are sent only to the provider server you entered, to sign in, download your channel list and guide, and play
+streams. We never receive them.</p>
+
+<h3>Setting up the TV from your phone</h3>
+<p>If you use "Set up from your phone", your phone sends the login straight to the TV over your home Wi-Fi. It doesn't
+pass through any server of ours.</p>
+
+<h3>Scores and schedules</h3>
+<p>To show games and scores, the app downloads public scoreboards and schedules from sports data services. These
+requests contain no personal information; like any internet request, the service sees your IP address.</p>
+
+<h3>Premium purchases</h3>
+<p>Premium subscriptions and the lifetime purchase are handled entirely by Google Play. We never see your payment
+details. The app only asks Google Play whether your Google account owns Premium, and that check happens on your device.</p>
+
+<h3>Crash details</h3>
+<p>If the app closes unexpectedly, a short description is saved on your device so it can be shown in Settings. It is
+never sent anywhere.</p>
+
+<h3>Chromecast</h3>
+<p>When you cast from your phone, the stream address is handed to your Chromecast, using Google's Cast service.</p>
+
+<h3>Children</h3>
+<p>The app is not directed at children under 18.</p>
+
+<h3>Deleting your data</h3>
+<p>Signing out deletes your login from the device. Uninstalling the app deletes everything it stored.</p>
+
+<h3>Changes to this policy</h3>
+<p>If this policy changes, the new version will be posted on this page with a new date.</p>
+
+<h3>Contact</h3>
+<p>Questions: <a href="mailto:sunnysideappsca@gmail.com">sunnysideappsca@gmail.com</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section style="padding-top:20px;padding-bottom:0">
+  <div class="wrap">
+    <div class="final reveal">
+      <h2>Ready&nbsp;for <span class="grad-text">tip-off</span>?</h2>
+      <p>Install TipoffTV, sign in with your provider, and let the games come to you.</p>
+      <div class="cta-row">
+        <a class="play-badge" href="#" aria-label="Get TipoffTV on Google Play (coming soon)">
+          <svg viewBox="0 0 26 28" aria-hidden="true"><path d="M3 2l20 12L3 26z" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></svg>
+          <span><small>Get it on</small><strong>Google Play</strong></span>
+        </a>
+        <a class="btn btn-ghost" href="support.html">Get help</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <a class="brand" href="index.html"><img class="logo" src="assets/logo.svg" alt=""><span>Tipoff<span class="grad-text">TV</span></span></a>
+      <nav class="foot-links" aria-label="Footer">
+        <a href="#panel-sports">Features</a>
+        <a href="#pricing">Pricing</a>
+        <a href="support.html">Support</a>
+        <a href="#privacy">Privacy policy</a>
+      </nav>
+    </div>
+    <p class="legal">© 2026 Sunnyside Apps. TipoffTV is a media player and does not supply any content. Team names, channels and
+      scores shown on this site are made-up examples. Android, Android TV, Google TV and Google Play are trademarks of Google LLC.</p>
+  </div>
+</footer>
+
+<script>
+  // Header links Sports / Live TV / Config jump to their section; the current one is underlined while you scroll.
+  (function () {
+    const links = [...document.querySelectorAll('.nav-links .navtab')];
+    const secs = links.map((a) => document.getElementById(a.getAttribute('href').slice(1)));
+    if (!('IntersectionObserver' in window)) return;
+    const vis = new Set();
+    const o = new IntersectionObserver((es) => {
+      es.forEach((e) => (e.isIntersecting ? vis.add(e.target) : vis.delete(e.target)));
+      const i = secs.findIndex((x) => vis.has(x));
+      links.forEach((a, n) => (n === i ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
+    }, { rootMargin: '-30% 0px -50% 0px' });
+    secs.forEach((x) => x && o.observe(x));
+  })();
+</script>
+<script>
+  // Fade sections in as they scroll into view.
+  const io = 'IntersectionObserver' in window ? new IntersectionObserver((entries) => {
+    entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: 0.12 }) : null;
+  document.querySelectorAll('.reveal').forEach((el) => io ? io.observe(el) : el.classList.add('in'));
+</script>
+</body>
+</html>

@@ -1229,3 +1229,11 @@ Sports IPTV app for Xtream Codes providers. Repo `sunny9781/courtside` (public).
 ## 3.141 Android TV side menu icons back to the centre (Sunny 2026-12-19)
 - Undoes 3.104 (icons at the top): the rail's tab column in Screens.kt is `align(Alignment.CenterStart)` again. Connections/Version stay at the bottom.
 - 3.141 also: Install update shows `Updater.opening` (spinner + "Opening installer…", reset when the app leaves the front, on a message, or after 20 s; Play flavor has a stub). Live TV top row is "Favourite channels"; `CategoryRow` puts the favourite heart first and takes `switchOn` (TvSwitch) for Group Categories. Settings `Action` rows bring themselves into view with 80dp of context around them when focused (guess at Sunny's "selector scrolls the toggles"; emulator pictures 11-settings-* in tv-focus.yml show it). Android only; Apple not mirrored.
+
+## 3.145–3.150 recap for the docs (2026-12-22)
+- 3.145 Premium ON in the Play build (3-day trials; prices $1/mo, $6/yr, $12 lifetime). 3.146 Apple AppModel is @Observable.
+- 3.146+ Courtside updates come from a hidden tipofftv.ca folder; 3.150 moved the website into `website/` (Cloudflare Workers,
+  root `website`) and the Android build writes the APK there, so no site token. Bracketed skip-ci in a commit message makes
+  Cloudflare skip the deploy: never write it. Repo was made public temporarily; Sunny wants it private again.
+- 3.149 Fire OS 6 launch crash fixed (java.time). 3.150 TV edge-to-edge removed (Chromecast flicker; don't re-add).
+- Guide: the orange now line exists; the idea of replacing progress bars and grey shading with only that line is NOT merged.

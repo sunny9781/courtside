@@ -131,27 +131,21 @@ jobs:
           gh release upload android Courtside.apk android.json --clobber
           echo "Published $VERSION (build $BUILD): $URL"
 
-      # 3.146: the repo is private, so the app updates from a hidden tipofftv.ca folder instead (files in the website repo,
-      # which Cloudflare deploys by itself). Needs the TIPOFFTV_SITE_TOKEN secret: a token that can write to
-      # sunnysideappsca/tipofftv.
+      # 3.146: the repo is private, so the app updates from a hidden tipofftv.ca folder. 3.151: the website now lives in
+      # this repo (website/; no [skip ci] in the commit, Cloudflare would skip the deploy), so the build just commits the APK there and Cloudflare deploys it. No extra secret needed.
       - name: Publish to tipofftv.ca
         if: env.PUBLISH == 'true'
-        env:
-          SITE_TOKEN: ${{ secrets.TIPOFFTV_SITE_TOKEN }}
         run: |
-          if [ -z "$SITE_TOKEN" ]; then
-            echo "::warning::No TIPOFFTV_SITE_TOKEN secret yet: this build was NOT copied to tipofftv.ca, so Fire Stick can not update."; exit 0
-          fi
-          SITE_PATH=33c4744bd3deba94   # secret folder; must match Updater.kt
+          SITE_PATH=c9x4m   # secret folder (short, to type in Downloader); must match Updater.kt
+          OLD_PATH=33c4744bd3deba94   # first folder: builds already installed read android.json here, so it keeps pointing at the new file
           URL="https://tipofftv.ca/$SITE_PATH/Courtside.apk"
           printf '{\n  "build": %s,\n  "version": "%s",\n  "url": "%s"\n}\n' "$BUILD" "$VERSION" "$URL" > site-android.json
-          git clone --depth 1 "https://x-access-token:${SITE_TOKEN}@github.com/sunnysideappsca/tipofftv.git" site
-          mkdir -p "site/public/$SITE_PATH"
-          cp Courtside.apk "site/public/$SITE_PATH/Courtside.apk"
-          cp site-android.json "site/public/$SITE_PATH/android.json"
-          cd site
+          mkdir -p "website/public/$SITE_PATH" "website/public/$OLD_PATH"
+          cp Courtside.apk "website/public/$SITE_PATH/Courtside.apk"
+          cp site-android.json "website/public/$SITE_PATH/android.json"
+          cp site-android.json "website/public/$OLD_PATH/android.json"
           git config user.name "courtside-ci"; git config user.email "ci@users.noreply.github.com"
-          git add "public/$SITE_PATH"
-          git commit -m "Courtside $VERSION (build $BUILD)"
+          git add "website/public/$SITE_PATH" "website/public/$OLD_PATH"
+          git commit -m "Courtside $VERSION (build $BUILD) on tipofftv.ca"
           for i in 1 2 3; do git push origin HEAD:main && break; git pull --rebase origin main; done
           echo "Published $VERSION to tipofftv.ca (hidden folder)"

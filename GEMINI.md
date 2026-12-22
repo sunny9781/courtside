@@ -24,10 +24,10 @@ Apps, all in this one repo:
 | Courtside for Mac | macOS 14+, Apple Silicon only | `Courtside/` + `Shared/` | GitHub release `mac-<build>`, app updates itself |
 | Courtside for Apple TV | tvOS 17+ (+ Top Shelf extension) | `CourtsideTV/`, `CourtsideTopShelf/` + `Shared/` | Built and installed from the owner's Mac (free Apple ID signing) |
 | Courtside for iPhone/iPad | iOS 17+ | `CourtsideiOS/` + `Shared/` | Same as Apple TV |
-| Courtside for Android TV / Google TV / Fire TV / phones | Android 7.1+ (minSdk 25) | `android/` (flavor `sideload`) | GitHub release `android` (`Courtside.apk`), app updates itself |
+| Courtside for Android TV / Google TV / Fire TV / phones | Android 7.1+ (minSdk 25) | `android/` (flavor `sideload`) | Hidden update folder on tipofftv.ca (see below); app updates itself (older installs still read the GitHub release `android`) |
 | TipoffTV | Same Android code, Google Play build | `android/` (flavor `play`) | `.aab` artifact of the Android workflow, uploaded to Play Console by hand |
 
-The repo is **public**. There is no backend server: everything runs on the device.
+The repo was made public temporarily (Dec 2026) so older Android installs could still update from GitHub; Sunny plans to make it private again, so check its visibility before writing it down. There is no backend server: everything runs on the device.
 
 ## Tech stack
 
@@ -36,8 +36,8 @@ The repo is **public**. There is no backend server: everything runs on the devic
   (`koombea/vlckit-spm` 3.6) for most playback, KSPlayer (`kingslay/KSPlayer`, pinned to revision 3df1658 = 5.6.2,
   GPL build) as the Apple TV "HDR player" for 4K, Google Cast iOS SDK. iPhone also uses AVPlayer.
 - **Android:** Kotlin 2.0.21, Jetpack Compose + Compose for TV (`androidx.tv:tv-material`), Material3 on phones,
-  Media3 ExoPlayer 1.5.1 (+ HLS, + Jellyfin FFmpeg audio decoder), Coil, ZXing, Cast framework. AGP 8.9.1,
-  Gradle 8.11.1 (no wrapper checked in), JDK 17, compileSdk 36, targetSdk 35 (`sideload`) / 36 (`play`).
+  Media3 ExoPlayer 1.5.1 (+ HLS, + Jellyfin FFmpeg audio decoder), Coil, ZXing, Cast framework. AGP 8.13.0,
+  Gradle 8.13 (no wrapper checked in), JDK 17, compileSdk 36, targetSdk 35 (`sideload`) / 36 (`play`).
 - **CI:** GitHub Actions (`.github/workflows/`), macOS 26 runners for Apple builds, Ubuntu for Android.
 - **Data sources:** Xtream Codes API (`player_api.php`), XMLTV guides, M3U playlists, Stalker portal API, ESPN
   public scoreboard JSON, NBA/other broadcaster lists, TSN's 4K schedule page.
@@ -204,11 +204,18 @@ conflict in it (a typo there once broke the Mac build).
   background-kill handling. Mac has no "full screen when you pick a channel".
 - **One codebase, two Android apps:** shared code in `src/main`; use `BuildConfig.APP_NAME` / `BuildConfig.PLAY` for
   differences. No updater, no install permission and no VPN code may reach the `play` flavor.
-- **Premium (3.110, Android/TipoffTV only):** `Premium.kt` (master switch `LOCKS_ON`, shipped false; feature list;
+- **Premium (3.110, Android/TipoffTV only):** `Premium.kt` (master switch `LOCKS_ON`, ON since 3.145 (Play build only); feature list;
   `Premium.gate(feature)` before a paid action opens the panel instead), `PremiumPanel.kt` (the one panel),
   `Billing.kt` per flavor (Play Billing 8 in `src/play`, a do-nothing copy in `src/sideload`). Settings getters
   (`multiview`, `grouped`, `vodGrouped`, `clutchAlert`, `statsOverlay`, `feedStats`, `backdropBrowse`, `hideAdultContent`,
   favourites) already apply the locks, so new code reading them needs nothing extra. Rules in docs/DECISIONS.md.
+- **Website and Android updates (3.150):** the tipofftv.ca site lives in `website/` (static files in `website/public/`,
+  `wrangler.jsonc`), deployed by Cloudflare Workers Builds (project "tipofftv", root directory `website`). Courtside
+  (sideload) checks a hidden folder there for `android.json` and the APK (`Updater.kt`); the Android workflow writes both
+  into `website/public/` itself and commits them, so no site token is needed. Don't write the hidden folder name in
+  docs or chat. **Never put "skip ci" in square brackets in a commit message**: Cloudflare then skips the deploy.
+- Android TV: don't re-add `enableEdgeToEdge` on TV (3.150 removed it, it flickered black on Chromecast). Fire OS 6
+  (Android 7.1) has no `java.time`: keep newer date APIs behind SDK checks (3.149 fixed a launch crash).
 - Android runs on API 25: keep API 26+ calls behind `Build.VERSION.SDK_INT` checks. Android TV is tested on slow
   boxes (Chromecast): avoid work on the main thread, cache derived lists (`remember`/`derivedStateOf`), don't create
   `Regex` inside functions, don't re-publish unchanged lists. `settings.slowDevice` limits multiview on weak TVs.
