@@ -240,7 +240,7 @@ class MainActivity : ComponentActivity() {
             // Not from multiview (3.40): leaving the app ends it, like the iPhone.
             // Films and episodes too (3.40).
             val film = model.vod.playing != null
-            // 3.156: multiview goes to live and saves nothing.
+            // 3.159: multiview goes to live and saves nothing.
             LaunchedEffect(model.multiview) { Playback.quiet(model.multiview) }
             LaunchedEffect(awake, film, Cast.connected, model.multiview) {
                 if (!Device.tv) updatePip((awake || film) && !Cast.connected && !model.multiview)

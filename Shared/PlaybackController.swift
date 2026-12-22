@@ -33,7 +33,7 @@ final class PlaybackController: ObservableObject {
     var soundHeard: Bool = false { willSet { if newValue != soundHeard { objectWillChange.send() } } }
     /// "HDR10", "HLG", "Dolby Vision" when the stream is HDR (Apple TV's HDR player only; VLC doesn't say).
     var dynamicRange: String = "" { willSet { if newValue != dynamicRange { objectWillChange.send() } } }
-    /// 3.155: the audio languages and subtitles the channel sends, and which are on (-1 = no subtitles).
+    /// 3.158: the audio languages and subtitles the channel sends, and which are on (-1 = no subtitles).
     private(set) var audioTracks: [LiveTrack] = [] { willSet { if newValue != audioTracks { objectWillChange.send() } } }
     private(set) var subtitleTracks: [LiveTrack] = [] { willSet { if newValue != subtitleTracks { objectWillChange.send() } } }
     private(set) var audioTrack: Int32 = -1 { willSet { if newValue != audioTrack { objectWillChange.send() } } }
@@ -471,7 +471,7 @@ final class PlaybackController: ObservableObject {
         #endif
     }
 
-    // MARK: Audio languages and subtitles (3.155)
+    // MARK: Audio languages and subtitles (3.158)
 
     private func clearTracks() {
         audioTracks = []; subtitleTracks = []

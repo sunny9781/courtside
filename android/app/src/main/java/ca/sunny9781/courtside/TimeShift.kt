@@ -28,7 +28,7 @@ import androidx.media3.extractor.ts.TsExtractor
 import java.io.File
 
 /**
- * 3.156 (Sunny): pause and rewind live TV, up to 5 minutes, "being very cautious of storage on that device".
+ * 3.159 (Sunny): pause and rewind live TV, up to 5 minutes, "being very cautious of storage on that device".
  *
  * How it's careful (the keeping itself is in TimeShiftTape.kt):
  * - Always leaves [TapeRoom.KEEP_FREE] free, checked before saving and again every few seconds; too little = off.
@@ -37,7 +37,7 @@ import java.io.File
  * - What's saved is deleted when the channel changes, the app closes or you're back at live, and anything a crash left
  *   behind is deleted when the app opens.
  * - One connection to the provider throughout, the same one the channel already had.
- * Off = channels play exactly as before 3.156. TS channels only; HLS ones just pause.
+ * Off = channels play exactly as before 3.159. TS channels only; HLS ones just pause.
  */
 @OptIn(UnstableApi::class)
 object TimeShift {

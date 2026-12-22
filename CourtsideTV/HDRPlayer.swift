@@ -95,7 +95,7 @@ final class HDRPlayer: NSObject, KSPlayerLayerDelegate {
         if layer.state.isPlaying { layer.pause() } else { layer.play() }
     }
 
-    // MARK: Audio languages and subtitles (3.155)
+    // MARK: Audio languages and subtitles (3.158)
 
     /// The audio track to open the stream with (nil = the remembered language, else the stream's own first choice).
     var audioID: Int32?

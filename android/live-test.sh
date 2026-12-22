@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# 3.155: checks live playback on an Android TV emulator with real remote key presses and invented channels
+# 3.158: checks live playback on an Android TV emulator with real remote key presses and invented channels
 # (live-test/make_streams.py, sent at live speed by live-test/server.py). Called by .github/workflows/live-tv.yml.
 #  1. Audio and subtitles picker: offered only when the channel has a choice, picking works without reopening the
 #     stream, captions inside the picture are found, and the choice is remembered on the next channel.
-#  2. Pause and rewind (3.156): nothing saved until paused, carrying on, jumps, back to live, one connection, clean-up
+#  2. Pause and rewind (3.159): nothing saved until paused, carrying on, jumps, back to live, one connection, clean-up
 #     after a crash or leaving, nearly full storage, and switched off.
 # PASS/FAIL lines go to $OUT/result.txt; screenshots are for reading by eye. Usage: live-test.sh outdir [tracks|pause]
 set -u

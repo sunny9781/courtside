@@ -35,7 +35,7 @@ final class AVEngine: NSObject, ObservableObject, AVPictureInPictureControllerDe
     @Published private(set) var pipActive = false
     @Published private(set) var pipStarting = false
 
-    /// 3.155: the audio languages and subtitles the channel sends, and which are on (-1 = no subtitles). Apple's player
+    /// 3.158: the audio languages and subtitles the channel sends, and which are on (-1 = no subtitles). Apple's player
     /// only lists what the provider's playlist names, so some channels offer more on VLC or on the TVs.
     private(set) var audioTracks: [LiveTrack] = [] { willSet { if newValue != audioTracks { objectWillChange.send() } } }
     private(set) var subtitleTracks: [LiveTrack] = [] { willSet { if newValue != subtitleTracks { objectWillChange.send() } } }

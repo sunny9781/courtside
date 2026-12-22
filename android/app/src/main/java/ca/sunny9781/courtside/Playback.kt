@@ -175,7 +175,7 @@ object Playback {
             addListener(object : Player.Listener {
                 override fun onPlaybackStateChanged(state: Int) = refreshStatus()
                 override fun onIsPlayingChanged(isPlaying: Boolean) = refreshStatus()
-                // 3.156: however it was paused (the remote, a phone call, picture in picture), the channel is kept from there.
+                // 3.159: however it was paused (the remote, a phone call, picture in picture), the channel is kept from there.
                 override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
                     if (!playWhenReady) TimeShift.paused()
                     else if (TimeShift.resumed(player)) reconnect()
@@ -319,9 +319,9 @@ object Playback {
                 .createMediaSource(item)
         } else {
             val reader = DefaultExtractorsFactory().setTsExtractorFlags(flags)
-            // 3.155: the main player also listens for closed captions, for the subtitles picker.
+            // 3.158: the main player also listens for closed captions, for the subtitles picker.
             if (counted) reader.setTsSubtitleFormats(LiveTracks.UNDECLARED)
-            // 3.156: the main player can pause and rewind, unless that's off (Settings › Playback).
+            // 3.159: the main player can pause and rewind, unless that's off (Settings › Playback).
             if (counted) TimeShift.begin(factory, flags)?.let { shift ->
                 return ProgressiveMediaSource.Factory(shift.data, LiveTracks.watching(shift.extractors(reader)) { player }).createMediaSource(item)
             }
@@ -329,7 +329,7 @@ object Playback {
         }
     }
 
-    /** The channel is closed: the player empty, and the connection behind pause and rewind (3.156) gone too. */
+    /** The channel is closed: the player empty, and the connection behind pause and rewind (3.159) gone too. */
     private fun clearPlayer() {
         player.clearMediaItems()
         TimeShift.end()
@@ -489,7 +489,7 @@ object Playback {
         if (player.playWhenReady) player.pause() else player.play()
     }
 
-    /** 3.156: 10 seconds back or forward in what's kept of this channel. False when it can't. */
+    /** 3.159: 10 seconds back or forward in what's kept of this channel. False when it can't. */
     fun step(forward: Boolean): Boolean = TimeShift.step(player, forward)
 
     fun goLive() = TimeShift.live(player)

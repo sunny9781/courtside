@@ -1,6 +1,6 @@
 name: Live TV check
 
-# 3.155: plays invented live channels on Android TV emulators (Fire OS 6's Android 7.1, and a new one) and drives the
+# 3.158: plays invented live channels on Android TV emulators (Fire OS 6's Android 7.1, and a new one) and drives the
 # player with real remote key presses: android/live-test.sh. Runs on pushes to claude/ branches that touch the player,
 # or by hand. The PASS/FAIL list and screenshots are this run's download, and kept on the live-tv-results-<what>-<api> branches
 # (overwritten each run).

@@ -372,7 +372,7 @@ private fun PhoneFullScreen(model: AppModel, item: NowPlaying) {
         onDispose { bars?.show(androidx.core.view.WindowInsetsCompat.Type.systemBars()) }
     }
     var showControls by remember { mutableStateOf(true) }
-    var showTracks by remember { mutableStateOf(false) }   // 3.155: the audio and subtitles picker
+    var showTracks by remember { mutableStateOf(false) }   // 3.158: the audio and subtitles picker
     LaunchedEffect(item.channel.id, LiveTracks.available) { if (!LiveTracks.available) showTracks = false }
     BackHandler(enabled = showTracks) { showTracks = false }
     var poke by remember { mutableIntStateOf(0) }
@@ -457,7 +457,7 @@ private fun PhoneFullScreen(model: AppModel, item: NowPlaying) {
                 else -> {}
             }
         }
-        // 3.156: pause and rewind, with the other controls (they stay up while paused).
+        // 3.159: pause and rewind, with the other controls (they stay up while paused).
         if (showControls && !showTracks && TimeShift.available && Playback.status in listOf(Playback.Status.PLAYING, Playback.Status.PAUSED))
             TimeShiftControls(Playback.status == Playback.Status.PAUSED, Modifier.align(Alignment.Center)) { poke++ }
         if (model.settings.statsOverlay && showControls) LiveStatsBox(Modifier.align(Alignment.TopEnd).padding(top = 24.dp, end = 24.dp))

@@ -33,7 +33,7 @@ struct TVPlayerView: View {
     @State private var flipTask: Task<Void, Never>?
     /// 3.92: in full screen with Clutch Alert visible, Left/Right toggles between Watch (false) and X dismiss (true).
     @State private var clutchDismissSelected = false
-    /// 3.155: the audio and subtitles picker, opened from the strip.
+    /// 3.158: the audio and subtitles picker, opened from the strip.
     @State private var choosing: Choice?
     let item: NowPlaying
 
@@ -270,7 +270,7 @@ struct TVPlayerView: View {
         flipMessage("Back to \(last.channel.name)")
     }
 
-    /// What can be picked in the strip: -3 = audio and subtitles (3.155, when the channel has a choice), -2 = Reconnect, -1 = the bin, 0… = a recent stream.
+    /// What can be picked in the strip: -3 = audio and subtitles (3.158, when the channel has a choice), -2 = Reconnect, -1 = the bin, 0… = a recent stream.
     private var stripItems: [Int] {
         (controller.hasTrackChoice ? [-3] : []) + [-2] + (recents.isEmpty ? [] : [-1] + Array(recents.indices))
     }
@@ -354,7 +354,7 @@ struct TVPlayerView: View {
             ScrollViewReader { proxy in
             ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 18) {
-                // Audio and subtitles (3.155), Reconnect, then the bin (clears the list).
+                // Audio and subtitles (3.158), Reconnect, then the bin (clears the list).
                 if controller.hasTrackChoice { stripIcon("captions.bubble", picked: picked == -3).id(-3) }
                 stripIcon("arrow.clockwise", picked: picked == -2).id(-2)
                 if !list.isEmpty { stripIcon("trash", picked: picked == -1).id(-1) }

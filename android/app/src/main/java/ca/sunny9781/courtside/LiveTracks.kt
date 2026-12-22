@@ -53,7 +53,7 @@ import androidx.media3.extractor.TrackOutput
 import androidx.media3.extractor.ts.TsExtractor
 
 /**
- * 3.155 (Sunny): the audio languages and subtitles of the live channel in the main player, for the picker in full
+ * 3.158 (Sunny): the audio languages and subtitles of the live channel in the main player, for the picker in full
  * screen. Offered only when there is something to choose: two audio tracks or more, or any subtitles.
  *
  * What you pick is remembered for other channels: the audio language, and subtitles on or off with their language. Until

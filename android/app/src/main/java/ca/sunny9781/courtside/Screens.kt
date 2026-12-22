@@ -745,13 +745,13 @@ fun FullScreenPlayer(model: AppModel, item: NowPlaying) {
     var detailsTick by remember { mutableIntStateOf(0) }
     LaunchedEffect(detailsTick) { if (showDetails) { delay(8000); showDetails = false } }
     val recents = model.recentStreams(item, limit = 10)
-    // 3.155: the audio and subtitles picker, opened from the strip. Up/Down move, the centre button picks.
+    // 3.158: the audio and subtitles picker, opened from the strip. Up/Down move, the centre button picks.
     var showTracks by remember { mutableStateOf(false) }
     var trackLine by remember { mutableIntStateOf(0) }
     var tracksTick by remember { mutableIntStateOf(0) }
     LaunchedEffect(tracksTick) { if (showTracks) { delay(15_000); showTracks = false } }
     LaunchedEffect(item.channel.id, LiveTracks.available) { if (!LiveTracks.available) showTracks = false }
-    // 3.156: paused, or behind live: Left/Right move 10 seconds, and the bar at the bottom shows where.
+    // 3.159: paused, or behind live: Left/Right move 10 seconds, and the bar at the bottom shows where.
     val paused = Playback.status == Playback.Status.PAUSED
     val shifted = TimeShift.available && (paused || TimeShift.behind > 0)
     // What's picked in the strip: -5 = back to live (when behind), -4 = pause or play (when it can be), -3 = audio and subtitles (when the channel has a choice), -2 = Reconnect, -1 = the bin,
@@ -885,7 +885,7 @@ fun FullScreenPlayer(model: AppModel, item: NowPlaying) {
                             if (model.clutchDismissSelected) model.dismissClutch() else model.watchClutch()
                             poke++; return@onKeyEvent true
                         }
-                        // 3.156: paused, OK plays (remotes without a Play/Pause button).
+                        // 3.159: paused, OK plays (remotes without a Play/Pause button).
                         if (!showDetails && paused) { Playback.togglePause(); poke++; return@onKeyEvent true }
                         if (showDetails) {
                             // The strip is showing: reconnect, clear the list (the bin), or play the picked stream.
@@ -1035,7 +1035,7 @@ fun FullScreenPlayer(model: AppModel, item: NowPlaying) {
 fun ClearRecentButton(picked: Boolean, modifier: Modifier = Modifier) =
     StripIcon(Icons.Filled.Delete, "Clear recent streams", picked, modifier)
 
-/** The audio and subtitles picker (3.155), only when the channel has a choice: first in the strip. */
+/** The audio and subtitles picker (3.158), only when the channel has a choice: first in the strip. */
 @Composable
 fun TracksButton(picked: Boolean, modifier: Modifier = Modifier) =
     StripIcon(if (LiveTracks.text.isEmpty()) Icons.Filled.Audiotrack else Icons.Filled.Subtitles, trackTitle(), picked, modifier)
@@ -1047,7 +1047,7 @@ fun trackTitle(): String = when {
     else -> "Audio and subtitles"
 }
 
-/** 3.156: pause or play a live channel, for remotes without a Play/Pause button. */
+/** 3.159: pause or play a live channel, for remotes without a Play/Pause button. */
 @Composable
 fun PauseButton(paused: Boolean, picked: Boolean, modifier: Modifier = Modifier) =
     StripIcon(if (paused) Icons.Filled.PlayArrow else Icons.Filled.Pause, if (paused) "Play" else "Pause", picked, modifier)

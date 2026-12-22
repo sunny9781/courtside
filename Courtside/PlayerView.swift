@@ -472,7 +472,7 @@ struct PlayerView: View {
                 Badge(text: controller.audio)
             }
 
-            // 3.155: audio language and subtitles, when the channel has a choice.
+            // 3.158: audio language and subtitles, when the channel has a choice.
             if controller.hasTrackChoice {
                 LiveTrackMenu(audio: controller.audioTracks, audioOn: controller.audioTrack,
                               subtitles: controller.subtitleTracks, subtitleOn: controller.subtitleTrack,

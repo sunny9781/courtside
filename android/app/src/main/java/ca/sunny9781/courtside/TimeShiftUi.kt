@@ -28,7 +28,7 @@ import androidx.compose.ui.unit.sp
 /** "0:35", "4:10". */
 fun behindLabel(seconds: Int): String = "%d:%02d".format(seconds / 60, seconds % 60)
 
-/** 3.156: where you are between the oldest moment kept and live, while paused or behind. */
+/** 3.159: where you are between the oldest moment kept and live, while paused or behind. */
 @Composable
 fun TimeShiftBar(paused: Boolean, modifier: Modifier = Modifier, hint: String? = null) {
     val whole = (TimeShift.back + TimeShift.behind).coerceAtLeast(1)

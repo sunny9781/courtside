@@ -3,9 +3,10 @@
 Look things up here by searching for the feature you touch (it is long; don't read it all). Keep sections current.
 Workflow since 2026-12-19: checks run on every branch push; merge with `scripts/merge-main.sh` (see docs/DECISIONS.md).
 
-## 3.156 Pause and rewind live TV (Android, Sunny 2026-12-22)
+## 3.159 Pause and rewind live TV (Android, Sunny 2026-12-22)
 - Up to 5 minutes, TS channels, main player only. Settings › Playback: Off / Pause only / Pause and rewind. Default: Pause
-  only on small devices (under 3 GB memory or 12 GB storage: Fire Sticks, Chromecast), Pause and rewind on the rest. Free.
+  only on phones and small TV devices (under 3 GB memory or 12 GB storage: Fire Sticks, Chromecast), Pause and rewind on
+  the rest. Free.
 - **Storage rules** (`TapeRoom`): always leaves 750 MB free, uses at most 300 MB on small devices and 700 MB on others, off
   under 60 MB of room. Asked again with every 4–8 MB file. Pause only writes nothing until you pause (flash wear). Files
   are in cacheDir/live-pause, deleted on channel change, leaving the app, back at live, and at the next start after a crash.
@@ -16,14 +17,14 @@ Workflow since 2026-12-19: checks run on every branch push; merge with `scripts/
 - **`TimeShift.kt`**: the ExoPlayer side. A `DataSource` over `LiveLine`, and a `TsExtractor` whose `SeekMap` can jump, sharing
   one `TimestampAdjuster` (player time = channel time + its offset). `Playback.clearPlayer()` ends the session everywhere a
   stream closes. Paused over 5 minutes: the latest 5 are kept. Over 15: the connection is given back, Play goes to live.
-- HLS channels, multiview and Chromecast: plain, as before. Off = the pre-3.156 path exactly.
+- HLS channels, multiview and Chromecast: plain, as before. Off = the pre-3.159 path exactly.
 - Remote: Play/Pause, or the pause icon in the strip; paused or behind, Left/Right move 10 s and OK plays; rewind and
   fast-forward keys; "Back to live" in the strip.
 - **Apple: not done.** VLC gives no control over how much storage live pause uses, the Apple TV's HDR player is a closed
   library with nothing to hook into, and Apple's own player only goes back as far as the provider's playlist. It would need
   our own storage layer under each player.
 
-## 3.155 Audio language and subtitles on live TV (all apps, Sunny 2026-12-22)
+## 3.158 Audio language and subtitles on live TV (all apps, Sunny 2026-12-22)
 - The button is there only when the channel sends a choice: two or more sound languages, or subtitles/captions. The pick
   (language, captions on/off) is remembered per device and used on the next channel that has it. Free, not Premium.
 - **Android** (`LiveTracks.kt`): the button is left of Reconnect in the full-screen strip. TS channels often carry captions
