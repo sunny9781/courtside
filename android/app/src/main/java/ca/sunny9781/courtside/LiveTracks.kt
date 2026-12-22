@@ -219,7 +219,7 @@ object LiveTracks {
 
 @OptIn(UnstableApi::class)
 private class WatchedExtractor(private val inner: Extractor, private val onCaptions: () -> Unit) : Extractor {
-    override fun sniff(input: ExtractorInput) = inner.sniff(input).also { Dbg.log("ts sniff $it") }
+    override fun sniff(input: ExtractorInput) = inner.sniff(input)
     override fun getSniffFailureDetails() = inner.sniffFailureDetails
     override fun read(input: ExtractorInput, seekPosition: PositionHolder) = inner.read(input, seekPosition)
     override fun seek(position: Long, timeUs: Long) = inner.seek(position, timeUs)
@@ -228,17 +228,9 @@ private class WatchedExtractor(private val inner: Extractor, private val onCapti
     override fun init(output: ExtractorOutput) = inner.init(object : ExtractorOutput {
         override fun track(id: Int, type: Int): TrackOutput {
             val track = output.track(id, type)
-            Dbg.log("ts track $id type $type")
-            return if (type == C.TRACK_TYPE_TEXT) WatchedTrack(track, CaptionWatch(onCaptions)) else if (BuildConfig.DEBUG) object : TrackOutput by track {
-                private var n = 0
-                override fun format(format: Format) { Dbg.log("ts format $id ${format.sampleMimeType}"); track.format(format) }
-                override fun sampleMetadata(timeUs: Long, flags: Int, size: Int, offset: Int, cryptoData: TrackOutput.CryptoData?) {
-                    if (n++ % 25 == 0) Dbg.log("ts sample $id #$n at ${timeUs / 1000} size $size flags $flags")
-                    track.sampleMetadata(timeUs, flags, size, offset, cryptoData)
-                }
-            } else track
+            return if (type == C.TRACK_TYPE_TEXT) WatchedTrack(track, CaptionWatch(onCaptions)) else track
         }
-        override fun endTracks() { Dbg.log("ts all tracks known"); output.endTracks() }
+        override fun endTracks() = output.endTracks()
         override fun seekMap(seekMap: SeekMap) = output.seekMap(seekMap)
     })
 }

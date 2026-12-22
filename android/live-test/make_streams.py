@@ -106,12 +106,15 @@ sup += segment(0x15, 2, struct.pack(">HBB", 0, 0, 0xC0) + (len(rle) + 4).to_byte
 sup += segment(0x80, 2, b"")
 open(path("fr.sup"), "wb").write(sup)
 
-AUDIO = ["-f", "lavfi", "-i", f"sine=frequency=440:sample_rate=48000:duration={SECONDS}"]
-MUX = ["-t", str(SECONDS), "-mpegts_flags", "+pat_pmt_at_frames", "-pcr_period", "40", "-f", "mpegts"]
+# The sound is made first, on its own: newer ffmpeg otherwise runs ahead with the picture and leaves the sound far behind.
+for name, hz, channels in (("one.m4a", 440, "2"), ("other.m4a", 880, "1")):
+    ffmpeg("-f", "lavfi", "-i", f"sine=frequency={hz}:sample_rate=48000:duration={SECONDS}", "-c:a", "aac", "-b:a", "96k", "-ac", channels, path(name))
+AUDIO = ["-i", path("one.m4a")]
+MUX = ["-t", str(SECONDS), "-mpegts_flags", "+pat_pmt_at_frames", "-pcr_period", "40", "-max_interleave_delta", "0", "-f", "mpegts"]
 VIDEO = lambda name: ["-r", str(FPS), "-f", "h264", "-i", path(name)]
-ffmpeg(*VIDEO("video.h264"), *AUDIO, "-f", "lavfi", "-i", f"sine=frequency=880:sample_rate=48000:duration={SECONDS}",
-       "-i", path("fr.sup"), "-map", "0:v", "-map", "1:a", "-map", "2:a", "-map", "3:s", "-c:v", "copy", "-c:a", "aac", "-b:a", "96k",
-       "-ac:a:0", "2", "-ac:a:1", "1", "-c:s", "dvbsub", "-metadata:s:a:0", "language=eng", "-metadata:s:a:1", "language=spa",
+ffmpeg(*VIDEO("video.h264"), *AUDIO, "-i", path("other.m4a"),
+       "-i", path("fr.sup"), "-map", "0:v", "-map", "1:a", "-map", "2:a", "-map", "3:s", "-c:v", "copy", "-c:a", "copy",
+       "-c:s", "dvbsub", "-metadata:s:a:0", "language=eng", "-metadata:s:a:1", "language=spa",
        "-metadata:s:s:0", "language=fre", *MUX, path("two.ts"))
 
 
@@ -168,9 +171,26 @@ def place_subtitles(name):
 
 place_subtitles("two.ts")
 for name, video in (("captions.ts", "captions.h264"), ("plain.ts", "video.h264")):
-    ffmpeg(*VIDEO(video), *AUDIO, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "96k", "-ac", "2",
+    ffmpeg(*VIDEO(video), *AUDIO, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "copy",
            "-metadata:s:a:0", "language=eng", *MUX, path(name))
-for name, codec in (("mp2.ts", ["mp2", "-b:a", "128k"]), ("ac3.ts", ["ac3", "-b:a", "192k"])):
-    ffmpeg(*VIDEO("video.h264"), *AUDIO, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", *codec, "-ac", "2", *MUX, path(name))
-for name in ("video.h264", "captions.h264", "fr.sup"):
+for name in ("video.h264", "captions.h264", "fr.sup", "one.m4a", "other.m4a"):
     os.remove(path(name))
+
+
+def check(name):
+    """The sound must travel within 2 seconds of the picture it belongs to, or no player could play the channel."""
+    data = open(path(name), "rb").read()
+    newest = {}
+    for i in range(0, len(data) - 187, 188):
+        p = data[i:i + 188]
+        body = p[4 + (1 + p[4] if p[3] & 0x20 else 0):]
+        if p[1] & 0x40 and body[:3] == b"\0\0\1" and body[7] & 0x80 and body[3] >> 4 in (0xC, 0xD, 0xE):
+            t = body[9:14]
+            pts = (t[0] >> 1 & 7) << 30 | t[1] << 22 | (t[2] >> 1) << 15 | t[3] << 7 | t[4] >> 1
+            newest[body[3] >> 4 == 0xE] = pts / 90000
+            if i > 188 * 2000 and (len(newest) < 2 or abs(newest[True] - newest[False]) > 2):
+                sys.exit(f"{name}: sound and picture are apart at byte {i}: {newest}")
+
+
+for name in ("two.ts", "captions.ts", "plain.ts"):
+    check(name)

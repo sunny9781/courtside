@@ -47,7 +47,6 @@ class MainActivity : ComponentActivity() {
                     val list = urls.mapIndexed { i, u ->
                         Channel(101 + i, i + 1, "Test ${u.substringAfterLast('/')}", "1", "Test", "", null)
                     }
-                    Playback.bare = intent.hasExtra("bare")
                     // How much storage to pretend is free (MB), and which way to keep live TV.
                     if (intent.hasExtra("free")) TimeShift.testFree = intent.getIntExtra("free", 0) * 1048576L
                     if (intent.hasExtra("keep")) TimeShift.choose(intent.getIntExtra("keep", TimeShift.PAUSE))

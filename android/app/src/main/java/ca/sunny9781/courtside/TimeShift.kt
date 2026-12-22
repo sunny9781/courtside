@@ -32,7 +32,7 @@ import java.io.File
  *
  * How it's careful (the keeping itself is in TimeShiftTape.kt):
  * - Always leaves [TapeRoom.KEEP_FREE] free, checked before saving and again every few seconds; too little = off.
- * - "Pause only" (the usual choice on small TV sticks) saves nothing until you pause, which also spares the storage
+ * - "Pause only" (the usual choice on small TV sticks and phones) saves nothing until you pause, which also spares the storage
  *   from wearing. "Pause and rewind" saves the last 5 minutes all the time.
  * - What's saved is deleted when the channel changes, the app closes or you're back at live, and anything a crash left
  *   behind is deleted when the app opens.
@@ -88,7 +88,7 @@ object TimeShift {
         cache = context.cacheDir
         root = File(cache, "live-pause")
         small = lowPower || runCatching { StatFs(cache.path).totalBytes < 12L * 1024 * 1024 * 1024 }.getOrDefault(true)
-        choice = prefs.getInt(KEY, if (small) PAUSE else REWIND)
+        choice = prefs.getInt(KEY, if (small || !Device.tv) PAUSE else REWIND)
         // Left behind if the app was closed by the system or crashed.
         val old = root.listFiles()
         if (!old.isNullOrEmpty()) Thread({ old.forEach { it.deleteRecursively() } }, "live-pause-tidy").start()

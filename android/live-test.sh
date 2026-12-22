@@ -36,18 +36,6 @@ moving() {   # moving <name>: the picture is moving on
   if echo "$b" | grep -q PLAYING && [ "$a" != "$(echo "$b" | grep -o 'at=[0-9]*')" ]; then say "PASS $1"; else say "FAIL $1: $a then $b"; FAILS=$((FAILS+1)); fi; }
 picker() { key DPAD_CENTER 1; for n in 1 2 3 4 5; do key DPAD_LEFT 0.5; done; }   # the strip, far left
 
-python3 - <<'PY' > "$OUT/slice.ts"
-import sys
-d = open("live-streams/plain.ts", "rb").read(); at = len(d) // 188 // 4 * 188
-sys.stdout.buffer.write(d[at:at + 188 * 4000])
-PY
-for name in plain mp2 ac3; do
-  adb shell am force-stop $APP; sleep 1
-  adb shell am start -W -n "$APP/$APP.MainActivity" --es shot play --es urls "$HERE/$name.ts" --ei keep 0 >/dev/null
-  sleep 12; say "$name: $(live)"
-done
-adb shell am force-stop $APP; sleep 1
-
 if [ "$WHAT" = tracks ]; then
 adb shell am start -W -n "$APP/$APP.MainActivity" --es shot play --es urls "$HERE/two.ts,$HERE/captions.ts,$HERE/plain.ts" >/dev/null
 sleep 25

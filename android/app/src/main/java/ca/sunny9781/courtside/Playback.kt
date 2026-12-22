@@ -140,7 +140,6 @@ object Playback {
     private var fallbackUrl: String? = null
     private val freeze = FreezeWatch()
     private var eventLog = false
-    var bare = false
     private var loggedAt = 0L   // debug builds: android/live-test.sh reads these lines
     private var liveProgress = -1L
     private var liveProgressAt = 0L
@@ -321,12 +320,12 @@ object Playback {
         } else {
             val reader = DefaultExtractorsFactory().setTsExtractorFlags(flags)
             // 3.155: the main player also listens for closed captions, for the subtitles picker.
-            if (counted && !bare) reader.setTsSubtitleFormats(LiveTracks.UNDECLARED)
+            if (counted) reader.setTsSubtitleFormats(LiveTracks.UNDECLARED)
             // 3.156: the main player can pause and rewind, unless that's off (Settings › Playback).
-            if (counted && !bare) TimeShift.begin(factory, flags)?.let { shift ->
+            if (counted) TimeShift.begin(factory, flags)?.let { shift ->
                 return ProgressiveMediaSource.Factory(shift.data, LiveTracks.watching(shift.extractors(reader)) { player }).createMediaSource(item)
             }
-            ProgressiveMediaSource.Factory(factory, if (counted && !bare) LiveTracks.watching(reader) { player } else reader).createMediaSource(item)
+            ProgressiveMediaSource.Factory(factory, if (counted) LiveTracks.watching(reader) { player } else reader).createMediaSource(item)
         }
     }
 
