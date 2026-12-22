@@ -672,7 +672,7 @@ struct TVRail: View {
 private struct TVDisplaySync: View {
     @Environment(AppModel.self) var model
     @ObservedObject private var controller = PlaybackController.shared
-    @AppStorage(Prefs.matchFrameRate) private var matchFrameRate = true
+    @AppStorage(Prefs.matchFrameRate) private var matchFrameRate = false
 
     var body: some View {
         Color.clear

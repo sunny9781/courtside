@@ -68,7 +68,7 @@ enum Prefs {
             guidePreview: true,
             refreshHours: 6,
             autoSwitch: false,
-            matchFrameRate: true,
+            matchFrameRate: false,       // 3.162 (Sunny): off until switched on
             guideGrouped: true,
             multiview: true,
             multiviewSelect: "big",

@@ -196,11 +196,6 @@ struct SettingsView: View {
                 }
             }
 
-            // 3.60: moved here from Playback › Games (Sunny).
-            panel("SD streams") {
-                toggle("Hide SD streams", $hideSD)
-            }
-
             // Categories and channels hidden in the EPG.
             panel("Categories and channels") {
                 let cats = model.hiddenCategoryNames
@@ -240,7 +235,6 @@ struct SettingsView: View {
                 }
             }
 
-
         case .playback:
             panel("Player") {
                 setting("Buffer", "More buffer means fewer stalls but a longer delay behind live.") {
@@ -257,6 +251,7 @@ struct SettingsView: View {
                 toggle("Mini player previews (Live TV and game screens)", $guidePreview)
                 toggle("Stats for nerds on the player (incoming speed, buffer, stalls, dropped frames)", $statsOverlay)
                 toggle("Stats for nerds on game screens (resolution, Mbps, fps, HDR and sound columns on each feed)", $feedStats)
+                toggle("Hide SD streams", $hideSD)   // 3.162 (Sunny): moved here from Hidden
                 engineNote
             }
 
@@ -290,10 +285,28 @@ struct SettingsView: View {
                 }
             }
 
+            // 3.162 (Sunny): above Clutch Alert.
+            panel("Sports and leagues") {
+                Text("Order of the sports on the Sports tab (you can also drag them there). Switch a sport or league off to hide it. Click a sport to see its leagues.")
+                    .font(.system(size: 12))
+                    .foregroundStyle(Theme.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                let order = Sport.ordered(sportOrder)
+                VStack(spacing: 6) {
+                    ForEach(Array(order.enumerated()), id: \.element) { index, sport in
+                        sportRow(sport, index: index, count: order.count)
+                        if openSport == sport && sport.leagues.count > 1 {
+                            ForEach(sport.leagues) { league in
+                                leagueRow(league, sportHidden: Sport.hidden(hiddenSports).contains(sport))
+                            }
+                        }
+                    }
+                }
+            }
+
             let selected = Clutch.selectedLeagues(from: clutchLeaguesRaw)
             panel("Clutch Alert") {
                 toggle("Clutch Alert (a banner while you watch when another selected-league game is close near the end)", $clutchAlert)
-                ClutchPreview().frame(width: 420)
                 if clutchAlert {
                     setting("Leagues Clutch Alert watches", "\(selected.count) chosen.") {
                         Button(choosingClutch ? "Close" : "Choose…") { choosingClutch.toggle() }
@@ -326,24 +339,6 @@ struct SettingsView: View {
                                         clutchLeaguesRaw = Clutch.encode(next)
                                     }
                                 ))
-                            }
-                        }
-                    }
-                }
-            }
-
-            panel("Sports and leagues") {
-                Text("Order of the sports on the Sports tab (you can also drag them there). Switch a sport or league off to hide it. Click a sport to see its leagues.")
-                    .font(.system(size: 12))
-                    .foregroundStyle(Theme.muted)
-                    .fixedSize(horizontal: false, vertical: true)
-                let order = Sport.ordered(sportOrder)
-                VStack(spacing: 6) {
-                    ForEach(Array(order.enumerated()), id: \.element) { index, sport in
-                        sportRow(sport, index: index, count: order.count)
-                        if openSport == sport && sport.leagues.count > 1 {
-                            ForEach(sport.leagues) { league in
-                                leagueRow(league, sportHidden: Sport.hidden(hiddenSports).contains(sport))
                             }
                         }
                     }
@@ -623,7 +618,6 @@ struct SettingsView: View {
         .tint(Theme.accent)
     }
 }
-
 
 /// Settings › Updates: which version this is, and checking for a newer one.
 struct AppVersionPanel: View {

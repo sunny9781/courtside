@@ -50,7 +50,7 @@ class Settings(context: Context) {
     var backdropBrowse: Boolean
         get() = backdropBrowseSaved && !Premium.locked(Premium.Feature.TRANSPARENT)
         set(value) { if (value && Premium.gate(Premium.Feature.TRANSPARENT)) return; backdropBrowseSaved = value }
-    var matchFrameRate by Flag("matchFrameRate", true)
+    var matchFrameRate by Flag("matchFrameRate", false)   // 3.162 (Sunny): off until switched on
     /**
      * 3.64 Clutch Alert (Sunny): while you watch, a small banner when another game in a watched league is close near
      * the end, with a way to switch to it. 3.95: configurable per sport/league in Settings › Sports.
@@ -69,8 +69,6 @@ class Settings(context: Context) {
     var hideScores: Boolean
         get() = hideScoresSaved || Premium.locked(Premium.Feature.SCORES)
         set(value) { if (!value && Premium.gate(Premium.Feature.SCORES)) return; hideScoresSaved = value }
-    /** Scores switched off by the person, whatever the lock says (the Clutch Alert picture). */
-    val scoresTurnedOff: Boolean get() = hideScoresSaved
     /** 3.124 (Sunny): live scores green (leader) and red (trailing); off = white and grey. Default on. */
     var redGreenScores by Flag("redGreenScores", true)
     var clutchLeagues by Words("clutchLeagues", "nba,nfl")

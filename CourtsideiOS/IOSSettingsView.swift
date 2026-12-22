@@ -120,6 +120,7 @@ struct IOSSettingsView: View {
                 if section == .playback {
                 Section {
                     Toggle("Switch to the next stream when one stalls", isOn: $autoSwitch)
+                    Toggle("Hide SD streams", isOn: $hideSD)   // 3.162 (Sunny): moved here from Hidden
                     Toggle("Stats for nerds", isOn: $statsOverlay)
                     Toggle("Stats for nerds on game screens", isOn: $feedStats)
                     Toggle("Watch alongside (multiview)", isOn: $multiview)
@@ -159,16 +160,28 @@ struct IOSSettingsView: View {
                     Text("On: every game shows its score, updated each minute. Off: no scores anywhere, for watching later without spoilers. They aren't kept or saved: the app drops them as soon as the game list arrives. Clutch Alert still tells you a game is close, without the score. Red and green scores: green for the team ahead, red for the team behind; off, they're white and grey (easier for colour-blind eyes).")
                 }
 
+                // 3.162 (Sunny): above Clutch Alert.
+                Section {
+                    ForEach(Sport.ordered(sportOrderPref)) { sport in
+                        sportRow(sport)
+                    }
+                } header: {
+                    Text("Sports to show")
+                } footer: {
+                    Text("Tap a sport for its leagues. Switch one off to hide it; the heart keeps it first on the Sports tab.")
+                }
+
                 let selected = Clutch.selectedLeagues(from: clutchLeaguesRaw)
                 Section {
                     Toggle("Clutch Alert", isOn: $clutchAlert)
-                    ClutchPreview().frame(maxWidth: 460).padding(.vertical, 6)
                     if clutchAlert {
                         Button { choosingClutch.toggle() } label: {
                             LabeledContent("Leagues Clutch Alert watches") { Text(choosingClutch ? "Close" : "\(selected.count) chosen").foregroundStyle(.tint) }
                         }
                         .foregroundStyle(Theme.text)
                     }
+                } header: {
+                    Text("Clutch Alert")
                 } footer: {
                     Text("A banner while you watch when another game in a selected league is close near the end. Tap Watch to switch.")
                 }
@@ -204,18 +217,6 @@ struct IOSSettingsView: View {
                 }
                 }
 
-                if section == .sports {
-                Section {
-                    ForEach(Sport.ordered(sportOrderPref)) { sport in
-                        sportRow(sport)
-                    }
-                } header: {
-                    Text("Sports to show")
-                } footer: {
-                    Text("Tap a sport for its leagues. Switch one off to hide it; the heart keeps it first on the Sports tab.")
-                }
-                }
-
                 if section == .hidden {
                 // 3.157 (Sunny): the PIN locks channels.
                 Section {
@@ -232,13 +233,6 @@ struct IOSSettingsView: View {
                             }
                         }
                     }
-                }
-
-                // 3.60: moved here from Playback › Games (Sunny).
-                Section {
-                    Toggle("Hide SD streams", isOn: $hideSD)
-                } footer: {
-                    Text("Most providers have HD versions of the same channels.")
                 }
 
                 // Categories and channels hidden in the EPG.
