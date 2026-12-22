@@ -45,6 +45,8 @@ sealed class HomeSelection {
 class AppModel(app: Application) : AndroidViewModel(app) {
     private val context get() = getApplication<Application>()
     val settings = Settings(app).also { ScoreGate.hidden = it.hideScores; Theme.redGreenScores = it.redGreenScores }
+    /** 3.156: channels and categories locked with the parental PIN. */
+    val lock = ChannelLock(settings)
     val whatsNew by lazy { WhatsNew.load(app) }   // 3.152: read when Settings asks, not at launch
     /**
      * Multiview's own players (2.30; three since 3.9, slots 1–3): each its own ExoPlayer and video view, created only
@@ -61,6 +63,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     private fun demoChanged() { Demo.active = isDemo; ScoreGate.hidden = settings.hideScores }
     /** Movies & Shows (3.1): the provider's films and series, and the movie player's state. */
     val vod = VodStore(app, viewModelScope, settings).also { v ->
+        v.asksPin = lock::asks
+        v.isLocked = lock::locked
         // A film uses the connection: the live stream (and multiview) stop first.
         v.beforePlay = {
             stopMultiview()
@@ -1293,8 +1297,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
     /**
-     * Before 3.26, adult categories were put in Settings › Hidden the first time they were seen. The Adult content
-     * switch does that job now, so those go back out of Hidden once (ones you hid yourself stay).
+     * Before 3.26, adult categories were put in Settings › Hidden the first time they were seen. That
+     * stopped, so those go back out of Hidden once (ones you hid yourself stay).
      */
     private fun releaseAutoHiddenAdult() {
         val auto = settings.adultHandled.split("\n").filter { it.isNotEmpty() }.toSet()
@@ -1303,12 +1307,11 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         settings.adultHandled = ""
     }
 
-    /** Hides what's in Settings › Hidden, and adult content while its switch is on, everywhere (called again when it changes). */
+    /** Hides what's in Settings › Hidden, everywhere (called again when it changes). */
     suspend fun applyFilters() {
         releaseAutoHiddenAdult()
         val hiddenCats = hiddenCategoryIds.toSet()
         val hiddenChans = hiddenChannelIds.toSet()
-        val noAdult = settings.hideAdultContent
         val rawCats = rawCategories
         val rawChans = rawChannels
         // All of it off the main thread: tens of thousands of channels on a big provider (slow on a Fire TV Stick).
@@ -1316,9 +1319,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             val byCat: Map<String, List<Channel>>, val byId: Map<Int, Channel>, val indexed: List<Matcher.Indexed>,
             val tables: Matcher.Tables)
         val f = withContext(Dispatchers.Default) {
-            val cats = rawCats.filter { it.id !in hiddenCats && !(noAdult && Adult.matches(it.name)) }
+            val cats = rawCats.filter { it.id !in hiddenCats }
             val kept = cats.map { it.id }.toSet()
-            val list = rawChans.filter { it.categoryId in kept && it.id !in hiddenChans && !(noAdult && Adult.matches(it.name)) }
+            val list = rawChans.filter { it.categoryId in kept && it.id !in hiddenChans }
             // Hidden groups ("__node:" ids) leave the tree; their categories stay wherever else they're listed.
             fun prune(nodes: List<CategoryGrouping.Node>): List<CategoryGrouping.Node> =
                 nodes.filter { it.id !in hiddenCats }.map { if (it.isGroup) it.copy(children = prune(it.children)) else it }
@@ -1335,7 +1338,6 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         matchTables = f.tables
     }
 
-    /** Settings › Adult content: live lists and Movies & Shows both follow it. */
     /**
      * 3.118 Hide scores (Sunny; since 3.155 the Live scores switch, turned round): on = scores are dropped as soon as a game list arrives (ScoreGate), the ones already
      * in memory and on disk are wiped now, and the minute-by-minute live score checks stop (the list is refreshed
@@ -1364,11 +1366,53 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun setAdultHidden(hide: Boolean) {
-        settings.hideAdultContent = hide
-        filtersChanged()
-        vod.hideAdultChanged()
+    // Parental PIN (3.156): see ChannelLock.
+    /** Multiview tiles don't ask for the PIN: true (and a notice) when this channel has to be opened on its own first. */
+    private fun lockedTile(channel: Channel?): Boolean {
+        if (channel == null || !lock.blocks(channel)) return false
+        notice = "Open ${channel.name} on its own first: it asks for the parental PIN"
+        return true
     }
+    /** Up/down and "next stream" pass over locked channels until the PIN has been entered. */
+    private fun stepLineup(item: NowPlaying): List<Channel> =
+        item.lineup.filter { it.id == item.channel.id || !lock.blocks(it) }
+
+    /** Settings › Hidden › Parental PIN. */
+    fun setPinLock(on: Boolean) {
+        settings.pinLock = on
+        lock.close()
+    }
+    /** The hold menu on a channel; unlocking asks for the PIN. */
+    fun setLocked(ch: Channel, on: Boolean) = setLocked(ch.name, mapOf(lock.key(ch) to ch.name), on)
+    /** The live categories behind a row of the category list: one, or every one in a folder. */
+    fun categoriesAt(id: String): List<ChannelCategory> =
+        CategoryGrouping.find(id, categoryTree)?.categories ?: categories.filter { it.id == id }
+    fun setLocked(name: String, cats: List<ChannelCategory>, on: Boolean) {
+        val ids = cats.map { it.id }.toSet()
+        setLocked(name, cats.associate { lock.key(it) to it.name }, on,
+            if (on) rawChannels.filter { it.categoryId in ids }.map { lock.key(it) }.toSet() else emptySet())
+    }
+    fun setVodLocked(name: String, cats: List<VodCategory>, on: Boolean) =
+        setLocked(name, cats.associate { it.key to it.label }, on)
+    private fun setLocked(name: String, items: Map<String, String>, on: Boolean, also: Set<String> = emptySet()) {
+        if (on) {
+            lock.lock(items, also)
+            notice = "$name is locked. Opening it asks for the PIN."
+        } else lock.withPin {
+            lock.unlock(items.keys)
+            notice = "$name is unlocked"
+        }
+    }
+    /** Everything locked, for Settings › Hidden: what you locked, and the categories that start out locked (key → name). */
+    fun lockedList(): List<Pair<String, String>> {
+        if (!lock.on) return emptyList()
+        val all = LinkedHashMap<String, String>()
+        for (c in rawCategories) if (lock.locked(c)) all[lock.key(c)] = c.name
+        for (c in vod.movieCategories + vod.seriesCategories) if (lock.locked(c)) all[c.key] = c.label
+        all.putAll(lock.chosen)
+        return all.toList().sortedBy { it.second.lowercase() }
+    }
+    fun unlockFromList(key: String, name: String) = setLocked(name, mapOf(key to name), false)
 
     fun filtersChanged() {
         viewModelScope.launch { applyFilters(); rematch() }
@@ -1637,6 +1681,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     /** Full screen. */
     fun play(channel: Channel, gameTitle: String? = null, lineup: List<Channel> = emptyList(), from: String = fullScreenFrom) {
+        if (lock.asks(lock.locked(channel)) { play(channel, gameTitle, lineup, from) }) return
         recent.add(channel.id)
         fullScreenFrom = from
         swapGame?.let { if (it.title != gameTitle) swapGame = null }
@@ -1668,19 +1713,21 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     fun step(delta: Int) {
         val current = nowPlaying ?: return
-        if (current.lineup.size < 2) return
-        val i = current.lineup.indexOfFirst { it.id == current.channel.id }.coerceAtLeast(0)
-        val n = current.lineup.size
-        val next = current.lineup[((i + delta) % n + n) % n]
+        val list = stepLineup(current)
+        if (list.size < 2) return
+        val i = list.indexOfFirst { it.id == current.channel.id }.coerceAtLeast(0)
+        val n = list.size
+        val next = list[((i + delta) % n + n) % n]
         play(next, current.gameTitle, current.lineup)
     }
 
     fun stepPinned(delta: Int) {
         val current = pinned ?: return
-        if (current.lineup.size < 2) return
-        val i = current.lineup.indexOfFirst { it.id == current.channel.id }.coerceAtLeast(0)
-        val n = current.lineup.size
-        pin(current.lineup[((i + delta) % n + n) % n], current.gameTitle, current.lineup)
+        val list = stepLineup(current)
+        if (list.size < 2) return
+        val i = list.indexOfFirst { it.id == current.channel.id }.coerceAtLeast(0)
+        val n = list.size
+        pin(list[((i + delta) % n + n) % n], current.gameTitle, current.lineup)
     }
 
     /** The stream kept freezing even after restarting it: say so and move on to the next one. */
@@ -1786,7 +1833,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         // Less powerful TVs (Chromecast, Google TV sets) struggle to decode two 1080p streams: 720p first, then SD, then 1080p.
         fun light(rank: Int) = if (!settings.slowDevice) rank else when (rank) { 2 -> 3; 1 -> 2; 3 -> 1; else -> rank }
         return ordered.withIndex()
-            .filter { (_, m) -> !isUhd(m) && !m.hidden && m.channel.id !in avoid }
+            .filter { (_, m) -> !isUhd(m) && !m.hidden && m.channel.id !in avoid && !lock.blocks(m.channel) }
             .sortedWith(compareBy<IndexedValue<StreamMatch>> { if (it.value.channel.id == picked) 0 else 1 }
                 .thenBy { rel(it.value) }
                 .thenByDescending { light(StreamSections.qualityRank(it.value, measuredQuality)) }
@@ -1871,7 +1918,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
      * (`pick`, or the best one for it). The provider's count is checked first: there must be a free connection.
      */
     fun watchAlongside(gameId: String?, pick: StreamMatch? = null) {
-        if (Premium.gate(Premium.Feature.MULTIVIEW)) return
+        if (Premium.gate(Premium.Feature.MULTIVIEW) || lockedTile(pick?.channel)) return
         if (multiview || multiviewChecking || nowPlaying == null && pinned == null) return
         multiviewChecking = true
         viewModelScope.launch {
@@ -1912,7 +1959,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
      * on a free player, once the provider says one more connection is free. Nothing else closes.
      */
     fun addTile(gameId: String?, pick: StreamMatch? = null) {
-        if (!multiview || handingOver || addingTile) return
+        if (!multiview || handingOver || addingTile || lockedTile(pick?.channel)) return
         addTileBlocked?.let { notice = it; return }
         val playing = tiles.map { it.item.channel.id }.toSet()
         if (pick != null && pick.channel.id in playing) { notice = "${pick.channel.name} is already playing"; return }
@@ -2019,7 +2066,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     /** A channel or stream picked by hand for tile `i` (it then comes first for that game this session). */
     private fun replaceTile(i: Int, m: StreamMatch, gameId: String?) {
-        if (!multiview || handingOver || tiles.getOrNull(i)?.item?.channel?.id == m.channel.id) return
+        if (!multiview || handingOver || tiles.getOrNull(i)?.item?.channel?.id == m.channel.id || lockedTile(m.channel)) return
         if (tiles.withIndex().any { (j, t) -> j != i && t.item.channel.id == m.channel.id }) {
             notice = "Another tile is playing ${m.channel.name}"; return
         }

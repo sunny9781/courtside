@@ -6,7 +6,6 @@ struct SettingsView: View {
     @AppStorage(Prefs.hideSD) private var hideSD = true
     @AppStorage(Prefs.hideScores) private var hideScores = false
     @AppStorage(Prefs.redGreenScores) private var redGreenScores = true
-    @AppStorage(Prefs.hideAdultContent) private var hideAdultContent = true
     @AppStorage(Prefs.guideHours) private var guideHours = 6
     @AppStorage(Prefs.refreshHours) private var refreshHours = 6
     @AppStorage(Prefs.autoSwitch) private var autoSwitch = false
@@ -110,7 +109,7 @@ struct SettingsView: View {
                 .environment(model)
                 .frame(width: 560, height: 480)
         }
-        .parentalPin($pinStep) { hideAdultContent = false; model.adultContentChanged() }
+        .parentalPin($pinStep) { model.lock.turn(false) }
     }
 
     @ViewBuilder
@@ -193,12 +192,22 @@ struct SettingsView: View {
                 }
             }
 
-            panel("Adult content") {
-                setting("Adult content", "Off (the default) leaves adult categories and channels out of Live TV, game streams, search, Movies and TV Shows. On shows them, after the parental PIN.") {
-                    Toggle("", isOn: adultBinding).toggleStyle(.switch).tint(Theme.accent)
+            // 3.156 (Sunny): the PIN locks channels.
+            panel("Parental PIN") {
+                setting("Parental PIN", "Channels and categories you lock ask for a PIN to open. Right-click one in Live TV, Movies or TV Shows and choose Lock with PIN. Any with 18+ in the name start out locked.") {
+                    Toggle("", isOn: pinLock).toggleStyle(.switch).tint(Theme.accent)
                 }
-                setting("Parental PIN", "Asked for when Adult content is turned on. It's 0000 until you change it.") {
-                    Button("Change…") { pinStep = .checkOld }
+                if model.lock.on {
+                    setting("Change PIN", "It's 0000 until you change it.") {
+                        Button("Change…") { pinStep = .checkOld }
+                    }
+                }
+            }
+            if !model.lockedList.isEmpty {
+                panel("Locked with PIN") {
+                    ForEach(model.lockedList, id: \.key) { item in
+                        hiddenRow(item.name, icon: "lock", button: "Unlock") { model.unlockFromList(item.key, item.name) }
+                    }
                 }
             }
 
@@ -519,21 +528,19 @@ struct SettingsView: View {
 
     // MARK: Pieces
 
-    private func hiddenRow(_ name: String, icon: String, show: @escaping () -> Void) -> some View {
+    private func hiddenRow(_ name: String, icon: String, button: String = "Show", show: @escaping () -> Void) -> some View {
         HStack(spacing: 10) {
             Image(systemName: icon).foregroundStyle(Theme.muted).frame(width: 18)
             Text(name).font(.system(size: 13)).foregroundStyle(Theme.text).lineLimit(1)
             Spacer()
-            Button("Show", action: show).buttonStyle(GhostButtonStyle())
+            Button(button, action: show).buttonStyle(GhostButtonStyle())
         }
     }
 
-    /// 3.26: Settings › Hidden › Adult content (3.37: on = shown, off = hidden; the pref still says "hide");
-    /// the lists are filtered again when it changes.
-    private var adultBinding: Binding<Bool> {
-        // 3.64: turning it on asks for the parental PIN first.
-        Binding(get: { !hideAdultContent }, set: { on in
-            if on { pinStep = .unlock } else { hideAdultContent = true; model.adultContentChanged() }
+    /// 3.156: Settings › Hidden › Parental PIN; turning it off asks for the PIN.
+    private var pinLock: Binding<Bool> {
+        Binding(get: { model.lock.on }, set: { on in
+            if on { model.lock.turn(true) } else { pinStep = .turnOff }
         })
     }
 

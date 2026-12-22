@@ -286,7 +286,7 @@ private fun PlaybackSection(model: AppModel) {
             val list = listOf(1000, 2000, 3000, 5000)
             s.bufferMs = list[(list.indexOf(s.bufferMs) + 1) % list.size]
         }
-        ConnectionLog()
+        if (!BuildConfig.PLAY) ConnectionLog()   // 3.156 (Sunny): only in Courtside
         LastCrash()
     }
 }
@@ -471,13 +471,13 @@ private fun Hidden(model: AppModel) {
     val cats = model.hiddenCategoryNames()
     val chans = model.hiddenChannelNames()
     val vodCats = model.vod.hidden.entries.sortedBy { it.value.lowercase() }
-    // 3.64 (Sunny): turning it on asks for the parental PIN (0000 until changed).
+    // 3.156 (Sunny): the PIN locks channels; turning it off, or changing it, asks for it (0000 until changed).
     var pinStep by remember { mutableStateOf<PinStep?>(null) }
     ParentalPinFlow(model, pinStep) { pinStep = it }
     SettingsPanel("Filters & Parental Controls", isTop = true) {
-        Toggle("Adult content", "Off (the default) leaves adult categories and channels out of Live TV, game streams, search, Movies and TV Shows. On shows them, after the parental PIN.",
-            !s.hideAdultContent, lock = Premium.Feature.ADULT) { if (it) pinStep = PinStep.UNLOCK else model.setAdultHidden(true) }
-        Action("Parental PIN", "Asked for when Adult content is turned on. It's 0000 until you change it.", value = "Change", lock = Premium.Feature.ADULT) {
+        Toggle("Parental PIN", "Channels and categories you lock ask for a PIN to open. Hold one in Live TV, Movies or TV Shows and choose Lock with PIN. Any with 18+ in the name start out locked.",
+            s.pinLock, lock = Premium.Feature.PIN) { if (it) model.setPinLock(true) else pinStep = PinStep.TURN_OFF }
+        if (s.pinLock) Action("Change PIN", if (s.parentalPin == "0000") "It's 0000 until you change it." else "Asks for the current one first.", value = "Change") {
             pinStep = PinStep.CHECK_OLD
         }
         // 3.60: moved here from General (Sunny).
@@ -487,6 +487,11 @@ private fun Hidden(model: AppModel) {
             !s.hideScores, lock = Premium.Feature.SCORES) { model.setHideScores(!it) }
         // 3.124 (Sunny).
         if (!Premium.locked(Premium.Feature.SCORES)) Toggle("Red and green scores", "On: the leading team's score is green and the trailing team's red. Off: the leader is white and the other team grey, easier for colour-blind eyes. A finished game's winner stays gold either way.", s.redGreenScores) { s.redGreenScores = it; Theme.redGreenScores = it }
+    }
+    // 3.156: what the PIN locks.
+    val locked = model.lockedList()
+    if (locked.isNotEmpty()) SettingsPanel("Locked With PIN") {
+        for ((key, name) in locked) Action(name, null, value = "Unlock") { model.unlockFromList(key, name) }
     }
     if (sports.isEmpty() && leagues.isEmpty() && cats.isEmpty() && chans.isEmpty() && vodCats.isEmpty()) {
         Label("Nothing is hidden. Hold the select button on a sport or league on the Sports tab, or a category or channel in Live TV, and choose Hide.",

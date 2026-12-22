@@ -22,7 +22,11 @@ Details and code pointers are in `NOTES.md`.
 - **No server, no AI keys, nothing big on the device** for sorting categories. Reason: the owner rejected user-entered
   AI keys, a ~25 MB on-device model (too big for Chromecast), any Gemini key and server deploys. Instead a
   dictionary Claude writes (`android/sorting_dictionary.py` → `sorting.json`, 19 KB) plus a "Move to folder" menu (3.22).
-- **Adult content:** one Settings › Hidden switch hides or shows it everywhere, hidden by default (3.26, 3.38); turning it on asks for a parental PIN, 0000 until changed (3.64).
+- **Parental PIN:** a switch in Settings › Hidden, off by default, that locks the channels and categories you pick with a PIN
+  (0000 until changed). It's described only as a way to lock channels: the words "adult content" appear nowhere in the
+  apps, and nothing is hidden because of its name (3.156, Sunny 2026-12-22; replaces the Adult content switch of
+  3.26/3.38/3.64). With the PIN on, 18+ names start out locked. Asked once until the app is left.
+- **Connection log:** Courtside only, not TipoffTV (3.156).
 - **Sports shows Today plus the next six days** as tabs ("Thu 10th"…); later days are start times only (3.64, expanded 3.65).
 - **Clutch Alert** (3.64, updated 3.92 & 3.95): a small banner while watching when a watched league's game is close
   near the end, with a one-press switch. Stays on screen with live score updates until watched, dismissed (`✕`
@@ -66,7 +70,7 @@ Details and code pointers are in `NOTES.md`.
 - **Free:** Live TV guide, today's games without scores, one login, channel playback, movies and series.
 - **Premium:** tapping a game to open its feeds, multiview, several logins, automatic country/language folders
   (Live TV and Movies/Shows "Group Categories"), Clutch Alert, playback stats, green/amber/red feed indicators,
-  transparent player, parental PIN / showing adult content, favourites, recently watched. Since 3.155 (Sunny
+  transparent player, parental PIN (locking channels), favourites, recently watched. Since 3.155 (Sunny
   2026-12-22) also live scores, hiding channels / categories / folders (sports and leagues stay free to hide), and Hide
   SD streams. What's already hidden stays hidden without Premium, and showing it again is always free.
 - Settings has its own **Premium** and **About** tabs in TipoffTV (3.155; they were under Account / General).
@@ -75,7 +79,7 @@ Details and code pointers are in `NOTES.md`.
 - **Switched on since 3.145** (`Premium.LOCKS_ON = true` in `Premium.kt`): one constant; locks only ever apply to the Play
   flavor. Courtside (sideload) and the Apple apps are never locked.
 - Locked features stay visible with a lock and a short reason; switches read Off and open the one Premium panel.
-- Locked adult content = always hidden (the safe side); only showing it / changing the PIN is Premium.
+- Without Premium the parental PIN is off, so nothing asks for it (3.156).
 - Demo login counts as Premium (Play reviewers). No hidden friend mode: friends use Play license testing or promo codes.
 
 ## Navigation and layout

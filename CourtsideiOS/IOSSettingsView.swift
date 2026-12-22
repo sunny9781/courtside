@@ -12,7 +12,6 @@ struct IOSSettingsView: View {
     @AppStorage(Prefs.hideSD) private var hideSD = true
     @AppStorage(Prefs.hideScores) private var hideScores = false
     @AppStorage(Prefs.redGreenScores) private var redGreenScores = true
-    @AppStorage(Prefs.hideAdultContent) private var hideAdultContent = true
     @AppStorage(Prefs.guidePreview) private var guidePreview = true
     @AppStorage(Prefs.bufferMs) private var bufferMs = 2000
     @AppStorage(Prefs.multiview) private var multiview = true
@@ -55,12 +54,10 @@ struct IOSSettingsView: View {
         }
     }
 
-    /// 3.26: Settings › Hidden › Adult content (3.37: on = shown, off = hidden; the pref still says "hide");
-    /// the lists are filtered again when it changes.
-    private var adultBinding: Binding<Bool> {
-        // 3.64: turning it on asks for the parental PIN first.
-        Binding(get: { !hideAdultContent }, set: { on in
-            if on { pinStep = .unlock } else { hideAdultContent = true; model.adultContentChanged() }
+    /// 3.156: Settings › Hidden › Parental PIN; turning it off asks for the PIN.
+    private var pinLock: Binding<Bool> {
+        Binding(get: { model.lock.on }, set: { on in
+            if on { model.lock.turn(true) } else { pinStep = .turnOff }
         })
     }
 
@@ -200,13 +197,21 @@ struct IOSSettingsView: View {
                 }
 
                 if section == .hidden {
+                // 3.156 (Sunny): the PIN locks channels.
                 Section {
-                    Toggle("Adult content", isOn: adultBinding)
-                    Button("Change parental PIN") { pinStep = .checkOld }
-                } header: {
-                    Text("Adult content")
+                    Toggle("Parental PIN", isOn: pinLock)
+                    if model.lock.on { Button("Change PIN") { pinStep = .checkOld } }
                 } footer: {
-                    Text("Off: adult categories and channels stay out of Live TV, game streams, search, Movies and TV Shows. On: they show, after the parental PIN (0000 until you change it).")
+                    Text("Channels and categories you lock ask for a PIN to open. Press and hold one in Live TV, Movies or TV Shows and choose Lock with PIN. Any with 18+ in the name start out locked. The PIN is 0000 until you change it.")
+                }
+                if !model.lockedList.isEmpty {
+                    Section("Locked with PIN") {
+                        ForEach(model.lockedList, id: \.key) { item in
+                            Button { model.unlockFromList(item.key, item.name) } label: {
+                                LabeledContent(item.name) { Text("Unlock").foregroundStyle(.tint) }
+                            }
+                        }
+                    }
                 }
 
                 // 3.118 (Sunny).
@@ -363,7 +368,7 @@ struct IOSSettingsView: View {
                 IOSLoginView(adding: true) { addingAccount = false }
                     .environment(model)
             }
-            .parentalPin($pinStep) { hideAdultContent = false; model.adultContentChanged() }
+            .parentalPin($pinStep) { model.lock.turn(false) }
         }
     }
 

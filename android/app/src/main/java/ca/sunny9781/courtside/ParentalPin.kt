@@ -31,7 +31,7 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 
 /**
- * 3.64 (Sunny): the parental PIN (0000 until it's changed). Turning Adult content on asks for it; Change PIN asks
+ * 3.64 (Sunny): the parental PIN (0000 until it's changed). Locked channels ask for it (3.156); Change PIN asks
  * for the current one, then the new one. A number pad that works with the remote (or its number keys) and by touch.
  */
 @Composable
@@ -93,22 +93,32 @@ fun PinDialog(title: String, detail: String? = null, dismiss: () -> Unit, entere
     LaunchedEffect(Unit) { delay(50); runCatching { first.requestFocus() } }
 }
 
-/** What the Adult content switch and Change PIN need: which dialog is open. */
-enum class PinStep { UNLOCK, CHECK_OLD, NEW }
+/** 3.156: asked when something locked is opened or unlocked, once until the app is left. */
+@Composable
+fun PinQuestion(model: AppModel) {
+    if (model.lock.asking == null) return
+    PinDialog("Parental PIN", if (model.settings.parentalPin == "0000") "This is locked. The PIN is 0000 until you change it in Settings › Hidden." else "This is locked.",
+        dismiss = { model.lock.cancel() }) { pin ->
+        if (pin == model.settings.parentalPin) { model.lock.right(); null } else "Wrong PIN"
+    }
+}
+
+/** What the Parental PIN switch and Change PIN need: which dialog is open. */
+enum class PinStep { TURN_OFF, CHECK_OLD, NEW }
 
 /**
- * The PIN dialogs for Settings › Hidden: `step` UNLOCK turns Adult content on once the PIN is right; CHECK_OLD then
- * NEW changes it. `set` moves to the next step (null closes).
+ * The PIN dialogs for Settings › Hidden: TURN_OFF switches the lock off once the PIN is right; CHECK_OLD then NEW
+ * changes the PIN. `set` moves to the next step (null closes).
  */
 @Composable
 fun ParentalPinFlow(model: AppModel, step: PinStep?, set: (PinStep?) -> Unit) {
+    val hint = if (model.settings.parentalPin == "0000") "It's 0000 until you change it." else null
     when (step) {
         null -> {}
-        PinStep.UNLOCK -> PinDialog("Parental PIN", "Enter the PIN to show adult content. It's 0000 until you change it.",
-            dismiss = { set(null) }) { pin ->
-            if (pin == model.settings.parentalPin) { model.setAdultHidden(false); set(null); null } else "Wrong PIN"
+        PinStep.TURN_OFF -> PinDialog("Parental PIN", "Enter the PIN to turn it off." + (hint?.let { " $it" } ?: ""), dismiss = { set(null) }) { pin ->
+            if (pin == model.settings.parentalPin) { model.setPinLock(false); set(null); null } else "Wrong PIN"
         }
-        PinStep.CHECK_OLD -> PinDialog("Current PIN", "It's 0000 until you change it.", dismiss = { set(null) }) { pin ->
+        PinStep.CHECK_OLD -> PinDialog("Current PIN", hint, dismiss = { set(null) }) { pin ->
             if (pin == model.settings.parentalPin) { set(PinStep.NEW); null } else "Wrong PIN"
         }
         PinStep.NEW -> PinDialog("New PIN", "Four digits.", dismiss = { set(null) }) { pin ->

@@ -143,7 +143,7 @@ final class Multiview: ObservableObject {
     /// Starts multiview with `channel` (picked by hand) or the best stream for `game` in tile 2, after checking with
     /// the provider that a connection is free (ours is already counted as in use).
     func watchAlongside(_ channel: Channel?, game: Game?, model: AppModel) {
-        guard !active, !starting, let current = model.pinned, model.nowPlaying == nil else { return }
+        guard !active, !starting, let current = model.pinned, model.nowPlaying == nil, !model.lockedTile(channel) else { return }
         if model.poppedOut {
             model.notice = "Bring the player back into the window first, then watch alongside"
             return
@@ -221,7 +221,7 @@ final class Multiview: ObservableObject {
     /// Add stream (3.9): `channel` (picked by hand) or the best stream for `game` as a new tile, on a free player,
     /// after checking with the provider that one more connection is free. Nothing else closes.
     func add(_ channel: Channel?, game: Game?, model: AppModel) {
-        guard active, !leaving, !adding else { return }
+        guard active, !leaving, !adding, !model.lockedTile(channel) else { return }
         if let reason = addBlockedReason(model: model) { model.notice = reason; return }
         let ids = Set(tiles.map(\.channel.id))
         if let channel, ids.contains(channel.id) {
@@ -411,7 +411,7 @@ final class Multiview: ObservableObject {
 
     /// Puts another stream in a tile: the old one is fully closed first. `backups` only for streams the app picked.
     func swap(_ index: Int, to channel: Channel, game: Game?, backups: [Channel] = [], model: AppModel) {
-        guard active, !leaving, tiles.indices.contains(index), tiles[index].channel.id != channel.id else { return }
+        guard active, !leaving, tiles.indices.contains(index), tiles[index].channel.id != channel.id, !model.lockedTile(channel) else { return }
         if tiles.indices.contains(where: { $0 != index && tiles[$0].channel.id == channel.id }) {
             model.notice = "\(channel.name) is already playing in another tile"
             return
@@ -585,7 +585,9 @@ final class Multiview: ObservableObject {
             case .poor?: return 3
             }
         }
-        let kept = streams(game, model: model).enumerated().filter { !$0.element.hidden && !besides.contains($0.element.channel.id) }
+        let kept = streams(game, model: model).enumerated().filter {
+            !$0.element.hidden && !besides.contains($0.element.channel.id) && !model.lock.blocks($0.element.channel)
+        }
         var list = kept.sorted { a, b in
             let x = a.element, y = b.element
             let rx = reliability(x), ry = reliability(y)

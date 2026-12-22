@@ -3,6 +3,20 @@
 Look things up here by searching for the feature you touch (it is long; don't read it all). Keep sections current.
 Workflow since 2026-12-19: checks run on every branch push; merge with `scripts/merge-main.sh` (see docs/DECISIONS.md).
 
+## 3.156 Parental PIN locks channels (all apps, Sunny 2026-12-22)
+- Sunny: "remove the toggle in settings and leave the parental pin as a premium toggle. Get rid of the wording adult content
+  and just explain it as a way to lock channels". `hideAdultContent` and all filtering by name are gone.
+- `ChannelLock` (ChannelLock.kt / Shared/ChannelLock.swift, `model.lock`): prefs `pinLock` (on/off), `pinLocked` (key → name),
+  `pinUnlocked`. Keys `ch:ID`, `cat:ID`, `MOVIE:ID`, `SERIES:ID`. A channel's own choice wins over its category's; with none,
+  `Adult.matches` / `AppModel.isAdult` names start out locked. Locking a category forgets its channels' own unlocks; locking a
+  folder locks each category in it. Ids are shared by all saved logins, like the Hidden list.
+- `lock.asks(...)` guards `play` and films/episodes (`VodStore.asksPin` + `isLocked`); `stepLineup` passes over locked
+  channels; multiview refuses them (`lockedTile`) and never picks them. The question is `PinQuestion` / `.pinQuestion()`, once
+  at each app's root. Entered = open until the app is left (Android `onStop`, Apple background, Mac hidden); locking anything
+  closes it again.
+- On to begin with only for someone who had chosen a PIN or (Android) had switched the old setting to hidden themselves.
+- Android debug: `--ez pin true` with `--es shot`.
+
 ## 3.155 Live scores switch, more in Premium, Premium/About tabs (all apps, Sunny 2026-12-22)
 
 - `Settings.hideScores` (Android) = saved choice OR `Premium.locked(SCORES)`; the UI shows the opposite as "Live scores".

@@ -59,8 +59,12 @@ for s in PLAYBACK CLUTCH HIDDEN ACCOUNT PREMIUM ABOUT; do
 done
 more free-home home 15 --ez free true
 if [ "$DEVICE" = phone ]; then   # Hidden's switches are below the sports.
-  more free-HIDDEN settings 9 --ez free true --es section HIDDEN
-  for i in 1 2 3; do adb shell input swipe 540 1700 540 500 300; sleep 1; done
-  adb exec-out screencap -p > "$OUT/check/free-HIDDEN-down.png"
+  adb shell settings put global hide_error_dialogs 1   # the emulator's own "Pixel Launcher isn't responding"
+  for who in free premium; do
+    [ $who = free ] && how="--ez free true" || how="--ez pin true"
+    more "$who-HIDDEN" settings 9 $how --es section HIDDEN
+    for i in 1 2 3 4; do adb shell input swipe 540 1700 540 500 300; sleep 1; done
+    adb exec-out screencap -p > "$OUT/check/$who-HIDDEN-down.png"
+  done
 fi
 ls -l "$OUT"

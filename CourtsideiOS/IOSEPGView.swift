@@ -256,7 +256,10 @@ struct IOSEPGView: View {
                 IOSChannelRow(channel: channel, playing: channel.id == playing?.id)
             }
             .buttonStyle(.plain)
-            .contextMenu { IOSWatchAlongsideButton(channel: channel) }
+            .contextMenu {
+                IOSWatchAlongsideButton(channel: channel)
+                LockButton(locked: model.lock.locked(channel)) { model.setLocked(channel, $0) }
+            }
             heart(model.isFavorite(channel: channel.id)) { model.toggleFavorite(channel: channel.id) }
         }
         .overlay(alignment: .bottom) { Divider().overlay(Theme.raised).padding(.leading, 62) }
@@ -284,6 +287,9 @@ struct IOSEPGView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .contextMenu {
+                if showHeart { LockButton(locked: model.isLocked(category: id)) { model.setLocked(category: id, name: name, $0) } }
+            }
             if showHeart {
                 heart(model.isFavorite(category: id)) { model.toggleFavorite(category: id) }
             }

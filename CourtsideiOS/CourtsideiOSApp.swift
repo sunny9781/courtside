@@ -14,6 +14,7 @@ struct CourtsideiOSApp: App {
     var body: some Scene {
         WindowGroup {
             IOSRootView()
+                .pinQuestion()
                 .environment(model)
                 .environmentObject(nav)
                 .preferredColorScheme(.dark)

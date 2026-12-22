@@ -164,6 +164,13 @@ final class VodStore: ObservableObject {
 
     /// Called just before a film plays: the live stream stops first (one connection). Set by AppModel.
     var beforePlay: () -> Void = {}
+    /// 3.156: (is it locked, what to do once the PIN is right) → true when the PIN is being asked for first.
+    var asksPin: (Bool, @escaping () -> Void) -> Bool = { _, _ in false }
+    /// 3.156: locked with the parental PIN (the film's own category, when its list has loaded). Set by AppModel.
+    var isLocked: (VodItem, VodCategory?) -> Bool = { _, _ in false }
+    private func locked(_ item: VodItem) -> Bool {
+        isLocked(item, (item.kind == .movie ? movieCategories : seriesCategories).first { $0.id == item.categoryID })
+    }
 
     /// The account has films or series (remembered per account, so the tabs show straight away next time).
     @Published private(set) var available = false
@@ -258,25 +265,6 @@ final class VodStore: ObservableObject {
         loadCategories()
     }
 
-    private var hideAdult: Bool { UserDefaults.standard.object(forKey: Prefs.hideAdultContent) as? Bool ?? true }
-
-    private func shown(_ list: [VodCategory]) -> [VodCategory] {
-        guard hideAdult else { return list }
-        adultCategories.formUnion(list.filter { AppModel.isAdult($0.name) }.map(\.key))
-        return list.filter { !AppModel.isAdult($0.name) }
-    }
-    /// 3.152: keys of the adult categories left out, so Continue watching leaves their films out too.
-    private var adultCategories: Set<String> = []
-
-    /// Settings › Hidden › Hide adult content changed.
-    func hideAdultChanged() {
-        categoriesLoaded = false
-        everything = [:]
-        lists = [:]
-        grouped = [:]
-        loadCategories()
-    }
-
     /// The Movies or TV Shows tab opened; switching between them starts the new one at its top.
     func show(_ k: VodKind) {
         if kind != k { kind = k; selected = nil; detail = nil; query = "" }
@@ -352,11 +340,7 @@ final class VodStore: ObservableObject {
 
     /// Continue watching for one tab.
     func recentOf(_ k: VodKind) -> [VodRecent] {
-        let hide = hideAdult
-        return recent.filter {
-            $0.item.kind == k && !(hide && (AppModel.isAdult($0.item.name)
-                || adultCategories.contains(VodCategory(id: $0.item.categoryID, name: "", kind: k).key)))
-        }
+        recent.filter { $0.item.kind == k }
     }
 
     /// A category by key (either tab).
@@ -394,8 +378,8 @@ final class VodStore: ObservableObject {
                     series = try await Self.parseCategories(sf, .series)
                 }
                 guard gen == generation else { return }
-                movieCategories = shown(movies)
-                seriesCategories = shown(series)
+                movieCategories = movies
+                seriesCategories = series
                 grouped = [:]
                 categoriesLoaded = true
                 error = nil
@@ -539,6 +523,7 @@ final class VodStore: ObservableObject {
     }
 
     func playMovie(_ item: VodItem, fromStart: Bool = false) {
+        if asksPin(locked(item), { [weak self] in self?.playMovie(item, fromStart: fromStart) }) { return }
         guard let url = movieAddress(item) else { return }
         let spot = spots[item.key]
         let start = fromStart || spot == nil || spot!.finished ? 0 : spot!.position
@@ -548,6 +533,7 @@ final class VodStore: ObservableObject {
     }
 
     func playEpisode(_ item: VodItem, _ episode: VodEpisode, fromStart: Bool = false) {
+        if asksPin(locked(item), { [weak self] in self?.playEpisode(item, episode, fromStart: fromStart) }) { return }
         guard let url = episodeAddress(episode) else { return }
         let all = details[item.key]?.seasons.flatMap(\.episodes) ?? [episode]
         let after = all.drop(while: { $0.id != episode.id }).dropFirst().prefix(40)

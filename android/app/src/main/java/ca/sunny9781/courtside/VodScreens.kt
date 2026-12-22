@@ -102,11 +102,12 @@ fun VodStore.closeFolderOnBack(kind: VodKind): Boolean = closeFolderOnBack(kind,
 private fun holdPrompt(model: AppModel, cat: VodCategory, open: (HoldPrompt) -> Unit = {}): HoldPrompt {
     val vod = model.vod
     val fav = vod.isFavourite(cat)
-    return HoldPrompt(cat.label, listOf(
+    return HoldPrompt(cat.label, listOfNotNull(
         HoldOption(if (fav) "Remove from Favourites" else "Add to Favourites", if (fav) Icons.Filled.HeartBroken else Icons.Filled.Favorite) {
             vod.toggleFavourite(cat)
         },
         HoldOption("Move to folder…", Icons.Filled.DriveFileMove) { open(movePrompt(model, cat)) },
+        lockOption(model, model.lock.locked(cat)) { model.setVodLocked(cat.label, listOf(cat), it) },
         HoldOption("Hide", if (Premium.locked(Premium.Feature.HIDE)) Icons.Filled.Lock else Icons.Filled.VisibilityOff) {
             if (Premium.gate(Premium.Feature.HIDE)) return@HoldOption
             vod.setHidden(listOf(cat), true)
@@ -141,7 +142,8 @@ private fun movePrompt(model: AppModel, cat: VodCategory): HoldPrompt {
 private fun holdPrompt(model: AppModel, folder: VodGrouping.Row.Folder): HoldPrompt {
     val vod = model.vod
     val n = folder.cats.size
-    return HoldPrompt(folder.name, listOf(
+    return HoldPrompt(folder.name, listOfNotNull(
+        lockOption(model, folder.cats.all { model.lock.locked(it) }) { model.setVodLocked(folder.name, folder.cats, it) },
         HoldOption("Hide all $n categories", if (Premium.locked(Premium.Feature.HIDE)) Icons.Filled.Lock else Icons.Filled.VisibilityOff) {
             if (Premium.gate(Premium.Feature.HIDE)) return@HoldOption
             vod.setHidden(folder.cats, true)

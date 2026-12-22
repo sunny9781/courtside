@@ -13,6 +13,7 @@ struct CourtsideTVApp: App {
     var body: some Scene {
         WindowGroup {
             TVRootView()
+                .pinQuestion()
                 .environment(model)
                 .environmentObject(nav)
                 .preferredColorScheme(.dark)
