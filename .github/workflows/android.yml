@@ -73,8 +73,10 @@ jobs:
       # Fails on any call too new for minSdk 25 (older Fire Sticks). Before the build, so nothing gets published.
       - name: Older Fire Stick check
         run: |
-          gradle -p android lintSideloadDebug lintPlayDebug --no-daemon --continue 2>&1 | tee lint.log | tail -40 && exit 0
-          grep -E "Error:|^e: " lint.log | sort -u | head -80; exit 1
+          if ! gradle -p android lintSideloadDebug lintPlayDebug --no-daemon --continue > lint.log 2>&1; then
+            grep -E "Error:|^e: " lint.log | sort -u | head -80; tail -30 lint.log; exit 1
+          fi
+          echo "No calls too new for Android 7.1."
 
       - name: Build
         env:
