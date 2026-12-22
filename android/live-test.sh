@@ -37,7 +37,7 @@ moving() {   # moving <name>: the picture is moving on
 picker() { key DPAD_CENTER 1; for n in 1 2 3 4 5; do key DPAD_LEFT 0.5; done; }   # the strip, far left
 
 if [ "$WHAT" = tracks ]; then
-adb shell am start -W -n "$APP/$APP.MainActivity" --es shot play --es urls "$HERE/two.ts,$HERE/captions.ts,$HERE/plain.ts" >/dev/null
+adb shell am start -W -n "$APP/$APP.MainActivity" --es shot play --es urls "$HERE/two.ts,$HERE/captions.ts,$HERE/plain.ts" --ei keep ${KEEP:-0} >/dev/null
 sleep 25
 moving "two languages: plays"
 T=$(tracks); say "tracks: $T"

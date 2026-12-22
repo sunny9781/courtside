@@ -256,7 +256,7 @@ object TimeShift {
         @Volatile private var request: DataSpec? = null
         @Volatile private var source: DataSource? = null
         @Volatile private var headers: Map<String, List<String>> = emptyMap()
-        @Volatile private var uri: Uri? = null
+        @Volatile private var address: Uri? = null
         /** The player's clock against the channel's own. */
         private val clock = TimestampAdjuster(0)
         var expired = false
@@ -276,7 +276,7 @@ object TimeShift {
                 source = http
                 http.open(request ?: throw java.io.IOException("No request"))
                 headers = http.responseHeaders
-                uri = http.uri
+                address = http.uri
                 if (headers.keys.any { it != null && it.equals("icy-metaint", ignoreCase = true) }) line.never()
             }
             override fun read(b: ByteArray, off: Int, len: Int) = http.read(b, off, len)
@@ -293,8 +293,8 @@ object TimeShift {
                 }
                 override fun read(buffer: ByteArray, offset: Int, length: Int): Int =
                     if (length == 0) 0 else line.read(buffer, offset, length).let { if (it < 0) C.RESULT_END_OF_INPUT else it }
-                override fun getUri(): Uri? = uri ?: request?.uri
-                override fun getResponseHeaders() = headers
+                override fun getUri(): Uri? = address ?: request?.uri
+                override fun getResponseHeaders(): Map<String, List<String>> = headers
                 /** Only the player's reading place: the connection stays open until [TimeShift.end]. */
                 override fun close() {}
             }
