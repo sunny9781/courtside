@@ -80,7 +80,7 @@ enum Changelog {
             Change(text: "Closed captions on US and Canadian channels are found and offered too.", apps: [.android]),
             Change(text: "Live channels that send more than one audio language, or subtitles, now let you pick: click the remote's centre button in full screen and go to the first icon on the left. Subtitles use the standard player, so a channel shows without HDR while they're on.", apps: [.tv]),
             Change(text: "Live channels that send more than one audio language, or subtitles, now let you pick from the captions button in full screen. Your pick is remembered for other channels.", apps: [.mac, .ios]),
-        ]),
+        ], titleApps: everywhere),
         Release(version: "3.154", date: "2026-12-21", time: "21:40", title: "Feeds judged over the whole game", changes: [
             Change(text: "A channel's guide is now compared with the whole game, not one moment. A short Knicks entry before a long NFL game no longer keeps the channel on the Knicks game, and a game running into overtime keeps its channel when the next game only starts late in the window. Finished games are judged the same way.", apps: [.mac, .tv, .ios, .android]),
         ]),

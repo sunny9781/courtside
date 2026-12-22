@@ -3,6 +3,18 @@
 Look things up here by searching for the feature you touch (it is long; don't read it all). Keep sections current.
 Workflow since 2026-12-19: checks run on every branch push; merge with `scripts/merge-main.sh` (see docs/DECISIONS.md).
 
+## 3.155 Audio language and subtitles on live TV (all apps, Sunny 2026-12-22)
+- The button is there only when the channel sends a choice: two or more sound languages, or subtitles/captions. The pick
+  (language, captions on/off) is remembered per device and used on the next channel that has it. Free, not Premium.
+- **Android** (`LiveTracks.kt`): the button is left of Reconnect in the full-screen strip. TS channels often carry captions
+  without saying so, so the TS reader always listens for them but the choice appears only once real caption text has gone
+  by (`CaptionWatch`). HLS captions only when the playlist names them. European teletext isn't supported.
+- **Apple TV**: the HDR player can't list undeclared captions. Another sound language reopens the stream with that
+  language; subtitles on hand that one channel to VLC (so no HDR on it while they're on).
+- **iPhone/iPad**: Apple's player lists what the playlist names; channels on VLC list everything. **Mac**: VLC.
+- `.github/workflows/live-tv.yml` + `android/live-test.sh`: invented channels (two languages, subtitles, captions) played
+  on Android 7.1 and a new Android with real remote keys. Results on `live-tv-results-<api>` branches.
+
 ## 3.140 Live TV wrap root cause, Right-to-top, instant reopen (Android TV, Sunny 2026-12-19)
 - Wrap (3.134-3.137 retries never worked): `FocusTargets` (Components.kt) kept a key→FocusRequester map. A row that
   left the screen and came back was rebuilt with a new requester, but the map still returned the old one, which had no
