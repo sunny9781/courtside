@@ -242,7 +242,7 @@ private fun AccountSection(model: AppModel) {
 private fun PremiumSection() {
     Group("Premium", footer = if (Premium.owned) "Manage or cancel it in Google Play." else
         "Live scores, game feeds, multiview, several logins, folders, Clutch Alert and more.") {
-        Line("${BuildConfig.APP_NAME} Premium", if (Premium.active) "On" else "Off", color = Theme.accent, onClick = { Premium.open() })
+        Line("${BuildConfig.APP_NAME} Premium", if (Premium.active) "On" else "See plans", color = Theme.accent, onClick = { Premium.open() })
     }
     // Every Premium feature, each with its lock and reason (some, like feed indicators, have no switch elsewhere).
     if (!Premium.active) Group("What Premium adds") {
@@ -476,7 +476,7 @@ private fun HiddenSection(model: AppModel) {
         Toggle("Live scores", !s.hideScores, lock = Premium.Feature.SCORES) { model.setHideScores(!it) }
     }
     // 3.124 (Sunny).
-    Group("Score colours", footer = "On: the leading team's score is green and the trailing team's red. Off: the leader is white and the other team grey, easier for colour-blind eyes. A finished game's winner stays gold either way.") {
+    if (!Premium.locked(Premium.Feature.SCORES)) Group("Score colours", footer = "On: the leading team's score is green and the trailing team's red. Off: the leader is white and the other team grey, easier for colour-blind eyes. A finished game's winner stays gold either way.") {
         Toggle("Red and green scores", s.redGreenScores) { s.redGreenScores = it; Theme.redGreenScores = it }
     }
     // 3.60: moved here from Playback › Games (Sunny).

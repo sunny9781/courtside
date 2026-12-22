@@ -180,7 +180,7 @@ private fun Account(model: AppModel) {
 private fun PremiumSection() {
     SettingsPanel("Premium", isTop = true) {
         Action("${BuildConfig.APP_NAME} Premium", if (Premium.owned) "On. Manage or cancel it in Google Play." else
-            "Live scores, game feeds, multiview, several logins, folders, Clutch Alert and more.", value = if (Premium.active) "On" else "Off") { Premium.open() }
+            "Live scores, game feeds, multiview, several logins, folders, Clutch Alert and more.", value = if (Premium.active) "On" else "See plans") { Premium.open() }
     }
     // Every Premium feature, each with its lock and reason (some, like feed indicators, have no switch elsewhere).
     if (!Premium.active) SettingsPanel("What Premium adds") {
@@ -486,7 +486,7 @@ private fun Hidden(model: AppModel) {
         Toggle("Live scores", "On: every game shows its score, updated each minute. Off: no scores anywhere, for watching later without spoilers. They aren't kept or saved: the app drops them as soon as the game list arrives. Clutch Alert still tells you a game is close, without the score.",
             !s.hideScores, lock = Premium.Feature.SCORES) { model.setHideScores(!it) }
         // 3.124 (Sunny).
-        Toggle("Red and green scores", "On: the leading team's score is green and the trailing team's red. Off: the leader is white and the other team grey, easier for colour-blind eyes. A finished game's winner stays gold either way.", s.redGreenScores) { s.redGreenScores = it; Theme.redGreenScores = it }
+        if (!Premium.locked(Premium.Feature.SCORES)) Toggle("Red and green scores", "On: the leading team's score is green and the trailing team's red. Off: the leader is white and the other team grey, easier for colour-blind eyes. A finished game's winner stays gold either way.", s.redGreenScores) { s.redGreenScores = it; Theme.redGreenScores = it }
     }
     if (sports.isEmpty() && leagues.isEmpty() && cats.isEmpty() && chans.isEmpty() && vodCats.isEmpty()) {
         Label("Nothing is hidden. Hold the select button on a sport or league on the Sports tab, or a category or channel in Live TV, and choose Hide.",

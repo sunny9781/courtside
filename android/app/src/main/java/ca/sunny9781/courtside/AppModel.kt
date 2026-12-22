@@ -1360,7 +1360,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         } else {
             Espn.recent.clear(); Espn.later.clear()
             dayGames = emptyMap()
-            if (!isDemo && credentials != null) viewModelScope.launch { lastScores = System.currentTimeMillis(); runCatching { loadScores() } }
+            if (credentials != null) viewModelScope.launch { lastScores = System.currentTimeMillis(); runCatching { loadScores() } }
         }
     }
 

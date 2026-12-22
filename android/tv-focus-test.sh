@@ -168,6 +168,23 @@ shot 11-settings-0
 for i in 1 2 3 4 5 6 7 8; do key DPAD_DOWN 0.8; shot "11-settings-$i"; done
 echo "settings walked down 8 rows: see 11-settings-*.png (read by eye)" | tee -a "$OUT/result.txt"
 
+# 6. (3.155) Without Premium: hiding a channel opens the Premium panel and hides nothing; Sports has no scores and says why;
+#    getting Premium (the `free` option off, app still running) brings the scores back. Pictures, plus a check on the hide.
+free() { adb shell am start "$@" -n "$APP/$ACTIVITY" >/dev/null; }
+free -S -W --es shot epg-sports --ez free true; sleep 12
+for i in 1 2 3 4; do case "$(focus)" in c:*) break ;; *) key DPAD_RIGHT 1.5 ;; esac; done
+echo "free, on: $(focus)" | tee -a "$OUT/result.txt"
+adb shell input keyevent --longpress DPAD_CENTER; sleep 1.5; shot 12-free-hold
+for i in 1 2 3; do key DPAD_DOWN 0.6; done; key DPAD_UP 0.8; shot 12-free-hold-hide
+key DPAD_CENTER 2; shot 12-free-hide-panel
+key BACK 1.5
+if adb shell cat /data/data/$APP/shared_prefs/courtside.xml | grep 'name="hiddenChannels"' | grep -q '[0-9]'; then echo "FAIL free-hide: a channel was hidden" | tee -a "$OUT/result.txt"; FAILS=$((FAILS+1)); else echo "PASS free-hide: nothing hidden" | tee -a "$OUT/result.txt"; fi
+free -S -W --es shot home --ez free true; sleep 14
+key DPAD_LEFT 1; for i in 1 2; do key DPAD_LEFT 1; done; key DPAD_RIGHT 1; key DPAD_DOWN 2; shot 13-free-basketball
+key DPAD_RIGHT 1; key DPAD_UP 1; key DPAD_UP 1; shot 13-free-up-to-pill
+free --es shot home; sleep 4; shot 14-premium-at-once
+sleep 62; shot 14-premium-minute-later
+
 # Frames from the reopen videos, to look for a flash of the side menu or "Loading channels".
 for v in reopen-epg reopen-sports; do
   [ -s "$OUT/$v.mp4" ] && ffmpeg -loglevel error -i "$OUT/$v.mp4" -vf fps=4 "$OUT/$v-%02d.png" || true
