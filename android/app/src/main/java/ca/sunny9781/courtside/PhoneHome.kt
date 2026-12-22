@@ -283,6 +283,16 @@ private fun GameList(model: AppModel, selection: HomeSelection, sport: Sport?, c
 
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(vertical = 12.dp)) {
         item(key = "status") { HomeStatus(model) }
+        // 3.156 (Sunny): why the cards have no scores without Premium; tap for the panel.
+        if (Premium.locked(Premium.Feature.SCORES)) item(key = "scoresLock") {
+            Row(Modifier.padding(horizontal = 16.dp, vertical = 5.dp).fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Theme.card)
+                .clickable { Premium.open(Premium.Feature.SCORES) }.padding(horizontal = 12.dp, vertical = 11.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon(Icons.Filled.Lock, null, tint = Theme.accent, modifier = Modifier.size(15.dp))
+                Label("Live scores are part of Premium", size = 13.sp, weight = FontWeight.SemiBold, color = Theme.soft, modifier = Modifier.weight(1f))
+                Icon(Icons.Filled.ChevronRight, null, tint = Theme.muted, modifier = Modifier.size(16.dp))
+            }
+        }
         val rzInNfl = redZone != null && sections.any { it.id == "nfl" }
         if (redZone != null && !rzInNfl) item(key = "rz") { RedZoneRow(model, redZone) }
         if (sections.isEmpty()) item(key = "empty") {

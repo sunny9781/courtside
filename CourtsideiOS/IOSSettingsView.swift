@@ -12,7 +12,6 @@ struct IOSSettingsView: View {
     @AppStorage(Prefs.hideSD) private var hideSD = true
     @AppStorage(Prefs.hideScores) private var hideScores = false
     @AppStorage(Prefs.redGreenScores) private var redGreenScores = true
-    @AppStorage(Prefs.hideAdultContent) private var hideAdultContent = true
     @AppStorage(Prefs.guidePreview) private var guidePreview = true
     @AppStorage(Prefs.bufferMs) private var bufferMs = 2000
     @AppStorage(Prefs.multiview) private var multiview = true
@@ -33,7 +32,8 @@ struct IOSSettingsView: View {
     @AppStorage(Prefs.vodTab) private var vodTab = true
     @State private var clearedProgress = false
     /// The section showing; the bar at the bottom switches it (like Home's sports), so nothing needs long scrolling.
-    @State private var section: SettingsSection = .account
+    /// (`-settingsTab "Clutch Alert"` at launch opens that one, for screenshots.)
+    @State private var section = SettingsSection(rawValue: UserDefaults.standard.string(forKey: "settingsTab") ?? "") ?? .account
     @State private var barWidth: CGFloat = 390
 
     enum SettingsSection: String, CaseIterable, Identifiable {
@@ -54,14 +54,15 @@ struct IOSSettingsView: View {
         }
     }
 
-    /// 3.26: Settings › Hidden › Adult content (3.37: on = shown, off = hidden; the pref still says "hide");
-    /// the lists are filtered again when it changes.
-    private var adultBinding: Binding<Bool> {
-        // 3.64: turning it on asks for the parental PIN first.
-        Binding(get: { !hideAdultContent }, set: { on in
-            if on { pinStep = .unlock } else { hideAdultContent = true; model.adultContentChanged() }
+    /// 3.157: Settings › Hidden › Parental PIN; turning it off asks for the PIN.
+    private var pinLock: Binding<Bool> {
+        Binding(get: { model.lock.on }, set: { on in
+            if on { model.lock.turn(true) } else { pinStep = .turnOff }
         })
     }
+
+    /// 3.156 (Sunny): "Live scores" is the old Hide scores switch turned round (the pref still says "hide").
+    private var liveScores: Binding<Bool> { Binding(get: { !hideScores }, set: { hideScores = !$0 }) }
 
     var body: some View {
         NavigationStack {
@@ -147,6 +148,7 @@ struct IOSSettingsView: View {
                 let selected = Clutch.selectedLeagues(from: clutchLeaguesRaw)
                 Section {
                     Toggle("Clutch Alert", isOn: $clutchAlert)
+                    ClutchPreview().frame(maxWidth: 460).padding(.vertical, 6)
                 } footer: {
                     Text("A banner while you watch when another game in a selected league is close near the end. Tap Watch to switch.")
                 }
@@ -194,65 +196,34 @@ struct IOSSettingsView: View {
                 }
                 }
 
-                if section == .clutch {
-                let selected = Clutch.selectedLeagues(from: clutchLeaguesRaw)
+                if section == .hidden {
+                // 3.157 (Sunny): the PIN locks channels.
                 Section {
-                    Toggle("Clutch Alert", isOn: $clutchAlert)
+                    Toggle("Parental PIN", isOn: pinLock)
+                    if model.lock.on { Button("Change PIN") { pinStep = .checkOld } }
                 } footer: {
-                    Text("A banner while you watch when another game in a selected league is close near the end. Tap Watch to switch.")
+                    Text("Channels and categories you lock ask for a PIN to open. Press and hold one in Live TV, Movies or TV Shows and choose Lock with PIN. Any with 18+ in the name start out locked. The PIN is 0000 until you change it.")
                 }
-                if clutchAlert {
-                    ForEach(Clutch.supportedSports) { sport in
-                        let leagues = Clutch.leagues(for: sport)
-                        if !leagues.isEmpty {
-                            Section(sport.rawValue) {
-                                if leagues.count > 1 {
-                                    let ids = Set(leagues.map(\.id))
-                                    Toggle("All \(sport.rawValue)", isOn: Binding(
-                                        get: { ids.isSubset(of: selected) },
-                                        set: { on in
-                                            var next = selected
-                                            if on { next.formUnion(ids) } else { next.subtract(ids) }
-                                            clutchLeaguesRaw = Clutch.encode(next)
-                                        }
-                                    ))
-                                }
-                                ForEach(leagues) { league in
-                                    Toggle(league.name, isOn: Binding(
-                                        get: { selected.contains(league.id) },
-                                        set: { on in
-                                            var next = selected
-                                            if on { next.insert(league.id) } else { next.remove(league.id) }
-                                            clutchLeaguesRaw = Clutch.encode(next)
-                                        }
-                                    ))
-                                }
+                if !model.lockedList.isEmpty {
+                    Section("Locked with PIN") {
+                        ForEach(model.lockedList, id: \.key) { item in
+                            Button { model.unlockFromList(item.key, item.name) } label: {
+                                LabeledContent(item.name) { Text("Unlock").foregroundStyle(.tint) }
                             }
                         }
                     }
                 }
-                }
-
-                if section == .hidden {
-                Section {
-                    Toggle("Adult content", isOn: adultBinding)
-                    Button("Change parental PIN") { pinStep = .checkOld }
-                } header: {
-                    Text("Adult content")
-                } footer: {
-                    Text("Off: adult categories and channels stay out of Live TV, game streams, search, Movies and TV Shows. On: they show, after the parental PIN (0000 until you change it).")
-                }
 
                 // 3.118 (Sunny).
                 Section {
-                    Toggle("Hide scores", isOn: $hideScores)
+                    Toggle("Live scores", isOn: liveScores)
                         .onChange(of: hideScores) { model.hideScoresChanged() }
                     // 3.124 (Sunny).
                     Toggle("Red and green scores", isOn: $redGreenScores)
                 } header: {
                     Text("Scores")
                 } footer: {
-                    Text("No scores anywhere, for watching later without spoilers. They aren't kept or saved: the app drops them as soon as the game list arrives, and stops checking live scores every minute. Clutch Alert still tells you a game is close, without the score. Red and green scores: green for the team ahead, red for the team behind; off, they're white and grey (easier for colour-blind eyes).")
+                    Text("On: every game shows its score, updated each minute. Off: no scores anywhere, for watching later without spoilers. They aren't kept or saved: the app drops them as soon as the game list arrives. Clutch Alert still tells you a game is close, without the score. Red and green scores: green for the team ahead, red for the team behind; off, they're white and grey (easier for colour-blind eyes).")
                 }
 
                 // 3.60: moved here from Playback › Games (Sunny).
@@ -397,7 +368,7 @@ struct IOSSettingsView: View {
                 IOSLoginView(adding: true) { addingAccount = false }
                     .environment(model)
             }
-            .parentalPin($pinStep) { hideAdultContent = false; model.adultContentChanged() }
+            .parentalPin($pinStep) { model.lock.turn(false) }
         }
     }
 

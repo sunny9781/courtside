@@ -29,6 +29,11 @@ class MainActivity : ComponentActivity() {
             getSharedPreferences("courtside", MODE_PRIVATE).edit().putBoolean("demoMany", true).commit()
             Demo.many = true
         }
+        // `--ez free true`: the demo login shows the Premium locks. `--es section HIDDEN`: that Settings tab.
+        Premium.debugFree = intent.getBooleanExtra("free", false)
+        intent.getStringExtra("section")?.let { model.settingsSection = it }
+        // `--ez pin true`: the parental PIN switched on (false: off).
+        if (intent.hasExtra("pin")) model.settings.pinLock = intent.getBooleanExtra("pin", false)
         lifecycleScope.launch {
             if (!model.isDemo) model.signIn(Demo.creds)
             when (screen) {
@@ -226,6 +231,7 @@ class MainActivity : ComponentActivity() {
             }
             // 3.110: the Premium panel (never opens while Premium.LOCKS_ON is false).
             PremiumPanel()
+            PinQuestion(model)
             // In full screen, switch the TV to a refresh rate that matches the stream (Settings › Player).
             val full = model.nowPlaying != null
             // While a stream is opening or playing (full screen or the player in the corner), keep the TV awake: without
@@ -388,6 +394,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onStop() {
         super.onStop()
+        if (!isChangingConfigurations) model.lock.close()   // 3.157: the parental PIN is asked for again next time
         model.settings.lastSettingsSection = if (model.tab == Tab.SETTINGS) model.settingsSection else ""
         model.settings.lastTab = model.tab.name
         model.settings.lastSelection = encodeSelection(model.homeSelection)

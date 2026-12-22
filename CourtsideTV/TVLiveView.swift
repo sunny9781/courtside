@@ -352,7 +352,11 @@ struct TVLiveView: View {
                             .buttonStyle(TVRowButtonStyle(selected: currentID == "g:" + node.id))
                             .focused($focusedCategory, equals: "g:" + node.id)
                             .id("g:" + node.id)
-                            .contextMenu { favoriteButton(category: node.id); hideButton(category: node.id, name: node.name) }
+                            .contextMenu {
+                                favoriteButton(category: node.id)
+                                LockButton(locked: model.isLocked(category: node.id)) { model.setLocked(category: node.id, name: node.name, $0) }
+                                hideButton(category: node.id, name: node.name)
+                            }
                         } else {
                             categoryRow(Entry(id: node.id, name: node.name, categories: node.categories), currentID: currentID)
                         }
@@ -427,6 +431,7 @@ struct TVLiveView: View {
         .contextMenu {
             if entry.id != Self.favoritesID {
                 favoriteButton(category: key)
+                LockButton(locked: model.isLocked(category: key)) { model.setLocked(category: key, name: entry.name, $0) }
                 hideButton(category: key, name: entry.name)
             }
         }
@@ -500,7 +505,12 @@ struct TVLiveView: View {
         }
         .buttonStyle(TVGuideButtonStyle())
         .focused($focusedChannel, equals: channel.id)
-        .contextMenu { WatchAlongsideButton(channel: channel); favoriteButton(channel: channel.id); hideButton(channel: channel) }
+        .contextMenu {
+            WatchAlongsideButton(channel: channel)
+            favoriteButton(channel: channel.id)
+            LockButton(locked: model.lock.locked(channel)) { model.setLocked(channel, $0) }
+            hideButton(channel: channel)
+        }
     }
 
     private var searching: Bool { search.trimmingCharacters(in: .whitespaces).count >= 2 }
@@ -720,6 +730,7 @@ struct TVGuideChannels: View, Equatable {
                 hold(channel.id)
                 model.toggleFavorite(channel: channel.id)
             }
+            LockButton(locked: model.lock.locked(channel)) { model.setLocked(channel, $0) }
             Button("Hide", systemImage: "eye.slash") {
                 hold(channel.id)
                 if model.isFavorite(channel: channel.id) { model.toggleFavorite(channel: channel.id) }

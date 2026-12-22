@@ -18,7 +18,6 @@ struct TVSettingsView: View {
     @AppStorage(Prefs.hideSD) private var hideSD = true
     @AppStorage(Prefs.hideScores) private var hideScores = false
     @AppStorage(Prefs.redGreenScores) private var redGreenScores = true
-    @AppStorage(Prefs.hideAdultContent) private var hideAdultContent = true
     @AppStorage(Prefs.bufferMs) private var bufferMs = 2000
     @AppStorage(Prefs.hiddenSports) private var hiddenSports = ""
     @AppStorage(Prefs.hiddenLeagues) private var hiddenLeagues = ""
@@ -68,6 +67,9 @@ struct TVSettingsView: View {
         }
     }
 
+    /// 3.156 (Sunny): "Live scores" is the old Hide scores switch turned round (the pref still says "hide").
+    private var liveScores: Binding<Bool> { Binding(get: { !hideScores }, set: { hideScores = !$0 }) }
+
     var body: some View {
         let _ = backdrop
         HStack(alignment: .top, spacing: TVLayout.playerGap - 24) {
@@ -110,7 +112,7 @@ struct TVSettingsView: View {
                 .environment(model)
                 .background(TVPageBackground())
         }
-        .parentalPin($pinStep) { hideAdultContent = false; model.adultContentChanged() }
+        .parentalPin($pinStep) { model.lock.turn(false) }
     }
 
     @ViewBuilder
@@ -181,17 +183,25 @@ struct TVSettingsView: View {
             let chans = model.hiddenChannelNames
             let films = vod.hidden.sorted { NaturalOrder.less($0.value.lowercased(), $1.value.lowercased()) }
             settingsPanel("Filters & Parental Controls") {
-                toggle("Adult content", detail: "Off (the default) leaves adult categories and channels out of Live TV, game streams, search, Movies and TV Shows. On shows them, after the parental PIN.", adultBinding)
-                action("Parental PIN", detail: "Asked for when Adult content is turned on. It's 0000 until you change it.", value: "Change") {
-                    pinStep = .checkOld
+                // 3.157 (Sunny): the PIN locks channels.
+                toggle("Parental PIN", detail: "Channels and categories you lock ask for a PIN to open. Hold select on one in Live TV, Movies or TV Shows and choose Lock with PIN. Any with 18+ in the name start out locked.", pinLock)
+                if model.lock.on {
+                    action("Change PIN", detail: "It's 0000 until you change it.", value: "Change") { pinStep = .checkOld }
                 }
                 // 3.60: moved here from General (Sunny).
                 toggle("Hide SD streams", detail: "Most providers have HD versions of the same channels.", $hideSD)
                 // 3.118 (Sunny).
-                toggle("Hide scores", detail: "No scores anywhere, for watching later without spoilers. They aren't kept or saved: the app drops them as soon as the game list arrives, and stops checking live scores every minute. Clutch Alert still tells you a game is close, without the score.", $hideScores)
+                toggle("Live scores", detail: "On: every game shows its score, updated each minute. Off: no scores anywhere, for watching later without spoilers. They aren't kept or saved: the app drops them as soon as the game list arrives. Clutch Alert still tells you a game is close, without the score.", liveScores)
                     .onChange(of: hideScores) { model.hideScoresChanged() }
                 // 3.124 (Sunny).
                 toggle("Red and green scores", detail: "On: the leading team's score is green and the trailing team's red. Off: the leader is white and the other team grey, easier for colour-blind eyes. A finished game's winner stays gold either way.", $redGreenScores)
+            }
+            if !model.lockedList.isEmpty {
+                settingsPanel("Locked With PIN") {
+                    ForEach(model.lockedList, id: \.key) { item in
+                        action(item.name, detail: nil, value: "Unlock") { model.unlockFromList(item.key, item.name) }
+                    }
+                }
             }
             if sports.isEmpty && leagues.isEmpty && cats.isEmpty && chans.isEmpty && films.isEmpty {
                 Text("Nothing is hidden. Hold the select button on a sport or league on the Sports tab, or a category or channel in Live TV, and choose Hide.")
@@ -419,6 +429,7 @@ struct TVSettingsView: View {
             toggle("Clutch Alert",
                    detail: "While you watch, a small banner appears when another game in a selected league is close near the end. Press select in full screen to switch to it.",
                    $clutchAlert)
+            ClutchPreview().frame(width: 760).padding(.horizontal, 22).padding(.vertical, 14)
         }
         if clutchAlert {
             ForEach(Clutch.supportedSports) { sport in
@@ -487,12 +498,10 @@ struct TVSettingsView: View {
         .frame(minHeight: 72)
     }
 
-    /// 3.26: Settings › Hidden › Adult content (3.37: on = shown, off = hidden; the pref still says "hide");
-    /// the lists are filtered again when it changes.
-    private var adultBinding: Binding<Bool> {
-        // 3.64: turning it on asks for the parental PIN first.
-        Binding(get: { !hideAdultContent }, set: { on in
-            if on { pinStep = .unlock } else { hideAdultContent = true; model.adultContentChanged() }
+    /// 3.157: Settings › Hidden › Parental PIN; turning it off asks for the PIN.
+    private var pinLock: Binding<Bool> {
+        Binding(get: { model.lock.on }, set: { on in
+            if on { model.lock.turn(true) } else { pinStep = .turnOff }
         })
     }
 

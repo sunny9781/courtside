@@ -228,7 +228,7 @@ struct GuideView: View {
                                             selected: categoryID == node.id, depth: item.depth,
                                             favorite: model.isFavorite(category: node.id),
                                             onFavorite: { model.toggleFavorite(category: node.id) },
-                                            onHide: { hideCategory(node.id, name: node.name) },
+                                            onHide: { hideCategory(node.id, name: node.name) }, lockID: node.id,
                                             expanded: expanded.contains(node.id),
                                             onToggle: {
                                                 if expanded.contains(node.id) { expanded.remove(node.id) } else { expanded.insert(node.id) }
@@ -238,7 +238,7 @@ struct GuideView: View {
                                             selected: categoryID == node.id, depth: item.depth,
                                             favorite: model.isFavorite(category: node.id),
                                             onFavorite: { model.toggleFavorite(category: node.id) },
-                                            onHide: { hideCategory(node.id, name: node.name) },
+                                            onHide: { hideCategory(node.id, name: node.name) }, lockID: node.id,
                                             alignWithArrows: true) { choose(node.id) }
                             }
                         }
@@ -248,7 +248,7 @@ struct GuideView: View {
                             CategoryRow(name: cat.name, count: model.channelsByCategory[cat.id]?.count ?? 0,
                                         selected: categoryID == cat.id,
                                         favorite: model.isFavorite(category: cat.id), onFavorite: { model.toggleFavorite(category: cat.id) },
-                                        onHide: { hideCategory(cat.id, name: cat.name) }) { choose(cat.id) }
+                                        onHide: { hideCategory(cat.id, name: cat.name) }, lockID: cat.id) { choose(cat.id) }
                         }
                     }
                 }
@@ -274,7 +274,7 @@ struct GuideView: View {
         ForEach(nodes) { node in
             CategoryRow(name: node.name, count: channelCount(node.categories), selected: categoryID == node.id,
                         favorite: true, onFavorite: { model.toggleFavorite(category: node.id) },
-                        onHide: { hideCategory(node.id, name: node.name) }) { choose(node.id) }
+                        onHide: { hideCategory(node.id, name: node.name) }, lockID: node.id) { choose(node.id) }
         }
         if !nodes.isEmpty || !model.favoriteChannels.isEmpty {
             Divider().overlay(Theme.raised).padding(.vertical, 6)
@@ -807,6 +807,9 @@ struct CategoryRow: View {
     var onFavorite: (() -> Void)? = nil
     /// Right-click › Hide (as on the TVs); Settings › Hidden shows it again.
     var onHide: (() -> Void)? = nil
+    /// Right-click › Lock with PIN (3.157): the category or folder this row is.
+    var lockID: String? = nil
+    @Environment(AppModel.self) private var model
     /// An icon before the name (the Favourites row).
     var symbol: String? = nil
     /// In the grouped list, rows without an arrow keep its space so names at the same level line up.
@@ -872,6 +875,9 @@ struct CategoryRow: View {
             if let onFavorite {
                 Button(favorite == true ? "Remove from Favourites" : "Add to Favourites", action: onFavorite)
             }
+            if let lockID {
+                LockButton(locked: model.isLocked(category: lockID)) { model.setLocked(category: lockID, name: name, $0) }
+            }
             if let onHide { Button("Hide", action: onHide) }
         }
         .font(.system(size: 13, weight: selected ? .semibold : .medium))
@@ -894,6 +900,7 @@ struct ChannelCell: View {
     var onFavorite: (() -> Void)? = nil
     /// Right-click › Hide (as on the TVs).
     var onHide: (() -> Void)? = nil
+    @Environment(AppModel.self) private var model
     @State private var hovering = false
 
     static let numberWidth: CGFloat = 44
@@ -983,6 +990,7 @@ struct ChannelCell: View {
             if let onFavorite {
                 Button(favorite ? "Remove from Favourites" : "Add to Favourites", action: onFavorite)
             }
+            LockButton(locked: model.lock.locked(channel)) { model.setLocked(channel, $0) }
             if let onHide { Button("Hide", action: onHide) }
         }
         .help(channel.name)

@@ -13,6 +13,7 @@ struct CourtsideTVApp: App {
     var body: some Scene {
         WindowGroup {
             TVRootView()
+                .pinQuestion()
                 .environment(model)
                 .environmentObject(nav)
                 .preferredColorScheme(.dark)
@@ -110,6 +111,8 @@ final class TVNav: ObservableObject {
     /// 3.65: briefly disables the rail while Sports pushes/pops a game screen so tvOS doesn't flash the rail open.
     @Published var railLocked = false
     private var railUnlock: Task<Void, Never>?
+    /// 3.155: in the rail, on a tab other than the one shown. Locking the rail then would switch to that tab.
+    var railOnOtherTab = false
 
     func lockRail() {
         railLocked = true
@@ -390,7 +393,10 @@ struct TVShell: View {
             nav.homePath = [g.id]
         }
         .onReceive(NotificationCenter.default.publisher(for: .tvSwitchTab)) { note in
-            if let tab = note.object as? TVTab { switchTab(tab) }
+            guard let tab = note.object as? TVTab else { return }
+            // 3.155: Sports never reopens on a game that has left the schedule.
+            if tab == .home, let id = nav.homePath.last, model.gameIsGone(id) { nav.homePath = [] }
+            switchTab(tab)
         }
         // 3.35: the film player opens what Movies & Shows asks for; leaving the app pauses it and saves your place.
         .onChange(of: vod.playing?.id) {
@@ -594,6 +600,7 @@ struct TVRail: View {
         .focusSection()
         // Coming onto the rail lands on the tab you're on (so it doesn't switch by accident).
         .defaultFocus($focused, .tab(nav.tab), priority: .userInitiated)
+        .onChange(of: waitingTab) { nav.railOnOtherTab = waitingTab != nil }
         // Back from a left column: to the tab you're on.
         .onChange(of: nav.tabsRequest) { enteredByBack = true; focused = .tab(nav.tab) }
         // 3.115: Back on a rail you opened yourself closes it and goes back to the page's selected item, without

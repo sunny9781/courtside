@@ -75,16 +75,31 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
-        Release(version: "3.156", date: "2026-12-22", time: "14:30", title: "Pause and rewind live TV", changes: [
+        Release(version: "3.159", date: "2026-12-22", time: "15:00", title: "Pause and rewind live TV", changes: [
             Change(text: "Pause a live channel and carry on where you left off, up to 5 minutes. Press Play/Pause on the remote, or choose Pause in the strip at the bottom. While paused or behind, Left and Right move 10 seconds, and Back to live catches up.", apps: [.android]),
             Change(text: "Careful with storage: Fire Sticks and other small devices, and phones, save video only while you're paused or behind. Bigger TV devices keep the last 5 minutes so you can rewind too. It always leaves space free, turns itself off when space is low, and deletes what it saved when you change channel or leave. Settings › Playback explains it and lets you choose.", apps: [.android]),
         ]),
-        Release(version: "3.155", date: "2026-12-22", time: "14:00", title: "Audio language and subtitles on live TV", changes: [
+        Release(version: "3.158", date: "2026-12-22", time: "14:45", title: "Audio language and subtitles on live TV", changes: [
             Change(text: "Live channels that send more than one audio language, or subtitles, now let you pick. In full screen on the TV, press the centre button and go to the first icon on the left. On phones and tablets it's in the full-screen controls. The button only shows when the channel has a choice, and your pick is remembered for other channels.", apps: [.android]),
             Change(text: "Closed captions on US and Canadian channels are found and offered too.", apps: [.android]),
             Change(text: "Live channels that send more than one audio language, or subtitles, now let you pick: click the remote's centre button in full screen and go to the first icon on the left. Subtitles use the standard player, so a channel shows without HDR while they're on.", apps: [.tv]),
             Change(text: "Live channels that send more than one audio language, or subtitles, now let you pick from the captions button in full screen. Your pick is remembered for other channels.", apps: [.mac, .ios]),
         ], titleApps: everywhere),
+        Release(version: "3.157", date: "2026-12-22", time: "14:00", title: "Lock channels with a PIN", changes: [
+            Change(text: "The parental PIN now locks channels. Switch on Settings › Hidden › Parental PIN, then hold a channel or category in Live TV, Movies or TV Shows (right-click on a Mac) and choose Lock with PIN. Opening it asks for the PIN, once until you leave the app. In TipoffTV it's part of Premium.", apps: [.mac, .tv, .ios, .android]),
+            Change(text: "The switch that hid channels by their name is gone. With the PIN on, channels and categories with 18+ in the name start out locked.", apps: [.mac, .tv, .ios, .android]),
+            Change(text: "TipoffTV: the connection log is gone from Settings.", apps: [.android]),
+        ]),
+        Release(version: "3.156", date: "2026-12-22", time: "13:00", title: "Live scores switch, new Settings tabs", changes: [
+            Change(text: "Settings › Hidden: Hide scores is now Live scores (on shows them, off drops them). Your earlier choice is kept.", apps: [.mac, .tv, .ios, .android]),
+            Change(text: "Settings › Clutch Alert shows a picture of what the banner looks like while you watch.", apps: [.mac, .tv, .ios, .android]),
+            Change(text: "TipoffTV: live scores, hiding channels and categories, and Hide SD streams are now part of Premium. Anything already hidden stays hidden and can still be shown again.", apps: [.android]),
+            Change(text: "TipoffTV: Premium and About have their own tabs in Settings.", apps: [.android]),
+            Change(text: "iPhone and iPad: Settings › Clutch Alert no longer lists everything twice.", apps: [.ios]),
+        ]),
+        Release(version: "3.155", date: "2026-12-22", time: "12:35", title: "Sports tab no longer gets stuck", changes: [
+            Change(text: "The Sports tab no longer gets stuck on a game that has left today's schedule. It goes back to the Sports list by itself, and the message has a Back to Sports button.", apps: [.tv]),
+        ]),
         Release(version: "3.154", date: "2026-12-21", time: "21:40", title: "Feeds judged over the whole game", changes: [
             Change(text: "A channel's guide is now compared with the whole game, not one moment. A short Knicks entry before a long NFL game no longer keeps the channel on the Knicks game, and a game running into overtime keeps its channel when the next game only starts late in the window. Finished games are judged the same way.", apps: [.mac, .tv, .ios, .android]),
         ]),

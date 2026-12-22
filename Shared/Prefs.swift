@@ -23,9 +23,9 @@ enum Prefs {
     static let backdropBrowse = "backdropBrowse"   // 3.71: TiviMate-style full-screen background while browsing (TV); default off
     static let hdrPlayerFor4K = "hdrPlayerFor4K"   // Apple TV: 4K channels play with the HDR player (KSPlayer, real HDR); default on
     static let hdrPlayerForAll = "hdrPlayerForAll" // Apple TV: every channel plays with the HDR player (2.13 test); default on
-    static let hideAdult = "hideAdult"             // old "Adult categories" switch: only read once, to start hideAdultContent from it
+    static let hideAdult = "hideAdult"             // old "Adult categories" switch: no longer read
     static let adultHandled = "adultHandled"       // before 3.26: adult category ids put in Hidden automatically; 3.26 takes them out once
-    static let hideAdultContent = "hideAdultContent" // 3.26: Settings › Hidden › Hide adult content (all apps); default on
+    static let hideAdultContent = "hideAdultContent" // 3.26–3.156: the Adult content switch (gone in 3.157, see pinLock)
     static let pinnedVideoHeight = "pinnedVideoHeight" // Mac: height of the pinned player's video (dragged)
     static let pinnedVideoScale = "pinnedVideoScale"   // iPhone/iPad: pinned player's width, as a share of the screen
     static let showForeignStreams = "showForeignStreams" // game screens: list foreign-language streams too
@@ -43,9 +43,12 @@ enum Prefs {
     static let vodGrouped = "vodGrouped"         // 3.35: Movies / TV Shows categories in folders (Group Categories); default on
     static let clutchAlert = "clutchAlert"       // 3.64: Clutch Alert banner while watching; default on
     static let clutchLeagues = "clutchLeagues"   // 3.95: comma-separated League ids watched by Clutch Alert; default nba,nfl
-    static let hideScores = "hideScores"         // 3.118: Settings › Hidden › Hide scores: no scores fetched-and-kept anywhere; default off
+    static let hideScores = "hideScores"         // 3.118: Settings › Hidden › Live scores switched off (3.156: the switch is the opposite of this): no scores fetched-and-kept anywhere; default off
     static let redGreenScores = "redGreenScores" // 3.124: live scores green/red (default) or white/grey
-    static let parentalPin = "parentalPin"       // 3.64: asked for when Adult content is turned on; "0000" until changed
+    static let parentalPin = "parentalPin"       // 3.64: what locked channels ask for; "0000" until changed
+    static let pinLock = "pinLock"               // 3.157: Settings › Hidden › Parental PIN switched on; default off
+    static let pinLocked = "pinLocked"           // 3.157: locked by hand, key → name (ChannelLock)
+    static let pinUnlocked = "pinUnlocked"       // 3.157: unlocked by hand (18+ names start out locked)
 
     /// 3.64: the parental PIN (0000 until changed).
     static var pin: String {
@@ -66,7 +69,6 @@ enum Prefs {
             refreshHours: 6,
             autoSwitch: false,
             matchFrameRate: true,
-            hideAdult: true,
             guideGrouped: true,
             multiview: true,
             multiviewSelect: "big",
@@ -79,10 +81,6 @@ enum Prefs {
         let d = UserDefaults.standard
         // 3.98: the 30s live score delay setting is gone; drop the saved choice.
         d.removeObject(forKey: "scoreDelay")
-        // 3.26: the Adult content switch starts from the old one (on unless someone had turned adult categories on).
-        if d.object(forKey: hideAdultContent) == nil {
-            d.set(d.bool(forKey: hideAdult), forKey: hideAdultContent)
-        }
         // 1.96: switching to the next stream when one stalls is off by default; turned off once for everyone.
         if !d.bool(forKey: "autoSwitchOff196") {
             d.set(false, forKey: autoSwitch)

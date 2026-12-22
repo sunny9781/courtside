@@ -69,8 +69,8 @@ fun PremiumPanel() {
                 Label("Premium is on. Thank you!", size = 14.sp, weight = FontWeight.SemiBold, maxLines = 2)
             } else {
                 Label("Premium adds:", size = 12.sp, weight = FontWeight.SemiBold, color = Theme.muted)
-                Label(Premium.Feature.values().joinToString(" · ") { it.title }, size = 12.sp, color = Theme.soft, maxLines = 4)
-                Label("Free always includes the guide, live scores, one login, channel playback, movies and series.",
+                Label(Premium.Feature.values().joinToString(" · ") { it.title }, size = 12.sp, color = Theme.soft, maxLines = 6)
+                Label("Free always includes the guide, today's games (without scores), one login, channel playback, movies and series.",
                     size = 11.sp, color = Theme.muted, maxLines = 3)
                 plans.forEachIndexed { i, plan ->
                     PanelButton(planTitle(plan), planDetail(plan), strong = i == 0, enabled = buyable,

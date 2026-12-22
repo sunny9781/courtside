@@ -101,3 +101,77 @@ struct ClutchBanner: View {
         #endif
     }
 }
+
+/// 3.156 (Sunny): what a Clutch Alert looks like, in Settings › Clutch Alert: a small screen with a game on and the
+/// banner in its corner. Made-up teams and a drawn court, no real logos. Only a picture: nothing in it can be picked.
+struct ClutchPreview: View {
+    @AppStorage(Prefs.hideScores) private var hideScores = false
+
+    #if os(tvOS)
+    private let k: CGFloat = 2
+    #else
+    private let k: CGFloat = 1
+    #endif
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6 * k) {
+            ZStack(alignment: .topTrailing) {
+                LinearGradient(colors: [Color(hex: 0x1B2A4A), Color(hex: 0x0E1526)], startPoint: .top, endPoint: .bottom)
+                Canvas { ctx, size in court(ctx, size) }
+                banner.padding(10 * k)
+            }
+            .aspectRatio(16 / 9, contentMode: .fit)
+            .clipShape(RoundedRectangle(cornerRadius: 12 * k))
+            .overlay(RoundedRectangle(cornerRadius: 12 * k).strokeBorder(Theme.border, lineWidth: k))
+            Text("What it looks like while you watch (example teams).")
+                .font(.system(size: k == 2 ? 23 : 12))
+                .foregroundStyle(Theme.muted)
+        }
+        .allowsHitTesting(false)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Example of a Clutch Alert banner in the corner of the screen")
+    }
+
+    private var banner: some View {
+        HStack(spacing: 8 * k) {
+            Image(systemName: "flame.fill").font(.system(size: 15 * k)).foregroundStyle(Theme.accent)
+            VStack(alignment: .leading, spacing: k) {
+                Text("CLUTCH ALERT").font(.system(size: 9 * k, weight: .bold)).foregroundStyle(Theme.accent)
+                Text(hideScores ? "OWLS at BEARS · Close game" : "OWLS 101 – 100 BEARS")
+                    .font(.system(size: 12 * k, weight: .bold)).foregroundStyle(Theme.text).lineLimit(1)
+                Text("4th · 0:42").font(.system(size: 10 * k)).foregroundStyle(Theme.soft)
+            }
+            Text("Watch").font(.system(size: 10 * k, weight: .bold)).foregroundStyle(Theme.onAccent)
+                .padding(.horizontal, 9 * k).padding(.vertical, 4 * k)
+                .background(Capsule().fill(Theme.accent))
+        }
+        .padding(.horizontal, 10 * k)
+        .padding(.vertical, 7 * k)
+        .background(RoundedRectangle(cornerRadius: 10 * k).fill(Color(hex: 0x241F3A).opacity(0.97)))
+        .overlay(RoundedRectangle(cornerRadius: 10 * k).strokeBorder(
+            LinearGradient(colors: [Theme.accent, Theme.accentPink], startPoint: .leading, endPoint: .trailing), lineWidth: 1.5 * k))
+        .fixedSize()
+    }
+
+    /// A basketball court seen from the stands, in faint lines.
+    private func court(_ ctx: GraphicsContext, _ size: CGSize) {
+        let w = size.width, h = size.height
+        let line = GraphicsContext.Shading.color(.white.opacity(0.22))
+        var floor = Path()
+        floor.move(to: CGPoint(x: w * 0.20, y: h * 0.48))
+        floor.addLine(to: CGPoint(x: w * 0.80, y: h * 0.48))
+        floor.addLine(to: CGPoint(x: w * 1.02, y: h * 1.02))
+        floor.addLine(to: CGPoint(x: -w * 0.02, y: h * 1.02))
+        floor.closeSubpath()
+        ctx.fill(floor, with: .color(Color(hex: 0xB9763F).opacity(0.38)))
+        ctx.stroke(floor, with: line, lineWidth: 1.5 * k)
+        var half = Path()
+        half.move(to: CGPoint(x: w * 0.5, y: h * 0.48))
+        half.addLine(to: CGPoint(x: w * 0.5, y: h))
+        ctx.stroke(half, with: line, lineWidth: 1.5 * k)
+        ctx.stroke(Path(ellipseIn: CGRect(x: w * 0.40, y: h * 0.65, width: w * 0.20, height: h * 0.18)), with: line, lineWidth: 1.5 * k)
+        // The ball.
+        let r = h * 0.028
+        ctx.fill(Path(ellipseIn: CGRect(x: w * 0.56 - r, y: h * 0.58 - r, width: r * 2, height: r * 2)), with: .color(Color(hex: 0xE8853A)))
+    }
+}
