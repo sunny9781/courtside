@@ -124,9 +124,9 @@ struct IOSSettingsView: View {
                     if UserDefaults.standard.bool(forKey: CastManager.disabledKey) {
                         Button("Turn Chromecast back on") {
                             CastManager.enableAgain()
-                            castNote = "Chromecast comes back the next time Courtside opens."
+                            castNote = "Chromecast comes back the next time TipoffTV opens."
                         }
-                        Text(castNote ?? "Chromecast was turned off because it made Courtside close while starting.")
+                        Text(castNote ?? "Chromecast was turned off because it made TipoffTV close while starting.")
                             .font(.footnote)
                             .foregroundStyle(Theme.muted)
                     }
@@ -276,7 +276,7 @@ struct IOSSettingsView: View {
                         Task { await model.refresh(force: true) }
                     }
                     .disabled(model.downloadingChannels)
-                    LabeledContent("Version", value: version)
+                    LabeledContent("TipoffTV (unlocked)", value: version)
                 } header: {
                     Text("Updates")
                 } footer: {
@@ -349,7 +349,7 @@ struct IOSSettingsView: View {
             .arenaForm()
             .safeAreaInset(edge: .bottom, spacing: 0) { sectionBar }
             .toolbar(.hidden, for: .navigationBar)
-            .confirmationDialog("Sign out of Courtside?", isPresented: $confirmSignOut, titleVisibility: .visible) {
+            .confirmationDialog("Sign out of TipoffTV?", isPresented: $confirmSignOut, titleVisibility: .visible) {
                 Button("Sign out", role: .destructive) { model.signOut() }
             } message: {
                 if model.accounts.count > 1 { Text("This login is removed and your next saved account switches on.") }
@@ -524,11 +524,12 @@ struct IOSLoginView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 22) {
-                Image(systemName: "basketball.fill")
-                    .font(.system(size: 56))
-                    .foregroundStyle(Theme.accent)
+                Image("BrandMark")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(height: 60)
                     .padding(.top, 60)
-                Text("Courtside").font(.largeTitle.bold()).foregroundStyle(Theme.text)
+                Text("Tipoff\(Text("TV").foregroundStyle(Theme.accent))").font(.largeTitle.bold()).foregroundStyle(Theme.text)
                 Text(intro)
                     .font(.subheadline)
                     .foregroundStyle(Theme.muted)

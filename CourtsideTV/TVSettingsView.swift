@@ -98,7 +98,7 @@ struct TVSettingsView: View {
             .focusSection()
         }
         .padding(.trailing, 80)   // 3.124 (Sunny): the panels used to run to the screen's right edge
-        .confirmationDialog("Sign out of Courtside?", isPresented: $confirmSignOut) {
+        .confirmationDialog("Sign out of TipoffTV?", isPresented: $confirmSignOut) {
             Button("Sign out", role: .destructive) { model.signOut() }
             Button("Cancel", role: .cancel) {}
         }
@@ -357,8 +357,8 @@ struct TVSettingsView: View {
             }
         case .changelog:
             settingsPanel("Version") {
-                info("Current version", version)
-                Text("To update, double-click \"Update Apple TV and iPhone\" in the Courtside shortcuts folder on your Mac (at least weekly).")
+                info("Current version", "\(version) · TipoffTV (unlocked)")
+                Text("To update, double-click \"Update Apple TV and iPhone\" in the shortcuts folder on your Mac (at least weekly).")
                     .font(.system(size: 23))
                     .foregroundStyle(Theme.muted)
                     .padding(.horizontal, 22)

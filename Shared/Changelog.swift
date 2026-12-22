@@ -75,6 +75,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.160", date: "2026-12-22", time: "14:25", title: "Courtside is now TipoffTV on Apple devices", changes: [
+            Change(text: "New name and icon: Courtside on Apple TV, iPhone, iPad and Mac is now TipoffTV. Everything stays unlocked, and your logins and settings carry over. On a Mac the file in Applications is still called Courtside.app.", apps: [.mac, .tv, .ios]),
+        ]),
         Release(version: "3.159", date: "2026-12-22", time: "15:00", title: "Pause and rewind live TV", changes: [
             Change(text: "Pause a live channel and carry on where you left off, up to 5 minutes. Press Play/Pause on the remote, or choose Pause in the strip at the bottom. While paused or behind, Left and Right move 10 seconds, and Back to live catches up.", apps: [.android]),
             Change(text: "Careful with storage: Fire Sticks and other small devices, and phones, save video only while you're paused or behind. Bigger TV devices keep the last 5 minutes so you can rewind too. It always leaves space free, turns itself off when space is low, and deletes what it saved when you change channel or leave. Settings › Playback explains it and lets you choose.", apps: [.android]),

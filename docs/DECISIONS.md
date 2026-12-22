@@ -64,6 +64,8 @@ Details and code pointers are in `NOTES.md`.
   Android 7.1 (3.135 used `java.time`, so Courtside closed at launch there until 3.149), so the Android build now runs
   lint's `NewApi` rule and stops on them. It doesn't check what's inside libraries or other on-device behaviour. Play services
   features such as Chromecast must stay optional. Fire OS 5 and older are below `minSdk 25` and not supported.
+- **Apple apps are called TipoffTV** (3.160, Sunny 2026-12-22): same name and artwork as the Play build, fully unlocked,
+  marked "TipoffTV (unlocked)" in Settings. "Courtside" remains the Android sideload app and the internal names.
 
 ## Premium (TipoffTV paywall, Sunny 2026-12-17)
 

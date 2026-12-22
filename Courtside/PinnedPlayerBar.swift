@@ -395,7 +395,7 @@ struct PopOutPlayer: View {
         .frame(minWidth: 480, minHeight: 270)
         .aspectRatio(16 / 9, contentMode: .fit)
         .background(Color.black)
-        .navigationTitle(model.pinned.map { model.playerTitle($0) } ?? "Courtside")
+        .navigationTitle(model.pinned.map { model.playerTitle($0) } ?? "TipoffTV")
         .onAppear { model.poppedOut = true }
         .onDisappear {
             // Give the window a moment to let go of the video before the pinned player takes it back.
