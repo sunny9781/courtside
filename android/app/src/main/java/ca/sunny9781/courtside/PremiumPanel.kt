@@ -70,8 +70,7 @@ fun PremiumPanel() {
                 if (Device.tv) Label("To manage or cancel a subscription, use your phone or computer: $MANAGE_ELSEWHERE Lifetime never renews, so there's nothing to cancel.",
                     size = 12.sp, color = Theme.soft, maxLines = 5)
             } else {
-                Label("Premium adds:", size = 12.sp, weight = FontWeight.SemiBold, color = Theme.muted)
-                Label(Premium.Feature.values().joinToString(" · ") { it.title }, size = 12.sp, color = Theme.soft, maxLines = 6)
+                Label("Premium adds: " + Premium.Feature.values().joinToString(" · ") { it.title }, size = 12.sp, color = Theme.soft, maxLines = 6)
                 plans.forEachIndexed { i, plan ->
                     PanelButton(planTitle(plan), planDetail(plan), strong = i == 0, enabled = buyable,
                         modifier = if (i == 0) Modifier.focusRequester(first) else Modifier) {
@@ -81,7 +80,7 @@ fun PremiumPanel() {
                 Label(terms(plans), size = 10.sp, color = Theme.muted, maxLines = 10)
             }
             Billing.message?.let { Label(it, size = 12.sp, color = Theme.losing, maxLines = 3) }
-            if (!Billing.available || Billing.plans.isEmpty()) Label(
+            if (!owned && (!Billing.available || Billing.plans.isEmpty())) Label(
                 if (!Billing.available) "Purchases are made in the Google Play version, TipoffTV."
                 else if (Billing.message == null) "Loading prices from Google Play…"
                 else "Prices above are in US dollars. Google Play shows yours once it can be reached.", size = 11.sp, color = Theme.muted, maxLines = 2)
@@ -121,7 +120,7 @@ private const val MANAGE_ELSEWHERE = "open the Play Store app, tap your profile 
 private fun terms(plans: List<Premium.Plan>): String =
     "Monthly and yearly are subscriptions charged to your Google Play account. They renew automatically at the price " +
         "shown until you cancel. " +
-        (if (Device.tv) "Cancel any time on your phone or computer: $MANAGE_ELSEWHERE" else
+        (if (Device.tv) "Cancel any time in the Play Store on your phone, or at play.google.com/store/account/subscriptions." else
             "Cancel any time in Google Play › Payments & subscriptions › Subscriptions (or with Manage or cancel below).") +
         " Premium stays on until the end of the period you paid for." +
         (if (plans.any { it.trial != null }) " After a free trial ends, the plan's price is charged unless you cancel before then." else "") +

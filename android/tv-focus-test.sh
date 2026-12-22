@@ -212,11 +212,14 @@ key BACK 1
 #    switches one off and on again. The Premium panel says how to manage it from a phone or computer (no button on TVs).
 none() { if saved "$2" | grep -q '>[A-Za-z]'; then echo "FAIL $1: $(saved "$2")" | tee -a "$OUT/result.txt"; FAILS=$((FAILS+1)); else echo "PASS $1: nothing saved" | tee -a "$OUT/result.txt"; fi; }
 some() { if saved "$2" | grep -q '>[A-Za-z]'; then echo "PASS $1: $(saved "$2")" | tee -a "$OUT/result.txt"; else echo "FAIL $1: nothing saved" | tee -a "$OUT/result.txt"; FAILS=$((FAILS+1)); fi; }
-hold_sport() { free -S -W --es shot home "$@"; sleep 14; for i in 1 2 3; do key DPAD_LEFT 1; done; key DPAD_RIGHT 1; key DPAD_DOWN 2; adb shell input keyevent --longpress DPAD_CENTER; sleep 1.5; }
+hold_sport() { free -S -W --es shot home "$@"; sleep 14; for i in 1 2 3; do key DPAD_LEFT 1; done; key DPAD_RIGHT 1; key DPAD_LEFT 1; key DPAD_DOWN 2; adb shell input keyevent --longpress DPAD_CENTER; sleep 1.5; }   # Right lands on the games, Left on the sports
 hold_sport --ez free true; shot 19-free-sport-hold
 key DPAD_CENTER 2; shot 19-free-sport-favourite-panel; none free-sport-favourite favoriteSports
 hold_sport --ez free true; key DPAD_DOWN 0.8; key DPAD_CENTER 2; shot 19-free-sport-hide-panel; none free-sport-hide hiddenSports
 hold_sport --ez free false; key DPAD_CENTER 2; some premium-sport-favourite favoriteSports
+hold_sport --ez free false; shot 19-premium-sport-hold; key DPAD_DOWN 0.8; key DPAD_CENTER 2; shot 19-premium-sport-hidden; some premium-sport-hide hiddenSports
+free -S -W --es shot settings --es section SPORTS --ez free true; sleep 9; key DPAD_RIGHT 1.5; key DPAD_RIGHT 1.5; for i in 1 2 3; do key DPAD_DOWN 0.8; done; shot 19-free-sports-settings-hidden
+key DPAD_CENTER 2; none free-sport-show-again hiddenSports; key BACK 1
 free -S -W --es shot settings --es section SPORTS; sleep 9; key DPAD_RIGHT 1.5; key DPAD_RIGHT 1.5; shot 20-sports-settings-top
 for i in 1 2 3 4; do key DPAD_DOWN 0.8; done; key DPAD_CENTER 1.5; shot 20-sports-settings-one-off; some sport-off hiddenSports
 key DPAD_CENTER 1.5; shot 20-sports-settings-on-again; none sport-on-again hiddenSports
