@@ -45,14 +45,24 @@ private enum class Section(val title: String, val icon: ImageVector) {
     SCORES("Score sources", Icons.Filled.NetworkCheck),
     /** 3.84: Account moved after Tips; holds saved accounts and Channels & Guide refresh. */
     ACCOUNT("Account", Icons.Filled.AccountCircle),
-    CHANGELOG("Changelog", Icons.Filled.AutoAwesome)
+    /** 3.155 (Sunny): Premium and About on their own (they were panels at the bottom of Account). TipoffTV only. */
+    PREMIUM("Premium", Icons.Filled.WorkspacePremium),
+    ABOUT("About", Icons.Filled.Info),
+    CHANGELOG("Changelog", Icons.Filled.AutoAwesome);
+
+    val shown: Boolean get() = when (this) {
+        CHANGELOG, SCORES -> !BuildConfig.PLAY
+        PREMIUM -> Premium.enforcing
+        ABOUT -> BuildConfig.PLAY
+        else -> true
+    }
 }
 
 /** Settings, like the Apple TV app: sections down the left (moving onto one shows it), the section on the right. */
 @Composable
 fun SettingsScreen(model: AppModel) {
     // Kept in the model: coming back from another tab lands on the section you were in.
-    val section = Section.entries.firstOrNull { it.name == model.settingsSection } ?: Section.PLAYBACK
+    val section = Section.entries.firstOrNull { it.name == model.settingsSection && it.shown } ?: Section.PLAYBACK
     val side = remember { FocusTargets() }
     val settle = rememberSettle()
     // Back from a setting: its section on the left.
@@ -65,7 +75,7 @@ fun SettingsScreen(model: AppModel) {
             .leftPanel(model).onFocusChanged { model.sideFocused = it.hasFocus }
             .flushOn(settle, androidx.compose.ui.focus.FocusDirection.Right).enterAt { side[section] },
             verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            for (item in Section.entries.filter { !BuildConfig.PLAY || (it != Section.CHANGELOG && it != Section.SCORES) }) {
+            for (item in Section.entries.filter { it.shown }) {
                 TvButton(onClick = { settle.now { model.settingsSection = item.name } }, selected = section == item,
                     onFocus = { if (model.settingsSection != item.name) settle.later { model.settingsSection = item.name } else settle.cancel() },
                     modifier = Modifier.fillMaxWidth().tracked(side, item)) { focused ->
@@ -97,6 +107,8 @@ fun SettingsScreen(model: AppModel) {
                     Section.TIPS -> TipsSection()
                     Section.SCORES -> ScoreSourcesSection()
                     Section.ACCOUNT -> Account(model)
+                    Section.PREMIUM -> PremiumSection()
+                    Section.ABOUT -> AboutSection()
                     Section.CHANGELOG -> Unit
                 }
             }
@@ -156,26 +168,34 @@ private fun Account(model: AppModel) {
         }
     }
     Action("Add account", "Save another Xtream Codes login, M3U playlist or Stalker portal. Only one account is on at a time.", lock = Premium.Feature.ACCOUNTS) { model.addingAccount = true }
-    // 3.110: Premium status, plans, restore and manage (TipoffTV, only while the locks are on).
-    if (Premium.enforcing) SettingsPanel("Premium") {
-        Action("${BuildConfig.APP_NAME} Premium", if (Premium.owned) "On. Manage or cancel it in Google Play." else
-            "Game feeds, multiview, several logins, folders, Clutch Alert and more.", value = if (Premium.active) "On" else "Off") { Premium.open() }
-        // Every Premium feature, each with its lock and reason (some, like feed indicators, have no switch elsewhere).
-        if (!Premium.active) for (f in Premium.Feature.values()) Action(f.title, null, lock = f) {}
-    }
     SettingsPanel("Channels & Guide") {
         Action("Refresh now", (model.updatedAt?.let { "Last downloaded ${DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(it))}. " } ?: "") +
             "Channels update automatically every 6 hours, and the TV guide updates as needed. Scores update every minute.",
             value = if (model.refreshWaiting) "After this stream" else if (model.loading || model.guideLoading) "Refreshing…" else null) { model.refresh(force = true) }
     }
-    if (BuildConfig.PLAY) {
-        SettingsPanel("About") {
-            Info("Version", "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
-            Info("Privacy policy", PlayInfo.PRIVACY)
-            Info("Support", PlayInfo.SUPPORT)
-            Label("TipoffTV is a media player only. It doesn't provide, host or sell any channels or content: it plays the source you sign in with, from a provider you already have.", size = 11.sp, color = Theme.muted, maxLines = 4,
-                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))
-        }
+}
+
+/** 3.110: Premium status, plans, restore and manage (TipoffTV, only while the locks are on). 3.155: its own tab. */
+@Composable
+private fun PremiumSection() {
+    SettingsPanel("Premium", isTop = true) {
+        Action("${BuildConfig.APP_NAME} Premium", if (Premium.owned) "On. Manage or cancel it in Google Play." else
+            "Live scores, game feeds, multiview, several logins, folders, Clutch Alert and more.", value = if (Premium.active) "On" else "Off") { Premium.open() }
+    }
+    // Every Premium feature, each with its lock and reason (some, like feed indicators, have no switch elsewhere).
+    if (!Premium.active) SettingsPanel("What Premium adds") {
+        for (f in Premium.Feature.values()) Action(f.title, null, lock = f) {}
+    }
+}
+
+@Composable
+private fun AboutSection() {
+    SettingsPanel("About", isTop = true) {
+        Info("Version", "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
+        Info("Privacy policy", PlayInfo.PRIVACY)
+        Info("Support", PlayInfo.SUPPORT)
+        Label("TipoffTV is a media player only. It doesn't provide, host or sell any channels or content: it plays the source you sign in with, from a provider you already have.", size = 11.sp, color = Theme.muted, maxLines = 4,
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))
     }
 }
 
@@ -278,6 +298,7 @@ private fun ClutchSection(model: AppModel) {
     SettingsPanel("Clutch Alert", isTop = true) {
         Toggle("Clutch Alert", "While you watch, a small banner appears when another game in a selected league is close near the end. Press OK in full screen to switch to it.",
             s.clutchAlert, lock = Premium.Feature.CLUTCH) { s.clutchAlert = it }
+        ClutchPreview(scores = !s.scoresTurnedOff, modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp).width(400.dp))
     }
     if (s.clutchAlert) {
         for (sport in Clutch.supportedSports) {
@@ -460,10 +481,10 @@ private fun Hidden(model: AppModel) {
             pinStep = PinStep.CHECK_OLD
         }
         // 3.60: moved here from General (Sunny).
-        Toggle("Hide SD streams", "Most providers have HD versions of the same channels.", s.hideSD) { s.hideSD = it }
-        // 3.118 (Sunny).
-        Toggle("Hide scores", "No scores anywhere, for watching later without spoilers. They aren't kept or saved: the app drops them as soon as the game list arrives, and stops checking live scores every minute. Clutch Alert still tells you a game is close, without the score.",
-            s.hideScores) { model.setHideScores(it) }
+        Toggle("Hide SD streams", "Most providers have HD versions of the same channels.", s.hideSD, lock = Premium.Feature.SD) { s.hideSD = it }
+        // 3.118 (Sunny); 3.155: "Hide scores" turned round, and Premium.
+        Toggle("Live scores", "On: every game shows its score, updated each minute. Off: no scores anywhere, for watching later without spoilers. They aren't kept or saved: the app drops them as soon as the game list arrives. Clutch Alert still tells you a game is close, without the score.",
+            !s.hideScores, lock = Premium.Feature.SCORES) { model.setHideScores(!it) }
         // 3.124 (Sunny).
         Toggle("Red and green scores", "On: the leading team's score is green and the trailing team's red. Off: the leader is white and the other team grey, easier for colour-blind eyes. A finished game's winner stays gold either way.", s.redGreenScores) { s.redGreenScores = it; Theme.redGreenScores = it }
     }

@@ -29,6 +29,9 @@ class MainActivity : ComponentActivity() {
             getSharedPreferences("courtside", MODE_PRIVATE).edit().putBoolean("demoMany", true).commit()
             Demo.many = true
         }
+        // `--ez free true`: the demo login shows the Premium locks. `--es section HIDDEN`: that Settings tab.
+        Premium.debugFree = intent.getBooleanExtra("free", false)
+        intent.getStringExtra("section")?.let { model.settingsSection = it }
         lifecycleScope.launch {
             if (!model.isDemo) model.signIn(Demo.creds)
             when (screen) {

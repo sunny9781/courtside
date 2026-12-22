@@ -107,7 +107,8 @@ private fun holdPrompt(model: AppModel, cat: VodCategory, open: (HoldPrompt) -> 
             vod.toggleFavourite(cat)
         },
         HoldOption("Move to folder…", Icons.Filled.DriveFileMove) { open(movePrompt(model, cat)) },
-        HoldOption("Hide", Icons.Filled.VisibilityOff) {
+        HoldOption("Hide", if (Premium.locked(Premium.Feature.HIDE)) Icons.Filled.Lock else Icons.Filled.VisibilityOff) {
+            if (Premium.gate(Premium.Feature.HIDE)) return@HoldOption
             vod.setHidden(listOf(cat), true)
             model.notice = "${cat.label} is hidden. Settings › Hidden brings it back."
         }))
@@ -141,7 +142,8 @@ private fun holdPrompt(model: AppModel, folder: VodGrouping.Row.Folder): HoldPro
     val vod = model.vod
     val n = folder.cats.size
     return HoldPrompt(folder.name, listOf(
-        HoldOption("Hide all $n categories", Icons.Filled.VisibilityOff) {
+        HoldOption("Hide all $n categories", if (Premium.locked(Premium.Feature.HIDE)) Icons.Filled.Lock else Icons.Filled.VisibilityOff) {
+            if (Premium.gate(Premium.Feature.HIDE)) return@HoldOption
             vod.setHidden(folder.cats, true)
             model.notice = "${folder.name} is hidden. Settings › Hidden brings its categories back."
         }))

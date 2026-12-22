@@ -44,4 +44,18 @@ shot 1-home home 45
 shot 2-game game 25
 shot 3-epg epg-sports 20
 shot 4-settings settings 12
+
+# For checking by eye, not for the store: every Settings tab, then what someone without Premium sees (the locks).
+mkdir -p "$OUT/check"
+more() {   # more <name> <screen> <wait> [am start extras]
+  local name="$1" screen="$2" wait="$3"; shift 3
+  adb shell am start -S -W -n "$APP/$ACTIVITY" --es shot "$screen" "$@" >/dev/null
+  sleep "$wait"
+  adb exec-out screencap -p > "$OUT/check/$name.png"
+}
+for s in PLAYBACK CLUTCH HIDDEN ACCOUNT PREMIUM ABOUT; do
+  more "premium-$s" settings 9 --es section "$s"
+  more "free-$s" settings 9 --ez free true --es section "$s"
+done
+more free-home home 15 --ez free true
 ls -l "$OUT"

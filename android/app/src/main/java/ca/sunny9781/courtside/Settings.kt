@@ -60,11 +60,17 @@ class Settings(context: Context) {
     var clutchAlert: Boolean
         get() = clutchAlertSaved && !Premium.locked(Premium.Feature.CLUTCH)
         set(value) { if (value && Premium.gate(Premium.Feature.CLUTCH)) return; clutchAlertSaved = value }
+    private var hideScoresSaved by Flag("hideScores", false)
     /**
-     * 3.118 (Sunny): Hide scores. On = no scores anywhere; they're dropped as soon as a game list is downloaded and
-     * never kept or saved (AppModel.setHideScores, ScoreGate). Free, not Premium.
+     * Settings › Hidden › Live scores (3.155, Sunny; it was "Hide scores", 3.118), kept as its opposite so a choice
+     * made before carries over. True = no scores anywhere; they're dropped as soon as a game list is downloaded and
+     * never kept or saved (AppModel.applyScores, ScoreGate). Premium (SCORES): locked = no scores, the saved choice stays.
      */
-    var hideScores by Flag("hideScores", false)
+    var hideScores: Boolean
+        get() = hideScoresSaved || Premium.locked(Premium.Feature.SCORES)
+        set(value) { if (!value && Premium.gate(Premium.Feature.SCORES)) return; hideScoresSaved = value }
+    /** Scores switched off by the person, whatever the lock says (the Clutch Alert picture). */
+    val scoresTurnedOff: Boolean get() = hideScoresSaved
     /** 3.124 (Sunny): live scores green (leader) and red (trailing); off = white and grey. Default on. */
     var redGreenScores by Flag("redGreenScores", true)
     var clutchLeagues by Words("clutchLeagues", "nba,nfl")
@@ -148,7 +154,11 @@ class Settings(context: Context) {
     var hideAdultContent: Boolean
         get() = hideAdultSaved || Premium.locked(Premium.Feature.ADULT)
         set(value) { if (!value && Premium.gate(Premium.Feature.ADULT)) return; hideAdultSaved = value }
-    var hideSD by Flag("hideSD", true)
+    private var hideSDSaved by Flag("hideSD", true)
+    /** 3.155: Premium (SD). Locked = reads Off (SD streams listed) and turning it on opens the panel; the saved choice stays. */
+    var hideSD: Boolean
+        get() = hideSDSaved && !Premium.locked(Premium.Feature.SD)
+        set(value) { if (value && Premium.gate(Premium.Feature.SD)) return; hideSDSaved = value }
     var showForeign by Flag("showForeign", false)
     /** Before 3.26: adult categories put in Settings › Hidden automatically; 3.26 takes them out of there once. */
     var adultHandled by Words("adultHandled")

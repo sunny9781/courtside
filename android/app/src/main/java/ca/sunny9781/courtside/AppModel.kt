@@ -56,7 +56,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         private set
     /** Signed in with the built-in demo login (Demo.kt). */
     val isDemo: Boolean get() = credentials?.let(Demo::on) == true
-    init { Demo.active = isDemo; M3U.init(app) }
+    init { demoChanged(); M3U.init(app) }
+    /** The demo login counts as Premium, so whether scores are kept (Live scores) can change with it. */
+    private fun demoChanged() { Demo.active = isDemo; ScoreGate.hidden = settings.hideScores }
     /** Movies & Shows (3.1): the provider's films and series, and the movie player's state. */
     val vod = VodStore(app, viewModelScope, settings).also { v ->
         // A film uses the connection: the live stream (and multiview) stop first.
@@ -99,6 +101,10 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     init {
         // Movies & Shows follows the account that's on (switching, signing in or out).
         viewModelScope.launch { androidx.compose.runtime.snapshotFlow { credentials }.collect { vod.setAccount(it) } }
+        // 3.155: Live scores is Premium. Buying it brings the scores in straight away; losing it drops them.
+        viewModelScope.launch {
+            androidx.compose.runtime.snapshotFlow { settings.hideScores }.collect { if (it != ScoreGate.hidden) applyScores() }
+        }
     }
     var account by mutableStateOf<AccountInfo?>(null)
         private set
@@ -429,12 +435,15 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     // Hidden categories, groups and channels (Settings › Hidden turns them back on).
     val hiddenChannelIds: List<Int> get() = settings.hiddenChannels.split(",").mapNotNull { it.toIntOrNull() }
     val hiddenCategoryIds: List<String> get() = settings.hiddenCategories.split("\n").filter { it.isNotEmpty() }
+    /** 3.155 (Sunny): hiding is Premium; showing something again never is, and what's hidden stays hidden without it. */
     fun setChannelHidden(id: Int, hidden: Boolean) {
+        if (hidden && Premium.gate(Premium.Feature.HIDE)) return
         val list = hiddenChannelIds - id
         settings.hiddenChannels = (if (hidden) list + id else list).joinToString(",")
         filtersChanged()
     }
     fun setCategoryHidden(id: String, hidden: Boolean) {
+        if (hidden && Premium.gate(Premium.Feature.HIDE)) return
         val list = hiddenCategoryIds - id
         settings.hiddenCategories = (if (hidden) list + id else list).joinToString("\n")
         filtersChanged()
@@ -778,7 +787,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         val guideChanged = same && creds.isM3U && creds.guide != old?.guide
         if (!same) clearAccountData()
         credentials = creds
-        Demo.active = isDemo
+        demoChanged()
         account = info
         Prefs.saveCredentials(context, creds)
         keepAccount(creds, replacing = old)
@@ -793,7 +802,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         val info = XtreamClient(creds).login()
         account = info
         credentials = creds
-        Demo.active = isDemo
+        demoChanged()
         Prefs.saveCredentials(context, creds)
         keepAccount(creds)
         refresh()
@@ -826,7 +835,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         if (creds.sameAccount(credentials)) return
         clearAccountData()
         credentials = creds
-        Demo.active = isDemo
+        demoChanged()
         Prefs.saveCredentials(context, creds)
         val downloads = listOfNotNull(refreshJob, guideJob)
         viewModelScope.launch {
@@ -1328,14 +1337,20 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     /** Settings › Adult content: live lists and Movies & Shows both follow it. */
     /**
-     * 3.118 Hide scores (Sunny): on = scores are dropped as soon as a game list arrives (ScoreGate), the ones already
+     * 3.118 Hide scores (Sunny; since 3.155 the Live scores switch, turned round): on = scores are dropped as soon as a game list arrives (ScoreGate), the ones already
      * in memory and on disk are wiped now, and the minute-by-minute live score checks stop (the list is refreshed
      * every 5 minutes, only for live/finished). Off = scores come back with the next download, straight away.
      */
     fun setHideScores(on: Boolean) {
-        settings.hideScores = on
-        ScoreGate.hidden = on
-        if (on) {
+        settings.hideScores = on   // (turning scores on without Premium opens the panel and changes nothing)
+        applyScores()
+    }
+
+    private fun applyScores() {
+        val off = settings.hideScores
+        if (off == ScoreGate.hidden) return
+        ScoreGate.hidden = off
+        if (off) {
             Espn.recent.clear(); Espn.later.clear()
             allGames = ScoreGate.clean(allGames)
             updateGames(ScoreGate.clean(games))
@@ -1345,7 +1360,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         } else {
             Espn.recent.clear(); Espn.later.clear()
             dayGames = emptyMap()
-            if (!isDemo) viewModelScope.launch { lastScores = System.currentTimeMillis(); runCatching { loadScores() } }
+            if (!isDemo && credentials != null) viewModelScope.launch { lastScores = System.currentTimeMillis(); runCatching { loadScores() } }
         }
     }
 

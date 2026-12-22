@@ -26,21 +26,33 @@ import java.text.DateFormat
 import java.util.Date
 
 private enum class PhoneSection(val title: String, val icon: ImageVector) {
-    ACCOUNT("Account", Icons.Filled.AccountCircle), PLAYBACK("Playback", Icons.Filled.Slideshow),
+    ACCOUNT("Account", Icons.Filled.AccountCircle),
+    /** 3.155 (Sunny): Premium and About on their own (Premium was under Account, About under General). TipoffTV only. */
+    PREMIUM("Premium", Icons.Filled.WorkspacePremium), PLAYBACK("Playback", Icons.Filled.Slideshow),
     CLUTCH("Clutch Alert", Icons.Filled.Whatshot),
     GENERAL("General", Icons.Filled.Tune), MOVIES("Movies & Shows", Icons.Filled.Movie), HIDDEN("Hidden", Icons.Filled.VisibilityOff),
-    TIPS("Tips", Icons.Filled.Lightbulb), SCORES("Score sources", Icons.Filled.NetworkCheck), CHANGELOG("Changelog", Icons.Filled.AutoAwesome)
+    TIPS("Tips", Icons.Filled.Lightbulb), SCORES("Score sources", Icons.Filled.NetworkCheck), CHANGELOG("Changelog", Icons.Filled.AutoAwesome),
+    ABOUT("About", Icons.Filled.Info);
+
+    val shown: Boolean get() = when (this) {
+        CHANGELOG, SCORES -> !BuildConfig.PLAY
+        PREMIUM -> Premium.enforcing
+        ABOUT -> BuildConfig.PLAY
+        else -> true
+    }
 }
 
 /** Settings: the same sections as the TVs, switched with chips along the bottom so nothing needs long scrolling. */
 @Composable
 fun PhoneSettings(model: AppModel) {
-    var section by remember { mutableStateOf(PhoneSection.entries.firstOrNull { it.name == model.settingsSection } ?: PhoneSection.ACCOUNT) }
+    var section by remember { mutableStateOf(PhoneSection.entries.firstOrNull { it.name == model.settingsSection && it.shown } ?: PhoneSection.ACCOUNT) }
     Column(Modifier.fillMaxSize()) {
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
             when (section) {
                 PhoneSection.ACCOUNT -> AccountSection(model)
+                PhoneSection.PREMIUM -> PremiumSection()
+                PhoneSection.ABOUT -> AboutSection()
                 PhoneSection.PLAYBACK -> PlaybackSettings(model)
                 PhoneSection.CLUTCH -> ClutchSettings(model)
                 PhoneSection.GENERAL -> GeneralSection(model)
@@ -53,7 +65,7 @@ fun PhoneSettings(model: AppModel) {
         }
         Column(Modifier.fillMaxWidth().background(Theme.sidebar.copy(alpha = 0.96f)).padding(vertical = 8.dp)) {
             TrailingRow {
-                for (item in PhoneSection.entries.reversed().filter { (!BuildConfig.PLAY || (it != PhoneSection.CHANGELOG && it != PhoneSection.SCORES)) && (it != PhoneSection.MOVIES || model.vod.available) }) {
+                for (item in PhoneSection.entries.reversed().filter { it.shown && (it != PhoneSection.MOVIES || model.vod.available) }) {
                     TouchChip(section == item, onClick = { section = item; model.settingsSection = item.name }) { color ->
                         Icon(item.icon, item.title, tint = color, modifier = Modifier.size(20.dp))
                         if (section == item) Label(item.title, size = 14.sp, weight = FontWeight.SemiBold, color = color)
@@ -193,13 +205,6 @@ private fun AccountSection(model: AppModel) {
         if (Premium.locked(Premium.Feature.ACCOUNTS)) PremiumLine("Add account", Premium.Feature.ACCOUNTS, Theme.accent)
         else Line("Add account", color = Theme.accent, onClick = { model.addingAccount = true })
     }
-    // 3.110: Premium status, plans, restore and manage (TipoffTV, only while the locks are on).
-    if (Premium.enforcing) Group("Premium", footer = if (Premium.owned) "Manage or cancel it in Google Play." else
-        "Game feeds, multiview, several logins, folders, Clutch Alert and more.") {
-        Line("${BuildConfig.APP_NAME} Premium", if (Premium.active) "On" else "Off", color = Theme.accent, onClick = { Premium.open() })
-        // Every Premium feature, each with its lock and reason (some, like feed indicators, have no switch elsewhere).
-        if (!Premium.active) for (f in Premium.Feature.values()) { Divider(); PremiumLine(f.title, f) }
-    }
     removing?.let { acct -> androidx.compose.material3.AlertDialog(
         onDismissRequest = { removing = null },
         containerColor = Theme.card,
@@ -230,6 +235,31 @@ private fun AccountSection(model: AppModel) {
                 Label("Cancel", size = 15.sp, color = Theme.soft)
             }
         })
+}
+
+/** 3.110: Premium status, plans, restore and manage (TipoffTV, only while the locks are on). 3.155: its own tab. */
+@Composable
+private fun PremiumSection() {
+    Group("Premium", footer = if (Premium.owned) "Manage or cancel it in Google Play." else
+        "Live scores, game feeds, multiview, several logins, folders, Clutch Alert and more.") {
+        Line("${BuildConfig.APP_NAME} Premium", if (Premium.active) "On" else "Off", color = Theme.accent, onClick = { Premium.open() })
+    }
+    // Every Premium feature, each with its lock and reason (some, like feed indicators, have no switch elsewhere).
+    if (!Premium.active) Group("What Premium adds") {
+        Premium.Feature.values().forEachIndexed { i, f -> if (i > 0) Divider(); PremiumLine(f.title, f) }
+    }
+}
+
+@Composable
+private fun AboutSection() {
+    val context = LocalContext.current
+    Group("About", footer = "TipoffTV is a media player only. It doesn't provide, host or sell any channels or content: it plays the source you sign in with, from a provider you already have.") {
+        Line("Version", "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
+        Divider()
+        Line("Privacy policy", color = Theme.accent, onClick = { PlayInfo.open(context, "https://${PlayInfo.PRIVACY}") })
+        Divider()
+        Line("Support", PlayInfo.SUPPORT, color = Theme.accent, onClick = { PlayInfo.open(context, "mailto:${PlayInfo.SUPPORT}") })
+    }
 }
 
 @Composable
@@ -274,6 +304,7 @@ private fun ClutchSettings(model: AppModel) {
     val selected = Clutch.selectedLeagues(s.clutchLeagues)
     Group("Clutch Alert", footer = "A banner while you watch when another game in a selected league is close near the end. Tap Watch to switch.") {
         Toggle("Clutch Alert", s.clutchAlert, lock = Premium.Feature.CLUTCH) { s.clutchAlert = it }
+        ClutchPreview(scores = !s.scoresTurnedOff, modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp).widthIn(max = 460.dp).fillMaxWidth())
     }
     if (s.clutchAlert) {
         for (sport in Clutch.supportedSports) {
@@ -325,15 +356,11 @@ private fun GeneralSection(model: AppModel) {
             else -> Line(if (Updater.checking) "Checking…" else "Check for updates", detail = Updater.status ?: Updater.message ?: "Courtside checks by itself every time it opens.",
                 color = Theme.accent, onClick = { scope.launch { Updater.check(context, userInitiated = true) } })
         }
-        Divider()
-        Line("Version", "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
-    }
-    if (BuildConfig.PLAY) Group("About", footer = "TipoffTV is a media player only. It doesn't provide, host or sell any channels or content: it plays the source you sign in with, from a provider you already have.") {
-        Line(BuildConfig.APP_NAME, "${BuildConfig.VERSION_NAME}")
-        Divider()
-        Line("Privacy policy", color = Theme.accent, onClick = { PlayInfo.open(context, "https://${PlayInfo.PRIVACY}") })
-        Divider()
-        Line("Support", PlayInfo.SUPPORT, color = Theme.accent, onClick = { PlayInfo.open(context, "mailto:${PlayInfo.SUPPORT}") })
+        // TipoffTV: the version is on the About tab.
+        if (!BuildConfig.PLAY) {
+            Divider()
+            Line("Version", "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
+        }
     }
     var logOpen by remember { mutableStateOf(false) }
     Group(null, footer = "Streams opened and closed, downloads, and what the provider said was in use.") {
@@ -444,9 +471,9 @@ private fun HiddenSection(model: AppModel) {
         if (Premium.locked(Premium.Feature.ADULT)) PremiumLine("Parental PIN", Premium.Feature.ADULT)
         else Line("Parental PIN", "Change", valueColor = Theme.accent, onClick = { pinStep = PinStep.CHECK_OLD })
     }
-    // 3.118 (Sunny).
-    Group("Scores", footer = "No scores anywhere, for watching later without spoilers. They aren't kept or saved: the app drops them as soon as the game list arrives, and stops checking live scores every minute. Clutch Alert still tells you a game is close, without the score.") {
-        Toggle("Hide scores", s.hideScores) { model.setHideScores(it) }
+    // 3.118 (Sunny); 3.155: "Hide scores" turned round, and Premium.
+    Group("Scores", footer = "On: every game shows its score, updated each minute. Off: no scores anywhere, for watching later without spoilers. They aren't kept or saved: the app drops them as soon as the game list arrives. Clutch Alert still tells you a game is close, without the score.") {
+        Toggle("Live scores", !s.hideScores, lock = Premium.Feature.SCORES) { model.setHideScores(!it) }
     }
     // 3.124 (Sunny).
     Group("Score colours", footer = "On: the leading team's score is green and the trailing team's red. Off: the leader is white and the other team grey, easier for colour-blind eyes. A finished game's winner stays gold either way.") {
@@ -454,7 +481,7 @@ private fun HiddenSection(model: AppModel) {
     }
     // 3.60: moved here from Playback › Games (Sunny).
     Group("SD streams", footer = "Most providers have HD versions of the same channels.") {
-        Toggle("Hide SD streams", s.hideSD) { s.hideSD = it }
+        Toggle("Hide SD streams", s.hideSD, lock = Premium.Feature.SD) { s.hideSD = it }
     }
     val cats = model.hiddenCategoryNames()
     val chans = model.hiddenChannelNames()

@@ -212,7 +212,8 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
         prompt = HoldPrompt(name, listOf(
             HoldOption(if (fav) "Remove from Favourites" else "Add to Favourites",
                 if (fav) Icons.Filled.HeartBroken else if (Premium.locked(Premium.Feature.FAVOURITES)) Icons.Filled.Lock else Icons.Filled.Favorite) { model.toggleFavoriteCategory(key) },
-            HoldOption("Hide", Icons.Filled.VisibilityOff) {
+            HoldOption("Hide", if (Premium.locked(Premium.Feature.HIDE)) Icons.Filled.Lock else Icons.Filled.VisibilityOff) {
+                if (Premium.gate(Premium.Feature.HIDE)) return@HoldOption
                 if (fav) model.toggleFavoriteCategory(key)
                 model.setCategoryHidden(key, true)
                 model.notice = "$name is hidden. Settings › Hidden brings it back."
@@ -226,7 +227,8 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
         prompt = HoldPrompt(ch.name, alongside + listOf(
             HoldOption(if (fav) "Remove from Favourites" else "Add to Favourites",
                 if (fav) Icons.Filled.HeartBroken else if (Premium.locked(Premium.Feature.FAVOURITES)) Icons.Filled.Lock else Icons.Filled.Favorite) { keepPlace(ch); model.toggleFavoriteChannel(ch.id) },
-            HoldOption("Hide", Icons.Filled.VisibilityOff) {
+            HoldOption("Hide", if (Premium.locked(Premium.Feature.HIDE)) Icons.Filled.Lock else Icons.Filled.VisibilityOff) {
+                if (Premium.gate(Premium.Feature.HIDE)) return@HoldOption
                 keepPlace(ch)
                 if (fav) model.toggleFavoriteChannel(ch.id)
                 model.setChannelHidden(ch.id, true)

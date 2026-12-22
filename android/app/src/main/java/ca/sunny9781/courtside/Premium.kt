@@ -7,10 +7,11 @@ import androidx.compose.runtime.setValue
 /**
  * TipoffTV Premium (3.110, Sunny 2026-12-17): the paywall, built but SWITCHED OFF.
  *
- * Free: the guide (Live TV), live scores, one login, channel playback, movies and series.
+ * Free: the guide (Live TV), today's games without their scores, one login, channel playback, movies and series.
  * Premium: tapping a game to open its feeds, multiview, several logins, the automatic country and language folders,
  * and Clutch Alert; added the same day: playback stats, the green/amber/red feed indicators, the transparent player,
- * the parental PIN / adult content switch, favourites and recently watched. Prices: $1 a month, $6 a year, $12 for life (set in Play Console; the app shows Play's prices).
+ * the parental PIN / adult content switch, favourites and recently watched. 3.155 (Sunny 2026-12-22): also live scores,
+ * hiding channels and categories, and Hide SD streams. Prices: $1 a month, $6 a year, $12 for life (set in Play Console; the app shows Play's prices).
  *
  * One switch, [LOCKS_ON], decides whether any of this is enforced. While it is false (as shipped) every feature works
  * for everyone, nothing shows a lock and the Premium panel never opens. Locks only ever apply to the Google Play build
@@ -39,6 +40,7 @@ object Premium {
     /** The paid features, each with the short reason shown beside its lock and at the top of the panel. */
     enum class Feature(val title: String, val why: String) {
         GAME_FEEDS("Game feeds", "Tap a game to see every channel showing it, matched for you. Free: find it in Live TV."),
+        SCORES("Live scores", "Scores on every game, updated each minute. Free: the games, their start times and which are live."),
         MULTIVIEW("Multiview", "Watch up to four streams at once."),
         ACCOUNTS("Several logins", "Save more than one login and switch between them. Free: one login."),
         FOLDERS("Country and language folders", "Channels, movies and series sorted into folders for you (Country › India › Punjabi). Free: your provider's own categories, A to Z."),
@@ -48,6 +50,8 @@ object Premium {
         TRANSPARENT("Transparent player", "Keep the game playing full size behind the menus while you browse. Free: the corner player."),
         ADULT("Parental PIN", "Show adult content behind a PIN, and change the PIN. Free: adult content always stays hidden."),
         FAVOURITES("Favourites", "Keep your favourite channels and categories at the top of Live TV."),
+        HIDE("Hide channels and categories", "Clear out the channels, categories and folders you never watch. Anything already hidden stays hidden, and you can always show it again."),
+        SD("Hide SD streams", "Leaves the low-quality copies of a channel off game screens."),
         RECENT("Recently watched", "Jump back to the channels you just watched."),
     }
 
@@ -78,8 +82,11 @@ object Premium {
     /** Locks are enforced: the master switch is on and this is TipoffTV. */
     val enforcing: Boolean get() = LOCKS_ON && BuildConfig.PLAY
 
+    /** Debug builds only (the `free` start option): the demo login shows the locks, to look at them in screenshots. */
+    var debugFree by mutableStateOf(false)
+
     /** This person may use Premium features (always, while the locks are off). */
-    val active: Boolean get() = !enforcing || owned || Demo.active
+    val active: Boolean get() = !enforcing || owned || (Demo.active && !(BuildConfig.DEBUG && debugFree))
 
     /** The feature shows a lock and won't work. */
     @Suppress("UNUSED_PARAMETER")
