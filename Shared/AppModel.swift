@@ -1337,6 +1337,14 @@ final class AppModel {
         games.first { $0.id == id } ?? (id == Game.redZoneID ? redZoneGame : nil)
     }
 
+    /// 3.155: today's schedule is in and this game isn't on it (a new sports day, or an old Top Shelf card). False while
+    /// it may still turn up: scores not in yet, or an event built from the channels while those are loading.
+    func gameIsGone(_ id: String) -> Bool {
+        guard game(id) == nil, scoresDay == ScheduleClient.dayAfter(0) else { return false }
+        let fromChannels = id.hasPrefix("guide-") || id == Game.redZoneID
+        return !fromChannels || !isLoading
+    }
+
     /// Streams shown by default for a game: everything except local stations, unless locals are all there is.
     func mainStreams(_ gameID: String) -> [StreamMatch] {
         let all = matches[gameID] ?? []

@@ -1278,3 +1278,10 @@ Sports IPTV app for Xtream Codes providers. Repo `sunny9781/courtside` (public).
   (naming either team, news, filler, or no guide never count). Replaces the old "what's on at checkAt" test, so overtime and
   finished games are judged on the scheduled game window. Multi-day events (tennis, golf, live Tests) keep the old moment test.
 - No guide = never dropped (Raptors TSN/Sportsnet 4K keep working). Not device-tested; no unit test for it (Matcher can't build alone).
+
+## 3.155 Apple TV Sports tab stuck on an old game (Sunny 2026-12-22)
+- `nav.homePath` still held a game that had left the schedule (new sports day with the app open, or an old Top Shelf card).
+  `TVGameView` then showed only text: nothing took focus, so the remote couldn't leave the rail, and Back on a rail you
+  opened yourself only tries to close it. Every page state on Apple TV needs something focusable.
+- Now `AppModel.gameIsGone` (schedule in, game not on it) makes the screen return to the list, picking Sports in the rail
+  clears it too, and the message has a button. Not found within 20 s (scores never arrive): also back to the list.
