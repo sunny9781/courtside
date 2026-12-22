@@ -56,7 +56,7 @@ fun PremiumPanel() {
     androidx.compose.ui.window.Dialog(onDismissRequest = { Premium.close() },
         properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Column(Modifier.width(if (Device.tv) 560.dp else 360.dp).heightIn(max = if (Device.tv) 520.dp else 640.dp)
-            .background(Theme.card, RoundedCornerShape(16.dp)).verticalScroll(rememberScrollState()).padding(20.dp),
+            .background(Theme.card, RoundedCornerShape(16.dp)).verticalScroll(rememberScrollState()).padding(if (Device.tv) 15.dp else 20.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Icon(Icons.Filled.Lock, null, tint = Theme.accent, modifier = Modifier.size(18.dp))
@@ -84,7 +84,7 @@ fun PremiumPanel() {
             Billing.message?.let { Label(it, size = 12.sp, color = Theme.losing, maxLines = 3) }
             if (!owned && (!Billing.available || Billing.plans.isEmpty())) Label(
                 if (!Billing.available) "Purchases are made in the Google Play version, TipoffTV."
-                else if (Billing.message == null) "Loading prices from Google Play…"
+                else if (Billing.message == null && Billing.missing == null) "Loading prices from Google Play…"
                 else "Prices above are in US dollars. Google Play shows yours once it can be reached.", size = 11.sp, color = Theme.muted, maxLines = 2)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (!owned) PanelButton("Restore purchases", null, enabled = Billing.available, modifier = Modifier.weight(1f)) { Billing.restore(asked = true) }

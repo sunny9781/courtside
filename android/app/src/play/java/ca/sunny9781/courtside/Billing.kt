@@ -114,7 +114,8 @@ object Billing {
             }
             if (r.responseCode != BillingResponseCode.OK && tries < 2)
                 main.postDelayed({ loadPlans(tries + 1) }, if (tries == 0) 5_000L else 30_000L)
-            missing = listOf(Premium.SUBSCRIPTION to "Monthly and yearly aren't", Premium.LIFETIME to "Lifetime isn't")
+            val same = reasons.values.distinct().singleOrNull()
+            missing = if (reasons.size == 2 && same != null) "Prices aren't available right now: $same." else listOf(Premium.SUBSCRIPTION to "Monthly and yearly aren't", Premium.LIFETIME to "Lifetime isn't")
                 .mapNotNull { (id, name) -> reasons[id]?.let { "$name available right now: $it." } }.joinToString(" ").ifEmpty { null }
         }
     }
