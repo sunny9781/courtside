@@ -640,7 +640,7 @@ struct AppVersionPanel: View {
                 .foregroundStyle(Theme.text)
             HStack {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Courtside \(updater.currentVersion)")
+                    Text("TipoffTV (unlocked) \(updater.currentVersion)")
                         .font(.system(size: 14, weight: .semibold))
                         .foregroundStyle(Theme.text)
                     Text(statusText)

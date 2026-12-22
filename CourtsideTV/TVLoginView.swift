@@ -46,10 +46,11 @@ struct TVLoginView: View {
 
     private var form: some View {
         VStack(spacing: 36) {
-            Image(systemName: "basketball.fill")
-                .font(.system(size: 90))
-                .foregroundStyle(Theme.accent)
-            Text("Courtside")
+            Image("BrandMark")
+                .resizable()
+                .scaledToFit()
+                .frame(height: 100)
+            Text("Tipoff\(Text("TV").foregroundStyle(Theme.accent))")
                 .font(.system(size: 64, weight: .bold))
                 .foregroundStyle(Theme.text)
             Text(intro)
