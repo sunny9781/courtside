@@ -33,7 +33,7 @@ Details and code pointers are in `NOTES.md`.
   kept anywhere, not just hidden: scores are dropped the moment a game list is read (ESPN's list always carries them,
   but it's still needed for start times, live/finished and matching), wiped from the saved list, and the minute-by-minute
   live checks stop (list every 5 min). Clutch Alert still fires, keeping only "close or not", and never shows the score.
-- **Keep it free:** free GitHub Actions minutes (the repo is private now, apart from a temporary public spell in Dec 2026 so old installs could update), free Apple ID signing for Apple TV/iPhone, $0 Actions
+- **Keep it free:** free GitHub Actions minutes (the repo stays public until Google Play puts TipoffTV live in production, then goes private; Sunny 2026-12-22), free Apple ID signing for Apple TV/iPhone, $0 Actions
   budget. The $99/yr Apple developer account is parked.
 
 ## Platforms and distribution

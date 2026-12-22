@@ -1234,6 +1234,6 @@ Sports IPTV app for Xtream Codes providers. Repo `sunny9781/courtside` (public).
 - 3.145 Premium ON in the Play build (3-day trials; prices $1/mo, $6/yr, $12 lifetime). 3.146 Apple AppModel is @Observable.
 - 3.146+ Courtside updates come from a hidden tipofftv.ca folder; 3.150 moved the website into `website/` (Cloudflare Workers,
   root `website`) and the Android build writes the APK there, so no site token. Bracketed skip-ci in a commit message makes
-  Cloudflare skip the deploy: never write it. Repo was made public temporarily; Sunny wants it private again.
+  Cloudflare skip the deploy: never write it. Repo stays public until Google Play puts TipoffTV live in production (Sunny 2026-12-22), then private.
 - 3.149 Fire OS 6 launch crash fixed (java.time). 3.150 TV edge-to-edge removed (Chromecast flicker; don't re-add).
-- Guide: the orange now line exists; the idea of replacing progress bars and grey shading with only that line is NOT merged.
+- Guide (3.151): progress bars and grey shading are gone; a single thin now line marks the time (all apps).

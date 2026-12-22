@@ -27,7 +27,7 @@ Apps, all in this one repo:
 | Courtside for Android TV / Google TV / Fire TV / phones | Android 7.1+ (minSdk 25) | `android/` (flavor `sideload`) | Hidden update folder on tipofftv.ca (see below); app updates itself (older installs still read the GitHub release `android`) |
 | TipoffTV | Same Android code, Google Play build | `android/` (flavor `play`) | `.aab` artifact of the Android workflow, uploaded to Play Console by hand |
 
-The repo was made public temporarily (Dec 2026) so older Android installs could still update from GitHub; Sunny plans to make it private again, so check its visibility before writing it down. There is no backend server: everything runs on the device.
+The repo is **public for now** (Sunny, 2026-12-22: it stays public until Google Play puts TipoffTV live in production, then goes private; older Android installs update from GitHub meanwhile). Check its visibility before writing it down. There is no backend server: everything runs on the device.
 
 ## Tech stack
 
