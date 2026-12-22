@@ -11,7 +11,9 @@ sleep 25
 adb exec-out screencap -p > "$OUT/screen.png"
 adb logcat -d > "$OUT/logcat.txt"
 PID=$(adb shell pidof $PKG | tr -d '\r')
-grep -A25 "FATAL EXCEPTION" "$OUT/logcat.txt" | head -80 > "$OUT/crash.txt"
+# Only this app's crashes: the emulator's own Live Channels app also crashes at boot.
+: > "$OUT/crash.txt"
+if grep -q "Process: $PKG" "$OUT/logcat.txt"; then grep -A25 "FATAL EXCEPTION" "$OUT/logcat.txt" | head -80 > "$OUT/crash.txt"; fi
 CRASH=0
 if [ -z "$PID" ] || [ -s "$OUT/crash.txt" ]; then CRASH=1; fi
 echo "CRASH=$CRASH PID=$PID" > "$OUT/result.txt"
