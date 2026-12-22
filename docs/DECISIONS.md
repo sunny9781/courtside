@@ -33,7 +33,7 @@ Details and code pointers are in `NOTES.md`.
   kept anywhere, not just hidden: scores are dropped the moment a game list is read (ESPN's list always carries them,
   but it's still needed for start times, live/finished and matching), wiped from the saved list, and the minute-by-minute
   live checks stop (list every 5 min). Clutch Alert still fires, keeping only "close or not", and never shows the score.
-- **Keep it free:** public repo (free GitHub Actions minutes), free Apple ID signing for Apple TV/iPhone, $0 Actions
+- **Keep it free:** free GitHub Actions minutes (the repo is private now, apart from a temporary public spell in Dec 2026 so old installs could update), free Apple ID signing for Apple TV/iPhone, $0 Actions
   budget. The $99/yr Apple developer account is parked.
 
 ## Platforms and distribution
@@ -42,10 +42,10 @@ Details and code pointers are in `NOTES.md`.
 - **Mac builds and releases stay on GitHub** (self-updating zip, no DMG). Reason: the owner doesn't want anything
   running in the background on their Mac or to double-click local builds.
 - **Apple TV and iPhone are installed from the owner's Mac** with free signing (weekly reinstall) via a shortcut.
-- **Android is sideloaded** (Downloader app, the private install link) and updates itself.
+- **Android is sideloaded** (Downloader app, the private install link) and updates itself from a hidden folder on tipofftv.ca (3.146+, website in `website/`, deployed by Cloudflare).
 - **TipoffTV** is the Google Play build of the Android app (flavor `play`, package `com.sunnysideappsca.tipofftv`,
   studio Sunnyside Apps, one app for TV and phones). Name chosen over GridlineTV/TidyTV/CourtsideTV because those
-  were unclear or taken. Plan: launch free to see if Play accepts it, then consider a private repo and a paid tier.
+  were unclear or taken. Launched free, then the repo went private and the paid tier (Premium) came in 3.145.
   TipoffTV hides Courtside's changelog and has no updater (Play handles updates).
 - **Scores from ESPN** during closed testing; before production move them behind a small server and a licensed API.
 - **Demo login** (`demo`/`demo`/`demo`) with invented channels, games and freely licensed test videos, for Play
@@ -59,10 +59,9 @@ Details and code pointers are in `NOTES.md`.
 - **Premium:** tapping a game to open its feeds, multiview, several logins, automatic country/language folders
   (Live TV and Movies/Shows "Group Categories"), Clutch Alert, playback stats, green/amber/red feed indicators,
   transparent player, parental PIN / showing adult content, favourites, recently watched.
-- **Prices:** $1/month, $5/year, $10 lifetime, set in Play Console (the app shows Play's prices). A free trial is an
-  offer on a base plan in Play Console; the app uses it if present (`Premium.USE_TRIAL`). Sunny hasn't confirmed
-  the 7-day trial at the new prices.
-- **Switched off** (`Premium.LOCKS_ON = false` in `Premium.kt`): one constant; locks only ever apply to the Play
+- **Prices:** $1/month, $6/year, $12 lifetime, set in Play Console (the app shows Play's prices). A free trial is an
+  offer on a base plan in Play Console; the app uses it if present (`Premium.USE_TRIAL`). 3-day free trials are active (3.145).
+- **Switched on since 3.145** (`Premium.LOCKS_ON = true` in `Premium.kt`): one constant; locks only ever apply to the Play
   flavor. Courtside (sideload) and the Apple apps are never locked.
 - Locked features stay visible with a lock and a short reason; switches read Off and open the one Premium panel.
 - Locked adult content = always hidden (the safe side); only showing it / changing the PIN is Premium.
