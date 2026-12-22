@@ -220,6 +220,8 @@ conflict in it (a typo there once broke the Mac build).
   Play services, keep everything usable with just the D-pad remote and light on memory, and keep the Courtside
   self-update working. Before merging, the `Launch check` (`launch-check.yml`: opens the app on API 25 and 28
   emulators; automatic on `claude/` branches, else start it by hand) must be green. It only proves the app opens.
+  The Android build also fails on calls too new for Android 7.1 (lint `NewApi`, both flavors): add a version check,
+  don't suppress it.
 - Android TV is tested on slow
   boxes (Chromecast): avoid work on the main thread, cache derived lists (`remember`/`derivedStateOf`), don't create
   `Regex` inside functions, don't re-publish unchanged lists. `settings.slowDevice` limits multiview on weak TVs.
