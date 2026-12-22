@@ -22,7 +22,8 @@ object Tips {
             tip("Up / Down", "The previous or next stream for the same game (or the next channel in the list)." +
                 if (keys.channel) " Channel up/down too." else ""),
             tip("Left or Right", "Flips back to the stream you watched just before. Press again to flip back."),
-            tip("Centre button", "Shows your recent streams. Left and right pick one, the centre button plays it. Left of them: Reconnect (for a stuck stream) and a bin that clears the list."),
+            tip(if (keys.playPause) "Play/Pause" else "Centre button, then the pause icon", "Pauses live TV, and carries on from there for up to 5 minutes. While paused or behind live, Left and Right move 10 seconds and the centre button plays. To catch up, press Right to the end, or the centre button and the Back to live icon. Settings › Playback says how it uses this device's storage."),
+            tip("Centre button", "Shows your recent streams. Left and right pick one, the centre button plays it. Left of them: audio language and subtitles (when the channel has a choice), pause, Reconnect (for a stuck stream) and a bin that clears the list."),
             tip("Centre button during a Clutch Alert", "While the Clutch Alert banner shows (another favourite-sport game close near the end), the centre button switches to that game, and Back opens that game's screen (its streams) instead."),
             tip("Hold the centre button on a recent stream", "Watches it alongside the one playing (multiview). Streams you had in multiview are in the recent list too."),
             tip("Back", "Hides the recent streams first, then opens the transparent full-screen player so you can browse over the live video."),
@@ -74,7 +75,8 @@ object Tips {
             tip("Leave the app", "The stream keeps playing in a small floating window (picture in picture). Closing the window or locking the phone stops it."),
         )),
         Group("Full screen", listOf(
-            tip("Tap", "Shows the controls, the previous / next stream buttons, Reconnect and your recent streams (tap one to go back to it)."),
+            tip("Tap", "Shows the controls, the previous / next stream buttons, audio language and subtitles (when the channel has a choice), Reconnect and your recent streams (tap one to go back to it)."),
+            tip("Pause", "Tap the video, then the pause button in the middle: the channel carries on from there for up to 5 minutes. Beside it: back and forward 10 seconds, and Go to live. Settings › Playback says how it uses this device's storage."),
             tip("Swipe up or down", "Back to the player at the top."),
         )),
         Group("Sports", listOf(

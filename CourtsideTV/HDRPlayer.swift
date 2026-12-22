@@ -60,6 +60,8 @@ final class HDRPlayer: NSObject, KSPlayerLayerDelegate {
         options.isAutoPlay = true
         options.registerRemoteControll = false
         options.subtitleDisable = true
+        options.audioID = audioID
+        options.audioLanguage = LiveTrackChoice.audioLanguage
         options.preferredForwardBufferDuration = max(1, Double(bufferMs) / 1000)
         options.onVideoFormat = { [weak self] fps, isHDR, criteria in self?.onVideoFormat?(fps, isHDR, criteria) }
         state = .opening
@@ -91,6 +93,22 @@ final class HDRPlayer: NSObject, KSPlayerLayerDelegate {
     func togglePause() {
         guard let layer else { return }
         if layer.state.isPlaying { layer.pause() } else { layer.play() }
+    }
+
+    // MARK: Audio languages and subtitles (3.158)
+
+    /// The audio track to open the stream with (nil = the remembered language, else the stream's own first choice).
+    var audioID: Int32?
+
+    var audioTracks: [LiveTrack] { list(.audio) }
+    /// Only to know they exist: this player doesn't draw them (PlaybackController hands the channel to VLC).
+    var subtitleTracks: [LiveTrack] { list(.subtitle) }
+    var audioTrackOn: Int32 { track(.audio)?.trackID ?? -1 }
+
+    private func list(_ type: AVMediaType) -> [LiveTrack] {
+        (layer?.player.tracks(mediaType: type) ?? []).enumerated().map { i, t in
+            LiveTrack(id: t.trackID, name: HDROptions.languageName(t) ?? "Track \(i + 1)")
+        }
     }
 
     // MARK: What's playing
@@ -225,6 +243,23 @@ final class HDRPlayer: NSObject, KSPlayerLayerDelegate {
 /// Hands the TV switch (frame rate, HDR) to the app instead of KSPlayer doing it right away, so it only happens in
 /// full screen, like the rest of the app's frame-rate matching.
 final class HDROptions: KSOptions {
+    var audioID: Int32?
+    var audioLanguage: String?
+
+    override func wantedAudio(tracks: [any MediaPlayerTrack]) -> (any MediaPlayerTrack)? {
+        if let audioID, let picked = tracks.first(where: { $0.trackID == audioID }) { return picked }
+        if let audioLanguage, let match = tracks.first(where: {
+            Self.languageName($0)?.caseInsensitiveCompare(audioLanguage) == .orderedSame
+        }) { return match }
+        return super.wantedAudio(tracks: tracks)
+    }
+
+    /// "English" from the track's language code ("eng"); nil when the channel doesn't say.
+    static func languageName(_ track: any MediaPlayerTrack) -> String? {
+        guard let code = track.languageCode, !code.isEmpty, code != "und" else { return nil }
+        return Locale.current.localizedString(forLanguageCode: code) ?? code
+    }
+
     var onVideoFormat: (@MainActor (_ fps: Double, _ isHDR: Bool, _ criteria: AVDisplayCriteria?) -> Void)?
 
     @MainActor

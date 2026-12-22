@@ -75,6 +75,16 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.159", date: "2026-12-22", time: "15:00", title: "Pause and rewind live TV", changes: [
+            Change(text: "Pause a live channel and carry on where you left off, up to 5 minutes. Press Play/Pause on the remote, or choose Pause in the strip at the bottom. While paused or behind, Left and Right move 10 seconds, and Back to live catches up.", apps: [.android]),
+            Change(text: "Careful with storage: Fire Sticks and other small devices, and phones, save video only while you're paused or behind. Bigger TV devices keep the last 5 minutes so you can rewind too. It always leaves space free, turns itself off when space is low, and deletes what it saved when you change channel or leave. Settings › Playback explains it and lets you choose.", apps: [.android]),
+        ]),
+        Release(version: "3.158", date: "2026-12-22", time: "14:45", title: "Audio language and subtitles on live TV", changes: [
+            Change(text: "Live channels that send more than one audio language, or subtitles, now let you pick. In full screen on the TV, press the centre button and go to the first icon on the left. On phones and tablets it's in the full-screen controls. The button only shows when the channel has a choice, and your pick is remembered for other channels.", apps: [.android]),
+            Change(text: "Closed captions on US and Canadian channels are found and offered too.", apps: [.android]),
+            Change(text: "Live channels that send more than one audio language, or subtitles, now let you pick: click the remote's centre button in full screen and go to the first icon on the left. Subtitles use the standard player, so a channel shows without HDR while they're on.", apps: [.tv]),
+            Change(text: "Live channels that send more than one audio language, or subtitles, now let you pick from the captions button in full screen. Your pick is remembered for other channels.", apps: [.mac, .ios]),
+        ], titleApps: everywhere),
         Release(version: "3.157", date: "2026-12-22", time: "14:00", title: "Lock channels with a PIN", changes: [
             Change(text: "The parental PIN now locks channels. Switch on Settings › Hidden › Parental PIN, then hold a channel or category in Live TV, Movies or TV Shows (right-click on a Mac) and choose Lock with PIN. Opening it asks for the PIN, once until you leave the app. In TipoffTV it's part of Premium.", apps: [.mac, .tv, .ios, .android]),
             Change(text: "The switch that hid channels by their name is gone. With the PIN on, channels and categories with 18+ in the name start out locked.", apps: [.mac, .tv, .ios, .android]),

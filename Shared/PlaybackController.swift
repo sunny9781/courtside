@@ -33,6 +33,21 @@ final class PlaybackController: ObservableObject {
     var soundHeard: Bool = false { willSet { if newValue != soundHeard { objectWillChange.send() } } }
     /// "HDR10", "HLG", "Dolby Vision" when the stream is HDR (Apple TV's HDR player only; VLC doesn't say).
     var dynamicRange: String = "" { willSet { if newValue != dynamicRange { objectWillChange.send() } } }
+    /// 3.158: the audio languages and subtitles the channel sends, and which are on (-1 = no subtitles).
+    private(set) var audioTracks: [LiveTrack] = [] { willSet { if newValue != audioTracks { objectWillChange.send() } } }
+    private(set) var subtitleTracks: [LiveTrack] = [] { willSet { if newValue != subtitleTracks { objectWillChange.send() } } }
+    private(set) var audioTrack: Int32 = -1 { willSet { if newValue != audioTrack { objectWillChange.send() } } }
+    private(set) var subtitleTrack: Int32 = -1 { willSet { if newValue != subtitleTrack { objectWillChange.send() } } }
+    /// There is something to choose.
+    var hasTrackChoice: Bool { audioTracks.count > 1 || !subtitleTracks.isEmpty }
+    /// Half-second ticks since this opening of the stream started playing: its tracks are only asked for after 2 seconds.
+    private var trackPolls = 0
+    /// What was picked on this channel, by name, so a stream that drops and opens again keeps it. Subtitle "" = off.
+    private var pickedAudio: String?
+    private var pickedSubtitle: String?
+    /// The remembered choice has been set on this opening of the stream.
+    private var audioApplied = false
+    private var subtitleApplied = false
     /// Incoming speed, buffer, stalls and dropped frames for the on-screen readout (2.83).
     let live = LiveStats()
     private var liveBytes = LiveCounter()
@@ -144,6 +159,11 @@ final class PlaybackController: ObservableObject {
         droppedSince = nil
         stats?.begin(url)
         live.reset()
+        pickedAudio = nil
+        pickedSubtitle = nil
+        #if os(tvOS) && canImport(KSPlayer)
+        hdr.audioID = nil
+        #endif
         #if os(tvOS) && canImport(KSPlayer)
         wantHDR = hdrPlayer && !hdrFailed.contains(url)
         #endif
@@ -195,7 +215,11 @@ final class PlaybackController: ObservableObject {
             soundHeard = false
             dynamicRange = ""
             playingPolls = 0
+            clearTracks()
         }
+        trackPolls = 0
+        audioApplied = false
+        subtitleApplied = false
         // One connection at a time: close the old stream first and give the provider a moment to see it gone
         // before opening the next, so switching (or flipping quickly through channels) never counts as two.
         // Flipping fast only opens the channel you stop on.
@@ -347,6 +371,7 @@ final class PlaybackController: ObservableObject {
         #if os(tvOS)
         usesHDRPlayer = false
         #endif
+        clearTracks()
         status = .idle
         onChange?()
     }
@@ -425,6 +450,8 @@ final class PlaybackController: ObservableObject {
                 else if Self.hasSound(player.media) { audio = ""; soundHeard = true }
             }
             if playingPolls == 16 && audio.isEmpty && !Self.hasSound(player.media) { audio = StreamSections.noSound }
+            trackPolls += 1
+            if trackPolls >= 4 && trackPolls % 4 == 0 { readTracks() }
         }
         #else
         guard let item = player.currentItem else { return }
@@ -441,6 +468,112 @@ final class PlaybackController: ObservableObject {
             status = .opening
         }
         if item.presentationSize.height > 0 { resolution = Self.label(item.presentationSize.height) }
+        #endif
+    }
+
+    // MARK: Audio languages and subtitles (3.158)
+
+    private func clearTracks() {
+        audioTracks = []; subtitleTracks = []
+        audioTrack = -1; subtitleTrack = -1
+    }
+
+    /// Reads what the channel offers, every 2 seconds (captions inside the picture turn up late), and sets what was
+    /// picked or remembered once per opening.
+    private func readTracks() {
+        #if canImport(VLCKitSPM)
+        #if os(tvOS) && canImport(KSPlayer)
+        if usesHDRPlayer {
+            audioTracks = hdr.audioTracks
+            audioTrack = hdr.audioTrackOn
+            subtitleTracks = hdr.subtitleTracks
+            subtitleTrack = -1
+            return
+        }
+        #endif
+        func tracks(_ names: [Any]?, _ ids: [Any]?) -> [LiveTrack] {
+            zip((ids as? [NSNumber] ?? []).map(\.int32Value), names as? [String] ?? [])
+                .filter { $0.0 >= 0 }.map { LiveTrack(id: $0.0, name: $0.1) }
+        }
+        audioTracks = tracks(player.audioTrackNames, player.audioTrackIndexes)
+        subtitleTracks = tracks(player.videoSubTitlesNames, player.videoSubTitlesIndexes)
+        if !audioApplied, audioTracks.count > 1 {
+            audioApplied = true
+            let wanted = picked(pickedAudio, in: audioTracks) ?? LiveTrackChoice.audio(in: audioTracks)
+            if let wanted, wanted.id != player.currentAudioTrackIndex { player.currentAudioTrackIndex = wanted.id }
+        }
+        // (Not in multiview's other tiles, which share the screen.)
+        if measuresStats, !subtitleApplied, !subtitleTracks.isEmpty {
+            if pickedSubtitle == "" || (pickedSubtitle == nil && LiveTrackChoice.subtitles == .off) {
+                subtitleApplied = true
+                if player.currentVideoSubTitleIndex >= 0 { player.currentVideoSubTitleIndex = -1 }
+            } else if let wanted = picked(pickedSubtitle, in: subtitleTracks) ?? wantedSubtitle {
+                subtitleApplied = true
+                if wanted.id != player.currentVideoSubTitleIndex { player.currentVideoSubTitleIndex = wanted.id }
+            }
+        }
+        audioTrack = player.currentAudioTrackIndex
+        subtitleTrack = player.currentVideoSubTitleIndex
+        #endif
+    }
+
+    /// A pick made earlier on this channel: by name, or by language (VLC and the HDR player name tracks differently).
+    private func picked(_ name: String?, in tracks: [LiveTrack]) -> LiveTrack? {
+        guard let name, !name.isEmpty else { return nil }
+        if let same = tracks.first(where: { $0.name == name }) { return same }
+        guard let language = LiveTrackChoice.language(name) else { return nil }
+        return tracks.first { LiveTrackChoice.language($0.name)?.caseInsensitiveCompare(language) == .orderedSame }
+    }
+
+    /// The remembered subtitles. On Apple TV they only last for the channel they were picked on; a pick VLC names in its
+    /// own way still gets the channel's first subtitles.
+    private var wantedSubtitle: LiveTrack? {
+        #if os(tvOS)
+        return pickedSubtitle == nil ? nil : subtitleTracks.first
+        #else
+        return LiveTrackChoice.subtitle(in: subtitleTracks)
+        #endif
+    }
+
+    func setAudioTrack(_ id: Int32) {
+        guard let track = audioTracks.first(where: { $0.id == id }), id != audioTrack else { return }
+        LiveTrackChoice.remember(audio: track)
+        pickedAudio = track.name
+        audioTrack = id
+        #if canImport(VLCKitSPM)
+        #if os(tvOS) && canImport(KSPlayer)
+        if usesHDRPlayer {
+            // The HDR player takes its audio track when it opens a stream, so the stream is opened again with it.
+            hdr.audioID = id
+            restartQuietly()
+            return
+        }
+        #endif
+        player.currentAudioTrackIndex = id
+        #endif
+    }
+
+    /// -1 turns subtitles off.
+    func setSubtitleTrack(_ id: Int32) {
+        let track = subtitleTracks.first { $0.id == id }
+        #if os(tvOS) && canImport(KSPlayer)
+        if usesHDRPlayer {
+            // The HDR player can't draw subtitles: this channel carries on with VLC, which can (no HDR meanwhile). Only
+            // for this channel, so subtitles once don't cost HDR everywhere.
+            guard let track, let url = currentURL else { return }
+            pickedSubtitle = track.name
+            wantHDR = false
+            open(url, bufferMs: lastBufferMs, quiet: true)
+            return
+        }
+        #endif
+        #if !os(tvOS)
+        LiveTrackChoice.remember(subtitle: track)
+        #endif
+        pickedSubtitle = track?.name ?? ""
+        subtitleTrack = track == nil ? -1 : id
+        #if canImport(VLCKitSPM)
+        player.currentVideoSubTitleIndex = track == nil ? -1 : id
         #endif
     }
 
@@ -529,6 +662,8 @@ final class PlaybackController: ObservableObject {
             }
             if playingPolls >= 4 && (audio.isEmpty || audio == StreamSections.noSound), let sound = hdr.sound, !sound.isEmpty { audio = sound }
             if playingPolls == 16 && audio.isEmpty { audio = StreamSections.noSound }
+            trackPolls += 1
+            if trackPolls >= 4 && trackPolls % 4 == 0 { readTracks() }
             if playingPolls >= 4 && dynamicRange.isEmpty, let range = hdr.dynamicRangeLabel { dynamicRange = range }
             if playingPolls >= 4 && playingPolls % 4 == 0 && live.video.isEmpty {
                 let info = hdr.videoInfo

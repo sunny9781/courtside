@@ -98,6 +98,8 @@ object Playback {
      */
     var lowPower = false
         private set
+    var bufferMs = 2000
+        private set
     private var openedAt = 0L
     private lateinit var http: DefaultHttpDataSource.Factory
     private lateinit var countedHttp: DefaultHttpDataSource.Factory
@@ -137,6 +139,8 @@ object Playback {
     private var firstFrameAt = 0L
     private var fallbackUrl: String? = null
     private val freeze = FreezeWatch()
+    private var eventLog = false
+    private var loggedAt = 0L   // debug builds: android/live-test.sh reads these lines
     private var liveProgress = -1L
     private var liveProgressAt = 0L
     private val handler = Handler(Looper.getMainLooper())
@@ -144,7 +148,8 @@ object Playback {
     fun init(context: Context) {
         if (::player.isInitialized) return
         StreamStats.load(context)
-        val bufferMs = Prefs.bufferMs(context)
+        LiveTracks.init(context)
+        bufferMs = Prefs.bufferMs(context)
         val load = DefaultLoadControl.Builder()
             .setBufferDurationsMs(maxOf(bufferMs, 2500), maxOf(bufferMs * 4, 15_000), bufferMs, bufferMs)
             .build()
@@ -152,6 +157,7 @@ object Playback {
             val info = android.app.ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }
             am.isLowRamDevice || info.totalMem < 3L * 1024 * 1024 * 1024
         }
+        TimeShift.init(context, lowPower)
         // Some providers only answer players they know and send streams on through redirects (even to https).
         http = httpFactory()
         // 2.83: the main player's downloads are counted for the on-screen stats (LiveStats); multiview's tile isn't.
@@ -169,11 +175,18 @@ object Playback {
             addListener(object : Player.Listener {
                 override fun onPlaybackStateChanged(state: Int) = refreshStatus()
                 override fun onIsPlayingChanged(isPlaying: Boolean) = refreshStatus()
+                // 3.159: however it was paused (the remote, a phone call, picture in picture), the channel is kept from there.
+                override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+                    if (!playWhenReady) TimeShift.paused()
+                    else if (TimeShift.resumed(player)) reconnect()
+                }
+                override fun onTracksChanged(tracks: androidx.media3.common.Tracks) = LiveTracks.refresh(player)
                 override fun onRenderedFirstFrame() {
                     firstFrame = true
                     firstFrameAt = System.currentTimeMillis()
                     if (!detectFrames) smoothWorked = true
                     StreamStats.firstPicture()
+                    TimeShift.firstPicture()
                     fallbackUrl = null   // this format works: a later drop reopens it, never the other format
                 }
                 override fun onVideoSizeChanged(size: VideoSize) {
@@ -284,6 +297,12 @@ object Playback {
         fallbackUrl = hlsFallback
         currentUrl = url
         StreamStats.begin(url)
+        LiveTracks.newChannel(player)
+        // The live TV check's invented channels only (android/live-test.sh), never a real address.
+        if (BuildConfig.DEBUG && Demo.testUrls.isNotEmpty() && !eventLog) {
+            eventLog = true
+            player.addAnalyticsListener(androidx.media3.exoplayer.util.EventLogger())
+        }
         open(url)
     }
 
@@ -299,8 +318,21 @@ object Playback {
                 .setAllowChunklessPreparation(true)
                 .createMediaSource(item)
         } else {
-            ProgressiveMediaSource.Factory(factory, DefaultExtractorsFactory().setTsExtractorFlags(flags)).createMediaSource(item)
+            val reader = DefaultExtractorsFactory().setTsExtractorFlags(flags)
+            // 3.158: the main player also listens for closed captions, for the subtitles picker.
+            if (counted) reader.setTsSubtitleFormats(LiveTracks.UNDECLARED)
+            // 3.159: the main player can pause and rewind, unless that's off (Settings › Playback).
+            if (counted) TimeShift.begin(factory, flags)?.let { shift ->
+                return ProgressiveMediaSource.Factory(shift.data, LiveTracks.watching(shift.extractors(reader)) { player }).createMediaSource(item)
+            }
+            ProgressiveMediaSource.Factory(factory, if (counted) LiveTracks.watching(reader) { player } else reader).createMediaSource(item)
         }
+    }
+
+    /** The channel is closed: the player empty, and the connection behind pause and rewind (3.159) gone too. */
+    private fun clearPlayer() {
+        player.clearMediaItems()
+        TimeShift.end()
     }
 
     private val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
@@ -320,7 +352,7 @@ object Playback {
         val hadStream = player.mediaItemCount > 0
         if (hadStream) ConnLog.add("Closed ${player.currentMediaItem?.localConfiguration?.uri?.toString()?.let(ConnLog::stream) ?: "stream"}")
         player.stop()
-        player.clearMediaItems()
+        clearPlayer()
         val run = Runnable {
             pendingOpen = null
             openedAt = System.currentTimeMillis()
@@ -364,7 +396,8 @@ object Playback {
         currentUrl?.let { ConnLog.add("Stopped ${ConnLog.stream(it)}") }
         StreamStats.end()
         player.stop()
-        player.clearMediaItems()
+        clearPlayer()
+        LiveTracks.clear()
         firstFrame = false
         currentUrl = null
         fallbackUrl = null
@@ -422,7 +455,7 @@ object Playback {
         val close = Runnable {
             firstFrame = false
             player.stop()
-            player.clearMediaItems()
+            clearPlayer()
             pendingOpen = reopen
             mainHandler.postDelayed(reopen, 400)
         }
@@ -440,7 +473,7 @@ object Playback {
         ConnLog.add("Reconnect pressed: reopening ${ConnLog.stream(url)}")
         pendingOpen?.let { mainHandler.removeCallbacks(it) }
         player.stop()
-        player.clearMediaItems()
+        clearPlayer()
         droppedSince = 0L
         val run = Runnable {
             pendingOpen = null
@@ -455,6 +488,13 @@ object Playback {
     fun togglePause() {
         if (player.playWhenReady) player.pause() else player.play()
     }
+
+    /** 3.159: 10 seconds back or forward in what's kept of this channel. False when it can't. */
+    fun step(forward: Boolean): Boolean = TimeShift.step(player, forward)
+
+    fun goLive() = TimeShift.live(player)
+
+    fun quiet(on: Boolean) { if (::player.isInitialized) TimeShift.quiet(player, on) }
 
     private var droppedSince = 0L
     private var lastReconnect = 0L
@@ -508,6 +548,11 @@ object Playback {
         while (underruns.isNotEmpty() && now - underruns.first() > 10_000) underruns.removeFirst()
         underrunsRecent = underruns.size
         bufferedMs = player.totalBufferedDuration
+        if (BuildConfig.DEBUG && now - loggedAt >= 1000) {
+            loggedAt = now
+            Dbg.log("live $status at=${player.currentPosition} buffer=$bufferedMs picture=$firstFrame sound=$audio got=${LiveStats.totalBytes() / 1000}")
+        }
+        TimeShift.tick(player, playing = status == Status.PLAYING)
         // 2.85: a picture that stopped moving for over a second counts as a stall too, not only buffering.
         val position = player.currentPosition
         if (position != liveProgress || status != Status.PLAYING) { liveProgress = position; liveProgressAt = now }
@@ -548,7 +593,7 @@ object Playback {
                 pendingOpen?.let { mainHandler.removeCallbacks(it) }
                 firstFrame = false
                 player.stop()
-                player.clearMediaItems()
+                clearPlayer()
                 val run = Runnable {
                     pendingOpen = null
                     openedAt = System.currentTimeMillis()

@@ -94,7 +94,10 @@ object Demo {
         return list.mapIndexed { i, c -> Channel(c.id, i + 1, c.name, c.category, names[c.category] ?: "", "demo.${c.id}", null) }
     }
 
-    fun streamUrl(channel: Channel): String = streams[channel.id] ?: BUNNY
+    fun streamUrl(channel: Channel): String = testUrls[channel.id] ?: streams[channel.id] ?: BUNNY
+
+    /** Debug builds only: the live TV check (android/live-test.sh) plays its own test channels in the demo. */
+    var testUrls: Map<Int, String> = emptyMap()
 
     /** 3.1: Movies & Shows in the demo plays the same open films (n picks one of the three). */
     fun vodUrl(n: Int): String = listOf(BUNNY, STEEL, PATTERN)[Math.floorMod(n, 3)]

@@ -266,6 +266,11 @@ private fun PlaybackSection(model: AppModel) {
         Toggle("Background player", "On: Transparent player. Off: Corner player. Hold Back in full screen to switch to the other mode.",
             s.backdropBrowse, lock = Premium.Feature.TRANSPARENT) { s.backdropBrowse = it; if (model.pinned != null) model.backdropSession = s.backdropBrowse }
     }
+    // 3.159: pause and rewind, with what it does to this device's storage.
+    SettingsPanel("Pause and rewind live TV") {
+        Action("Pause live TV", TimeShiftWords.explain(TimeShift.choice) + (if (TimeShift.choice == TimeShift.OFF) "" else " " + TimeShift.roomLabel()) +
+            " Changes start with the next channel you open.", value = TimeShiftWords.name(TimeShift.choice)) { TimeShift.choose(TimeShiftWords.next(TimeShift.choice)) }
+    }
     SettingsPanel("Multiview") {
         Toggle("Multiview", "Hold select on a stream or a score card and choose Watch alongside to watch two at once, then Add stream for up to four. Each needs a free connection.",
             s.multiview, lock = Premium.Feature.MULTIVIEW) { s.multiview = it }

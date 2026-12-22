@@ -3,6 +3,39 @@
 Look things up here by searching for the feature you touch (it is long; don't read it all). Keep sections current.
 Workflow since 2026-12-19: checks run on every branch push; merge with `scripts/merge-main.sh` (see docs/DECISIONS.md).
 
+## 3.159 Pause and rewind live TV (Android, Sunny 2026-12-22)
+- Up to 5 minutes, TS channels, main player only. Settings › Playback: Off / Pause only / Pause and rewind. Default: Pause
+  only on phones and small TV devices (under 3 GB memory or 12 GB storage: Fire Sticks, Chromecast), Pause and rewind on
+  the rest. Free.
+- **Storage rules** (`TapeRoom`): always leaves 750 MB free, uses at most 300 MB on small devices and 700 MB on others, off
+  under 60 MB of room. Asked again with every 4–8 MB file. Pause only writes nothing until you pause (flash wear). Files
+  are in cacheDir/live-pause, deleted on channel change, leaving the app, back at live, and at the next start after a crash.
+- **`TimeShiftTape.kt`** (no Android classes; `android/tape-test/run.sh` checks it on any computer): `LiveLine` owns the ONE
+  connection. At live the player reads straight from it; `hold()` moves it to a thread that writes `TapeFiles`, and the
+  player reads those; `release()` hands it back once the player catches up. `TapeIndex` finds whole pictures by time.
+  Storage trouble stops the saving, never the watching. Dropped while paused: reopened (old one closed first) and joined on.
+- **`TimeShift.kt`**: the ExoPlayer side. A `DataSource` over `LiveLine`, and a `TsExtractor` whose `SeekMap` can jump, sharing
+  one `TimestampAdjuster` (player time = channel time + its offset). `Playback.clearPlayer()` ends the session everywhere a
+  stream closes. Paused over 5 minutes: the latest 5 are kept. Over 15: the connection is given back, Play goes to live.
+- HLS channels, multiview and Chromecast: plain, as before. Off = the pre-3.159 path exactly.
+- Remote: Play/Pause, or the pause icon in the strip; paused or behind, Left/Right move 10 s and OK plays; rewind and
+  fast-forward keys; "Back to live" in the strip.
+- **Apple: not done.** VLC gives no control over how much storage live pause uses, the Apple TV's HDR player is a closed
+  library with nothing to hook into, and Apple's own player only goes back as far as the provider's playlist. It would need
+  our own storage layer under each player.
+
+## 3.158 Audio language and subtitles on live TV (all apps, Sunny 2026-12-22)
+- The button is there only when the channel sends a choice: two or more sound languages, or subtitles/captions. The pick
+  (language, captions on/off) is remembered per device and used on the next channel that has it. Free, not Premium.
+- **Android** (`LiveTracks.kt`): the button is left of Reconnect in the full-screen strip. TS channels often carry captions
+  without saying so, so the TS reader always listens for them but the choice appears only once real caption text has gone
+  by (`CaptionWatch`). HLS captions only when the playlist names them. European teletext isn't supported.
+- **Apple TV**: the HDR player can't list undeclared captions. Another sound language reopens the stream with that
+  language; subtitles on hand that one channel to VLC (so no HDR on it while they're on).
+- **iPhone/iPad**: Apple's player lists what the playlist names; channels on VLC list everything. **Mac**: VLC.
+- `.github/workflows/live-tv.yml` + `android/live-test.sh`: invented channels (two languages, subtitles, captions) played
+  on Android 7.1 and a new Android with real remote keys. Results on `live-tv-results-<what>-<api>` branches.
+
 ## 3.157 Parental PIN locks channels (all apps, Sunny 2026-12-22)
 - Sunny: "remove the toggle in settings and leave the parental pin as a premium toggle. Get rid of the wording adult content
   and just explain it as a way to lock channels". `hideAdultContent` and all filtering by name are gone.

@@ -282,6 +282,10 @@ private fun PlaybackSettings(model: AppModel) {
                 onClick = if (Cast.ready && Cast.routes.isNotEmpty()) ({ PhoneUi.castPicker = true }) else null)
         }
     }
+    Group("Pause and rewind live TV", footer = TimeShiftWords.explain(TimeShift.choice) + (if (TimeShift.choice == TimeShift.OFF) "" else " " + TimeShift.roomLabel()) +
+        " Changes start with the next channel you open.") {
+        Choice("Pause live TV", listOf(TimeShift.OFF to "Off", TimeShift.PAUSE to "Pause", TimeShift.REWIND to "Rewind too"), TimeShift.choice) { TimeShift.choose(it) }
+    }
     Group("Playback", footer = "Picking a channel opens it in the mini player first; tapping it again goes full screen. USA and Canada streams are tried first when switching. More buffer means fewer stalls but a longer delay behind live (takes effect the next time the app opens).") {
         Toggle("Switch to the next stream when one stalls", s.autoSwitch) { s.autoSwitch = it }
         Divider()
