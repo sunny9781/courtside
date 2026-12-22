@@ -4,6 +4,13 @@ Look things up when you need them; don't read whole files up front. `NOTES.md` i
 section for what you touch with grep); `AGENTS.md` has the layout, how to build and how releases go; `docs/DECISIONS.md`
 has settled product rules. The checks below are enforced by CI where possible, so a failing check means fix it, not skip it.
 
+## Fire Stick (every change that touches Android)
+- Don't break older Fire Sticks (Fire OS 6 = Android 7.1, API 25, no Google Play services). Guard newer calls
+  (including `java.time`) with `Build.VERSION.SDK_INT`, don't depend on Play services, keep everything usable with
+  just the D-pad remote and light on memory, and keep the Courtside self-update working.
+- Before merging, the `Launch check` (opens the app on API 25 and 28 emulators) must be green too. It only proves the
+  app opens. It runs by itself on `claude/` branches; elsewhere start `launch-check.yml` by hand.
+
 ## Releases
 - A release that changes what the user sees needs an entry at the top of `Shared/Changelog.swift` (next version, Eastern
   time, short title, each change tagged mac/tv/ios/android). The newest entry is the version number of every app, so two

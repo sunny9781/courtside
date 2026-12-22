@@ -53,6 +53,11 @@ Details and code pointers are in `NOTES.md`.
 - **Android TV updates auto-download only while nothing plays,** then show an orange Install update button (3.13).
 - **Windows version** that copies the Mac app was asked for (Nov 2026); not built yet.
 
+- **Fire Stick support is a must** (Sunny, 2026-12-22): no change may break the Android app on Fire Sticks, older ones
+  included (Fire OS 6 = Android 7.1, no Google Play services). Why it needs care: a green build doesn't show that a call
+  is too new for Android 7.1 (3.135 used `java.time`, so Courtside closed at launch there until 3.149). Play services
+  features such as Chromecast must stay optional. Fire OS 5 and older are below `minSdk 25` and not supported.
+
 ## Premium (TipoffTV paywall, Sunny 2026-12-17)
 
 - **Free:** Live TV guide, live scores, one login, channel playback, movies and series.
