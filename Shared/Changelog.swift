@@ -75,6 +75,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.153", date: "2026-12-21", time: "21:10", title: "Wrong 4K feeds on a game", changes: [
+            Change(text: "A game's feeds no longer include a channel whose guide has moved on to another game or sport (Sky Sports Main Event showing NFL while the Knicks play). It had stayed because of an earlier guide entry.", apps: [.mac, .tv, .ios, .android]),
+        ]),
         Release(version: "3.152", date: "2026-12-21", time: "20:30", title: "Fixes from a full check of the apps", changes: [
             Change(text: "TipoffTV: Premium is on from the first second when the app opens (it could look locked for a moment). Restore purchases now says what it found.", apps: [.android]),
             Change(text: "Android: your login is never copied to Google's backup. On phones, the stream pauses for a call and when another app plays sound.", apps: [.android]),

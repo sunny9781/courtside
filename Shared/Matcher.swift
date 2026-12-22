@@ -732,7 +732,12 @@ enum Matcher {
         for k in keys {
             let id = k.game.id
             let named = nameHits[id] ?? []
-            let inGuide = Set((guideHits[id] ?? []).flatMap { byEPG[$0] ?? [] })
+            // 3.153: a guide hit from an earlier slot doesn't count once the channel's guide, at the game's time
+            // (now for a live game), moves on to another sport or a different game (Sky Sports Main Event: Knicks 6:30,
+            // then NFL 8:00 while the Knicks play at 7:00). Channels named for the teams stay.
+            let inGuide = Set((guideHits[id] ?? []).flatMap { byEPG[$0] ?? [] }.filter { cid in
+                named.contains(cid) || !(byID[cid].map { guideShowsDifferentGame($0.channel, k, guide: guide) } ?? false)
+            })
             var broadcast: [Int: String] = [:]
             var likely: [Int: String] = [:]
             // Channels confirmed as the 4K feed carrying this game (from TSN's 4K schedule or Sportsnet's rule).

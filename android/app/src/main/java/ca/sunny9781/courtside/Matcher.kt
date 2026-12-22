@@ -807,7 +807,11 @@ object Matcher {
         for (k in keys) {
             val id = k.game.id
             val named = nameHits[id] ?: emptySet<Int>()
-            val inGuide = (guideHits[id] ?: emptySet<String>()).flatMap { byEpg[it] ?: emptyList() }.toSet()
+            // 3.153: a guide hit from an earlier slot doesn't count once the channel's guide, at the game's time
+            // (now for a live game), moves on to another sport or a different game. Channels named for the teams stay.
+            val inGuide = (guideHits[id] ?: emptySet<String>()).flatMap { byEpg[it] ?: emptyList() }.filter { cid ->
+                cid in named || byId[cid]?.let { guideShowsDifferentGame(it.channel, k, guide) } != true
+            }.toSet()
             val broadcast = HashMap<Int, String>()
             val likely = HashMap<Int, String>()
             // Channels confirmed as the 4K feed carrying this game (TSN's 4K schedule or Sportsnet's rule).
