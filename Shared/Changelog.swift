@@ -75,6 +75,12 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.160", date: "2026-12-22", time: "16:00", title: "A Sports tab in Settings", changes: [
+            Change(text: "Settings › Clutch Alert is now Settings › Sports, with everything about sports in one place: live scores and their colours, Clutch Alert, and which sports and leagues to show. Settings › Hidden keeps the parental PIN, SD streams, and hidden channels and categories.", apps: [.mac, .tv, .ios, .android]),
+            Change(text: "On TVs, every sport and league now has a switch there to show or hide it.", apps: [.tv, .android]),
+            Change(text: "TipoffTV: favouriting and hiding sports and leagues is now part of Premium. Anything already hidden stays hidden and can still be shown again.", apps: [.android]),
+            Change(text: "TipoffTV on TVs: the Premium panel says how to manage or cancel from your phone or computer, instead of a button that opened the wrong app.", apps: [.android]),
+        ]),
         Release(version: "3.159", date: "2026-12-22", time: "15:00", title: "Pause and rewind live TV", changes: [
             Change(text: "Pause a live channel and carry on where you left off, up to 5 minutes. Press Play/Pause on the remote, or choose Pause in the strip at the bottom. While paused or behind, Left and Right move 10 seconds, and Back to live catches up.", apps: [.android]),
             Change(text: "Careful with storage: Fire Sticks and other small devices, and phones, save video only while you're paused or behind. Bigger TV devices keep the last 5 minutes so you can rewind too. It always leaves space free, turns itself off when space is low, and deletes what it saved when you change channel or leave. Settings › Playback explains it and lets you choose.", apps: [.android]),

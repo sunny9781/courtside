@@ -107,7 +107,7 @@ fun ClutchBanner(model: AppModel, tv: Boolean, fullScreen: Boolean, inSettings: 
 }
 
 /**
- * 3.156 (Sunny): what a Clutch Alert looks like, in Settings › Clutch Alert: a small screen with a game on and the
+ * 3.156 (Sunny): what a Clutch Alert looks like, in Settings › Sports: a small screen with a game on and the
  * banner in its corner. Made-up teams and a drawn court, no real logos. Only a picture: it takes no focus or taps.
  */
 @Composable

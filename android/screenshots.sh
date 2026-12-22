@@ -55,17 +55,18 @@ more() {   # more <name> <screen> <wait> [am start extras]
   sleep "$wait"
   adb exec-out screencap -p > "$OUT/check/$name.png"
 }
-for s in PLAYBACK CLUTCH HIDDEN ACCOUNT PREMIUM ABOUT; do
+for s in PLAYBACK SPORTS HIDDEN ACCOUNT PREMIUM ABOUT; do
   more "premium-$s" settings 9 --es section "$s"
   more "free-$s" settings 9 --ez free true --es section "$s"
 done
 more free-home home 15 --ez free true
-if [ "$DEVICE" = phone ]; then   # Hidden's switches are below the sports.
+if [ "$DEVICE" = phone ]; then   # The sports are below the scores and Clutch Alert.
   for who in free premium; do
     [ $who = free ] && how="--ez free true" || how="--ez pin true"
     more "$who-HIDDEN" settings 9 $how --es section HIDDEN
-    for i in 1 2 3 4; do adb shell input swipe 540 1700 540 500 300; sleep 1; done
-    adb exec-out screencap -p > "$OUT/check/$who-HIDDEN-down.png"
+    more "$who-SPORTS" settings 9 $how --es section SPORTS
+    for i in 1 2; do adb shell input swipe 540 1700 540 500 300; sleep 1; done
+    adb exec-out screencap -p > "$OUT/check/$who-SPORTS-down.png"
   done
 fi
 ls -l "$OUT"

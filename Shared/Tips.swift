@@ -51,7 +51,7 @@ enum Tips {
         ]),
         Group(title: "Sports", tips: [
             tip("Hold select on a sport", "Favourite it (it moves to the top) or Hide it (switched off: no scores, nothing matched)."),
-            tip("Hold select on a score card", "Hide its league from Sports (Settings › Hidden brings it back), or while something plays: Watch alongside, the two games side by side (needs a second free connection)."),
+            tip("Hold select on a score card", "Hide its league from Sports (Settings › Sports brings it back), or while something plays: Watch alongside, the two games side by side (needs a second free connection)."),
         ]),
         Group(title: "Game screen", tips: [
             tip("Hold select on a stream", "Watch alongside the one that's playing (multiview)."),
@@ -98,7 +98,7 @@ enum Tips {
         Group(title: "Sports", tips: [
             tip("Drag a sport", "Drop it on another sport in the list to reorder them."),
             tip("Right-click a sport", "Add to Favourites or Hide."),
-            tip("Right-click a league chip", "Hide that league from Sports. Settings › Hidden brings it back."),
+            tip("Right-click a league chip", "Hide that league from Sports. Settings › Sports brings it back."),
             tip("Right-click a score card", "Watch alongside the stream that's playing (multiview)."),
         ]),
         Group(title: "Game screen", tips: [
@@ -149,7 +149,7 @@ enum Tips {
         ]),
         Group(title: "Sports", tips: [
             tip("Pull down", "Downloads the channels and guide again."),
-            tip("Press and hold a league chip", "Hide that league from Sports. Settings › Hidden brings it back."),
+            tip("Press and hold a league chip", "Hide that league from Sports. Settings › Sports brings it back."),
         ]),
         Group(title: "Live TV", tips: [
             pad ? nil : tip("Turn the phone sideways", "In a category: the timeline guide. Drag sideways to scrub through the schedule; Now brings it back."),

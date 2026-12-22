@@ -206,13 +206,13 @@ func packRows<T>(_ sections: [T], columns: Int, size: (T) -> Int) -> [[T]] {
     return out
 }
 
-/// Hide a league from Home (2.43): switched off like one turned off in Settings; Settings › Hidden brings it back.
+/// Hide a league from Home (2.43): switched off like one turned off in Settings; Settings › Sports brings it back.
 @MainActor func hideLeague(_ league: League, model: AppModel) {
     var set = League.hidden(UserDefaults.standard.string(forKey: Prefs.hiddenLeagues) ?? "")
     set.insert(league.id)
     UserDefaults.standard.set(League.all.filter { set.contains($0.id) }.map(\.id).joined(separator: ","), forKey: Prefs.hiddenLeagues)
     model.sportsChanged()
-    model.notice = "\(league.name) is hidden. Settings › Hidden brings it back."
+    model.notice = "\(league.name) is hidden. Settings › Sports brings it back."
 }
 
 /// The Mac's "league" id for a sport's Finished chip (2.45): its finished games, out of the other lists.

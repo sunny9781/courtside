@@ -31,6 +31,8 @@ class MainActivity : ComponentActivity() {
         }
         // `--ez free true`: the demo login shows the Premium locks. `--es section HIDDEN`: that Settings tab.
         Premium.debugFree = intent.getBooleanExtra("free", false)
+        // `--ez owned true`: as if Premium was bought (the Premium panel then says how to manage it).
+        if (intent.hasExtra("owned")) Premium.owned = intent.getBooleanExtra("owned", false)
         intent.getStringExtra("section")?.let { model.settingsSection = it }
         // `--ez pin true`: the parental PIN switched on (false: off).
         if (intent.hasExtra("pin")) model.settings.pinLock = intent.getBooleanExtra("pin", false)

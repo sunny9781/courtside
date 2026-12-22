@@ -3,6 +3,14 @@
 Look things up here by searching for the feature you touch (it is long; don't read it all). Keep sections current.
 Workflow since 2026-12-19: checks run on every branch push; merge with `scripts/merge-main.sh` (see docs/DECISIONS.md).
 
+## 3.160 Settings › Sports, sports hiding in Premium (all apps, Sunny 2026-12-22)
+- The Clutch Alert tab is now **Sports**: Scores (Live scores, Red and green), Clutch Alert with its picture and a folded "Leagues
+  Clutch Alert watches" list, then sports and leagues to show. Android `SportsSection` in SettingsScreen.kt / PhoneSettings.kt (enum
+  `SPORTS`; `SCORES` is Score sources); Apple `case sports` in the three settings views. TVs got a switch per sport and league.
+- `Premium.Feature.SPORTS`: gates are in `AppModel.toggleFavoriteSport / setSportHidden / setLeagueHidden` (only adding or hiding; undoing
+  is free) and in the hold menus before they move the selection. Without Premium the tab lists only what's hidden (or favourited) to undo.
+- Premium panel: no "Manage or cancel" button on TVs, words instead; the "Free always includes" line is gone.
+
 ## 3.159 Pause and rewind live TV (Android, Sunny 2026-12-22)
 - Up to 5 minutes, TS channels, main player only. Settings › Playback: Off / Pause only / Pause and rewind. Default: Pause
   only on phones and small TV devices (under 3 GB memory or 12 GB storage: Fire Sticks, Chromecast), Pause and rewind on

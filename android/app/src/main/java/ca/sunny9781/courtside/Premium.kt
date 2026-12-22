@@ -51,6 +51,7 @@ object Premium {
         PIN("Parental PIN", "Lock any channel or category with a four-digit PIN."),
         FAVOURITES("Favourites", "Keep your favourite channels and categories at the top of Live TV."),
         HIDE("Hide channels and categories", "Clear out the channels, categories and folders you never watch. Anything already hidden stays hidden, and you can always show it again."),
+        SPORTS("Favourite and hide sports", "Keep your sports at the top and switch off the sports and leagues you don't follow. Anything already hidden stays hidden, and you can always show it again."),
         SD("Hide SD streams", "Leaves the low-quality copies of a channel off game screens."),
         RECENT("Recently watched", "Jump back to the channels you just watched."),
     }

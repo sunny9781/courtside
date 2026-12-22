@@ -1302,11 +1302,12 @@ private fun SportList(model: AppModel, targets: FocusTargets, compact: Boolean, 
                         val fav = sport in favs
                         prompt = HoldPrompt(sport.title, listOf(
                             HoldOption(if (fav) "Remove from Favourites" else "Add to Favourites",
-                                if (fav) Icons.Filled.HeartBroken else Icons.Filled.Favorite) { model.settings.toggleFavorite(sport) },
-                            HoldOption("Hide", Icons.Filled.VisibilityOff) {
+                                if (fav) Icons.Filled.HeartBroken else if (Premium.locked(Premium.Feature.SPORTS)) Icons.Filled.Lock else Icons.Filled.Favorite) { model.toggleFavoriteSport(sport) },
+                            HoldOption("Hide", if (Premium.locked(Premium.Feature.SPORTS)) Icons.Filled.Lock else Icons.Filled.VisibilityOff) {
+                                if (Premium.gate(Premium.Feature.SPORTS)) return@HoldOption
                                 model.setSportHidden(sport, true)
                                 if (open == sport) model.homeSelection = HomeSelection.LiveNow
-                                model.notice = "${sport.title} is hidden. Settings › Hidden brings it back."
+                                model.notice = "${sport.title} is hidden. Settings › Sports brings it back."
                             }))
                     },
                     // Coming back to the sport whose league you picked on the right keeps that league.
@@ -1411,22 +1412,24 @@ private fun GamesPane(model: AppModel, targets: FocusTargets, onOpen: (String) -
     prompt?.let { p -> HoldMenu(p) { prompt = null } }
     val alongside = model.canWatchAlongside
     // Hold select on a card: Watch alongside (while a stream plays), and Hide this league (3.11: it was on the league
-    // menu, which is gone; Settings › Hidden brings it back).
+    // menu, which is gone; Settings › Sports brings it back).
     val collapsed = model.settings.collapsedLeagueSet
     fun leagueHold(l: League, folded: Boolean) = HoldPrompt(l.label, listOf(
         HoldOption(if (folded) "Show scores" else "Minimise scores", if (folded) Icons.Filled.ExpandMore else Icons.Filled.ExpandLess) {
             model.settings.toggleLeagueCollapsed(l.id) },
-        HoldOption("Hide ${l.label}", Icons.Filled.VisibilityOff) {
+        HoldOption("Hide ${l.label}", if (Premium.locked(Premium.Feature.SPORTS)) Icons.Filled.Lock else Icons.Filled.VisibilityOff) {
+            if (Premium.gate(Premium.Feature.SPORTS)) return@HoldOption
             if (model.homeSelection == HomeSelection.OfLeague(l.id)) model.homeSelection = HomeSelection.OfSport(l.sport)
             model.setLeagueHidden(l.id, true)
-            model.notice = "${l.label} is hidden. Settings › Hidden brings it back."
+            model.notice = "${l.label} is hidden. Settings › Sports brings it back."
         }))
     fun cardHold(game: Game, canAlongside: Boolean) = HoldPrompt(game.title, listOfNotNull(
         if (canAlongside) HoldOption("Watch alongside", if (Premium.locked(Premium.Feature.MULTIVIEW)) Icons.Filled.Lock else Icons.Filled.ViewColumn) { model.watchAlongside(game.id) } else null,
-        HoldOption("Hide ${game.league.label}", Icons.Filled.VisibilityOff) {
+        HoldOption("Hide ${game.league.label}", if (Premium.locked(Premium.Feature.SPORTS)) Icons.Filled.Lock else Icons.Filled.VisibilityOff) {
+            if (Premium.gate(Premium.Feature.SPORTS)) return@HoldOption
             if (model.homeSelection == HomeSelection.OfLeague(game.league.id)) model.homeSelection = HomeSelection.OfSport(game.league.sport)
             model.setLeagueHidden(game.league.id, true)
-            model.notice = "${game.league.label} is hidden. Settings › Hidden brings it back."
+            model.notice = "${game.league.label} is hidden. Settings › Sports brings it back."
         }))
     // An EPG-like list, like the channel sports: a row per game (status, the teams and scores), under a heading per
     // league. It runs to the bottom of the screen, under the now-playing bar.

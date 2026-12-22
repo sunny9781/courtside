@@ -27,6 +27,9 @@ struct TVSettingsView: View {
     /// Remembered while you're on other tabs, so coming back lands on the section you were in.
     private var section: Section { Section(rawValue: nav.settingsSection) ?? .playback }
     @State private var confirmSignOut = false
+    /// 3.160: Clutch Alert's own list of leagues, and one sport's leagues, folded away until asked for.
+    @State private var choosingClutch = false
+    @State private var openSport: Sport?
     @State private var editingAccount = false
     @State private var addingAccount = false
     /// The saved account whose Remove was clicked once (3.34): a second click removes it.
@@ -40,9 +43,9 @@ struct TVSettingsView: View {
     enum Section: String, CaseIterable, Identifiable {
         /// How streams play: background player, multiview, frame rate, buffer.
         case playback = "Playback"
-        /// 3.95: Clutch Alert master toggle and per-sport / per-league selection.
-        case clutch = "Clutch Alert"
-        /// Hidden (switched off) sports, categories and channels, to show them again.
+        /// 3.160 (Sunny): scores, Clutch Alert (it had this tab to itself), and the sports and leagues to show.
+        case sports = "Sports"
+        /// The parental PIN, SD streams, and hidden categories and channels, to show them again.
         case hidden = "Hidden"
         /// Shortcuts that aren't obvious (hold Play/Pause, scrubbing the EPG…).
         case tips = "Tips"
@@ -57,7 +60,7 @@ struct TVSettingsView: View {
         var symbol: String {
             switch self {
             case .playback: return "play.circle"
-            case .clutch: return "flame.fill"
+            case .sports: return "trophy.fill"
             case .hidden: return "eye.slash"
             case .tips: return "lightbulb"
             case .scores: return "network"
@@ -177,8 +180,6 @@ struct TVSettingsView: View {
             }
 
         case .hidden:
-            let sports = Sport.allCases.filter { Sport.hidden(hiddenSports).contains($0) }
-            let leagues = League.all.filter { League.hidden(hiddenLeagues).contains($0.id) && !sports.contains($0.sport) }
             let cats = model.hiddenCategoryNames
             let chans = model.hiddenChannelNames
             let films = vod.hidden.sorted { NaturalOrder.less($0.value.lowercased(), $1.value.lowercased()) }
@@ -190,11 +191,6 @@ struct TVSettingsView: View {
                 }
                 // 3.60: moved here from General (Sunny).
                 toggle("Hide SD streams", detail: "Most providers have HD versions of the same channels.", $hideSD)
-                // 3.118 (Sunny).
-                toggle("Live scores", detail: "On: every game shows its score, updated each minute. Off: no scores anywhere, for watching later without spoilers. They aren't kept or saved: the app drops them as soon as the game list arrives. Clutch Alert still tells you a game is close, without the score.", liveScores)
-                    .onChange(of: hideScores) { model.hideScoresChanged() }
-                // 3.124 (Sunny).
-                toggle("Red and green scores", detail: "On: the leading team's score is green and the trailing team's red. Off: the leader is white and the other team grey, easier for colour-blind eyes. A finished game's winner stays gold either way.", $redGreenScores)
             }
             if !model.lockedList.isEmpty {
                 settingsPanel("Locked With PIN") {
@@ -203,36 +199,17 @@ struct TVSettingsView: View {
                     }
                 }
             }
-            if sports.isEmpty && leagues.isEmpty && cats.isEmpty && chans.isEmpty && films.isEmpty {
-                Text("Nothing is hidden. Hold the select button on a sport or league on the Sports tab, or a category or channel in Live TV, and choose Hide.")
+            if cats.isEmpty && chans.isEmpty && films.isEmpty {
+                Text("Nothing is hidden. Hold the select button on a category or channel in Live TV and choose Hide. Sports and leagues are in Settings › Sports.")
                     .font(.system(size: 25))
                     .foregroundStyle(Theme.muted)
                     .padding(.horizontal, 22)
             } else {
-                Text("Click one to show it again. A hidden sport is switched off: no scores are fetched and nothing is matched for it.")
+                Text("Click one to show it again.")
                     .font(.system(size: 23))
                     .foregroundStyle(Theme.muted)
                     .padding(.horizontal, 22)
                     .padding(.bottom, 10)
-                if !sports.isEmpty || !leagues.isEmpty {
-                    settingsPanel("Hidden Sports") {
-                        ForEach(sports) { sport in
-                            action(sport.rawValue, detail: nil, value: "Show") {
-                                var set = Sport.hidden(hiddenSports)
-                                set.remove(sport)
-                                hiddenSports = Sport.allCases.filter { set.contains($0) }.map(\.rawValue).joined(separator: ",")
-                                model.sportsChanged()
-                            }
-                        }
-                        ForEach(leagues) { league in
-                            action(league.name, detail: league.sport.rawValue, value: "Show") {
-                                let set = League.hidden(hiddenLeagues).subtracting([league.id])
-                                hiddenLeagues = League.all.filter { set.contains($0.id) }.map(\.id).joined(separator: ",")
-                                model.sportsChanged()
-                            }
-                        }
-                    }
-                }
                 if !cats.isEmpty {
                     settingsPanel("Hidden Categories") {
                         ForEach(cats, id: \.id) { item in
@@ -330,8 +307,16 @@ struct TVSettingsView: View {
                 .padding(.horizontal, 22).padding(.vertical, 8)
             }
 
-        case .clutch:
+        case .sports:
+            settingsPanel("Scores") {
+                // 3.118 (Sunny).
+                toggle("Live scores", detail: "On: every game shows its score, updated each minute. Off: no scores anywhere, for watching later without spoilers. They aren't kept or saved: the app drops them as soon as the game list arrives. Clutch Alert still tells you a game is close, without the score.", liveScores)
+                    .onChange(of: hideScores) { model.hideScoresChanged() }
+                // 3.124 (Sunny).
+                toggle("Red and green scores", detail: "On: the leading team's score is green and the trailing team's red. Off: the leader is white and the other team grey, easier for colour-blind eyes. A finished game's winner stays gold either way.", $redGreenScores)
+            }
             clutchSection
+            sportsToShow
 
         case .tips:
             // One panel per screen, like the Mac. Each panel takes focus as a whole (no action), so the remote
@@ -422,6 +407,51 @@ struct TVSettingsView: View {
         .focusSection()
     }
 
+    /// 3.160 (Sunny): a switch for every sport, then the leagues of the sports that have several.
+    @ViewBuilder
+    private var sportsToShow: some View {
+        let hidden = Sport.hidden(hiddenSports)
+        let hiddenIds = League.hidden(hiddenLeagues)
+        settingsPanel("Sports to Show") {
+            ForEach(Sport.allCases) { sport in
+                toggle(sport.rawValue,
+                       detail: sport == Sport.allCases.first ? "Off: the sport is gone from the Sports tab, and nothing is fetched or matched for it." : nil,
+                       Binding(
+                        get: { !Sport.hidden(hiddenSports).contains(sport) },
+                        set: { show in
+                            var set = Sport.hidden(hiddenSports)
+                            if show { set.remove(sport) } else { set.insert(sport) }
+                            hiddenSports = Sport.allCases.filter { set.contains($0) }.map(\.rawValue).joined(separator: ",")
+                            model.sportsChanged()
+                        }
+                       ))
+            }
+        }
+        settingsPanel("Leagues to Show") {
+            ForEach(Sport.allCases.filter { !hidden.contains($0) && $0.leagues.count > 1 }) { sport in
+                let count = sport.leagues.count
+                let off = sport.leagues.filter { hiddenIds.contains($0.id) }.count
+                action("\(sport.rawValue) leagues", detail: nil,
+                       value: openSport == sport ? "Close" : off == 0 ? "All \(count)" : "\(count - off) of \(count)") {
+                    openSport = openSport == sport ? nil : sport
+                }
+                if openSport == sport {
+                    ForEach(sport.leagues) { league in
+                        toggle(league.name, detail: nil, Binding(
+                            get: { !League.hidden(hiddenLeagues).contains(league.id) },
+                            set: { show in
+                                var set = League.hidden(hiddenLeagues)
+                                if show { set.remove(league.id) } else { set.insert(league.id) }
+                                hiddenLeagues = League.all.filter { set.contains($0.id) }.map(\.id).joined(separator: ",")
+                                model.sportsChanged()
+                            }
+                        ))
+                    }
+                }
+            }
+        }
+    }
+
     @ViewBuilder
     private var clutchSection: some View {
         let selected = Clutch.selectedLeagues(from: clutchLeaguesRaw)
@@ -430,12 +460,15 @@ struct TVSettingsView: View {
                    detail: "While you watch, a small banner appears when another game in a selected league is close near the end. Press select in full screen to switch to it.",
                    $clutchAlert)
             ClutchPreview().frame(width: 760).padding(.horizontal, 22).padding(.vertical, 14)
+            if clutchAlert {
+                action("Leagues Clutch Alert watches", detail: nil, value: choosingClutch ? "Close" : "\(selected.count) chosen") { choosingClutch.toggle() }
+            }
         }
-        if clutchAlert {
+        if clutchAlert && choosingClutch {
             ForEach(Clutch.supportedSports) { sport in
                 let leagues = Clutch.leagues(for: sport)
                 if !leagues.isEmpty {
-                    settingsPanel(sport.rawValue) {
+                    settingsPanel("Clutch Alert: \(sport.rawValue)") {
                         if leagues.count > 1 {
                             let ids = Set(leagues.map(\.id))
                             toggle("All \(sport.rawValue)",

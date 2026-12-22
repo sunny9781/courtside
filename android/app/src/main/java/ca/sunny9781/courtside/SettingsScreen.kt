@@ -35,9 +35,9 @@ import java.util.Date
 private enum class Section(val title: String, val icon: ImageVector) {
     /** How streams play: background player, multiview, frame rate, format, buffer. */
     PLAYBACK("Playback", Icons.Filled.PlayCircle),
-    /** 3.95: Clutch Alert master toggle and per-sport / per-league selection. */
-    CLUTCH("Clutch Alert", Icons.Filled.Whatshot),
-    /** Hidden sports, categories, groups and channels (hold the select button on one to hide it). */
+    /** 3.160 (Sunny): everything about sports: scores, Clutch Alert (it had this tab to itself), sports and leagues to show. */
+    SPORTS("Sports", Icons.Filled.EmojiEvents),
+    /** Hidden categories, groups and channels (hold the select button on one to hide it). */
     HIDDEN("Hidden", Icons.Filled.VisibilityOff),
     /** Shortcuts that aren't obvious (hold Back, scrubbing the EPG…). */
     TIPS("Tips", Icons.Filled.Lightbulb),
@@ -102,7 +102,7 @@ fun SettingsScreen(model: AppModel) {
                 .padding(top = 8.dp, bottom = 8.dp + barInset(model)), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 when (section) {
                     Section.PLAYBACK -> PlaybackSection(model)
-                    Section.CLUTCH -> ClutchSection(model)
+                    Section.SPORTS -> SportsSection(model)
                     Section.HIDDEN -> Hidden(model)
                     Section.TIPS -> TipsSection()
                     Section.SCORES -> ScoreSourcesSection()
@@ -179,7 +179,7 @@ private fun Account(model: AppModel) {
 @Composable
 private fun PremiumSection() {
     SettingsPanel("Premium", isTop = true) {
-        Action("${BuildConfig.APP_NAME} Premium", if (Premium.owned) "On. Manage or cancel it in Google Play." else
+        Action("${BuildConfig.APP_NAME} Premium", if (Premium.owned) "On. Manage or cancel it in the Play Store on your phone or computer." else
             "Live scores, game feeds, multiview, several logins, folders, Clutch Alert and more.", value = if (Premium.active) "On" else "See plans") { Premium.open() }
     }
     // Every Premium feature, each with its lock and reason (some, like feed indicators, have no switch elsewhere).
@@ -296,20 +296,70 @@ private fun PlaybackSection(model: AppModel) {
     }
 }
 
+/** 3.160 (Sunny): everything about sports in one place: scores, Clutch Alert, and which sports and leagues show. */
 @Composable
-private fun ClutchSection(model: AppModel) {
+private fun SportsSection(model: AppModel) {
+    val s = model.settings
+    SettingsPanel("Scores", isTop = true) {
+        // 3.118 (Sunny); 3.156: "Hide scores" turned round, and Premium.
+        Toggle("Live scores", "On: every game shows its score, updated each minute. Off: no scores anywhere, for watching later without spoilers. They aren't kept or saved: the app drops them as soon as the game list arrives. Clutch Alert still tells you a game is close, without the score.",
+            !s.hideScores, lock = Premium.Feature.SCORES) { model.setHideScores(!it) }
+        // 3.124 (Sunny).
+        if (!Premium.locked(Premium.Feature.SCORES)) Toggle("Red and green scores", "On: the leading team's score is green and the trailing team's red. Off: the leader is white and the other team grey, easier for colour-blind eyes. A finished game's winner stays gold either way.", s.redGreenScores) { s.redGreenScores = it; Theme.redGreenScores = it }
+    }
+    ClutchPanels(model)
+    SportsToShow(model)
+}
+
+@Composable
+private fun SportsToShow(model: AppModel) {
+    val s = model.settings
+    var open by remember { mutableStateOf<Sport?>(null) }
+    if (Premium.locked(Premium.Feature.SPORTS)) {
+        // Without Premium: what it's for, then anything already hidden or favourited, to undo (always free).
+        val sports = Sport.entries.filter { it in s.hiddenSportSet }
+        val leagues = League.all.filter { it.id in s.hiddenLeagueSet && it.sport !in s.hiddenSportSet }
+        SettingsPanel("Sports and Leagues") {
+            Action(Premium.Feature.SPORTS.title, null, lock = Premium.Feature.SPORTS) {}
+            for (sport in sports) Action(sport.title, "Hidden", value = "Show") { model.setSportHidden(sport, false) }
+            for (league in leagues) Action(league.label, "Hidden, ${sport(league)}", value = "Show") { model.setLeagueHidden(league.id, false) }
+        }
+        return
+    }
+    SettingsPanel("Sports to Show") {
+        Sport.entries.forEachIndexed { i, sport ->
+            Toggle(sport.title, if (i == 0) "Off: the sport is gone from the Sports tab, and nothing is fetched or matched for it. To favourite one, hold the select button on it on the Sports tab." else null,
+                sport !in s.hiddenSportSet) { model.setSportHidden(sport, !it) }
+        }
+    }
+    SettingsPanel("Leagues to Show") {
+        for (sport in Sport.entries.filter { it !in s.hiddenSportSet && it.leagues.size > 1 }) {
+            val off = sport.leagues.count { it.id in s.hiddenLeagueSet }
+            Action("${sport.title} leagues", null, value = if (open == sport) "Close" else if (off == 0) "All ${sport.leagues.size}" else "${sport.leagues.size - off} of ${sport.leagues.size}") {
+                open = if (open == sport) null else sport
+            }
+            if (open == sport) for (league in sport.leagues) Toggle(league.label, null, league.id !in s.hiddenLeagueSet) { model.setLeagueHidden(league.id, !it) }
+        }
+    }
+}
+
+@Composable
+private fun ClutchPanels(model: AppModel) {
     val s = model.settings
     val selected = Clutch.selectedLeagues(s.clutchLeagues)
-    SettingsPanel("Clutch Alert", isTop = true) {
+    var choosing by remember { mutableStateOf(false) }
+    SettingsPanel("Clutch Alert") {
         Toggle("Clutch Alert", "While you watch, a small banner appears when another game in a selected league is close near the end. Press OK in full screen to switch to it.",
             s.clutchAlert, lock = Premium.Feature.CLUTCH) { s.clutchAlert = it }
         ClutchPreview(scores = !s.scoresTurnedOff, modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp).width(400.dp))
+        if (s.clutchAlert && !Premium.locked(Premium.Feature.CLUTCH)) Action("Leagues Clutch Alert watches", null,
+            value = if (choosing) "Close" else "${selected.size} chosen") { choosing = !choosing }
     }
-    if (s.clutchAlert) {
+    if (s.clutchAlert && choosing) {
         for (sport in Clutch.supportedSports) {
             val leagues = Clutch.leagues(sport)
             if (leagues.isEmpty()) continue
-            SettingsPanel(sport.title) {
+            SettingsPanel("Clutch Alert: ${sport.title}") {
                 if (leagues.size > 1) {
                     val ids = leagues.map { it.id }.toSet()
                     Toggle("All ${sport.title}", "Watch every ${sport.title.lowercase()} league below for close finishes.",
@@ -467,12 +517,10 @@ private fun LastCrash() {
         modifier = Modifier.padding(horizontal = 10.dp))
 }
 
-/** Everything hidden (switched off): click one to show it again. */
+/** Hidden categories and channels, SD streams and the parental PIN: click one to show it again. */
 @Composable
 private fun Hidden(model: AppModel) {
     val s = model.settings
-    val sports = Sport.entries.filter { it in s.hiddenSportSet }
-    val leagues = League.all.filter { it.id in s.hiddenLeagueSet && it.sport !in s.hiddenSportSet }
     val cats = model.hiddenCategoryNames()
     val chans = model.hiddenChannelNames()
     val vodCats = model.vod.hidden.entries.sortedBy { it.value.lowercase() }
@@ -487,29 +535,18 @@ private fun Hidden(model: AppModel) {
         }
         // 3.60: moved here from General (Sunny).
         Toggle("Hide SD streams", "Most providers have HD versions of the same channels.", s.hideSD, lock = Premium.Feature.SD) { s.hideSD = it }
-        // 3.118 (Sunny); 3.156: "Hide scores" turned round, and Premium.
-        Toggle("Live scores", "On: every game shows its score, updated each minute. Off: no scores anywhere, for watching later without spoilers. They aren't kept or saved: the app drops them as soon as the game list arrives. Clutch Alert still tells you a game is close, without the score.",
-            !s.hideScores, lock = Premium.Feature.SCORES) { model.setHideScores(!it) }
-        // 3.124 (Sunny).
-        if (!Premium.locked(Premium.Feature.SCORES)) Toggle("Red and green scores", "On: the leading team's score is green and the trailing team's red. Off: the leader is white and the other team grey, easier for colour-blind eyes. A finished game's winner stays gold either way.", s.redGreenScores) { s.redGreenScores = it; Theme.redGreenScores = it }
     }
     // 3.157: what the PIN locks.
     val locked = model.lockedList()
     if (locked.isNotEmpty()) SettingsPanel("Locked With PIN") {
         for ((key, name) in locked) Action(name, null, value = "Unlock") { model.unlockFromList(key, name) }
     }
-    if (sports.isEmpty() && leagues.isEmpty() && cats.isEmpty() && chans.isEmpty() && vodCats.isEmpty()) {
-        Label("Nothing is hidden. Hold the select button on a sport or league on the Sports tab, or a category or channel in Live TV, and choose Hide.",
+    if (cats.isEmpty() && chans.isEmpty() && vodCats.isEmpty()) {
+        Label("Nothing is hidden. Hold the select button on a category or channel in Live TV and choose Hide. Sports and leagues are in Settings › Sports.",
             size = 13.sp, color = Theme.muted, maxLines = 3, modifier = Modifier.padding(10.dp))
         return
     }
-    Label("Click one to show it again. A hidden sport is switched off: no scores are fetched and nothing is matched for it.", size = 11.sp, maxLines = 3, color = Theme.muted, modifier = Modifier.padding(horizontal = 10.dp))
-    if (sports.isNotEmpty() || leagues.isNotEmpty()) {
-        SettingsPanel("Hidden Sports") {
-            for (sport in sports) Action(sport.title, null, value = "Show") { model.setSportHidden(sport, false) }
-            for (league in leagues) Action(league.label, sport(league), value = "Show") { model.setLeagueHidden(league.id, false) }
-        }
-    }
+    Label("Click one to show it again.", size = 11.sp, maxLines = 3, color = Theme.muted, modifier = Modifier.padding(horizontal = 10.dp))
     if (cats.isNotEmpty()) {
         SettingsPanel("Hidden Categories") {
             for ((id, name) in cats) Action(name, null, value = "Show") { model.setCategoryHidden(id, false) }

@@ -67,18 +67,18 @@ fun PremiumPanel() {
             }
             if (owned) {
                 Label("Premium is on. Thank you!", size = 14.sp, weight = FontWeight.SemiBold, maxLines = 2)
+                if (Device.tv) Label("To manage or cancel a subscription, use your phone or computer: $MANAGE_ELSEWHERE Lifetime never renews, so there's nothing to cancel.",
+                    size = 12.sp, color = Theme.soft, maxLines = 5)
             } else {
                 Label("Premium adds:", size = 12.sp, weight = FontWeight.SemiBold, color = Theme.muted)
                 Label(Premium.Feature.values().joinToString(" · ") { it.title }, size = 12.sp, color = Theme.soft, maxLines = 6)
-                Label("Free always includes the guide, today's games (without scores), one login, channel playback, movies and series.",
-                    size = 11.sp, color = Theme.muted, maxLines = 3)
                 plans.forEachIndexed { i, plan ->
                     PanelButton(planTitle(plan), planDetail(plan), strong = i == 0, enabled = buyable,
                         modifier = if (i == 0) Modifier.focusRequester(first) else Modifier) {
                         (context as? Activity)?.let { Billing.buy(it, plan) }
                     }
                 }
-                Label(terms(plans), size = 10.sp, color = Theme.muted, maxLines = 8)
+                Label(terms(plans), size = 10.sp, color = Theme.muted, maxLines = 10)
             }
             Billing.message?.let { Label(it, size = 12.sp, color = Theme.losing, maxLines = 3) }
             if (!Billing.available || Billing.plans.isEmpty()) Label(
@@ -87,14 +87,16 @@ fun PremiumPanel() {
                 else "Prices above are in US dollars. Google Play shows yours once it can be reached.", size = 11.sp, color = Theme.muted, maxLines = 2)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (!owned) PanelButton("Restore purchases", null, enabled = Billing.available, modifier = Modifier.weight(1f)) { Billing.restore(asked = true) }
-                PanelButton("Manage or cancel", null, enabled = true,
+                // 3.160 (Sunny): not on TVs. They have no browser or Play page for it, so a Fire TV opened the link in
+                // Downloader; the words above say where to do it instead.
+                if (!Device.tv) PanelButton("Manage or cancel", null, enabled = true,
                     modifier = Modifier.weight(1f).then(if (owned) Modifier.focusRequester(first) else Modifier)) {
                     runCatching {
                         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Billing.manageUrl(context.packageName)))
                             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                     }
                 }
-                PanelButton(if (owned) "Close" else "Not now", null, enabled = true, modifier = Modifier.weight(1f)) { Premium.close() }
+                PanelButton(if (owned) "Close" else "Not now", null, enabled = true, modifier = Modifier.weight(1f).then(if (owned && Device.tv) Modifier.focusRequester(first) else Modifier)) { Premium.close() }
             }
         }
     }
@@ -112,10 +114,16 @@ private fun planDetail(plan: Premium.Plan): String = when (plan.key) {
     else -> "Renews every ${plan.per} until you cancel." + if (plan.trial != null) " Cancel during the trial and you pay nothing." else ""
 }
 
+/** Where a TV sends you to manage a subscription: the Play Store app on a phone, or its web page on a computer. */
+private const val MANAGE_ELSEWHERE = "open the Play Store app, tap your profile picture, then Payments & subscriptions › Subscriptions, " +
+    "or go to play.google.com/store/account/subscriptions. Use the same Google account as this TV."
+
 private fun terms(plans: List<Premium.Plan>): String =
     "Monthly and yearly are subscriptions charged to your Google Play account. They renew automatically at the price " +
-        "shown until you cancel. Cancel any time in Google Play › Payments & subscriptions › Subscriptions (or with " +
-        "Manage or cancel below); Premium stays on until the end of the period you paid for." +
+        "shown until you cancel. " +
+        (if (Device.tv) "Cancel any time on your phone or computer: $MANAGE_ELSEWHERE" else
+            "Cancel any time in Google Play › Payments & subscriptions › Subscriptions (or with Manage or cancel below).") +
+        " Premium stays on until the end of the period you paid for." +
         (if (plans.any { it.trial != null }) " After a free trial ends, the plan's price is charged unless you cancel before then." else "") +
         " Lifetime is a single payment."
 

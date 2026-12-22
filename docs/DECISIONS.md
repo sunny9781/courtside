@@ -31,9 +31,9 @@ Details and code pointers are in `NOTES.md`.
 - **Clutch Alert** (3.64, updated 3.92 & 3.95): a small banner while watching when a watched league's game is close
   near the end, with a one-press switch. Stays on screen with live score updates until watched, dismissed (`✕`
   button; Right + Select in TV full screen), or the game stops being close; auto-hides after 10 s when on the Settings
-  tab. Configured in its own **Clutch Alert** Settings tab with whole-sport and individual league toggles (NBA and NFL
+  tab. Configured in Settings › **Sports** (3.160) with whole-sport and individual league toggles (NBA and NFL
   on by default, independent of favourite sports).
-- **Live scores** (3.156, Sunny 2026-12-22; it was "Hide scores", 3.118): a Settings › Hidden switch, stored as
+- **Live scores** (3.156, Sunny 2026-12-22; it was "Hide scores", 3.118): a Settings › Sports switch (3.160), stored as
   `hideScores` (its opposite). Premium in TipoffTV: off and locked without it (a lock on Sports says so), on once someone
   has Premium. Courtside and the Apple apps have no paywall, so it's on there unless switched off. Off means no score is
   kept anywhere, not just hidden: scores are dropped the moment a game list is read (ESPN's list always carries them,
@@ -71,8 +71,10 @@ Details and code pointers are in `NOTES.md`.
 - **Premium:** tapping a game to open its feeds, multiview, several logins, automatic country/language folders
   (Live TV and Movies/Shows "Group Categories"), Clutch Alert, playback stats, green/amber/red feed indicators,
   transparent player, parental PIN (locking channels), favourites, recently watched. Since 3.156 (Sunny
-  2026-12-22) also live scores, hiding channels / categories / folders (sports and leagues stay free to hide), and Hide
-  SD streams. What's already hidden stays hidden without Premium, and showing it again is always free.
+  2026-12-22) also live scores, hiding channels / categories / folders and Hide
+  SD streams; since 3.160 (Sunny 2026-12-22) also favouriting and hiding sports and leagues. What's already hidden stays hidden without Premium, and showing it again is always free.
+- **Manage or cancel (3.160, Sunny):** no button on TVs (no browser or Play page there; Fire TV opened Downloader). The panel says to use
+  the Play Store on a phone or play.google.com on a computer instead. Phones keep the button, which opens Google Play.
 - Settings has its own **Premium** and **About** tabs in TipoffTV (3.156; they were under Account / General).
 - **Prices:** $1/month, $6/year, $12 lifetime, set in Play Console (the app shows Play's prices). A free trial is an
   offer on a base plan in Play Console; the app uses it if present (`Premium.USE_TRIAL`). 3-day free trials are active (3.145).
@@ -121,11 +123,13 @@ Details and code pointers are in `NOTES.md`.
   outline instead of a dot, and once the game is on the mini guide starts at its half hour.
 - **Game feed rows, again (3.107, Sunny):** quality (green/amber/red) is a thin bar on the left edge of the row, inside the orange now-playing outline (which stays), not an outline of its own. Chips stay on the right but are stacked 2 x 2 (up to four: quality, fps, sound, HDR) on every app, phones included (phones narrow the channel column to make room). Supersedes the 3.103 outline and "phones keep tags under the name".
 - **Quality bar outside the row (3.109, Sunny):** the 3.107 bar moved from inside the channel tile to the gutter just left of it (always reserved on game rows so they line up; the time header is shifted to match). Same colours, all apps.
-- **Settings structure (3.84, updated 3.95):** TV tabs ordered `Playback → Clutch Alert → Hidden → Tips → Account →
+- **Settings structure (3.84, updated 3.160):** TV tabs ordered `Playback → Sports → Hidden → Tips → Account →
   Changelog`. Removed `General` and `Movies & Shows` tabs. `Channels & Guide` (including `Refresh now`) lives under
   `Account`; Version sits at the top of `Changelog` (or `Account` on TipoffTV). Movies & Shows tabs always appear when
   the provider has VOD, with in-screen `Refresh list`, `Clear Continue watching`, and press-hold per-title watch
   history reset. `Changelog` shows only the last 25 entries relevant to the current device.
+  **Sports** (3.160, Sunny: "put everything sports related in there") holds scores, Clutch Alert and the sports and leagues to
+  show; **Hidden** keeps the parental PIN, SD streams and hidden channels and categories. Same on every app.
 - **Sports & score cards (3.69–3.84):** Removed `Live (4K)` section; `Live` / `Live Now` have no future day tabs.
   Score cards stay 3 per row by default (including NCAA); only Cricket and Fighting widen to 2 cards per row for long
   team/fighter names.

@@ -206,7 +206,7 @@ private fun TabletSportSidebar(model: AppModel, sport: Sport?) {
 }
 
 /** Tablets: the sport's leagues along the top, All first (left to right, unlike the phone's thumb-side row). */
-/** A league chip: tap to show its games; hold for Hide (2.43, Settings › Hidden brings it back). */
+/** A league chip: tap to show its games; hold for Hide (2.43, Settings › Sports brings it back). */
 @Composable
 private fun LeagueChip(model: AppModel, league: League, sport: Sport, selection: HomeSelection) {
     val g = model.gamesIn(league.id).filter { it.state != GameState.FINISHED }
@@ -223,11 +223,13 @@ private fun LeagueChip(model: AppModel, league: League, sport: Sport, selection:
         }
         androidx.compose.material3.DropdownMenu(menu, { menu = false }) {
             androidx.compose.material3.DropdownMenuItem(text = { androidx.compose.material3.Text("Hide ${league.label}") },
+                trailingIcon = if (Premium.locked(Premium.Feature.SPORTS)) ({ Icon(Icons.Filled.Lock, "Premium", tint = Theme.accent, modifier = Modifier.size(16.dp)) }) else null,
                 onClick = {
                     menu = false
+                    if (Premium.gate(Premium.Feature.SPORTS)) return@DropdownMenuItem
                     if (selection == HomeSelection.OfLeague(league.id)) model.homeSelection = HomeSelection.OfSport(sport)
                     model.setLeagueHidden(league.id, true)
-                    model.notice = "${league.label} is hidden. Settings › Hidden brings it back."
+                    model.notice = "${league.label} is hidden. Settings › Sports brings it back."
                 })
         }
     }

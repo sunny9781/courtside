@@ -122,7 +122,7 @@ struct TVSportList: View {
                                     hiddenSports = Sport.allCases.filter { set.contains($0) }.map(\.rawValue).joined(separator: ",")
                                     if openSport == sport { nav.homeSelection = .liveNow }
                                     model.sportsChanged()
-                                    model.notice = "\(sport.rawValue) is hidden. Settings › Hidden brings it back."
+                                    model.notice = "\(sport.rawValue) is hidden. Settings › Sports brings it back."
                                 }
                             }
                     }
@@ -447,14 +447,14 @@ struct TVGamesPane: View {
         }
     }
 
-    /// Hides a league (Settings › Hidden brings it back).
+    /// Hides a league (Settings › Sports brings it back).
     private func hide(_ league: League) {
         if nav.homeSelection == .league(league.id) { nav.homeSelection = .sport(league.sport) }
         var set = League.hidden(hiddenLeagues)
         set.insert(league.id)
         hiddenLeagues = League.all.filter { set.contains($0.id) }.map(\.id).joined(separator: ",")
         model.sportsChanged()
-        model.notice = "\(league.name) is hidden. Settings › Hidden brings it back."
+        model.notice = "\(league.name) is hidden. Settings › Sports brings it back."
     }
 
     private func isFolded(_ section: PaneSection) -> Bool {
