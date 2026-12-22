@@ -35,6 +35,19 @@ final class AVEngine: NSObject, ObservableObject, AVPictureInPictureControllerDe
     @Published private(set) var pipActive = false
     @Published private(set) var pipStarting = false
 
+    /// 3.155: the audio languages and subtitles the channel sends, and which are on (-1 = no subtitles). Apple's player
+    /// only lists what the provider's playlist names, so some channels offer more on VLC or on the TVs.
+    private(set) var audioTracks: [LiveTrack] = [] { willSet { if newValue != audioTracks { objectWillChange.send() } } }
+    private(set) var subtitleTracks: [LiveTrack] = [] { willSet { if newValue != subtitleTracks { objectWillChange.send() } } }
+    private(set) var audioTrack: Int32 = -1 { willSet { if newValue != audioTrack { objectWillChange.send() } } }
+    private(set) var subtitleTrack: Int32 = -1 { willSet { if newValue != subtitleTrack { objectWillChange.send() } } }
+    private var audioGroup: AVMediaSelectionGroup?
+    private var subtitleGroup: AVMediaSelectionGroup?
+    /// The stream (its item) the tracks were asked for; a reopened stream is a new one.
+    private weak var tracksItem: AVPlayerItem?
+    private var pickedAudio: String?
+    private var pickedSubtitle: String?   // "" = off
+
     /// Incoming speed, buffer, stalls and dropped frames for the on-screen readout (2.83).
     let live = LiveStats()
     private var liveBytes = LiveCounter()
@@ -95,6 +108,9 @@ final class AVEngine: NSObject, ObservableObject, AVPictureInPictureControllerDe
         freezeWatch.reset()
         droppedSince = nil
         live.reset()
+        clearTracks()
+        pickedAudio = nil
+        pickedSubtitle = nil
         if player.currentItem != nil { ConnLog.add("Closed \(ConnLog.stream((player.currentItem?.asset as? AVURLAsset)?.url))") }
         ConnLog.add("Opened \(ConnLog.stream(url))")
         player.allowsExternalPlayback = true
@@ -166,6 +182,75 @@ final class AVEngine: NSObject, ObservableObject, AVPictureInPictureControllerDe
         status = .idle
         resolution = ""
         frameRate = 0
+        clearTracks()
+    }
+
+    private func clearTracks() {
+        audioTracks = []; subtitleTracks = []
+        audioTrack = -1; subtitleTrack = -1
+        audioGroup = nil; subtitleGroup = nil
+        tracksItem = nil
+    }
+
+    /// Asked once per stream, once it plays; what was picked or remembered is set then.
+    private func readTracks(_ item: AVPlayerItem) {
+        guard tracksItem !== item else { return }
+        tracksItem = item
+        let asset = item.asset
+        Task { @MainActor [weak self] in
+            let sounds = try? await asset.loadMediaSelectionGroup(for: .audible)
+            let texts = try? await asset.loadMediaSelectionGroup(for: .legible)
+            guard let self, self.player.currentItem === item else { return }
+            self.audioGroup = sounds
+            self.subtitleGroup = texts
+            func list(_ group: AVMediaSelectionGroup?) -> [LiveTrack] {
+                (group?.options ?? []).enumerated()
+                    .filter { !$0.element.hasMediaCharacteristic(.containsOnlyForcedSubtitles) }
+                    .map { LiveTrack(id: Int32($0.offset), name: $0.element.displayName) }
+            }
+            self.audioTracks = list(sounds)
+            self.subtitleTracks = list(texts)
+            func on(_ group: AVMediaSelectionGroup?) -> Int32 {
+                guard let group, let option = item.currentMediaSelection.selectedMediaOption(in: group),
+                      let i = group.options.firstIndex(of: option) else { return -1 }
+                return Int32(i)
+            }
+            self.audioTrack = on(sounds)
+            self.subtitleTrack = on(texts)
+            if self.audioTracks.count > 1, let wanted = self.audioTracks.first(where: { $0.name == self.pickedAudio })
+                ?? LiveTrackChoice.audio(in: self.audioTracks), wanted.id != self.audioTrack { self.select(audio: wanted.id) }
+            if self.pickedSubtitle == "" || (self.pickedSubtitle == nil && LiveTrackChoice.subtitles == .off) {
+                if self.subtitleTrack >= 0 { self.select(subtitle: -1) }
+            } else if let wanted = self.subtitleTracks.first(where: { $0.name == self.pickedSubtitle })
+                ?? LiveTrackChoice.subtitle(in: self.subtitleTracks), wanted.id != self.subtitleTrack { self.select(subtitle: wanted.id) }
+        }
+    }
+
+    private func select(audio id: Int32) {
+        guard let item = player.currentItem, let group = audioGroup, group.options.indices.contains(Int(id)) else { return }
+        item.select(group.options[Int(id)], in: group)
+        audioTrack = id
+    }
+
+    private func select(subtitle id: Int32) {
+        guard let item = player.currentItem, let group = subtitleGroup else { return }
+        item.select(group.options.indices.contains(Int(id)) ? group.options[Int(id)] : nil, in: group)
+        subtitleTrack = id
+    }
+
+    func setAudioTrack(_ id: Int32) {
+        guard let track = audioTracks.first(where: { $0.id == id }) else { return }
+        LiveTrackChoice.remember(audio: track)
+        pickedAudio = track.name
+        select(audio: id)
+    }
+
+    /// -1 turns subtitles off.
+    func setSubtitleTrack(_ id: Int32) {
+        let track = subtitleTracks.first { $0.id == id }
+        LiveTrackChoice.remember(subtitle: track)
+        pickedSubtitle = track?.name ?? ""
+        select(subtitle: track == nil ? -1 : id)
     }
 
     /// The picture moved to another place on screen (full screen <-> mini player): attach the video layer to the
@@ -213,7 +298,7 @@ final class AVEngine: NSObject, ObservableObject, AVPictureInPictureControllerDe
         default:
             status = .opening
         }
-        if status == .playing { droppedSince = nil }
+        if status == .playing { droppedSince = nil; readTracks(item) }
         let size = item.presentationSize
         if size.height > 0, size.width > 0 {
             let shape = min(max(size.width / size.height, 1), 2.5)
@@ -401,6 +486,13 @@ final class IOSPlayback: ObservableObject {
     /// there; VLC still fits the picture inside.
     var aspect: CGFloat { usingVLC ? 16 / 9 : av.aspect }
     var live: LiveStats { usingVLC ? vlc.live : av.live }
+    var audioTracks: [LiveTrack] { usingVLC ? vlc.audioTracks : av.audioTracks }
+    var subtitleTracks: [LiveTrack] { usingVLC ? vlc.subtitleTracks : av.subtitleTracks }
+    var audioTrack: Int32 { usingVLC ? vlc.audioTrack : av.audioTrack }
+    var subtitleTrack: Int32 { usingVLC ? vlc.subtitleTrack : av.subtitleTrack }
+    var hasTrackChoice: Bool { audioTracks.count > 1 || !subtitleTracks.isEmpty }
+    func setAudioTrack(_ id: Int32) { if usingVLC { vlc.setAudioTrack(id) } else { av.setAudioTrack(id) } }
+    func setSubtitleTrack(_ id: Int32) { if usingVLC { vlc.setSubtitleTrack(id) } else { av.setSubtitleTrack(id) } }
     var isActive: Bool { channelID != nil }
     var canPictureInPicture: Bool { !usingVLC && AVEngine.pipSupported }
 

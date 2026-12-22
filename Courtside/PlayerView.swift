@@ -472,6 +472,25 @@ struct PlayerView: View {
                 Badge(text: controller.audio)
             }
 
+            // 3.155: audio language and subtitles, when the channel has a choice.
+            if controller.hasTrackChoice {
+                LiveTrackMenu(audio: controller.audioTracks, audioOn: controller.audioTrack,
+                              subtitles: controller.subtitleTracks, subtitleOn: controller.subtitleTrack,
+                              pickAudio: { controller.setAudioTrack($0) }, pickSubtitle: { controller.setSubtitleTrack($0) }) {
+                    Image(systemName: "captions.bubble")
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundStyle(Theme.text)
+                        .frame(width: 44, height: 44)
+                        .background(Circle().fill(.white.opacity(0.12)))
+                        .contentShape(Circle())
+                }
+                .menuStyle(.button)
+                .buttonStyle(.plain)
+                .menuIndicator(.hidden)
+                .fixedSize()
+                .help("Audio language and subtitles")
+            }
+
             Button {
                 exitPlayer()
             } label: {

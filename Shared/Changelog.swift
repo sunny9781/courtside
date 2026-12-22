@@ -75,6 +75,12 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.155", date: "2026-12-22", time: "14:00", title: "Audio language and subtitles on live TV", changes: [
+            Change(text: "Live channels that send more than one audio language, or subtitles, now let you pick. In full screen on the TV, press the centre button and go to the first icon on the left. On phones and tablets it's in the full-screen controls. The button only shows when the channel has a choice, and your pick is remembered for other channels.", apps: [.android]),
+            Change(text: "Closed captions on US and Canadian channels are found and offered too.", apps: [.android]),
+            Change(text: "Live channels that send more than one audio language, or subtitles, now let you pick: click the remote's centre button in full screen and go to the first icon on the left. Subtitles use the standard player, so a channel shows without HDR while they're on.", apps: [.tv]),
+            Change(text: "Live channels that send more than one audio language, or subtitles, now let you pick from the captions button in full screen. Your pick is remembered for other channels.", apps: [.mac, .ios]),
+        ]),
         Release(version: "3.154", date: "2026-12-21", time: "21:40", title: "Feeds judged over the whole game", changes: [
             Change(text: "A channel's guide is now compared with the whole game, not one moment. A short Knicks entry before a long NFL game no longer keeps the channel on the Knicks game, and a game running into overtime keeps its channel when the next game only starts late in the window. Finished games are judged the same way.", apps: [.mac, .tv, .ios, .android]),
         ]),

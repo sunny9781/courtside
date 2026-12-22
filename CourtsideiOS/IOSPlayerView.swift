@@ -242,6 +242,19 @@ struct IOSPlayerView: View {
                 if playback.canPictureInPicture && !cast.isCasting {
                     circleButton("pip.enter") { playback.av.startPictureInPicture() }
                 }
+                // 3.155: audio language and subtitles, when the channel has a choice.
+                if playback.hasTrackChoice && !cast.isCasting {
+                    LiveTrackMenu(audio: playback.audioTracks, audioOn: playback.audioTrack,
+                                  subtitles: playback.subtitleTracks, subtitleOn: playback.subtitleTrack,
+                                  pickAudio: { playback.setAudioTrack($0); poke() },
+                                  pickSubtitle: { playback.setSubtitleTrack($0); poke() }) {
+                        Image(systemName: "captions.bubble")
+                            .font(.system(size: 16, weight: .bold))
+                            .foregroundStyle(.white)
+                            .frame(width: 42, height: 42)
+                            .background(Circle().fill(.black.opacity(0.5)))
+                    }
+                }
                 if !cast.isCasting {
                     circleButton(playback.status == .paused ? "play.fill" : "pause.fill") {
                         playback.togglePause()

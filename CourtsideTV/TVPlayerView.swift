@@ -33,7 +33,11 @@ struct TVPlayerView: View {
     @State private var flipTask: Task<Void, Never>?
     /// 3.92: in full screen with Clutch Alert visible, Left/Right toggles between Watch (false) and X dismiss (true).
     @State private var clutchDismissSelected = false
+    /// 3.155: the audio and subtitles picker, opened from the strip.
+    @State private var choosing: Choice?
     let item: NowPlaying
+
+    enum Choice { case audio, subtitles }
 
     private var position: Int {
         (item.lineup.firstIndex(where: { $0.id == item.channel.id }) ?? 0) + 1
@@ -119,6 +123,21 @@ struct TVPlayerView: View {
                 clutchDismissSelected = true
             default: poke()
             }
+        }
+        .confirmationDialog(choosing == .subtitles ? "Subtitles" : "Audio language", isPresented: Binding(
+            get: { choosing != nil }, set: { if !$0 { choosing = nil } })) {
+            if choosing == .audio {
+                ForEach(controller.audioTracks) { t in
+                    Button(t.id == controller.audioTrack ? "✓ \(t.name)" : t.name) { controller.setAudioTrack(t.id) }
+                }
+                if !controller.subtitleTracks.isEmpty { Button("Subtitles…") { Task { choosing = .subtitles } } }
+            } else {
+                Button(controller.subtitleTrack < 0 ? "✓ Off" : "Off") { controller.setSubtitleTrack(-1) }
+                ForEach(controller.subtitleTracks) { t in
+                    Button(t.id == controller.subtitleTrack ? "✓ \(t.name)" : t.name) { controller.setSubtitleTrack(t.id) }
+                }
+            }
+            Button("Cancel", role: .cancel) {}
         }
         .onPlayPauseCommand {
             // The press that ends a hold (which opened full screen) isn't a pause.
@@ -251,9 +270,11 @@ struct TVPlayerView: View {
         flipMessage("Back to \(last.channel.name)")
     }
 
-    /// What can be picked in the strip: -2 = Reconnect, -1 = the bin, 0… = a recent stream.
-    private var stripItems: [Int] { [-2] + (recents.isEmpty ? [] : [-1] + Array(recents.indices)) }
-    private var picked: Int { stripItems.contains(recentIndex) ? recentIndex : (stripItems.count > 2 ? 0 : -2) }
+    /// What can be picked in the strip: -3 = audio and subtitles (3.155, when the channel has a choice), -2 = Reconnect, -1 = the bin, 0… = a recent stream.
+    private var stripItems: [Int] {
+        (controller.hasTrackChoice ? [-3] : []) + [-2] + (recents.isEmpty ? [] : [-1] + Array(recents.indices))
+    }
+    private var picked: Int { stripItems.contains(recentIndex) ? recentIndex : (recents.isEmpty ? -2 : 0) }
 
     private func moveInStrip(_ d: Int) {
         let items = stripItems
@@ -288,6 +309,7 @@ struct TVPlayerView: View {
             withAnimation(.easeOut(duration: 0.2)) { showDetails = false }
             let list = recents
             switch picked {
+            case -3: choosing = controller.audioTracks.count > 1 ? .audio : .subtitles
             case -2: reconnect()
             case -1: model.clearWatched()
             default:
@@ -325,14 +347,15 @@ struct TVPlayerView: View {
     private var recentStrip: some View {
         let list = recents
         return VStack(alignment: .leading, spacing: 12) {
-            Text(picked == -2 ? "RECONNECT TO THIS STREAM · CLICK" : picked == -1 ? "CLEAR RECENT STREAMS · CLICK"
+            Text(picked == -3 ? "AUDIO AND SUBTITLES · CLICK" : picked == -2 ? "RECONNECT TO THIS STREAM · CLICK" : picked == -1 ? "CLEAR RECENT STREAMS · CLICK"
                  : "RECENTLY WATCHED · CLICK TO SWITCH · HOLD TO WATCH ALONGSIDE")
                 .font(.system(size: 23, weight: .bold))
                 .foregroundStyle(Theme.muted)
             ScrollViewReader { proxy in
             ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 18) {
-                // Reconnect, then the bin (clears the list).
+                // Audio and subtitles (3.155), Reconnect, then the bin (clears the list).
+                if controller.hasTrackChoice { stripIcon("captions.bubble", picked: picked == -3).id(-3) }
                 stripIcon("arrow.clockwise", picked: picked == -2).id(-2)
                 if !list.isEmpty { stripIcon("trash", picked: picked == -1).id(-1) }
                 ForEach(Array(list.enumerated()), id: \.element.channel.id) { i, recent in

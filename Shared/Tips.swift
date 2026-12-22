@@ -44,7 +44,7 @@ enum Tips {
         Group(title: "Full screen", tips: [
             tip("Up / Down", "The previous or next stream for the same game (or the next channel in the list)."),
             tip("Click left or right", "Flips back to the stream you watched just before. Click again to flip back. A swipe only shows the info bar."),
-            tip("Centre button", "Shows your recent streams. Left and right pick one, the centre button plays it, holding it watches it alongside this one. Left of them: Reconnect (for a stuck stream) and a bin that clears the list."),
+            tip("Centre button", "Shows your recent streams. Left and right pick one, the centre button plays it, holding it watches it alongside this one. Left of them: audio language and subtitles (when the channel has a choice), Reconnect (for a stuck stream) and a bin that clears the list."),
             tip("Centre button during a Clutch Alert", "While the Clutch Alert banner shows (another favourite-sport game close near the end), the centre button switches to that game, and Back opens that game's screen (its streams) instead."),
             tip("Back", "Hides the recent streams first, then opens the transparent full-screen player so you can browse over the live video."),
             tip("Hold Play/Pause", "Shrinks straight to the corner player instead (or opens the transparent player if corner is your default in Settings › Playback)."),
@@ -144,7 +144,7 @@ enum Tips {
             tip("Done", "Leaves multiview; the tile with the sound keeps playing at the top."),
         ]),
         Group(title: "Full screen", tips: [
-            tip("Tap", "Shows the controls, the arrows for the previous or next stream, Reconnect and your recent streams (tap one to go back to it, press and hold to watch it alongside)."),
+            tip("Tap", "Shows the controls, the arrows for the previous or next stream, audio language and subtitles (when the channel has a choice), Reconnect and your recent streams (tap one to go back to it, press and hold to watch it alongside)."),
             tip("Swipe", "Back to the player at the top."),
         ]),
         Group(title: "Sports", tips: [
