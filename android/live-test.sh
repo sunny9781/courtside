@@ -33,6 +33,13 @@ moving() {   # moving <name>: the picture is moving on
   if echo "$b" | grep -q PLAYING && [ "$a" != "$(echo "$b" | grep -o 'at=[0-9]*')" ]; then say "PASS $1"; else say "FAIL $1: $a then $b"; FAILS=$((FAILS+1)); fi; }
 picker() { key DPAD_CENTER 1; key DPAD_LEFT 0.6; key DPAD_LEFT 0.6; key DPAD_LEFT 0.6; }   # the strip, far left
 
+for how in "--es bare yes" "" "--es bare yes" ""; do
+  adb shell am force-stop $APP; sleep 1
+  adb shell am start -W -n "$APP/$APP.MainActivity" --es shot play --es urls "$HERE/plain.ts" $how >/dev/null
+  sleep 14; say "plain ($how): $(live)"
+done
+adb shell am force-stop $APP; sleep 1
+
 adb shell am start -W -n "$APP/$APP.MainActivity" --es shot play --es urls "$HERE/two.ts,$HERE/captions.ts,$HERE/plain.ts" >/dev/null
 sleep 25
 moving "two languages: plays"

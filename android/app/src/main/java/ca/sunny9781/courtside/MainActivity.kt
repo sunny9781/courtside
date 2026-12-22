@@ -47,6 +47,7 @@ class MainActivity : ComponentActivity() {
                     val list = urls.mapIndexed { i, u ->
                         Channel(101 + i, i + 1, "Test ${u.substringAfterLast('/')}", "1", "Test", "", null)
                     }
+                    Playback.bare = intent.hasExtra("bare")
                     Demo.testUrls = list.indices.associate { list[it].id to urls[it] }
                     model.play(list.first(), null, list)
                 }
