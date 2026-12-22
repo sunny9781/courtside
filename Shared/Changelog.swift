@@ -81,6 +81,7 @@ enum Changelog {
             Change(text: "TipoffTV: favouriting and hiding sports and leagues is now part of Premium. Anything already hidden stays hidden and can still be shown again.", apps: [.android]),
             Change(text: "TipoffTV: pausing and rewinding live TV is now part of Premium. Without it nothing is saved on your device. Choosing the audio language and subtitles stays free.", apps: [.android]),
             Change(text: "TipoffTV on TVs: the Premium panel says how to manage or cancel from your phone or computer, instead of a button that opened the wrong app.", apps: [.android]),
+            Change(text: "TipoffTV: the Premium panel asks Google Play for the Lifetime price in the newer way and tries again if it doesn't come, and says why when a plan isn't available.", apps: [.android]),
         ]),
         Release(version: "3.159", date: "2026-12-22", time: "15:00", title: "Pause and rewind live TV", changes: [
             Change(text: "Pause a live channel and carry on where you left off, up to 5 minutes. Press Play/Pause on the remote, or choose Pause in the strip at the bottom. While paused or behind, Left and Right move 10 seconds, and Back to live catches up.", apps: [.android]),

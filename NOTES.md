@@ -10,6 +10,9 @@ Workflow since 2026-12-19: checks run on every branch push; merge with `scripts/
 - `Premium.Feature.SPORTS`: gates are in `AppModel.toggleFavoriteSport / setSportHidden / setLeagueHidden` (only adding or hiding; undoing
   is free) and in the hold menus before they move the selection. Without Premium the tab lists only what's hidden (or favourited) to undo.
 - Premium panel: no "Manage or cancel" button on TVs, words instead; the "Free always includes" line is gone.
+- Lifetime missing from the panel on Sunny's TV (Play Console set-up looked right; cause not proven): `Billing.kt` now reads
+  `oneTimePurchaseOfferDetailsList`, sends its offer token, asks again after an error and at every opening of the panel, and
+  `Billing.missing` shows Play's own code (3 = not found, 4 = no eligible offer for the account or country).
 - `Premium.Feature.PAUSE`: checked once, in `TimeShift.begin`; locked = no session, so nothing is written, and `needsPremium` puts a lock on
   the pause icon. Play/Pause on the remote is the plain pause from before 3.159. A new purchase counts from the next channel opened.
 

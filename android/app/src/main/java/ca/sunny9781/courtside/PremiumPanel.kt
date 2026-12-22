@@ -48,7 +48,8 @@ fun PremiumPanel() {
     val owned = Premium.owned
     val plans = Billing.plans.ifEmpty { Premium.fallbackPlans }
     val buyable = Billing.available && Billing.plans.isNotEmpty() && !Billing.busy
-    LaunchedEffect(Unit) { Billing.restore() }
+    // Prices are asked for again too (3.160), in case one didn't come the first time.
+    LaunchedEffect(Unit) { Billing.start(context) }
     // A purchase that goes through closes the panel by itself.
     LaunchedEffect(owned) { if (owned && feature != null) Premium.close() }
 
@@ -79,6 +80,7 @@ fun PremiumPanel() {
                 }
                 Label(terms(plans), size = 10.sp, color = Theme.muted, maxLines = 10)
             }
+            if (!owned) Billing.missing?.let { Label(it, size = 11.sp, color = Theme.losing, maxLines = 3) }
             Billing.message?.let { Label(it, size = 12.sp, color = Theme.losing, maxLines = 3) }
             if (!owned && (!Billing.available || Billing.plans.isEmpty())) Label(
                 if (!Billing.available) "Purchases are made in the Google Play version, TipoffTV."

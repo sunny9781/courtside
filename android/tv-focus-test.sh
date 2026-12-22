@@ -225,6 +225,8 @@ for i in 1 2 3 4; do key DPAD_DOWN 0.8; done; key DPAD_CENTER 1.5; shot 20-sport
 key DPAD_CENTER 1.5; shot 20-sports-settings-on-again; none sport-on-again hiddenSports
 for i in $(seq 1 14); do key DPAD_DOWN 0.6; done; key DPAD_CENTER 1.5; shot 20-sports-settings-leagues
 free -S -W --es shot settings --es section PREMIUM --ez owned true; sleep 9; key DPAD_RIGHT 1.5; key DPAD_RIGHT 1.5; key DPAD_CENTER 2; shot 21-premium-owned-panel; key BACK 1
+free -S -W --es shot settings --es section PREMIUM --ez free true --es missing "\"Lifetime isn't available right now: Google Play doesn't offer it to this account or country (code 4).\""; sleep 9
+key DPAD_RIGHT 1.5; key DPAD_RIGHT 1.5; key DPAD_CENTER 2; shot 22-plan-missing; for i in 1 2; do key DPAD_DOWN 0.6; done; shot 22-plan-missing-lifetime; key BACK 1
 
 # Frames from the reopen videos, to look for a flash of the side menu or "Loading channels".
 for v in reopen-epg reopen-sports; do
