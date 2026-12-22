@@ -80,6 +80,14 @@ android {
         }
     }
 
+    // Fire Stick: the compiler accepts calls that don't exist on Android 7.1, and they only crash on the device
+    // (3.135 did). android.yml runs lint for this one rule and stops the build when it finds such a call.
+    lint {
+        checkOnly += "NewApi"
+        abortOnError = true
+        textReport = true
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
