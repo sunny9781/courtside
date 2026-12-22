@@ -33,7 +33,8 @@ struct IOSSettingsView: View {
     @AppStorage(Prefs.vodTab) private var vodTab = true
     @State private var clearedProgress = false
     /// The section showing; the bar at the bottom switches it (like Home's sports), so nothing needs long scrolling.
-    @State private var section: SettingsSection = .account
+    /// (`-settingsTab "Clutch Alert"` at launch opens that one, for screenshots.)
+    @State private var section = SettingsSection(rawValue: UserDefaults.standard.string(forKey: "settingsTab") ?? "") ?? .account
     @State private var barWidth: CGFloat = 390
 
     enum SettingsSection: String, CaseIterable, Identifiable {

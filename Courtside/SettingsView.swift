@@ -22,7 +22,8 @@ struct SettingsView: View {
     @AppStorage(Prefs.hiddenLeagues) private var hiddenLeagues = ""
     @AppStorage(Prefs.multiview) private var multiview = true
     @AppStorage(Prefs.multiviewSelect) private var multiviewSelect = "big"
-    @State private var section: SettingsSection = .account
+    /// (`-settingsTab "Clutch Alert"` at launch opens that one, for screenshots.)
+    @State private var section = SettingsSection(rawValue: UserDefaults.standard.string(forKey: "settingsTab") ?? "") ?? .account
     @State private var openSport: Sport?
     @State private var editingAccount = false
     @State private var addingAccount = false
