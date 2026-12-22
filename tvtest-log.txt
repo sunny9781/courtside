@@ -1,0 +1,895 @@
+--------- beginning of main
+12-22 17:37:27.594  3027  3027 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=491
+12-22 17:37:29.187  3027  3027 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=631
+12-22 17:37:30.197  3027  3027 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=720
+12-22 17:37:31.207  3027  3027 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=1040
+12-22 17:37:32.020  3027  3027 D TVTEST  : restore effect shown=false restore=false channels=1
+12-22 17:37:32.565  3027  3027 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=1169
+12-22 17:37:33.569  3027  3027 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=1255
+12-22 17:37:34.571  3027  3027 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=1346
+12-22 17:37:35.574  3027  3027 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=1438
+12-22 17:37:36.577  3027  3027 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=1524
+12-22 17:37:37.580  3027  3027 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=1612
+12-22 17:37:38.581  3027  3027 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=1704
+12-22 17:37:39.587  3027  3027 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=2019
+12-22 17:37:40.590  3027  3027 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=2108
+12-22 17:37:41.592  3027  3027 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=2200
+12-22 17:37:44.220  3976  4006 D TVTEST  : ts sniff true
+12-22 17:37:44.231  3976  4006 D TVTEST  : ts track 256 type 2
+12-22 17:37:44.231  3976  4006 D TVTEST  : ts track 8448 type 3
+12-22 17:37:44.232  3976  4006 D TVTEST  : ts track 257 type 1
+12-22 17:37:44.232  3976  4006 D TVTEST  : ts all tracks known
+12-22 17:37:44.238  3976  4006 D TVTEST  : ts format 256 video/avc
+12-22 17:37:44.240  3976  4006 D TVTEST  : ts sample 256 #1 at 240 size 15037 flags 1
+12-22 17:37:44.264  3976  4006 D TVTEST  : ts sample 256 #26 at 1240 size 15367 flags 1
+12-22 17:37:44.279  3976  4006 D TVTEST  : ts sample 256 #51 at 2240 size 15184 flags 1
+12-22 17:37:44.500  3976  4006 D TVTEST  : ts sample 256 #76 at 3240 size 14943 flags 1
+12-22 17:37:45.416  3976  3976 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=377
+12-22 17:37:45.519  3976  4006 D TVTEST  : ts sample 256 #101 at 4240 size 14918 flags 1
+12-22 17:37:46.487  3976  3976 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=485
+12-22 17:37:46.511  3976  4006 D TVTEST  : ts sample 256 #126 at 5240 size 15118 flags 1
+12-22 17:37:47.488  3976  3976 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=577
+12-22 17:37:47.503  3976  4006 D TVTEST  : ts sample 256 #151 at 6240 size 15533 flags 1
+12-22 17:37:48.246  3976  4006 D TVTEST  : ts format 257 audio/mp4a-latm
+12-22 17:37:48.311  3976  4006 D TVTEST  : ts sample 257 #1 at -35781 size 228 flags 1
+12-22 17:37:48.314  3976  3976 D TVTEST  : tracks audio=[] text=[]
+12-22 17:37:48.490  3976  3976 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=668
+12-22 17:37:48.541  3976  4006 D TVTEST  : ts sample 256 #176 at 7240 size 15137 flags 1
+12-22 17:37:49.198  3976  3976 D TVTEST  : restore effect shown=false restore=false channels=1
+12-22 17:37:49.491  3976  3976 D TVTEST  : live OPENING at=0 buffer=0 picture=true sound=Stereo got=755
+12-22 17:37:49.505  3976  4006 D TVTEST  : ts sample 256 #201 at 8240 size 14519 flags 1
+12-22 17:37:50.493  3976  3976 D TVTEST  : live OPENING at=0 buffer=0 picture=true sound=Stereo got=846
+12-22 17:37:50.510  3976  4006 D TVTEST  : ts sample 256 #226 at 9240 size 14998 flags 1
+12-22 17:37:51.496  3976  3976 D TVTEST  : live OPENING at=0 buffer=0 picture=true sound=Stereo got=933
+12-22 17:37:51.515  3976  4006 D TVTEST  : ts sample 256 #251 at 10240 size 15104 flags 1
+12-22 17:37:52.499  3976  3976 D TVTEST  : live OPENING at=0 buffer=0 picture=true sound=Stereo got=1022
+12-22 17:37:52.500  3976  4006 D TVTEST  : ts sample 256 #276 at 11240 size 15284 flags 1
+12-22 17:37:53.501  3976  3976 D TVTEST  : live OPENING at=0 buffer=0 picture=true sound=Stereo got=1115
+12-22 17:37:53.506  3976  4006 D TVTEST  : ts sample 256 #301 at 12240 size 14908 flags 1
+12-22 17:37:54.503  3976  3976 D TVTEST  : live OPENING at=0 buffer=0 picture=true sound=Stereo got=1206
+12-22 17:37:54.511  3976  4006 D TVTEST  : ts sample 256 #326 at 13240 size 14535 flags 1
+12-22 17:37:55.505  3976  3976 D TVTEST  : live OPENING at=0 buffer=0 picture=true sound=Stereo got=1294
+12-22 17:37:55.516  3976  4006 D TVTEST  : ts sample 256 #351 at 14240 size 14405 flags 1
+12-22 17:37:56.501  3976  4006 D TVTEST  : ts sample 256 #376 at 15240 size 14896 flags 1
+12-22 17:37:56.507  3976  3976 D TVTEST  : live OPENING at=0 buffer=0 picture=true sound=Stereo got=1388
+12-22 17:37:57.506  3976  4006 D TVTEST  : ts sample 256 #401 at 16240 size 15268 flags 1
+12-22 17:37:57.510  3976  3976 D TVTEST  : live OPENING at=0 buffer=0 picture=true sound=Stereo got=1473
+12-22 17:37:58.511  3976  3976 D TVTEST  : live OPENING at=0 buffer=0 picture=true sound=Stereo got=1561
+12-22 17:37:58.512  3976  4006 D TVTEST  : ts sample 256 #426 at 17240 size 15625 flags 1
+12-22 17:37:59.018  3976  3976 D TVTEST  : tracks audio=[] text=[]
+12-22 17:37:59.430  3976  4160 D TVTEST  : ts sniff true
+12-22 17:37:59.430  3976  4160 D TVTEST  : ts track 256 type 2
+12-22 17:37:59.431  3976  4160 D TVTEST  : ts track 8448 type 3
+12-22 17:37:59.431  3976  4160 D TVTEST  : ts track 257 type 1
+12-22 17:37:59.431  3976  4160 D TVTEST  : ts all tracks known
+12-22 17:37:59.431  3976  4160 D TVTEST  : ts format 256 video/avc
+12-22 17:37:59.432  3976  4160 D TVTEST  : ts sample 256 #1 at 0 size 14896 flags 1
+12-22 17:37:59.437  3976  4160 D TVTEST  : ts sample 256 #26 at 1000 size 15268 flags 1
+12-22 17:37:59.441  3976  4160 D TVTEST  : ts sample 256 #51 at 2000 size 15625 flags 1
+12-22 17:37:59.507  3976  4160 D TVTEST  : ts sample 256 #76 at 3000 size 15402 flags 1
+12-22 17:37:59.518  3976  3976 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound=Stereo got=1891
+12-22 17:38:02.409  4177  4177 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=336
+12-22 17:38:03.543  4177  4177 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=444
+12-22 17:38:04.545  4177  4177 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=534
+12-22 17:38:05.546  4177  4177 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=628
+12-22 17:38:05.872  4177  4177 D TVTEST  : restore effect shown=false restore=false channels=1
+12-22 17:38:06.547  4177  4177 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=714
+12-22 17:38:07.552  4177  4177 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=1044
+12-22 17:38:08.554  4177  4177 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=1134
+12-22 17:38:09.555  4177  4177 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=1223
+12-22 17:38:10.556  4177  4177 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=1311
+12-22 17:38:11.559  4177  4177 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=1405
+12-22 17:38:12.561  4177  4177 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=1492
+12-22 17:38:13.565  4177  4177 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=1581
+12-22 17:38:14.567  4177  4177 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=1674
+12-22 17:38:15.571  4177  4177 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=1999
+12-22 17:38:18.594  4326  4384 D TVTEST  : ts sniff true
+12-22 17:38:18.596  4326  4384 D TVTEST  : ts track 256 type 2
+12-22 17:38:18.597  4326  4384 D TVTEST  : ts track 8448 type 3
+12-22 17:38:18.597  4326  4384 D TVTEST  : ts track 257 type 1
+12-22 17:38:18.597  4326  4384 D TVTEST  : ts all tracks known
+12-22 17:38:18.607  4326  4384 D TVTEST  : ts format 256 video/avc
+12-22 17:38:18.610  4326  4384 D TVTEST  : ts sample 256 #1 at 840 size 16738 flags 1
+12-22 17:38:18.622  4326  4384 D TVTEST  : ts sample 256 #26 at 1840 size 16129 flags 1
+12-22 17:38:18.650  4326  4384 D TVTEST  : ts sample 256 #51 at 2840 size 15249 flags 1
+12-22 17:38:19.410  4326  4326 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=332
+12-22 17:38:19.518  4326  4384 D TVTEST  : ts sample 256 #76 at 3840 size 15112 flags 1
+12-22 17:38:20.250  4326  4384 D TVTEST  : ts format 257 audio/mp4a-latm
+12-22 17:38:20.341  4326  4384 D TVTEST  : ts sample 257 #1 at -69946 size 249 flags 1
+12-22 17:38:20.398  4326  4326 D TVTEST  : tracks audio=[] text=[]
+12-22 17:38:20.524  4326  4384 D TVTEST  : ts sample 256 #101 at 4840 size 15703 flags 1
+12-22 17:38:20.876  4326  4326 D TVTEST  : live OPENING at=0 buffer=0 picture=true sound= got=473
+12-22 17:38:21.503  4326  4384 D TVTEST  : ts sample 256 #126 at 5840 size 15207 flags 1
+12-22 17:38:21.879  4326  4326 D TVTEST  : live OPENING at=0 buffer=0 picture=true sound=Stereo got=560
+12-22 17:38:22.509  4326  4384 D TVTEST  : ts sample 256 #151 at 6840 size 15510 flags 1
+12-22 17:38:22.881  4326  4326 D TVTEST  : restore effect shown=false restore=false channels=1
+12-22 17:38:22.887  4326  4326 D TVTEST  : live OPENING at=0 buffer=0 picture=true sound=Stereo got=649
+12-22 17:38:23.514  4326  4384 D TVTEST  : ts sample 256 #176 at 7840 size 15002 flags 1
+12-22 17:38:23.889  4326  4326 D TVTEST  : live OPENING at=0 buffer=0 picture=true sound=Stereo got=743
+12-22 17:38:24.519  4326  4384 D TVTEST  : ts sample 256 #201 at 8840 size 14626 flags 1
+12-22 17:38:24.891  4326  4326 D TVTEST  : live OPENING at=0 buffer=0 picture=true sound=Stereo got=832
+12-22 17:38:25.504  4326  4384 D TVTEST  : ts sample 256 #226 at 9840 size 14973 flags 1
+12-22 17:38:25.892  4326  4326 D TVTEST  : live OPENING at=0 buffer=0 picture=true sound=Stereo got=922
+12-22 17:38:26.509  4326  4384 D TVTEST  : ts sample 256 #251 at 10840 size 15483 flags 1
+12-22 17:38:26.896  4326  4326 D TVTEST  : live OPENING at=0 buffer=0 picture=true sound=Stereo got=1010
+12-22 17:38:27.514  4326  4384 D TVTEST  : ts sample 256 #276 at 11840 size 15321 flags 1
+12-22 17:38:27.899  4326  4326 D TVTEST  : live OPENING at=0 buffer=0 picture=true sound=Stereo got=1099
+12-22 17:38:28.519  4326  4384 D TVTEST  : ts sample 256 #301 at 12840 size 15105 flags 1
+12-22 17:38:28.901  4326  4326 D TVTEST  : live OPENING at=0 buffer=0 picture=true sound=Stereo got=1190
+12-22 17:38:29.504  4326  4384 D TVTEST  : ts sample 256 #326 at 13840 size 15346 flags 1
+12-22 17:38:29.904  4326  4326 D TVTEST  : live OPENING at=0 buffer=0 picture=true sound=Stereo got=1280
+12-22 17:38:30.509  4326  4384 D TVTEST  : ts sample 256 #351 at 14840 size 14837 flags 1
+12-22 17:38:30.907  4326  4326 D TVTEST  : live OPENING at=0 buffer=0 picture=true sound=Stereo got=1367
+12-22 17:38:30.913  4326  4326 D TVTEST  : tracks audio=[] text=[]
+12-22 17:38:31.323  4326  4420 D TVTEST  : ts sniff true
+12-22 17:38:31.323  4326  4420 D TVTEST  : ts track 256 type 2
+12-22 17:38:31.324  4326  4420 D TVTEST  : ts track 8448 type 3
+12-22 17:38:31.324  4326  4420 D TVTEST  : ts track 257 type 1
+12-22 17:38:31.324  4326  4420 D TVTEST  : ts all tracks known
+12-22 17:38:31.325  4326  4420 D TVTEST  : ts format 256 video/avc
+12-22 17:38:31.326  4326  4420 D TVTEST  : ts sample 256 #1 at 120 size 15105 flags 1
+12-22 17:38:31.330  4326  4420 D TVTEST  : ts sample 256 #26 at 1120 size 15346 flags 1
+12-22 17:38:31.335  4326  4420 D TVTEST  : ts sample 256 #51 at 2120 size 14837 flags 1
+12-22 17:38:31.523  4326  4420 D TVTEST  : ts sample 256 #76 at 3120 size 15159 flags 1
+12-22 17:38:31.915  4326  4326 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound=Stereo got=1695
+12-22 17:38:32.528  4326  4420 D TVTEST  : ts sample 256 #101 at 4120 size 15020 flags 1
+12-22 17:38:32.918  4326  4326 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound=Stereo got=1786
+12-22 17:38:33.533  4326  4420 D TVTEST  : ts sample 256 #126 at 5120 size 15345 flags 1
+12-22 17:38:35.489  4449  4475 D TVTEST  : ts sniff true
+12-22 17:38:35.502  4449  4475 D TVTEST  : ts track 256 type 2
+12-22 17:38:35.503  4449  4475 D TVTEST  : ts track 8448 type 3
+12-22 17:38:35.503  4449  4475 D TVTEST  : ts track 257 type 1
+12-22 17:38:35.503  4449  4475 D TVTEST  : ts track 258 type 1
+12-22 17:38:35.503  4449  4475 D TVTEST  : ts track 259 type 3
+12-22 17:38:35.530  4449  4475 D TVTEST  : ts all tracks known
+12-22 17:38:35.541  4449  4475 D TVTEST  : ts format 256 video/avc
+12-22 17:38:35.543  4449  4475 D TVTEST  : ts sample 256 #1 at 960 size 15345 flags 1
+12-22 17:38:35.556  4449  4475 D TVTEST  : ts sample 256 #26 at 1960 size 15521 flags 1
+12-22 17:38:35.564  4449  4475 D TVTEST  : ts sample 256 #51 at 2960 size 15200 flags 1
+12-22 17:38:36.270  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=338
+12-22 17:38:36.529  4449  4475 D TVTEST  : ts sample 256 #76 at 3960 size 15484 flags 1
+12-22 17:38:37.524  4449  4475 D TVTEST  : ts sample 256 #101 at 4960 size 14977 flags 1
+12-22 17:38:37.626  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=463
+12-22 17:38:38.529  4449  4475 D TVTEST  : ts sample 256 #126 at 5960 size 14878 flags 1
+12-22 17:38:38.628  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=557
+12-22 17:38:39.515  4449  4475 D TVTEST  : ts sample 256 #151 at 6960 size 15425 flags 1
+12-22 17:38:39.630  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=642
+12-22 17:38:39.782  4449  4449 D TVTEST  : restore effect shown=false restore=false channels=1
+12-22 17:38:40.520  4449  4475 D TVTEST  : ts sample 256 #176 at 7960 size 15033 flags 1
+12-22 17:38:40.631  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=730
+12-22 17:38:41.045  4449  4500 D TVTEST  : ts sniff true
+12-22 17:38:41.045  4449  4500 D TVTEST  : ts track 256 type 2
+12-22 17:38:41.045  4449  4500 D TVTEST  : ts track 8448 type 3
+12-22 17:38:41.045  4449  4500 D TVTEST  : ts track 257 type 1
+12-22 17:38:41.046  4449  4500 D TVTEST  : ts track 258 type 1
+12-22 17:38:41.046  4449  4500 D TVTEST  : ts track 259 type 3
+12-22 17:38:41.046  4449  4500 D TVTEST  : ts all tracks known
+12-22 17:38:41.048  4449  4500 D TVTEST  : ts format 256 video/avc
+12-22 17:38:41.049  4449  4500 D TVTEST  : ts sample 256 #1 at 360 size 42 flags 0
+12-22 17:38:41.051  4449  4500 D TVTEST  : ts sample 256 #26 at 840 size 2364 flags 0
+12-22 17:38:41.053  4449  4500 D TVTEST  : ts sample 256 #51 at 1360 size 6 flags 0
+12-22 17:38:41.056  4449  4500 D TVTEST  : ts sample 256 #76 at 1800 size 2423 flags 0
+12-22 17:38:41.058  4449  4500 D TVTEST  : ts sample 256 #101 at 2320 size 5 flags 0
+12-22 17:38:41.061  4449  4500 D TVTEST  : ts sample 256 #126 at 2760 size 2582 flags 0
+12-22 17:38:41.406  4449  4500 D TVTEST  : ts sample 256 #151 at 3280 size 5 flags 0
+12-22 17:38:41.636  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=1059
+12-22 17:38:41.848  4449  4500 D TVTEST  : ts sample 256 #176 at 3720 size 2431 flags 0
+12-22 17:38:42.371  4449  4500 D TVTEST  : ts sample 256 #201 at 4240 size 5 flags 0
+12-22 17:38:42.639  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=1144
+12-22 17:38:42.814  4449  4500 D TVTEST  : ts sample 256 #226 at 4680 size 2440 flags 0
+12-22 17:38:43.336  4449  4500 D TVTEST  : ts sample 256 #251 at 5200 size 5 flags 0
+12-22 17:38:43.641  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=1232
+12-22 17:38:43.779  4449  4500 D TVTEST  : ts sample 256 #276 at 5640 size 3209 flags 0
+12-22 17:38:44.301  4449  4500 D TVTEST  : ts sample 256 #301 at 6160 size 5 flags 0
+12-22 17:38:44.646  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=1325
+12-22 17:38:44.724  4449  4500 D TVTEST  : ts sample 256 #326 at 6600 size 2779 flags 0
+12-22 17:38:45.247  4449  4500 D TVTEST  : ts sample 256 #351 at 7120 size 5 flags 0
+12-22 17:38:45.648  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=1412
+12-22 17:38:45.689  4449  4500 D TVTEST  : ts sample 256 #376 at 7560 size 2015 flags 0
+12-22 17:38:46.211  4449  4500 D TVTEST  : ts sample 256 #401 at 8080 size 5 flags 0
+12-22 17:38:46.650  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=1503
+12-22 17:38:46.654  4449  4500 D TVTEST  : ts sample 256 #426 at 8520 size 1969 flags 0
+12-22 17:38:47.177  4449  4500 D TVTEST  : ts sample 256 #451 at 9040 size 5 flags 0
+12-22 17:38:47.619  4449  4500 D TVTEST  : ts sample 256 #476 at 9480 size 1938 flags 0
+12-22 17:38:47.652  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=1593
+12-22 17:38:48.142  4449  4500 D TVTEST  : ts sample 256 #501 at 10000 size 5 flags 0
+12-22 17:38:48.564  4449  4500 D TVTEST  : ts sample 256 #526 at 10440 size 1437 flags 0
+12-22 17:38:48.654  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=1683
+12-22 17:38:49.086  4449  4500 D TVTEST  : ts sample 256 #551 at 10960 size 5 flags 0
+12-22 17:38:49.567  4449  4503 D TVTEST  : ts sniff true
+12-22 17:38:49.568  4449  4503 D TVTEST  : ts track 256 type 2
+12-22 17:38:49.568  4449  4503 D TVTEST  : ts track 8448 type 3
+12-22 17:38:49.568  4449  4503 D TVTEST  : ts track 257 type 1
+12-22 17:38:49.568  4449  4503 D TVTEST  : ts track 258 type 1
+12-22 17:38:49.568  4449  4503 D TVTEST  : ts track 259 type 3
+12-22 17:38:49.569  4449  4503 D TVTEST  : ts all tracks known
+12-22 17:38:49.573  4449  4503 D TVTEST  : ts format 256 video/avc
+12-22 17:38:49.574  4449  4503 D TVTEST  : ts sample 256 #1 at 840 size 42 flags 0
+12-22 17:38:49.576  4449  4503 D TVTEST  : ts sample 256 #26 at 1320 size 2369 flags 0
+12-22 17:38:49.578  4449  4503 D TVTEST  : ts sample 256 #51 at 1840 size 6 flags 0
+12-22 17:38:49.580  4449  4503 D TVTEST  : ts sample 256 #76 at 2280 size 2540 flags 0
+12-22 17:38:49.582  4449  4503 D TVTEST  : ts sample 256 #101 at 2800 size 5 flags 0
+12-22 17:38:49.658  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=2000
+12-22 17:38:49.888  4449  4503 D TVTEST  : ts sample 256 #126 at 3240 size 2518 flags 0
+12-22 17:38:50.411  4449  4503 D TVTEST  : ts sample 256 #151 at 3760 size 5 flags 0
+12-22 17:38:50.660  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=2094
+12-22 17:38:50.853  4449  4503 D TVTEST  : ts sample 256 #176 at 4200 size 2620 flags 0
+12-22 17:38:51.376  4449  4503 D TVTEST  : ts sample 256 #201 at 4720 size 5 flags 0
+12-22 17:38:51.662  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=2181
+12-22 17:38:51.818  4449  4503 D TVTEST  : ts sample 256 #226 at 5160 size 3418 flags 0
+12-22 17:38:52.341  4449  4503 D TVTEST  : ts sample 256 #251 at 5680 size 5 flags 0
+12-22 17:38:52.664  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=2271
+12-22 17:38:52.784  4449  4503 D TVTEST  : ts sample 256 #276 at 6120 size 3250 flags 0
+12-22 17:38:53.286  4449  4503 D TVTEST  : ts sample 256 #301 at 6640 size 5 flags 0
+12-22 17:38:53.666  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=2361
+12-22 17:38:53.728  4449  4503 D TVTEST  : ts sample 256 #326 at 7080 size 3057 flags 0
+12-22 17:38:54.251  4449  4503 D TVTEST  : ts sample 256 #351 at 7600 size 5 flags 0
+12-22 17:38:54.668  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=2448
+12-22 17:38:54.693  4449  4503 D TVTEST  : ts sample 256 #376 at 8040 size 1705 flags 0
+12-22 17:38:55.215  4449  4503 D TVTEST  : ts sample 256 #401 at 8560 size 5 flags 0
+12-22 17:38:55.658  4449  4503 D TVTEST  : ts sample 256 #426 at 9000 size 1741 flags 0
+12-22 17:38:55.670  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=2537
+12-22 17:38:56.180  4449  4503 D TVTEST  : ts sample 256 #451 at 9520 size 5 flags 0
+12-22 17:38:56.622  4449  4503 D TVTEST  : ts sample 256 #476 at 9960 size 1382 flags 0
+12-22 17:38:56.672  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=2625
+12-22 17:38:57.145  4449  4503 D TVTEST  : ts sample 256 #501 at 10480 size 5 flags 0
+12-22 17:38:57.567  4449  4503 D TVTEST  : ts sample 256 #526 at 10920 size 1399 flags 0
+12-22 17:38:57.674  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=2711
+12-22 17:38:58.090  4449  4503 D TVTEST  : ts sample 256 #551 at 11440 size 5 flags 0
+12-22 17:38:58.532  4449  4503 D TVTEST  : ts sample 256 #576 at 11880 size 1375 flags 0
+12-22 17:38:58.677  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=2803
+12-22 17:38:59.055  4449  4503 D TVTEST  : ts sample 256 #601 at 12400 size 5 flags 0
+12-22 17:38:59.497  4449  4503 D TVTEST  : ts sample 256 #626 at 12840 size 15378 flags 1
+12-22 17:38:59.680  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=2895
+12-22 17:39:00.020  4449  4503 D TVTEST  : ts sample 256 #651 at 13360 size 5 flags 0
+12-22 17:39:00.462  4449  4503 D TVTEST  : ts sample 256 #676 at 13840 size 29 flags 0
+12-22 17:39:00.683  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=2984
+12-22 17:39:00.985  4449  4503 D TVTEST  : ts sample 256 #701 at 14320 size 5 flags 0
+12-22 17:39:01.447  4449  4503 D TVTEST  : ts sample 256 #726 at 14800 size 2558 flags 0
+12-22 17:39:01.685  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=3074
+12-22 17:39:01.930  4449  4503 D TVTEST  : ts sample 256 #751 at 15280 size 5 flags 0
+12-22 17:39:02.412  4449  4503 D TVTEST  : ts sample 256 #776 at 15760 size 2661 flags 0
+12-22 17:39:02.688  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=3166
+12-22 17:39:02.894  4449  4503 D TVTEST  : ts sample 256 #801 at 16240 size 5 flags 0
+12-22 17:39:03.377  4449  4503 D TVTEST  : ts sample 256 #826 at 16720 size 2589 flags 0
+12-22 17:39:03.690  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=3251
+12-22 17:39:03.859  4449  4503 D TVTEST  : ts sample 256 #851 at 17200 size 5 flags 0
+12-22 17:39:04.342  4449  4503 D TVTEST  : ts sample 256 #876 at 17680 size 2275 flags 0
+12-22 17:39:04.613  4449  4449 D TVTEST  : key 23
+12-22 17:39:04.740  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=3347
+12-22 17:39:04.825  4449  4503 D TVTEST  : ts sample 256 #901 at 18160 size 5 flags 0
+12-22 17:39:05.288  4449  4503 D TVTEST  : ts sample 256 #926 at 18640 size 3101 flags 0
+12-22 17:39:05.637  4449  4449 D TVTEST  : key 21
+12-22 17:39:05.742  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=3442
+12-22 17:39:05.771  4449  4503 D TVTEST  : ts sample 256 #951 at 19120 size 5 flags 0
+12-22 17:39:06.253  4449  4503 D TVTEST  : ts sample 256 #976 at 19600 size 3421 flags 0
+12-22 17:39:06.261  4449  4449 D TVTEST  : key 21
+12-22 17:39:06.735  4449  4503 D TVTEST  : ts sample 256 #1001 at 20080 size 5 flags 0
+12-22 17:39:06.745  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=3528
+12-22 17:39:06.890  4449  4449 D TVTEST  : key 21
+12-22 17:39:07.218  4449  4503 D TVTEST  : ts sample 256 #1026 at 20560 size 2771 flags 0
+12-22 17:39:07.700  4449  4503 D TVTEST  : ts sample 256 #1051 at 21040 size 5 flags 0
+12-22 17:39:07.748  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=3617
+12-22 17:39:07.921  4449  4449 D TVTEST  : key 23
+12-22 17:39:08.537  4449  4567 D TVTEST  : ts sniff true
+12-22 17:39:08.538  4449  4567 D TVTEST  : ts track 256 type 2
+12-22 17:39:08.538  4449  4567 D TVTEST  : ts track 8448 type 3
+12-22 17:39:08.538  4449  4567 D TVTEST  : ts track 257 type 1
+12-22 17:39:08.539  4449  4567 D TVTEST  : ts track 258 type 1
+12-22 17:39:08.539  4449  4567 D TVTEST  : ts track 259 type 3
+12-22 17:39:08.539  4449  4567 D TVTEST  : ts all tracks known
+12-22 17:39:08.542  4449  4567 D TVTEST  : ts format 256 video/avc
+12-22 17:39:08.543  4449  4567 D TVTEST  : ts sample 256 #1 at 880 size 42 flags 0
+12-22 17:39:08.544  4449  4567 D TVTEST  : ts sample 256 #26 at 1360 size 2153 flags 0
+12-22 17:39:08.545  4449  4567 D TVTEST  : ts sample 256 #51 at 1880 size 6 flags 0
+12-22 17:39:08.547  4449  4567 D TVTEST  : ts sample 256 #76 at 2320 size 3073 flags 0
+12-22 17:39:08.548  4449  4567 D TVTEST  : ts sample 256 #101 at 2840 size 5 flags 0
+12-22 17:39:08.750  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=3916
+12-22 17:39:08.898  4449  4567 D TVTEST  : ts sample 256 #126 at 3280 size 2521 flags 0
+12-22 17:39:09.205  4449  4449 D TVTEST  : key 20
+12-22 17:39:09.623  4449  4577 D TVTEST  : ts sniff true
+12-22 17:39:09.623  4449  4577 D TVTEST  : ts track 256 type 2
+12-22 17:39:09.623  4449  4577 D TVTEST  : ts track 8448 type 3
+12-22 17:39:09.623  4449  4577 D TVTEST  : ts track 257 type 1
+12-22 17:39:09.623  4449  4577 D TVTEST  : ts all tracks known
+12-22 17:39:09.626  4449  4577 D TVTEST  : ts format 256 video/avc
+12-22 17:39:09.627  4449  4577 D TVTEST  : ts sample 256 #1 at 800 size 15495 flags 1
+12-22 17:39:09.629  4449  4577 D TVTEST  : ts sample 256 #26 at 1800 size 14661 flags 1
+12-22 17:39:09.631  4449  4449 D TVTEST  : tracks audio=[] text=[]
+12-22 17:39:09.632  4449  4577 D TVTEST  : ts sample 256 #51 at 2800 size 15038 flags 1
+12-22 17:39:09.761  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=4234
+12-22 17:39:09.841  4449  4449 D TVTEST  : key 23
+12-22 17:39:10.511  4449  4577 D TVTEST  : ts sample 256 #76 at 3800 size 15036 flags 1
+12-22 17:39:10.761  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=4324
+12-22 17:39:11.516  4449  4577 D TVTEST  : ts sample 256 #101 at 4800 size 15195 flags 1
+12-22 17:39:11.762  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=4414
+12-22 17:39:12.502  4449  4577 D TVTEST  : ts sample 256 #126 at 5800 size 16428 flags 1
+12-22 17:39:12.764  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=4502
+12-22 17:39:13.507  4449  4577 D TVTEST  : ts sample 256 #151 at 6800 size 15518 flags 1
+12-22 17:39:13.765  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=4591
+12-22 17:39:14.512  4449  4577 D TVTEST  : ts sample 256 #176 at 7800 size 15054 flags 1
+12-22 17:39:14.766  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=4684
+12-22 17:39:15.179  4449  4589 D TVTEST  : ts sniff true
+12-22 17:39:15.180  4449  4589 D TVTEST  : ts track 256 type 2
+12-22 17:39:15.180  4449  4589 D TVTEST  : ts track 8448 type 3
+12-22 17:39:15.180  4449  4589 D TVTEST  : ts track 257 type 1
+12-22 17:39:15.180  4449  4589 D TVTEST  : ts all tracks known
+12-22 17:39:15.181  4449  4589 D TVTEST  : ts format 256 video/avc
+12-22 17:39:15.181  4449  4589 D TVTEST  : ts sample 256 #1 at 240 size 64 flags 0
+12-22 17:39:15.182  4449  4589 D TVTEST  : ts sample 256 #26 at 560 size 2622 flags 0
+12-22 17:39:15.183  4449  4589 D TVTEST  : ts sample 256 #51 at 920 size 6 flags 0
+12-22 17:39:15.184  4449  4589 D TVTEST  : ts sample 256 #76 at 1240 size 22 flags 0
+12-22 17:39:15.184  4449  4589 D TVTEST  : ts sample 256 #101 at 1560 size 6 flags 0
+12-22 17:39:15.185  4449  4589 D TVTEST  : ts sample 256 #126 at 1880 size 21 flags 0
+12-22 17:39:15.186  4449  4589 D TVTEST  : ts sample 256 #151 at 2200 size 2956 flags 0
+12-22 17:39:15.187  4449  4589 D TVTEST  : ts sample 256 #176 at 2520 size 21 flags 0
+12-22 17:39:15.188  4449  4589 D TVTEST  : ts sample 256 #201 at 2840 size 2349 flags 0
+12-22 17:39:15.419  4449  4589 D TVTEST  : ts sample 256 #226 at 3200 size 6 flags 0
+12-22 17:39:15.741  4449  4589 D TVTEST  : ts sample 256 #251 at 3480 size 2336 flags 0
+12-22 17:39:15.772  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=5013
+12-22 17:39:16.062  4449  4589 D TVTEST  : ts sample 256 #276 at 3840 size 6 flags 0
+12-22 17:39:16.424  4449  4589 D TVTEST  : ts sample 256 #301 at 4160 size 21 flags 0
+12-22 17:39:16.706  4449  4589 D TVTEST  : ts sample 256 #326 at 4480 size 6 flags 0
+12-22 17:39:16.773  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=5102
+12-22 17:39:17.068  4449  4589 D TVTEST  : ts sample 256 #351 at 4800 size 21 flags 0
+12-22 17:39:17.156  4449  4449 D TVTEST  : key 23
+12-22 17:39:17.570  4449  4601 D TVTEST  : ts sniff true
+12-22 17:39:17.570  4449  4601 D TVTEST  : ts track 256 type 2
+12-22 17:39:17.570  4449  4601 D TVTEST  : ts track 8448 type 3
+12-22 17:39:17.570  4449  4601 D TVTEST  : ts track 257 type 1
+12-22 17:39:17.570  4449  4601 D TVTEST  : ts track 258 type 1
+12-22 17:39:17.570  4449  4601 D TVTEST  : ts track 259 type 3
+12-22 17:39:17.571  4449  4601 D TVTEST  : ts all tracks known
+12-22 17:39:17.573  4449  4601 D TVTEST  : ts format 256 video/avc
+12-22 17:39:17.573  4449  4601 D TVTEST  : ts sample 256 #1 at 840 size 15257 flags 1
+12-22 17:39:17.575  4449  4601 D TVTEST  : ts sample 256 #26 at 1840 size 15590 flags 1
+12-22 17:39:17.577  4449  4601 D TVTEST  : ts sample 256 #51 at 2840 size 15399 flags 1
+12-22 17:39:17.775  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=5424
+12-22 17:39:18.183  4449  4449 D TVTEST  : key 21
+12-22 17:39:18.597  4449  4609 D TVTEST  : ts sniff true
+12-22 17:39:18.597  4449  4609 D TVTEST  : ts track 256 type 2
+12-22 17:39:18.597  4449  4609 D TVTEST  : ts track 8448 type 3
+12-22 17:39:18.597  4449  4609 D TVTEST  : ts track 257 type 1
+12-22 17:39:18.597  4449  4609 D TVTEST  : ts all tracks known
+12-22 17:39:18.599  4449  4609 D TVTEST  : ts format 256 video/avc
+12-22 17:39:18.600  4449  4609 D TVTEST  : ts sample 256 #1 at 840 size 15612 flags 1
+12-22 17:39:18.603  4449  4609 D TVTEST  : ts sample 256 #26 at 1840 size 15421 flags 1
+12-22 17:39:18.604  4449  4449 D TVTEST  : tracks audio=[] text=[]
+12-22 17:39:18.605  4449  4609 D TVTEST  : ts sample 256 #51 at 2840 size 15382 flags 1
+12-22 17:39:18.778  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=5745
+12-22 17:39:18.814  4449  4449 D TVTEST  : key 21
+12-22 17:39:19.228  4449  4615 D TVTEST  : ts sniff true
+12-22 17:39:19.229  4449  4615 D TVTEST  : ts track 256 type 2
+12-22 17:39:19.229  4449  4615 D TVTEST  : ts track 8448 type 3
+12-22 17:39:19.230  4449  4615 D TVTEST  : ts track 257 type 1
+12-22 17:39:19.230  4449  4615 D TVTEST  : ts track 258 type 1
+12-22 17:39:19.230  4449  4615 D TVTEST  : ts track 259 type 3
+12-22 17:39:19.230  4449  4615 D TVTEST  : ts all tracks known
+12-22 17:39:19.231  4449  4615 D TVTEST  : ts format 256 video/avc
+12-22 17:39:19.232  4449  4615 D TVTEST  : ts sample 256 #1 at 200 size 15590 flags 1
+12-22 17:39:19.235  4449  4615 D TVTEST  : ts sample 256 #26 at 1200 size 15399 flags 1
+12-22 17:39:19.238  4449  4615 D TVTEST  : ts sample 256 #51 at 2200 size 15360 flags 1
+12-22 17:39:19.442  4449  4449 D TVTEST  : key 21
+12-22 17:39:19.855  4449  4621 D TVTEST  : ts sniff true
+12-22 17:39:19.855  4449  4621 D TVTEST  : ts track 256 type 2
+12-22 17:39:19.855  4449  4621 D TVTEST  : ts track 8448 type 3
+12-22 17:39:19.856  4449  4621 D TVTEST  : ts track 257 type 1
+12-22 17:39:19.856  4449  4621 D TVTEST  : ts all tracks known
+12-22 17:39:19.857  4449  4621 D TVTEST  : ts format 256 video/avc
+12-22 17:39:19.858  4449  4621 D TVTEST  : ts sample 256 #1 at 560 size 15421 flags 1
+12-22 17:39:19.860  4449  4621 D TVTEST  : ts sample 256 #26 at 1560 size 15382 flags 1
+12-22 17:39:19.862  4449  4621 D TVTEST  : ts sample 256 #51 at 2560 size 14869 flags 1
+12-22 17:39:19.862  4449  4449 D TVTEST  : tracks audio=[] text=[]
+12-22 17:39:20.073  4449  4449 D TVTEST  : key 23
+12-22 17:39:20.280  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=6349
+12-22 17:39:20.502  4449  4621 D TVTEST  : ts sample 256 #76 at 3560 size 15206 flags 1
+12-22 17:39:21.098  4449  4449 D TVTEST  : key 20
+12-22 17:39:21.526  4449  4632 D TVTEST  : ts sniff true
+12-22 17:39:21.526  4449  4632 D TVTEST  : ts track 256 type 2
+12-22 17:39:21.526  4449  4632 D TVTEST  : ts track 8448 type 3
+12-22 17:39:21.526  4449  4632 D TVTEST  : ts track 257 type 1
+12-22 17:39:21.526  4449  4632 D TVTEST  : ts all tracks known
+12-22 17:39:21.528  4449  4632 D TVTEST  : ts format 256 video/avc
+12-22 17:39:21.528  4449  4632 D TVTEST  : ts sample 256 #1 at 880 size 14847 flags 1
+12-22 17:39:21.530  4449  4632 D TVTEST  : ts sample 256 #26 at 1880 size 15184 flags 1
+12-22 17:39:21.532  4449  4632 D TVTEST  : ts sample 256 #51 at 2880 size 15421 flags 1
+12-22 17:39:21.628  4449  4449 D TVTEST  : key 20
+12-22 17:39:22.042  4449  4638 D TVTEST  : ts sniff true
+12-22 17:39:22.042  4449  4638 D TVTEST  : ts track 256 type 2
+12-22 17:39:22.042  4449  4638 D TVTEST  : ts track 8448 type 3
+12-22 17:39:22.043  4449  4638 D TVTEST  : ts track 257 type 1
+12-22 17:39:22.043  4449  4638 D TVTEST  : ts track 258 type 1
+12-22 17:39:22.043  4449  4638 D TVTEST  : ts track 259 type 3
+12-22 17:39:22.043  4449  4638 D TVTEST  : ts all tracks known
+12-22 17:39:22.044  4449  4638 D TVTEST  : ts format 256 video/avc
+12-22 17:39:22.044  4449  4638 D TVTEST  : ts sample 256 #1 at 400 size 14847 flags 1
+12-22 17:39:22.046  4449  4638 D TVTEST  : ts sample 256 #26 at 1400 size 15184 flags 1
+12-22 17:39:22.048  4449  4638 D TVTEST  : ts sample 256 #51 at 2400 size 15421 flags 1
+12-22 17:39:22.158  4449  4449 D TVTEST  : key 20
+12-22 17:39:22.573  4449  4644 D TVTEST  : ts sniff true
+12-22 17:39:22.573  4449  4644 D TVTEST  : ts track 256 type 2
+12-22 17:39:22.573  4449  4644 D TVTEST  : ts track 8448 type 3
+12-22 17:39:22.573  4449  4644 D TVTEST  : ts track 257 type 1
+12-22 17:39:22.573  4449  4644 D TVTEST  : ts all tracks known
+12-22 17:39:22.576  4449  4644 D TVTEST  : ts format 256 video/avc
+12-22 17:39:22.576  4449  4644 D TVTEST  : ts sample 256 #1 at 840 size 15206 flags 1
+12-22 17:39:22.579  4449  4644 D TVTEST  : ts sample 256 #26 at 1840 size 15443 flags 1
+12-22 17:39:22.579  4449  4449 D TVTEST  : tracks audio=[] text=[]
+12-22 17:39:22.582  4449  4644 D TVTEST  : ts sample 256 #51 at 2840 size 15231 flags 1
+12-22 17:39:22.786  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=7267
+12-22 17:39:22.925  4449  4449 D TVTEST  : key 23
+12-22 17:39:23.342  4449  4654 D TVTEST  : ts sniff true
+12-22 17:39:23.343  4449  4654 D TVTEST  : ts track 256 type 2
+12-22 17:39:23.343  4449  4654 D TVTEST  : ts track 8448 type 3
+12-22 17:39:23.343  4449  4654 D TVTEST  : ts track 257 type 1
+12-22 17:39:23.343  4449  4654 D TVTEST  : ts track 258 type 1
+12-22 17:39:23.343  4449  4654 D TVTEST  : ts track 259 type 3
+12-22 17:39:23.344  4449  4654 D TVTEST  : ts all tracks known
+12-22 17:39:23.344  4449  4654 D TVTEST  : ts format 256 video/avc
+12-22 17:39:23.345  4449  4654 D TVTEST  : ts sample 256 #1 at 80 size 15184 flags 1
+12-22 17:39:23.347  4449  4654 D TVTEST  : ts sample 256 #26 at 1080 size 15421 flags 1
+12-22 17:39:23.348  4449  4654 D TVTEST  : ts sample 256 #51 at 2080 size 15209 flags 1
+12-22 17:39:23.501  4449  4654 D TVTEST  : ts sample 256 #76 at 3080 size 15337 flags 1
+12-22 17:39:23.788  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=7595
+12-22 17:39:24.507  4449  4654 D TVTEST  : ts sample 256 #101 at 4080 size 15767 flags 1
+12-22 17:39:24.788  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=7683
+12-22 17:39:25.511  4449  4654 D TVTEST  : ts sample 256 #126 at 5080 size 15055 flags 1
+12-22 17:39:25.789  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=7769
+12-22 17:39:26.516  4449  4654 D TVTEST  : ts sample 256 #151 at 6080 size 15374 flags 1
+12-22 17:39:26.794  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=7859
+12-22 17:39:27.501  4449  4654 D TVTEST  : ts sample 256 #176 at 7080 size 15923 flags 1
+12-22 17:39:27.797  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=7947
+12-22 17:39:28.506  4449  4654 D TVTEST  : ts sample 256 #201 at 8080 size 15154 flags 1
+12-22 17:39:28.801  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=8037
+12-22 17:39:29.226  4449  4670 D TVTEST  : ts sniff true
+12-22 17:39:29.226  4449  4670 D TVTEST  : ts track 256 type 2
+12-22 17:39:29.226  4449  4670 D TVTEST  : ts track 8448 type 3
+12-22 17:39:29.227  4449  4670 D TVTEST  : ts track 257 type 1
+12-22 17:39:29.227  4449  4670 D TVTEST  : ts track 258 type 1
+12-22 17:39:29.227  4449  4670 D TVTEST  : ts track 259 type 3
+12-22 17:39:29.227  4449  4670 D TVTEST  : ts all tracks known
+12-22 17:39:29.228  4449  4670 D TVTEST  : ts format 256 video/avc
+12-22 17:39:29.229  4449  4670 D TVTEST  : ts sample 256 #1 at 200 size 42 flags 0
+12-22 17:39:29.230  4449  4670 D TVTEST  : ts sample 256 #26 at 680 size 2552 flags 0
+12-22 17:39:29.230  4449  4670 D TVTEST  : ts sample 256 #51 at 1200 size 6 flags 0
+12-22 17:39:29.231  4449  4670 D TVTEST  : ts sample 256 #76 at 1640 size 2365 flags 0
+12-22 17:39:29.232  4449  4670 D TVTEST  : ts sample 256 #101 at 2160 size 5 flags 0
+12-22 17:39:29.234  4449  4670 D TVTEST  : ts sample 256 #126 at 2600 size 3035 flags 0
+12-22 17:39:29.423  4449  4670 D TVTEST  : ts sample 256 #151 at 3120 size 5 flags 0
+12-22 17:39:29.806  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=8366
+12-22 17:39:29.865  4449  4670 D TVTEST  : ts sample 256 #176 at 3560 size 2625 flags 0
+12-22 17:39:30.388  4449  4670 D TVTEST  : ts sample 256 #201 at 4080 size 5 flags 0
+12-22 17:39:30.809  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=8458
+12-22 17:39:30.832  4449  4670 D TVTEST  : ts sample 256 #226 at 4520 size 3057 flags 0
+12-22 17:39:31.354  4449  4670 D TVTEST  : ts sample 256 #251 at 5040 size 5 flags 0
+12-22 17:39:31.797  4449  4670 D TVTEST  : ts sample 256 #276 at 5480 size 3070 flags 0
+12-22 17:39:31.812  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=8546
+12-22 17:39:32.320  4449  4670 D TVTEST  : ts sample 256 #301 at 6000 size 5 flags 0
+12-22 17:39:32.742  4449  4670 D TVTEST  : ts sample 256 #326 at 6440 size 2660 flags 0
+12-22 17:39:32.814  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=8637
+12-22 17:39:33.265  4449  4670 D TVTEST  : ts sample 256 #351 at 6960 size 5 flags 0
+12-22 17:39:33.707  4449  4670 D TVTEST  : ts sample 256 #376 at 7400 size 1677 flags 0
+12-22 17:39:33.817  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=8723
+12-22 17:39:34.230  4449  4670 D TVTEST  : ts sample 256 #401 at 7920 size 5 flags 0
+12-22 17:39:34.671  4449  4670 D TVTEST  : ts sample 256 #426 at 8360 size 1852 flags 0
+12-22 17:39:34.821  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=8815
+12-22 17:39:35.194  4449  4670 D TVTEST  : ts sample 256 #451 at 8880 size 5 flags 0
+12-22 17:39:35.637  4449  4670 D TVTEST  : ts sample 256 #476 at 9320 size 2043 flags 0
+12-22 17:39:35.825  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=8903
+12-22 17:39:36.159  4449  4670 D TVTEST  : ts sample 256 #501 at 9840 size 5 flags 0
+12-22 17:39:36.586  4449  4670 D TVTEST  : ts sample 256 #526 at 10280 size 1437 flags 0
+12-22 17:39:36.828  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=8994
+12-22 17:39:37.108  4449  4670 D TVTEST  : ts sample 256 #551 at 10800 size 5 flags 0
+12-22 17:39:37.762  4449  4695 D TVTEST  : ts sniff true
+12-22 17:39:37.762  4449  4695 D TVTEST  : ts track 256 type 2
+12-22 17:39:37.769  4449  4695 D TVTEST  : ts track 8448 type 3
+12-22 17:39:37.770  4449  4695 D TVTEST  : ts track 257 type 1
+12-22 17:39:37.770  4449  4695 D TVTEST  : ts track 258 type 1
+12-22 17:39:37.770  4449  4695 D TVTEST  : ts track 259 type 3
+12-22 17:39:37.770  4449  4695 D TVTEST  : ts all tracks known
+12-22 17:39:37.772  4449  4695 D TVTEST  : ts format 256 video/avc
+12-22 17:39:37.772  4449  4695 D TVTEST  : ts sample 256 #1 at 680 size 42 flags 0
+12-22 17:39:37.773  4449  4695 D TVTEST  : ts sample 256 #26 at 1160 size 3155 flags 0
+12-22 17:39:37.774  4449  4695 D TVTEST  : ts sample 256 #51 at 1680 size 6 flags 0
+12-22 17:39:37.775  4449  4695 D TVTEST  : ts sample 256 #76 at 2120 size 2472 flags 0
+12-22 17:39:37.778  4449  4695 D TVTEST  : ts sample 256 #101 at 2640 size 5 flags 0
+12-22 17:39:37.836  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=9308
+12-22 17:39:37.919  4449  4695 D TVTEST  : ts sample 256 #126 at 3080 size 2659 flags 0
+12-22 17:39:38.441  4449  4695 D TVTEST  : ts sample 256 #151 at 3600 size 5 flags 0
+12-22 17:39:38.838  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=9400
+12-22 17:39:38.885  4449  4695 D TVTEST  : ts sample 256 #176 at 4040 size 2387 flags 0
+12-22 17:39:39.407  4449  4695 D TVTEST  : ts sample 256 #201 at 4560 size 5 flags 0
+12-22 17:39:39.843  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=9486
+12-22 17:39:39.849  4449  4695 D TVTEST  : ts sample 256 #226 at 5000 size 2637 flags 0
+12-22 17:39:40.372  4449  4695 D TVTEST  : ts sample 256 #251 at 5520 size 5 flags 0
+12-22 17:39:40.814  4449  4695 D TVTEST  : ts sample 256 #276 at 5960 size 3039 flags 0
+12-22 17:39:40.846  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=9576
+12-22 17:39:41.337  4449  4695 D TVTEST  : ts sample 256 #301 at 6480 size 5 flags 0
+12-22 17:39:41.759  4449  4695 D TVTEST  : ts sample 256 #326 at 6920 size 2608 flags 0
+12-22 17:39:41.849  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=9671
+12-22 17:39:42.285  4449  4695 D TVTEST  : ts sample 256 #351 at 7440 size 5 flags 0
+12-22 17:39:42.727  4449  4695 D TVTEST  : ts sample 256 #376 at 7880 size 1794 flags 0
+12-22 17:39:42.852  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=9758
+12-22 17:39:43.249  4449  4695 D TVTEST  : ts sample 256 #401 at 8400 size 5 flags 0
+12-22 17:39:43.692  4449  4695 D TVTEST  : ts sample 256 #426 at 8840 size 1717 flags 0
+12-22 17:39:43.854  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=9848
+12-22 17:39:44.214  4449  4695 D TVTEST  : ts sample 256 #451 at 9360 size 5 flags 0
+12-22 17:39:44.657  4449  4695 D TVTEST  : ts sample 256 #476 at 9800 size 1519 flags 0
+12-22 17:39:44.857  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=9939
+12-22 17:39:45.159  4449  4695 D TVTEST  : ts sample 256 #501 at 10320 size 5 flags 0
+12-22 17:39:45.602  4449  4695 D TVTEST  : ts sample 256 #526 at 10760 size 1389 flags 0
+12-22 17:39:45.860  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=10027
+12-22 17:39:46.125  4449  4695 D TVTEST  : ts sample 256 #551 at 11280 size 5 flags 0
+12-22 17:39:46.504  4449  4449 D TVTEST  : key 20
+12-22 17:39:46.919  4449  4719 D TVTEST  : ts sniff true
+12-22 17:39:46.919  4449  4719 D TVTEST  : ts track 256 type 2
+12-22 17:39:46.919  4449  4719 D TVTEST  : ts track 8448 type 3
+12-22 17:39:46.920  4449  4719 D TVTEST  : ts track 257 type 1
+12-22 17:39:46.920  4449  4719 D TVTEST  : ts all tracks known
+12-22 17:39:46.921  4449  4719 D TVTEST  : ts format 256 video/avc
+12-22 17:39:46.922  4449  4719 D TVTEST  : ts sample 256 #1 at 520 size 14889 flags 1
+12-22 17:39:46.924  4449  4719 D TVTEST  : ts sample 256 #26 at 1520 size 15706 flags 1
+12-22 17:39:46.925  4449  4449 D TVTEST  : tracks audio=[] text=[]
+12-22 17:39:46.926  4449  4719 D TVTEST  : ts sample 256 #51 at 2520 size 14992 flags 1
+12-22 17:39:47.361  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=10404
+12-22 17:39:47.521  4449  4719 D TVTEST  : ts sample 256 #76 at 3520 size 15050 flags 1
+12-22 17:39:48.363  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=10488
+12-22 17:39:48.527  4449  4719 D TVTEST  : ts sample 256 #101 at 4520 size 15797 flags 1
+12-22 17:39:49.365  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=10578
+12-22 17:39:49.532  4449  4719 D TVTEST  : ts sample 256 #126 at 5520 size 15291 flags 1
+12-22 17:39:50.366  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=10667
+12-22 17:39:50.537  4449  4719 D TVTEST  : ts sample 256 #151 at 6520 size 15599 flags 1
+12-22 17:39:51.369  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=10759
+12-22 17:39:51.523  4449  4719 D TVTEST  : ts sample 256 #176 at 7520 size 15871 flags 1
+12-22 17:39:52.371  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=10849
+12-22 17:39:52.782  4449  4720 D TVTEST  : ts sniff true
+12-22 17:39:52.783  4449  4720 D TVTEST  : ts track 256 type 2
+12-22 17:39:52.783  4449  4720 D TVTEST  : ts track 8448 type 3
+12-22 17:39:52.783  4449  4720 D TVTEST  : ts track 257 type 1
+12-22 17:39:52.783  4449  4720 D TVTEST  : ts all tracks known
+12-22 17:39:52.784  4449  4720 D TVTEST  : ts format 256 video/avc
+12-22 17:39:52.785  4449  4720 D TVTEST  : ts sample 256 #1 at 640 size 64 flags 0
+12-22 17:39:52.785  4449  4720 D TVTEST  : ts sample 256 #26 at 960 size 2812 flags 0
+12-22 17:39:52.786  4449  4720 D TVTEST  : ts sample 256 #51 at 1320 size 6 flags 0
+12-22 17:39:52.787  4449  4720 D TVTEST  : ts sample 256 #76 at 1640 size 22 flags 0
+12-22 17:39:52.787  4449  4720 D TVTEST  : ts sample 256 #101 at 1960 size 6 flags 0
+12-22 17:39:52.788  4449  4720 D TVTEST  : ts sample 256 #126 at 2280 size 21 flags 0
+12-22 17:39:52.789  4449  4720 D TVTEST  : ts sample 256 #151 at 2600 size 2725 flags 0
+12-22 17:39:52.789  4449  4720 D TVTEST  : ts sample 256 #176 at 2920 size 21 flags 0
+12-22 17:39:53.102  4449  4720 D TVTEST  : ts sample 256 #201 at 3240 size 2541 flags 0
+12-22 17:39:53.375  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=11171
+12-22 17:39:53.423  4449  4720 D TVTEST  : ts sample 256 #226 at 3600 size 6 flags 0
+12-22 17:39:53.745  4449  4720 D TVTEST  : ts sample 256 #251 at 3880 size 2716 flags 0
+12-22 17:39:54.066  4449  4720 D TVTEST  : ts sample 256 #276 at 4240 size 6 flags 0
+12-22 17:39:54.377  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=11258
+12-22 17:39:54.428  4449  4720 D TVTEST  : ts sample 256 #301 at 4560 size 21 flags 0
+12-22 17:39:54.709  4449  4720 D TVTEST  : ts sample 256 #326 at 4880 size 6 flags 0
+12-22 17:39:55.071  4449  4720 D TVTEST  : ts sample 256 #351 at 5200 size 21 flags 0
+12-22 17:39:55.379  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=11349
+12-22 17:39:55.393  4449  4720 D TVTEST  : ts sample 256 #376 at 5520 size 2803 flags 0
+12-22 17:39:55.715  4449  4720 D TVTEST  : ts sample 256 #401 at 5840 size 21 flags 0
+12-22 17:39:56.036  4449  4720 D TVTEST  : ts sample 256 #426 at 6160 size 2471 flags 0
+12-22 17:39:56.358  4449  4720 D TVTEST  : ts sample 256 #451 at 6520 size 6 flags 0
+12-22 17:39:56.381  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=11439
+12-22 17:39:56.679  4449  4720 D TVTEST  : ts sample 256 #476 at 6800 size 1752 flags 0
+12-22 17:39:56.981  4449  4720 D TVTEST  : ts sample 256 #501 at 7160 size 6 flags 0
+12-22 17:39:57.343  4449  4720 D TVTEST  : ts sample 256 #526 at 7480 size 21 flags 0
+12-22 17:39:57.383  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=11527
+12-22 17:39:57.624  4449  4720 D TVTEST  : ts sample 256 #551 at 7800 size 6 flags 0
+12-22 17:39:57.986  4449  4720 D TVTEST  : ts sample 256 #576 at 8120 size 21 flags 0
+12-22 17:39:58.307  4449  4720 D TVTEST  : ts sample 256 #601 at 8440 size 2847 flags 0
+12-22 17:39:58.385  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=11612
+12-22 17:39:58.629  4449  4720 D TVTEST  : ts sample 256 #626 at 8760 size 21 flags 0
+12-22 17:39:58.951  4449  4720 D TVTEST  : ts sample 256 #651 at 9080 size 2754 flags 0
+12-22 17:39:59.272  4449  4720 D TVTEST  : ts sample 256 #676 at 9440 size 6 flags 0
+12-22 17:39:59.387  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=11706
+12-22 17:39:59.594  4449  4720 D TVTEST  : ts sample 256 #701 at 9720 size 1590 flags 0
+12-22 17:39:59.916  4449  4720 D TVTEST  : ts sample 256 #726 at 10080 size 6 flags 0
+12-22 17:40:00.278  4449  4720 D TVTEST  : ts sample 256 #751 at 10400 size 21 flags 0
+12-22 17:40:00.390  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=11796
+12-22 17:40:00.539  4449  4720 D TVTEST  : ts sample 256 #776 at 10720 size 6 flags 0
+12-22 17:40:00.901  4449  4720 D TVTEST  : ts sample 256 #801 at 11040 size 21 flags 0
+12-22 17:40:01.304  4449  4724 D TVTEST  : ts sniff true
+12-22 17:40:01.305  4449  4724 D TVTEST  : ts track 256 type 2
+12-22 17:40:01.305  4449  4724 D TVTEST  : ts track 8448 type 3
+12-22 17:40:01.305  4449  4724 D TVTEST  : ts track 257 type 1
+12-22 17:40:01.305  4449  4724 D TVTEST  : ts all tracks known
+12-22 17:40:01.306  4449  4724 D TVTEST  : ts format 256 video/avc
+12-22 17:40:01.306  4449  4724 D TVTEST  : ts sample 256 #1 at 120 size 64 flags 0
+12-22 17:40:01.307  4449  4724 D TVTEST  : ts sample 256 #26 at 440 size 3127 flags 0
+12-22 17:40:01.308  4449  4724 D TVTEST  : ts sample 256 #51 at 800 size 6 flags 0
+12-22 17:40:01.308  4449  4724 D TVTEST  : ts sample 256 #76 at 1120 size 22 flags 0
+12-22 17:40:01.309  4449  4724 D TVTEST  : ts sample 256 #101 at 1440 size 6 flags 0
+12-22 17:40:01.310  4449  4724 D TVTEST  : ts sample 256 #126 at 1760 size 21 flags 0
+12-22 17:40:01.311  4449  4724 D TVTEST  : ts sample 256 #151 at 2080 size 2495 flags 0
+12-22 17:40:01.312  4449  4724 D TVTEST  : ts sample 256 #176 at 2400 size 21 flags 0
+12-22 17:40:01.313  4449  4724 D TVTEST  : ts sample 256 #201 at 2720 size 2861 flags 0
+12-22 17:40:01.393  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=12131
+12-22 17:40:01.422  4449  4724 D TVTEST  : ts sample 256 #226 at 3080 size 6 flags 0
+12-22 17:40:01.744  4449  4724 D TVTEST  : ts sample 256 #251 at 3360 size 3067 flags 0
+12-22 17:40:02.065  4449  4724 D TVTEST  : ts sample 256 #276 at 3720 size 6 flags 0
+12-22 17:40:02.396  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=12226
+12-22 17:40:02.427  4449  4724 D TVTEST  : ts sample 256 #301 at 4040 size 21 flags 0
+12-22 17:40:02.709  4449  4724 D TVTEST  : ts sample 256 #326 at 4360 size 6 flags 0
+12-22 17:40:03.070  4449  4724 D TVTEST  : ts sample 256 #351 at 4680 size 21 flags 0
+12-22 17:40:03.392  4449  4724 D TVTEST  : ts sample 256 #376 at 5000 size 2638 flags 0
+12-22 17:40:03.398  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=12312
+12-22 17:40:03.714  4449  4724 D TVTEST  : ts sample 256 #401 at 5320 size 21 flags 0
+12-22 17:40:03.981  4449  4449 D TVTEST  : key 23
+12-22 17:40:04.037  4449  4724 D TVTEST  : ts sample 256 #426 at 5640 size 2293 flags 0
+12-22 17:40:04.357  4449  4724 D TVTEST  : ts sample 256 #451 at 6000 size 6 flags 0
+12-22 17:40:04.402  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=12403
+12-22 17:40:04.679  4449  4724 D TVTEST  : ts sample 256 #476 at 6280 size 1861 flags 0
+12-22 17:40:05.000  4449  4724 D TVTEST  : ts sample 256 #501 at 6640 size 6 flags 0
+12-22 17:40:05.007  4449  4449 D TVTEST  : key 21
+12-22 17:40:05.342  4449  4724 D TVTEST  : ts sample 256 #526 at 6960 size 21 flags 0
+12-22 17:40:05.405  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=12495
+12-22 17:40:05.623  4449  4724 D TVTEST  : ts sample 256 #551 at 7280 size 6 flags 0
+12-22 17:40:05.631  4449  4449 D TVTEST  : key 21
+12-22 17:40:05.986  4449  4724 D TVTEST  : ts sample 256 #576 at 7600 size 21 flags 0
+12-22 17:40:06.255  4449  4449 D TVTEST  : key 21
+12-22 17:40:06.310  4449  4724 D TVTEST  : ts sample 256 #601 at 7920 size 2806 flags 0
+12-22 17:40:06.406  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=12584
+12-22 17:40:06.632  4449  4724 D TVTEST  : ts sample 256 #626 at 8240 size 21 flags 0
+12-22 17:40:06.880  4449  4449 D TVTEST  : key 23
+12-22 17:40:07.494  4449  4760 D TVTEST  : ts sniff true
+12-22 17:40:07.494  4449  4760 D TVTEST  : ts track 256 type 2
+12-22 17:40:07.494  4449  4760 D TVTEST  : ts track 8448 type 3
+12-22 17:40:07.494  4449  4760 D TVTEST  : ts track 257 type 1
+12-22 17:40:07.494  4449  4760 D TVTEST  : ts all tracks known
+12-22 17:40:07.496  4449  4760 D TVTEST  : ts format 256 video/avc
+12-22 17:40:07.497  4449  4760 D TVTEST  : ts sample 256 #1 at 920 size 64 flags 0
+12-22 17:40:07.498  4449  4760 D TVTEST  : ts sample 256 #26 at 1240 size 2717 flags 0
+12-22 17:40:07.498  4449  4760 D TVTEST  : ts sample 256 #51 at 1600 size 6 flags 0
+12-22 17:40:07.499  4449  4760 D TVTEST  : ts sample 256 #76 at 1920 size 22 flags 0
+12-22 17:40:07.499  4449  4760 D TVTEST  : ts sample 256 #101 at 2240 size 6 flags 0
+12-22 17:40:07.500  4449  4760 D TVTEST  : ts sample 256 #126 at 2560 size 21 flags 0
+12-22 17:40:07.501  4449  4760 D TVTEST  : ts sample 256 #151 at 2880 size 2449 flags 0
+12-22 17:40:07.773  4449  4760 D TVTEST  : ts sample 256 #176 at 3200 size 21 flags 0
+12-22 17:40:07.922  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=12937
+12-22 17:40:08.095  4449  4760 D TVTEST  : ts sample 256 #201 at 3520 size 2692 flags 0
+12-22 17:40:08.154  4449  4449 D TVTEST  : key 19
+12-22 17:40:08.573  4449  4770 D TVTEST  : ts sniff true
+12-22 17:40:08.573  4449  4770 D TVTEST  : ts track 256 type 2
+12-22 17:40:08.573  4449  4770 D TVTEST  : ts track 8448 type 3
+12-22 17:40:08.573  4449  4770 D TVTEST  : ts track 257 type 1
+12-22 17:40:08.574  4449  4770 D TVTEST  : ts track 258 type 1
+12-22 17:40:08.574  4449  4770 D TVTEST  : ts track 259 type 3
+12-22 17:40:08.574  4449  4770 D TVTEST  : ts all tracks known
+12-22 17:40:08.576  4449  4770 D TVTEST  : ts format 256 video/avc
+12-22 17:40:08.576  4449  4770 D TVTEST  : ts sample 256 #1 at 840 size 15170 flags 1
+12-22 17:40:08.579  4449  4770 D TVTEST  : ts sample 256 #26 at 1840 size 14776 flags 1
+12-22 17:40:08.581  4449  4770 D TVTEST  : ts sample 256 #51 at 2840 size 15251 flags 1
+12-22 17:40:08.793  4449  4449 D TVTEST  : key 23
+12-22 17:40:08.922  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=13255
+12-22 17:40:09.499  4449  4770 D TVTEST  : ts sample 256 #76 at 3840 size 15470 flags 1
+12-22 17:40:09.922  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=13342
+12-22 17:40:10.504  4449  4770 D TVTEST  : ts sample 256 #101 at 4840 size 15657 flags 1
+12-22 17:40:10.924  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=13435
+12-22 17:40:11.489  4449  4770 D TVTEST  : ts sample 256 #126 at 5840 size 15779 flags 1
+12-22 17:40:11.925  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=13526
+12-22 17:40:12.146  4449  4449 D TVTEST  : key 20
+12-22 17:40:12.561  4449  4788 D TVTEST  : ts sniff true
+12-22 17:40:12.561  4449  4788 D TVTEST  : ts track 256 type 2
+12-22 17:40:12.561  4449  4788 D TVTEST  : ts track 8448 type 3
+12-22 17:40:12.561  4449  4788 D TVTEST  : ts track 257 type 1
+12-22 17:40:12.561  4449  4788 D TVTEST  : ts all tracks known
+12-22 17:40:12.564  4449  4788 D TVTEST  : ts format 256 video/avc
+12-22 17:40:12.564  4449  4788 D TVTEST  : ts sample 256 #1 at 880 size 15679 flags 1
+12-22 17:40:12.567  4449  4788 D TVTEST  : ts sample 256 #26 at 1880 size 15801 flags 1
+12-22 17:40:12.568  4449  4449 D TVTEST  : tracks audio=[] text=[]
+12-22 17:40:12.569  4449  4788 D TVTEST  : ts sample 256 #51 at 2880 size 15839 flags 1
+12-22 17:40:12.927  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=13840
+12-22 17:40:13.524  4449  4788 D TVTEST  : ts sample 256 #76 at 3880 size 15465 flags 1
+12-22 17:40:13.929  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=13933
+12-22 17:40:14.529  4449  4788 D TVTEST  : ts sample 256 #101 at 4880 size 15659 flags 1
+12-22 17:40:14.930  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=14021
+12-22 17:40:15.535  4449  4788 D TVTEST  : ts sample 256 #126 at 5880 size 15567 flags 1
+12-22 17:40:15.933  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=14107
+12-22 17:40:16.520  4449  4788 D TVTEST  : ts sample 256 #151 at 6880 size 15899 flags 1
+12-22 17:40:16.935  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=14199
+12-22 17:40:17.525  4449  4788 D TVTEST  : ts sample 256 #176 at 7880 size 14962 flags 1
+12-22 17:40:17.937  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=14292
+12-22 17:40:18.349  4449  4789 D TVTEST  : ts sniff true
+12-22 17:40:18.349  4449  4789 D TVTEST  : ts track 256 type 2
+12-22 17:40:18.349  4449  4789 D TVTEST  : ts track 8448 type 3
+12-22 17:40:18.349  4449  4789 D TVTEST  : ts track 257 type 1
+12-22 17:40:18.349  4449  4789 D TVTEST  : ts all tracks known
+12-22 17:40:18.350  4449  4789 D TVTEST  : ts format 256 video/avc
+12-22 17:40:18.350  4449  4789 D TVTEST  : ts sample 256 #1 at 80 size 64 flags 0
+12-22 17:40:18.351  4449  4789 D TVTEST  : ts sample 256 #26 at 400 size 3167 flags 0
+12-22 17:40:18.351  4449  4789 D TVTEST  : ts sample 256 #51 at 760 size 6 flags 0
+12-22 17:40:18.352  4449  4789 D TVTEST  : ts sample 256 #76 at 1080 size 22 flags 0
+12-22 17:40:18.353  4449  4789 D TVTEST  : ts sample 256 #101 at 1400 size 6 flags 0
+12-22 17:40:18.353  4449  4789 D TVTEST  : ts sample 256 #126 at 1720 size 21 flags 0
+12-22 17:40:18.354  4449  4789 D TVTEST  : ts sample 256 #151 at 2040 size 2716 flags 0
+12-22 17:40:18.355  4449  4789 D TVTEST  : ts sample 256 #176 at 2360 size 21 flags 0
+12-22 17:40:18.355  4449  4789 D TVTEST  : ts sample 256 #201 at 2680 size 2610 flags 0
+12-22 17:40:18.428  4449  4789 D TVTEST  : ts sample 256 #226 at 3040 size 6 flags 0
+12-22 17:40:18.750  4449  4789 D TVTEST  : ts sample 256 #251 at 3320 size 2474 flags 0
+12-22 17:40:18.942  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=14622
+12-22 17:40:19.072  4449  4789 D TVTEST  : ts sample 256 #276 at 3680 size 6 flags 0
+12-22 17:40:19.434  4449  4789 D TVTEST  : ts sample 256 #301 at 4000 size 21 flags 0
+12-22 17:40:19.715  4449  4789 D TVTEST  : ts sample 256 #326 at 4320 size 6 flags 0
+12-22 17:40:19.944  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=14714
+12-22 17:40:20.076  4449  4789 D TVTEST  : ts sample 256 #351 at 4640 size 21 flags 0
+12-22 17:40:20.398  4449  4789 D TVTEST  : ts sample 256 #376 at 4960 size 2651 flags 0
+12-22 17:40:20.720  4449  4789 D TVTEST  : ts sample 256 #401 at 5280 size 21 flags 0
+12-22 17:40:20.946  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=14805
+12-22 17:40:21.041  4449  4789 D TVTEST  : ts sample 256 #426 at 5600 size 1867 flags 0
+12-22 17:40:21.363  4449  4789 D TVTEST  : ts sample 256 #451 at 5960 size 6 flags 0
+12-22 17:40:21.684  4449  4789 D TVTEST  : ts sample 256 #476 at 6240 size 1780 flags 0
+12-22 17:40:21.947  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=14892
+12-22 17:40:22.006  4449  4789 D TVTEST  : ts sample 256 #501 at 6600 size 6 flags 0
+12-22 17:40:22.348  4449  4789 D TVTEST  : ts sample 256 #526 at 6920 size 21 flags 0
+12-22 17:40:22.630  4449  4789 D TVTEST  : ts sample 256 #551 at 7240 size 6 flags 0
+12-22 17:40:22.948  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=14983
+12-22 17:40:22.992  4449  4789 D TVTEST  : ts sample 256 #576 at 7560 size 21 flags 0
+12-22 17:40:23.313  4449  4789 D TVTEST  : ts sample 256 #601 at 7880 size 2739 flags 0
+12-22 17:40:23.635  4449  4789 D TVTEST  : ts sample 256 #626 at 8200 size 21 flags 0
+12-22 17:40:23.950  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=15076
+12-22 17:40:23.957  4449  4789 D TVTEST  : ts sample 256 #651 at 8520 size 2439 flags 0
+12-22 17:40:24.278  4449  4789 D TVTEST  : ts sample 256 #676 at 8880 size 6 flags 0
+12-22 17:40:24.600  4449  4789 D TVTEST  : ts sample 256 #701 at 9160 size 1160 flags 0
+12-22 17:40:24.922  4449  4789 D TVTEST  : ts sample 256 #726 at 9520 size 6 flags 0
+12-22 17:40:24.951  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=15162
+12-22 17:40:25.284  4449  4789 D TVTEST  : ts sample 256 #751 at 9840 size 21 flags 0
+12-22 17:40:25.565  4449  4789 D TVTEST  : ts sample 256 #776 at 10160 size 6 flags 0
+12-22 17:40:25.927  4449  4789 D TVTEST  : ts sample 256 #801 at 10480 size 21 flags 0
+12-22 17:40:25.952  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=15256
+12-22 17:40:26.229  4449  4789 D TVTEST  : ts sample 256 #826 at 10800 size 3538 flags 0
+12-22 17:40:26.868  4449  4793 D TVTEST  : ts sniff true
+12-22 17:40:26.868  4449  4793 D TVTEST  : ts track 256 type 2
+12-22 17:40:26.868  4449  4793 D TVTEST  : ts track 8448 type 3
+12-22 17:40:26.868  4449  4793 D TVTEST  : ts track 257 type 1
+12-22 17:40:26.868  4449  4793 D TVTEST  : ts all tracks known
+12-22 17:40:26.869  4449  4793 D TVTEST  : ts format 256 video/avc
+12-22 17:40:26.870  4449  4793 D TVTEST  : ts sample 256 #1 at 560 size 64 flags 0
+12-22 17:40:26.870  4449  4793 D TVTEST  : ts sample 256 #26 at 880 size 2990 flags 0
+12-22 17:40:26.871  4449  4793 D TVTEST  : ts sample 256 #51 at 1240 size 6 flags 0
+12-22 17:40:26.872  4449  4793 D TVTEST  : ts sample 256 #76 at 1560 size 22 flags 0
+12-22 17:40:26.872  4449  4793 D TVTEST  : ts sample 256 #101 at 1880 size 6 flags 0
+12-22 17:40:26.873  4449  4793 D TVTEST  : ts sample 256 #126 at 2200 size 21 flags 0
+12-22 17:40:26.874  4449  4793 D TVTEST  : ts sample 256 #151 at 2520 size 2802 flags 0
+12-22 17:40:26.874  4449  4793 D TVTEST  : ts sample 256 #176 at 2840 size 21 flags 0
+12-22 17:40:26.956  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=15577
+12-22 17:40:27.107  4449  4793 D TVTEST  : ts sample 256 #201 at 3160 size 2756 flags 0
+12-22 17:40:27.428  4449  4793 D TVTEST  : ts sample 256 #226 at 3520 size 6 flags 0
+12-22 17:40:27.750  4449  4793 D TVTEST  : ts sample 256 #251 at 3800 size 2398 flags 0
+12-22 17:40:27.957  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=15666
+12-22 17:40:28.071  4449  4793 D TVTEST  : ts sample 256 #276 at 4160 size 6 flags 0
+12-22 17:40:28.433  4449  4793 D TVTEST  : ts sample 256 #301 at 4480 size 21 flags 0
+12-22 17:40:28.715  4449  4793 D TVTEST  : ts sample 256 #326 at 4800 size 6 flags 0
+12-22 17:40:28.958  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=15757
+12-22 17:40:29.077  4449  4793 D TVTEST  : ts sample 256 #351 at 5120 size 21 flags 0
+12-22 17:40:29.386  4449  4449 D TVTEST  : key 23
+12-22 17:40:29.398  4449  4793 D TVTEST  : ts sample 256 #376 at 5440 size 2741 flags 0
+12-22 17:40:29.720  4449  4793 D TVTEST  : ts sample 256 #401 at 5760 size 21 flags 0
+12-22 17:40:29.959  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=15844
+12-22 17:40:30.042  4449  4793 D TVTEST  : ts sample 256 #426 at 6080 size 1728 flags 0
+12-22 17:40:30.363  4449  4793 D TVTEST  : ts sample 256 #451 at 6440 size 6 flags 0
+12-22 17:40:30.410  4449  4449 D TVTEST  : key 21
+12-22 17:40:30.666  4449  4793 D TVTEST  : ts sample 256 #476 at 6720 size 1676 flags 0
+12-22 17:40:30.961  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=15934
+12-22 17:40:30.988  4449  4793 D TVTEST  : ts sample 256 #501 at 7080 size 6 flags 0
+12-22 17:40:31.034  4449  4449 D TVTEST  : key 21
+12-22 17:40:31.350  4449  4793 D TVTEST  : ts sample 256 #526 at 7400 size 21 flags 0
+12-22 17:40:31.632  4449  4793 D TVTEST  : ts sample 256 #551 at 7720 size 6 flags 0
+12-22 17:40:31.658  4449  4449 D TVTEST  : key 21
+12-22 17:40:31.963  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=16025
+12-22 17:40:31.993  4449  4793 D TVTEST  : ts sample 256 #576 at 8040 size 21 flags 0
+12-22 17:40:32.315  4449  4793 D TVTEST  : ts sample 256 #601 at 8360 size 2881 flags 0
+12-22 17:40:32.525  4449  4449 D TVTEST  : key 4
+12-22 17:40:32.637  4449  4793 D TVTEST  : ts sample 256 #626 at 8680 size 21 flags 0
+12-22 17:40:32.958  4449  4793 D TVTEST  : ts sample 256 #651 at 9000 size 2787 flags 0
+12-22 17:40:32.968  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=16116
+12-22 17:40:33.280  4449  4793 D TVTEST  : ts sample 256 #676 at 9360 size 6 flags 0
+12-22 17:40:33.551  4449  4449 D TVTEST  : key 19
+12-22 17:40:33.965  4449  4834 D TVTEST  : ts sniff true
+12-22 17:40:33.966  4449  4834 D TVTEST  : ts track 256 type 2
+12-22 17:40:33.966  4449  4834 D TVTEST  : ts track 8448 type 3
+12-22 17:40:33.966  4449  4834 D TVTEST  : ts track 257 type 1
+12-22 17:40:33.966  4449  4834 D TVTEST  : ts track 258 type 1
+12-22 17:40:33.966  4449  4834 D TVTEST  : ts track 259 type 3
+12-22 17:40:33.966  4449  4834 D TVTEST  : ts all tracks known
+12-22 17:40:33.967  4449  4834 D TVTEST  : ts format 256 video/avc
+12-22 17:40:33.968  4449  4834 D TVTEST  : ts sample 256 #1 at 440 size 15726 flags 1
+12-22 17:40:33.969  4449  4834 D TVTEST  : ts sample 256 #26 at 1440 size 15922 flags 1
+12-22 17:40:33.970  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=16351
+12-22 17:40:33.971  4449  4834 D TVTEST  : ts sample 256 #51 at 2440 size 15826 flags 1
+12-22 17:40:34.485  4449  4834 D TVTEST  : ts sample 256 #76 at 3440 size 16053 flags 1
+12-22 17:40:34.972  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=16534
+12-22 17:40:35.490  4449  4834 D TVTEST  : ts sample 256 #101 at 4440 size 15414 flags 1
+12-22 17:40:35.974  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=16622
+12-22 17:40:36.495  4449  4834 D TVTEST  : ts sample 256 #126 at 5440 size 15864 flags 1
+12-22 17:40:36.976  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=16706
+12-22 17:40:37.500  4449  4834 D TVTEST  : ts sample 256 #151 at 6440 size 15069 flags 1
+12-22 17:40:37.978  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=16800
+12-22 17:40:38.485  4449  4834 D TVTEST  : ts sample 256 #176 at 7440 size 15041 flags 1
+12-22 17:40:38.980  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=16890
+12-22 17:40:39.392  4449  4835 D TVTEST  : ts sniff true
+12-22 17:40:39.392  4449  4835 D TVTEST  : ts track 256 type 2
+12-22 17:40:39.393  4449  4835 D TVTEST  : ts track 8448 type 3
+12-22 17:40:39.393  4449  4835 D TVTEST  : ts track 257 type 1
+12-22 17:40:39.393  4449  4835 D TVTEST  : ts track 258 type 1
+12-22 17:40:39.393  4449  4835 D TVTEST  : ts track 259 type 3
+12-22 17:40:39.394  4449  4835 D TVTEST  : ts all tracks known
+12-22 17:40:39.394  4449  4835 D TVTEST  : ts format 256 video/avc
+12-22 17:40:39.395  4449  4835 D TVTEST  : ts sample 256 #1 at 40 size 42 flags 0
+12-22 17:40:39.395  4449  4835 D TVTEST  : ts sample 256 #26 at 520 size 2289 flags 0
+12-22 17:40:39.396  4449  4835 D TVTEST  : ts sample 256 #51 at 1040 size 6 flags 0
+12-22 17:40:39.397  4449  4835 D TVTEST  : ts sample 256 #76 at 1480 size 2562 flags 0
+12-22 17:40:39.398  4449  4835 D TVTEST  : ts sample 256 #101 at 2000 size 5 flags 0
+12-22 17:40:39.399  4449  4835 D TVTEST  : ts sample 256 #126 at 2440 size 2199 flags 0
+12-22 17:40:39.430  4449  4835 D TVTEST  : ts sample 256 #151 at 2960 size 5 flags 0
+12-22 17:40:39.872  4449  4835 D TVTEST  : ts sample 256 #176 at 3400 size 2579 flags 0
+12-22 17:40:39.984  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=17214
+12-22 17:40:40.395  4449  4835 D TVTEST  : ts sample 256 #201 at 3920 size 5 flags 0
+12-22 17:40:40.837  4449  4835 D TVTEST  : ts sample 256 #226 at 4360 size 3207 flags 0
+12-22 17:40:40.986  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=17305
+12-22 17:40:41.360  4449  4835 D TVTEST  : ts sample 256 #251 at 4880 size 5 flags 0
+12-22 17:40:41.802  4449  4835 D TVTEST  : ts sample 256 #276 at 5320 size 3129 flags 0
+12-22 17:40:41.988  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=17399
+12-22 17:40:42.325  4449  4835 D TVTEST  : ts sample 256 #301 at 5840 size 5 flags 0
+12-22 17:40:42.768  4449  4835 D TVTEST  : ts sample 256 #326 at 6280 size 2572 flags 0
+12-22 17:40:42.990  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=17485
+12-22 17:40:43.270  4449  4835 D TVTEST  : ts sample 256 #351 at 6800 size 5 flags 0
+12-22 17:40:43.583  4449  4449 D TVTEST  : key 19
+12-22 17:40:43.993  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=17547
+12-22 17:40:43.996  4449  4841 D TVTEST  : ts sniff true
+12-22 17:40:43.996  4449  4841 D TVTEST  : ts track 256 type 2
+12-22 17:40:43.997  4449  4841 D TVTEST  : ts track 8448 type 3
+12-22 17:40:43.997  4449  4841 D TVTEST  : ts track 257 type 1
+12-22 17:40:43.997  4449  4841 D TVTEST  : ts all tracks known
+12-22 17:40:43.998  4449  4841 D TVTEST  : ts format 256 video/avc
+12-22 17:40:43.998  4449  4841 D TVTEST  : ts sample 256 #1 at 440 size 14803 flags 1
+12-22 17:40:44.000  4449  4841 D TVTEST  : ts sample 256 #26 at 1440 size 16011 flags 1
+12-22 17:40:44.001  4449  4841 D TVTEST  : ts sample 256 #51 at 2440 size 15132 flags 1
+12-22 17:40:44.517  4449  4841 D TVTEST  : ts sample 256 #76 at 3440 size 15433 flags 1
+12-22 17:40:44.993  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=17909
+12-22 17:40:45.521  4449  4841 D TVTEST  : ts sample 256 #101 at 4440 size 15499 flags 1
+12-22 17:40:45.994  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=17997
+12-22 17:40:46.527  4449  4841 D TVTEST  : ts sample 256 #126 at 5440 size 15309 flags 1
+12-22 17:40:46.996  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=18087
+12-22 17:40:47.532  4449  4841 D TVTEST  : ts sample 256 #151 at 6440 size 15751 flags 1
+12-22 17:40:47.997  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=18181
+12-22 17:40:48.517  4449  4841 D TVTEST  : ts sample 256 #176 at 7440 size 15538 flags 1
+12-22 17:40:48.998  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=18266
+12-22 17:40:49.411  4449  4842 D TVTEST  : ts sniff true
+12-22 17:40:49.411  4449  4842 D TVTEST  : ts track 256 type 2
+12-22 17:40:49.411  4449  4842 D TVTEST  : ts track 8448 type 3
+12-22 17:40:49.411  4449  4842 D TVTEST  : ts track 257 type 1
+12-22 17:40:49.411  4449  4842 D TVTEST  : ts all tracks known
+12-22 17:40:49.412  4449  4842 D TVTEST  : ts format 256 video/avc
+12-22 17:40:49.412  4449  4842 D TVTEST  : ts sample 256 #1 at 0 size 42 flags 0
+12-22 17:40:49.413  4449  4842 D TVTEST  : ts sample 256 #26 at 480 size 2221 flags 0
+12-22 17:40:49.414  4449  4842 D TVTEST  : ts sample 256 #51 at 1000 size 6 flags 0
+12-22 17:40:49.414  4449  4842 D TVTEST  : ts sample 256 #76 at 1440 size 2551 flags 0
+12-22 17:40:49.415  4449  4842 D TVTEST  : ts sample 256 #101 at 1960 size 5 flags 0
+12-22 17:40:49.416  4449  4842 D TVTEST  : ts sample 256 #126 at 2400 size 3295 flags 0
+12-22 17:40:49.417  4449  4842 D TVTEST  : ts sample 256 #151 at 2920 size 5 flags 0
+12-22 17:40:49.851  4449  4842 D TVTEST  : ts sample 256 #176 at 3360 size 2487 flags 0
+12-22 17:40:50.002  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=18593
+12-22 17:40:50.373  4449  4842 D TVTEST  : ts sample 256 #201 at 3880 size 5 flags 0
+12-22 17:40:50.815  4449  4842 D TVTEST  : ts sample 256 #226 at 4320 size 3021 flags 0
+12-22 17:40:51.003  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=18684
+12-22 17:40:51.338  4449  4842 D TVTEST  : ts sample 256 #251 at 4840 size 5 flags 0
+12-22 17:40:51.781  4449  4842 D TVTEST  : ts sample 256 #276 at 5280 size 3132 flags 0
+12-22 17:40:52.006  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=18771
+12-22 17:40:52.303  4449  4842 D TVTEST  : ts sample 256 #301 at 5800 size 5 flags 0
+12-22 17:40:52.746  4449  4842 D TVTEST  : ts sample 256 #326 at 6240 size 2747 flags 0
+12-22 17:40:53.007  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=18860
+12-22 17:40:53.268  4449  4842 D TVTEST  : ts sample 256 #351 at 6760 size 5 flags 0
+12-22 17:40:53.691  4449  4842 D TVTEST  : ts sample 256 #376 at 7200 size 2259 flags 0
+12-22 17:40:54.010  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=18951
+12-22 17:40:54.213  4449  4842 D TVTEST  : ts sample 256 #401 at 7720 size 5 flags 0
+12-22 17:40:54.656  4449  4842 D TVTEST  : ts sample 256 #426 at 8160 size 1952 flags 0
+12-22 17:40:55.012  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=19038
+12-22 17:40:55.179  4449  4842 D TVTEST  : ts sample 256 #451 at 8680 size 5 flags 0
+12-22 17:40:55.621  4449  4842 D TVTEST  : ts sample 256 #476 at 9120 size 1567 flags 0
+12-22 17:40:56.014  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=19127
+12-22 17:40:56.143  4449  4842 D TVTEST  : ts sample 256 #501 at 9640 size 5 flags 0
+12-22 17:40:56.585  4449  4842 D TVTEST  : ts sample 256 #526 at 10080 size 1303 flags 0
+12-22 17:40:57.018  4449  4449 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=19217
+12-22 17:40:57.108  4449  4842 D TVTEST  : ts sample 256 #551 at 10600 size 5 flags 0
+12-22 17:40:57.530  4449  4842 D TVTEST  : ts sample 256 #576 at 11040 size 1678 flags 0

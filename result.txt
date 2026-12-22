@@ -1,0 +1,27 @@
+plain (--es bare yes):  live OPENING at=0 buffer=0 picture=false sound= got=2200
+plain ():  live OPENING at=0 buffer=0 picture=false sound=Stereo got=1891
+plain (--es bare yes):  live OPENING at=0 buffer=0 picture=false sound= got=1999
+plain ():  live OPENING at=0 buffer=0 picture=false sound=Stereo got=1786
+FAIL two languages: plays: at=0 then  live OPENING at=0 buffer=0 picture=false sound= got=3251
+tracks: tracks audio=[] text=[]
+FAIL two languages: both offered, first one on: wanted 'English · Stereo*, Spanish · Mono]' in 'tracks audio=[] text=[]'
+FAIL two languages: subtitles offered, off: wanted 'text=[Off*, French]' in 'tracks audio=[] text=[]'
+FAIL picked Spanish: wanted 'Spanish · Mono*' in 'tracks audio=[] text=[]'
+FAIL still playing in Spanish: at=0 then  live OPENING at=0 buffer=0 picture=false sound= got=5102
+FAIL the sound really changed: wanted 'sound=Mono' in ' live OPENING at=0 buffer=0 picture=false sound= got=5102'
+FAIL picking a language kept the one connection: wanted 1, got 4
+FAIL picked French subtitles: wanted 'French*' in 'tracks audio=[] text=[]'
+FAIL still playing with subtitles: at=0 then  live OPENING at=0 buffer=0 picture=false sound= got=10027
+connections used by two.ts after turning subtitles on: 10
+FAIL captions channel: plays: at=0 then  live OPENING at=0 buffer=0 picture=false sound= got=12312
+tracks: tracks audio=[] text=[]
+FAIL captions inside the picture are found, and on (remembered): wanted 'Closed captions*' in 'tracks audio=[] text=[]'
+PASS one language: no audio choice
+FAIL captions off: wanted 'Off*' in 'tracks audio=[] text=[]'
+FAIL plain channel: plays: at=0 then  live OPENING at=0 buffer=0 picture=false sound= got=15757
+PASS nothing to choose: nothing offered (tracks audio=[] text=[])
+tracks: tracks audio=[] text=[]
+FAIL Spanish remembered: wanted 'Spanish · Mono*' in 'tracks audio=[] text=[]'
+FAIL subtitles stay off: wanted 'Off*' in 'tracks audio=[] text=[]'
+{"opened": {"plain.ts": 13, "two.ts": 13, "captions.ts": 12}, "open": {"plain.ts": 0, "two.ts": 0, "captions.ts": 0}, "peak": {"plain.ts": 1, "two.ts": 1, "captions.ts": 1}}
+FAILS=15
