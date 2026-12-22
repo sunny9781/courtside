@@ -46,13 +46,20 @@ object Billing {
     private var appContext: Context? = null
     private val details = mutableMapOf<String, Pair<ProductDetails, String?>>()  // plan key → product + offer token
 
+    /** 3.152: Play answers on its own threads; everything the screens read is changed on the main one. */
+    private val main = android.os.Handler(android.os.Looper.getMainLooper())
+    /** "Restore purchases" was pressed and is waiting for Play to connect. */
+    private var restoreAsked = false
+
     private val updated = PurchasesUpdatedListener { result, purchases ->
-        busy = false
-        when (result.responseCode) {
-            BillingResponseCode.OK -> handle(purchases.orEmpty(), complete = false)
-            BillingResponseCode.USER_CANCELED -> message = null
-            BillingResponseCode.ITEM_ALREADY_OWNED -> restore()
-            else -> message = "The purchase didn't go through. Please try again."
+        main.post {
+            busy = false
+            when (result.responseCode) {
+                BillingResponseCode.OK -> handle(purchases.orEmpty(), complete = false)
+                BillingResponseCode.USER_CANCELED -> message = null
+                BillingResponseCode.ITEM_ALREADY_OWNED -> restore()
+                else -> message = "The purchase didn't go through. Please try again."
+            }
         }
     }
 
@@ -60,18 +67,24 @@ object Billing {
     fun start(context: Context) {
         if (!Premium.enforcing) return
         appContext = context.applicationContext
-        val prefs = context.getSharedPreferences("courtside", Context.MODE_PRIVATE)
-        if (client == null) Premium.owned = prefs.getBoolean("premiumOwned", false)
+        Premium.loadSaved(context)
         val c = client ?: BillingClient.newBuilder(context.applicationContext)
             .setListener(updated)
             .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
             .enableAutoServiceReconnection()
             .build().also { client = it }
         if (c.isReady) { loadPlans(); restore(); return }
+        if (c.connectionState == BillingClient.ConnectionState.CONNECTING) return   // its answer is on the way
         c.startConnection(object : BillingClientStateListener {
             override fun onBillingSetupFinished(result: BillingResult) {
-                if (result.responseCode == BillingResponseCode.OK) { loadPlans(); restore() }
-                else message = "Couldn't reach Google Play."
+                main.post {
+                    val asked = restoreAsked
+                    restoreAsked = false
+                    if (result.responseCode == BillingResponseCode.OK) {
+                        if (message == UNREACHABLE) message = null
+                        loadPlans(); restore(asked)
+                    } else message = UNREACHABLE
+                }
             }
             override fun onBillingServiceDisconnected() {}
         })
@@ -107,7 +120,9 @@ object Billing {
         }
     }
 
-    private fun publish() {
+    private fun publish() { main.post(::showPlans) }
+
+    private fun showPlans() {
         val list = synchronized(details) { details.toMap() }
         plans = listOf(Premium.PLAN_MONTHLY, Premium.PLAN_YEARLY, Premium.LIFETIME).mapNotNull { key ->
             val (pd, token) = list[key] ?: return@mapNotNull null
@@ -149,18 +164,35 @@ object Billing {
         if (r.responseCode != BillingResponseCode.OK) { busy = false; message = "Couldn't open Google Play's purchase screen." }
     }
 
-    /** Asks Play what this person owns (subscriptions and the lifetime product). "Restore purchases" in the panel. */
-    fun restore() {
-        val c = client ?: return
-        if (!c.isReady) return
+    /**
+     * Asks Play what this person owns (subscriptions and the lifetime product). `asked` = "Restore purchases" was
+     * pressed in the panel, so it always says how it went (3.152; it used to do nothing visible).
+     */
+    fun restore(asked: Boolean = false) {
+        val c = client
+        if (c == null || !c.isReady) {
+            if (asked) { restoreAsked = true; message = "Checking with Google Play…" }
+            appContext?.let(::start)
+            return
+        }
+        if (asked) message = "Checking with Google Play…"
         val found = mutableListOf<Purchase>()
         var left = 2
         var failed = false
         fun done(r: BillingResult, list: List<Purchase>) {
-            synchronized(found) {
+            main.post {
                 if (r.responseCode == BillingResponseCode.OK) found += list else failed = true
                 left--
-                if (left == 0 && !failed) handle(found.toList(), complete = true)
+                if (left > 0) return@post
+                if (!failed) {
+                    if (asked) message = null
+                    handle(found.toList(), complete = true)
+                    if (asked && !Premium.owned && message == null) message = "No purchases found on this Google account."
+                } else {
+                    // One of the two answers is missing: what did arrive still counts, but nothing is taken away.
+                    handle(found.toList(), complete = false)
+                    if (asked && !Premium.owned) message = UNREACHABLE
+                }
             }
         }
         c.queryPurchasesAsync(QueryPurchasesParams.newBuilder().setProductType(ProductType.SUBS).build(), ::done)
@@ -175,9 +207,7 @@ object Billing {
         val ours = purchases.filter { p -> p.products.any { it == Premium.SUBSCRIPTION || it == Premium.LIFETIME } }
         val bought = ours.filter { it.purchaseState == Purchase.PurchaseState.PURCHASED }
         // Play refunds purchases that aren't acknowledged within 3 days.
-        bought.filter { !it.isAcknowledged }.forEach { p ->
-            client?.acknowledgePurchase(AcknowledgePurchaseParams.newBuilder().setPurchaseToken(p.purchaseToken).build()) {}
-        }
+        bought.filter { !it.isAcknowledged }.forEach { acknowledge(it.purchaseToken) }
         if (ours.any { it.purchaseState == Purchase.PurchaseState.PENDING } && bought.isEmpty())
             message = "Your purchase is pending. Premium turns on once Google Play confirms it."
         val owns = bought.isNotEmpty()
@@ -187,6 +217,16 @@ object Billing {
             if (owns) message = null
         }
     }
+
+    /** 3.152: tried again after 5 s and 30 s if Play doesn't answer (and at every return to the app, from [restore]). */
+    private fun acknowledge(token: String, tries: Int = 0) {
+        client?.acknowledgePurchase(AcknowledgePurchaseParams.newBuilder().setPurchaseToken(token).build()) { r ->
+            if (r.responseCode != BillingResponseCode.OK && tries < 2)
+                main.postDelayed({ acknowledge(token, tries + 1) }, if (tries == 0) 5_000L else 30_000L)
+        }
+    }
+
+    private const val UNREACHABLE = "Couldn't reach Google Play. Check the connection and try again."
 
     /** Google Play's own page to manage or cancel the subscription. */
     fun manageUrl(packageName: String): String =

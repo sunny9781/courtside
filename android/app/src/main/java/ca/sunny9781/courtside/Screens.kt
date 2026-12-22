@@ -1072,6 +1072,7 @@ fun HomeScreen(model: AppModel) {
             val key = when {
                 !want.startsWith("game:") -> null
                 want in pane.live -> want
+                firstGame == "" -> null   // every league folded (3.152): the sports list, without waiting
                 // Not there (finished and dropped, or further down): the first game, once the list has settled.
                 firstGame != null -> {
                     if (gamesSeenAt == 0L) gamesSeenAt = System.currentTimeMillis()
@@ -1310,7 +1311,9 @@ private fun GamesPane(model: AppModel, targets: FocusTargets, onOpen: (String) -
     val redZone = if (nflLive) model.redZoneGame() else null
     // 3.150 (Sunny): RedZone sits at the top of the NFL league's own cards, not above the whole list.
     val rzInNfl = redZone != null && open.any { it.id == "nfl" }
-    val first = (if (rzInNfl && open.first().id != "nfl") null else redZone?.id) ?: open.firstOrNull()?.games?.firstOrNull()?.id
+    val first = (if (rzInNfl && open.first().id != "nfl") null else redZone?.id) ?:
+        // 3.152: a folded league has no cards on screen. "" = there are games, but every league is folded.
+        open.firstOrNull { it.league == null || it.id !in model.settings.collapsedLeagueSet }?.games?.firstOrNull()?.id ?: if (open.isEmpty()) null else ""
     SideEffect { onFirst(first) }
     // Right on the last card of a row goes nowhere (no jumping to another tab).
     val toEpg = Modifier

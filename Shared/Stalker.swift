@@ -370,7 +370,7 @@ enum Stalker {
 
     /// "ffmpeg http://…" → "http://…".
     private static func plain(_ cmd: String) -> String? {
-        cmd.trimmingCharacters(in: .whitespaces).split(separator: " ").map(String.init)
+        cmd.trimmingCharacters(in: .whitespaces).split(whereSeparator: \.isWhitespace).map(String.init)
             .last { $0.hasPrefix("http://") || $0.hasPrefix("https://") }
     }
 
@@ -508,6 +508,14 @@ enum Stalker {
             }
         }
 
-        private final class LinkBox: @unchecked Sendable { var value: String? }
+        /// 3.152: locked, because a portal answering just as the 18 s run out writes while the relay reads.
+        private final class LinkBox: @unchecked Sendable {
+            private let lock = NSLock()
+            private var stored: String?
+            var value: String? {
+                get { lock.lock(); defer { lock.unlock() }; return stored }
+                set { lock.lock(); defer { lock.unlock() }; stored = newValue }
+            }
+        }
     }
 }

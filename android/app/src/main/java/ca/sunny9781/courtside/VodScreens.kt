@@ -328,7 +328,7 @@ fun MoviesScreen(model: AppModel, kind: VodKind) {
                             prompt = HoldPrompt(item.name, listOf(
                                 HoldOption("Reset watch history", Icons.Filled.History) {
                                     val epKeys = (vod.details[item.key]?.seasons?.flatMap { s -> s.episodes.map { it.key } } ?: emptyList()) +
-                                        recent.filter { it.item.key == item.key }.mapNotNull { it.episodeId?.let { id -> "EP:$id" } }
+                                        recent.filter { it.item.key == item.key }.mapNotNull { it.episodeId?.let { id -> "e:$id" } }
                                     vod.progress.remove(item, epKeys)
                                     model.notice = "Reset watch history for ${item.name}."
                                 }
@@ -342,7 +342,7 @@ fun MoviesScreen(model: AppModel, kind: VodKind) {
                             prompt = HoldPrompt(item.name, listOf(
                                 HoldOption("Reset watch history", Icons.Filled.History) {
                                     val epKeys = (vod.details[item.key]?.seasons?.flatMap { s -> s.episodes.map { it.key } } ?: emptyList()) +
-                                        recent.filter { it.item.key == item.key }.mapNotNull { it.episodeId?.let { id -> "EP:$id" } }
+                                        recent.filter { it.item.key == item.key }.mapNotNull { it.episodeId?.let { id -> "e:$id" } }
                                     vod.progress.remove(item, epKeys)
                                     model.notice = "Reset watch history for ${item.name}."
                                 }

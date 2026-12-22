@@ -284,12 +284,14 @@ object StreamStats {
             })
         }
         val text = root.toString()
-        Thread {
+        writer.execute {
             runCatching {
                 val tmp = File(f.parentFile, "stream-stats.tmp")
                 tmp.writeText(text)
                 tmp.renameTo(f)
             }
-        }.start()
+        }
     }
+    /** 3.152: one write at a time, in order (two at once shared the same temporary file). */
+    private val writer = java.util.concurrent.Executors.newSingleThreadExecutor { r -> Thread(r, "stream-stats").apply { isDaemon = true } }
 }

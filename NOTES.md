@@ -1237,3 +1237,10 @@ Sports IPTV app for Xtream Codes providers. Repo `sunny9781/courtside` (public).
   Cloudflare skip the deploy: never write it. Repo stays public until Google Play puts TipoffTV live in production (Sunny 2026-12-22), then private.
 - 3.149 Fire OS 6 launch crash fixed (java.time). 3.150 TV edge-to-edge removed (Chromecast flicker; don't re-add).
 - Guide (3.151): progress bars and grey shading are gone; a single thin now line marks the time (all apps).
+- 3.152 (all apps, from Gemini's 3.148 audit, Sunny 2026-12-21; not device-tested): `Premium.loadSaved` runs before the model is
+  made; Billing's Play callbacks land on the main thread, Restore always says how it went. Android backup is off
+  (`allowBackup`, `res/xml/no_backup.xml`), so a reinstall asks for the login again. Phones only: live audio takes audio
+  focus. `VodPlayerController.release()` closes a paused film's connection in the background (Play reopens it at the same
+  spot). `VodStore`/`Vod.kt` progress keys are `m:` / `s:` / `e:`; category keys are `MOVIE:` / `SERIES:`; don't mix them.
+  Left on purpose: Apple reads big movie lists whole into memory (needs a streaming reader), Top Shelf keeps the same card
+  for 1x and 2x (which one tvOS asks for is untested), Regex/redraw polish.

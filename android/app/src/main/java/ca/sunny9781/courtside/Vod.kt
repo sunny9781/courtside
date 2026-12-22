@@ -205,10 +205,11 @@ class VodProgress(context: Context) {
         if (kind == null) {
             spots = emptyMap(); recent = emptyList(); write(); return
         }
-        val prefix = if (kind == VodKind.MOVIE) "MOVIE:" else "SERIES:"
+        // 3.152: the same prefixes as VodItem.key and VodEpisode.key (the old ones matched nothing, so spots stayed).
+        val prefix = if (kind == VodKind.MOVIE) "m:" else "s:"
         recent = recent.filterNot { it.item.kind == kind }
         spots = spots.filterKeys { key ->
-            !key.startsWith(prefix) && !(kind == VodKind.SERIES && key.startsWith("EP:"))
+            !key.startsWith(prefix) && !(kind == VodKind.SERIES && key.startsWith("e:"))
         }
         write()
     }
@@ -366,7 +367,14 @@ class VodStore(private val context: Context, private val scope: CoroutineScope, 
         loadCategories(force = true)
     }
 
-    private fun shown(list: List<VodCategory>) = if (settings.hideAdultContent) list.filterNot { Adult.matches(it.name) } else list
+    private fun shown(list: List<VodCategory>): List<VodCategory> {
+        if (!settings.hideAdultContent) return list
+        val (adult, rest) = list.partition { Adult.matches(it.name) }
+        adultCategories = adultCategories + adult.map { it.key }
+        return rest
+    }
+    /** 3.152: keys of the adult categories left out, so Continue watching leaves their films out too. */
+    private var adultCategories by mutableStateOf<Set<String>>(emptySet())
 
     /** Category ids that are shown (for search, which looks through everything). */
     private fun shownIds(kind: VodKind): Set<String> =
@@ -470,7 +478,9 @@ class VodStore(private val context: Context, private val scope: CoroutineScope, 
     fun toggleFolder(key: String) { openFolders = if (key in openFolders) openFolders - key else openFolders + key }
 
     /** Continue watching for one tab. */
-    fun recentOf(k: VodKind) = progress.recent.filter { it.item.kind == k }
+    fun recentOf(k: VodKind) = progress.recent.filter {
+        it.item.kind == k && !(settings.hideAdultContent && (Adult.matches(it.item.name) || "${k.name}:${it.item.categoryId}" in adultCategories))
+    }
 
     /** After the live channels load: does this account have films or series? (Cached for a day; M3U never downloads here.) */
     fun check() {

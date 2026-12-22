@@ -179,6 +179,10 @@ final class PlaybackController: ObservableObject {
         open(url, bufferMs: lastBufferMs, quiet: true)
     }
 
+    /// When the last stream was closed, and how long to leave before the next one opens.
+    private var closedAt = Date.distantPast
+    private var closeGap = 0.0
+
     private func open(_ url: URL, bufferMs: Int, quiet: Bool) {
         lastBufferMs = bufferMs
         currentURL = url
@@ -201,7 +205,7 @@ final class PlaybackController: ObservableObject {
         #else
         let closingHDR = false
         #endif
-        let hadStream = closeCurrent()
+        if closeCurrent() { closedAt = Date(); closeGap = closingHDR ? 1.0 : 0.4 }
         let work = DispatchWorkItem { [weak self] in
             guard let self, self.currentURL == url else { return }
             self.pendingOpen = nil
@@ -236,8 +240,9 @@ final class PlaybackController: ObservableObject {
             #endif
         }
         pendingOpen = work
-        // The HDR player's connection closes from its own thread: give it a little longer.
-        DispatchQueue.main.asyncAfter(deadline: .now() + (closingHDR ? 1.0 : (hadStream ? 0.4 : 0)), execute: work)
+        // The HDR player's connection closes from its own thread: give it a little longer. 3.152: counted from when the
+        // last stream closed, so flipping on before the next one opened doesn't skip the wait.
+        DispatchQueue.main.asyncAfter(deadline: .now() + max(0, closeGap - Date().timeIntervalSince(closedAt)), execute: work)
         startPolling()
     }
 

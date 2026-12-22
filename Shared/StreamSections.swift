@@ -215,9 +215,11 @@ extension StreamMatch {
             || CategoryGrouping.isUHD(channel.name) || CategoryGrouping.isUHD(channel.categoryName)
     }
 
-    /// 4K only when the channel's own name says so ("4K", "UHD"): the category or a guessed quality isn't enough.
+    /// 4K only when the channel's own name says so ("4K", "UHD", "2160p", "ᵁᴴᴰ"): the category or a guessed quality isn't enough.
     var is4K: Bool {
-        let words = Set(channel.name.uppercased().split(whereSeparator: { !$0.isLetter && !$0.isNumber }).map(String.init))
-        return words.contains("4K") || words.contains("UHD") || channel.name.uppercased().contains("4K")
+        let upper = channel.name.uppercased()
+        if upper.contains("4K") || upper.contains("2160P") { return true }
+        if ["ᵁᴴᴰ", "ᵘʰᵈ", "⁴ᴷ", "⁴ᵏ"].contains(where: { channel.name.contains($0) }) { return true }
+        return upper.split(whereSeparator: { !$0.isLetter && !$0.isNumber }).contains("UHD")
     }
 }

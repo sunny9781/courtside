@@ -261,8 +261,12 @@ final class VodStore: ObservableObject {
     private var hideAdult: Bool { UserDefaults.standard.object(forKey: Prefs.hideAdultContent) as? Bool ?? true }
 
     private func shown(_ list: [VodCategory]) -> [VodCategory] {
-        hideAdult ? list.filter { !AppModel.isAdult($0.name) } : list
+        guard hideAdult else { return list }
+        adultCategories.formUnion(list.filter { AppModel.isAdult($0.name) }.map(\.key))
+        return list.filter { !AppModel.isAdult($0.name) }
     }
+    /// 3.152: keys of the adult categories left out, so Continue watching leaves their films out too.
+    private var adultCategories: Set<String> = []
 
     /// Settings › Hidden › Hide adult content changed.
     func hideAdultChanged() {
@@ -347,7 +351,13 @@ final class VodStore: ObservableObject {
     }
 
     /// Continue watching for one tab.
-    func recentOf(_ k: VodKind) -> [VodRecent] { recent.filter { $0.item.kind == k } }
+    func recentOf(_ k: VodKind) -> [VodRecent] {
+        let hide = hideAdult
+        return recent.filter {
+            $0.item.kind == k && !(hide && (AppModel.isAdult($0.item.name)
+                || adultCategories.contains(VodCategory(id: $0.item.categoryID, name: "", kind: k).key)))
+        }
+    }
 
     /// A category by key (either tab).
     func category(_ key: String?) -> VodCategory? {
@@ -620,8 +630,9 @@ final class VodStore: ObservableObject {
     /// Clear Continue watching for everything, or for one tab (Movies or TV Shows, 3.84).
     func clearProgress(for kind: VodKind? = nil) {
         guard let kind else { spots = [:]; recent = []; writeProgress(); return }
-        let prefix = kind == .movie ? "MOVIE:" : "SERIES:"
-        let epPrefix = kind == .series ? "EP:" : ""
+        // 3.152: the same prefixes as VodItem.key and VodEpisode.key (the old ones matched nothing, so spots stayed).
+        let prefix = kind == .movie ? "m:" : "s:"
+        let epPrefix = kind == .series ? "e:" : ""
         recent = recent.filter { $0.item.kind != kind }
         spots = spots.filter { key, _ in
             if key.hasPrefix(prefix) { return false }
@@ -637,7 +648,7 @@ final class VodStore: ObservableObject {
         recent = recent.filter { $0.item.key != item.key }
         var all = spots
         all.removeValue(forKey: item.key)
-        for epID in epIDs { all.removeValue(forKey: "EP:\(epID)") }
+        for epID in epIDs { all.removeValue(forKey: "e:\(epID)") }
         if let seasons = details[item.key]?.seasons {
             for ep in seasons.flatMap(\.episodes) { all.removeValue(forKey: ep.key) }
         }

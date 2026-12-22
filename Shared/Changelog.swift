@@ -75,6 +75,15 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.152", date: "2026-12-21", time: "20:30", title: "Fixes from a full check of the apps", changes: [
+            Change(text: "TipoffTV: Premium is on from the first second when the app opens (it could look locked for a moment). Restore purchases now says what it found.", apps: [.android]),
+            Change(text: "Android: your login is never copied to Google's backup. On phones, the stream pauses for a call and when another app plays sound.", apps: [.android]),
+            Change(text: "Android TV Sports: reopening the app no longer waits a few seconds when the top league is folded. NBA games show for later days when ESPN can't be reached.", apps: [.android]),
+            Change(text: "iPhone and iPad: locking the phone or leaving the app from full screen stops the stream (it opened again in the background).", apps: [.ios]),
+            Change(text: "A film left paused when the Apple TV, iPhone or Mac goes to sleep no longer uses up one of your streams, and live streams stop when the Mac sleeps. Press play to carry on with the film.", apps: [.mac, .tv, .ios]),
+            Change(text: "Clearing Continue watching now also forgets where you were in each film and episode. Adult films no longer show there while adult content is hidden.", apps: [.mac, .tv, .ios, .android]),
+            Change(text: "Guide times are right for providers that write their time zone without a space (every show was hours off).", apps: [.mac, .tv, .ios, .android]),
+        ]),
         Release(version: "3.151", date: "2026-12-21", time: "01:10", title: "Cleaner guide: a simple now line", changes: [
             Change(text: "The guide no longer shades the part of a live show that has passed or draws a bar along its bottom. A thin line now marks where the current time is.", apps: [.mac, .tv, .ios, .android]),
         ]),

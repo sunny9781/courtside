@@ -14,8 +14,11 @@ object ConnLog {
     val entries = mutableStateListOf<String>()
     private val time = SimpleDateFormat("h:mm:ss a", Locale.US)
 
+    private val address = Regex("(?i)https?://\\S+")
+
     fun add(text: String) {
-        val line = "${time.format(Date())}  $text"
+        // 3.152: whatever a message carries, an address (it can hold the login) never gets in.
+        val line = "${time.format(Date())}  ${text.replace(address, "(address hidden)")}"
         android.os.Handler(android.os.Looper.getMainLooper()).post {
             entries.add(0, line)
             while (entries.size > 40) entries.removeAt(entries.size - 1)

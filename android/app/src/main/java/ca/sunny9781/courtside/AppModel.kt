@@ -45,7 +45,7 @@ sealed class HomeSelection {
 class AppModel(app: Application) : AndroidViewModel(app) {
     private val context get() = getApplication<Application>()
     val settings = Settings(app).also { ScoreGate.hidden = it.hideScores; Theme.redGreenScores = it.redGreenScores }
-    val whatsNew = WhatsNew.load(app)
+    val whatsNew by lazy { WhatsNew.load(app) }   // 3.152: read when Settings asks, not at launch
     /**
      * Multiview's own players (2.30; three since 3.9, slots 1–3): each its own ExoPlayer and video view, created only
      * while it plays. Slot 0 is the stream that was already playing, in Playback (same player, same connection).
@@ -1594,7 +1594,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     fun castChanged() {
         val current = nowPlaying ?: pinned ?: return
         when {
-            Cast.connected -> startStream(current)
+            // 3.152: multiview's other tiles stop too, or they kept their connections open behind the Chromecast.
+            Cast.connected -> { if (multiview) stopMultiview(); startStream(current) }
             onScreen -> startStream(current)
             else -> { Playback.stop(); nowPlaying = null; pinned = null }
         }

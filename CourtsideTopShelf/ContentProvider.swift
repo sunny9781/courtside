@@ -49,13 +49,14 @@ final class ContentProvider: TVTopShelfContentProvider {
         let logos = await withTaskGroup(of: (URL, UIImage?).self) { group in
             var out: [URL: UIImage] = [:]
             var next = 0
+            let deadline = Date().addingTimeInterval(12)   // 3.152: the rest of the cards go without logos
             for _ in 0..<min(6, logoURLs.count) {
                 let url = logoURLs[next]; next += 1
                 group.addTask { (url, await ShelfCard.logo(url)) }
             }
             for await (url, image) in group {
                 if let image { out[url] = image }
-                if next < logoURLs.count {
+                if next < logoURLs.count, Date() < deadline {
                     let u = logoURLs[next]; next += 1
                     group.addTask { (u, await ShelfCard.logo(u)) }
                 }

@@ -163,7 +163,7 @@ object Stalker {
             }
             if (profile?.optString("blocked") == "1") throw XtreamException("The portal says this MAC address is blocked.")
             // Some portals want a login and password on top of the MAC (status 2): not supported.
-            if (profile?.optInt("status", 0) == 2) throw XtreamException("This portal also asks for a username and password, which Courtside can't send yet.")
+            if (profile?.optInt("status", 0) == 2) throw XtreamException("This portal also asks for a username and password, which ${BuildConfig.APP_NAME} can't send yet.")
             return@withLock Session(endpoint, portal, token, System.currentTimeMillis(), profile).also { sessions[k] = it }
         }
         throw (lastError as? XtreamException) ?: XtreamException(
@@ -387,7 +387,7 @@ object Stalker {
     }
 
     /** "ffmpeg http://…" → "http://…". */
-    private fun plain(cmd: String): String? = cmd.trim().split(' ').lastOrNull { it.startsWith("http://") || it.startsWith("https://") }
+    private fun plain(cmd: String): String? = cmd.trim().split(Regex("\\s+")).lastOrNull { it.startsWith("http://") || it.startsWith("https://") }
 
     /** The local relay the players open: each request gets a fresh link from the portal and a redirect to it. */
     private object Relay {
@@ -413,6 +413,8 @@ object Stalker {
                 failures = 0
                 Thread({ runCatching { answer(client) }; runCatching { client.close() } }, "stalker-link").apply { isDaemon = true }.start()
             }
+            // 3.152: gave up: closed, so the next channel opens a new relay (it stayed "open" with nobody answering).
+            runCatching { s.close() }
         }
 
         private fun answer(client: Socket) {
