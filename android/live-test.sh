@@ -43,13 +43,15 @@ moving "two languages: plays"
 T=$(tracks); say "tracks: $T"
 has "two languages: both offered, first one on" "English · Stereo*, Spanish · Mono]" "$T"
 has "two languages: subtitles offered, off" "text=[Off*, French]" "$T"
+BEFORE=$(opened two.ts)   # a slow emulator can freeze while the app starts, and the app then reconnects once
+say "connections used while starting: $BEFORE"
 picker; shot 01-strip
 key DPAD_CENTER 1; shot 02-picker
 key DPAD_DOWN 0.6; key DPAD_CENTER 4
 has "picked Spanish" "Spanish · Mono*" "$(tracks)"
 moving "still playing in Spanish"
 has "the sound really changed" "sound=Mono" "$(live)"
-same "picking a language kept the one connection" 1 "$(opened two.ts)"
+same "picking a language kept the one connection" "$BEFORE" "$(opened two.ts)"
 picker; key DPAD_CENTER 1; for i in 1 2 3; do key DPAD_DOWN 0.5; done; shot 03-picker-subtitles; key DPAD_CENTER 1
 sleep 2
 has "picked French subtitles" "French*" "$(tracks)"
