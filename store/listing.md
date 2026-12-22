@@ -7,28 +7,38 @@ Rules: no league, team, broadcaster or channel names or logos anywhere in the li
 TipoffTV: Sports IPTV Player
 
 ## Short description (max 80)
-Your IPTV, organized for sports: live scores, every game's streams in one place.
+Sports-first IPTV player: today's games, a fast TV guide and your own provider.
 
 ## Full description (max 4000)
-TipoffTV is a sports-first IPTV player for Android TV, Google TV and Android phones. Sign in with the Xtream Codes
-account from your own provider and TipoffTV organizes it around the games.
+TipoffTV is a sports-first IPTV player for Android TV, Google TV and Android phones. Sign in with the account from
+your own provider (Xtream Codes, an M3U playlist or a portal login) and TipoffTV organizes it around the games.
 
-GAMES, NOT CHANNEL LISTS
-• Today's games by sport, with live scores and start times
-• Each game gathers every channel in your lineup that's showing it, so you pick a stream instead of hunting for one
-• Flip between a game's streams with up and down on the remote
-• A reliability dot shows which streams have been steady
+FREE TO USE
+• Today's games by sport, with start times and which ones are live
+• A fast timeline guide, coloured by sport, with a "now" line
+• Your channels, movies and series, with continue watching
+• Hide the sports and leagues you don't follow
+• Picture in the corner while you browse, full screen in one click
+• One saved login
 
-A TV GUIDE THAT KEEPS UP
-• Timeline guide, coloured by sport, with a "now" line
-• Downloads in the background on a fixed schedule, even while you watch
-• Favourites first, hide the categories and channels you never use
+WITH PREMIUM
+• Live scores on every game, updated each minute, with a switch to turn them off for spoiler-free viewing
+• Tap a game to see every channel in your lineup that's showing it, so you pick a stream instead of hunting for one
+• Multiview: up to four streams at once, when your provider allows it
+• Clutch Alert: a banner when another game is close near the end, with a way to switch
+• Channels, movies and series sorted into country and language folders
+• Favourites and recently watched
+• Hide the channels, categories and SD streams you never use
+• Parental PIN: lock any channel or category with a four-digit code
+• Stats for nerds and quality marks that show which streams have been steady
+• The game stays on screen behind the menus while you browse
+• Several saved logins, one active at a time
+
+Premium is optional: a monthly or yearly subscription, or a one-time lifetime purchase, through Google Play.
 
 BUILT FOR THE COUCH
 • Designed for the remote: everything works with the D-pad
-• Picture in the corner while you browse, full screen in one click
-• Watch two games side by side (multiview, TV)
-• Lite mode for slower TV sticks
+• Quick on small TV sticks
 • Set up the TV from your phone: scan a QR code and send your login over your home Wi-Fi
 • Refresh-rate and resolution matching on supported TVs
 
@@ -38,7 +48,7 @@ ON YOUR PHONE
 • Chromecast
 
 FRIENDLY TO SMALL PLANS
-• Uses one connection at a time, so it works with 1-connection provider plans
+• Uses one connection at a time unless you open multiview, so it works with 1-connection provider plans
 • Streams start and stop cleanly; brief hiccups are ridden out instead of jumping channels
 
 IMPORTANT
