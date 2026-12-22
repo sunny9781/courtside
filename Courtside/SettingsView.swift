@@ -65,6 +65,9 @@ struct SettingsView: View {
         }
     }
 
+    /// 3.155 (Sunny): "Live scores" is the old Hide scores switch turned round (the pref still says "hide").
+    private var liveScores: Binding<Bool> { Binding(get: { !hideScores }, set: { hideScores = !$0 }) }
+
     var body: some View {
         HStack(spacing: 0) {
             // Sections down the left, like Home.
@@ -200,8 +203,8 @@ struct SettingsView: View {
 
             // 3.118 (Sunny).
             panel("Scores") {
-                setting("Hide scores", "No scores anywhere, for watching later without spoilers. They aren't kept or saved: the app drops them as soon as the game list arrives, and stops checking live scores every minute. Clutch Alert still tells you a game is close, without the score.") {
-                    Toggle("", isOn: $hideScores).toggleStyle(.switch).tint(Theme.accent)
+                setting("Live scores", "On: every game shows its score, updated each minute. Off: no scores anywhere, for watching later without spoilers. They aren't kept or saved: the app drops them as soon as the game list arrives. Clutch Alert still tells you a game is close, without the score.") {
+                    Toggle("", isOn: liveScores).toggleStyle(.switch).tint(Theme.accent)
                         .onChange(of: hideScores) { model.hideScoresChanged() }
                 }
                 // 3.124 (Sunny).
@@ -295,6 +298,7 @@ struct SettingsView: View {
             let selected = Clutch.selectedLeagues(from: clutchLeaguesRaw)
             panel("Clutch Alert") {
                 toggle("Clutch Alert (a banner while you watch when another selected-league game is close near the end)", $clutchAlert)
+                ClutchPreview().frame(width: 420)
             }
             if clutchAlert {
                 ForEach(Clutch.supportedSports) { sport in

@@ -75,6 +75,13 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.155", date: "2026-12-22", time: "13:00", title: "Live scores switch, new Settings tabs", changes: [
+            Change(text: "Settings › Hidden: Hide scores is now Live scores (on shows them, off drops them). Your earlier choice is kept.", apps: [.mac, .tv, .ios, .android]),
+            Change(text: "Settings › Clutch Alert shows a picture of what the banner looks like while you watch.", apps: [.mac, .tv, .ios, .android]),
+            Change(text: "TipoffTV: live scores, hiding channels and categories, and Hide SD streams are now part of Premium. Anything already hidden stays hidden and can still be shown again.", apps: [.android]),
+            Change(text: "TipoffTV: Premium and About have their own tabs in Settings.", apps: [.android]),
+            Change(text: "iPhone and iPad: Settings › Clutch Alert no longer lists everything twice.", apps: [.ios]),
+        ]),
         Release(version: "3.154", date: "2026-12-21", time: "21:40", title: "Feeds judged over the whole game", changes: [
             Change(text: "A channel's guide is now compared with the whole game, not one moment. A short Knicks entry before a long NFL game no longer keeps the channel on the Knicks game, and a game running into overtime keeps its channel when the next game only starts late in the window. Finished games are judged the same way.", apps: [.mac, .tv, .ios, .android]),
         ]),

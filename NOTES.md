@@ -3,6 +3,17 @@
 Look things up here by searching for the feature you touch (it is long; don't read it all). Keep sections current.
 Workflow since 2026-12-19: checks run on every branch push; merge with `scripts/merge-main.sh` (see docs/DECISIONS.md).
 
+## 3.155 Live scores switch, more in Premium, Premium/About tabs (all apps, Sunny 2026-12-22)
+
+- `Settings.hideScores` (Android) = saved choice OR `Premium.locked(SCORES)`; the UI shows the opposite as "Live scores".
+  `ScoreGate.hidden` follows it: set in `AppModel.demoChanged()` (demo counts as Premium) and by a `snapshotFlow` that calls
+  `applyScores()` when Premium is bought or lost. `HomeChannelWorker` reads the saved Premium state first (cold process).
+- New `Premium.Feature`s: SCORES, HIDE (gate in the hold menus and in `setChannelHidden`/`setCategoryHidden`, only when
+  hiding), SD. The Sports page shows a "Live scores: Premium" pill after the day tabs (TV) or a row above the games (phone).
+- `ClutchPreview` (Clutch.kt, ClutchBanner.swift) is drawn, with made-up teams; it takes no focus.
+- Look at the locks: debug builds take `--ez free true` (demo login without Premium) and `--es section HIDDEN`;
+  `screenshots.yml` saves every Settings tab both ways in `check/`.
+
 ## 3.140 Live TV wrap root cause, Right-to-top, instant reopen (Android TV, Sunny 2026-12-19)
 - Wrap (3.134-3.137 retries never worked): `FocusTargets` (Components.kt) kept a key→FocusRequester map. A row that
   left the screen and came back was rebuilt with a new requester, but the map still returned the old one, which had no

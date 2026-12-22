@@ -63,6 +63,9 @@ struct IOSSettingsView: View {
         })
     }
 
+    /// 3.155 (Sunny): "Live scores" is the old Hide scores switch turned round (the pref still says "hide").
+    private var liveScores: Binding<Bool> { Binding(get: { !hideScores }, set: { hideScores = !$0 }) }
+
     var body: some View {
         NavigationStack {
             Form {
@@ -147,6 +150,7 @@ struct IOSSettingsView: View {
                 let selected = Clutch.selectedLeagues(from: clutchLeaguesRaw)
                 Section {
                     Toggle("Clutch Alert", isOn: $clutchAlert)
+                    ClutchPreview().frame(maxWidth: 460).padding(.vertical, 6)
                 } footer: {
                     Text("A banner while you watch when another game in a selected league is close near the end. Tap Watch to switch.")
                 }
@@ -194,45 +198,6 @@ struct IOSSettingsView: View {
                 }
                 }
 
-                if section == .clutch {
-                let selected = Clutch.selectedLeagues(from: clutchLeaguesRaw)
-                Section {
-                    Toggle("Clutch Alert", isOn: $clutchAlert)
-                } footer: {
-                    Text("A banner while you watch when another game in a selected league is close near the end. Tap Watch to switch.")
-                }
-                if clutchAlert {
-                    ForEach(Clutch.supportedSports) { sport in
-                        let leagues = Clutch.leagues(for: sport)
-                        if !leagues.isEmpty {
-                            Section(sport.rawValue) {
-                                if leagues.count > 1 {
-                                    let ids = Set(leagues.map(\.id))
-                                    Toggle("All \(sport.rawValue)", isOn: Binding(
-                                        get: { ids.isSubset(of: selected) },
-                                        set: { on in
-                                            var next = selected
-                                            if on { next.formUnion(ids) } else { next.subtract(ids) }
-                                            clutchLeaguesRaw = Clutch.encode(next)
-                                        }
-                                    ))
-                                }
-                                ForEach(leagues) { league in
-                                    Toggle(league.name, isOn: Binding(
-                                        get: { selected.contains(league.id) },
-                                        set: { on in
-                                            var next = selected
-                                            if on { next.insert(league.id) } else { next.remove(league.id) }
-                                            clutchLeaguesRaw = Clutch.encode(next)
-                                        }
-                                    ))
-                                }
-                            }
-                        }
-                    }
-                }
-                }
-
                 if section == .hidden {
                 Section {
                     Toggle("Adult content", isOn: adultBinding)
@@ -245,14 +210,14 @@ struct IOSSettingsView: View {
 
                 // 3.118 (Sunny).
                 Section {
-                    Toggle("Hide scores", isOn: $hideScores)
+                    Toggle("Live scores", isOn: liveScores)
                         .onChange(of: hideScores) { model.hideScoresChanged() }
                     // 3.124 (Sunny).
                     Toggle("Red and green scores", isOn: $redGreenScores)
                 } header: {
                     Text("Scores")
                 } footer: {
-                    Text("No scores anywhere, for watching later without spoilers. They aren't kept or saved: the app drops them as soon as the game list arrives, and stops checking live scores every minute. Clutch Alert still tells you a game is close, without the score. Red and green scores: green for the team ahead, red for the team behind; off, they're white and grey (easier for colour-blind eyes).")
+                    Text("On: every game shows its score, updated each minute. Off: no scores anywhere, for watching later without spoilers. They aren't kept or saved: the app drops them as soon as the game list arrives. Clutch Alert still tells you a game is close, without the score. Red and green scores: green for the team ahead, red for the team behind; off, they're white and grey (easier for colour-blind eyes).")
                 }
 
                 // 3.60: moved here from Playback › Games (Sunny).

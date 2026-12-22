@@ -68,6 +68,9 @@ struct TVSettingsView: View {
         }
     }
 
+    /// 3.155 (Sunny): "Live scores" is the old Hide scores switch turned round (the pref still says "hide").
+    private var liveScores: Binding<Bool> { Binding(get: { !hideScores }, set: { hideScores = !$0 }) }
+
     var body: some View {
         let _ = backdrop
         HStack(alignment: .top, spacing: TVLayout.playerGap - 24) {
@@ -188,7 +191,7 @@ struct TVSettingsView: View {
                 // 3.60: moved here from General (Sunny).
                 toggle("Hide SD streams", detail: "Most providers have HD versions of the same channels.", $hideSD)
                 // 3.118 (Sunny).
-                toggle("Hide scores", detail: "No scores anywhere, for watching later without spoilers. They aren't kept or saved: the app drops them as soon as the game list arrives, and stops checking live scores every minute. Clutch Alert still tells you a game is close, without the score.", $hideScores)
+                toggle("Live scores", detail: "On: every game shows its score, updated each minute. Off: no scores anywhere, for watching later without spoilers. They aren't kept or saved: the app drops them as soon as the game list arrives. Clutch Alert still tells you a game is close, without the score.", liveScores)
                     .onChange(of: hideScores) { model.hideScoresChanged() }
                 // 3.124 (Sunny).
                 toggle("Red and green scores", detail: "On: the leading team's score is green and the trailing team's red. Off: the leader is white and the other team grey, easier for colour-blind eyes. A finished game's winner stays gold either way.", $redGreenScores)
@@ -419,6 +422,7 @@ struct TVSettingsView: View {
             toggle("Clutch Alert",
                    detail: "While you watch, a small banner appears when another game in a selected league is close near the end. Press select in full screen to switch to it.",
                    $clutchAlert)
+            ClutchPreview().frame(width: 760).padding(.horizontal, 22).padding(.vertical, 14)
         }
         if clutchAlert {
             ForEach(Clutch.supportedSports) { sport in
