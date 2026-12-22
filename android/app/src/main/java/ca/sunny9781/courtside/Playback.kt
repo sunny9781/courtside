@@ -137,6 +137,7 @@ object Playback {
     private var firstFrameAt = 0L
     private var fallbackUrl: String? = null
     private val freeze = FreezeWatch()
+    private var loggedAt = 0L   // debug builds: android/live-test.sh reads these lines
     private var liveProgress = -1L
     private var liveProgressAt = 0L
     private val handler = Handler(Looper.getMainLooper())
@@ -144,6 +145,7 @@ object Playback {
     fun init(context: Context) {
         if (::player.isInitialized) return
         StreamStats.load(context)
+        LiveTracks.init(context)
         val bufferMs = Prefs.bufferMs(context)
         val load = DefaultLoadControl.Builder()
             .setBufferDurationsMs(maxOf(bufferMs, 2500), maxOf(bufferMs * 4, 15_000), bufferMs, bufferMs)
@@ -169,6 +171,7 @@ object Playback {
             addListener(object : Player.Listener {
                 override fun onPlaybackStateChanged(state: Int) = refreshStatus()
                 override fun onIsPlayingChanged(isPlaying: Boolean) = refreshStatus()
+                override fun onTracksChanged(tracks: androidx.media3.common.Tracks) = LiveTracks.refresh(player)
                 override fun onRenderedFirstFrame() {
                     firstFrame = true
                     firstFrameAt = System.currentTimeMillis()
@@ -284,6 +287,7 @@ object Playback {
         fallbackUrl = hlsFallback
         currentUrl = url
         StreamStats.begin(url)
+        LiveTracks.newChannel(player)
         open(url)
     }
 
@@ -299,7 +303,10 @@ object Playback {
                 .setAllowChunklessPreparation(true)
                 .createMediaSource(item)
         } else {
-            ProgressiveMediaSource.Factory(factory, DefaultExtractorsFactory().setTsExtractorFlags(flags)).createMediaSource(item)
+            val reader = DefaultExtractorsFactory().setTsExtractorFlags(flags)
+            // 3.155: the main player also listens for closed captions, for the subtitles picker.
+            if (counted) reader.setTsSubtitleFormats(LiveTracks.UNDECLARED)
+            ProgressiveMediaSource.Factory(factory, if (counted) LiveTracks.watching(reader) { player } else reader).createMediaSource(item)
         }
     }
 
@@ -365,6 +372,7 @@ object Playback {
         StreamStats.end()
         player.stop()
         player.clearMediaItems()
+        LiveTracks.clear()
         firstFrame = false
         currentUrl = null
         fallbackUrl = null
@@ -508,6 +516,10 @@ object Playback {
         while (underruns.isNotEmpty() && now - underruns.first() > 10_000) underruns.removeFirst()
         underrunsRecent = underruns.size
         bufferedMs = player.totalBufferedDuration
+        if (BuildConfig.DEBUG && now - loggedAt >= 1000) {
+            loggedAt = now
+            Dbg.log("live $status at=${player.currentPosition} buffer=$bufferedMs picture=$firstFrame sound=$audio")
+        }
         // 2.85: a picture that stopped moving for over a second counts as a stall too, not only buffering.
         val position = player.currentPosition
         if (position != liveProgress || status != Status.PLAYING) { liveProgress = position; liveProgressAt = now }

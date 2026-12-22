@@ -372,6 +372,9 @@ private fun PhoneFullScreen(model: AppModel, item: NowPlaying) {
         onDispose { bars?.show(androidx.core.view.WindowInsetsCompat.Type.systemBars()) }
     }
     var showControls by remember { mutableStateOf(true) }
+    var showTracks by remember { mutableStateOf(false) }   // 3.155: the audio and subtitles picker
+    LaunchedEffect(item.channel.id, LiveTracks.available) { if (!LiveTracks.available) showTracks = false }
+    BackHandler(enabled = showTracks) { showTracks = false }
     var poke by remember { mutableIntStateOf(0) }
     var flip by remember { mutableStateOf<String?>(null) }
     var flipTick by remember { mutableIntStateOf(0) }
@@ -422,7 +425,7 @@ private fun PhoneFullScreen(model: AppModel, item: NowPlaying) {
     }
     val density = LocalDensity.current
     Box(Modifier.fillMaxSize()
-        .clickable(remember { MutableInteractionSource() }, null) { if (showControls) showControls = false else { showControls = true; poke++ } }
+        .clickable(remember { MutableInteractionSource() }, null) { if (showTracks) showTracks = false else if (showControls) showControls = false else { showControls = true; poke++ } }
         .pointerInput(Unit) {
             var total = 0f
             detectVerticalDragGestures(onDragStart = { total = 0f }, onDragEnd = {
@@ -481,8 +484,9 @@ private fun PhoneFullScreen(model: AppModel, item: NowPlaying) {
             // The streams watched before this one, most recent on the left (as many as fit): tap one to go back to it.
             val recents = model.recentStreams(item, limit = 4)
             BoxWithConstraints(Modifier.fillMaxWidth()) {
-                val fits = maxOf(0, ((maxWidth - 92.dp + 8.dp) / (168.dp)).toInt())
+                val fits = maxOf(0, ((maxWidth - (if (LiveTracks.available) 138.dp else 92.dp) + 8.dp) / (168.dp)).toInt())
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    if (LiveTracks.available) TracksButton(picked = false, modifier = Modifier.clickable { showControls = false; showTracks = true })
                     ReconnectButton(picked = false, modifier = Modifier.clickable { poke++; Playback.reconnect() })
                     if (recents.isNotEmpty()) ClearRecentButton(picked = false, modifier = Modifier.clickable { poke++; model.clearWatched() })
                     recents.take(fits).forEach { r ->
@@ -509,6 +513,7 @@ private fun PhoneFullScreen(model: AppModel, item: NowPlaying) {
             }
             }
         }
+        if (showTracks) TrackPicker(trackLines(), null, Modifier.align(Alignment.Center)) { it.pick(); showTracks = false; message(it.label) }
     }
 }
 

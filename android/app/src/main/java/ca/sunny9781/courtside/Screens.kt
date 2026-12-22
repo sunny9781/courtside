@@ -745,15 +745,24 @@ fun FullScreenPlayer(model: AppModel, item: NowPlaying) {
     var detailsTick by remember { mutableIntStateOf(0) }
     LaunchedEffect(detailsTick) { if (showDetails) { delay(8000); showDetails = false } }
     val recents = model.recentStreams(item, limit = 10)
-    // What's picked in the strip: -2 = Reconnect, -1 = the bin, 0… = a recent stream.
+    // 3.155: the audio and subtitles picker, opened from the strip. Up/Down move, the centre button picks.
+    var showTracks by remember { mutableStateOf(false) }
+    var trackLine by remember { mutableIntStateOf(0) }
+    var tracksTick by remember { mutableIntStateOf(0) }
+    LaunchedEffect(tracksTick) { if (showTracks) { delay(15_000); showTracks = false } }
+    LaunchedEffect(item.channel.id, LiveTracks.available) { if (!LiveTracks.available) showTracks = false }
+    // What's picked in the strip: -3 = audio and subtitles (when the channel has a choice), -2 = Reconnect, -1 = the bin,
+    // 0… = a recent stream.
     var recentIndex by remember { mutableIntStateOf(0) }
     // 3.16: OK on a recent stream acts when it's let go (a press switches to it); held, it watches it alongside.
     var centrePending by remember { mutableStateOf(false) }
     var centreHeld by remember { mutableStateOf(false) }
-    val stripItems = listOf(-2) + (if (recents.isEmpty()) emptyList() else listOf(-1) + recents.indices)
-    val picked = recentIndex.takeIf { it in stripItems } ?: stripItems.getOrElse(2) { -2 }
+    val stripItems = (if (LiveTracks.available) listOf(-3) else emptyList()) + listOf(-2) +
+        (if (recents.isEmpty()) emptyList() else listOf(-1) + recents.indices)
+    val picked = recentIndex.takeIf { it in stripItems } ?: if (recents.isEmpty()) -2 else 0
     // Back hides the information first, then closes full screen.
     BackHandler(enabled = showDetails) { showDetails = false }
+    BackHandler(enabled = showTracks) { showTracks = false }
     var flip by remember { mutableStateOf<String?>(null) }
     var flipTick by remember { mutableIntStateOf(0) }
     var tried by remember { mutableStateOf(setOf(item.channel.id)) }
@@ -821,6 +830,26 @@ fun FullScreenPlayer(model: AppModel, item: NowPlaying) {
                     return@onKeyEvent true
                 }
                 if (e.type != KeyEventType.KeyDown) return@onKeyEvent false
+                if (showTracks) {
+                    // The picker has the remote (Back closes it).
+                    val lines = trackLines()
+                    val choices = lines.indices.filter { lines[it].choice != null }
+                    val at = choices.indexOf(trackLine).coerceAtLeast(0)
+                    tracksTick++
+                    return@onKeyEvent when (e.key.nativeKeyCode) {
+                        KeyEvent.KEYCODE_DPAD_UP -> { trackLine = choices.getOrElse(at - 1) { choices.firstOrNull() ?: 0 }; true }
+                        KeyEvent.KEYCODE_DPAD_DOWN -> { trackLine = choices.getOrElse(at + 1) { choices.lastOrNull() ?: 0 }; true }
+                        KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> {
+                            if (e.nativeKeyEvent.repeatCount == 0) {
+                                choices.getOrNull(at)?.let { lines[it].choice }?.let { it.pick(); message(it.label) }
+                                showTracks = false
+                            }
+                            true
+                        }
+                        KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT -> true
+                        else -> false
+                    }
+                }
                 if (centreKey && (centrePending || showDetails && picked >= 0)) {
                     if (e.nativeKeyEvent.repeatCount == 0) {
                         centrePending = true
@@ -849,6 +878,13 @@ fun FullScreenPlayer(model: AppModel, item: NowPlaying) {
                             // The strip is showing: reconnect, clear the list (the bin), or play the picked stream.
                             showDetails = false
                             when (picked) {
+                                -3 -> {
+                                    val lines = trackLines()
+                                    trackLine = lines.indexOfFirst { it.choice?.selected == true }
+                                        .takeIf { it >= 0 } ?: lines.indexOfFirst { it.choice != null }.coerceAtLeast(0)
+                                    showTracks = true
+                                    tracksTick++
+                                }
                                 -2 -> { Playback.reconnect(); message("Reconnecting…") }
                                 -1 -> model.clearWatched()
                                 else -> recents[picked].let { model.play(it.channel, it.gameTitle, it.lineup) }
@@ -928,11 +964,13 @@ fun FullScreenPlayer(model: AppModel, item: NowPlaying) {
             }
         }
         }
+        if (showTracks) TrackPicker(trackLines(), trackLine, Modifier.align(Alignment.CenterEnd).padding(end = 40.dp))
         if (showDetails) {
             Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth()
                 .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.8f))))
                 .padding(horizontal = 40.dp, vertical = 20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Label(when (picked) {
+                    -3 -> "${trackTitle().uppercase()} · OK"
                     -2 -> "RECONNECT TO THIS STREAM · OK"
                     -1 -> "CLEAR RECENT STREAMS · OK"
                     else -> if (model.settings.multiview) "RECENTLY WATCHED · OK TO SWITCH · HOLD OK TO WATCH ALONGSIDE"
@@ -952,6 +990,7 @@ fun FullScreenPlayer(model: AppModel, item: NowPlaying) {
                     }
                 }
                 LazyRow(state = stripState, userScrollEnabled = false, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (LiveTracks.available) this.item { TracksButton(picked = picked == -3) }
                     this.item { ReconnectButton(picked = picked == -2) }
                     if (recents.isNotEmpty()) this.item { ClearRecentButton(picked = picked == -1) }
                     itemsIndexed(recents, key = { _, r -> r.channel.id }) { i, r ->
@@ -968,7 +1007,19 @@ fun FullScreenPlayer(model: AppModel, item: NowPlaying) {
 fun ClearRecentButton(picked: Boolean, modifier: Modifier = Modifier) =
     StripIcon(Icons.Filled.Delete, "Clear recent streams", picked, modifier)
 
-/** Closes and reopens the stream (for a feed that's stuck or looping): first in the strip. */
+/** The audio and subtitles picker (3.155), only when the channel has a choice: first in the strip. */
+@Composable
+fun TracksButton(picked: Boolean, modifier: Modifier = Modifier) =
+    StripIcon(if (LiveTracks.text.isEmpty()) Icons.Filled.Audiotrack else Icons.Filled.Subtitles, trackTitle(), picked, modifier)
+
+/** "Audio language", "Subtitles" or both, by what the channel has. */
+fun trackTitle(): String = when {
+    LiveTracks.text.isEmpty() -> "Audio language"
+    LiveTracks.audio.isEmpty() -> "Subtitles"
+    else -> "Audio and subtitles"
+}
+
+/** Closes and reopens the stream (for a feed that's stuck or looping). */
 @Composable
 fun ReconnectButton(picked: Boolean, modifier: Modifier = Modifier) =
     StripIcon(Icons.Filled.Refresh, "Reconnect", picked, modifier)

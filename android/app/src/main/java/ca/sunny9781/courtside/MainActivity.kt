@@ -41,6 +41,15 @@ class MainActivity : ComponentActivity() {
                     model.tab = Tab.EPG
                 }
                 "settings" -> { model.openGameId = null; model.tab = Tab.SETTINGS }
+                // The live TV check (android/live-test.sh): its own streams (--es urls a,b,c) as channels, full screen.
+                "play" -> {
+                    val urls = intent.getStringExtra("urls")?.split(",") ?: return@launch
+                    val list = urls.mapIndexed { i, u ->
+                        Channel(101 + i, i + 1, "Test ${u.substringAfterLast('/')}", "1", "Test", "", null)
+                    }
+                    Demo.testUrls = list.indices.associate { list[it].id to urls[it] }
+                    model.play(list.first(), null, list)
+                }
                 "game" -> { model.tab = Tab.HOME; model.openGameId = Demo.FEATURED }
                 else -> { model.openGameId = null; model.tab = Tab.HOME }
             }
