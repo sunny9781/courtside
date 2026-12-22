@@ -182,9 +182,13 @@ private fun PremiumSection() {
         Action("${BuildConfig.APP_NAME} Premium", if (Premium.owned) "On. Manage or cancel it in the Play Store on your phone or computer." else
             "Live scores, game feeds, multiview, several logins, folders, Clutch Alert and more.", value = if (Premium.active) "On" else "See plans") { Premium.open() }
     }
-    // Every Premium feature, each with its lock and reason (some, like feed indicators, have no switch elsewhere).
-    if (!Premium.active) SettingsPanel("What Premium adds") {
-        for (f in Premium.Feature.values()) Action(f.title, null, lock = f) {}
+    // Every Premium feature with a picture of it (3.162, Sunny), and its lock while it's locked.
+    SettingsPanel("What Premium adds") {
+        Premium.Feature.values().forEachIndexed { i, f ->
+            Action(f.title, f.about, lock = f, picture = {
+                PremiumPicture(f, Modifier.width(250.dp).clip(RoundedCornerShape(10.dp)).border(1.dp, Theme.border, RoundedCornerShape(10.dp)), after = i + 1)
+            }) {}
+        }
     }
 }
 
@@ -263,7 +267,7 @@ private fun SettingsPanel(title: String, isTop: Boolean = false, content: @Compo
 private fun PlaybackSection(model: AppModel) {
     val s = model.settings
     SettingsPanel("Viewing", isTop = true) {
-        Toggle("Background player", "On: Transparent player. Off: Corner player. Hold Back in full screen to switch to the other mode.",
+        Toggle("Background player", "On: Transparent player. Off: Corner mini player. Hold Back in full screen to switch to the other mode.",
             s.backdropBrowse, lock = Premium.Feature.TRANSPARENT) { s.backdropBrowse = it; if (model.pinned != null) model.backdropSession = s.backdropBrowse }
     }
     // 3.159: pause and rewind, with what it does to this device's storage.
@@ -280,6 +284,8 @@ private fun PlaybackSection(model: AppModel) {
     SettingsPanel("Video & Diagnostics") {
         Toggle("Match frame rate", "Switches your TV to each stream's frame rate (50 or 60 fps) in full screen, for smoother motion.",
             s.matchFrameRate) { s.matchFrameRate = it }
+        // 3.162 (Sunny): moved here from Hidden.
+        Toggle("Hide SD streams", "Most providers have HD versions of the same channels.", s.hideSD, lock = Premium.Feature.SD) { s.hideSD = it }
         Action("Stream format", "Which version of each stream to open first. If it shows no picture within 8 seconds, the other one is tried.",
             value = if (s.preferHls) "HLS first" else "TS first") { s.preferHls = !s.preferHls }
         Toggle("Stats for nerds", "Full screen's information (the centre button) also shows the Stats for nerds panel with incoming speed, buffer, stalls, dropped frames, decoder and sound gaps.",
@@ -296,7 +302,7 @@ private fun PlaybackSection(model: AppModel) {
     }
 }
 
-/** 3.161 (Sunny): everything about sports in one place: scores, Clutch Alert, and which sports and leagues show. */
+/** 3.161 (Sunny): everything about sports in one place: scores, which sports and leagues show, and Clutch Alert. */
 @Composable
 private fun SportsSection(model: AppModel) {
     val s = model.settings
@@ -307,8 +313,8 @@ private fun SportsSection(model: AppModel) {
         // 3.124 (Sunny).
         if (!Premium.locked(Premium.Feature.SCORES)) Toggle("Red and green scores", "On: the leading team's score is green and the trailing team's red. Off: the leader is white and the other team grey, easier for colour-blind eyes. A finished game's winner stays gold either way.", s.redGreenScores) { s.redGreenScores = it; Theme.redGreenScores = it }
     }
+    SportsToShow(model)   // 3.162 (Sunny): above Clutch Alert
     ClutchPanels(model)
-    SportsToShow(model)
 }
 
 @Composable
@@ -351,7 +357,6 @@ private fun ClutchPanels(model: AppModel) {
     SettingsPanel("Clutch Alert") {
         Toggle("Clutch Alert", "While you watch, a small banner appears when another game in a selected league is close near the end. Press OK in full screen to switch to it.",
             s.clutchAlert, lock = Premium.Feature.CLUTCH) { s.clutchAlert = it }
-        ClutchPreview(scores = !s.scoresTurnedOff, modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp).width(400.dp))
         if (s.clutchAlert && !Premium.locked(Premium.Feature.CLUTCH)) Action("Leagues Clutch Alert watches", null,
             value = if (choosing) "Close" else "${selected.size} chosen") { choosing = !choosing }
     }
@@ -533,8 +538,6 @@ private fun Hidden(model: AppModel) {
         if (s.pinLock) Action("Change PIN", if (s.parentalPin == "0000") "It's 0000 until you change it." else "Asks for the current one first.", value = "Change") {
             pinStep = PinStep.CHECK_OLD
         }
-        // 3.60: moved here from General (Sunny).
-        Toggle("Hide SD streams", "Most providers have HD versions of the same channels.", s.hideSD, lock = Premium.Feature.SD) { s.hideSD = it }
     }
     // 3.157: what the PIN locks.
     val locked = model.lockedList()
@@ -594,7 +597,7 @@ internal fun TvSwitch(on: Boolean, focused: Boolean) {
 @Composable
 private fun Action(title: String, detail: String?, value: String? = null, destructive: Boolean = false,
                    modifier: Modifier = Modifier, onLongClick: (() -> Unit)? = null, lock: Premium.Feature? = null,
-                   switchOn: Boolean? = null, perform: () -> Unit) {
+                   switchOn: Boolean? = null, picture: (@Composable () -> Unit)? = null, perform: () -> Unit) {
     // 3.110: a Premium feature that's locked shows its reason and a lock; pressing it opens the Premium panel.
     val locked = lock != null && Premium.locked(lock)
     val shownDetail = if (locked) "Available with Premium. ${lock!!.why}" else detail
@@ -615,12 +618,13 @@ private fun Action(title: String, detail: String?, value: String? = null, destru
         },
         modifier = modifier.fillMaxWidth().onSizeChanged { rowHeight = it.height }.bringIntoViewRequester(rowBring), onLongClick = onLongClick) { focused ->
         Row(Modifier.padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            horizontalArrangement = Arrangement.spacedBy(if (picture == null) 10.dp else 14.dp)) {
+            picture?.invoke()
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 // Bright title, dim grey detail, and the value in orange ("Off" grey), so each setting reads at a glance.
                 Label(title, size = 14.sp, weight = FontWeight.SemiBold,
                     color = if (focused) Theme.bg else if (destructive) Theme.losing else Theme.text)
-                if (shownDetail != null) Label(shownDetail, size = 10.sp, color = if (focused) Theme.bg.copy(alpha = 0.75f) else Theme.muted, maxLines = 3)
+                if (shownDetail != null) Label(shownDetail, size = 10.sp, color = if (focused) Theme.bg.copy(alpha = 0.75f) else Theme.muted, maxLines = if (picture == null) 3 else 8)
             }
             if (locked) Icon(Icons.Filled.Lock, "Premium", tint = if (focused) Theme.bg else Theme.accent, modifier = Modifier.size(14.dp))
             if (shownValue != null) Label(shownValue, size = 13.sp, weight = FontWeight.Bold,

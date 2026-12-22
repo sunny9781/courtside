@@ -36,10 +36,10 @@ enum Tips {
     private static func tip(_ how: String, _ what: String) -> Tip { Tip(how: how, what: what) }
 
     static let tv: [Group] = [
-        Group(title: "Player in the corner", tips: [
-            tip("Hold Play/Pause", "The player in the corner goes full screen, from any screen."),
-            tip("Press Play/Pause", "Stops the player in the corner and frees the connection. In full screen it pauses instead."),
-            tip("Pick a stream", "Picking a channel or stream always opens it full screen. Back out and it carries on in the corner (or transparent) player."),
+        Group(title: "Corner mini player", tips: [
+            tip("Hold Play/Pause", "The corner mini player goes full screen, from any screen."),
+            tip("Press Play/Pause", "Stops the corner mini player and frees the connection. In full screen it pauses instead."),
+            tip("Pick a stream", "Picking a channel or stream always opens it full screen. Back out and it carries on in the corner mini player (or the transparent player)."),
         ]),
         Group(title: "Full screen", tips: [
             tip("Up / Down", "The previous or next stream for the same game (or the next channel in the list)."),
@@ -47,7 +47,7 @@ enum Tips {
             tip("Centre button", "Shows your recent streams. Left and right pick one, the centre button plays it, holding it watches it alongside this one. Left of them: audio language and subtitles (when the channel has a choice), Reconnect (for a stuck stream) and a bin that clears the list."),
             tip("Centre button during a Clutch Alert", "While the Clutch Alert banner shows (another favourite-sport game close near the end), the centre button switches to that game, and Back opens that game's screen (its streams) instead."),
             tip("Back", "Hides the recent streams first, then opens the transparent full-screen player so you can browse over the live video."),
-            tip("Hold Play/Pause", "Shrinks straight to the corner player instead (or opens the transparent player if corner is your default in Settings › Playback)."),
+            tip("Hold Play/Pause", "Shrinks straight to the corner mini player instead (or opens the transparent player if the corner mini player is your default in Settings › Playback)."),
         ]),
         Group(title: "Sports", tips: [
             tip("Hold select on a sport", "Favourite it (it moves to the top) or Hide it (switched off: no scores, nothing matched)."),

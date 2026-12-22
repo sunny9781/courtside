@@ -1,16 +1,6 @@
 package ca.sunny9781.courtside
 
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -104,54 +94,4 @@ fun ClutchBanner(model: AppModel, tv: Boolean, fullScreen: Boolean, inSettings: 
                 modifier = Modifier.size(28.dp).clip(RoundedCornerShape(14.dp)).clickable { model.dismissClutch() }.padding(5.dp))
         }
     }
-}
-
-/**
- * 3.156 (Sunny): what a Clutch Alert looks like, in Settings › Sports: a small screen with a game on and the
- * banner in its corner. Made-up teams and a drawn court, no real logos. Only a picture: it takes no focus or taps.
- */
-@Composable
-fun ClutchPreview(scores: Boolean, modifier: Modifier = Modifier) {
-    val screen = RoundedCornerShape(12.dp)
-    val shape = RoundedCornerShape(10.dp)
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(screen)
-            .background(Brush.verticalGradient(listOf(Color(0xFF1B2A4A), Color(0xFF0E1526))))
-            .border(1.dp, Theme.border, screen)) {
-            Canvas(Modifier.fillMaxSize()) { court() }
-            Row(Modifier.align(Alignment.TopEnd).padding(10.dp).clip(shape).background(Color(0xF7241F3A))
-                .border(1.5.dp, Brush.horizontalGradient(listOf(Theme.accent, Theme.accentPink)), shape)
-                .padding(horizontal = 10.dp, vertical = 7.dp),
-                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Icon(Icons.Filled.Whatshot, null, tint = Theme.accent, modifier = Modifier.size(16.dp))
-                Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                    Label("CLUTCH ALERT", size = 9.sp, weight = FontWeight.Bold, color = Theme.accent)
-                    Label(if (scores) "OWLS 101 – 100 BEARS" else "OWLS at BEARS · Close game", size = 12.sp, weight = FontWeight.Bold)
-                    Label("4th · 0:42", size = 10.sp, color = Theme.soft)
-                }
-                Label("Watch", size = 10.sp, weight = FontWeight.Bold, color = Theme.onAccent,
-                    modifier = Modifier.clip(RoundedCornerShape(9.dp)).background(Theme.accent).padding(horizontal = 9.dp, vertical = 4.dp))
-            }
-        }
-        Label("What it looks like while you watch (example teams).", size = 11.sp, color = Theme.muted, maxLines = 2)
-    }
-}
-
-/** A basketball court seen from the stands, in faint lines. */
-private fun DrawScope.court() {
-    val w = size.width
-    val h = size.height
-    val line = Stroke(width = 1.5.dp.toPx())
-    val white = Color.White.copy(alpha = 0.22f)
-    val floor = Path().apply {
-        moveTo(w * 0.20f, h * 0.48f); lineTo(w * 0.80f, h * 0.48f); lineTo(w * 1.02f, h * 1.02f); lineTo(-w * 0.02f, h * 1.02f); close()
-    }
-    drawPath(floor, Color(0xFFB9763F).copy(alpha = 0.38f))
-    drawPath(floor, white, style = line)
-    drawLine(white, Offset(w * 0.5f, h * 0.48f), Offset(w * 0.5f, h), line.width)
-    drawOval(white, Offset(w * 0.40f, h * 0.65f), Size(w * 0.20f, h * 0.18f), style = line)
-    drawArc(white, -90f, 180f, false, Offset(w * 0.02f, h * 0.60f), Size(w * 0.24f, h * 0.30f), style = line)
-    drawArc(white, 90f, 180f, false, Offset(w * 0.74f, h * 0.60f), Size(w * 0.24f, h * 0.30f), style = line)
-    // The ball.
-    drawCircle(Color(0xFFE8853A), h * 0.028f, Offset(w * 0.56f, h * 0.58f))
 }

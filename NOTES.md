@@ -3,6 +3,17 @@
 Look things up here by searching for the feature you touch (it is long; don't read it all). Keep sections current.
 Workflow since 2026-12-19: checks run on every branch push; merge with `scripts/merge-main.sh` (see docs/DECISIONS.md).
 
+## 3.162 Premium pictures, Settings order (all apps, Sunny 2026-12-22)
+- Settings › Premium (Android, TipoffTV) shows a picture for each `Premium.Feature`, with and without Premium. `PremiumPictures.kt` holds the
+  drawings (320 x 180 units, made-up teams), `PremiumPen.kt` the Android drawing and the `PremiumPicture` composable. No image files. Each
+  picture is one Canvas and they appear one per screen refresh (`after`), so an older Fire Stick isn't asked for all 16 at once. A new
+  feature must be added to the `when` in `PremiumPictures.draw` (it won't compile otherwise).
+- `ClutchPreview` is gone from every app (the Apple apps have no Premium tab, so no picture there).
+- Settings › Sports: scores, sports and leagues, then Clutch Alert. Hide SD streams is in Settings › Playback on every app.
+- `matchFrameRate` starts off (Android `Settings.kt`/`Prefs.kt`, Apple `Prefs.swift` and the three `@AppStorage` defaults). HDR switching on the
+  Apple TV doesn't depend on it. A choice made before is kept, because only a real press ever saved it.
+- "Player in the corner"/"Corner player" reads "corner mini player" in Tips, Settings and the Premium text.
+
 ## 3.161 Settings › Sports, sports hiding in Premium (all apps, Sunny 2026-12-22)
 - The Clutch Alert tab is now **Sports**: Scores (Live scores, Red and green), Clutch Alert with its picture and a folded "Leagues
   Clutch Alert watches" list, then sports and leagues to show. Android `SportsSection` in SettingsScreen.kt / PhoneSettings.kt (enum

@@ -60,7 +60,7 @@ for s in PLAYBACK SPORTS HIDDEN ACCOUNT PREMIUM ABOUT; do
   more "free-$s" settings 9 --ez free true --es section "$s"
 done
 more free-home home 15 --ez free true
-if [ "$DEVICE" = phone ]; then   # The sports are below the scores and Clutch Alert.
+if [ "$DEVICE" = phone ]; then   # Clutch Alert is below the scores and the sports.
   for who in free premium; do
     [ $who = free ] && how="--ez free true" || how="--ez pin true"
     more "$who-HIDDEN" settings 9 $how --es section HIDDEN
@@ -69,4 +69,16 @@ if [ "$DEVICE" = phone ]; then   # The sports are below the scores and Clutch Al
     adb exec-out screencap -p > "$OUT/check/$who-SPORTS-down.png"
   done
 fi
+# 3.162: the pictures in Settings › Premium, a screenful at a time, then Clutch Alert under the sports on a TV.
+for who in free premium; do
+  [ $who = free ] && how="--ez free true" || how="--ez pin true"
+  more "$who-PREMIUM" settings 9 $how --es section PREMIUM
+  [ "$DEVICE" = tv ] && for i in 1 2; do adb shell input keyevent DPAD_RIGHT; sleep 1.5; done
+  for i in 1 2 3 4 5 6 7 8; do
+    if [ "$DEVICE" = tv ]; then for k in 1 2; do adb shell input keyevent DPAD_DOWN; sleep 0.8; done
+    else adb shell input swipe 540 1700 540 500 600; fi
+    sleep 1.5
+    adb exec-out screencap -p > "$OUT/check/$who-PREMIUM-$i.png"
+  done
+done
 ls -l "$OUT"

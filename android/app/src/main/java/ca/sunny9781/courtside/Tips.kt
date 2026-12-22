@@ -12,11 +12,11 @@ object Tips {
 
     /** Android TV / Google TV / Fire TV, for the buttons this remote has ([RemoteKeys]). */
     fun tv(keys: RemoteKeys.Keys): List<Group> = listOf(
-        Group("Player in the corner", listOf(
-            tip("Hold Back", "The player in the corner goes full screen, from any screen. Clicking the video does too."),
-            if (keys.playPause) tip("Press Play/Pause", "Stops the player in the corner and frees the connection. In full screen it pauses instead.")
-            else tip("Hold select on the video", "Stops the player in the corner and frees the connection."),
-            tip("Pick a stream", "Picking a channel or stream always opens it full screen. Back out and it carries on in the corner (or transparent) player."),
+        Group("Corner mini player", listOf(
+            tip("Hold Back", "The corner mini player goes full screen, from any screen. Clicking the video does too."),
+            if (keys.playPause) tip("Press Play/Pause", "Stops the corner mini player and frees the connection. In full screen it pauses instead.")
+            else tip("Hold select on the video", "Stops the corner mini player and frees the connection."),
+            tip("Pick a stream", "Picking a channel or stream always opens it full screen. Back out and it carries on in the corner mini player (or the transparent player)."),
         )),
         Group("Full screen", listOf(
             tip("Up / Down", "The previous or next stream for the same game (or the next channel in the list)." +
@@ -27,7 +27,7 @@ object Tips {
             tip("Centre button during a Clutch Alert", "While the Clutch Alert banner shows (another favourite-sport game close near the end), the centre button switches to that game, and Back opens that game's screen (its streams) instead."),
             tip("Hold the centre button on a recent stream", "Watches it alongside the one playing (multiview). Streams you had in multiview are in the recent list too."),
             tip("Back", "Hides the recent streams first, then opens the transparent full-screen player so you can browse over the live video."),
-            tip("Hold Back", "Shrinks straight to the corner player instead (or opens the transparent player if corner is your default in Settings › Playback)."),
+            tip("Hold Back", "Shrinks straight to the corner mini player instead (or opens the transparent player if the corner mini player is your default in Settings › Playback)."),
         )),
         Group("Sports", listOf(
             tip("Hold select on a sport", "Favourite it (it moves to the top) or Hide it (switched off: no scores, nothing matched)."),

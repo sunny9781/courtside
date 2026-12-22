@@ -1,6 +1,7 @@
 package ca.sunny9781.courtside
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -245,9 +246,14 @@ private fun PremiumSection() {
         "Live scores, game feeds, multiview, several logins, folders, Clutch Alert and more.") {
         Line("${BuildConfig.APP_NAME} Premium", if (Premium.active) "On" else "See plans", color = Theme.accent, onClick = { Premium.open() })
     }
-    // Every Premium feature, each with its lock and reason (some, like feed indicators, have no switch elsewhere).
-    if (!Premium.active) Group("What Premium adds") {
-        Premium.Feature.values().forEachIndexed { i, f -> if (i > 0) Divider(); PremiumLine(f.title, f) }
+    // Every Premium feature with a picture of it (3.162, Sunny), and its lock while it's locked.
+    Group("What Premium adds") {
+        Premium.Feature.values().forEachIndexed { i, f ->
+            if (i > 0) Divider()
+            PremiumPicture(f, Modifier.padding(start = 14.dp, end = 14.dp, top = 14.dp).widthIn(max = 460.dp).fillMaxWidth()
+                .clip(RoundedCornerShape(12.dp)).border(1.dp, Theme.border, RoundedCornerShape(12.dp)), after = i + 1)
+            if (Premium.locked(f)) PremiumLine(f.title, f) else Line(f.title, detail = f.about)
+        }
     }
 }
 
@@ -298,13 +304,16 @@ private fun PlaybackSettings(model: AppModel) {
         Divider()
         Choice("Stream format", listOf(false to "TS", true to "HLS"), s.preferHls) { s.preferHls = it }
         Divider()
+        // 3.162 (Sunny): moved here from Hidden.
+        Toggle("Hide SD streams", s.hideSD, detail = "Most providers have HD versions of the same channels.", lock = Premium.Feature.SD) { s.hideSD = it }
+        Divider()
         Toggle("Stats for nerds", s.statsOverlay, lock = Premium.Feature.STATS) { s.statsOverlay = it }
         Divider()
         Toggle("Stats for nerds on game screens", s.feedStats, lock = Premium.Feature.STATS) { s.feedStats = it }
     }
 }
 
-/** 3.161 (Sunny): everything about sports in one place: scores, Clutch Alert, and which sports and leagues show. */
+/** 3.161 (Sunny): everything about sports in one place: scores, which sports and leagues show, and Clutch Alert. */
 @Composable
 private fun SportsSection(model: AppModel) {
     val s = model.settings
@@ -316,8 +325,8 @@ private fun SportsSection(model: AppModel) {
     if (!Premium.locked(Premium.Feature.SCORES)) Group("Score colours", footer = "On: the leading team's score is green and the trailing team's red. Off: the leader is white and the other team grey, easier for colour-blind eyes. A finished game's winner stays gold either way.") {
         Toggle("Red and green scores", s.redGreenScores) { s.redGreenScores = it; Theme.redGreenScores = it }
     }
+    SportsToShow(model)   // 3.162 (Sunny): above Clutch Alert
     ClutchSettings(model)
-    SportsToShow(model)
 }
 
 /** Every sport (heart = first on the Sports tab, switch = shown) and its leagues. */
@@ -384,7 +393,6 @@ private fun ClutchSettings(model: AppModel) {
     var choosing by remember { mutableStateOf(false) }
     Group("Clutch Alert", footer = "A banner while you watch when another game in a selected league is close near the end. Tap Watch to switch.") {
         Toggle("Clutch Alert", s.clutchAlert, lock = Premium.Feature.CLUTCH) { s.clutchAlert = it }
-        ClutchPreview(scores = !s.scoresTurnedOff, modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp).widthIn(max = 460.dp).fillMaxWidth())
         if (s.clutchAlert && !Premium.locked(Premium.Feature.CLUTCH)) {
             Divider()
             Line("Leagues Clutch Alert watches", if (choosing) "Close" else "${selected.size} chosen", valueColor = Theme.accent, onClick = { choosing = !choosing })
@@ -530,10 +538,6 @@ private fun HiddenSection(model: AppModel) {
             if (i > 0) Divider()
             Line(name, "Unlock", valueColor = Theme.accent, onClick = { model.unlockFromList(key, name) })
         }
-    }
-    // 3.60: moved here from Playback › Games (Sunny).
-    Group("SD streams", footer = "Most providers have HD versions of the same channels.") {
-        Toggle("Hide SD streams", s.hideSD, lock = Premium.Feature.SD) { s.hideSD = it }
     }
     val cats = model.hiddenCategoryNames()
     val chans = model.hiddenChannelNames()

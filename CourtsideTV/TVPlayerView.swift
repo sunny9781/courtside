@@ -15,7 +15,7 @@ struct TVPlayerView: View {
     @EnvironmentObject var nav: TVNav
     @AppStorage(Prefs.bufferMs) private var bufferMs = 2000
     @AppStorage(Prefs.autoSwitch) private var autoSwitch = false
-    @AppStorage(Prefs.matchFrameRate) private var matchFrameRate = true
+    @AppStorage(Prefs.matchFrameRate) private var matchFrameRate = false
     @AppStorage(Prefs.statsOverlay) private var statsOverlay = false
     @ObservedObject private var controller = PlaybackController.shared
     @FocusState private var focused: Bool

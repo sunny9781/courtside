@@ -75,6 +75,13 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.162", date: "2026-12-22", time: "17:40", title: "Pictures of every Premium feature, tidier Settings", changes: [
+            Change(text: "TipoffTV: Settings › Premium now shows a small picture of what each Premium feature does. The Clutch Alert picture moved there too.", apps: [.android]),
+            Change(text: "Settings › Sports: the sports and leagues to show now come before Clutch Alert.", apps: [.mac, .tv, .ios, .android]),
+            Change(text: "Hide SD streams moved from Settings › Hidden to Settings › Playback.", apps: [.mac, .tv, .ios, .android]),
+            Change(text: "Match frame rate is now off unless you switch it on in Settings › Playback. If you set it yourself before, your choice is kept.", apps: [.tv, .android]),
+            Change(text: "The small video in the corner is now called the corner mini player in Tips and Settings.", apps: [.tv, .android]),
+        ], titleApps: [.android]),
         Release(version: "3.161", date: "2026-12-22", time: "15:45", title: "A Sports tab in Settings", changes: [
             Change(text: "Settings › Clutch Alert is now Settings › Sports, with everything about sports in one place: live scores and their colours, Clutch Alert, and which sports and leagues to show. Settings › Hidden keeps the parental PIN, SD streams, and hidden channels and categories.", apps: [.mac, .tv, .ios, .android]),
             Change(text: "On TVs, every sport and league now has a switch there to show or hide it.", apps: [.tv, .android]),

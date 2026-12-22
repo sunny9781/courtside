@@ -10,7 +10,7 @@ struct TVSettingsView: View {
     /// 3.64: the parental PIN question showing, if any.
     @State private var pinStep: PinStep?
     @AppStorage(Prefs.backdropBrowse) private var backdropBrowse = true
-    @AppStorage(Prefs.matchFrameRate) private var matchFrameRate = true
+    @AppStorage(Prefs.matchFrameRate) private var matchFrameRate = false
     @AppStorage(Prefs.statsOverlay) private var statsOverlay = false
     @AppStorage(Prefs.feedStats) private var feedStats = true
     @AppStorage(Prefs.hdrPlayerFor4K) private var hdrPlayerFor4K = true
@@ -189,8 +189,6 @@ struct TVSettingsView: View {
                 if model.lock.on {
                     action("Change PIN", detail: "It's 0000 until you change it.", value: "Change") { pinStep = .checkOld }
                 }
-                // 3.60: moved here from General (Sunny).
-                toggle("Hide SD streams", detail: "Most providers have HD versions of the same channels.", $hideSD)
             }
             if !model.lockedList.isEmpty {
                 settingsPanel("Locked With PIN") {
@@ -236,7 +234,7 @@ struct TVSettingsView: View {
         case .playback:
             settingsPanel("Viewing") {
                 toggle("Background player",
-                       detail: "On: Transparent player. Off: Corner player. Hold Play/Pause in full screen to switch to the other mode.",
+                       detail: "On: Transparent player. Off: Corner mini player. Hold Play/Pause in full screen to switch to the other mode.",
                        Binding(get: { backdropBrowse }, set: { backdropBrowse = $0; if model.pinned != nil { model.backdropSession = $0 } }))
             }
             settingsPanel("Multiview") {
@@ -260,6 +258,8 @@ struct TVSettingsView: View {
                               ? "Switches your TV between 50 and 60 fps for smoother sports motion. Turn off to avoid brief black screens when switching frame rates."
                               : "Also turn on Settings › Video and Audio › Match Content › Match Frame Rate on the Apple TV."),
                        $matchFrameRate)
+                // 3.162 (Sunny): moved here from Hidden.
+                toggle("Hide SD streams", detail: "Most providers have HD versions of the same channels.", $hideSD)
                 if PlaybackController.hasHDRPlayer {
                     toggle("HDR playback",
                            detail: "Plays HDR channels in true HDR on supported TVs (with automatic fallback if a stream won't open). Turn off to keep everything in standard range with no HDR screen flicker.",
@@ -315,8 +315,8 @@ struct TVSettingsView: View {
                 // 3.124 (Sunny).
                 toggle("Red and green scores", detail: "On: the leading team's score is green and the trailing team's red. Off: the leader is white and the other team grey, easier for colour-blind eyes. A finished game's winner stays gold either way.", $redGreenScores)
             }
+            sportsToShow   // 3.162 (Sunny): above Clutch Alert
             clutchSection
-            sportsToShow
 
         case .tips:
             // One panel per screen, like the Mac. Each panel takes focus as a whole (no action), so the remote
@@ -459,7 +459,6 @@ struct TVSettingsView: View {
             toggle("Clutch Alert",
                    detail: "While you watch, a small banner appears when another game in a selected league is close near the end. Press select in full screen to switch to it.",
                    $clutchAlert)
-            ClutchPreview().frame(width: 760).padding(.horizontal, 22).padding(.vertical, 14)
             if clutchAlert {
                 action("Leagues Clutch Alert watches", detail: nil, value: choosingClutch ? "Close" : "\(selected.count) chosen") { choosingClutch.toggle() }
             }

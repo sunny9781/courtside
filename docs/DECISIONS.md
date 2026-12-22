@@ -126,13 +126,16 @@ Details and code pointers are in `NOTES.md`.
   outline instead of a dot, and once the game is on the mini guide starts at its half hour.
 - **Game feed rows, again (3.107, Sunny):** quality (green/amber/red) is a thin bar on the left edge of the row, inside the orange now-playing outline (which stays), not an outline of its own. Chips stay on the right but are stacked 2 x 2 (up to four: quality, fps, sound, HDR) on every app, phones included (phones narrow the channel column to make room). Supersedes the 3.103 outline and "phones keep tags under the name".
 - **Quality bar outside the row (3.109, Sunny):** the 3.107 bar moved from inside the channel tile to the gutter just left of it (always reserved on game rows so they line up; the time header is shifted to match). Same colours, all apps.
-- **Settings structure (3.84, updated 3.161):** TV tabs ordered `Playback → Sports → Hidden → Tips → Account →
+- **Settings structure (3.84, updated 3.162):** TV tabs ordered `Playback → Sports → Hidden → Tips → Account →
   Changelog`. Removed `General` and `Movies & Shows` tabs. `Channels & Guide` (including `Refresh now`) lives under
   `Account`; Version sits at the top of `Changelog` (or `Account` on TipoffTV). Movies & Shows tabs always appear when
   the provider has VOD, with in-screen `Refresh list`, `Clear Continue watching`, and press-hold per-title watch
   history reset. `Changelog` shows only the last 25 entries relevant to the current device.
-  **Sports** (3.161, Sunny: "put everything sports related in there") holds scores, Clutch Alert and the sports and leagues to
-  show; **Hidden** keeps the parental PIN, SD streams and hidden channels and categories. Same on every app.
+  **Sports** (3.161, Sunny: "put everything sports related in there") holds scores, the sports and leagues to show, then
+  Clutch Alert (3.162 order); **Hidden** keeps the parental PIN and hidden channels and categories. Same on every app.
+  **Premium** (TipoffTV on Android) shows every Premium feature with a picture drawn in code (`PremiumPictures.kt`), for
+  people with and without Premium; example pictures live only there. A new Premium feature needs a picture too.
+- **Names:** the small video in the corner is the "corner mini player" in anything the user reads (3.162, Sunny).
 - **Sports & score cards (3.69–3.84):** Removed `Live (4K)` section; `Live` / `Live Now` have no future day tabs.
   Score cards stay 3 per row by default (including NCAA); only Cricket and Fighting widen to 2 cards per row for long
   team/fighter names.
@@ -192,7 +195,8 @@ Details and code pointers are in `NOTES.md`.
   never another one.
 - **Reliability dots** (`StreamStats`, 3.84): red/yellow dots recover cleanly to green once a stream plays smoothly for
   2+ minutes (including live streams).
-- **Hide SD streams** lives in Settings › Hidden (3.61).
+- **Hide SD streams** lives in Settings › Playback (3.162, Sunny; it was in Hidden since 3.61).
+- **Match frame rate** is off until someone switches it on (3.162, Sunny). Anyone who set it before keeps their choice.
 
 ## Playback
 

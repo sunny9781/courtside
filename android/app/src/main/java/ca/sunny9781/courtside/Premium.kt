@@ -47,14 +47,17 @@ object Premium {
         CLUTCH("Clutch Alert", "A banner while you watch when another game is close near the end, with a way to switch."),
         STATS("Stats for nerds", "Bitrate, buffer, stalls and dropped frames on screen, and every feed of a game compared side by side, to judge each feed's quality."),
         INDICATORS("Feed indicators", "Green, amber and red marks showing how well each feed has played for you."),
-        TRANSPARENT("Transparent player", "Keep the game playing full size behind the menus while you browse. Free: the corner player."),
+        TRANSPARENT("Transparent player", "Keep the game playing full size behind the menus while you browse. Free: the corner mini player."),
         PIN("Parental PIN", "Lock any channel or category with a four-digit PIN."),
         FAVOURITES("Favourites", "Keep your favourite channels and categories at the top of Live TV."),
         HIDE("Hide channels and categories", "Clear out the channels, categories and folders you never watch. Anything already hidden stays hidden, and you can always show it again."),
         SPORTS("Favourite and hide sports", "Keep your sports at the top and switch off the sports and leagues you don't follow. Anything already hidden stays hidden, and you can always show it again."),
         SD("Hide SD streams", "Leaves the low-quality copies of a channel off game screens."),
         PAUSE("Pause and rewind live TV", "Pause a live channel and carry on from there, or go back up to 5 minutes."),
-        RECENT("Recently watched", "Jump back to the channels you just watched."),
+        RECENT("Recently watched", "Jump back to the channels you just watched.");
+
+        /** [why] without its "Free: …" part, for someone who has Premium. */
+        val about: String get() = why.substringBefore(" Free:")
     }
 
     /** A plan as the panel shows it. `price` and `trial` come from Play; null price = Play hasn't answered (yet). */
