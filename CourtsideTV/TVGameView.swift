@@ -70,6 +70,34 @@ struct TVGameView: View {
         return shelf.id == gameID && shelf.until > Date()
     }
 
+    /// 3.155: the game isn't (or isn't yet) on today's schedule. There must be something here that takes focus: with
+    /// only text, the remote couldn't leave the side menu and the Sports tab was stuck.
+    private var missingGame: some View {
+        VStack(spacing: 30) {
+            Text(model.gameIsGone(gameID) ? "This game is no longer on today's schedule." : "Finding this game…")
+                .font(.system(size: 29))
+                .foregroundStyle(Theme.muted)
+            Button("Back to Sports") { nav.lockRail(); nav.homePath = [] }
+                .buttonStyle(TVPillButtonStyle())
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .focusSection()
+    }
+
+    /// 3.155: back to the Sports list by itself once the game is gone from the schedule (the app stayed open into a
+    /// new day, or an old Top Shelf card), or after 20 seconds without finding it.
+    private func leaveIfGone() async {
+        guard game == nil else { return }
+        let giveUp = Date().addingTimeInterval(20)
+        while !Task.isCancelled {
+            try? await Task.sleep(for: .seconds(1))
+            guard !Task.isCancelled, game == nil, nav.homePath.last == gameID else { return }
+            if (model.gameIsGone(gameID) || Date() > giveUp) && !nav.railOnOtherTab {
+                nav.homePath = []
+                return
+            }
+        }
+    }
 
     var body: some View {
         HStack(alignment: .top, spacing: TVLayout.playerGap) {
@@ -83,13 +111,11 @@ struct TVGameView: View {
                 channelList(game)
                     .focusSection()
             } else {
-                Text("This game is no longer on today's schedule.")
-                    .font(.system(size: 29))
-                    .foregroundStyle(Theme.muted)
-                Spacer()
+                missingGame
             }
         }
         .padding(.trailing, TVLayout.margin)
+        .task(id: game == nil) { await leaveIfGone() }
         // 3.114: focus starts on the top feed in the list (4K or not), not the one in the corner or the first non-4K.
         .defaultFocus($focusedStream, main.first?.channel.id)
         // Opened from a Top Shelf card (3.47, full screen 3.50): once the streams are here (they may still be loading at
