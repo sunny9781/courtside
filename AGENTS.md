@@ -214,9 +214,13 @@ conflict in it (a typo there once broke the Mac build).
   (sideload) checks a hidden folder there for `android.json` and the APK (`Updater.kt`); the Android workflow writes both
   into `website/public/` itself and commits them, so no site token is needed. Don't write the hidden folder name in
   docs or chat. **Never put "skip ci" in square brackets in a commit message**: Cloudflare then skips the deploy.
-- Android TV: don't re-add `enableEdgeToEdge` on TV (3.150 removed it, it flickered black on Chromecast). Fire OS 6
-  (Android 7.1) has no `java.time`: keep newer date APIs behind SDK checks (3.149 fixed a launch crash).
-- Android runs on API 25: keep API 26+ calls behind `Build.VERSION.SDK_INT` checks. Android TV is tested on slow
+- Android TV: don't re-add `enableEdgeToEdge` on TV (3.150 removed it, it flickered black on Chromecast).
+- **Fire Stick (every change that touches Android):** don't break older Fire Sticks (Fire OS 6 = Android 7.1, API 25,
+  no Google Play services). Guard API 26+ calls (including `java.time`) with `Build.VERSION.SDK_INT`, don't depend on
+  Play services, keep everything usable with just the D-pad remote and light on memory, and keep the Courtside
+  self-update working. Before merging, the `Launch check` (`launch-check.yml`: opens the app on API 25 and 28
+  emulators; automatic on `claude/` branches, else start it by hand) must be green. It only proves the app opens.
+- Android TV is tested on slow
   boxes (Chromecast): avoid work on the main thread, cache derived lists (`remember`/`derivedStateOf`), don't create
   `Regex` inside functions, don't re-publish unchanged lists. `settings.slowDevice` limits multiview on weak TVs.
 - `AppModel` init order on Android matters: 3.13-3.16 closed at launch because a property was used before init.
