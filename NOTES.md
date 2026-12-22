@@ -10,11 +10,13 @@ Workflow since 2026-12-19: checks run on every branch push; merge with `scripts/
 - `Premium.Feature.SPORTS`: gates are in `AppModel.toggleFavoriteSport / setSportHidden / setLeagueHidden` (only adding or hiding; undoing
   is free) and in the hold menus before they move the selection. Without Premium the tab lists only what's hidden (or favourited) to undo.
 - Premium panel: no "Manage or cancel" button on TVs, words instead; the "Free always includes" line is gone.
+- `Premium.Feature.PAUSE`: checked once, in `TimeShift.begin`; locked = no session, so nothing is written, and `needsPremium` puts a lock on
+  the pause icon. Play/Pause on the remote is the plain pause from before 3.159. A new purchase counts from the next channel opened.
 
 ## 3.159 Pause and rewind live TV (Android, Sunny 2026-12-22)
 - Up to 5 minutes, TS channels, main player only. Settings › Playback: Off / Pause only / Pause and rewind. Default: Pause
   only on phones and small TV devices (under 3 GB memory or 12 GB storage: Fire Sticks, Chromecast), Pause and rewind on
-  the rest. Free.
+  the rest. Premium since 3.160.
 - **Storage rules** (`TapeRoom`): always leaves 750 MB free, uses at most 300 MB on small devices and 700 MB on others, off
   under 60 MB of room. Asked again with every 4–8 MB file. Pause only writes nothing until you pause (flash wear). Files
   are in cacheDir/live-pause, deleted on channel change, leaving the app, back at live, and at the next start after a crash.

@@ -79,6 +79,7 @@ enum Changelog {
             Change(text: "Settings › Clutch Alert is now Settings › Sports, with everything about sports in one place: live scores and their colours, Clutch Alert, and which sports and leagues to show. Settings › Hidden keeps the parental PIN, SD streams, and hidden channels and categories.", apps: [.mac, .tv, .ios, .android]),
             Change(text: "On TVs, every sport and league now has a switch there to show or hide it.", apps: [.tv, .android]),
             Change(text: "TipoffTV: favouriting and hiding sports and leagues is now part of Premium. Anything already hidden stays hidden and can still be shown again.", apps: [.android]),
+            Change(text: "TipoffTV: pausing and rewinding live TV is now part of Premium. Without it nothing is saved on your device. Choosing the audio language and subtitles stays free.", apps: [.android]),
             Change(text: "TipoffTV on TVs: the Premium panel says how to manage or cancel from your phone or computer, instead of a button that opened the wrong app.", apps: [.android]),
         ]),
         Release(version: "3.159", date: "2026-12-22", time: "15:00", title: "Pause and rewind live TV", changes: [

@@ -283,7 +283,8 @@ private fun PlaybackSettings(model: AppModel) {
                 onClick = if (Cast.ready && Cast.routes.isNotEmpty()) ({ PhoneUi.castPicker = true }) else null)
         }
     }
-    Group("Pause and rewind live TV", footer = TimeShiftWords.explain(TimeShift.choice) + (if (TimeShift.choice == TimeShift.OFF) "" else " " + TimeShift.roomLabel()) +
+    if (Premium.locked(Premium.Feature.PAUSE)) Group("Pause and rewind live TV") { PremiumLine("Pause live TV", Premium.Feature.PAUSE) }
+    else Group("Pause and rewind live TV", footer = TimeShiftWords.explain(TimeShift.choice) + (if (TimeShift.choice == TimeShift.OFF) "" else " " + TimeShift.roomLabel()) +
         " Changes start with the next channel you open.") {
         Choice("Pause live TV", listOf(TimeShift.OFF to "Off", TimeShift.PAUSE to "Pause", TimeShift.REWIND to "Rewind too"), TimeShift.choice) { TimeShift.choose(it) }
     }

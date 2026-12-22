@@ -30,7 +30,8 @@ class MainActivity : ComponentActivity() {
             Demo.many = true
         }
         // `--ez free true`: the demo login shows the Premium locks. `--es section HIDDEN`: that Settings tab.
-        Premium.debugFree = intent.getBooleanExtra("free", false)
+        // (`--ez locked true` is the same, for the live TV check, where `free` is the storage.)
+        Premium.debugFree = intent.getBooleanExtra("free", false) || intent.getBooleanExtra("locked", false)
         // `--ez owned true`: as if Premium was bought (the Premium panel then says how to manage it).
         if (intent.hasExtra("owned")) Premium.owned = intent.getBooleanExtra("owned", false)
         intent.getStringExtra("section")?.let { model.settingsSection = it }
