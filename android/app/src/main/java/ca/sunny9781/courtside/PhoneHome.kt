@@ -513,9 +513,9 @@ private fun PhoneGameCard(model: AppModel, game: Game, modifier: Modifier, onCli
         androidx.compose.material3.DropdownMenuItem(text = { androidx.compose.material3.Text(if (Premium.locked(Premium.Feature.MULTIVIEW)) "Watch alongside (Premium)" else "Watch alongside") },
             onClick = { menu = false; model.watchAlongside(game.id) })
     }
-    // 3.165 (Sunny): a live game has an orange outline.
+    // 3.165 (Sunny): a live game has an orange outline (3.166: not on Live Now, where they all are).
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Theme.card)
-        .outline(game.state == GameState.LIVE, shape = RoundedCornerShape(14.dp))
+        .outline(game.state == GameState.LIVE && model.homeSelection != HomeSelection.LiveNow, shape = RoundedCornerShape(14.dp))
         .combinedClickable(onClick = onClick, onLongClick = if (alongside) ({ menu = true }) else null)
         .alpha(if (game.state == GameState.UPCOMING) 0.6f else 1f)
         .padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -835,7 +835,7 @@ private fun RedZoneRow(model: AppModel, redZone: Game) {
     // A slim bar across the row (2.42), above the cards.
         val n = model.mainStreams(redZone.id).size
         Row(Modifier.padding(horizontal = 16.dp, vertical = 5.dp).fillMaxWidth().clip(RoundedCornerShape(12.dp))
-            .background(Theme.card).border(1.5.dp, Theme.accent, RoundedCornerShape(12.dp))   // live (3.165)
+            .background(Theme.card).outline(model.homeSelection != HomeSelection.LiveNow, shape = RoundedCornerShape(12.dp))   // live (3.165)
             .clickable { model.openGame(redZone.id) }.padding(horizontal = 12.dp, vertical = 11.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Label("LIVE", size = 11.sp, weight = FontWeight.Bold, color = Theme.accent)

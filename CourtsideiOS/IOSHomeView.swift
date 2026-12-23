@@ -181,7 +181,9 @@ struct IOSGamesList: View {
             .padding(.vertical, 11)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(RoundedRectangle(cornerRadius: 12).fill(Theme.card))
-            .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(Theme.accent, lineWidth: 1.5) }   // live (3.165)
+            .overlay {   // live (3.165; not on Live Now, 3.166)
+                if nav.homeSelection != .liveNow { RoundedRectangle(cornerRadius: 12).strokeBorder(Theme.accent, lineWidth: 1.5) }
+            }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -226,7 +228,7 @@ struct IOSGamesList: View {
                             VStack(alignment: .leading, spacing: 10) {
                                 foldHeading(section)
                                 if !isFolded(section) { ForEach(section.games) { game in
-                                    IOSCardLink(game: game) { IOSGameCard(game: game, compact: true).equatable() }
+                                    IOSCardLink(game: game) { IOSGameCard(game: game, compact: true, outlined: nav.homeSelection != .liveNow).equatable() }
                                         .contextMenu { if game.state == .live { IOSWatchAlongsideButton(game: game) } }
                                 } }
                             }
@@ -251,7 +253,7 @@ struct IOSGamesList: View {
                                   alignment: .leading, spacing: showsSportChips ? 10 : 12) {
                             ForEach(shown) { game in
                                 IOSCardLink(game: game) {
-                                    IOSGameCard(game: game, compact: showsSportChips).equatable()
+                                    IOSGameCard(game: game, compact: showsSportChips, outlined: nav.homeSelection != .liveNow).equatable()
                                 }
                                 .contextMenu { if game.state == .live { IOSWatchAlongsideButton(game: game) } }
                             }
@@ -544,9 +546,11 @@ struct IOSGameCard: View, Equatable {
     var showLeague = false
     /// iPhone: two cards to a row, so smaller logos, text and padding.
     var compact = false
+    /// 3.166 (Sunny): off on Live Now, where every game is live.
+    var outlined = true
 
     /// 3.148: redrawn only when what it shows changes, not every time another game's score does.
-    static func == (a: Self, b: Self) -> Bool { a.game == b.game && a.showLeague == b.showLeague && a.compact == b.compact }
+    static func == (a: Self, b: Self) -> Bool { a.game == b.game && a.showLeague == b.showLeague && a.compact == b.compact && a.outlined == b.outlined }
     /// Watched here so the Red and green scores switch still redraws the card.
     @AppStorage(Prefs.redGreenScores) private var redGreen = true
 
@@ -582,7 +586,7 @@ struct IOSGameCard: View, Equatable {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: 14).fill(Theme.card))
         // 3.165 (Sunny): live games have an orange outline.
-        .overlay { if game.state == .live { RoundedRectangle(cornerRadius: 14).strokeBorder(Theme.accent, lineWidth: 1.5) } }
+        .overlay { if outlined && game.state == .live { RoundedRectangle(cornerRadius: 14).strokeBorder(Theme.accent, lineWidth: 1.5) } }
         .opacity(game.state == .upcoming ? 0.6 : 1)
         .contentShape(Rectangle())
     }

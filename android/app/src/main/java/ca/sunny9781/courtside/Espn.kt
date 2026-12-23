@@ -92,7 +92,7 @@ object Espn {
 
     /**
      * 3.94: Fetches leagues in small batches (max 4 concurrent), retries on ESPN's backup host, and falls back to
-     * official NBA/NHL/MLB schedules if ESPN is blocked or unreachable.
+     * official NHL/MLB schedules if ESPN is blocked or unreachable.
      */
     suspend fun scheduleDetailed(
         context: Context,
@@ -114,7 +114,7 @@ object Espn {
                     recent[league.id] = Triple(now, day, fetched)
                     return@async Triple(league.id, fetched, false to false)
                 }
-                val fallback = gate.withPermit { runCatching { BroadcastSources.fallbackGames(context, league, day, now) }.getOrDefault(emptyList()) }
+                val fallback = gate.withPermit { runCatching { BroadcastSources.fallbackGames(league, day) }.getOrDefault(emptyList()) }
                 if (fallback.isNotEmpty()) {
                     val pair = fallback to recent[league.id]?.second?.let { _ -> recent[league.id]?.third?.second }
                     return@async Triple(league.id, pair, false to true)
@@ -178,9 +178,7 @@ object Espn {
                     later[key]?.takeIf { now - it.first < 30 * 60_000L }?.let { return@async league.id to it.second }
                     val res = gate.withPermit {
                         runCatching { leagueSchedule(league, now, day).first }.getOrNull()
-                            ?: context?.let { ctx ->
-                                runCatching { BroadcastSources.fallbackGames(ctx, league, day, now) }.getOrNull()?.takeIf { it.isNotEmpty() }
-                            }
+                            ?: runCatching { BroadcastSources.fallbackGames(league, day) }.getOrNull()?.takeIf { it.isNotEmpty() }
                     }
                     res?.also { later[key] = now to it }
                     league.id to (res ?: later[key]?.second)
