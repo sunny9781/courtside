@@ -14,18 +14,17 @@ TipoffTV is a sports-first IPTV player for Android TV, Google TV and Android pho
 your own provider (Xtream Codes, an M3U playlist or a portal login) and TipoffTV organizes it around the games.
 
 FREE TO USE
-• Today's games by sport, with start times and which ones are live
+• Today's games by sport, with live scores and the game clock, and a switch to turn scores off for spoiler-free viewing
 • A fast timeline guide, coloured by sport, with a "now" line
 • Your channels, movies and series, with continue watching
 • Picture in the corner while you browse, full screen in one click
 • One saved login
 
 WITH PREMIUM
-• Live scores and the game clock on every game, updated each minute, with a switch to turn them off for spoiler-free viewing
 • Tap a game to see every channel in your lineup that's showing it, so you pick a stream instead of hunting for one
 • Pause live TV, or go back up to 5 minutes
 • Multiview: up to four streams at once, when your provider allows it
-• Clutch Alert: a banner when another game is close near the end, with a way to switch
+• Clutch Alert: a banner when another game is close near the end, in the leagues you pick
 • Channels, movies and series sorted into country and language folders
 • Favourite sports and channels, and recently watched
 • Hide the sports and leagues you don't follow

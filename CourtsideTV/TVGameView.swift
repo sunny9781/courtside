@@ -16,7 +16,7 @@ struct TVGameView: View {
     @FocusState private var focusedStream: Int?
     /// The rows' full width (measured once); the timeline gets what the channel and the end columns leave.
     @State private var rowsWidth: CGFloat = 1600
-    @AppStorage(Prefs.feedStats) private var feedStats = true
+    @AppStorage(Prefs.statsForNerds) private var statsForNerds = true
     private var timelineWidth: CGFloat { max(0, rowsWidth - TVGuide.channelWidth - endWidth - 3 * TVGuide.gap - TVGuideRow.barWidth) }
     let gameID: String
 
@@ -191,7 +191,7 @@ struct TVGameView: View {
     }
 
     /// 3.119: the end of each row: Stats for nerds columns (Settings, on by default) or the old chips.
-    private var endWidth: CGFloat { feedStats ? FeedColumns.tv.width : TVGuide.chipsWidth }
+    private var endWidth: CGFloat { statsForNerds ? FeedColumns.tv.width : TVGuide.chipsWidth }
 
     private func channelList(_ game: Game) -> some View {
         let list = current
@@ -206,7 +206,7 @@ struct TVGameView: View {
                 TVGuideHeader(title: game.start.map { "Tip-off \(TVGuide.time($0))" } ?? "", start: start, now: now,
                               scrubbed: false, tipOff: game.start,
                               trailing: endWidth + TVGuide.gap, leading: TVGuideRow.barWidth,
-                              columns: feedStats ? FeedColumns.tv : nil)
+                              columns: statsForNerds ? FeedColumns.tv : nil)
                     .padding(.top, 10)
                 ScrollView(.vertical) {
                     LazyVStack(alignment: .leading, spacing: 6) {
@@ -238,7 +238,7 @@ struct TVGameView: View {
                                                guideCount: model.guide[match.channel.epgID]?.count ?? 0,
                                                favorite: model.isFavorite(channel: match.channel.id),
                                                tags: model.measuredQuality[match.channel.id] ?? match.quality, gameKey: key,
-                                               columns: feedStats, nameQuality: match.quality)
+                                               columns: statsForNerds, nameQuality: match.quality)
                                         .equatable()
                                 }
                                 .buttonStyle(TVGuideButtonStyle())

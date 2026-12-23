@@ -11,7 +11,7 @@ struct IOSPlayerView: View {
     @Environment(AppModel.self) var model
     @AppStorage(Prefs.bufferMs) private var bufferMs = 2000
     @AppStorage(Prefs.autoSwitch) private var autoSwitch = false
-    @AppStorage(Prefs.statsOverlay) private var statsOverlay = false
+    @AppStorage(Prefs.statsForNerds) private var statsForNerds = true
     @AppStorage(Prefs.multiview) private var multiviewOn = true
     @ObservedObject private var playback = IOSPlayback.shared
     @ObservedObject private var cast = CastManager.shared
@@ -38,7 +38,7 @@ struct IOSPlayerView: View {
             statusOverlay
 
             // 2.83: the playback stats readout (Settings › Playback).
-            if statsOverlay && showControls && !cast.isCasting {   // with the controls only (2.85)
+            if statsForNerds && showControls && !cast.isCasting {   // with the controls only (2.85)
                 LiveStatsBox(stats: playback.live, scale: 0.8)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
                     .padding(.top, 50)

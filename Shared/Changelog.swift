@@ -75,6 +75,13 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.164", date: "2026-12-22", time: "23:25", title: "Live scores are free", changes: [
+            Change(text: "TipoffTV: live scores and the game clock are free for everyone again. Settings › Sports › Live scores still switches them off for watching later without spoilers.", apps: [.android]),
+            Change(text: "TipoffTV: Settings › Premium is simpler, with just what each feature does under its picture.", apps: [.android]),
+            Change(text: "Settings › Hidden is now called Hide & Lock: hidden channels and categories, and the parental PIN.", apps: [.mac, .tv, .ios, .android]),
+            Change(text: "Stats for nerds is one switch in Settings › Playback, for both the player and game screens.", apps: [.mac, .tv, .ios, .android]),
+            Change(text: "Settings › Sports now explains which games Clutch Alert watches: the leagues you choose there.", apps: [.mac, .tv, .ios, .android]),
+        ], titleApps: [.android]),
         Release(version: "3.163", date: "2026-12-22", time: "18:25", title: "Settings tabs in a new order", changes: [
             Change(text: "Settings tabs now go Sports, Account, Playback, Hidden, Tips, with Premium first and About last in TipoffTV for Android. Settings opens on the first one.", apps: [.mac, .tv, .ios, .android]),
             Change(text: "TipoffTV: the running game clock (quarter, period, inning and time left) is now part of Premium, together with live scores. Without Premium, games still show their start time and a plain LIVE or Final.", apps: [.android]),

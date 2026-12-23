@@ -60,15 +60,12 @@ class Settings(context: Context) {
     var clutchAlert: Boolean
         get() = clutchAlertSaved && !Premium.locked(Premium.Feature.CLUTCH)
         set(value) { if (value && Premium.gate(Premium.Feature.CLUTCH)) return; clutchAlertSaved = value }
-    private var hideScoresSaved by Flag("hideScores", false)
     /**
      * Settings › Sports › Live scores (3.156, Sunny; it was "Hide scores", 3.118), kept as its opposite so a choice
      * made before carries over. True = no scores anywhere; they're dropped as soon as a game list is downloaded and
-     * never kept or saved (AppModel.applyScores, ScoreGate). Premium (SCORES): locked = no scores, the saved choice stays.
+     * never kept or saved (AppModel.applyScores, ScoreGate). Free for everyone since 3.164 (Sunny); it was Premium in 3.156–3.163.
      */
-    var hideScores: Boolean
-        get() = hideScoresSaved || Premium.locked(Premium.Feature.SCORES)
-        set(value) { if (!value && Premium.gate(Premium.Feature.SCORES)) return; hideScoresSaved = value }
+    var hideScores by Flag("hideScores", false)
     /** 3.124 (Sunny): live scores green (leader) and red (trailing); off = white and grey. Default on. */
     var redGreenScores by Flag("redGreenScores", true)
     var clutchLeagues by Words("clutchLeagues", "nba,nfl")
@@ -77,20 +74,15 @@ class Settings(context: Context) {
     var parentalPin: String
         get() = parentalPinSaved.ifEmpty { "0000" }
         set(value) { parentalPinSaved = value }
-    /** 2.83: incoming speed, buffer, stalls and dropped frames in a corner of full screen. */
-    private var statsOverlaySaved by Flag("statsOverlay", false)
-    /** 3.110: Premium (STATS). Locked = reads Off and turning it on opens the Premium panel; the saved choice stays. */
-    var statsOverlay: Boolean
-        get() = statsOverlaySaved && !Premium.locked(Premium.Feature.STATS)
-        set(value) { if (value && Premium.gate(Premium.Feature.STATS)) return; statsOverlaySaved = value }
     /**
-     * 3.113/3.116 (Sunny): Stats for nerds on game screens, columns at the end of each feed row (on by default).
-     * Premium (STATS), like the full-screen panel.
+     * Stats for nerds: the panel in full screen (2.83) and the columns at the end of each feed on a game screen (3.113). One
+     * switch since 3.164 (Sunny), on unless both of the old two ("statsOverlay", "feedStats") were off.
+     * Premium (STATS): locked = reads Off and turning it on opens the Premium panel; the saved choice stays.
      */
-    private var feedStatsSaved by Flag("feedStats", true)
-    var feedStats: Boolean
-        get() = feedStatsSaved && !Premium.locked(Premium.Feature.STATS)
-        set(value) { if (value && Premium.gate(Premium.Feature.STATS)) return; feedStatsSaved = value }
+    private var statsSaved by Flag("statsForNerds", p.getBoolean("statsOverlay", false) || p.getBoolean("feedStats", true))
+    var statsForNerds: Boolean
+        get() = statsSaved && !Premium.locked(Premium.Feature.STATS)
+        set(value) { if (value && Premium.gate(Premium.Feature.STATS)) return; statsSaved = value }
     /** A less powerful TV (anything but an Nvidia Shield): two multiview tiles at most, lighter picks for them. */
     val slowDevice = Device.isTv(context) && !android.os.Build.MANUFACTURER.equals("NVIDIA", ignoreCase = true)
     /**
@@ -141,7 +133,7 @@ class Settings(context: Context) {
     /** 3.1: the Movies & Shows tab (only shown when the account has movies or series at all). */
     var vodTab by Flag("vodTab", true)
     /**
-     * 3.157: Settings › Hidden › Parental PIN: locked channels and categories ask for the PIN (`ChannelLock`). Premium
+     * 3.157: Settings › Hide & Lock › Parental PIN: locked channels and categories ask for the PIN (`ChannelLock`). Premium
      * (PIN): locked = off. Off by default, but on for anyone who had chosen a PIN or used the old Adult content switch
      * to hide things, so what they kept out of reach doesn't open up.
      */
@@ -158,7 +150,7 @@ class Settings(context: Context) {
         get() = hideSDSaved && !Premium.locked(Premium.Feature.SD)
         set(value) { if (value && Premium.gate(Premium.Feature.SD)) return; hideSDSaved = value }
     var showForeign by Flag("showForeign", false)
-    /** Before 3.26: adult categories put in Settings › Hidden automatically; 3.26 takes them out of there once. */
+    /** Before 3.26: adult categories put in Settings › Hide & Lock automatically; 3.26 takes them out of there once. */
     var adultHandled by Words("adultHandled")
     private var groupedSaved by Flag("guideGrouped", true)
     /** 3.110: Premium (FOLDERS). Locked = reads Off and turning it on opens the Premium panel; the saved choice stays. */

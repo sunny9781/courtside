@@ -27,7 +27,7 @@ struct PlayerView: View {
     @Environment(AppModel.self) var model
     @AppStorage(Prefs.bufferMs) private var bufferMs = 2000
     @AppStorage(Prefs.autoSwitch) private var autoSwitch = false
-    @AppStorage(Prefs.statsOverlay) private var statsOverlay = false
+    @AppStorage(Prefs.statsForNerds) private var statsForNerds = true
     @AppStorage(Prefs.multiview) private var multiviewOn = true
     /// Streams already tried in this viewing, so automatic switching never loops.
     @State private var tried: Set<Int> = []
@@ -70,7 +70,7 @@ struct PlayerView: View {
             statusOverlay
 
             // 2.83: the playback stats readout (Settings › Playback).
-            if statsOverlay && showDetails {   // with the click-for-details panel only (2.85)
+            if statsForNerds && showDetails {   // with the click-for-details panel only (2.85)
                 LiveStatsBox(stats: controller.live)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
                     .padding(24)

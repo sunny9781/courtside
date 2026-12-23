@@ -445,12 +445,12 @@ struct TVLiveView: View {
         }
     }
 
-    /// Hold the select button on a row: hide it (Settings › Hidden shows it again).
+    /// Hold the select button on a row: hide it (Settings › Hide & Lock shows it again).
     private func hideButton(category id: String, name: String) -> some View {
         Button("Hide", systemImage: "eye.slash") {
             if model.isFavorite(category: id) { model.toggleFavorite(category: id) }
             model.setCategoryHidden(id, true)
-            model.notice = "\(name) is hidden. Settings › Hidden brings it back."
+            model.notice = "\(name) is hidden. Settings › Hide & Lock brings it back."
         }
     }
 
@@ -458,7 +458,7 @@ struct TVLiveView: View {
         Button("Hide", systemImage: "eye.slash") {
             if model.isFavorite(channel: channel.id) { model.toggleFavorite(channel: channel.id) }
             model.setChannelHidden(channel.id, true)
-            model.notice = "\(channel.name) is hidden. Settings › Hidden brings it back."
+            model.notice = "\(channel.name) is hidden. Settings › Hide & Lock brings it back."
         }
     }
 
@@ -735,7 +735,7 @@ struct TVGuideChannels: View, Equatable {
                 hold(channel.id)
                 if model.isFavorite(channel: channel.id) { model.toggleFavorite(channel: channel.id) }
                 model.setChannelHidden(channel.id, true)
-                model.notice = "\(channel.name) is hidden. Settings › Hidden brings it back."
+                model.notice = "\(channel.name) is hidden. Settings › Hide & Lock brings it back."
             }
         }
     }

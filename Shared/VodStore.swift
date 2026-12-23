@@ -205,7 +205,7 @@ final class VodStore: ObservableObject {
     @Published var openFolders: Set<String> = []
     @Published private(set) var spots: [String: VodSpot] = [:]
     @Published private(set) var recent: [VodRecent] = []
-    /// Categories hidden with the hold menu, per account (key → name, for Settings › Hidden).
+    /// Categories hidden with the hold menu, per account (key → name, for Settings › Hide & Lock).
     @Published private(set) var hidden: [String: String] = [:]
     /// Categories moved with the hold menu (key → folder: "Genres", "Countries/India", or "" for no folder).
     @Published private(set) var moved: [String: String] = [:]

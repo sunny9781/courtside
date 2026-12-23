@@ -97,7 +97,7 @@ fun PinDialog(title: String, detail: String? = null, dismiss: () -> Unit, entere
 @Composable
 fun PinQuestion(model: AppModel) {
     if (model.lock.asking == null) return
-    PinDialog("Parental PIN", if (model.settings.parentalPin == "0000") "This is locked. The PIN is 0000 until you change it in Settings › Hidden." else "This is locked.",
+    PinDialog("Parental PIN", if (model.settings.parentalPin == "0000") "This is locked. The PIN is 0000 until you change it in Settings › Hide & Lock." else "This is locked.",
         dismiss = { model.lock.cancel() }) { pin ->
         if (pin == model.settings.parentalPin) { model.lock.right(); null } else "Wrong PIN"
     }
@@ -107,7 +107,7 @@ fun PinQuestion(model: AppModel) {
 enum class PinStep { TURN_OFF, CHECK_OLD, NEW }
 
 /**
- * The PIN dialogs for Settings › Hidden: TURN_OFF switches the lock off once the PIN is right; CHECK_OLD then NEW
+ * The PIN dialogs for Settings › Hide & Lock: TURN_OFF switches the lock off once the PIN is right; CHECK_OLD then NEW
  * changes the PIN. `set` moves to the next step (null closes).
  */
 @Composable

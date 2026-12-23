@@ -273,7 +273,7 @@ final class AppModel {
     /// "__node:" group). Favourites are listed first.
     private(set) var favoriteChannels: [Int] =
         (UserDefaults.standard.string(forKey: Prefs.favoriteChannels) ?? "").split(separator: ",").compactMap { Int($0) }
-    /// Hidden categories, groups and channels (Settings › Hidden shows them again).
+    /// Hidden categories, groups and channels (Settings › Hide & Lock shows them again).
     private(set) var hiddenChannelIDs: [Int] =
         (UserDefaults.standard.string(forKey: Prefs.hiddenChannels) ?? "").split(separator: ",").compactMap { Int($0) }
     private(set) var hiddenCategoryIDs: [String] =
@@ -826,7 +826,7 @@ final class AppModel {
         }
     }
 
-    /// Everything from the provider, before Settings › Hidden is applied.
+    /// Everything from the provider, before Settings › Hide & Lock is applied.
     private var rawCategories: [ChannelCategory] = []
     private var rawChannels: [Channel] = []
 
@@ -859,7 +859,7 @@ final class AppModel {
         return ["adult", "xxx", "18+", "porn", "erotic"].contains { n.contains($0) }
     }
 
-    /// Before 3.26, adult categories were put in Settings › Hidden the first time they were seen. That
+    /// Before 3.26, adult categories were put in Settings › Hide & Lock the first time they were seen. That
     /// stopped, so those go back out of Hidden once (ones you hid yourself stay).
     private func releaseAutoHiddenAdult() {
         let d = UserDefaults.standard
@@ -935,7 +935,7 @@ final class AppModel {
             }
         }
     }
-    /// Everything locked, for Settings › Hidden: what you locked, and the categories that start out locked.
+    /// Everything locked, for Settings › Hide & Lock: what you locked, and the categories that start out locked.
     var lockedList: [(key: String, name: String)] {
         guard lock.on else { return [] }
         var all: [String: String] = [:]
@@ -946,7 +946,7 @@ final class AppModel {
     }
     func unlockFromList(_ key: String, _ name: String) { setLocked(name, [key: name], false) }
 
-    /// Hides what's in Settings › Hidden everywhere (EPG, game streams). Called again when that changes.
+    /// Hides what's in Settings › Hide & Lock everywhere (EPG, game streams). Called again when that changes.
     func applyFilters() async {
         releaseAutoHiddenAdult()
         let hiddenCats = Set(hiddenCategoryIDs)

@@ -43,7 +43,7 @@ private enum class Section(val title: String, val icon: ImageVector) {
     /** How streams play: background player, multiview, frame rate, format, buffer. */
     PLAYBACK("Playback", Icons.Filled.PlayCircle),
     /** Hidden categories, groups and channels (hold the select button on one to hide it). */
-    HIDDEN("Hidden", Icons.Filled.VisibilityOff),
+    HIDDEN("Hide & Lock", Icons.Filled.VisibilityOff),
     /** Shortcuts that aren't obvious (hold Back, scrubbing the EPG…). */
     TIPS("Tips", Icons.Filled.Lightbulb),
     ABOUT("About", Icons.Filled.Info),
@@ -181,14 +181,14 @@ private fun Account(model: AppModel) {
 private fun PremiumSection() {
     SettingsPanel("Premium", isTop = true) {
         Action("${BuildConfig.APP_NAME} Premium", if (Premium.owned) "On. Manage or cancel it in the Play Store on your phone or computer." else
-            "Live scores, game feeds, multiview, several logins, folders, Clutch Alert and more.", value = if (Premium.active) "On" else "See plans") { Premium.open() }
+            "Game feeds, multiview, several logins, folders, Clutch Alert and more.", value = if (Premium.active) "On" else "See plans") { Premium.open() }
     }
-    // Every Premium feature with a picture of it (3.162, Sunny), and its lock while it's locked.
+    // Every Premium feature with a picture of it (3.162, Sunny), without locks (3.164): plans are at the top, and pressing one opens them.
     SettingsPanel("What Premium adds") {
         Premium.Feature.values().forEachIndexed { i, f ->
-            Action(f.title, f.about, lock = f, picture = {
+            Action(f.title, if (Premium.active) f.about else f.why, picture = {
                 PremiumPicture(f, Modifier.width(250.dp).clip(RoundedCornerShape(10.dp)).border(1.dp, Theme.border, RoundedCornerShape(10.dp)), after = i + 1)
-            }) {}
+            }) { if (Premium.locked(f)) Premium.open(f) }
         }
     }
 }
@@ -289,10 +289,9 @@ private fun PlaybackSection(model: AppModel) {
         Toggle("Hide SD streams", "Most providers have HD versions of the same channels.", s.hideSD, lock = Premium.Feature.SD) { s.hideSD = it }
         Action("Stream format", "Which version of each stream to open first. If it shows no picture within 8 seconds, the other one is tried.",
             value = if (s.preferHls) "HLS first" else "TS first") { s.preferHls = !s.preferHls }
-        Toggle("Stats for nerds", "Full screen's information (the centre button) also shows the Stats for nerds panel with incoming speed, buffer, stalls, dropped frames, decoder and sound gaps.",
-            s.statsOverlay, lock = Premium.Feature.STATS) { s.statsOverlay = it }
-        Toggle("Stats for nerds on game screens", "Each feed on a game screen ends in columns: resolution, Mbps, fps, HDR and sound. The playing feed's Mbps is live; others show their last real play on this TV, or what the name says (grey) if never played. Off: the small tags instead.",
-            s.feedStats, lock = Premium.Feature.STATS) { s.feedStats = it }
+        // 3.164 (Sunny): one switch for the full-screen panel and the game screen's columns.
+        Toggle("Stats for nerds", "Shows how well a stream plays: speed, buffer, stalls and dropped frames in full screen (with the centre button), and columns beside each feed on a game screen (resolution, Mbps, fps, HDR and sound).",
+            s.statsForNerds, lock = Premium.Feature.STATS) { s.statsForNerds = it }
         Action("Buffer", "More buffer means fewer stalls but a longer delay behind live. Takes effect the next time the app opens.",
             value = "${s.bufferMs / 1000} s") {
             val list = listOf(1000, 2000, 3000, 5000)
@@ -308,11 +307,11 @@ private fun PlaybackSection(model: AppModel) {
 private fun SportsSection(model: AppModel) {
     val s = model.settings
     SettingsPanel("Scores", isTop = true) {
-        // 3.118 (Sunny); 3.156: "Hide scores" turned round, and Premium.
+        // 3.118 (Sunny); 3.156: "Hide scores" turned round. Free for everyone (3.164).
         Toggle("Live scores", "On: every game shows its score, updated each minute. Off: no scores anywhere, for watching later without spoilers. They aren't kept or saved: the app drops them as soon as the game list arrives. Clutch Alert still tells you a game is close, without the score.",
-            !s.hideScores, lock = Premium.Feature.SCORES) { model.setHideScores(!it) }
+            !s.hideScores) { model.setHideScores(!it) }
         // 3.124 (Sunny).
-        if (!Premium.locked(Premium.Feature.SCORES)) Toggle("Red and green scores", "On: the leading team's score is green and the trailing team's red. Off: the leader is white and the other team grey, easier for colour-blind eyes. A finished game's winner stays gold either way.", s.redGreenScores) { s.redGreenScores = it; Theme.redGreenScores = it }
+        Toggle("Red and green scores", "On: the leading team's score is green and the trailing team's red. Off: the leader is white and the other team grey, easier for colour-blind eyes. A finished game's winner stays gold either way.", s.redGreenScores) { s.redGreenScores = it; Theme.redGreenScores = it }
     }
     SportsToShow(model)   // 3.162 (Sunny): above Clutch Alert
     ClutchPanels(model)
@@ -356,7 +355,7 @@ private fun ClutchPanels(model: AppModel) {
     val selected = Clutch.selectedLeagues(s.clutchLeagues)
     var choosing by remember { mutableStateOf(false) }
     SettingsPanel("Clutch Alert") {
-        Toggle("Clutch Alert", "While you watch, a small banner appears when another game in a selected league is close near the end. Press OK in full screen to switch to it.",
+        Toggle("Clutch Alert", "While you watch, a small banner appears when another game is close near the end. Press OK in full screen to switch to it. It watches the leagues you choose below; NBA and NFL are on to start with, and favourite sports don't change it.",
             s.clutchAlert, lock = Premium.Feature.CLUTCH) { s.clutchAlert = it }
         if (s.clutchAlert && !Premium.locked(Premium.Feature.CLUTCH)) Action("Leagues Clutch Alert watches", null,
             value = if (choosing) "Close" else "${selected.size} chosen") { choosing = !choosing }

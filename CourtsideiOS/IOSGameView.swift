@@ -21,10 +21,10 @@ struct IOSGameView: View {
             - IOSGameGuideRow.barWidth - 24, 56)
     }
     /// 3.119: Stats for nerds columns at the end of each row (Settings, on by default); off = the old chips.
-    @AppStorage(Prefs.feedStats) private var feedStats = true
+    @AppStorage(Prefs.statsForNerds) private var statsForNerds = true
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     private var endSpec: FeedColumns.Spec? {
-        feedStats ? (horizontalSizeClass == .regular ? FeedColumns.tablet : FeedColumns.phone) : nil
+        statsForNerds ? (horizontalSizeClass == .regular ? FeedColumns.tablet : FeedColumns.phone) : nil
     }
     @State private var dragFrom: Int?
     @State private var sideways: Bool?

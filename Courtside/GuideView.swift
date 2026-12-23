@@ -161,12 +161,12 @@ struct GuideView: View {
         }
     }
 
-    /// Right-click › Hide, as on the TVs (hold select): out of favourites, into Settings › Hidden.
+    /// Right-click › Hide, as on the TVs (hold select): out of favourites, into Settings › Hide & Lock.
     private func hideCategory(_ id: String, name: String) {
         if model.isFavorite(category: id) { model.toggleFavorite(category: id) }
         model.setCategoryHidden(id, true)
         if categoryID == id { categoryID = ""; pickDefaultCategory() }
-        model.notice = "\(name) is hidden. Settings › Hidden brings it back."
+        model.notice = "\(name) is hidden. Settings › Hide & Lock brings it back."
     }
 
     /// The heart on a channel (2.88): favourites move to the top of the list, so if it was the selected channel and it
@@ -185,7 +185,7 @@ struct GuideView: View {
         }
         if model.isFavorite(channel: channel.id) { model.toggleFavorite(channel: channel.id) }
         model.setChannelHidden(channel.id, true)
-        model.notice = "\(channel.name) is hidden. Settings › Hidden brings it back."
+        model.notice = "\(channel.name) is hidden. Settings › Hide & Lock brings it back."
     }
 
     private func choose(_ id: String) {
@@ -805,7 +805,7 @@ struct CategoryRow: View {
     /// A heart to add it to favourites (or take it off): shown on hover, and always when it's a favourite.
     var favorite: Bool? = nil
     var onFavorite: (() -> Void)? = nil
-    /// Right-click › Hide (as on the TVs); Settings › Hidden shows it again.
+    /// Right-click › Hide (as on the TVs); Settings › Hide & Lock shows it again.
     var onHide: (() -> Void)? = nil
     /// Right-click › Lock with PIN (3.157): the category or folder this row is.
     var lockID: String? = nil

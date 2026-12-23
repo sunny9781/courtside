@@ -13,8 +13,7 @@ struct SettingsView: View {
     @AppStorage(Prefs.clutchLeagues) private var clutchLeaguesRaw = "nba,nfl"
     /// 3.64: the parental PIN question showing, if any.
     @State private var pinStep: PinStep?
-    @AppStorage(Prefs.statsOverlay) private var statsOverlay = false
-    @AppStorage(Prefs.feedStats) private var feedStats = true
+    @AppStorage(Prefs.statsForNerds) private var statsForNerds = true
     @AppStorage(Prefs.guidePreview) private var guidePreview = true
     @AppStorage(Prefs.sportOrder) private var sportOrder = ""
     @AppStorage(Prefs.hiddenSports) private var hiddenSports = ""
@@ -44,7 +43,7 @@ struct SettingsView: View {
         /// 3.35: the Movies and TV Shows tabs, Continue watching, the saved lists.
         case movies = "Movies & Shows"
         /// The parental PIN, and hidden categories and channels.
-        case hidden = "Hidden"
+        case hidden = "Hide & Lock"
         /// Shortcuts that aren't obvious (right-click menus, keys, scrubbing the EPG…).
         case tips = "Tips"
         /// 3.99: tests ESPN and the official score feeds with the VPN off and on.
@@ -249,8 +248,7 @@ struct SettingsView: View {
                 }
                 toggle("Switch to the next stream when one stalls (USA and Canada first)", $autoSwitch)
                 toggle("Mini player previews (Live TV and game screens)", $guidePreview)
-                toggle("Stats for nerds on the player (incoming speed, buffer, stalls, dropped frames)", $statsOverlay)
-                toggle("Stats for nerds on game screens (resolution, Mbps, fps, HDR and sound columns on each feed)", $feedStats)
+                toggle("Stats for nerds (speed, buffer, stalls and dropped frames on the player; resolution, Mbps, fps, HDR and sound beside each feed)", $statsForNerds)
                 toggle("Hide SD streams", $hideSD)   // 3.162 (Sunny): moved here from Hidden
                 engineNote
             }
@@ -308,7 +306,7 @@ struct SettingsView: View {
             panel("Clutch Alert") {
                 toggle("Clutch Alert (a banner while you watch when another selected-league game is close near the end)", $clutchAlert)
                 if clutchAlert {
-                    setting("Leagues Clutch Alert watches", "\(selected.count) chosen.") {
+                    setting("Leagues Clutch Alert watches", "\(selected.count) chosen. NBA and NFL are on to start with, and favourite sports don't change it.") {
                         Button(choosingClutch ? "Close" : "Choose…") { choosingClutch.toggle() }
                             .buttonStyle(GhostButtonStyle())
                     }
@@ -541,7 +539,7 @@ struct SettingsView: View {
         }
     }
 
-    /// 3.157: Settings › Hidden › Parental PIN; turning it off asks for the PIN.
+    /// 3.157: Settings › Hide & Lock › Parental PIN; turning it off asks for the PIN.
     private var pinLock: Binding<Bool> {
         Binding(get: { model.lock.on }, set: { on in
             if on { model.lock.turn(true) } else { pinStep = .turnOff }

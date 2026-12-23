@@ -27,7 +27,6 @@ object PremiumPictures {
         p.gradient(0f, 0f, 320f, 180f, 0f, 0xFF1C1836, NIGHT, down = true)
         when (feature) {
             Premium.Feature.GAME_FEEDS -> gameFeeds(p)
-            Premium.Feature.SCORES -> scores(p)
             Premium.Feature.MULTIVIEW -> multiview(p)
             Premium.Feature.ACCOUNTS -> logins(p)
             Premium.Feature.FOLDERS -> folders(p)
@@ -59,22 +58,6 @@ object PremiumPictures {
             p.text(name, 50f, y + 21.5f, 15f, if (i == 0) DARK else WHITE, bold = true)
             p.text(quality, 292f, y + 21f, 14f, if (i == 0) DARK else MUTED, bold = true, right = true)
         }
-    }
-
-    private fun scores(p: Pen) {
-        game(p, 14f, "3rd · 5:20", "Owls", "78", "Narwhals", "74")
-        game(p, 98f, "2nd · 11:08", "Otters", "1", "Armadillos", "3")
-    }
-
-    private fun game(p: Pen, y: Float, time: String, away: String, awayScore: String, home: String, homeScore: String) {
-        val awayLeads = awayScore.toInt() > homeScore.toInt()
-        p.box(16f, y, 288f, 70f, 9f, CARD)
-        p.text(away, 30f, y + 29f, 17f, WHITE, bold = true)
-        p.text(home, 30f, y + 55f, 17f, WHITE, bold = true)
-        p.text(awayScore, 192f, y + 29f, 19f, if (awayLeads) GREEN else RED, bold = true, right = true)
-        p.text(homeScore, 192f, y + 55f, 19f, if (awayLeads) RED else GREEN, bold = true, right = true)
-        p.circle(217f, y + 35f, 4f, RED)
-        p.text(time, 228f, y + 40f, 14f, MUTED)
     }
 
     private fun multiview(p: Pen) {

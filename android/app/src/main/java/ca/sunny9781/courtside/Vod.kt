@@ -393,7 +393,7 @@ class VodStore(private val context: Context, private val scope: CoroutineScope, 
     }
     private val shownCache = HashMap<VodKind, Triple<List<VodCategory>, Set<String>, List<VodCategory>>>()
 
-    /** 3.10: categories hidden with the hold menu, per account (key → name, for Settings › Hidden). */
+    /** 3.10: categories hidden with the hold menu, per account (key → name, for Settings › Hide & Lock). */
     var hidden by mutableStateOf<Map<String, String>>(emptyMap())
         private set
     private var hiddenKeys: Set<String> = emptySet()

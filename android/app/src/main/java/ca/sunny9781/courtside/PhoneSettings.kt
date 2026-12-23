@@ -35,7 +35,7 @@ private enum class PhoneSection(val title: String, val icon: ImageVector) {
     /** 3.161 (Sunny): scores, sports and leagues to show, Clutch Alert. */
     SPORTS("Sports", Icons.Filled.EmojiEvents),
     ACCOUNT("Account", Icons.Filled.AccountCircle), PLAYBACK("Playback", Icons.Filled.Slideshow),
-    GENERAL("General", Icons.Filled.Tune), MOVIES("Movies & Shows", Icons.Filled.Movie), HIDDEN("Hidden", Icons.Filled.VisibilityOff),
+    GENERAL("General", Icons.Filled.Tune), MOVIES("Movies & Shows", Icons.Filled.Movie), HIDDEN("Hide & Lock", Icons.Filled.VisibilityOff),
     TIPS("Tips", Icons.Filled.Lightbulb), ABOUT("About", Icons.Filled.Info),
     SCORES("Score sources", Icons.Filled.NetworkCheck), CHANGELOG("Changelog", Icons.Filled.AutoAwesome);
 
@@ -250,16 +250,16 @@ private fun AccountSection(model: AppModel) {
 @Composable
 private fun PremiumSection() {
     Group("Premium", footer = if (Premium.owned) "Manage or cancel it in Google Play." else
-        "Live scores, game feeds, multiview, several logins, folders, Clutch Alert and more.") {
+        "Game feeds, multiview, several logins, folders, Clutch Alert and more.") {
         Line("${BuildConfig.APP_NAME} Premium", if (Premium.active) "On" else "See plans", color = Theme.accent, onClick = { Premium.open() })
     }
-    // Every Premium feature with a picture of it (3.162, Sunny), and its lock while it's locked.
+    // Every Premium feature with a picture of it (3.162, Sunny), without locks (3.164): plans are at the top, and tapping one opens them.
     Group("What Premium adds") {
         Premium.Feature.values().forEachIndexed { i, f ->
             if (i > 0) Divider()
             PremiumPicture(f, Modifier.padding(start = 14.dp, end = 14.dp, top = 14.dp).widthIn(max = 460.dp).fillMaxWidth()
                 .clip(RoundedCornerShape(12.dp)).border(1.dp, Theme.border, RoundedCornerShape(12.dp)), after = i + 1)
-            if (Premium.locked(f)) PremiumLine(f.title, f) else Line(f.title, detail = f.about)
+            Line(f.title, detail = if (Premium.active) f.about else f.why, onClick = if (Premium.locked(f)) ({ Premium.open(f) }) else null)
         }
     }
 }
@@ -314,9 +314,9 @@ private fun PlaybackSettings(model: AppModel) {
         // 3.162 (Sunny): moved here from Hidden.
         Toggle("Hide SD streams", s.hideSD, detail = "Most providers have HD versions of the same channels.", lock = Premium.Feature.SD) { s.hideSD = it }
         Divider()
-        Toggle("Stats for nerds", s.statsOverlay, lock = Premium.Feature.STATS) { s.statsOverlay = it }
-        Divider()
-        Toggle("Stats for nerds on game screens", s.feedStats, lock = Premium.Feature.STATS) { s.feedStats = it }
+        // 3.164 (Sunny): one switch for the player's panel and the game screen's columns.
+        Toggle("Stats for nerds", s.statsForNerds, detail = "Shows how well a stream plays: speed, buffer, stalls and dropped frames on the player, and resolution, Mbps, fps, HDR and sound beside each feed on a game screen.",
+            lock = Premium.Feature.STATS) { s.statsForNerds = it }
     }
 }
 
@@ -324,12 +324,12 @@ private fun PlaybackSettings(model: AppModel) {
 @Composable
 private fun SportsSection(model: AppModel) {
     val s = model.settings
-    // 3.118 (Sunny); 3.156: "Hide scores" turned round, and Premium.
+    // 3.118 (Sunny); 3.156: "Hide scores" turned round. Free for everyone (3.164).
     Group("Scores", footer = "On: every game shows its score, updated each minute. Off: no scores anywhere, for watching later without spoilers. They aren't kept or saved: the app drops them as soon as the game list arrives. Clutch Alert still tells you a game is close, without the score.") {
-        Toggle("Live scores", !s.hideScores, lock = Premium.Feature.SCORES) { model.setHideScores(!it) }
+        Toggle("Live scores", !s.hideScores) { model.setHideScores(!it) }
     }
     // 3.124 (Sunny).
-    if (!Premium.locked(Premium.Feature.SCORES)) Group("Score colours", footer = "On: the leading team's score is green and the trailing team's red. Off: the leader is white and the other team grey, easier for colour-blind eyes. A finished game's winner stays gold either way.") {
+    Group("Score colours", footer = "On: the leading team's score is green and the trailing team's red. Off: the leader is white and the other team grey, easier for colour-blind eyes. A finished game's winner stays gold either way.") {
         Toggle("Red and green scores", s.redGreenScores) { s.redGreenScores = it; Theme.redGreenScores = it }
     }
     SportsToShow(model)   // 3.162 (Sunny): above Clutch Alert
@@ -398,7 +398,7 @@ private fun ClutchSettings(model: AppModel) {
     val s = model.settings
     val selected = Clutch.selectedLeagues(s.clutchLeagues)
     var choosing by remember { mutableStateOf(false) }
-    Group("Clutch Alert", footer = "A banner while you watch when another game in a selected league is close near the end. Tap Watch to switch.") {
+    Group("Clutch Alert", footer = "A banner while you watch when another game is close near the end. Tap Watch to switch. It watches the leagues you choose here; NBA and NFL are on to start with, and favourite sports don't change it.") {
         Toggle("Clutch Alert", s.clutchAlert, lock = Premium.Feature.CLUTCH) { s.clutchAlert = it }
         if (s.clutchAlert && !Premium.locked(Premium.Feature.CLUTCH)) {
             Divider()

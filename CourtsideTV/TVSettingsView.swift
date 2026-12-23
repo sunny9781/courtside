@@ -11,8 +11,7 @@ struct TVSettingsView: View {
     @State private var pinStep: PinStep?
     @AppStorage(Prefs.backdropBrowse) private var backdropBrowse = true
     @AppStorage(Prefs.matchFrameRate) private var matchFrameRate = false
-    @AppStorage(Prefs.statsOverlay) private var statsOverlay = false
-    @AppStorage(Prefs.feedStats) private var feedStats = true
+    @AppStorage(Prefs.statsForNerds) private var statsForNerds = true
     @AppStorage(Prefs.hdrPlayerFor4K) private var hdrPlayerFor4K = true
     @AppStorage(Prefs.guideGrouped) private var grouped = true
     @AppStorage(Prefs.hideSD) private var hideSD = true
@@ -49,7 +48,7 @@ struct TVSettingsView: View {
         /// How streams play: background player, multiview, frame rate, SD streams, buffer.
         case playback = "Playback"
         /// The parental PIN, and hidden categories and channels, to show them again.
-        case hidden = "Hidden"
+        case hidden = "Hide & Lock"
         /// Shortcuts that aren't obvious (hold Play/Pause, scrubbing the EPG…).
         case tips = "Tips"
         /// 3.99: tests ESPN and the official score feeds with the VPN off and on.
@@ -267,11 +266,8 @@ struct TVSettingsView: View {
                            $hdrPlayerFor4K)
                 }
                 toggle("Stats for nerds",
-                       detail: "Full screen's information (the centre button) also shows the Stats for nerds panel with incoming speed, buffer, stalls and dropped frames.",
-                       $statsOverlay)
-                toggle("Stats for nerds on game screens",
-                       detail: "Each feed on a game screen ends in RES, MBPS, FPS, HDR and AUDIO columns. The playing feed is measured live; others show their last real play on this device. Off: the small tags instead.",
-                       $feedStats)
+                       detail: "Shows how well a stream plays: speed, buffer, stalls and dropped frames in full screen (with the centre button), and columns beside each feed on a game screen (resolution, Mbps, fps, HDR and sound).",
+                       $statsForNerds)
                 action("Buffer", detail: "More buffer means fewer stalls but a longer delay behind live.",
                        value: "\(bufferMs / 1000) s") {
                     bufferMs = next(after: bufferMs, in: [1000, 2000, 3000, 5000])
@@ -458,7 +454,7 @@ struct TVSettingsView: View {
         let selected = Clutch.selectedLeagues(from: clutchLeaguesRaw)
         settingsPanel("Clutch Alert") {
             toggle("Clutch Alert",
-                   detail: "While you watch, a small banner appears when another game in a selected league is close near the end. Press select in full screen to switch to it.",
+                   detail: "While you watch, a small banner appears when another game is close near the end. Press select in full screen to switch to it. It watches the leagues you choose below; NBA and NFL are on to start with, and favourite sports don't change it.",
                    $clutchAlert)
             if clutchAlert {
                 action("Leagues Clutch Alert watches", detail: nil, value: choosingClutch ? "Close" : "\(selected.count) chosen") { choosingClutch.toggle() }
@@ -531,7 +527,7 @@ struct TVSettingsView: View {
         .frame(minHeight: 72)
     }
 
-    /// 3.157: Settings › Hidden › Parental PIN; turning it off asks for the PIN.
+    /// 3.157: Settings › Hide & Lock › Parental PIN; turning it off asks for the PIN.
     private var pinLock: Binding<Bool> {
         Binding(get: { model.lock.on }, set: { on in
             if on { model.lock.turn(true) } else { pinStep = .turnOff }

@@ -185,7 +185,7 @@ if ! prefs | grep -q '<map>'; then echo "FAIL prefs: can't read what the app sav
 if saved hiddenChannels | grep -q '>.*[0-9]'; then echo "FAIL free-hide: a channel was hidden" | tee -a "$OUT/result.txt"; FAILS=$((FAILS+1)); else echo "PASS free-hide: nothing hidden" | tee -a "$OUT/result.txt"; fi
 free -S -W --es shot home --ez free true; sleep 14
 key DPAD_LEFT 1; for i in 1 2; do key DPAD_LEFT 1; done; key DPAD_RIGHT 1; key DPAD_DOWN 2; shot 13-free-basketball
-key DPAD_RIGHT 1; key DPAD_UP 1; key DPAD_UP 1; shot 13-free-up-to-pill
+key DPAD_RIGHT 1; key DPAD_UP 1; key DPAD_UP 1; shot 13-free-up-to-tabs
 free --es shot home; sleep 4; shot 14-premium-at-once
 sleep 62; shot 14-premium-minute-later
 
@@ -218,7 +218,7 @@ key DPAD_CENTER 2; shot 19-free-sport-favourite-panel; none free-sport-favourite
 hold_sport --ez free true; key DPAD_DOWN 0.8; key DPAD_CENTER 2; shot 19-free-sport-hide-panel; none free-sport-hide hiddenSports
 hold_sport --ez free false; key DPAD_CENTER 2; some premium-sport-favourite favoriteSports
 hold_sport --ez free false; shot 19-premium-sport-hold; key DPAD_DOWN 0.8; key DPAD_CENTER 2; shot 19-premium-sport-hidden; some premium-sport-hide hiddenSports
-free -S -W --es shot settings --es section SPORTS --ez free true; sleep 9; key DPAD_RIGHT 1.5; key DPAD_RIGHT 1.5; for i in 1 2; do key DPAD_DOWN 0.8; done; shot 19-free-sports-settings-hidden
+free -S -W --es shot settings --es section SPORTS --ez free true; sleep 9; key DPAD_RIGHT 1.5; key DPAD_RIGHT 1.5; for i in 1 2 3; do key DPAD_DOWN 0.8; done; shot 19-free-sports-settings-hidden
 key DPAD_CENTER 2; none free-sport-show-again hiddenSports; key BACK 1
 free -S -W --es shot settings --es section SPORTS; sleep 9; key DPAD_RIGHT 1.5; key DPAD_RIGHT 1.5; shot 20-sports-settings-top
 for i in 1 2; do key DPAD_DOWN 0.8; done; key DPAD_CENTER 1.5; shot 20-sports-settings-one-off; some sport-off hiddenSports

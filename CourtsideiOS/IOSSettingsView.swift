@@ -7,8 +7,7 @@ struct IOSSettingsView: View {
     @AppStorage(Prefs.clutchLeagues) private var clutchLeaguesRaw = "nba,nfl"
     /// 3.64: the parental PIN question showing, if any.
     @State private var pinStep: PinStep?
-    @AppStorage(Prefs.statsOverlay) private var statsOverlay = false
-    @AppStorage(Prefs.feedStats) private var feedStats = true
+    @AppStorage(Prefs.statsForNerds) private var statsForNerds = true
     @AppStorage(Prefs.hideSD) private var hideSD = true
     @AppStorage(Prefs.hideScores) private var hideScores = false
     @AppStorage(Prefs.redGreenScores) private var redGreenScores = true
@@ -40,7 +39,7 @@ struct IOSSettingsView: View {
 
     enum SettingsSection: String, CaseIterable, Identifiable {
         // The same sections as on the TVs, in the same order (3.163, Sunny); General follows Playback.
-        case sports = "Sports", account = "Account", playback = "Playback", general = "General", hidden = "Hidden", tips = "Tips", scores = "Score sources", changelog = "Changelog"
+        case sports = "Sports", account = "Account", playback = "Playback", general = "General", hidden = "Hide & Lock", tips = "Tips", scores = "Score sources", changelog = "Changelog"
         var id: String { rawValue }
         var symbol: String {
             switch self {
@@ -56,7 +55,7 @@ struct IOSSettingsView: View {
         }
     }
 
-    /// 3.157: Settings › Hidden › Parental PIN; turning it off asks for the PIN.
+    /// 3.157: Settings › Hide & Lock › Parental PIN; turning it off asks for the PIN.
     private var pinLock: Binding<Bool> {
         Binding(get: { model.lock.on }, set: { on in
             if on { model.lock.turn(true) } else { pinStep = .turnOff }
@@ -121,8 +120,7 @@ struct IOSSettingsView: View {
                 Section {
                     Toggle("Switch to the next stream when one stalls", isOn: $autoSwitch)
                     Toggle("Hide SD streams", isOn: $hideSD)   // 3.162 (Sunny): moved here from Hidden
-                    Toggle("Stats for nerds", isOn: $statsOverlay)
-                    Toggle("Stats for nerds on game screens", isOn: $feedStats)
+                    Toggle("Stats for nerds", isOn: $statsForNerds)
                     Toggle("Watch alongside (multiview)", isOn: $multiview)
                     if UserDefaults.standard.bool(forKey: CastManager.disabledKey) {
                         Button("Turn Chromecast back on") {
@@ -183,7 +181,7 @@ struct IOSSettingsView: View {
                 } header: {
                     Text("Clutch Alert")
                 } footer: {
-                    Text("A banner while you watch when another game in a selected league is close near the end. Tap Watch to switch.")
+                    Text("A banner while you watch when another game is close near the end. Tap Watch to switch. It watches the leagues you choose here; NBA and NFL are on to start with, and favourite sports don't change it.")
                 }
                 if clutchAlert && choosingClutch {
                     ForEach(Clutch.supportedSports) { sport in

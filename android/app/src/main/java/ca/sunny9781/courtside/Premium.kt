@@ -7,10 +7,10 @@ import androidx.compose.runtime.setValue
 /**
  * TipoffTV Premium (3.110, Sunny 2026-12-17): the paywall, built but SWITCHED OFF.
  *
- * Free: the guide (Live TV), today's games without their scores or game clock (3.163), one login, channel playback, movies and series.
+ * Free: the guide (Live TV), today's games with live scores (3.164), one login, channel playback, movies and series.
  * Premium: tapping a game to open its feeds, multiview, several logins, the automatic country and language folders,
  * and Clutch Alert; added the same day: playback stats, the green/amber/red feed indicators, the transparent player,
- * the parental PIN, favourites and recently watched. 3.156 (Sunny 2026-12-22): also live scores,
+ * the parental PIN, favourites and recently watched. 3.156 (Sunny 2026-12-22): also
  * hiding channels and categories, and Hide SD streams. Prices: $1 a month, $6 a year, $12 for life (set in Play Console; the app shows Play's prices).
  *
  * One switch, [LOCKS_ON], decides whether any of this is enforced. While it is false (as shipped) every feature works
@@ -40,11 +40,10 @@ object Premium {
     /** The paid features, each with the short reason shown beside its lock and at the top of the panel. */
     enum class Feature(val title: String, val why: String) {
         GAME_FEEDS("Game feeds", "Tap a game to see every channel showing it, matched for you. Free: find it in Live TV."),
-        SCORES("Live scores and game clock", "The score and the time left on every game, updated each minute. Free: the games, their start times and which are live."),
         MULTIVIEW("Multiview", "Watch up to four streams at once."),
         ACCOUNTS("Several logins", "Save more than one login and switch between them. Free: one login."),
         FOLDERS("Country and language folders", "Channels, movies and series sorted into folders for you (Country › India › Punjabi). Free: your provider's own categories, A to Z."),
-        CLUTCH("Clutch Alert", "A banner while you watch when another game is close near the end, with a way to switch."),
+        CLUTCH("Clutch Alert", "A banner while you watch when another game is close near the end, with a way to switch. You pick the leagues it watches in Settings › Sports; it starts with the NBA and NFL."),
         STATS("Stats for nerds", "Bitrate, buffer, stalls and dropped frames on screen, and every feed of a game compared side by side, to judge each feed's quality."),
         INDICATORS("Feed indicators", "Green, amber and red marks showing how well each feed has played for you."),
         TRANSPARENT("Transparent player", "Keep the game playing full size behind the menus while you browse. Free: the corner mini player."),
