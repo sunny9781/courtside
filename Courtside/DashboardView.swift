@@ -10,6 +10,7 @@ struct DashboardView: View {
     @AppStorage(Prefs.sportOrder) private var sportOrder = ""
     @AppStorage(Prefs.favoriteSports) private var favoriteSports = ""
     @AppStorage(Prefs.hiddenSports) private var hiddenSports = ""
+    @AppStorage(Prefs.futureDays) private var futureDays = true
     @Binding var selectedSport: Sport?
     @Binding var selectedLeague: String?
     /// 3.69/3.79: Live Now selected at the top of the sports list (Today only).
@@ -31,8 +32,8 @@ struct DashboardView: View {
                 } else if let sport = selectedSport {
                     // Like the Apple TV: sports down the left, the sport's leagues across the top.
                     VStack(spacing: 0) {
-                        // 3.64 (Sunny): Today and the next two days, above the scores.
-                        dayTabs
+                        // 3.64 (Sunny): Today and the next six days, above the scores (3.165: a switch in Settings › Sports).
+                        if futureDays { dayTabs }
                         if model.leagues(for: sport).count > 1 || model.games(for: sport).contains(where: { $0.state == .finished }) {
                             leagueChips(sport)
                         }

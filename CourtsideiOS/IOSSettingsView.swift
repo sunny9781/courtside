@@ -11,6 +11,7 @@ struct IOSSettingsView: View {
     @AppStorage(Prefs.hideSD) private var hideSD = true
     @AppStorage(Prefs.hideScores) private var hideScores = false
     @AppStorage(Prefs.redGreenScores) private var redGreenScores = true
+    @AppStorage(Prefs.futureDays) private var futureDays = true
     @AppStorage(Prefs.guidePreview) private var guidePreview = true
     @AppStorage(Prefs.bufferMs) private var bufferMs = 2000
     @AppStorage(Prefs.multiview) private var multiview = true
@@ -148,6 +149,15 @@ struct IOSSettingsView: View {
                 }
 
                 if section == .sports {
+                // 3.165 (Sunny).
+                Section {
+                    Toggle("Future days", isOn: $futureDays)
+                        .onChange(of: futureDays) { if !futureDays { model.showDay(0) } }
+                } header: {
+                    Text("Games")
+                } footer: {
+                    Text("Tabs for the next six days above the scores on Sports, with their start times. Off: only today's games.")
+                }
                 // 3.118 (Sunny).
                 Section {
                     Toggle("Live scores", isOn: liveScores)

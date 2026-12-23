@@ -28,6 +28,7 @@ Details and code pointers are in `NOTES.md`.
   3.26/3.38/3.64). With the PIN on, 18+ names start out locked. Asked once until the app is left.
 - **Connection log:** Courtside only, not TipoffTV (3.157).
 - **Sports shows Today plus the next six days** as tabs ("Thu 10th"…); later days are start times only (3.64, expanded 3.65).
+  A switch in Settings › Sports, on by default (3.165, Sunny).
 - **Clutch Alert** (3.64, updated 3.92 & 3.95): a small banner while watching when a watched league's game is close
   near the end, with a one-press switch. Stays on screen with live score updates until watched, dismissed (`✕`
   button; Right + Select in TV full screen), or the game stops being close; auto-hides after 10 s when on the Settings
@@ -92,7 +93,7 @@ Details and code pointers are in `NOTES.md`.
 
 - **UI review rules (3.124, Sunny 2026-12-18; review page https://claude.ai/artifact/NgRix9pjJniPQ6S1VvAE5i):**
   score cards strictly by start time (finished games stay in place); finished cards greyscale except the winner's
-  logo, name and gold score; "No feeds" in grey, red only for real problems; live score colours are a Settings
+  logo, name and score (gold until 3.164, dark green since 3.165); "No feeds" in grey, red only for real problems; live score colours are a Settings
   choice ("Red and green scores", default on; off = white leader, grey trailing); TV text never under 23 pt on Apple
   TV / 11.5 sp on Android TV (scale 23 / 25 / 29 / 34 / 48, Android `tvType` in `Label`); the guide's now line sits
   behind programmes and live shows get a bottom progress bar; the open TV rail is solid with a dark veil over the page;
@@ -110,6 +111,11 @@ Details and code pointers are in `NOTES.md`.
   headings; hide a league by holding its score card. A league heading shows even with one league (3.42/3.43).
 - **One league per row** on TVs and Mac (2.48, after trying packed rows). Only phones pack leagues.
 - **League chips in a fixed popularity order,** not by favourites (1.96).
+- **League chips on TV sport pages only when they're needed** (3.165, Sunny): 2+ leagues with games and more than one screen of
+  them. One league at a time, the most popular first, All last. When everything fits, no chips, every league under its heading.
+- **Leagues fold on Live Now only** (3.165, Sunny); sport pages always show their games.
+- **Live game cards have an orange outline that stays orange when selected; the selected card on a TV is lighter purple, not
+  white** (3.165, Sunny), so live games and score colours can be told apart while scrolling. Other TV buttons still turn white.
 - **Finished games** go under a "Finished" entry (2.45) on TVs, Mac and Android phone; iPhone/iPad puts them back in
   their league, sorted last (3.3).
 - **Background player / Transparent browse mode (3.71–3.88):** Enabled by default (`Background player` in Settings ›

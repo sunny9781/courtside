@@ -25,7 +25,12 @@ enum Theme {
     static let danger = Color(hex: 0xFF6B6B)
     static let winning = Color(hex: 0x4ADE80)
     static let losing = Color(hex: 0xF87171)
+    /// Yellow for "a newer version is out" (it was also a finished winner's score until 3.165).
     static let champion = Color(hex: 0xFACC15)
+    /// 3.165 (Sunny): a finished game's winning score: a darker green than a live leader's.
+    static let finalWin = Color(hex: 0x2BB268)
+    /// 3.165 (Sunny): the selected score card on Apple TV: a lighter purple instead of white, so its colours still show.
+    static let cardFocused = Color(hex: 0x40376B)
     /// 3.124: the trailing team's name and score when scores are white/grey (Settings › Score colours).
     static let trailing = Color(hex: 0x9CA2BA)
     /// The other end of the TV's orange-to-pink gradient.
@@ -107,9 +112,9 @@ extension Color {
 }
 
 extension Game {
-    /// Score colour for one side: live leader green, trailing red; final winner gold, loser grey;
+    /// Score colour for one side: live leader green, trailing red; final winner darker green (3.165), loser grey;
     /// tied stays white; not started is grey.
-    /// Team names and titles: grey once the game is over (2.82, Sunny); the winner's score stays gold.
+    /// Team names and titles: grey once the game is over (2.82, Sunny).
     var nameColor: Color { state == .finished ? Theme.muted : Theme.text }
 
     /// 3.124: a finished game that this side won (a higher score). False for ties and games without numbers.
@@ -140,7 +145,9 @@ extension Game {
             return mine > theirs ? Theme.winning : Theme.losing
         case .finished:
             if mine == theirs { return Theme.text }
-            return mine > theirs ? Theme.champion : Theme.muted
+            // 3.165 (Sunny): darker green (was gold); white with Red and green scores off.
+            let green = UserDefaults.standard.object(forKey: Prefs.redGreenScores) as? Bool ?? true
+            return mine > theirs ? (green ? Theme.finalWin : Theme.text) : Theme.muted
         }
     }
 }

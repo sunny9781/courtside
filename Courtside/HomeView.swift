@@ -26,7 +26,7 @@ struct SpecialGamesView: View {
                         .font(.system(size: 15)).foregroundStyle(Theme.muted)
                 } else {
                     ForEach(sections, id: \.league.id) { item in
-                        LeagueSection(league: item.league, games: item.games, showHeading: true, onOpen: onOpen,
+                        LeagueSection(league: item.league, games: item.games, showHeading: true, folds: true, onOpen: onOpen,
                                       redZone: item.league.id == "nfl" ? redZone : nil)
                     }
                 }
@@ -141,6 +141,8 @@ struct LeagueSection: View {
     let league: League
     let games: [Game]
     let showHeading: Bool
+    /// 3.165 (Sunny): leagues fold on Live Now only; a sport's own page always shows them.
+    var folds = false
     let onOpen: (Game) -> Void
     /// The Finished chip's page (2.45): the finished games as ordinary cards, no fold.
     var finishedPage = false
@@ -151,14 +153,16 @@ struct LeagueSection: View {
     @AppStorage(Prefs.collapsedLeagues) private var collapsedLeagues = ""
 
     var body: some View {
-        // 3.147 (Sunny): click the league heading to fold its score cards away (remembered per league).
-        let folded = showHeading && League.hidden(collapsedLeagues).contains(league.id)
+        // 3.147 (Sunny): on Live Now, click the league heading to fold its score cards away (remembered per league).
+        let folded = folds && League.hidden(collapsedLeagues).contains(league.id)
         let live = games.filter { $0.state == .live }
         let upcoming = games.filter { $0.state == .upcoming }
         let finished = games.filter { $0.state == .finished }
 
         VStack(alignment: .leading, spacing: 16) {
-            if showHeading {
+            if showHeading && !folds {
+                LeagueSummary(league: league, games: games)
+            } else if showHeading {
                 // Compact: a small logo and the name on one short line (it used to take a tall row).
                 Button {
                     var set = League.hidden(collapsedLeagues)
@@ -415,13 +419,17 @@ struct LiveGameCard: View, Equatable {
                     EventLines(game: game)
                 } else {
                     VStack(spacing: 10) {
-                        // Finished games greyscale, except the winner's logo, name and gold score (3.124, Sunny).
+                        // Finished games greyscale, except the winner's logo, name and green score (3.124, Sunny).
                         TeamLine(team: game.away, scoreColor: game.scoreColor(game.away), nameColor: game.nameColor(game.away), grey: game.greyed(game.away))
                         TeamLine(team: game.home, scoreColor: game.scoreColor(game.home), nameColor: game.nameColor(game.home), grey: game.greyed(game.home))
                     }
                 }
             }
             .padding(20)
+        }
+        // 3.165 (Sunny): live games have an orange outline.
+        .overlay {
+            if game.state == .live && !game.isChannel { RoundedRectangle(cornerRadius: 16).strokeBorder(Theme.accent, lineWidth: 2) }
         }
         .opacity(game.state == .upcoming ? 0.55 : 1)
         .help(model.homeDay > 0 ? "" : game.state == .upcoming ? "Starts \(game.statusText). Click to see its streams." : "")
@@ -616,6 +624,7 @@ struct MacRedZoneBar: View {
             .padding(.vertical, 10)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(RoundedRectangle(cornerRadius: 10).fill(Theme.card))
+            .overlay { RoundedRectangle(cornerRadius: 10).strokeBorder(Theme.accent, lineWidth: 2) }   // live (3.165)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

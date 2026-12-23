@@ -6,6 +6,7 @@ struct SettingsView: View {
     @AppStorage(Prefs.hideSD) private var hideSD = true
     @AppStorage(Prefs.hideScores) private var hideScores = false
     @AppStorage(Prefs.redGreenScores) private var redGreenScores = true
+    @AppStorage(Prefs.futureDays) private var futureDays = true
     @AppStorage(Prefs.guideHours) private var guideHours = 6
     @AppStorage(Prefs.refreshHours) private var refreshHours = 6
     @AppStorage(Prefs.autoSwitch) private var autoSwitch = false
@@ -273,6 +274,13 @@ struct SettingsView: View {
             }
 
         case .sports:
+            // 3.165 (Sunny).
+            panel("Games") {
+                setting("Future days", "Tabs for the next six days above the scores on Sports, with their start times. Off: only today's games.") {
+                    Toggle("", isOn: $futureDays).toggleStyle(.switch).tint(Theme.accent)
+                        .onChange(of: futureDays) { if !futureDays { model.showDay(0) } }
+                }
+            }
             // 3.118 (Sunny).
             panel("Scores") {
                 setting("Live scores", "On: every game shows its score, updated each minute. Off: no scores anywhere, for watching later without spoilers. They aren't kept or saved: the app drops them as soon as the game list arrives. Clutch Alert still tells you a game is close, without the score.") {
@@ -280,7 +288,7 @@ struct SettingsView: View {
                         .onChange(of: hideScores) { model.hideScoresChanged() }
                 }
                 // 3.124 (Sunny).
-                setting("Red and green scores", "On: the leading team's score is green and the trailing team's red. Off: the leader is white and the other team grey, easier for colour-blind eyes. A finished game's winner stays gold either way.") {
+                setting("Red and green scores", "On: the leading team's score is green and the trailing team's red. Off: the leader is white and the other team grey, easier for colour-blind eyes.") {
                     Toggle("", isOn: $redGreenScores).toggleStyle(.switch).tint(Theme.accent)
                 }
             }

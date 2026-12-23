@@ -61,12 +61,14 @@ final class TVNav: ObservableObject {
         case liveNow
         case sport(Sport)
         case league(String)
+        /// 3.165 (Sunny): the All chip: every league of a sport with more games than fit on one screen.
+        case allLeagues(Sport)
         /// A sport's finished games (2.45): their own entry at the end of the league list, out of the other lists.
         case finished(Sport)
 
         var sport: Sport? {
             switch self {
-            case .sport(let s), .finished(let s): return s
+            case .sport(let s), .allLeagues(let s), .finished(let s): return s
             case .league(let id): return League.all.first { $0.id == id }?.sport
             case .liveNow: return nil
             }
@@ -129,7 +131,7 @@ final class TVNav: ObservableObject {
 
     init() {
         switch DemoData.screen {
-        case "sport": homeSelection = .sport(.basketball)
+        case "sport", "busy": homeSelection = .sport(.basketball)
         case "game": homeSelection = .sport(.basketball); homePath = ["g1"]
         case "epg": tab = .epg
         case "settings": tab = .settings

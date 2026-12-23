@@ -38,7 +38,7 @@ xcodebuild -project Courtside.xcodeproj -scheme CourtsideTV -configuration Debug
   || { grep -E "error:" shots/build.log | sort -u | head -40; exit 1; }
 xcrun simctl install "$SIM" build-sim/Build/Products/Debug-appletvsimulator/CourtsideTV.app
 
-for screen in home sport game epg settings; do
+for screen in home sport busy game epg settings; do
   xcrun simctl terminate "$SIM" "$BUNDLE_ID" 2>/dev/null || true
   xcrun simctl launch --stdout="$PWD/shots/$screen.out.txt" --stderr="$PWD/shots/$screen.out.txt" \
     "$SIM" "$BUNDLE_ID" -demo -screen "$screen" >/dev/null

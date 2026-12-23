@@ -75,6 +75,14 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.165", date: "2026-12-23", time: "00:30", title: "League chips on busy days", changes: [
+            Change(text: "Sports: when a sport has more games than fit on one screen, its leagues sit across the top, most popular first, and you see one league at a time. All is at the end. When everything fits, nothing changes. Hold a league to hide it.", apps: [.tv, .android]),
+            Change(text: "Live games have an orange outline, so they stand out from the rest.", apps: [.mac, .tv, .ios, .android]),
+            Change(text: "On TV, the selected game card is a lighter purple instead of white, so you can still tell which games are live and who's ahead.", apps: [.tv, .android]),
+            Change(text: "A finished game's winning score is now dark green instead of gold.", apps: [.mac, .tv, .ios, .android]),
+            Change(text: "New switch in Settings › Sports: Future days. Turn it off to remove the tabs for the next six days.", apps: [.mac, .tv, .ios, .android]),
+            Change(text: "Folding a league's games away is now only on Live Now. A sport's own page always shows them.", apps: [.mac, .tv, .ios, .android]),
+        ], titleApps: [.tv, .android]),
         Release(version: "3.164", date: "2026-12-22", time: "23:25", title: "Live scores are free", changes: [
             Change(text: "TipoffTV: live scores and the game clock are free for everyone again. Settings › Sports › Live scores still switches them off for watching later without spoilers.", apps: [.android]),
             Change(text: "TipoffTV: Settings › Premium is simpler, with just what each feature does under its picture.", apps: [.android]),

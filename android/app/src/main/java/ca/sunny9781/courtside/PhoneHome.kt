@@ -835,7 +835,8 @@ private fun RedZoneRow(model: AppModel, redZone: Game) {
     // A slim bar across the row (2.42), above the cards.
         val n = model.mainStreams(redZone.id).size
         Row(Modifier.padding(horizontal = 16.dp, vertical = 5.dp).fillMaxWidth().clip(RoundedCornerShape(12.dp))
-            .background(Theme.card).clickable { model.openGame(redZone.id) }.padding(horizontal = 12.dp, vertical = 11.dp),
+            .background(Theme.card).border(1.5.dp, Theme.accent, RoundedCornerShape(12.dp))   // live (3.165)
+            .clickable { model.openGame(redZone.id) }.padding(horizontal = 12.dp, vertical = 11.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Label("LIVE", size = 11.sp, weight = FontWeight.Bold, color = Theme.accent)
             Label(redZone.title, size = 15.sp, weight = FontWeight.Bold, modifier = Modifier.weight(1f))
