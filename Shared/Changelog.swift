@@ -75,7 +75,7 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
-        Release(version: "3.165", date: "2026-12-23", time: "00:30", title: "League chips on busy days", changes: [
+        Release(version: "3.165", date: "2026-12-23", time: "00:48", title: "League chips on busy days", changes: [
             Change(text: "Sports: when a sport has more games than fit on one screen, its leagues sit across the top, most popular first, and you see one league at a time. All is at the end. When everything fits, nothing changes. Hold a league to hide it.", apps: [.tv, .android]),
             Change(text: "Live games have an orange outline, so they stand out from the rest.", apps: [.mac, .tv, .ios, .android]),
             Change(text: "On TV, the selected game card is a lighter purple instead of white, so you can still tell which games are live and who's ahead.", apps: [.tv, .android]),
