@@ -1482,7 +1482,7 @@ private fun GamesPane(model: AppModel, targets: FocusTargets, onOpen: (String) -
                 horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 row.forEachIndexed { i, game ->
                     val main = model.mainStreams(game.id)
-                    GameCard(game, main.size, main.any { it.is4K }, later = model.homeDay > 0,
+                    GameCard(game, main.size, main.any { it.is4K }, later = model.homeDay > 0, outlined = selection != HomeSelection.LiveNow,
                         modifier = Modifier.weight(1f).tracked(targets, "game:${game.id}")
                             .then(if (i == row.size - 1) rowEnd else Modifier)
                             // 3.144 (Sunny): Up from any card of a league's first row reaches its heading (the heading is
@@ -1512,7 +1512,7 @@ private fun GamesPane(model: AppModel, targets: FocusTargets, onOpen: (String) -
     LazyColumn(Modifier.weight(1f), state = model.homeList, verticalArrangement = Arrangement.spacedBy(2.dp),
         contentPadding = PaddingValues(top = 6.dp, bottom = 6.dp + barInset(model))) {
         if (redZone != null && !rzInNfl) item(key = "rz", contentType = "redzone") {
-            RedZoneBar(redZone, model.mainStreams(redZone.id).size,
+            RedZoneBar(redZone, model.mainStreams(redZone.id).size, selection != HomeSelection.LiveNow,
                 Modifier.padding(horizontal = 4.dp, vertical = 4.dp).tracked(targets, "game:${redZone.id}").then(upToChips),
                 onFocus = { onFocusGame(redZone.id); showHeading("rz", false, true) }) { onOpen(redZone.id) }
         }
@@ -1553,7 +1553,7 @@ private fun GamesPane(model: AppModel, targets: FocusTargets, onOpen: (String) -
                 }
             }
             if (rzInNfl && section.id == "nfl") item(key = "rz", contentType = "redzone") {
-                RedZoneBar(redZone!!, model.mainStreams(redZone.id).size,
+                RedZoneBar(redZone!!, model.mainStreams(redZone.id).size, selection != HomeSelection.LiveNow,
                     Modifier.padding(horizontal = 4.dp, vertical = 4.dp).tracked(targets, "game:${redZone.id}").then(upToChips),
                     onFocus = { onFocusGame(redZone.id); showHeading("rz", false, true) }) { onOpen(redZone.id) }
             }
@@ -1677,7 +1677,7 @@ private fun DayTabs(model: AppModel, onDown: (() -> Boolean)? = null) {
 /**
  * 3.165 (Sunny): a game card's frame. A live game has an orange outline, also while you're on it. The card you're on stays
  * dark, so its live, leading and trailing colours still show: a lighter purple, a bit bigger, with a thicker outline (white
- * unless it's live) and the glow. Nothing blinks or moves (older Fire Sticks).
+ * unless it's live) and the glow. 3.166 (Sunny): no orange on Live Now, where every game is live. Nothing blinks or moves (older Fire Sticks).
  */
 @Composable
 private fun GameButton(live: Boolean, onClick: () -> Unit, modifier: Modifier, onFocus: () -> Unit, onHold: (() -> Unit)? = null,
@@ -1696,12 +1696,12 @@ private fun GameButton(live: Boolean, onClick: () -> Unit, modifier: Modifier, o
  * logo and score. Upcoming games are dimmer, so live games stand out. 
  */
 @Composable
-private fun GameCard(game: Game, streams: Int, has4K: Boolean, later: Boolean = false, modifier: Modifier, onFocus: () -> Unit,
+private fun GameCard(game: Game, streams: Int, has4K: Boolean, later: Boolean = false, outlined: Boolean, modifier: Modifier, onFocus: () -> Unit,
                      onHold: (() -> Unit)? = null, onClick: () -> Unit) {
     // Only plain values come in (not the whole app model), so when the scores update, a card whose game didn't
     // change isn't drawn again.
     val isLive = game.state == GameState.LIVE
-    GameButton(isLive, onClick, modifier, onFocus, onHold) { focused ->
+    GameButton(isLive && outlined, onClick, modifier, onFocus, onHold) { focused ->
         // Finished games greyscale, except the winner's logo, name and score (3.124, Sunny).
         val text = if (game.state == GameState.FINISHED) Theme.muted else Theme.text
         val dim = if (game.state == GameState.UPCOMING && !focused) 0.7f else 1f
@@ -1774,8 +1774,8 @@ fun <T> packRows(sections: List<T>, cols: Int, size: (T) -> Int): List<List<T>> 
 
 /** NFL RedZone (2.42): one slim bar across the whole row, above the cards; opens its game screen. */
 @Composable
-private fun RedZoneBar(game: Game, streams: Int, modifier: Modifier, onFocus: () -> Unit, onClick: () -> Unit) {
-    GameButton(live = true, onClick, modifier.fillMaxWidth(), onFocus) { focused ->
+private fun RedZoneBar(game: Game, streams: Int, outlined: Boolean, modifier: Modifier, onFocus: () -> Unit, onClick: () -> Unit) {
+    GameButton(live = outlined, onClick, modifier.fillMaxWidth(), onFocus) { focused ->
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Label("LIVE", size = 11.sp, weight = FontWeight.Bold, color = Theme.accent)

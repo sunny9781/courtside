@@ -75,6 +75,10 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.166", date: "2026-12-23", time: "13:30", title: "Calmer Live Now", changes: [
+            Change(text: "Live Now: games no longer have an orange outline, since every game there is live. Sport pages keep it.", apps: [.mac, .tv, .ios, .android]),
+            Change(text: "The NBA's own site is no longer a backup for NBA games when ESPN can't be reached, because it was blocked too. NBA scores still come from ESPN and its backup address.", apps: [.mac, .tv, .ios, .android]),
+        ], titleApps: everywhere),
         Release(version: "3.165", date: "2026-12-23", time: "00:48", title: "League chips on busy days", changes: [
             Change(text: "Sports: when a sport has more games than fit on one screen, its leagues sit across the top, most popular first, and you see one league at a time. All is at the end. When everything fits, nothing changes. Hold a league to hide it.", apps: [.tv, .android]),
             Change(text: "Live games have an orange outline, so they stand out from the rest.", apps: [.mac, .tv, .ios, .android]),

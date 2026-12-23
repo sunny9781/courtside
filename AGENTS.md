@@ -260,7 +260,7 @@ conflict in it (a typo there once broke the Mac build).
   scrolling (3.93); dense short-clip EPG channels collapse to one Now & Next card (3.89); `Matcher.isRaptorsNetwork`
   only promotes 4K on Raptors **home** games (3.91); `Matcher` filters out broadcaster/4K channels already claimed by
   another overlapping game or sport (3.94); guide-less 4K channels borrow their HD version's guide via `FourKTwin` (3.121); `ScheduleCache` / `Cache.kt` save today + 3 future days on disk with
-  official NBA/NHL/MLB and TV-guide fallbacks when ESPN is blocked by a VPN (3.94); Apple TV `scenePhase == .background`
+  official NHL/MLB (3.166: not NBA) and TV-guide fallbacks when ESPN is blocked by a VPN (3.94); Apple TV `scenePhase == .background`
   stops active/pinned live streams and calls `DisplayMatcher.reset()` so waking overnight never leaves a black
   backdrop (3.90).
 - Game screen mini guide (3.97): game screens draw their streams with the Live TV timeline rows (Android `GuideRow`

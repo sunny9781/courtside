@@ -198,9 +198,8 @@ enum Scores {
                 return events.compactMap { parse($0, league: league) }
             }
         }
-        // 3.95: When ESPN is blocked by a VPN, fall back to official NBA / NHL / MLB schedules.
+        // 3.95: When ESPN is blocked by a VPN, fall back to official NHL / MLB schedules.
         switch league.id {
-        case "nba": return await nbaFallback()
         case "nhl": return await nhlFallback()
         case "mlb": return await mlbFallback()
         default: return []
@@ -212,30 +211,6 @@ enum Scores {
               let (data, resp) = try? await session.data(from: url),
               let http = resp as? HTTPURLResponse, (200...299).contains(http.statusCode) else { return nil }
         return try? JSONSerialization.jsonObject(with: data) as? [String: Any]
-    }
-
-    private static func nbaFallback() async -> [ShelfGame] {
-        guard let root = await getJSON("https://cdn.nba.com/static/json/liveData/scoreboard/todaysScoreboard_00.json"),
-              let board = root["scoreboard"] as? [String: Any],
-              let games = board["games"] as? [[String: Any]] else { return [] }
-        return games.compactMap { g -> ShelfGame? in
-            guard let id = string(g["gameId"]),
-                  let away = g["awayTeam"] as? [String: Any],
-                  let home = g["homeTeam"] as? [String: Any] else { return nil }
-            let code = (g["gameStatus"] as? Int) ?? 1
-            let state: ShelfGame.State = code == 2 ? .live : (code == 3 ? .finished : .upcoming)
-            func side(_ t: [String: Any], other: [String: Any]) -> ShelfTeam {
-                let s1 = (t["score"] as? Int) ?? 0
-                let s2 = (other["score"] as? Int) ?? 0
-                let score = (state == .upcoming && s1 == 0) ? "" : String(s1)
-                return ShelfTeam(name: (t["teamName"] as? String) ?? (t["teamTricode"] as? String) ?? "",
-                                 record: "", score: score, color: "", logo: nil,
-                                 winner: state == .finished && s1 > s2)
-            }
-            return ShelfGame(id: "nba-\(id)", leagueName: "NBA", start: date(g["gameTimeUTC"] as? String),
-                             state: state, detail: (g["gameStatusText"] as? String) ?? "",
-                             first: side(away, other: home), second: side(home, other: away), network: "")
-        }
     }
 
     private static func nhlFallback() async -> [ShelfGame] {

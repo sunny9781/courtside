@@ -360,9 +360,9 @@ object BroadcastSources {
 
     // 3.94 Official league fallbacks when ESPN is blocked or unreachable
 
-    fun fallbackGames(context: Context, league: League, day: String, now: Long = System.currentTimeMillis()): List<Game> =
+    /** 3.166 (Sunny): NHL and MLB only. The NBA's site was blocked with the VPN on and off. */
+    fun fallbackGames(league: League, day: String): List<Game> =
         ScoreGate.clean(when (league.id) {
-            "nba" -> nbaFallback(context, league, day, now)
             "nhl" -> nhlFallback(league, day)
             "mlb" -> mlbFallback(league, day)
             else -> emptyList()
@@ -371,113 +371,10 @@ object BroadcastSources {
     private fun isoDay(yyyymmdd: String): String? =
         if (yyyymmdd.length == 8) "${yyyymmdd.substring(0, 4)}-${yyyymmdd.substring(4, 6)}-${yyyymmdd.substring(6, 8)}" else null
 
-    private fun slashDay(yyyymmdd: String): String? =
-        if (yyyymmdd.length == 8) "${yyyymmdd.substring(4, 6)}/${yyyymmdd.substring(6, 8)}/${yyyymmdd.substring(0, 4)}" else null
-
     private fun fallbackStatus(state: GameState, raw: String, start: Long?): String = when (state) {
         GameState.LIVE -> raw.ifEmpty { "Live" }
         GameState.FINISHED -> raw.ifEmpty { "Final" }
         GameState.UPCOMING -> start?.let { java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(java.util.Date(it)) } ?: raw
-    }
-
-    private fun nbaFallback(context: Context, league: League, day: String, now: Long): List<Game> {
-        if (day == Espn.sportsDay(now)) {
-            val root = getJson("https://cdn.nba.com/static/json/liveData/scoreboard/todaysScoreboard_00.json") as? JSONObject
-            val rawGames = root?.optJSONObject("scoreboard")?.optJSONArray("games")
-            if (rawGames != null && rawGames.length() > 0) {
-                val parsed = (0 until rawGames.length()).mapNotNull { i ->
-                    val g = rawGames.optJSONObject(i) ?: return@mapNotNull null
-                    val id = g.flexString("gameId") ?: return@mapNotNull null
-                    val awayRaw = g.optJSONObject("awayTeam") ?: return@mapNotNull null
-                    val homeRaw = g.optJSONObject("homeTeam") ?: return@mapNotNull null
-                    val code = g.optInt("gameStatus", 1)
-                    val state = when (code) { 2 -> GameState.LIVE; 3 -> GameState.FINISHED; else -> GameState.UPCOMING }
-                    val start = date(g.opt("gameTimeUTC"))
-                    val status = fallbackStatus(state, g.optString("gameStatusText"), start)
-                    fun side(t: JSONObject): Team? {
-                        val nick = t.optString("teamName")
-                        val city = t.optString("teamCity")
-                        val abbr = t.optString("teamTricode")
-                        val full = listOf(city, nick).filter { it.isNotEmpty() }.joinToString(" ")
-                        if (full.isEmpty()) return null
-                        val scoreInt = t.flexInt("score")
-                        val score = if (state == GameState.UPCOMING && (scoreInt ?: 0) == 0) "" else (scoreInt?.toString() ?: "")
-                        return Team(full, nick.ifEmpty { full }, nick.ifEmpty { full }, city, abbr, score, null)
-                    }
-                    val away = side(awayRaw) ?: return@mapNotNull null
-                    val home = side(homeRaw) ?: return@mapNotNull null
-                    Game("nba-$id", league, start, state, status, away, home, emptyList())
-                }
-                if (parsed.isNotEmpty()) return parsed
-            }
-        }
-
-        val target = slashDay(day) ?: return emptyList()
-        val file = nbaFile(context) ?: return emptyList()
-        val matchedGames = runCatching {
-            val kept = JSONArray()
-            JsonReader(file.bufferedReader()).use { r ->
-                if (r.peek() != JsonToken.BEGIN_OBJECT) return@use
-                r.beginObject()
-                while (r.hasNext()) {
-                    if (r.nextName() != "leagueSchedule") { r.skipValue(); continue }
-                    r.beginObject()
-                    while (r.hasNext()) {
-                        if (r.nextName() != "gameDates") { r.skipValue(); continue }
-                        r.beginArray()
-                        while (r.hasNext()) {
-                            // 3.152: the day's games, not the day itself (which has no gameId, so nothing was ever found).
-                            readMatchingDate(r, setOf(target))?.optJSONArray("games")?.let { a ->
-                                for (i in 0 until a.length()) kept.put(a.get(i))
-                            }
-                        }
-                        r.endArray()
-                    }
-                    r.endObject()
-                }
-                r.endObject()
-            }
-            kept
-        }.getOrNull() ?: return emptyList()
-
-        val out = mutableListOf<Game>()
-        for (i in 0 until matchedGames.length()) {
-            val g = matchedGames.optJSONObject(i) ?: continue
-            val id = g.flexString("gameId") ?: continue
-            val awayRaw = g.optJSONObject("awayTeam") ?: continue
-            val homeRaw = g.optJSONObject("homeTeam") ?: continue
-            val code = g.optInt("gameStatus", 1)
-            val state = when (code) { 2 -> GameState.LIVE; 3 -> GameState.FINISHED; else -> GameState.UPCOMING }
-            val start = date(g.opt("gameDateTimeUTC"))
-            val status = fallbackStatus(state, g.optString("gameStatusText"), start)
-            fun side(t: JSONObject): Team? {
-                val nick = t.optString("teamName")
-                val city = t.optString("teamCity")
-                val abbr = t.optString("teamTricode")
-                val full = listOf(city, nick).filter { it.isNotEmpty() }.joinToString(" ")
-                if (full.isEmpty()) return null
-                val scoreInt = t.flexInt("score")
-                val score = if (state == GameState.UPCOMING && (scoreInt ?: 0) == 0) "" else (scoreInt?.toString() ?: "")
-                return Team(full, nick.ifEmpty { full }, nick.ifEmpty { full }, city, abbr, score, null)
-            }
-            val away = side(awayRaw) ?: continue
-            val home = side(homeRaw) ?: continue
-            val b = g.optJSONObject("broadcasters")
-            val names = mutableListOf<String>()
-            val seen = HashSet<String>()
-            if (b != null) {
-                for (k in nbaKeys) {
-                    val arr = b.optJSONArray(k) ?: continue
-                    for (j in 0 until arr.length()) {
-                        val e = arr.optJSONObject(j) ?: continue
-                        val name = e.optString("broadcasterDisplay").ifEmpty { e.optString("broadcasterAbbreviation") }
-                        if (name.isNotEmpty() && seen.add(name.lowercase())) names += name
-                    }
-                }
-            }
-            out += Game("nba-$id", league, start, state, status, away, home, names)
-        }
-        return out
     }
 
     private fun nhlFallback(league: League, day: String): List<Game> {

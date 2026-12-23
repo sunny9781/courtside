@@ -417,7 +417,7 @@ struct TVGamesPane: View {
             TVScoreCard(game: game, streamCount: main.count, has4K: main.contains(where: \.is4K), isLaterDay: model.homeDay > 0)
                 .equatable()
         }
-        .buttonStyle(TVCardButtonStyle(live: game.state == .live))
+        .buttonStyle(TVCardButtonStyle(live: game.state == .live && nav.homeSelection != .liveNow))
         .focused($focusedGame, equals: game.id)
         // Hold select (2.30): this game's best stream beside the one playing.
         .contextMenu {
@@ -516,7 +516,7 @@ struct TVGamesPane: View {
         Button { open(redZone) } label: {
             TVRedZoneBar(game: redZone, streams: model.mainStreams(redZone.id).count)
         }
-        .buttonStyle(TVCardButtonStyle(vertical: 12, live: true, zoom: 1))
+        .buttonStyle(TVCardButtonStyle(vertical: 12, live: nav.homeSelection != .liveNow, zoom: 1))
         .focused($focusedGame, equals: redZone.id)
         .padding(.horizontal, 12)
         .padding(.bottom, 8)
@@ -949,7 +949,8 @@ struct TVRedZoneBar: View {
 }
 
 /// A score card. 3.165 (Sunny): selected, it's a lighter purple (not white), slightly bigger, with a thicker outline and a
-/// glow, so every colour on it still shows. A live game's outline is orange, selected or not; otherwise it's white
+/// glow, so every colour on it still shows. A live game's outline is orange, selected or not
+/// (3.166, Sunny: not on Live Now, where every game is live); otherwise it's white
 /// and only there when selected.
 struct TVCardButtonStyle: ButtonStyle {
     var vertical: CGFloat = 16

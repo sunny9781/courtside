@@ -3,6 +3,11 @@
 Look things up here by searching for the feature you touch (it is long; don't read it all). Keep sections current.
 Workflow since 2026-12-19: checks run on every branch push; merge with `scripts/merge-main.sh` (see docs/DECISIONS.md).
 
+## 3.166 No orange outlines on Live Now, NBA score source removed (all apps, Sunny 2026-12-23)
+- Live Now cards and its RedZone bar have no orange outline (`outlined` / `live:`); selected on a TV they get the white one.
+- `BroadcastSources.fallbackGames` is NHL and MLB only; NBA behaves like the NFL when ESPN's two addresses fail (saved schedule on the device).
+  Score sources has no NBA row. The NBA's season schedule (same site) is still read for who broadcasts a game (`nbaBroadcasts`), not for scores.
+
 ## 3.165 League chips on busy sport pages, live outline, Future days switch (all apps, Sunny 2026-12-23)
 - TVs only: `needsLeagueChips` (Android `Screens.kt`, Apple TV `TVHomeView.swift`) = 2+ leagues with games AND the games don't fit one screen. It is
   worked out from fixed card and heading heights, not measured, so update those numbers if a card's height changes. Chips = leagues with
