@@ -1416,7 +1416,8 @@ private fun GamesPane(model: AppModel, targets: FocusTargets, onOpen: (String) -
     val firstKey = rememberUpdatedState(first)
     val paneScope = rememberCoroutineScope()
     // Right on the last card of a row goes nowhere (no jumping to another tab).
-    val toEpg = Modifier
+    // 3.165: said outright, since the selected card is slightly bigger and the search then found the heading above it.
+    val rowEnd = Modifier.focusProperties { right = FocusRequester.Cancel }
     // Hold select on a score card (2.30): Watch alongside (multiview), while a stream plays.
     var prompt by remember { mutableStateOf<HoldPrompt?>(null) }
     prompt?.let { p -> HoldMenu(p) { prompt = null } }
@@ -1462,6 +1463,12 @@ private fun GamesPane(model: AppModel, targets: FocusTargets, onOpen: (String) -
             if (shown == null || shown.offset < state.layoutInfo.viewportStartOffset) state.animateScrollToItem(maxOf(0, target))
         }
     }
+    // Another league or sport starts at its top: the list otherwise stays at the league you came from (All opened
+    // halfway down). Not when the page opens, so coming back from a game keeps your place.
+    val shownFor = remember { arrayOf(selection) }
+    LaunchedEffect(selection) {
+        if (shownFor[0] != selection) { shownFor[0] = selection; model.homeList.scrollToItem(0) }
+    }
     // Up from the first game reaches the chip that's on, whichever card of the row you're on.
     val upToChips = if (chips) Modifier.onPreviewKeyEvent { e ->
         e.type == KeyEventType.KeyDown && e.key.nativeKeyCode == KeyEvent.KEYCODE_DPAD_UP && targets.focus("chip:${chosen ?: "all"}")
@@ -1477,7 +1484,7 @@ private fun GamesPane(model: AppModel, targets: FocusTargets, onOpen: (String) -
                     val main = model.mainStreams(game.id)
                     GameCard(game, main.size, main.any { it.is4K }, later = model.homeDay > 0,
                         modifier = Modifier.weight(1f).tracked(targets, "game:${game.id}")
-                            .then(if (i == row.size - 1) toEpg else Modifier)
+                            .then(if (i == row.size - 1) rowEnd else Modifier)
                             // 3.144 (Sunny): Up from any card of a league's first row reaches its heading (the heading is
                             // centred, so the nearest-item search only found it from the middle card).
                             .then(if (firstRow && first && chips) upToChips else if (firstRow && headed && selection == HomeSelection.LiveNow) Modifier.onPreviewKeyEvent { e ->

@@ -258,7 +258,10 @@ key DPAD_CENTER 2; shot 24-busy-chip-hidden; some busy-chip-hides-league hiddenL
 check "busy-focus-after-hiding" "game:.*" "$(focus)"
 free -S -W --es shot settings --es section SPORTS --ez busy true; sleep 9; key DPAD_RIGHT 1.5; key DPAD_RIGHT 1.5; key DPAD_CENTER 1.5; shot 25-future-days-off
 if prefs | grep -q 'name="futureDays" value="false"'; then echo "PASS future-days-off" | tee -a "$OUT/result.txt"; else echo "FAIL future-days-off: not saved" | tee -a "$OUT/result.txt"; FAILS=$((FAILS+1)); fi
-free -S -W --es shot home; sleep 14; for i in 1 2 3; do key DPAD_LEFT 1; done; key DPAD_RIGHT 1; key DPAD_LEFT 1; key DPAD_DOWN 1.5; key DPAD_RIGHT 1.5; shot 25-no-day-tabs
+free -S -W --es shot home
+# The emulator can take 20 seconds to bring the app up again here; keys sent before that go to the launcher.
+for i in $(seq 40); do adb shell dumpsys window | grep mCurrentFocus | grep -q "$APP" && break; sleep 1; done
+sleep 8; for i in 1 2 3; do key DPAD_LEFT 1; done; key DPAD_RIGHT 1; key DPAD_LEFT 1; key DPAD_DOWN 1.5; key DPAD_RIGHT 1.5; shot 25-no-day-tabs
 free --es shot home --ez busy false; sleep 2
 
 # Frames from the reopen videos, to look for a flash of the side menu or "Loading channels".
