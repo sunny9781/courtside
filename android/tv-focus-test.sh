@@ -221,9 +221,12 @@ hold_sport --ez free false; shot 19-premium-sport-hold; key DPAD_DOWN 0.8; key D
 free -S -W --es shot settings --es section SPORTS --ez free true; sleep 9; key DPAD_RIGHT 1.5; key DPAD_RIGHT 1.5; for i in 1 2 3; do key DPAD_DOWN 0.8; done; shot 19-free-sports-settings-hidden
 key DPAD_CENTER 2; none free-sport-show-again hiddenSports; key BACK 1
 free -S -W --es shot settings --es section SPORTS; sleep 9; key DPAD_RIGHT 1.5; key DPAD_RIGHT 1.5; shot 20-sports-settings-top
-for i in 1 2; do key DPAD_DOWN 0.8; done; key DPAD_CENTER 1.5; shot 20-sports-settings-one-off; some sport-off hiddenSports
+# 3.164: the long lists start folded; the heading opens and closes them.
+for i in 1 2; do key DPAD_DOWN 0.8; done; shot 20-sports-settings-folded; key DPAD_CENTER 1.5; shot 20-sports-settings-unfolded; none sport-heading-only-folds hiddenSports
+key DPAD_DOWN 0.8; key DPAD_CENTER 1.5; shot 20-sports-settings-one-off; some sport-off hiddenSports
 key DPAD_CENTER 1.5; shot 20-sports-settings-on-again; none sport-on-again hiddenSports
-for i in $(seq 1 14); do key DPAD_DOWN 0.6; done; key DPAD_CENTER 1.5; shot 20-sports-settings-leagues
+key DPAD_UP 0.8; key DPAD_CENTER 1.5; shot 20-sports-settings-folded-again
+key DPAD_DOWN 0.8; key DPAD_CENTER 1.5; key DPAD_DOWN 0.8; key DPAD_CENTER 1.5; shot 20-sports-settings-leagues
 free -S -W --es shot settings --es section PREMIUM --ez owned true; sleep 9; key DPAD_RIGHT 1.5; key DPAD_RIGHT 1.5; key DPAD_CENTER 2; shot 21-premium-owned-panel; key BACK 1
 free -S -W --es shot settings --es section PREMIUM --ez free true --es missing "\"Lifetime isn't available right now: Google Play doesn't offer it to this account or country (code 4).\""; sleep 9
 key DPAD_RIGHT 1.5; key DPAD_RIGHT 1.5; key DPAD_CENTER 2; shot 22-plan-missing; for i in 1 2; do key DPAD_DOWN 0.6; done; shot 22-plan-missing-lifetime; key BACK 1

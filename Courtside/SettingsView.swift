@@ -23,6 +23,8 @@ struct SettingsView: View {
     /// (`-settingsTab "Sports"` at launch opens that one, for screenshots.)
     @State private var section = SettingsSection(rawValue: UserDefaults.standard.string(forKey: "settingsTab") ?? "") ?? .sports
     @State private var openSport: Sport?
+    /// Long lists you unfolded (3.164, Sunny), by heading.
+    @State private var unfolded: Set<String> = []
     /// 3.161: Clutch Alert's own list of leagues, folded away until asked for.
     @State private var choosingClutch = false
     @State private var editingAccount = false
@@ -188,7 +190,7 @@ struct SettingsView: View {
                 }
             }
             if !model.lockedList.isEmpty {
-                panel("Locked with PIN") {
+                panel("Locked with PIN", folded: SettingsFold.label(model.lockedList.count, "locked")) {
                     ForEach(model.lockedList, id: \.key) { item in
                         hiddenRow(item.name, icon: "lock", button: "Unlock") { model.unlockFromList(item.key, item.name) }
                     }
@@ -196,7 +198,7 @@ struct SettingsView: View {
             }
 
             // Categories and channels hidden in the EPG.
-            panel("Categories and channels") {
+            panel("Categories and channels", folded: SettingsFold.label(model.hiddenCategoryNames.count + model.hiddenChannelNames.count, "hidden")) {
                 let cats = model.hiddenCategoryNames
                 let chans = model.hiddenChannelNames
                 if cats.isEmpty && chans.isEmpty {
@@ -212,7 +214,7 @@ struct SettingsView: View {
                 }
             }
             if !vod.hidden.isEmpty {
-                panel("Movie and TV show categories") {
+                panel("Movie and TV show categories", folded: SettingsFold.label(vod.hidden.count, "hidden")) {
                     ForEach(vod.hidden.sorted { NaturalOrder.less($0.value.lowercased(), $1.value.lowercased()) }, id: \.key) { item in
                         hiddenRow(item.value, icon: item.key.hasPrefix("SERIES:") ? "tv" : "film") { vod.unhide(item.key) }
                     }
@@ -284,7 +286,7 @@ struct SettingsView: View {
             }
 
             // 3.162 (Sunny): above Clutch Alert.
-            panel("Sports and leagues") {
+            panel("Sports and leagues", folded: "\(Sport.allCases.count - Sport.hidden(hiddenSports).count) of \(Sport.allCases.count) on") {
                 Text("Order of the sports on the Sports tab (you can also drag them there). Switch a sport or league off to hide it. Click a sport to see its leagues.")
                     .font(.system(size: 12))
                     .foregroundStyle(Theme.muted)
@@ -565,12 +567,29 @@ struct SettingsView: View {
         .overlay(RoundedRectangle(cornerRadius: 16).stroke(on ? Theme.accent.opacity(0.55) : Theme.border, lineWidth: 1))
     }
 
-    private func panel<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
+    /// `folded`: a short count beside the heading of a long list, which then starts folded (3.164).
+    private func panel<Content: View>(_ title: String, folded: String? = nil, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text(title)
-                .font(Theme.display(18))
-                .foregroundStyle(Theme.text)
-            content()
+            if let folded {
+                let open = unfolded.contains(title)
+                Button { unfolded.formSymmetricDifference([title]) } label: {
+                    HStack(spacing: 10) {
+                        Text(title).font(Theme.display(18)).foregroundStyle(Theme.text)
+                        Spacer()
+                        Text(folded).font(.system(size: 13, weight: .bold)).foregroundStyle(Theme.accent)
+                        Image(systemName: open ? "chevron.down" : "chevron.right")
+                            .font(.system(size: 12, weight: .bold)).foregroundStyle(Theme.muted).frame(width: 14)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint(open ? "Closes the list" : "Opens the list")
+            } else {
+                Text(title)
+                    .font(Theme.display(18))
+                    .foregroundStyle(Theme.text)
+            }
+            if folded == nil || unfolded.contains(title) { content() }
         }
         .padding(24)
         .frame(maxWidth: .infinity, alignment: .leading)

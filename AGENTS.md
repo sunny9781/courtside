@@ -9,7 +9,7 @@ rules) and `docs/CHANGELOG.md` (history) when needed. `CLAUDE.md` holds the shor
 Courtside is a **sports-first IPTV player** for Xtream Codes providers (also M3U playlists and Stalker/MAC portals).
 Instead of a raw channel list, it pulls live scores and schedules (ESPN's public scoreboard, plus broadcaster
 schedules) and shows **one card per game** (e.g. "Raptors vs Celtics"). Opening a game lists every stream in the
-user's provider that is likely showing it, matched from channel names and the TV guide (XMLTV), sorted by quality.
+user's provider that is likely showing it, matched from channel names and the TV guide (XMLTV), in a steady order (3.164).
 
 Main features: Sports (Home) tab with score cards per sport/league; game screen with matched streams; Live TV tab
 (timeline EPG with sport colours, folders by country/language, favourites, hide); Movies and TV Shows (VOD) tabs;

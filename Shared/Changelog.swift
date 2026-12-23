@@ -81,6 +81,8 @@ enum Changelog {
             Change(text: "Settings › Hidden is now called Hide & Lock: hidden channels and categories, and the parental PIN.", apps: [.mac, .tv, .ios, .android]),
             Change(text: "Stats for nerds is one switch in Settings › Playback, for both the player and game screens.", apps: [.mac, .tv, .ios, .android]),
             Change(text: "Settings › Sports now explains which games Clutch Alert watches: the leagues you choose there.", apps: [.mac, .tv, .ios, .android]),
+            Change(text: "On a game screen, feeds keep their place: the surest match first, then your provider's own channel order. A better feed no longer jumps to the top; the coloured dots and stats still show how each one plays.", apps: [.mac, .tv, .ios, .android]),
+            Change(text: "Long lists in Settings, such as the sports to show and hidden channels, start folded with a short count. Pick the heading to open or close one.", apps: [.mac, .tv, .ios, .android]),
         ], titleApps: [.android]),
         Release(version: "3.163", date: "2026-12-22", time: "18:25", title: "Settings tabs in a new order", changes: [
             Change(text: "Settings tabs now go Sports, Account, Playback, Hidden, Tips, with Premium first and About last in TipoffTV for Android. Settings opens on the first one.", apps: [.mac, .tv, .ios, .android]),

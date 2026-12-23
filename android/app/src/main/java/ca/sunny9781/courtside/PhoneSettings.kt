@@ -86,12 +86,22 @@ fun PhoneSettings(model: AppModel) {
 }
 
 @Composable
-private fun Group(title: String?, footer: String? = null, content: @Composable ColumnScope.() -> Unit) {
+private fun Group(title: String?, footer: String? = null, folded: String? = null, content: @Composable ColumnScope.() -> Unit) {
+    // 3.164 (Sunny): a long list starts folded; its heading (with a short count) opens and closes it.
+    var open by remember(folded == null) { mutableStateOf(folded == null) }
     Column(Modifier.fillMaxWidth().padding(bottom = 10.dp)) {
-        if (title != null) Label(title.uppercase(), size = 12.sp, weight = FontWeight.SemiBold, color = Theme.muted,
+        if (title != null && folded == null) Label(title.uppercase(), size = 12.sp, weight = FontWeight.SemiBold, color = Theme.muted,
             modifier = Modifier.padding(start = 14.dp, bottom = 6.dp))
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Theme.card)) { content() }
-        if (footer != null) Label(footer, size = 12.sp, color = Theme.muted, maxLines = 5,
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Theme.card)) {
+            if (folded != null) Line(title.orEmpty(), folded, valueColor = Theme.accent, onClick = { open = !open }) {
+                Icon(Icons.Filled.ChevronRight, if (open) "Close" else "Open", tint = Theme.muted, modifier = Modifier.size(18.dp).rotate(if (open) 90f else 0f))
+            }
+            if (open) {
+                if (folded != null) Divider()
+                content()
+            }
+        }
+        if (footer != null && open) Label(footer, size = 12.sp, color = Theme.muted, maxLines = 5,
             modifier = Modifier.padding(start = 14.dp, end = 14.dp, top = 6.dp))
     }
 }
@@ -360,7 +370,8 @@ private fun SportsToShow(model: AppModel) {
         return
     }
     var openSport by remember { mutableStateOf<Sport?>(null) }
-    Group("Sports to show", footer = "Tap a sport for its leagues. Switch one off to hide it; the heart keeps it first on the Sports tab.") {
+    Group("Sports to show", footer = "Tap a sport for its leagues. Switch one off to hide it; the heart keeps it first on the Sports tab.",
+        folded = "${Sport.entries.count { it !in s.hiddenSportSet }} of ${Sport.entries.size} on") {
         Sport.entries.forEachIndexed { i, sport ->
             if (i > 0) Divider()
             val hidden = sport in s.hiddenSportSet
@@ -540,7 +551,7 @@ private fun HiddenSection(model: AppModel) {
         }
     }
     val locked = model.lockedList()
-    if (locked.isNotEmpty()) Group("Locked with PIN", footer = "Tap one to unlock it.") {
+    if (locked.isNotEmpty()) Group("Locked with PIN", footer = "Tap one to unlock it.", folded = foldLabel(locked.size, "locked")) {
         locked.forEachIndexed { i, (key, name) ->
             if (i > 0) Divider()
             Line(name, "Unlock", valueColor = Theme.accent, onClick = { model.unlockFromList(key, name) })
@@ -548,7 +559,7 @@ private fun HiddenSection(model: AppModel) {
     }
     val cats = model.hiddenCategoryNames()
     val chans = model.hiddenChannelNames()
-    Group("Categories and channels", footer = "Tap one to show it again.") {
+    Group("Categories and channels", footer = "Tap one to show it again.", folded = foldLabel(cats.size + chans.size, "hidden")) {
         if (cats.isEmpty() && chans.isEmpty()) Line("Nothing hidden.", color = Theme.muted)
         var first = true
         for ((id, name) in cats) {
@@ -562,7 +573,7 @@ private fun HiddenSection(model: AppModel) {
     }
     // 3.10: Movies and TV Shows categories hidden with press and hold.
     val vodCats = model.vod.hidden.entries.sortedBy { it.value.lowercase() }
-    if (vodCats.isNotEmpty()) Group("Movie and TV show categories", footer = "Tap one to show it again.") {
+    if (vodCats.isNotEmpty()) Group("Movie and TV show categories", footer = "Tap one to show it again.", folded = foldLabel(vodCats.size, "hidden")) {
         vodCats.forEachIndexed { i, (key, name) ->
             if (i > 0) Divider()
             Line(name, "Show", valueColor = Theme.accent, onClick = { model.vod.unhide(key) })

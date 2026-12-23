@@ -5,8 +5,8 @@ import Foundation
 ///   broadcasters from the league's home country (USA for the NFL and NBA, Canada then USA for the NHL, UK for
 ///   the Premier League…) · other English-language countries · unknown country. Foreign-language countries and
 ///   local stations come back separately, for groups at the bottom that fold open.
-/// Within each section the highest quality comes first (2.14: resolution, measured when it's been played, else from
-/// the name; then frame rate; 2.15: then HDR, then sound), and the matcher's order (best match first) among equals.
+/// Within each section the order is steady (3.164, Sunny): the surest matches first, then the provider's own channel
+/// order. What's measured while a stream plays (quality, frame rate, stalls) never moves a row.
 enum StreamSections {
     /// The sound label for a stream that shows a picture but has no sound (a dead audio feed, 2.17).
     static let noSound = "No sound"
@@ -107,35 +107,15 @@ enum StreamSections {
         }
     }
 
-    /// 4 = Atmos, 3 = Dolby+ (E-AC-3), 2 = 5.1 / Dolby, 1 = Stereo, 0 = not known yet.
-    static func soundRank(_ label: String?) -> Int {
-        guard let s = label?.lowercased(), !s.isEmpty else { return 0 }
-        if s == "no sound" { return -1 }
-        if s.contains("atmos") { return 4 }
-        if s.contains("dolby+") || s.contains("eac3") || s.contains("dd+") { return 3 }
-        if s.contains("dolby") || s.contains("5.1") || s.contains("7.1") { return 2 }
-        return 1
-    }
-
-    /// Highest quality first: resolution, then frame rate (59.94 counts as 60), then HDR, then sound; the given
-    /// order among streams that tie on all of those.
-    static func byQuality(_ list: [StreamMatch], measured: [Int: String], fps: [Int: Double],
-                          hdr: [Int: String] = [:], audio: [Int: String] = [:]) -> [StreamMatch] {
-        list.enumerated().sorted { a, b in
-            let ida = a.element.channel.id, idb = b.element.channel.id
-            // A dead audio feed ("No sound") goes to the bottom of its category whatever its picture (2.17).
-            let da = audio[ida] == StreamSections.noSound, db = audio[idb] == StreamSections.noSound
-            if da != db { return db }
-            let ra = qualityRank(a.element, measured: measured), rb = qualityRank(b.element, measured: measured)
-            if ra != rb { return ra > rb }
-            let fa = Int((fps[ida] ?? 0).rounded()), fb = Int((fps[idb] ?? 0).rounded())
-            if fa != fb { return fa > fb }
-            let ha = !(hdr[ida] ?? "").isEmpty, hb = !(hdr[idb] ?? "").isEmpty
-            if ha != hb { return ha }
-            let sa = soundRank(audio[ida]), sb = soundRank(audio[idb])
-            if sa != sb { return sa > sb }
-            return a.offset < b.offset
-        }.map(\.element)
+    /// The surest match first, then the provider's channel number, then the name. Nothing in it changes by playing a stream.
+    static func steady(_ list: [StreamMatch]) -> [StreamMatch] {
+        list.sorted { a, b in
+            if a.score != b.score { return a.score > b.score }
+            let na = a.channel.number ?? .max, nb = b.channel.number ?? .max
+            if na != nb { return na < nb }
+            if a.channel.name != b.channel.name { return a.channel.name < b.channel.name }
+            return a.channel.id < b.channel.id
+        }
     }
 
     /// 3.37: the game screens read their sections many times per redraw (categories, the list, focus); this keeps
@@ -143,27 +123,20 @@ enum StreamSections {
     final class Memo {
         private struct Key: Equatable {
             let all: [StreamMatch]; let league: String; let search: String
-            let measured: [Int: String]; let fps: [Int: Double]; let hdr: [Int: String]; let audio: [Int: String]
         }
         private var key: Key?
         private var value: Result = .empty
 
-        func build(_ all: [StreamMatch], league: League, search: String = "", measured: [Int: String] = [:],
-                   fps: [Int: Double] = [:], hdr: [Int: String] = [:], audio: [Int: String] = [:]) -> Result {
-            let k = Key(all: all, league: league.id, search: search, measured: measured, fps: fps, hdr: hdr, audio: audio)
+        func build(_ all: [StreamMatch], league: League, search: String = "") -> Result {
+            let k = Key(all: all, league: league.id, search: search)
             if k == key { return value }
             key = k
-            value = StreamSections.build(all, league: league, search: search, measured: measured, fps: fps, hdr: hdr, audio: audio)
+            value = StreamSections.build(all, league: league, search: search)
             return value
         }
     }
 
-    static func build(_ all: [StreamMatch], league: League, search: String = "",
-                      measured: [Int: String] = [:], fps: [Int: Double] = [:],
-                      hdr: [Int: String] = [:], audio: [Int: String] = [:]) -> Result {
-        func byQuality(_ list: [StreamMatch], measured: [Int: String], fps: [Int: Double]) -> [StreamMatch] {
-            StreamSections.byQuality(list, measured: measured, fps: fps, hdr: hdr, audio: audio)
-        }
+    static func build(_ all: [StreamMatch], league: League, search: String = "") -> Result {
         // Event sports (motorsport, golf, tennis, fights): a 4K channel the guide doesn't confirm is still listed up top
         // under 4K (4K channels carry these events, and the guide often names the race only as "F2 Feature Race").
         func shown(_ m: StreamMatch) -> Bool { !m.hidden || (league.isEvent && m.is4K) }
@@ -187,7 +160,7 @@ enum StreamSections {
             let picked = list.filter { !used.contains($0.id) && pick($0) }
             guard !picked.isEmpty else { return }
             picked.forEach { used.insert($0.id) }
-            sections.append(Section(name: name, streams: byQuality(picked, measured: measured, fps: fps)))
+            sections.append(Section(name: name, streams: steady(picked)))
         }
 
         take("4K") { $0.is4K }
@@ -201,10 +174,10 @@ enum StreamSections {
         let byCountry = Dictionary(grouping: foreignList, by: { foreignGroup($0) })
         let foreign = byCountry.keys
             .sorted { ((byCountry[$0]?.count ?? 0), $1) > ((byCountry[$1]?.count ?? 0), $0) }
-            .map { Section(name: $0, streams: byQuality(byCountry[$0] ?? [], measured: measured, fps: fps)) }
+            .map { Section(name: $0, streams: steady(byCountry[$0] ?? [])) }
 
         return Result(sections: sections, foreign: foreign,
-                      extras: byQuality(extras.filter(matchesSearch), measured: measured, fps: fps))
+                      extras: steady(extras.filter(matchesSearch)))
     }
 }
 

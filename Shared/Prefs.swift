@@ -106,3 +106,9 @@ enum Prefs {
         }
     }
 }
+
+/// Long lists in Settings start folded, with a short count beside the heading (3.164, Sunny).
+enum SettingsFold {
+    /// "12 hidden", or nil for a list short enough to stay open.
+    static func label(_ count: Int, _ word: String) -> String? { count > 5 ? "\(count) \(word)" : nil }
+}

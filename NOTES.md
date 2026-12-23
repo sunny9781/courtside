@@ -9,6 +9,11 @@ Workflow since 2026-12-19: checks run on every branch push; merge with `scripts/
 - `statsForNerds` replaces `statsOverlay` + `feedStats`. First value: on unless both old ones were off (`Settings.kt`, `Prefs.register`).
 - Settings › Hidden is titled "Hide & Lock" (enum names unchanged). The Premium tab's rows have no locks; pressing one still opens the plans.
 - Clutch Alert watches `clutchLeagues` (NBA and NFL to start), NOT favourite sports; the texts say so now.
+- Game-screen feeds have a steady order (Sunny): `StreamSections.steady` = match score, provider channel number, name. Measured quality, fps, HDR,
+  sound and "watched recently" no longer move a row; `byQuality` and `soundRank` are gone. Multiview's own pick (`multiviewCandidates` /
+  `candidates`) still goes by dots and quality, and puts a feed without sound last. Opening a game from a card still picks from `mainStreams`.
+- Foldable lists in Settings (Sunny): `SettingsPanel(folded=)` / `Group(folded=)` on Android, `settingsPanel(folded:)`, `panel(folded:)`,
+  `foldSection` on Apple. Sports and leagues always fold; locked and hidden lists fold over 5 rows (`foldLabel`, `SettingsFold`). Not saved: folded at each visit.
 
 ## 3.163 Game clock locked with live scores, Settings tab order (all apps, Sunny 2026-12-22)
 - (Undone in 3.164.) `ScoreGate.noClock` = live scores locked. `Game.withoutClock` empties a live game's `statusText` and turns a finished one's into "Final" ("FT",

@@ -29,6 +29,8 @@ struct TVSettingsView: View {
     /// 3.161: Clutch Alert's own list of leagues, and one sport's leagues, folded away until asked for.
     @State private var choosingClutch = false
     @State private var openSport: Sport?
+    /// Long lists you unfolded (3.164, Sunny), by heading.
+    @State private var unfolded: Set<String> = []
     @State private var editingAccount = false
     @State private var addingAccount = false
     /// The saved account whose Remove was clicked once (3.34): a second click removes it.
@@ -191,7 +193,7 @@ struct TVSettingsView: View {
                 }
             }
             if !model.lockedList.isEmpty {
-                settingsPanel("Locked With PIN") {
+                settingsPanel("Locked With PIN", folded: SettingsFold.label(model.lockedList.count, "locked")) {
                     ForEach(model.lockedList, id: \.key) { item in
                         action(item.name, detail: nil, value: "Unlock") { model.unlockFromList(item.key, item.name) }
                     }
@@ -209,21 +211,21 @@ struct TVSettingsView: View {
                     .padding(.horizontal, 22)
                     .padding(.bottom, 10)
                 if !cats.isEmpty {
-                    settingsPanel("Hidden Categories") {
+                    settingsPanel("Hidden Categories", folded: SettingsFold.label(cats.count, "hidden")) {
                         ForEach(cats, id: \.id) { item in
                             action(item.name, detail: nil, value: "Show") { model.setCategoryHidden(item.id, false) }
                         }
                     }
                 }
                 if !chans.isEmpty {
-                    settingsPanel("Hidden Channels") {
+                    settingsPanel("Hidden Channels", folded: SettingsFold.label(chans.count, "hidden")) {
                         ForEach(chans, id: \.id) { item in
                             action(item.name, detail: nil, value: "Show") { model.setChannelHidden(item.id, false) }
                         }
                     }
                 }
                 if !films.isEmpty {
-                    settingsPanel("Hidden Movie & TV Show Categories") {
+                    settingsPanel("Hidden Movie & TV Show Categories", folded: SettingsFold.label(films.count, "hidden")) {
                         ForEach(films, id: \.key) { item in
                             action(item.value, detail: item.key.hasPrefix("SERIES:") ? "TV Shows" : "Movies", value: "Show") { vod.unhide(item.key) }
                         }
@@ -409,7 +411,7 @@ struct TVSettingsView: View {
     private var sportsToShow: some View {
         let hidden = Sport.hidden(hiddenSports)
         let hiddenIds = League.hidden(hiddenLeagues)
-        settingsPanel("Sports to Show") {
+        settingsPanel("Sports to Show", folded: "\(Sport.allCases.count - hidden.count) of \(Sport.allCases.count) on") {
             ForEach(Sport.allCases) { sport in
                 toggle(sport.rawValue,
                        detail: sport == Sport.allCases.first ? "Off: the sport is gone from the Sports tab, and nothing is fetched or matched for it." : nil,
@@ -424,8 +426,10 @@ struct TVSettingsView: View {
                        ))
             }
         }
-        settingsPanel("Leagues to Show") {
-            ForEach(Sport.allCases.filter { !hidden.contains($0) && $0.leagues.count > 1 }) { sport in
+        let several = Sport.allCases.filter { !hidden.contains($0) && $0.leagues.count > 1 }
+        let listed = several.flatMap(\.leagues)
+        settingsPanel("Leagues to Show", folded: "\(listed.filter { !hiddenIds.contains($0.id) }.count) of \(listed.count) on") {
+            ForEach(several) { sport in
                 let count = sport.leagues.count
                 let off = sport.leagues.filter { hiddenIds.contains($0.id) }.count
                 action("\(sport.rawValue) leagues", detail: nil,
@@ -497,17 +501,25 @@ struct TVSettingsView: View {
     }
 
     /// 3.71/3.73: outline-only in transparent browse mode (normal filled panel when mini player is on); bold centered header.
-    private func settingsPanel<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
+    /// `folded`: a short count beside the heading of a long list, which then starts folded (3.164).
+    private func settingsPanel<Content: View>(_ title: String, folded: String? = nil, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            // 3.124 (Sunny): headings left-aligned with their rows (they were centred), in the caption style.
-            Text(title)
-                .font(.system(size: 23, weight: .bold))
-                .foregroundStyle(Theme.muted)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.leading, 22)
-                .padding(.top, 10)
-                .padding(.bottom, 2)
-            content()
+            if let folded {
+                Button { unfolded.formSymmetricDifference([title]) } label: {
+                    TVSettingRow(title: title, detail: nil, value: folded, open: unfolded.contains(title))
+                }
+                .buttonStyle(TVRowButtonStyle())
+            } else {
+                // 3.124 (Sunny): headings left-aligned with their rows (they were centred), in the caption style.
+                Text(title)
+                    .font(.system(size: 23, weight: .bold))
+                    .foregroundStyle(Theme.muted)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.leading, 22)
+                    .padding(.top, 10)
+                    .padding(.bottom, 2)
+            }
+            if folded == nil || unfolded.contains(title) { content() }
         }
         .padding(10)
         .background(RoundedRectangle(cornerRadius: 20).fill(Theme.backdropActive ? Color.clear : Theme.card))
@@ -627,6 +639,8 @@ struct TVSettingRow: View {
     var destructive = false
     /// 3.124: an on/off setting draws a switch instead of the word On or Off.
     var switchOn: Bool? = nil
+    /// 3.164: a foldable list's heading: whether it's open.
+    var open: Bool? = nil
 
     var body: some View {
         HStack(spacing: 20) {
@@ -646,6 +660,11 @@ struct TVSettingRow: View {
                     .foregroundStyle(focused ? Theme.bg : (value == "Off" ? Theme.muted : Theme.accent))
             }
             if let switchOn { TVSwitch(on: switchOn, focused: focused) }
+            if let open {
+                Image(systemName: open ? "chevron.down" : "chevron.right")
+                    .font(.system(size: 24, weight: .bold))
+                    .foregroundStyle(focused ? Theme.bg : Theme.muted)
+            }
         }
         .padding(.vertical, 10)
     }

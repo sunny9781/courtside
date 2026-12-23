@@ -1823,8 +1823,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     fun multiviewCandidates(gameId: String, avoid: Set<Int>): List<StreamMatch> {
         val game = game(gameId) ?: return emptyList()
         val all = streams(gameId).let { l -> if (settings.hideSD) l.filter { it.quality != "SD" } else l }
-        val listing = StreamSections.build(all, game.league, measured = measuredQuality, fps = measuredFrameRate,
-            hdr = measuredHdr, audio = measuredAudio)
+        val listing = StreamSections.build(all, game.league)
         val english = listing.sections.flatMap { it.streams }
         val foreignIds = listing.foreign.flatMap { it.streams }.map { it.channel.id }.toSet()
         val ordered = (english + listing.foreign.flatMap { it.streams }).distinctBy { it.channel.id }
@@ -1838,6 +1837,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         return ordered.withIndex()
             .filter { (_, m) -> !isUhd(m) && !m.hidden && m.channel.id !in avoid && !lock.blocks(m.channel) }
             .sortedWith(compareBy<IndexedValue<StreamMatch>> { if (it.value.channel.id == picked) 0 else 1 }
+                .thenBy { measuredAudio[it.value.channel.id] == Playback.NO_SOUND }
                 .thenBy { rel(it.value) }
                 .thenByDescending { light(StreamSections.qualityRank(it.value, measuredQuality)) }
                 .thenBy { if (it.value.channel.id in favs) 0 else 1 }
@@ -1850,8 +1850,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     fun tileStreams(gameId: String): List<StreamMatch> {
         val game = game(gameId) ?: return emptyList()
         val all = streams(gameId).let { l -> if (settings.hideSD) l.filter { it.quality != "SD" } else l }
-        val listing = StreamSections.build(all, game.league, measured = measuredQuality, fps = measuredFrameRate,
-            hdr = measuredHdr, audio = measuredAudio)
+        val listing = StreamSections.build(all, game.league)
         return (listing.sections.flatMap { it.streams } + listing.foreign.flatMap { it.streams } + listing.extras)
             .distinctBy { it.channel.id }.filter { !isUhd(it) }
     }

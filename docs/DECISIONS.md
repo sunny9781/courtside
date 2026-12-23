@@ -177,8 +177,10 @@ Details and code pointers are in `NOTES.md`.
   before tip-off, the game's own programmes in the sport colour and other shows dulled ("not this game"), quality
   tags under each channel name. Reason: one look across Live TV and games, and the guide shows which feeds really
   carry the game.
-- **First non-4K stream autoplays.** Streams sorted by measured quality, then fps, HDR, sound (Atmos > Dolby+ >
-  5.1 > stereo), then matcher order (2.14/2.15). "No sound" streams go last.
+- **First non-4K stream autoplays.** (2.14/2.15)
+- **Feeds on a game screen keep their place** (3.164, Sunny; replaces sorting by measured quality): within a section, the surest
+  match first, then the provider's own channel order. Nothing measured while playing moves a row; dots and stats still show.
+- **Long lists in Settings fold** (3.164, Sunny): they start folded with a short count by the heading; short panels stay open.
 - **Wrong-sport & wrong-game feeds are dropped:** a channel whose guide shows another sport at the game's time
   (NFL on an NBA game) or whose name/guide is already claimed by another overlapping game isn't listed via
   broadcaster/4K matching (3.45/3.46, strengthened 3.94). Reason: Sky Sports / 4K feeds showing NFL appeared on NBA

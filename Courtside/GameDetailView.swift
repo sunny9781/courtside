@@ -29,9 +29,7 @@ struct GameDetailView: View {
     /// StreamSections), filtered by the search field.
     @State private var memo = StreamSections.Memo()
     private var listing: StreamSections.Result {
-        memo.build(allStreams, league: game.league, search: search,
-                             measured: model.measuredQuality, fps: model.measuredFrameRate,
-                             hdr: model.measuredHDR, audio: model.measuredAudio)
+        memo.build(allStreams, league: game.league, search: search)
     }
 
     /// The main sections (what autoplay picks from).

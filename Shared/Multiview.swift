@@ -564,8 +564,7 @@ final class Multiview: ObservableObject {
     func streams(_ game: Game, model: AppModel) -> [StreamMatch] {
         let hideSD = UserDefaults.standard.bool(forKey: Prefs.hideSD)
         let all = (model.matches[game.id] ?? []).filter { !hideSD || $0.quality != "SD" }
-        let listing = StreamSections.build(all, league: game.league, measured: model.measuredQuality,
-                                           fps: model.measuredFrameRate, hdr: model.measuredHDR, audio: model.measuredAudio)
+        let listing = StreamSections.build(all, league: game.league)
         let ordered = listing.sections.flatMap(\.streams) + listing.foreign.flatMap(\.streams) + listing.extras
         return ordered.filter { !$0.looksUHD(model.measuredQuality) }
     }
@@ -590,6 +589,8 @@ final class Multiview: ObservableObject {
         }
         var list = kept.sorted { a, b in
             let x = a.element, y = b.element
+            let mx = model.measuredAudio[x.channel.id] == StreamSections.noSound, my = model.measuredAudio[y.channel.id] == StreamSections.noSound
+            if mx != my { return my }
             let rx = reliability(x), ry = reliability(y)
             if rx != ry { return rx < ry }
             let qx = StreamSections.qualityRank(x, measured: measured), qy = StreamSections.qualityRank(y, measured: measured)

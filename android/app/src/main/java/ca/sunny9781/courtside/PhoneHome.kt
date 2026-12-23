@@ -573,10 +573,7 @@ fun PhoneGame(model: AppModel, gameId: String) {
     var showLocal by remember(gameId) { mutableStateOf(false) }
     var folded by remember(gameId) { mutableStateOf(setOf<String>()) }
     val all = model.streams(gameId).let { list -> if (s.hideSD) list.filter { it.quality != "SD" } else list }
-    val listing = remember(all, game.league, search) {
-        StreamSections.build(all, game.league, search, model.measuredQuality, model.measuredFrameRate,
-            model.measuredHdr, model.measuredAudio)
-    }
+    val listing = remember(all, game.league, search) { StreamSections.build(all, game.league, search) }
     val sections = listing.sections
     val lineup = (sections.flatMap { it.streams } + (if (s.showForeign) listing.foreign.flatMap { it.streams } else emptyList()) +
         (if (showLocal) listing.extras else emptyList())).map { it.channel }

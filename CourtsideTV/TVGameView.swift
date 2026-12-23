@@ -30,9 +30,7 @@ struct TVGameView: View {
 
     private var listing: StreamSections.Result {
         guard let game else { return .empty }
-        return memo.build(allStreams, league: game.league,
-                                   measured: model.measuredQuality, fps: model.measuredFrameRate,
-                                   hdr: model.measuredHDR, audio: model.measuredAudio)
+        return memo.build(allStreams, league: game.league)
     }
 
     private var main: [StreamMatch] { listing.sections.flatMap(\.streams) }

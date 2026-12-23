@@ -68,6 +68,14 @@ if [ "$DEVICE" = phone ]; then   # Clutch Alert is below the scores and the spor
     more "$who-SPORTS" settings 9 $how --es section SPORTS
     for i in 1 2; do adb shell input swipe 540 1700 540 500 300; sleep 1; done
     adb exec-out screencap -p > "$OUT/check/$who-SPORTS-down.png"
+    # 3.164: the folded "Sports to show" list, opened by tapping its heading.
+    if [ $who = premium ]; then
+      more premium-SPORTS-folded settings 9 $how --es section SPORTS
+      at=$(adb exec-out uiautomator dump /dev/tty 2>/dev/null | grep -o 'text="Sports to show"[^>]*bounds="[^"]*"' | grep -o '[0-9]*' | tail -4 | tr '\n' ' ')
+      set -- $at
+      [ $# = 4 ] && adb shell input tap $((($1 + $3) / 2)) $((($2 + $4) / 2)) && sleep 2
+      adb exec-out screencap -p > "$OUT/check/premium-SPORTS-unfolded.png"
+    fi
   done
 fi
 # 3.162: the pictures in Settings › Premium, a screenful at a time, then Clutch Alert under the sports on a TV.

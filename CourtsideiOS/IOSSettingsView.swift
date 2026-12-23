@@ -32,6 +32,8 @@ struct IOSSettingsView: View {
     @State private var clearedProgress = false
     /// 3.161: Clutch Alert's own list of leagues, folded away until asked for.
     @State private var choosingClutch = false
+    /// Long lists you unfolded (3.164, Sunny), by heading.
+    @State private var unfolded: Set<String> = []
     /// The section showing; the bar at the bottom switches it (like Home's sports), so nothing needs long scrolling.
     /// (`-settingsTab "Sports"` at launch opens that one, for screenshots.)
     @State private var section = SettingsSection(rawValue: UserDefaults.standard.string(forKey: "settingsTab") ?? "") ?? .sports
@@ -160,13 +162,14 @@ struct IOSSettingsView: View {
 
                 // 3.162 (Sunny): above Clutch Alert.
                 Section {
-                    ForEach(Sport.ordered(sportOrderPref)) { sport in
-                        sportRow(sport)
+                    foldHeading("Sports to show", "\(Sport.allCases.count - Sport.hidden(hiddenSports).count) of \(Sport.allCases.count) on")
+                    if unfolded.contains("Sports to show") {
+                        ForEach(Sport.ordered(sportOrderPref)) { sport in
+                            sportRow(sport)
+                        }
                     }
-                } header: {
-                    Text("Sports to show")
                 } footer: {
-                    Text("Tap a sport for its leagues. Switch one off to hide it; the heart keeps it first on the Sports tab.")
+                    if unfolded.contains("Sports to show") { Text("Tap a sport for its leagues. Switch one off to hide it; the heart keeps it first on the Sports tab.") }
                 }
 
                 let selected = Clutch.selectedLeagues(from: clutchLeaguesRaw)
@@ -224,7 +227,7 @@ struct IOSSettingsView: View {
                     Text("Channels and categories you lock ask for a PIN to open. Press and hold one in Live TV, Movies or TV Shows and choose Lock with PIN. Any with 18+ in the name start out locked. The PIN is 0000 until you change it.")
                 }
                 if !model.lockedList.isEmpty {
-                    Section("Locked with PIN") {
+                    foldSection("Locked with PIN", SettingsFold.label(model.lockedList.count, "locked")) {
                         ForEach(model.lockedList, id: \.key) { item in
                             Button { model.unlockFromList(item.key, item.name) } label: {
                                 LabeledContent(item.name) { Text("Unlock").foregroundStyle(.tint) }
@@ -234,9 +237,9 @@ struct IOSSettingsView: View {
                 }
 
                 // Categories and channels hidden in the EPG.
-                Section {
-                    let cats = model.hiddenCategoryNames
-                    let chans = model.hiddenChannelNames
+                let cats = model.hiddenCategoryNames
+                let chans = model.hiddenChannelNames
+                foldSection("Categories and channels", SettingsFold.label(cats.count + chans.count, "hidden"), footer: "Tap one to show it again.") {
                     if cats.isEmpty && chans.isEmpty {
                         Text("Nothing hidden.").foregroundStyle(.secondary)
                     }
@@ -250,13 +253,9 @@ struct IOSSettingsView: View {
                             LabeledContent(item.name) { Text("Show").foregroundStyle(.tint) }
                         }
                     }
-                } header: {
-                    Text("Categories and channels")
-                } footer: {
-                    Text("Tap one to show it again.")
                 }
                 if !vod.hidden.isEmpty {
-                    Section("Movie and TV show categories") {
+                    foldSection("Movie and TV show categories", SettingsFold.label(vod.hidden.count, "hidden")) {
                         ForEach(vod.hidden.sorted { NaturalOrder.less($0.value.lowercased(), $1.value.lowercased()) }, id: \.key) { item in
                             Button { vod.unhide(item.key) } label: {
                                 LabeledContent(item.value) { Text("Show").foregroundStyle(.tint) }
@@ -395,6 +394,36 @@ struct IOSSettingsView: View {
         .padding(.vertical, 8)
         .background(.ultraThinMaterial)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { barWidth = $0 }
+    }
+
+    /// A long list's heading (3.164, Sunny): its name and a short count; tapping folds or unfolds the rows under it.
+    private func foldHeading(_ title: String, _ count: String) -> some View {
+        let open = unfolded.contains(title)
+        return Button { withAnimation { unfolded.formSymmetricDifference([title]) } } label: {
+            HStack(spacing: 10) {
+                Text(title).foregroundStyle(Theme.text)
+                Spacer()
+                Text(count).foregroundStyle(Theme.accent)
+                Image(systemName: "chevron.right").font(.footnote.bold()).foregroundStyle(Theme.muted)
+                    .rotationEffect(.degrees(open ? 90 : 0))
+            }
+        }
+        .accessibilityHint(open ? "Closes the list" : "Opens the list")
+    }
+
+    /// A list that folds when `folded` gives its count, else a plain section with the title above it.
+    @ViewBuilder
+    private func foldSection<Content: View>(_ title: String, _ folded: String?, footer: String? = nil,
+                                            @ViewBuilder content: () -> Content) -> some View {
+        let open = folded == nil || unfolded.contains(title)
+        Section {
+            if let folded { foldHeading(title, folded) }
+            if open { content() }
+        } header: {
+            if folded == nil { Text(title) }
+        } footer: {
+            if open, let footer { Text(footer) }
+        }
     }
 
     private func sportRow(_ sport: Sport) -> some View {

@@ -20,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -238,10 +239,21 @@ private fun AccountPanel(acct: Credentials, on: Boolean, isTop: Boolean = false,
     }
 }
 
-/** 3.71/3.72: groups related settings into a clean card panel; keeps its header visible when scrolling back up. */
+/** A list in Settings longer than this folds (3.164). */
+internal const val FOLD_OVER = 5
+
+/** "12 hidden" beside a folded list's heading, or null for a list short enough to stay open. Decided when the page opens. */
+@Composable
+internal fun foldLabel(count: Int, word: String): String? = "$count $word".takeIf { remember { count > FOLD_OVER } }
+
+/**
+ * 3.71/3.72: groups related settings into a clean card panel; keeps its header visible when scrolling back up.
+ * [folded]: a short count shown beside the heading; the panel then starts folded.
+ */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun SettingsPanel(title: String, isTop: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
+private fun SettingsPanel(title: String, isTop: Boolean = false, folded: String? = null, content: @Composable ColumnScope.() -> Unit) {
+    var open by remember(folded == null) { mutableStateOf(folded == null) }
     val shape = RoundedCornerShape(12.dp)
     val bringer = remember { BringIntoViewRequester() }
     val scrollToTop = LocalScrollToTop.current
@@ -255,12 +267,16 @@ private fun SettingsPanel(title: String, isTop: Boolean = false, content: @Compo
     Column(Modifier.fillMaxWidth().padding(bottom = 8.dp).clip(shape).background(fill)
         .border(1.dp, stroke, shape).padding(6.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        // 3.164 (Sunny): a long list starts folded; its heading is a button with a short count that opens and closes it.
+        if (folded != null) Box(Modifier.bringIntoViewRequester(bringer)) {
+            CompositionLocalProvider(LocalPanelHeader provides header) { Action(title, null, value = folded, open = open) { open = !open } }
+        }
         // 3.124 (Sunny): the heading lines up with its rows (it was centred), in the caption style.
-        Box(Modifier.fillMaxWidth().bringIntoViewRequester(bringer).padding(start = 10.dp, top = 6.dp, bottom = 2.dp),
+        else Box(Modifier.fillMaxWidth().bringIntoViewRequester(bringer).padding(start = 10.dp, top = 6.dp, bottom = 2.dp),
             contentAlignment = Alignment.CenterStart) {
             Label(title, size = 12.sp, weight = FontWeight.Bold, color = Theme.muted)
         }
-        CompositionLocalProvider(LocalPanelHeader provides header) { content() }
+        if (open) CompositionLocalProvider(LocalPanelHeader provides header) { content() }
     }
 }
 
@@ -332,14 +348,16 @@ private fun SportsToShow(model: AppModel) {
         }
         return
     }
-    SettingsPanel("Sports to Show") {
+    SettingsPanel("Sports to Show", folded = "${Sport.entries.count { it !in s.hiddenSportSet }} of ${Sport.entries.size} on") {
         Sport.entries.forEachIndexed { i, sport ->
             Toggle(sport.title, if (i == 0) "Off: the sport is gone from the Sports tab, and nothing is fetched or matched for it. To favourite one, hold the select button on it on the Sports tab." else null,
                 sport !in s.hiddenSportSet) { model.setSportHidden(sport, !it) }
         }
     }
-    SettingsPanel("Leagues to Show") {
-        for (sport in Sport.entries.filter { it !in s.hiddenSportSet && it.leagues.size > 1 }) {
+    val several = Sport.entries.filter { it !in s.hiddenSportSet && it.leagues.size > 1 }
+    val listed = several.flatMap { it.leagues }
+    SettingsPanel("Leagues to Show", folded = "${listed.count { it.id !in s.hiddenLeagueSet }} of ${listed.size} on") {
+        for (sport in several) {
             val off = sport.leagues.count { it.id in s.hiddenLeagueSet }
             Action("${sport.title} leagues", null, value = if (open == sport) "Close" else if (off == 0) "All ${sport.leagues.size}" else "${sport.leagues.size - off} of ${sport.leagues.size}") {
                 open = if (open == sport) null else sport
@@ -541,7 +559,7 @@ private fun Hidden(model: AppModel) {
     }
     // 3.157: what the PIN locks.
     val locked = model.lockedList()
-    if (locked.isNotEmpty()) SettingsPanel("Locked With PIN") {
+    if (locked.isNotEmpty()) SettingsPanel("Locked With PIN", folded = foldLabel(locked.size, "locked")) {
         for ((key, name) in locked) Action(name, null, value = "Unlock") { model.unlockFromList(key, name) }
     }
     if (cats.isEmpty() && chans.isEmpty() && vodCats.isEmpty()) {
@@ -551,18 +569,18 @@ private fun Hidden(model: AppModel) {
     }
     Label("Click one to show it again.", size = 11.sp, maxLines = 3, color = Theme.muted, modifier = Modifier.padding(horizontal = 10.dp))
     if (cats.isNotEmpty()) {
-        SettingsPanel("Hidden Categories") {
+        SettingsPanel("Hidden Categories", folded = foldLabel(cats.size, "hidden")) {
             for ((id, name) in cats) Action(name, null, value = "Show") { model.setCategoryHidden(id, false) }
         }
     }
     if (chans.isNotEmpty()) {
-        SettingsPanel("Hidden Channels") {
+        SettingsPanel("Hidden Channels", folded = foldLabel(chans.size, "hidden")) {
             for ((id, name) in chans) Action(name, null, value = "Show") { model.setChannelHidden(id, false) }
         }
     }
     // 3.10/3.73: Movies and TV Shows categories hidden with the hold menu, in their own panel.
     if (vodCats.isNotEmpty()) {
-        SettingsPanel("Hidden Movie & TV Show Categories") {
+        SettingsPanel("Hidden Movie & TV Show Categories", folded = foldLabel(vodCats.size, "hidden")) {
             for ((key, name) in vodCats) Action(name, if (key.startsWith("SERIES:")) "TV Shows" else "Movies", value = "Show") { model.vod.unhide(key) }
         }
     }
@@ -597,7 +615,7 @@ internal fun TvSwitch(on: Boolean, focused: Boolean) {
 @Composable
 private fun Action(title: String, detail: String?, value: String? = null, destructive: Boolean = false,
                    modifier: Modifier = Modifier, onLongClick: (() -> Unit)? = null, lock: Premium.Feature? = null,
-                   switchOn: Boolean? = null, picture: (@Composable () -> Unit)? = null, perform: () -> Unit) {
+                   switchOn: Boolean? = null, open: Boolean? = null, picture: (@Composable () -> Unit)? = null, perform: () -> Unit) {
     // 3.110: a Premium feature that's locked shows its reason and a lock; pressing it opens the Premium panel.
     val locked = lock != null && Premium.locked(lock)
     val shownDetail = if (locked) "Available with Premium. ${lock!!.why}" else detail
@@ -630,6 +648,8 @@ private fun Action(title: String, detail: String?, value: String? = null, destru
             if (shownValue != null) Label(shownValue, size = 13.sp, weight = FontWeight.Bold,
                 color = if (focused) Theme.bg else if (shownValue == "Off") Theme.muted else Theme.accent)
             else if (switchOn != null) TvSwitch(switchOn, focused)
+            if (open != null) Icon(Icons.Filled.ChevronRight, if (open) "Close" else "Open", tint = if (focused) Theme.bg else Theme.muted,
+                modifier = Modifier.size(18.dp).rotate(if (open) 90f else 0f))
         }
     }
 }
