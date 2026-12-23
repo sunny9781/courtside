@@ -26,7 +26,7 @@ enum DemoData {
                             matches: [String: [StreamMatch]], guide: [String: [Programme]]) {
         let now = Date()
         let h: TimeInterval = 3600
-        let games: [Game] = [
+        var games: [Game] = [
             Game(id: "g1", league: league("nba"), start: now.addingTimeInterval(-1.2 * h), state: .live, statusText: "Q3 4:12",
                  away: team("Toronto Raptors", "Raptors", "TOR", "nba", "78", "9-4"),
                  home: team("Boston Celtics", "Celtics", "BOS", "nba", "81", "10-3"), broadcasters: ["TSN", "NBC Sports Boston"]),
@@ -52,6 +52,18 @@ enum DemoData {
                  away: team("Buffalo Bills", "Bills", "BUF", "nfl", "0", "8-2"),
                  home: team("Kansas City Chiefs", "Chiefs", "KC", "nfl", "0", "9-1"), broadcasters: ["CBS"]),
         ]
+        // `-screen busy`: a Saturday's worth of college basketball, more than fits on one screen (league chips, 3.165).
+        if screen == "busy" {
+            for (id, count) in [("ncaam", 40), ("ncaaw", 12)] {
+                for i in 1...count {
+                    let state: Game.State = i <= 6 ? .live : (i <= 30 ? .upcoming : .finished)
+                    games.append(Game(id: "busy-\(id)-\(i)", league: league(id), start: now.addingTimeInterval((Double(i) - 8) * h / 4),
+                                      state: state, statusText: state == .live ? "2nd 8:51" : state == .upcoming ? "8:00 PM" : "Final",
+                                      away: team("Away College \(i)", "Visitors \(i)", "A\(i)", "ncaa", "\(50 + i)"),
+                                      home: team("Home State \(i)", "Hosts \(i)", "H\(i)", "ncaa", "\(74 - i)"), broadcasters: []))
+                }
+            }
+        }
         var logos: [String: URL] = [:]
         for id in ["nba", "nhl", "epl", "nfl", "wnba", "ncaam", "ncaaw"] {
             logos[id] = URL(string: "https://a.espncdn.com/i/teamlogos/leagues/500/\(id == "epl" ? "eng.1" : id).png")

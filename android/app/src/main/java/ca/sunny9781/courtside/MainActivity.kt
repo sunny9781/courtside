@@ -29,6 +29,11 @@ class MainActivity : ComponentActivity() {
             getSharedPreferences("courtside", MODE_PRIVATE).edit().putBoolean("demoMany", true).commit()
             Demo.many = true
         }
+        // `--ez busy true` (or false): a day with too many basketball games for one screen (3.165).
+        if (intent.hasExtra("busy")) {
+            Demo.busy = intent.getBooleanExtra("busy", false)
+            getSharedPreferences("courtside", MODE_PRIVATE).edit().putBoolean("demoBusy", Demo.busy).commit()
+        }
         // `--ez free true`: the demo login shows the Premium locks. `--es section HIDDEN`: that Settings tab.
         // `--es missing "…"`: what the Premium panel says when Play didn't send a plan.
         intent.getStringExtra("missing")?.let { Billing.missing = it }
@@ -88,6 +93,7 @@ class MainActivity : ComponentActivity() {
         // 3.152: before the model is made (below), so someone who owns Premium never starts locked.
         Premium.loadSaved(this)
         if (BuildConfig.DEBUG) Demo.many = getSharedPreferences("courtside", MODE_PRIVATE).getBoolean("demoMany", false)
+        if (BuildConfig.DEBUG) Demo.busy = getSharedPreferences("courtside", MODE_PRIVATE).getBoolean("demoBusy", false)
         shot(intent)
         Device.detect(this)
         // 3.125 (Sunny): closed on a Settings screen, reopened on that Settings screen (not Sports with the menu open).
@@ -379,6 +385,7 @@ class MainActivity : ComponentActivity() {
         is HomeSelection.LiveNow -> "live"
         is HomeSelection.OfSport -> "sport:${s.sport.name}"
         is HomeSelection.OfLeague -> "league:${s.leagueId}"
+        is HomeSelection.AllLeagues -> "all:${s.sport.name}"
         is HomeSelection.Finished -> "fin:${s.sport.name}"
     }
 
@@ -386,6 +393,7 @@ class MainActivity : ComponentActivity() {
         when {
             v.startsWith("sport:") -> HomeSelection.OfSport(Sport.valueOf(v.removePrefix("sport:")))
             v.startsWith("league:") -> v.removePrefix("league:").takeIf { id -> League.all.any { it.id == id } }?.let { HomeSelection.OfLeague(it) }
+            v.startsWith("all:") -> HomeSelection.AllLeagues(Sport.valueOf(v.removePrefix("all:")))
             v.startsWith("fin:") -> HomeSelection.Finished(Sport.valueOf(v.removePrefix("fin:")))
             else -> null
         }

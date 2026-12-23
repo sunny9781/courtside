@@ -46,7 +46,7 @@ final class IOSNav: ObservableObject {
 
     init() {
         switch DemoData.screen {
-        case "sport": homeSelection = .sport(.basketball)
+        case "sport", "busy": homeSelection = .sport(.basketball)
         case "game": homeSelection = .sport(.basketball); homePath = ["g1"]
         case "epg": tab = .epg
         case "settings": tab = .settings

@@ -3,6 +3,19 @@
 Look things up here by searching for the feature you touch (it is long; don't read it all). Keep sections current.
 Workflow since 2026-12-19: checks run on every branch push; merge with `scripts/merge-main.sh` (see docs/DECISIONS.md).
 
+## 3.165 League chips on busy sport pages, live outline, Future days switch (all apps, Sunny 2026-12-23)
+- TVs only: `needsLeagueChips` (Android `Screens.kt`, Apple TV `TVHomeView.swift`) = 2+ leagues with games AND the games don't fit one screen. It is
+  worked out from fixed card and heading heights, not measured, so update those numbers if a card's height changes. Chips = leagues with
+  games that day in `Sport.leagues` order, then All (`HomeSelection.AllLeagues` / `.allLeagues`). A plain sport selection opens the first league.
+- Remote: Right from the sports list lands on the first card, Up from the first row on the chip that's on, Down from a chip on its first card.
+  Apple TV does this with `defaultFocus(.userInitiated)` on the pane, the chips and the cards; `openedGame` keeps Back from a game on its card.
+- Phones, tablets and the Mac keep their always-there chips (All first).
+- `collapsedLeagues` only applies on Live Now, in every app. Sport pages ignore it and their headings aren't pressable.
+- `futureDays` (Settings › Sports › Games, on by default): off hides the day tabs and calls `showDay(0)`.
+- Score cards: live = orange outline, selected or not. TV selected = `Theme.cardFocused` fill, slightly bigger, thicker outline and glow; every
+  colour stays (no `focused ? Theme.bg`). Other TV buttons keep the white highlight. Finished winner = `Theme.finalWin`, white with Red and green scores off.
+- Checks: Android `--ez demo true --ez busy true` and `tv-focus-test.sh` step 9; Apple `-demo -screen busy`.
+
 ## 3.164 Free live scores, Hide & Lock, one Stats for nerds switch (all apps, Sunny 2026-12-23)
 - `Premium.Feature.SCORES`, `ScoreGate.noClock`, `Game.withoutClock` and the "Live scores: Premium" pill are gone: scores and clock are free. The
   reason is that the data isn't licensed. `Settings.hideScores` is a plain saved switch; people who had no Premium get scores without doing anything.

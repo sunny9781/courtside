@@ -69,6 +69,22 @@ object Demo {
     /** Debug builds only (the TV focus check): 26 more sports channels, so the list runs well past the screen. */
     @Volatile var many = false
 
+    /** Debug builds only (the league chips check, 3.165): a busy basketball day with three leagues, far more than one screen. */
+    @Volatile var busy = false
+
+    private fun crowd(now: Long): List<DemoGame> {
+        val hour = 3600_000L
+        val base = now - now % (hour / 2)
+        fun some(id: String, count: Int, live: Int, done: Int) = (1..count).map { n ->
+            val state = if (n <= done) GameState.FINISHED else if (n <= done + live) GameState.LIVE else GameState.UPCOMING
+            val start = when (state) { GameState.FINISHED -> base - 5 * hour; GameState.LIVE -> base - hour; else -> base + n * hour / 8 }
+            fun score(k: Int) = if (state == GameState.UPCOMING) "" else "${50 + (n * k) % 37}"
+            DemoGame(Game("busy-$id-$n", league(id), start, state, if (state == GameState.FINISHED) "Final" else if (state == GameState.LIVE) "2nd · ${n % 10}:15" else "",
+                team("Easton $n", "Eagles", "E$n", score(7), ""), team("Weston $n", "Wolves", "W$n", score(11), ""), emptyList()), listOf(101))
+        }
+        return some("nba", 4, 1, 0) + some("ncaam", 40, 12, 4) + some("ncaaw", 12, 3, 0)
+    }
+
     private val list: List<Ch> get() = if (!many) base else base.take(4) +
         (5..30).map { Ch(100 + it, "Tipoff Sports $it", SPORTS, listOf("Sports Desk", "Replay Hour", "Classic Game", "Late Show")) } + base.drop(4)
 
@@ -130,7 +146,7 @@ object Demo {
             DemoGame(Game("demo-5", league("epl"), base - 3 * hour, GameState.FINISHED, "FT",
                 team("Ashford", "Athletic", "ASH", "2", ""), team("Kingsbridge", "Rovers", "KBR", "1", ""),
                 emptyList()), listOf(104)),
-        )
+        ) + if (busy) crowd(now) else emptyList()
     }
 
     /** The demo's "scoreboard": invented teams, no logos. */

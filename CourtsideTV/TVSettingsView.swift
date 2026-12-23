@@ -17,6 +17,7 @@ struct TVSettingsView: View {
     @AppStorage(Prefs.hideSD) private var hideSD = true
     @AppStorage(Prefs.hideScores) private var hideScores = false
     @AppStorage(Prefs.redGreenScores) private var redGreenScores = true
+    @AppStorage(Prefs.futureDays) private var futureDays = true
     @AppStorage(Prefs.bufferMs) private var bufferMs = 2000
     @AppStorage(Prefs.hiddenSports) private var hiddenSports = ""
     @AppStorage(Prefs.hiddenLeagues) private var hiddenLeagues = ""
@@ -307,12 +308,17 @@ struct TVSettingsView: View {
             }
 
         case .sports:
+            settingsPanel("Games") {
+                // 3.165 (Sunny).
+                toggle("Future days", detail: "Tabs for the next six days above the scores on Sports, with their start times. Off: only today's games.", $futureDays)
+                    .onChange(of: futureDays) { if !futureDays { model.showDay(0) } }
+            }
             settingsPanel("Scores") {
                 // 3.118 (Sunny).
                 toggle("Live scores", detail: "On: every game shows its score, updated each minute. Off: no scores anywhere, for watching later without spoilers. They aren't kept or saved: the app drops them as soon as the game list arrives. Clutch Alert still tells you a game is close, without the score.", liveScores)
                     .onChange(of: hideScores) { model.hideScoresChanged() }
                 // 3.124 (Sunny).
-                toggle("Red and green scores", detail: "On: the leading team's score is green and the trailing team's red. Off: the leader is white and the other team grey, easier for colour-blind eyes. A finished game's winner stays gold either way.", $redGreenScores)
+                toggle("Red and green scores", detail: "On: the leading team's score is green and the trailing team's red. Off: the leader is white and the other team grey, easier for colour-blind eyes.", $redGreenScores)
             }
             sportsToShow   // 3.162 (Sunny): above Clutch Alert
             clutchSection

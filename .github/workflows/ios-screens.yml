@@ -43,7 +43,7 @@ jobs:
             xcrun simctl ui "$SIM" appearance dark || true
             xcrun simctl install "$SIM" "$APP"
             tag=$(echo "$dev" | cut -d' ' -f1 | tr 'A-Z' 'a-z')
-            for screen in home sport game epg settings; do
+            for screen in home sport busy game epg settings; do
               xcrun simctl terminate "$SIM" ca.sunny9781.courtside.ios 2>/dev/null || true
               xcrun simctl launch "$SIM" ca.sunny9781.courtside.ios -demo -screen "$screen" >/dev/null
               sleep 8

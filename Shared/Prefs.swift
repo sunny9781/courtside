@@ -45,6 +45,7 @@ enum Prefs {
     static let clutchLeagues = "clutchLeagues"   // 3.95: comma-separated League ids watched by Clutch Alert; default nba,nfl
     static let hideScores = "hideScores"         // 3.118: Settings › Sports › Live scores switched off (3.156: the switch is the opposite of this): no scores fetched-and-kept anywhere; default off
     static let redGreenScores = "redGreenScores" // 3.124: live scores green/red (default) or white/grey
+    static let futureDays = "futureDays"         // 3.165: Settings › Sports › Future days: the next six days as tabs on Sports; default on
     static let parentalPin = "parentalPin"       // 3.64: what locked channels ask for; "0000" until changed
     static let pinLock = "pinLock"               // 3.157: Settings › Hide & Lock › Parental PIN switched on; default off
     static let pinLocked = "pinLocked"           // 3.157: locked by hand, key → name (ChannelLock)
@@ -66,6 +67,7 @@ enum Prefs {
             bufferMs: 2000,
             showFinished: true,
             hideSD: true,
+            futureDays: true,
             guideHours: 6,
             guideCategory: "",
             sportOrder: "",

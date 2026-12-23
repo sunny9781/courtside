@@ -70,7 +70,7 @@ struct TVSportList: View {
         case .liveNow: return model.liveGameCount > 0 ? .liveNow : first
         case .sport(let s): return .sport(s)
         case .league(let id): return League.all.first { $0.id == id }.map { .sport($0.sport) } ?? first
-        case .finished(let s): return .sport(s)
+        case .allLeagues(let s), .finished(let s): return .sport(s)
         }
     }
 
@@ -287,9 +287,11 @@ struct TVGamesPane: View {
     @AppStorage(Prefs.multiview) private var multiviewOn = true
     /// Width available for the cards, so they stretch to fill the row (like the Mac) instead of leaving a gap.
     @State private var paneWidth: CGFloat = 1300
-    /// Finished games start open on Apple TV (Android folds them in Lite mode only).
-    @State private var showFinished = true
-    @FocusState private var focusedChip: TVNav.HomeSelection?
+    @AppStorage(Prefs.futureDays) private var futureDays = true
+    /// The score card in focus. Only set from here, never read in `body`, so moving between cards redraws nothing.
+    @FocusState private var focusedGame: String?
+    /// The card whose game screen is open: coming back lands on it again, not on the first card.
+    @State private var openedGame: String?
 
     struct PaneSection: Identifiable {
         let id: String
@@ -299,51 +301,45 @@ struct TVGamesPane: View {
         let games: [Game]
     }
 
-    private var sections: [PaneSection] {
-        _ = (hiddenSports, sportOrder)
-        switch nav.homeSelection {
-        case .liveNow:
+    /// Every league with games on this page: live ones on Live Now, all of the sport's otherwise.
+    private var listed: [PaneSection] {
+        _ = (hiddenSports, hiddenLeagues, sportOrder)
+        guard let sport = nav.homeSelection.sport else {
             // Only games that are live right now, under a heading per league (NBA, NCAA, NFL...), in your sport order.
             return orderedSports(model: model).flatMap { model.leagues(for: $0) }.compactMap { league in
                 let live = model.games(inLeague: league.id).filter { $0.state == .live }
                 return live.isEmpty ? nil
                     : PaneSection(id: league.id, title: league.name, symbol: nil, league: league, games: sortedGames(live))
             }
-        case .sport(let sport):
-            return model.leagues(for: sport).compactMap { league in
-                let games = model.games(inLeague: league.id)
-                return games.isEmpty ? nil
-                    : PaneSection(id: league.id, title: league.name, symbol: nil, league: league, games: sortedGames(games))
-            }
-        case .league(let id):
-            guard let league = League.all.first(where: { $0.id == id }) else { return [] }
-            let games = model.games(inLeague: id)
-            return [PaneSection(id: id, title: league.name, symbol: nil, league: league, games: sortedGames(games))]
-        case .finished(let sport):
-            // 2.62: no Finished entry any more; an old selection shows the whole sport.
-            return model.leagues(for: sport).compactMap { league in
-                let games = model.games(inLeague: league.id)
-                return games.isEmpty ? nil
-                    : PaneSection(id: league.id, title: league.name, symbol: nil, league: league, games: sortedGames(games))
-            }
+        }
+        // 2.62: every game under its own league, finished ones included (sortedGames).
+        return model.leagues(for: sport).compactMap { league in
+            let games = model.games(inLeague: league.id)
+            return games.isEmpty ? nil
+                : PaneSection(id: league.id, title: league.name, symbol: nil, league: league, games: sortedGames(games))
         }
     }
 
-    private var title: String {
+    /// 3.165 (Sunny): a sport whose games don't all fit on one screen gets league chips above them and shows one league
+    /// at a time. Worked out from a card row (188), a heading (50) and the day tabs (72), not measured, so the page
+    /// never draws twice and the chips don't come and go when a score changes.
+    private func needsLeagueChips(_ listed: [PaneSection]) -> Bool {
+        guard nav.homeSelection != .liveNow, listed.count > 1 else { return false }
+        let height = listed.reduce(0) { sum, section in
+            let count = perRow(section.games)
+            return sum + 50 + (section.games.count + count - 1) / count * 188
+        }
+        return CGFloat(height) > 1080 - TVLayout.margin - 20 - (futureDays ? 72 : 0)
+    }
+
+    /// The league whose chip is on: the one picked, else the most popular one with games. nil = All.
+    private func chosenLeague(_ listed: [PaneSection]) -> String? {
         switch nav.homeSelection {
-        case .liveNow: return "Live Now"
-        case .sport(let s): return s.rawValue
-        case .league(let id): return League.all.first { $0.id == id }?.sport.rawValue ?? ""
-        case .finished(let s): return s.rawValue
+        case .allLeagues: return nil
+        case .league(let id) where listed.contains(where: { $0.id == id }): return id
+        default: return listed.first?.id
         }
     }
-
-    /// 2.62: every game under its own league, finished ones always last (sortedGames: live, coming up, finished).
-    /// (No "Later today" fold since 2.2: that's an Android Lite mode option only.)
-    private var open: [PaneSection] { sections }
-
-    /// Nothing folds: finished games sit at the end of their own league.
-    private var finished: [Game] { [] }
 
     /// NFL RedZone (2.41): while any NFL game is live, a card at the top of Football / NFL that opens a game screen of
     /// its channels, grouped like any game's streams.
@@ -351,31 +347,16 @@ struct TVGamesPane: View {
         let here: Bool
         switch nav.homeSelection {
         case .liveNow: here = true
-        case .sport(let s): here = s == .football
-        case .league(let id): here = id == "nfl"
-        case .finished: here = false
+        case .league(let id): here = League.all.first { $0.id == id }?.sport == .football
+        case .sport(let s), .allLeagues(let s), .finished(let s): here = s == .football
         }
         guard model.homeDay == 0, here, model.games.contains(where: { $0.league.id == "nfl" && $0.state == .live }) else { return nil }
         return model.redZoneGame
     }
 
-    private func fold(_ title: String, open: Bool, toggle: @escaping () -> Void) -> some View {
-        Button(action: toggle) {
-            HStack(spacing: 14) {
-                Image(systemName: open ? "chevron.down" : "chevron.right")
-                    .font(.system(size: 23, weight: .semibold))
-                Text(title).font(.system(size: 25, weight: .semibold))
-                Spacer()
-            }
-            .foregroundStyle(Theme.muted)
-        }
-        .buttonStyle(TVRowButtonStyle())
-        .padding(.top, 12)
-    }
-
     var body: some View {
         // A sport with channels but no live scores (pickleball): its channels as an EPG list, not score cards.
-        if let sport = filterSport, isChannelSport(sport, model: model) {
+        if let sport = nav.homeSelection.sport, isChannelSport(sport, model: model) {
             TVSportChannels(sport: sport)
         } else {
             cards
@@ -383,22 +364,26 @@ struct TVGamesPane: View {
     }
 
     /// Score cards, as many to a row as fit (each at least `TVScoreCard.minWidth`).
-    private var columns: Int { max(1, Int((paneWidth - 16 + 20) / (TVScoreCard.minWidth + 20))) }
+    private var columns: Int { max(1, Int((paneWidth - 24 + 20) / (TVScoreCard.minWidth + 20))) }
 
     /// A grid of score cards (3.84: wider 2-card rows only for cricket/fighting or long cricket-style scores; 3 per row for everything else).
-    private func gameGrid(_ games: [Game]) -> some View {
+    private func perRow(_ games: [Game]) -> Int {
         let wide = games.contains { g in
             g.league.sport == .cricket || g.league.sport == .fighting ||
                 [g.away, g.home].contains { $0.hasLongScore }
         }
-        let count = wide ? min(columns, 2) : columns
-        return LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 20, alignment: .top), count: count),
+        return wide ? min(columns, 2) : columns
+    }
+
+    private func gameGrid(_ games: [Game]) -> some View {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 20, alignment: .top), count: perRow(games)),
                          alignment: .leading, spacing: 20) {
             ForEach(Array(games.enumerated()), id: \.element.id) { index, game in
                 cardButton(game)
             }
         }
-        .padding(.horizontal, 8)
+        // Room for the selected card, which is slightly bigger.
+        .padding(.horizontal, 12)
     }
 
     /// 3.64/3.65 (Sunny): Today, then the next six days ("Thu 10th"…). Click to switch.
@@ -427,12 +412,13 @@ struct TVGamesPane: View {
         let main = model.homeDay == 0 ? model.mainStreams(game.id) : []
         return Button {
             // A later day's game only says when it starts (its streams come on the day).
-            if model.homeDay > 0 { model.notice = model.laterNotice(game) } else { nav.lockRail(); nav.homePath.append(game.id) }
+            if model.homeDay > 0 { model.notice = model.laterNotice(game) } else { open(game) }
         } label: {
             TVScoreCard(game: game, streamCount: main.count, has4K: main.contains(where: \.is4K), isLaterDay: model.homeDay > 0)
                 .equatable()
         }
-        .buttonStyle(TVCardButtonStyle())
+        .buttonStyle(TVCardButtonStyle(live: game.state == .live))
+        .focused($focusedGame, equals: game.id)
         // Hold select (2.30): this game's best stream beside the one playing.
         .contextMenu {
             if multiviewOn && model.pinned != nil && model.homeDay == 0 && !main.isEmpty {
@@ -447,6 +433,22 @@ struct TVGamesPane: View {
         }
     }
 
+    private func open(_ game: Game) {
+        openedGame = game.id
+        nav.lockRail()
+        nav.homePath.append(game.id)
+    }
+
+    /// The first game on the page, as it is after a chip or a hidden league changed it.
+    private func focusFirstGame() {
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(80))
+            let listed = self.listed
+            let chosen = needsLeagueChips(listed) ? chosenLeague(listed) : nil
+            focusedGame = firstGame(chosen == nil ? listed : listed.filter { $0.id == chosen }, heading: chosen == nil)
+        }
+    }
+
     /// Hides a league (Settings › Sports brings it back).
     private func hide(_ league: League) {
         if nav.homeSelection == .league(league.id) { nav.homeSelection = .sport(league.sport) }
@@ -455,10 +457,13 @@ struct TVGamesPane: View {
         hiddenLeagues = League.all.filter { set.contains($0.id) }.map(\.id).joined(separator: ",")
         model.sportsChanged()
         model.notice = "\(league.name) is hidden. Settings › Sports brings it back."
+        // Its chip or card is gone: carry on from the first game left.
+        focusFirstGame()
     }
 
+    /// 3.165 (Sunny): leagues fold on Live Now only; a sport's own page always shows them.
     private func isFolded(_ section: PaneSection) -> Bool {
-        section.league != nil && League.hidden(collapsedLeagues).contains(section.id)
+        nav.homeSelection == .liveNow && section.league != nil && League.hidden(collapsedLeagues).contains(section.id)
     }
 
     /// 3.143 (Sunny): OK on a league heading folds or unfolds its score cards (remembered per league).
@@ -468,10 +473,10 @@ struct TVGamesPane: View {
         collapsedLeagues = set.sorted().joined(separator: ",")
     }
 
-    /// 3.143: the heading takes focus; OK folds the league, hold offers Hide.
+    /// 3.143: on Live Now the heading takes focus; OK folds the league, hold offers Hide. On a sport it's just a heading (3.165).
     @ViewBuilder
     private func focusableHeading(_ section: PaneSection) -> some View {
-        if let league = section.league {
+        if nav.homeSelection == .liveNow, let league = section.league {
             let folded = isFolded(section)
             Button { toggleFold(section.id) } label: { sectionHeading(section, folded: folded) }
                 .buttonStyle(TVRowButtonStyle())
@@ -506,161 +511,95 @@ struct TVGamesPane: View {
         .frame(maxWidth: .infinity)
     }
 
-    /// Leagues with only a few games side by side on one row (2.43), each with its heading above its cards, the
-    /// cards as wide as in the grid.
-    private func sharedRow(_ pack: [PaneSection]) -> some View {
-        let count = columns
-        let card = max(0, (paneWidth - 16 - 20 * CGFloat(count - 1)) / CGFloat(count))
-        return HStack(alignment: .top, spacing: 20) {
-            ForEach(pack) { section in
-                VStack(alignment: .leading, spacing: 12) {
-                    sectionHeading(section).padding(.leading, 14).padding(.top, 16)
-                    HStack(alignment: .top, spacing: 20) {
-                        ForEach(section.games) { game in cardButton(game).frame(width: card) }
-                    }
-                }
-            }
-        }
-        .padding(.horizontal, 8)
-    }
-
     /// NFL RedZone (2.42): a slim bar across the whole row.
     private func redZoneBar(_ redZone: Game) -> some View {
-        Button { nav.lockRail(); nav.homePath.append(redZone.id) } label: {
+        Button { open(redZone) } label: {
             TVRedZoneBar(game: redZone, streams: model.mainStreams(redZone.id).count)
         }
-        .buttonStyle(TVCardButtonStyle(vertical: 12))
-        .padding(.horizontal, 8)
+        .buttonStyle(TVCardButtonStyle(vertical: 12, live: true, zoom: 1))
+        .focused($focusedGame, equals: redZone.id)
+        .padding(.horizontal, 12)
         .padding(.bottom, 8)
+    }
+
+    /// Where Right from the sports list and Down from the chips land: the first card on the page.
+    private func firstGame(_ sections: [PaneSection], heading: Bool) -> String? {
+        if let redZone, sections.first?.id == "nfl" || (heading && !sections.contains(where: { $0.id == "nfl" })) { return redZone.id }
+        return sections.first { !isFolded($0) }?.games.first?.id
     }
 
     /// Score cards under a heading per league (like the Mac and iPhone), running to the bottom of the screen under
     /// the now-playing bar.
     private var cards: some View {
-        ScrollView(.vertical) {
-            // Worked out once per redraw (it was read four times, once more inside the loop).
-            let open = self.open
+        // Worked out once per redraw.
+        let listed = self.listed
+        let chips = needsLeagueChips(listed)
+        let chosen = chips ? chosenLeague(listed) : nil
+        let sections = chosen == nil ? listed : listed.filter { $0.id == chosen }
+        let landing = openedGame ?? firstGame(sections, heading: chosen == nil)
+        return ScrollView(.vertical) {
             LazyVStack(alignment: .leading, spacing: 6) {
                 // 3.64 (Sunny): Today and the next six days, above the scores (3.78/3.79: hidden on Live Now).
-                if nav.homeSelection != .liveNow { dayTabs }
-                // 3.150 (Sunny): RedZone sits at the top of the NFL league's cards; only when NFL isn't listed does it go on top.
-                if let redZone, !open.contains(where: { $0.id == "nfl" }) { redZoneBar(redZone) }
-
-                // Only when there's nothing at all (no "Nothing live or coming up": the folds below say it).
-                if open.isEmpty && finished.isEmpty {
-                    Text(emptyMessage)
-                        .font(.system(size: 29))
-                        .foregroundStyle(Theme.muted)
-                        .padding(22)
+                // 3.165 (Sunny): a switch in Settings › Sports.
+                if nav.homeSelection != .liveNow && futureDays { dayTabs }
+                if chips, let sport = nav.homeSelection.sport {
+                    TVLeagueChips(sport: sport, leagues: listed, chosen: chosen, hide: hide,
+                                  onGame: { focusedGame != nil }, focusFirst: focusFirstGame)
                 }
-
-                // 2.48 (Sunny): every league on its own row again (sharing rows, 2.43, stays on phones only).
-                let packs = open.map { [$0] }
-                // 3.114: with no day tabs or bar above, the first heading starts level with the first row on the left.
-                let firstStartsPage = nav.homeSelection == .liveNow && redZone == nil
-                ForEach(packs, id: \.first!.id) { pack in
-                    if pack.count > 1 {
-                        sharedRow(pack)
-                    } else if let section = pack.first {
-                        // Shown even when the sport has only one league on screen (Sunny 2026-12-07).
-                        if !section.title.isEmpty {
-                            focusableHeading(section)
-                                .padding(.horizontal, 22)
-                                .padding(.top, firstStartsPage && section.id == packs.first?.first?.id ? 0 : 16)
-                                .padding(.bottom, 4)
-                        }
-                        if let redZone, section.id == "nfl" { redZoneBar(redZone) }
-                        if !isFolded(section) { gameGrid(section.games) }
-                    }
-                }
-
-                // Finished games fold into one row at the bottom ("Finished · 6", click to show them), so a page
-                // mostly shows the games that are live or coming up.
-                if !finished.isEmpty {
-                    fold("Finished · \(finished.count)", open: showFinished) { showFinished.toggle() }
-                    if showFinished { gameGrid(finished) }
-                }
+                games(sections, heading: chosen == nil)
+                    .focusSection()
+                    .defaultFocus($focusedGame, landing, priority: .userInitiated)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .onChange(of: nav.homeSelection) { showFinished = true }
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { paneWidth = $0 }
             .padding(.vertical, 20)
+        }
+        // 3.165: Right from the sports list lands on the games, not on the day tabs or chips above them.
+        .defaultFocus($focusedGame, landing, priority: .userInitiated)
+        .onChange(of: nav.homePath) {
+            guard nav.homePath.isEmpty, openedGame != nil else { return }
+            // Back from a game: its card has focus again by now, so the next visit starts at the first card.
+            Task { @MainActor in
+                try? await Task.sleep(for: .seconds(1))
+                if nav.homePath.isEmpty { openedGame = nil }
+            }
         }
         // Runs to the bottom of the screen, under the now-playing bar (the last row can scroll clear of it).
         .contentMargins(.bottom, model.pinned != nil ? TVLayout.barHeight + TVLayout.margin : TVLayout.margin, for: .scrollContent)
         .ignoresSafeArea(.container, edges: [.horizontal, .bottom])
     }
 
-    /// The sport whose league filters show above the games.
-    private var filterSport: Sport? {
-        nav.homeSelection.sport
-    }
+    /// The score cards, each league under its heading. No heading when the league's chip already names it.
+    private func games(_ sections: [PaneSection], heading: Bool) -> some View {
+        LazyVStack(alignment: .leading, spacing: 6) {
+            // 3.150 (Sunny): RedZone sits at the top of the NFL league's cards; only when NFL isn't listed does it go on top.
+            let nflListed = sections.contains { $0.id == "nfl" }
+            // With chips, RedZone belongs to NFL's (or All's), not to another league's page.
+            let redZone = heading || nflListed ? self.redZone : nil
+            if let redZone, !nflListed { redZoneBar(redZone) }
 
-    /// Live games as an orange number, otherwise today's games in grey.
-    @ViewBuilder
-    private func chipCount(live: Int, total: Int) -> some View {
-        if live > 0 {
-            TVBadge(text: "\(live)", fill: Theme.accent, color: Theme.onAccent)
-        } else if total > 0 {
-            Text("\(total)").font(.system(size: 23)).opacity(0.8)
-        }
-    }
-
-    /// "All · NBA · WNBA · NCAA Men…": always in that order (most popular league first), so chips never move.
-    private func leagueFilters(_ sport: Sport) -> some View {
-        let leagues = model.leagues(for: sport)
-        // Always the same order: All, then the most popular league first (NBA, WNBA, NCAA...).
-        let ordered = leagues
-        return ScrollView(.horizontal) {
-            HStack(spacing: 16) {
-                let sportGames = model.games(for: sport)
-                Button {
-                    nav.homeSelection = .sport(sport)
-                } label: {
-                    HStack(spacing: 10) {
-                        Text("All")
-                            .font(.system(size: 25, weight: .semibold))
-                        chipCount(live: sportGames.filter { $0.state == .live }.count, total: sportGames.count)
-                    }
-                }
-                .buttonStyle(TVChipButtonStyle(selected: nav.homeSelection == .sport(sport)))
-                .focused($focusedChip, equals: .sport(sport))
-
-                ForEach(ordered) { league in
-                    let games = model.games(inLeague: league.id)
-                    Button {
-                        nav.homeSelection = .league(league.id)
-                    } label: {
-                        HStack(spacing: 10) {
-                            TVLeagueLogo(league: league, size: 30)
-                            Text(league.name)
-                                .font(.system(size: 25, weight: .semibold))
-                            chipCount(live: games.filter { $0.state == .live }.count, total: games.count)
-                        }
-                    }
-                    .buttonStyle(TVChipButtonStyle(selected: nav.homeSelection == .league(league.id)))
-                    .focused($focusedChip, equals: .league(league.id))
-                    .opacity(games.isEmpty ? 0.5 : 1)
-                }
+            if sections.isEmpty {
+                Text(emptyMessage)
+                    .font(.system(size: 29))
+                    .foregroundStyle(Theme.muted)
+                    .padding(22)
             }
-            // Coming up from the games lands on the selected chip (All, or the league), not the one above.
-            .defaultFocus($focusedChip, nav.homeSelection)
-            // Moving across the chips switches straight away, like the tabs at the top.
-            .onChange(of: focusedChip) {
-                if let focusedChip, focusedChip != nav.homeSelection { nav.homeSelection = focusedChip }
-            }
-            .padding(.vertical, 12)
-            .padding(.horizontal, 8)
-        }
-        // Use the full width: no Apple TV side insets on top of our own small margin.
-        .ignoresSafeArea(.container, edges: .horizontal)
-        .scrollClipDisabled()
-        .focusSection()
-    }
 
-    private var subtitle: String {
-        let live = sections.flatMap(\.games).filter { $0.state == .live }.count
-        return live > 0 ? "\(live) live" : ""
+            // 3.114: with no day tabs or bar above, the first heading starts level with the first row on the left.
+            let firstStartsPage = redZone == nil && (nav.homeSelection == .liveNow || !futureDays)
+            ForEach(sections) { section in
+                // Shown even when the sport has only one league on screen (Sunny 2026-12-07).
+                if heading {
+                    focusableHeading(section)
+                        .padding(.horizontal, 22)
+                        .padding(.top, firstStartsPage && section.id == sections.first?.id ? 0 : 16)
+                        .padding(.bottom, 4)
+                }
+                if let redZone, section.id == "nfl" { redZoneBar(redZone) }
+                if !isFolded(section) { gameGrid(section.games) }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var emptyMessage: String {
@@ -668,6 +607,95 @@ struct TVGamesPane: View {
         if let error = model.errorMessage { return error }
         if model.isLoading && model.games.isEmpty { return "Loading today's games…" }
         return "No games today."
+    }
+}
+
+/// 3.165 (Sunny): the sport's leagues with games that day, most popular first, then All. Stopping on one shows its games.
+/// Its own view, so moving across the chips doesn't redraw the score cards.
+struct TVLeagueChips: View {
+    @EnvironmentObject var nav: TVNav
+    let sport: Sport
+    let leagues: [TVGamesPane.PaneSection]
+    /// The league whose chip is on; nil = All.
+    let chosen: String?
+    let hide: (League) -> Void
+    /// Focus is on a score card.
+    let onGame: () -> Bool
+    let focusFirst: () -> Void
+    @FocusState private var focused: String?
+    @State private var pending: Task<Void, Never>?
+    /// The chip you're on, not shown yet.
+    @State private var waiting: String?
+
+    var body: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 14) {
+                ForEach(leagues) { section in
+                    chip(section.id, name: section.title, league: section.league, games: section.games)
+                        // Hold select: hide the league (Settings › Sports brings it back).
+                        .contextMenu {
+                            if let league = section.league {
+                                Button("Hide \(league.name)", systemImage: "eye.slash") { stop(); hide(league) }
+                            }
+                        }
+                }
+                chip("all", name: "All", league: nil, games: leagues.flatMap(\.games))
+            }
+            .padding(.vertical, 8)
+            .padding(.horizontal, 8)
+        }
+        .scrollClipDisabled()
+        .focusSection()
+        // Coming from the games or the day tabs lands on the chip that's on, not the nearest one.
+        .defaultFocus($focused, chosen ?? "all", priority: .userInitiated)
+        .onDisappear { stop() }
+        .onChange(of: focused) { _, new in
+            pending?.cancel()
+            guard let new else {
+                // Left before the chip's games showed: show them now, and if you went down, start at the first one.
+                guard let id = waiting else { return }
+                let down = onGame()
+                waiting = nil
+                show(id)
+                if down { focusFirst() }
+                return
+            }
+            guard new != (chosen ?? "all") else { waiting = nil; return }
+            // A quarter second on a chip shows its games, so passing several doesn't draw each one's (as in the sports list).
+            waiting = new
+            pending = Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(250))
+                guard !Task.isCancelled else { return }
+                waiting = nil
+                show(new)
+            }
+        }
+    }
+
+    private func stop() {
+        pending?.cancel()
+        waiting = nil
+    }
+
+    private func show(_ id: String) {
+        nav.pickedSport = true
+        let selection: TVNav.HomeSelection = id == "all" ? .allLeagues(sport) : .league(id)
+        if nav.homeSelection != selection { nav.homeSelection = selection }
+    }
+
+    private func chip(_ id: String, name: String, league: League?, games: [Game]) -> some View {
+        let live = games.filter { $0.state == .live }.count
+        return Button { stop(); show(id) } label: {
+            HStack(spacing: 12) {
+                if let league { TVLeagueLogo(league: league, size: 30) }
+                Text(name).font(.system(size: 25, weight: .semibold)).lineLimit(1).fixedSize()
+                // Orange: live now. Grey: games that day.
+                TVBadge(text: "\(live > 0 ? live : games.count)", fill: live > 0 ? Theme.accent : Color.gray.opacity(0.35),
+                        color: live > 0 ? Theme.onAccent : (focused == id ? Theme.bg : Theme.soft))
+            }
+        }
+        .buttonStyle(TVChipButtonStyle(selected: id == (chosen ?? "all")))
+        .focused($focused, equals: id)
     }
 }
 
@@ -832,12 +860,12 @@ struct TVScoreCard: View, Equatable {
     }
 
     var body: some View {
-        let text: Color = focused ? Theme.bg : game.nameColor   // finished: grey (2.82)
+        let text: Color = game.nameColor   // finished: grey (2.82)
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
                 Text(game.state == .upcoming ? game.startText : game.headerText)
                     .font(.system(size: 23, weight: .bold))
-                    .foregroundStyle(focused ? Theme.bg : (game.state == .live ? Theme.accent : Theme.muted))
+                    .foregroundStyle(game.state == .live ? Theme.accent : Theme.muted)
                     .lineLimit(1)
                 Spacer(minLength: 6)
                 // 3.124: a finished game's card is greyscale (Sunny), so its 4K tag is grey too.
@@ -847,10 +875,10 @@ struct TVScoreCard: View, Equatable {
                 if !isLaterDay {
                     Text(streamCount == 0 ? "No feeds" : "\(streamCount)")
                         .font(.system(size: 23, weight: .semibold))
-                        .foregroundStyle(focused ? Theme.bg : (streamCount == 0 ? Theme.losing : Theme.muted))
+                        .foregroundStyle(streamCount == 0 ? Theme.losing : Theme.muted)
                 }
                 if !isLaterDay && streamCount > 0 {
-                    Image(systemName: "play.tv").font(.system(size: 23)).foregroundStyle(focused ? Theme.bg : Theme.muted)
+                    Image(systemName: "play.tv").font(.system(size: 23)).foregroundStyle(Theme.muted)
                 }
             }
             if game.isEvent && !game.hasSides {
@@ -878,13 +906,13 @@ struct TVScoreCard: View, Equatable {
             VStack(alignment: .leading, spacing: 2) {
                 Text(team.shortName.isEmpty ? team.name : team.shortName)
                     .font(.system(size: 29, weight: .semibold))
-                    .foregroundStyle(focused ? Theme.bg : (game.state == .finished ? game.nameColor(team) : text))
+                    .foregroundStyle(game.state == .finished ? game.nameColor(team) : text)
                     .lineLimit(2)
                     .minimumScaleFactor(0.8)
                 if longScore {
                     Text(team.score)
                         .font(.system(size: 23, weight: .bold).monospacedDigit())
-                        .foregroundStyle(focused ? Theme.bg : game.scoreColor(team))
+                        .foregroundStyle(game.scoreColor(team))
                         .lineLimit(2)
                 }
             }
@@ -892,7 +920,7 @@ struct TVScoreCard: View, Equatable {
             if game.state != .upcoming && !longScore {
                 Text(team.score)
                     .font(.system(size: 34, weight: .bold).monospacedDigit())
-                    .foregroundStyle(focused ? Theme.bg : game.scoreColor(team))
+                    .foregroundStyle(game.scoreColor(team))
                     .lineLimit(1)
                     .fixedSize()
             }
@@ -901,37 +929,42 @@ struct TVScoreCard: View, Equatable {
     }
 }
 
-/// A score card: a dark card that turns white when it's focused (no zoom, like the rows).
 /// NFL RedZone on Home (2.42): one line across the row: LIVE, the name, how many channels.
 struct TVRedZoneBar: View {
     let game: Game
     let streams: Int
-    @Environment(\.isFocused) private var focused
 
     var body: some View {
         HStack(spacing: 18) {
-            Text("LIVE").font(.system(size: 23, weight: .bold)).foregroundStyle(focused ? Theme.bg : Theme.accent)
-            Text(game.title).font(.system(size: 29, weight: .bold)).foregroundStyle(focused ? Theme.bg : Theme.text)
+            Text("LIVE").font(.system(size: 23, weight: .bold)).foregroundStyle(Theme.accent)
+            Text(game.title).font(.system(size: 29, weight: .bold)).foregroundStyle(Theme.text)
                 .lineLimit(1)
             Spacer(minLength: 12)
             Text(streams == 1 ? "1 channel" : "\(streams) channels").font(.system(size: 25))
-                .foregroundStyle(focused ? Theme.bg : Theme.muted)
+                .foregroundStyle(Theme.muted)
             Image(systemName: "chevron.right").font(.system(size: 25, weight: .semibold))
-                .foregroundStyle(focused ? Theme.bg : Theme.muted)
+                .foregroundStyle(Theme.muted)
         }
     }
 }
 
+/// A score card. 3.165 (Sunny): selected, it's a lighter purple (not white), slightly bigger, with a thicker outline and a
+/// glow, so every colour on it still shows. A live game's outline is orange, selected or not; otherwise it's white
+/// and only there when selected.
 struct TVCardButtonStyle: ButtonStyle {
     var vertical: CGFloat = 16
+    var live = false
+    var zoom: CGFloat = 1.03
 
     func makeBody(configuration: Configuration) -> some View {
-        Card(configuration: configuration, vertical: vertical)
+        Card(configuration: configuration, vertical: vertical, live: live, zoom: zoom)
     }
 
     private struct Card: View {
         let configuration: ButtonStyleConfiguration
         let vertical: CGFloat
+        let live: Bool
+        let zoom: CGFloat
         @Environment(\.isFocused) private var focused
         @Environment(\.backdropActive) private var backdrop   // 3.96: redraw when the transparent player turns on/off
 
@@ -941,9 +974,14 @@ struct TVCardButtonStyle: ButtonStyle {
                 .padding(.horizontal, 20)
                 .padding(.vertical, vertical)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(RoundedRectangle(cornerRadius: 20).fill(focused ? Theme.text : Theme.card))
-                .tvFocusGlow(focused, corner: 18)
-                .scaleEffect(configuration.isPressed ? 0.98 : 1)
+                .background(RoundedRectangle(cornerRadius: 20).fill(focused ? Theme.cardFocused : Theme.card)
+                    .shadow(color: focused ? (live ? Theme.accent : Theme.text).opacity(0.5) : .clear, radius: 14))
+                .overlay {
+                    if live || focused {
+                        RoundedRectangle(cornerRadius: 20).strokeBorder(live ? Theme.accent : Theme.text, lineWidth: focused ? 5 : 3)
+                    }
+                }
+                .scaleEffect(configuration.isPressed ? 0.98 : (focused ? zoom : 1))
         }
     }
 }

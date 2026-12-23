@@ -35,6 +35,7 @@ import kotlinx.coroutines.launch
 private fun phoneSport(s: HomeSelection): Sport? = when (s) {
     is HomeSelection.OfSport -> s.sport
     is HomeSelection.OfLeague -> League.all.firstOrNull { it.id == s.leagueId }?.sport
+    is HomeSelection.AllLeagues -> s.sport
     is HomeSelection.Finished -> s.sport
     else -> null
 }
@@ -91,7 +92,7 @@ fun PhoneHome(model: AppModel) {
     val selection = model.homeSelection
     val sport = phoneSport(selection)
     Column(Modifier.fillMaxSize()) {
-        if (selection != HomeSelection.LiveNow) PhoneDayTabs(model)
+        if (selection != HomeSelection.LiveNow && model.settings.futureDays) PhoneDayTabs(model)
         PullToRefresh(model, Modifier.weight(1f).fillMaxWidth()) {
             if (sport != null && sport in model.home.channelSports) SportChannelList(model, sport)
             else GameList(model, selection, sport)
@@ -134,7 +135,7 @@ fun TabletHome(model: AppModel) {
             val open = model.openGameId
             if (open != null) PhoneGame(model, open)
             else {
-                if (selection != HomeSelection.LiveNow) PhoneDayTabs(model)
+                if (selection != HomeSelection.LiveNow && model.settings.futureDays) PhoneDayTabs(model)
                 if (sport != null && hasChips(model, sport)) LeagueChips(model, sport)
                 PullToRefresh(model, Modifier.weight(1f).fillMaxWidth()) {
                     if (sport != null && sport in model.home.channelSports) SportChannelList(model, sport)
@@ -262,6 +263,7 @@ private fun GameList(model: AppModel, selection: HomeSelection, sport: Sport?, c
             val g = model.gamesIn(l.id).filter { it.state != GameState.FINISHED }
             if (g.isEmpty()) null else Sec(l.id, l, phoneSorted(g))
         }
+        is HomeSelection.AllLeagues -> emptyList()   // TVs only (3.165)
         is HomeSelection.OfLeague -> League.all.firstOrNull { it.id == selection.leagueId }?.let {
             listOf(Sec(it.id, it, phoneSorted(model.gamesIn(it.id).filter { g -> g.state != GameState.FINISHED })))
         } ?: emptyList()
@@ -296,14 +298,17 @@ private fun GameList(model: AppModel, selection: HomeSelection, sport: Sport?, c
             },
                 size = 15.sp, color = Theme.muted, modifier = Modifier.padding(16.dp))
         }
+        // 3.165 (Sunny): leagues fold on Live Now only; on a sport's own page the chips pick one instead.
+        val folds = selection == HomeSelection.LiveNow
+        val folded = if (folds) model.settings.collapsedLeagueSet else emptySet()
         // Leagues with only one game (with two to a row) share a row (2.43), each with its name above its card.
         val packs = packRows(sections, columns) { sec -> if (rzInNfl && sec.id == "nfl") columns else sec.games.size }
         for (pack in packs) if (pack.size > 1) {
             item(key = "pk:${pack.first().id}") {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     for (sec in pack) Column(Modifier.weight(sec.games.size.toFloat())) {
-                        FoldableLeagueHeading(model, sec.league, Modifier.padding(top = 14.dp, bottom = 9.dp))
-                        if (sec.id !in model.settings.collapsedLeagueSet) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        LeagueHeading(model, sec.league, folds, Modifier.padding(top = 14.dp, bottom = 9.dp))
+                        if (sec.id !in folded) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             for (game in sec.games) PhoneGameCard(model, game, Modifier.weight(1f)) { openCard(model, game) }
                         }
                     }
@@ -313,23 +318,23 @@ private fun GameList(model: AppModel, selection: HomeSelection, sport: Sport?, c
             }
         } else for (s in pack) {
             item(key = "h:${s.id}") {
-                FoldableLeagueHeading(model, s.league, Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 4.dp))
+                LeagueHeading(model, s.league, folds, Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 4.dp))
             }
             if (rzInNfl && s.id == "nfl") item(key = "rz") { RedZoneRow(model, redZone!!) }
-            if (s.id !in model.settings.collapsedLeagueSet) cards(s.games, s.id)
+            if (s.id !in folded) cards(s.games, s.id)
         }
     }
 }
 
-/** 3.147 (Sunny): tap a league's heading to fold its score cards away (and again to show them); remembered per league. */
+/** 3.147 (Sunny): on Live Now, tap a league's heading to fold its score cards away (and again to show them); remembered per league. */
 @Composable
-private fun FoldableLeagueHeading(model: AppModel, league: League, modifier: Modifier) {
+private fun LeagueHeading(model: AppModel, league: League, folds: Boolean, modifier: Modifier) {
     val folded = league.id in model.settings.collapsedLeagueSet
-    Row(modifier.clickable { model.settings.toggleLeagueCollapsed(league.id) }, verticalAlignment = Alignment.CenterVertically,
+    Row(if (folds) modifier.clickable { model.settings.toggleLeagueCollapsed(league.id) } else modifier, verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         LeagueLogo(model, league, 24.dp)
         Label(league.label, size = 20.sp, weight = FontWeight.Bold)
-        Icon(if (folded) Icons.Filled.ExpandMore else Icons.Filled.ExpandLess, if (folded) "Show scores" else "Minimise scores",
+        if (folds) Icon(if (folded) Icons.Filled.ExpandMore else Icons.Filled.ExpandLess, if (folded) "Show scores" else "Minimise scores",
             tint = Theme.muted, modifier = Modifier.size(20.dp))
     }
 }
@@ -508,7 +513,9 @@ private fun PhoneGameCard(model: AppModel, game: Game, modifier: Modifier, onCli
         androidx.compose.material3.DropdownMenuItem(text = { androidx.compose.material3.Text(if (Premium.locked(Premium.Feature.MULTIVIEW)) "Watch alongside (Premium)" else "Watch alongside") },
             onClick = { menu = false; model.watchAlongside(game.id) })
     }
+    // 3.165 (Sunny): a live game has an orange outline.
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Theme.card)
+        .outline(game.state == GameState.LIVE, shape = RoundedCornerShape(14.dp))
         .combinedClickable(onClick = onClick, onLongClick = if (alongside) ({ menu = true }) else null)
         .alpha(if (game.state == GameState.UPCOMING) 0.6f else 1f)
         .padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -828,7 +835,8 @@ private fun RedZoneRow(model: AppModel, redZone: Game) {
     // A slim bar across the row (2.42), above the cards.
         val n = model.mainStreams(redZone.id).size
         Row(Modifier.padding(horizontal = 16.dp, vertical = 5.dp).fillMaxWidth().clip(RoundedCornerShape(12.dp))
-            .background(Theme.card).clickable { model.openGame(redZone.id) }.padding(horizontal = 12.dp, vertical = 11.dp),
+            .background(Theme.card).border(1.5.dp, Theme.accent, RoundedCornerShape(12.dp))   // live (3.165)
+            .clickable { model.openGame(redZone.id) }.padding(horizontal = 12.dp, vertical = 11.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Label("LIVE", size = 11.sp, weight = FontWeight.Bold, color = Theme.accent)
             Label(redZone.title, size = 15.sp, weight = FontWeight.Bold, modifier = Modifier.weight(1f))

@@ -107,6 +107,7 @@ struct IOSGamesList: View {
     @EnvironmentObject var nav: IOSNav
     @AppStorage(Prefs.hiddenSports) private var hiddenSports = ""
     @AppStorage(Prefs.collapsedLeagues) private var collapsedLeagues = ""
+    @AppStorage(Prefs.futureDays) private var futureDays = true
     @AppStorage(Prefs.sportOrder) private var sportOrderPref = ""
     @AppStorage(Prefs.favoriteSports) private var favoriteSports = ""
     let showsSportChips: Bool
@@ -180,6 +181,7 @@ struct IOSGamesList: View {
             .padding(.vertical, 11)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(RoundedRectangle(cornerRadius: 12).fill(Theme.card))
+            .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(Theme.accent, lineWidth: 1.5) }   // live (3.165)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -191,7 +193,7 @@ struct IOSGamesList: View {
             // "Updated" lives in Settings; pull down to refresh.
             VStack(alignment: .leading, spacing: 22) {
                 // 3.64 (Sunny): Today and the next six days, above the scores (3.78/3.79: hidden on Live Now).
-                if nav.homeSelection != .liveNow { IOSDayTabs() }
+                if nav.homeSelection != .liveNow && futureDays { IOSDayTabs() }
                 // iPhone: sports and leagues are at the bottom, in easy reach of the thumb. iPad: leagues stay here.
                 if !showsSportChips, let sport = nav.selectedSport, hasChips(sport) { leagueChips(sport) }
 
@@ -423,15 +425,18 @@ struct IOSGamesList: View {
         }
     }
 
+    /// 3.165 (Sunny): leagues fold on Live Now only; a sport's own page always shows them.
+    private func canFold(_ section: GameSection) -> Bool { nav.homeSelection == .liveNow && section.league != nil }
+
     private func isFolded(_ section: GameSection) -> Bool {
-        section.league != nil && League.hidden(collapsedLeagues).contains(section.id)
+        canFold(section) && section.league != nil && League.hidden(collapsedLeagues).contains(section.id)
     }
 
-    /// 3.147 (Sunny): tap a league's heading to fold its score cards away (and again to show them); remembered per league.
+    /// 3.147 (Sunny): on Live Now, tap a league's heading to fold its score cards away (and again to show them); remembered per league.
     private func foldHeading(_ section: GameSection) -> some View {
         let folded = isFolded(section)
         return Button {
-            guard section.league != nil else { return }
+            guard canFold(section) else { return }
             var set = League.hidden(collapsedLeagues)
             if folded { set.remove(section.id) } else { set.insert(section.id) }
             collapsedLeagues = set.sorted().joined(separator: ",")
@@ -443,12 +448,13 @@ struct IOSGamesList: View {
                     Image(systemName: symbol).foregroundStyle(Theme.accent)
                 }
                 Text(section.title).font(.title3.bold()).foregroundStyle(Theme.text).lineLimit(1)
-                if section.league != nil {
+                if canFold(section) {
                     Image(systemName: folded ? "chevron.down" : "chevron.up").font(.footnote.weight(.semibold)).foregroundStyle(Theme.muted)
                 }
             }
         }
         .buttonStyle(.plain)
+        .allowsHitTesting(canFold(section))
     }
 
     /// Chips when the sport has several leagues.
@@ -575,6 +581,8 @@ struct IOSGameCard: View, Equatable {
         .padding(compact ? 10 : 14)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: 14).fill(Theme.card))
+        // 3.165 (Sunny): live games have an orange outline.
+        .overlay { if game.state == .live { RoundedRectangle(cornerRadius: 14).strokeBorder(Theme.accent, lineWidth: 1.5) } }
         .opacity(game.state == .upcoming ? 0.6 : 1)
         .contentShape(Rectangle())
     }
@@ -587,7 +595,7 @@ struct IOSGameCard: View, Equatable {
                 Text(compact && !team.abbr.isEmpty && (team.shortName.isEmpty ? team.name : team.shortName).count > 11
                      ? team.abbr : (team.shortName.isEmpty ? team.name : team.shortName))
                     .font(compact ? .subheadline.weight(.semibold) : .body.weight(.semibold))
-                    .foregroundStyle(game.nameColor(team))   // finished: grey except the winner (3.124), whose score stays gold
+                    .foregroundStyle(game.nameColor(team))   // finished: grey except the winner (3.124)
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
                 if game.state != .upcoming && team.hasLongScore {
