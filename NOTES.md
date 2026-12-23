@@ -3,6 +3,15 @@
 Look things up here by searching for the feature you touch (it is long; don't read it all). Keep sections current.
 Workflow since 2026-12-19: checks run on every branch push; merge with `scripts/merge-main.sh` (see docs/DECISIONS.md).
 
+## 3.167 TV Settings: short list, explained beside it (Android TV / Fire TV + Apple TV, Sunny 2026-12-23)
+- Sunny picked mockup B (https://claude.ai/artifact/59b8h8Mk1mGngUZRYsu41W). Section list, short rows (name + value only), and one side panel
+  about the focused row. `HelpBoard` / `Help` / `HelpPanel` in `SettingsScreen.kt`; `TVHelpBoard` / `TVHelp` / `TVHelpPanel` in `TVSettingsView.swift`.
+- `Action` (Android) / `TVSettingRow` (Apple) write their help into the board while focused, and again when it changes. Only the panel reads the
+  board, so moving never redraws the list. A new line in a detail text starts a new paragraph. `choices` = what the button steps through.
+- A section whose `about` is null (Tips, About, Score sources, Changelog) has no side panel: it uses the whole width and shows details under the name.
+- Premium pictures show in the side panel, one at a time. Colours: `Theme.settingRow`, `settingEdge`, `heading`. Phones and the Mac are unchanged.
+- The section list is as wide as the corner player only while that is under it. Checks: `tv-focus-test.sh` step 10.
+
 ## 3.166 No orange outlines on Live Now, NBA score source removed (all apps, Sunny 2026-12-23)
 - Live Now cards and its RedZone bar have no orange outline (`outlined` / `live:`); selected on a TV they get the white one.
 - `BroadcastSources.fallbackGames` is NHL and MLB only; NBA behaves like the NFL when ESPN's two addresses fail (saved schedule on the device).

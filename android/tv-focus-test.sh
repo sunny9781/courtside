@@ -256,7 +256,10 @@ check "busy-all-chip" "chip:all" "$(focus)"
 key DPAD_LEFT 1.5; adb shell input keyevent --longpress DPAD_CENTER; sleep 1.5; shot 24-busy-hold-chip
 key DPAD_CENTER 2; shot 24-busy-chip-hidden; some busy-chip-hides-league hiddenLeagues
 check "busy-focus-after-hiding" "game:.*" "$(focus)"
-free -S -W --es shot settings --es section SPORTS --ez busy true; sleep 9; key DPAD_RIGHT 1.5; key DPAD_RIGHT 1.5; key DPAD_CENTER 1.5; shot 25-future-days-off
+free -S -W --es shot settings --es section SPORTS --ez busy true
+# The emulator's launcher can pop up over the app here too (seen 3.167): wait until the app is in front before pressing.
+for i in $(seq 8); do sleep 5; adb shell dumpsys window | grep mCurrentFocus | grep -q "$APP" && break; free --es shot settings --es section SPORTS --ez busy true; done
+sleep 5; key DPAD_RIGHT 1.5; key DPAD_RIGHT 1.5; key DPAD_CENTER 1.5; shot 25-future-days-off
 if prefs | grep -q 'name="futureDays" value="false"'; then echo "PASS future-days-off" | tee -a "$OUT/result.txt"; else echo "FAIL future-days-off: not saved" | tee -a "$OUT/result.txt"; FAILS=$((FAILS+1)); fi
 free -S -W --es shot home
 # The emulator's own launcher can put a "Buy and rent movies" pop-up over the app here: ask for the app again until it's in front.
@@ -264,6 +267,17 @@ for i in $(seq 8); do sleep 5; adb shell dumpsys window | grep mCurrentFocus | g
 sleep 8; for i in 1 2 3; do key DPAD_LEFT 1; done; key DPAD_RIGHT 1; key DPAD_LEFT 1; key DPAD_DOWN 1.5; key DPAD_RIGHT 1.5; shot 25-no-day-tabs
 free --es shot home --ez busy false; sleep 2
 
+# 10. (3.167) Settings: the panel beside the list, read by eye: each section from its menu and on a row, a setting with choices
+#     (pressed once: the panel follows), a locked one, and Settings with the corner player under the section list.
+opens() { free -S -W --es shot settings --es section "$1" "${@:2}"; sleep 8; key DPAD_RIGHT 1.5; shot "30-$1-menu"; key DPAD_RIGHT 1.5; shot "30-$1-row"; }
+opens PLAYBACK; key DPAD_DOWN 1; shot 31-pause; key DPAD_CENTER 1; shot 31-pause-changed; key DPAD_CENTER 0.8; key DPAD_CENTER 0.8
+for i in 1 2 3 4 5 6 7; do key DPAD_DOWN 0.6; done; shot 31-playback-bottom
+opens SPORTS; key DPAD_DOWN 1; shot 32-live-scores
+opens PREMIUM; key DPAD_DOWN 1; key DPAD_DOWN 1.5; shot 33-premium-picture
+opens ACCOUNT; key DPAD_DOWN 1; shot 34-sign-out
+opens HIDDEN; opens TIPS; opens ABOUT
+opens PLAYBACK --ez free true; shot 35-locked
+free --es shot settings --es section PLAYBACK
 # Frames from the reopen videos, to look for a flash of the side menu or "Loading channels".
 for v in reopen-epg reopen-sports; do
   [ -s "$OUT/$v.mp4" ] && ffmpeg -loglevel error -i "$OUT/$v.mp4" -vf fps=4 "$OUT/$v-%02d.png" || true

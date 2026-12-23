@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// Settings, laid out like the Mac: sections down the left, the selected section on the right.
+/// Settings (3.167, Sunny picked it from mockups): sections down the left, a short list of settings in the middle, and one
+/// large explanation on the right of whichever setting you're on. Tips, Score sources and Changelog use the whole width.
 struct TVSettingsView: View {
     @Environment(AppModel.self) var model
     @Environment(\.backdropActive) private var backdrop   // 3.96: redraw panels when the transparent player turns on/off
@@ -27,6 +28,8 @@ struct TVSettingsView: View {
     /// Remembered while you're on other tabs, so coming back lands on the section you were in.
     private var section: Section { Section(rawValue: nav.settingsSection) ?? .sports }
     @State private var confirmSignOut = false
+    /// What the panel on the right says; rows fill it in when they get focus.
+    @State private var help = TVHelpBoard()
     /// 3.161: Clutch Alert's own list of leagues, and one sport's leagues, folded away until asked for.
     @State private var choosingClutch = false
     @State private var openSport: Sport?
@@ -60,6 +63,17 @@ struct TVSettingsView: View {
 
         var id: String { rawValue }
 
+        /// What the side panel says while you're still on the menu (nil: a page that uses the whole width).
+        var about: String? {
+            switch self {
+            case .sports: return "Scores, the sports and leagues you see, and Clutch Alert."
+            case .account: return "Your logins, and refreshing channels and the guide."
+            case .playback: return "Multiview, and how the picture plays."
+            case .hidden: return "Lock channels with a PIN, and bring back what you've hidden."
+            case .tips, .scores, .changelog: return nil
+            }
+        }
+
         var symbol: String {
             switch self {
             case .playback: return "play.circle"
@@ -78,31 +92,47 @@ struct TVSettingsView: View {
 
     var body: some View {
         let _ = backdrop
-        HStack(alignment: .top, spacing: TVLayout.playerGap - 24) {
+        HStack(alignment: .top, spacing: 28) {
             // Built like the left column on Home and the EPG (same list, spacing and insets), so the three screens
             // line up when you switch tabs. 3.77: its own view with 250ms settle delay so fast scrolling never
             // redraws the right-hand settings pane on every row.
             TVSettingsSidebar(section: section)
-                .frame(width: TVLayout.sidebar)
+                // As wide as the corner player only while it sits under the list.
+                .frame(width: model.pinned != nil && !model.backdropSession ? TVLayout.sidebar : 400)
                 .padding(.bottom, model.pinned != nil && !model.backdropSession ? TVLayout.playerWidth * 9 / 16 + TVLayout.margin : TVLayout.margin)
                 .focusSection()
 
-            ScrollView(.vertical) {
-                // The section is highlighted on the left, so its name isn't repeated here. Rows are the same height
-                // and spacing as the section list, so the first rows line up across.
-                VStack(alignment: .leading, spacing: 6) {
-                    content
+            VStack(alignment: .leading, spacing: 0) {
+                Text(section.rawValue)
+                    .font(.system(size: 56, weight: .heavy))
+                    .foregroundStyle(Theme.text)
+                    .frame(height: 84)
+                    .padding(.leading, 12)
+                ScrollView(.vertical) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        content
+                    }
+                    .padding(.horizontal, 12)   // room for the focused row's edge
+                    .padding(.top, 6)
+                    .padding(.bottom, 20)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .padding(.top, 20)   // 3.114: same as the section list, so the first panel starts level with Playback
-                .padding(.bottom, 20)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                // Stops cleanly above the now-playing bar (3.72).
+                .contentMargins(.bottom, TVLayout.margin, for: .scrollContent)
+                // Use the full width: no Apple TV side insets on top of our own small margin.
+                .ignoresSafeArea(.container, edges: .horizontal)
+                .focusSection()
             }
-            // Stops cleanly above the now-playing bar (3.72).
-            .contentMargins(.bottom, TVLayout.margin, for: .scrollContent)
-            // Use the full width: no Apple TV side insets on top of our own small margin.
-            .ignoresSafeArea(.container, edges: .horizontal)
-            .focusSection()
+            .environment(section.about == nil ? nil : help)
+
+            if let about = section.about {
+                TVHelpPanel(board: help, title: section.rawValue, about: about, liveScores: !hideScores, redGreen: redGreenScores)
+                    .frame(width: 500)
+                    .padding(.top, 90)
+            }
         }
+        // Back on the menu: the panel is about the section again.
+        .onChange(of: nav.sideFocused) { if nav.sideFocused { help.shown = nil } }
         .padding(.trailing, 80)   // 3.124 (Sunny): the panels used to run to the screen's right edge
         .confirmationDialog("Sign out of TipoffTV?", isPresented: $confirmSignOut) {
             Button("Sign out", role: .destructive) { model.signOut() }
@@ -135,17 +165,17 @@ struct TVSettingsView: View {
                         info("Status", model.account?.status ?? "–")
                         info("Expires", model.account?.expires?.formatted(date: .long, time: .omitted) ?? "No expiry date")
                         Text("Stalker portals don't report connections. Most allow one stream at a time.")
-                            .font(.system(size: 23))
-                            .foregroundStyle(Theme.muted)
-                            .padding(.horizontal, 22)
+                            .font(.system(size: 28))
+                            .foregroundStyle(Theme.soft)
+                            .padding(.horizontal, 24)
                     } else if creds.isM3U {
                         // Only the host: playlist and guide addresses often contain a login.
                         info("Guide", creds.guide != nil ? "Set" : M3U.rememberedGuide(for: creds) != nil ? "From the playlist" : "None")
                         info("Status", model.account?.status ?? "–")
                         Text("M3U playlists don't report connections or an expiry date.")
-                            .font(.system(size: 23))
-                            .foregroundStyle(Theme.muted)
-                            .padding(.horizontal, 22)
+                            .font(.system(size: 28))
+                            .foregroundStyle(Theme.soft)
+                            .padding(.horizontal, 24)
                     } else {
                         info("Status", model.account?.status ?? "–")
                         info("Expires", model.account?.expires?.formatted(date: .long, time: .omitted) ?? "No expiry date")
@@ -172,10 +202,9 @@ struct TVSettingsView: View {
                 }
             }
             action("Add account", detail: "Save another Xtream Codes login, M3U playlist or Stalker portal. Only one account is on at a time.") { addingAccount = true }
-                .padding(.top, 8)
                 .padding(.bottom, 14)
-            settingsPanel("Channels & Guide") {
-                action("Refresh now", detail: (model.savedAt.map { "Last downloaded \($0.formatted(date: .abbreviated, time: .shortened)). " } ?? "")
+            settingsPanel("Channels and guide") {
+                action("Refresh now", detail: (model.savedAt.map { "Last downloaded \($0.formatted(date: .abbreviated, time: .shortened)).\n" } ?? "")
                            + "Channels update automatically every 6 hours, and the TV guide updates as needed.",
                        value: model.refreshWaiting ? "After this stream" : (model.downloadingChannels || model.guideDownloading ? "Refreshing…" : nil)) {
                     Task { await model.refresh(force: true) }
@@ -186,74 +215,69 @@ struct TVSettingsView: View {
             let cats = model.hiddenCategoryNames
             let chans = model.hiddenChannelNames
             let films = vod.hidden.sorted { NaturalOrder.less($0.value.lowercased(), $1.value.lowercased()) }
-            settingsPanel("Filters & Parental Controls") {
+            settingsPanel("Parental controls") {
                 // 3.157 (Sunny): the PIN locks channels.
-                toggle("Parental PIN", detail: "Channels and categories you lock ask for a PIN to open. Hold select on one in Live TV, Movies or TV Shows and choose Lock with PIN. Any with 18+ in the name start out locked.", pinLock)
+                toggle("Parental PIN", detail: "Channels and categories you lock ask for a PIN to open.\nHold select on one in Live TV, Movies or TV Shows and choose Lock with PIN. Any with 18+ in the name start out locked.", pinLock)
                 if model.lock.on {
                     action("Change PIN", detail: "It's 0000 until you change it.", value: "Change") { pinStep = .checkOld }
                 }
             }
             if !model.lockedList.isEmpty {
-                settingsPanel("Locked With PIN", folded: SettingsFold.label(model.lockedList.count, "locked")) {
+                settingsPanel("Locked with PIN", about: "What asks for your PIN to open.", folded: SettingsFold.label(model.lockedList.count, "locked")) {
                     ForEach(model.lockedList, id: \.key) { item in
-                        action(item.name, detail: nil, value: "Unlock") { model.unlockFromList(item.key, item.name) }
+                        action(item.name, detail: "Asks for your PIN to open.", ok: "Unlock", value: "Unlock") { model.unlockFromList(item.key, item.name) }
                     }
                 }
             }
             if cats.isEmpty && chans.isEmpty && films.isEmpty {
                 Text("Nothing is hidden. Hold the select button on a category or channel in Live TV and choose Hide. Sports and leagues are in Settings › Sports.")
-                    .font(.system(size: 25))
-                    .foregroundStyle(Theme.muted)
+                    .font(.system(size: 30))
+                    .foregroundStyle(Theme.soft)
                     .padding(.horizontal, 22)
             } else {
-                Text("Click one to show it again.")
-                    .font(.system(size: 23))
-                    .foregroundStyle(Theme.muted)
-                    .padding(.horizontal, 22)
-                    .padding(.bottom, 10)
                 if !cats.isEmpty {
-                    settingsPanel("Hidden Categories", folded: SettingsFold.label(cats.count, "hidden")) {
+                    settingsPanel("Hidden categories", about: "What you've hidden, to show again.", folded: SettingsFold.label(cats.count, "hidden")) {
                         ForEach(cats, id: \.id) { item in
-                            action(item.name, detail: nil, value: "Show") { model.setCategoryHidden(item.id, false) }
+                            action(item.name, detail: "Hidden, with every channel in it.", ok: "Show again", value: "Show") { model.setCategoryHidden(item.id, false) }
                         }
                     }
                 }
                 if !chans.isEmpty {
-                    settingsPanel("Hidden Channels", folded: SettingsFold.label(chans.count, "hidden")) {
+                    settingsPanel("Hidden channels", about: "What you've hidden, to show again.", folded: SettingsFold.label(chans.count, "hidden")) {
                         ForEach(chans, id: \.id) { item in
-                            action(item.name, detail: nil, value: "Show") { model.setChannelHidden(item.id, false) }
+                            action(item.name, detail: "Hidden from Live TV and game screens.", ok: "Show again", value: "Show") { model.setChannelHidden(item.id, false) }
                         }
                     }
                 }
                 if !films.isEmpty {
-                    settingsPanel("Hidden Movie & TV Show Categories", folded: SettingsFold.label(films.count, "hidden")) {
+                    settingsPanel("Hidden movie & show categories", about: "What you've hidden, to show again.", folded: SettingsFold.label(films.count, "hidden")) {
                         ForEach(films, id: \.key) { item in
-                            action(item.value, detail: item.key.hasPrefix("SERIES:") ? "TV Shows" : "Movies", value: "Show") { vod.unhide(item.key) }
+                            action(item.value, detail: item.key.hasPrefix("SERIES:") ? "Hidden from TV Shows." : "Hidden from Movies.", ok: "Show again", value: "Show") { vod.unhide(item.key) }
                         }
                     }
                 }
             }
 
         case .playback:
-            settingsPanel("Viewing") {
+            settingsPanel("While you browse") {
                 toggle("Background player",
-                       detail: "On: Transparent player. Off: Corner mini player. Hold Play/Pause in full screen to switch to the other mode.",
+                       detail: "On: the game keeps playing full size behind the menus.\nOff: it plays in the corner.\nHold Play/Pause in full screen to switch to the other one.",
                        Binding(get: { backdropBrowse }, set: { backdropBrowse = $0; if model.pinned != nil { model.backdropSession = $0 } }))
             }
-            settingsPanel("Multiview") {
+            settingsPanel("Live TV") {
                 toggle("Multiview",
-                       detail: "Hold select on a stream or a game and choose Watch alongside: two streams side by side, then Add stream for up to four, when your provider has connections free.",
+                       detail: "Watch up to four streams at once.\nHold select on a stream or a game and choose Watch alongside, then Add stream for more. Each needs a free connection.",
                        $multiview)
                 if multiview {
-                    action("Select in multiview",
-                           detail: multiviewSelect == "sound" ? "Select on a tile moves the sound there; the tiles stay the same size."
-                               : "Select on a tile moves the sound there and makes it big; again goes back to side by side.",
-                           value: multiviewSelect == "sound" ? "Move sound only" : "Make big") {
+                    action("Select in multiview", detail: "What pressing select on a tile does. Either way, only one tile plays sound.",
+                           value: multiviewSelect == "sound" ? "Move sound" : "Make big",
+                           choices: [.init(name: "Make big", about: "The tile grows and plays the sound", picked: multiviewSelect != "sound"),
+                                     .init(name: "Move sound", about: "The tiles stay the same size", picked: multiviewSelect == "sound")]) {
                         multiviewSelect = multiviewSelect == "sound" ? "big" : "sound"
                     }
                 }
             }
-            settingsPanel("Video & Diagnostics") {
+            settingsPanel("Picture") {
                 toggle("Match frame rate",
                        detail: !DisplayMatcher.available
                            ? "Not available on this Apple TV's version of tvOS."
@@ -262,17 +286,20 @@ struct TVSettingsView: View {
                               : "Also turn on Settings › Video and Audio › Match Content › Match Frame Rate on the Apple TV."),
                        $matchFrameRate)
                 // 3.162 (Sunny): moved here from Hidden.
-                toggle("Hide SD streams", detail: "Most providers have HD versions of the same channels.", $hideSD)
+                toggle("Hide SD streams", detail: "Leaves out low-quality copies. Most providers have HD versions of the same channels.", $hideSD)
                 if PlaybackController.hasHDRPlayer {
                     toggle("HDR playback",
                            detail: "Plays HDR channels in true HDR on supported TVs (with automatic fallback if a stream won't open). Turn off to keep everything in standard range with no HDR screen flicker.",
                            $hdrPlayerFor4K)
                 }
+            }
+            settingsPanel("Advanced") {
                 toggle("Stats for nerds",
-                       detail: "Shows how well a stream plays: speed, buffer, stalls and dropped frames in full screen (with the centre button), and columns beside each feed on a game screen (resolution, Mbps, fps, HDR and sound).",
+                       detail: "Shows how well a stream plays.\nFull screen: speed, buffer, stalls and dropped frames, with the centre button.\nGame screens: resolution, Mbps, fps, HDR and sound beside each feed.",
                        $statsForNerds)
                 action("Buffer", detail: "More buffer means fewer stalls but a longer delay behind live.",
-                       value: "\(bufferMs / 1000) s") {
+                       value: "\(bufferMs / 1000) s",
+                       choices: [1000, 2000, 3000, 5000].map { .init(name: "\($0 / 1000) s", about: nil, picked: $0 == bufferMs) }) {
                     bufferMs = next(after: bufferMs, in: [1000, 2000, 3000, 5000])
                 }
             }
@@ -290,7 +317,7 @@ struct TVSettingsView: View {
                         Text("VPN off").frame(width: 300, alignment: .leading)
                         Text("VPN on").frame(width: 300, alignment: .leading)
                     }
-                    .font(.system(size: 23, weight: .bold)).foregroundStyle(Theme.muted)
+                    .font(.system(size: 28, weight: .bold)).foregroundStyle(Theme.soft)
                     ForEach(SourceCheck.rows, id: \.id) { row in
                         HStack(spacing: 0) {
                             Text(row.name).font(.system(size: 29, weight: .semibold)).foregroundStyle(Theme.text)
@@ -310,15 +337,15 @@ struct TVSettingsView: View {
         case .sports:
             settingsPanel("Games") {
                 // 3.165 (Sunny).
-                toggle("Future days", detail: "Tabs for the next six days above the scores on Sports, with their start times. Off: only today's games.", $futureDays)
+                toggle("Future days", detail: "Shows Today and the next six days above the games.\nTurn off for only today, with one less row to move past.", $futureDays)
                     .onChange(of: futureDays) { if !futureDays { model.showDay(0) } }
             }
             settingsPanel("Scores") {
                 // 3.118 (Sunny).
-                toggle("Live scores", detail: "On: every game shows its score, updated each minute. Off: no scores anywhere, for watching later without spoilers. They aren't kept or saved: the app drops them as soon as the game list arrives. Clutch Alert still tells you a game is close, without the score.", liveScores)
+                toggle("Live scores", detail: "Every game shows its score, updated each minute.\nTurn off to watch later without spoilers: scores aren't kept or saved. Clutch Alert still tells you a game is close, without the score.", scores: true, liveScores)
                     .onChange(of: hideScores) { model.hideScoresChanged() }
                 // 3.124 (Sunny).
-                toggle("Red and green scores", detail: "On: the leading team's score is green and the trailing team's red. Off: the leader is white and the other team grey, easier for colour-blind eyes.", $redGreenScores)
+                toggle("Red and green scores", detail: "On: green for the leading team, red for the other.\nOff: white for the leader and grey for the other, easier for colour-blind eyes.", scores: true, $redGreenScores)
             }
             sportsToShow   // 3.162 (Sunny): above Clutch Alert
             clutchSection
@@ -330,8 +357,8 @@ struct TVSettingsView: View {
                 Button {} label: {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(group.title)
-                            .font(Theme.display(30))
-                            .foregroundStyle(Theme.text)
+                            .font(Theme.display(36))
+                            .foregroundStyle(Theme.heading)
                             .padding(.horizontal, 22)
                             .padding(.top, 8)
                             .padding(.bottom, 6)
@@ -349,8 +376,8 @@ struct TVSettingsView: View {
             settingsPanel("Version") {
                 info("Current version", "\(version) · TipoffTV (unlocked)")
                 Text("To update, double-click \"Update Apple TV and iPhone\" in the shortcuts folder on your Mac (at least weekly).")
-                    .font(.system(size: 23))
-                    .foregroundStyle(Theme.muted)
+                    .font(.system(size: 28))
+                    .foregroundStyle(Theme.soft)
                     .padding(.horizontal, 22)
                     .padding(.vertical, 6)
             }
@@ -366,7 +393,7 @@ struct TVSettingsView: View {
                             Text(release.heading).font(.system(size: 29, weight: .semibold))
                             Spacer()
                             Text(index == 0 ? "Latest · \(release.dateLabel)" : release.dateLabel)
-                                .font(.system(size: 23)).opacity(0.6)
+                                .font(.system(size: 26)).opacity(0.8)
                         }
                         if openReleases.contains(release.id) {
                             VStack(alignment: .leading, spacing: 10) {
@@ -375,7 +402,7 @@ struct TVSettingsView: View {
                                         Text("•")
                                         Text(change.text).fixedSize(horizontal: false, vertical: true)
                                     }
-                                    .font(.system(size: 23))
+                                    .font(.system(size: 28))
                                     .opacity(0.85)
                                 }
                             }
@@ -392,22 +419,22 @@ struct TVSettingsView: View {
 
     /// One saved account's panel (3.34, as Android): its name, type and server, On/Off, then what goes with it.
     private func accountPanel<Content: View>(_ acct: XtreamCredentials, on: Bool, @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(alignment: .firstTextBaseline) {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(acct.title).font(.system(size: 34, weight: .bold)).foregroundStyle(Theme.text)
-                    Text("\(acct.kindName) · \(acct.host)").font(.system(size: 23)).foregroundStyle(Theme.muted)
+                    Text(acct.title).font(.system(size: 36, weight: .bold)).foregroundStyle(Theme.text)
+                    Text("\(acct.kindName) · \(acct.host)").font(.system(size: 28)).foregroundStyle(Theme.soft)
                 }
+                .lineLimit(1)
                 Spacer()
                 TVSwitch(on: on)   // 3.124
             }
-            .padding(.horizontal, 22)
-            .padding(.vertical, 10)
+            .padding(.horizontal, 24)
+            .padding(.vertical, 16)
+            .background(RoundedRectangle(cornerRadius: 20).fill(TVSettingLook.fill))
+            .overlay(RoundedRectangle(cornerRadius: 20).strokeBorder(on ? Theme.accent : TVSettingLook.edge, lineWidth: on ? 3 : 2))
             content()
         }
-        .padding(10)
-        .background(RoundedRectangle(cornerRadius: 20).fill(Theme.backdropActive ? Color.clear : Theme.card))
-        .overlay(RoundedRectangle(cornerRadius: 20).stroke(on ? Theme.accent.opacity(0.7) : (Theme.backdropActive ? Color.white.opacity(0.24) : Theme.border), lineWidth: 2))
         .padding(.bottom, 14)
         .focusSection()
     }
@@ -417,10 +444,10 @@ struct TVSettingsView: View {
     private var sportsToShow: some View {
         let hidden = Sport.hidden(hiddenSports)
         let hiddenIds = League.hidden(hiddenLeagues)
-        settingsPanel("Sports to Show", folded: "\(Sport.allCases.count - hidden.count) of \(Sport.allCases.count) on") {
+        settingsPanel("Sports to show", about: "Pick which sports are on the Sports tab. To favourite one, hold select on it there.", folded: "\(Sport.allCases.count - hidden.count) of \(Sport.allCases.count) on") {
             ForEach(Sport.allCases) { sport in
                 toggle(sport.rawValue,
-                       detail: sport == Sport.allCases.first ? "Off: the sport is gone from the Sports tab, and nothing is fetched or matched for it." : nil,
+                       detail: "Turn off to take \(sport.rawValue) off the Sports tab. Nothing is fetched or matched for it.",
                        Binding(
                         get: { !Sport.hidden(hiddenSports).contains(sport) },
                         set: { show in
@@ -434,17 +461,17 @@ struct TVSettingsView: View {
         }
         let several = Sport.allCases.filter { !hidden.contains($0) && $0.leagues.count > 1 }
         let listed = several.flatMap(\.leagues)
-        settingsPanel("Leagues to Show", folded: "\(listed.filter { !hiddenIds.contains($0.id) }.count) of \(listed.count) on") {
+        settingsPanel("Leagues to show", about: "Pick which leagues you see, sport by sport.", folded: "\(listed.filter { !hiddenIds.contains($0.id) }.count) of \(listed.count) on") {
             ForEach(several) { sport in
                 let count = sport.leagues.count
                 let off = sport.leagues.filter { hiddenIds.contains($0.id) }.count
-                action("\(sport.rawValue) leagues", detail: nil,
-                       value: openSport == sport ? "Close" : off == 0 ? "All \(count)" : "\(count - off) of \(count)") {
+                action("\(sport.rawValue) leagues", detail: "Pick which \(sport.rawValue) leagues you see.", value: off == 0 ? "All \(count)" : "\(count - off) of \(count)",
+                       open: openSport == sport) {
                     openSport = openSport == sport ? nil : sport
                 }
                 if openSport == sport {
                     ForEach(sport.leagues) { league in
-                        toggle(league.name, detail: nil, Binding(
+                        toggle(league.name, detail: "Turn off to hide this league's games.", Binding(
                             get: { !League.hidden(hiddenLeagues).contains(league.id) },
                             set: { show in
                                 var set = League.hidden(hiddenLeagues)
@@ -464,10 +491,10 @@ struct TVSettingsView: View {
         let selected = Clutch.selectedLeagues(from: clutchLeaguesRaw)
         settingsPanel("Clutch Alert") {
             toggle("Clutch Alert",
-                   detail: "While you watch, a small banner appears when another game is close near the end. Press select in full screen to switch to it. It watches the leagues you choose below; NBA and NFL are on to start with, and favourite sports don't change it.",
+                   detail: "A small banner while you watch, when another game is close near the end. Press select in full screen to switch to it.\nIt watches the leagues you choose here, not your favourite sports.",
                    $clutchAlert)
             if clutchAlert {
-                action("Leagues Clutch Alert watches", detail: nil, value: choosingClutch ? "Close" : "\(selected.count) chosen") { choosingClutch.toggle() }
+                action("Leagues to watch", detail: "The leagues Clutch Alert looks at. NBA and NFL are on to start with.", value: "\(selected.count) chosen", open: choosingClutch) { choosingClutch.toggle() }
             }
         }
         if clutchAlert && choosingClutch {
@@ -490,7 +517,7 @@ struct TVSettingsView: View {
                         }
                         ForEach(leagues) { league in
                             toggle(league.name,
-                                   detail: nil,
+                                   detail: "Clutch Alert tells you when one of its games gets close.",
                                    Binding(
                                     get: { selected.contains(league.id) },
                                     set: { on in
@@ -506,43 +533,38 @@ struct TVSettingsView: View {
         }
     }
 
-    /// 3.71/3.73: outline-only in transparent browse mode (normal filled panel when mini player is on); bold centered header.
+    /// 3.167: a clear orange heading, then every setting on its own brighter row (outline only over live video, as before).
     /// `folded`: a short count beside the heading of a long list, which then starts folded (3.164).
-    private func settingsPanel<Content: View>(_ title: String, folded: String? = nil, @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+    private func settingsPanel<Content: View>(_ title: String, about: String? = nil, folded: String? = nil, @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
             if let folded {
+                let open = unfolded.contains(title)
                 Button { unfolded.formSymmetricDifference([title]) } label: {
-                    TVSettingRow(title: title, detail: nil, value: folded, open: unfolded.contains(title))
+                    TVSettingRow(help: TVHelp(title: title, text: about, ok: open ? "Close" : "Open"), value: folded, open: open)
                 }
-                .buttonStyle(TVRowButtonStyle())
+                .buttonStyle(TVSettingRowStyle())
             } else {
-                // 3.124 (Sunny): headings left-aligned with their rows (they were centred), in the caption style.
                 Text(title)
-                    .font(.system(size: 23, weight: .bold))
-                    .foregroundStyle(Theme.muted)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.leading, 22)
-                    .padding(.top, 10)
-                    .padding(.bottom, 2)
+                    .font(.system(size: 29, weight: .bold))
+                    .foregroundStyle(Theme.heading)
+                    .padding(.leading, 4)
             }
             if folded == nil || unfolded.contains(title) { content() }
         }
-        .padding(10)
-        .background(RoundedRectangle(cornerRadius: 20).fill(Theme.backdropActive ? Color.clear : Theme.card))
-        .overlay(RoundedRectangle(cornerRadius: 20).stroke(Theme.backdropActive ? Color.white.opacity(0.24) : Theme.border, lineWidth: 2))
-        .padding(.bottom, 14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.bottom, 12)
         .focusSection()
     }
 
     private func info(_ label: String, _ value: String) -> some View {
         HStack {
-            Text(label).foregroundStyle(Theme.muted)
+            Text(label).foregroundStyle(Theme.soft)
             Spacer()
             Text(value).fontWeight(.semibold).foregroundStyle(Theme.text)
         }
-        .font(.system(size: 29))
-        .padding(.horizontal, 22)
-        .frame(minHeight: 72)
+        .font(.system(size: 30))
+        .padding(.horizontal, 24)
+        .frame(minHeight: 56)
     }
 
     /// 3.157: Settings › Hide & Lock › Parental PIN; turning it off asks for the PIN.
@@ -552,29 +574,24 @@ struct TVSettingsView: View {
         })
     }
 
-    private func toggle(_ title: String, detail: String?, _ value: Binding<Bool>) -> some View {
+    private func toggle(_ title: String, detail: String?, scores: Bool = false, _ value: Binding<Bool>) -> some View {
         Button {
             value.wrappedValue.toggle()
         } label: {
-            TVSettingRow(title: title, detail: detail, value: nil, switchOn: value.wrappedValue)   // 3.124: a real switch
+            TVSettingRow(help: TVHelp(title: title, text: detail, scores: scores, ok: value.wrappedValue ? "Turn off" : "Turn on"),
+                         switchOn: value.wrappedValue)   // 3.124: a real switch
         }
-        .buttonStyle(TVRowButtonStyle())
+        .buttonStyle(TVSettingRowStyle())
     }
 
-    private func hiddenHeading(_ title: String) -> some View {
-        Text(title.uppercased())
-            .font(.system(size: 23, weight: .bold))
-            .foregroundStyle(Theme.muted)
-            .padding(.leading, 22)
-            .padding(.top, 14)
-    }
-
-    private func action(_ title: String, detail: String?, value: String? = nil, destructive: Bool = false,
+    private func action(_ title: String, detail: String?, ok: String? = nil, value: String? = nil, destructive: Bool = false,
+                        choices: [TVHelp.Choice] = [], open: Bool? = nil,
                         perform: @escaping () -> Void) -> some View {
         Button(action: perform) {
-            TVSettingRow(title: title, detail: detail, value: value, destructive: destructive)
+            TVSettingRow(help: TVHelp(title: title, text: detail, choices: choices, ok: ok ?? open.map { $0 ? "Close" : "Open" } ?? (value != nil ? "Change" : title)),
+                         value: value, destructive: destructive, open: open)
         }
-        .buttonStyle(TVRowButtonStyle())
+        .buttonStyle(TVSettingRowStyle())
     }
 
     // MARK: Helpers
@@ -596,7 +613,6 @@ struct TVSettingsView: View {
     }
 }
 
-/// A setting: bright title, dim grey detail, and the value in orange ("Off" grey), so each one reads at a glance.
 /// A tip in Settings › Tips: what to press on the left, what it does beside it (the Mac's two columns).
 struct TVTipRow: View {
     let tip: Tips.Tip
@@ -604,11 +620,11 @@ struct TVTipRow: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 28) {
             Text(tip.how)
-                .font(.system(size: 29, weight: .semibold))
+                .font(.system(size: 30, weight: .semibold))
                 .foregroundStyle(Theme.text)
-                .frame(width: 360, alignment: .leading)
+                .frame(width: 400, alignment: .leading)
             Text(tip.what)
-                .font(.system(size: 25))
+                .font(.system(size: 28))
                 .foregroundStyle(Theme.soft)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -628,7 +644,7 @@ struct TVTipPanelStyle: ButtonStyle {
 
         var body: some View {
             let _ = backdrop
-            let fill = Theme.backdropActive ? (focused ? Color.white.opacity(0.08) : Color.clear) : (focused ? Theme.raised : Theme.card)
+            let fill = Theme.backdropActive ? (focused ? Color.white.opacity(0.08) : Color.clear) : (focused ? Theme.cardFocused : Theme.settingRow)
             let stroke = focused ? Theme.accent : (Theme.backdropActive ? Color.white.opacity(0.24) : Color.clear)
             configuration.label
                 .background(RoundedRectangle(cornerRadius: 20).fill(fill))
@@ -637,10 +653,126 @@ struct TVTipPanelStyle: ButtonStyle {
     }
 }
 
+/// What the panel beside the list says about the setting you're on (3.167). `ok`: what the select button does.
+struct TVHelp: Equatable {
+    struct Choice: Hashable { let name: String; let about: String?; let picked: Bool }
+    let title: String
+    let text: String?
+    var choices: [Choice] = []
+    /// Shows the sample score card, drawn with the score settings as they are now.
+    var scores = false
+    var ok: String?
+}
+
+/// Filled in by the row that has focus; only the side panel reads it, so moving never redraws the list.
+@Observable
+final class TVHelpBoard { var shown: TVHelp? }
+
+/// The Settings rows' colours: outline only over live video, a brighter solid row otherwise.
+private enum TVSettingLook {
+    static var fill: Color { Theme.backdropActive ? .clear : Theme.settingRow }
+    static var edge: Color { Theme.backdropActive ? Color.white.opacity(0.24) : Theme.settingEdge }
+}
+
+struct TVHelpPanel: View {
+    let board: TVHelpBoard
+    let title: String
+    let about: String
+    let liveScores: Bool
+    let redGreen: Bool
+    @Environment(\.backdropActive) private var backdrop
+
+    var body: some View {
+        let _ = backdrop
+        let h = board.shown ?? TVHelp(title: title, text: about)
+        VStack(alignment: .leading, spacing: 22) {
+            if h.scores { sample }
+            Text(h.title).font(.system(size: 46, weight: .heavy)).foregroundStyle(Theme.text)
+            if let text = h.text {
+                ForEach(Array(text.split(separator: "\n").enumerated()), id: \.offset) { _, line in
+                    Text(String(line)).font(.system(size: 30)).foregroundStyle(Theme.soft)
+                }
+            }
+            if !h.choices.isEmpty {
+                VStack(spacing: 12) { ForEach(h.choices, id: \.self) { choice($0) } }
+            }
+            if let ok = h.ok {
+                HStack(spacing: 16) {
+                    Image(systemName: "button.programmable").font(.system(size: 30, weight: .bold))
+                    Text(ok).font(.system(size: 30, weight: .semibold))
+                }
+                .foregroundStyle(Theme.text)
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(32)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 28).fill(TVSettingLook.fill))
+        .overlay(RoundedRectangle(cornerRadius: 28).strokeBorder(TVSettingLook.edge, lineWidth: 2))
+    }
+
+    private func choice(_ c: TVHelp.Choice) -> some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(c.name).font(.system(size: 30, weight: .bold)).foregroundStyle(Theme.text)
+                if let about = c.about { Text(about).font(.system(size: 28)).foregroundStyle(Theme.soft) }
+            }
+            Spacer()
+            if c.picked { Image(systemName: "checkmark.circle.fill").font(.system(size: 34)).foregroundStyle(Theme.heading) }
+        }
+        .padding(.horizontal, 20)
+        .padding(.vertical, 12)
+        .background(RoundedRectangle(cornerRadius: 18).fill(Theme.onAccent.opacity(0.6)))
+        .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(c.picked ? Theme.accent : TVSettingLook.edge, lineWidth: c.picked ? 3 : 2))
+    }
+
+    /// An invented game, as the two score settings would show it.
+    private var sample: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("LIVE · 3rd").font(.system(size: 26, weight: .bold)).foregroundStyle(Theme.heading)
+            team("Coastal", "14", redGreen ? Theme.winning : Theme.text)
+            team("Prairie", "10", redGreen ? Theme.losing : Theme.trailing)
+        }
+        .padding(24)
+        .background(RoundedRectangle(cornerRadius: 20).fill(Theme.onAccent.opacity(0.6)))
+    }
+
+    private func team(_ name: String, _ score: String, _ color: Color) -> some View {
+        HStack {
+            Text(name).foregroundStyle(Theme.text)
+            Spacer()
+            if liveScores { Text(score).foregroundStyle(color) }
+        }
+        .font(.system(size: 32, weight: .bold))
+    }
+}
+
+/// A setting's row: solid and brighter than the page, white with an orange edge when focused.
+struct TVSettingRowStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View { Row(configuration: configuration) }
+
+    private struct Row: View {
+        let configuration: ButtonStyleConfiguration
+        @Environment(\.isFocused) private var focused
+        @Environment(\.backdropActive) private var backdrop
+
+        var body: some View {
+            let _ = backdrop
+            configuration.label
+                .padding(.horizontal, 24)
+                .frame(maxWidth: .infinity, minHeight: 70, alignment: .leading)
+                .background(RoundedRectangle(cornerRadius: 18).fill(focused ? Theme.text : TVSettingLook.fill))
+                .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(focused ? Theme.accent : TVSettingLook.edge, lineWidth: focused ? 3 : 2))
+                .scaleEffect(configuration.isPressed ? 0.98 : 1)
+        }
+    }
+}
+
+/// A setting: its name and what it's set to. What it does shows in the side panel, or under the name on pages without one.
 struct TVSettingRow: View {
     @Environment(\.isFocused) private var focused
-    let title: String
-    let detail: String?
+    @Environment(TVHelpBoard.self) private var board: TVHelpBoard?
+    let help: TVHelp
     var value: String?
     var destructive = false
     /// 3.124: an on/off setting draws a switch instead of the word On or Off.
@@ -651,28 +783,34 @@ struct TVSettingRow: View {
     var body: some View {
         HStack(spacing: 20) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(title)
-                    .font(.system(size: 29, weight: .semibold))
+                Text(help.title)
+                    .font(.system(size: 32, weight: .bold))
                     .foregroundStyle(focused ? Theme.bg : (destructive ? Theme.danger : Theme.text))
-                if let detail {
-                    Text(detail).font(.system(size: 25))
-                        .foregroundStyle(focused ? Theme.bg.opacity(0.75) : Theme.muted)
+                    .lineLimit(2)
+                if board == nil, let detail = help.text {
+                    Text(detail).font(.system(size: 28))
+                        .foregroundStyle(focused ? Theme.bg.opacity(0.8) : Theme.soft)
                 }
             }
-            Spacer()
+            Spacer(minLength: 0)
             if let value {
                 Text(value)
-                    .font(.system(size: 29, weight: .bold))
-                    .foregroundStyle(focused ? Theme.bg : (value == "Off" ? Theme.muted : Theme.accent))
+                    .font(.system(size: 30, weight: .bold))
+                    .foregroundStyle(focused ? Theme.bg : Theme.heading)
+                    .lineLimit(1)
+                    .fixedSize()
             }
             if let switchOn { TVSwitch(on: switchOn, focused: focused) }
             if let open {
                 Image(systemName: open ? "chevron.down" : "chevron.right")
-                    .font(.system(size: 24, weight: .bold))
-                    .foregroundStyle(focused ? Theme.bg : Theme.muted)
+                    .font(.system(size: 26, weight: .bold))
+                    .foregroundStyle(focused ? Theme.bg : Theme.soft)
             }
         }
-        .padding(.vertical, 10)
+        .padding(.vertical, 8)
+        .onChange(of: focused, initial: true) { if focused { board?.shown = help } }
+        // After a press, the panel follows the new value.
+        .onChange(of: help) { if focused { board?.shown = help } }
     }
 }
 
@@ -685,10 +823,12 @@ struct TVSwitch: View {
         ZStack(alignment: on ? .trailing : .leading) {
             Capsule()
                 .fill(on ? AnyShapeStyle(LinearGradient(colors: [Theme.accent, Theme.accentPink], startPoint: .leading, endPoint: .trailing))
-                         : AnyShapeStyle(focused ? Color(hex: 0xC9CBD6) : Theme.raised))
+                         : AnyShapeStyle(focused ? Color(hex: 0x8B87A0) : Theme.onAccent))
+                // 3.167: off has a clear outline (the grey track all but vanished on the dark rows).
+                .overlay(Capsule().strokeBorder(on || focused ? Color.clear : Color(hex: 0x8E87B5), lineWidth: 3))
             Circle()
-                .fill(on ? Color.white : (focused ? Color.white : Theme.muted))
-                .padding(6)
+                .fill(on ? Color.white : (focused ? Color.white : Color(hex: 0xC9C5E0)))
+                .padding(8)
         }
         .frame(width: 88, height: 48)
         .animation(.easeOut(duration: 0.15), value: on)
@@ -708,6 +848,9 @@ private struct TVSettingsSidebar: View {
     var body: some View {
         ScrollView(.vertical) {
             VStack(alignment: .leading, spacing: 6) {
+                Text("Settings")
+                    .font(.system(size: 38, weight: .bold)).foregroundStyle(Theme.text)
+                    .padding(.leading, 22).frame(height: 56)
                 ForEach(TVSettingsView.Section.allCases) { item in
                     Button {
                         pendingSection?.cancel()
@@ -719,7 +862,7 @@ private struct TVSettingsSidebar: View {
                                 .font(.system(size: 29))
                                 .frame(width: 40)
                             Text(item.rawValue)
-                                .font(.system(size: 29, weight: .semibold))
+                                .font(.system(size: 32, weight: section == item ? .bold : .medium))
                             Spacer()
                         }
                     }
@@ -727,7 +870,7 @@ private struct TVSettingsSidebar: View {
                     .focused($focusedSection, equals: item)
                 }
             }
-            .padding(.vertical, 20)
+            .padding(.vertical, 12)
         }
         .ignoresSafeArea(.container, edges: .horizontal)
         .defaultFocus($focusedSection, section, priority: .userInitiated)
