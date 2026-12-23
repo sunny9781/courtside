@@ -18,8 +18,8 @@ enum Prefs {
     static let measuredQuality = "measuredQuality"
     static let measuredFrameRate = "measuredFrameRate"
     static let matchFrameRate = "matchFrameRate"
-    static let statsOverlay = "statsOverlay"       // 2.83: playback stats (speed, buffer, stalls, dropped frames) in full screen; default off
-    static let feedStats = "feedStats"             // 3.119: Stats for nerds columns on game-screen feed rows; default ON (like Android)
+    /// The player's stats panel (2.83) and the columns on game-screen feed rows (3.119): one switch since 3.164 (Sunny).
+    static let statsForNerds = "statsForNerds"
     static let backdropBrowse = "backdropBrowse"   // 3.71: TiviMate-style full-screen background while browsing (TV); default off
     static let hdrPlayerFor4K = "hdrPlayerFor4K"   // Apple TV: 4K channels play with the HDR player (KSPlayer, real HDR); default on
     static let hdrPlayerForAll = "hdrPlayerForAll" // Apple TV: every channel plays with the HDR player (2.13 test); default on
@@ -46,7 +46,7 @@ enum Prefs {
     static let hideScores = "hideScores"         // 3.118: Settings › Sports › Live scores switched off (3.156: the switch is the opposite of this): no scores fetched-and-kept anywhere; default off
     static let redGreenScores = "redGreenScores" // 3.124: live scores green/red (default) or white/grey
     static let parentalPin = "parentalPin"       // 3.64: what locked channels ask for; "0000" until changed
-    static let pinLock = "pinLock"               // 3.157: Settings › Hidden › Parental PIN switched on; default off
+    static let pinLock = "pinLock"               // 3.157: Settings › Hide & Lock › Parental PIN switched on; default off
     static let pinLocked = "pinLocked"           // 3.157: locked by hand, key → name (ChannelLock)
     static let pinUnlocked = "pinUnlocked"       // 3.157: unlocked by hand (18+ names start out locked)
 
@@ -57,7 +57,11 @@ enum Prefs {
     }
 
     static func register() {
+        // 3.164: on unless both of the old two switches were off.
+        let old = UserDefaults.standard
+        let stats = old.bool(forKey: "statsOverlay") || (old.object(forKey: "feedStats") as? Bool ?? true)
         UserDefaults.standard.register(defaults: [
+            statsForNerds: stats,
             player: "builtin",
             bufferMs: 2000,
             showFinished: true,
@@ -101,4 +105,10 @@ enum Prefs {
             d.set(true, forKey: "refreshHours6")
         }
     }
+}
+
+/// Long lists in Settings start folded, with a short count beside the heading (3.164, Sunny).
+enum SettingsFold {
+    /// "12 hidden", or nil for a list short enough to stay open.
+    static func label(_ count: Int, _ word: String) -> String? { count > 5 ? "\(count) \(word)" : nil }
 }

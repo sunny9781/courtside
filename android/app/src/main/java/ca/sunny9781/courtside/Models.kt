@@ -246,7 +246,7 @@ data class Game(
 ) {
     val title: String get() = if (isEvent) eventTitle else "${away.nickname} at ${home.nickname}"
     val hasSides: Boolean get() = away.name.isNotEmpty() && home.name.isNotEmpty()
-    /** "LIVE · Q3 4:12", or just "LIVE" when there's no clock (3.163). */
+    /** "LIVE · Q3 4:12", or just "LIVE" when there's no clock. */
     val liveText: String get() = if (statusText.isEmpty() || statusText.equals("Live", ignoreCase = true)) "LIVE" else "LIVE · $statusText"
     val headerText: String get() = buildString {
         append(league.label)
@@ -367,24 +367,7 @@ object Clutch {
  */
 object ScoreGate {
     @Volatile var hidden: Boolean = false
-    /** 3.163 (Sunny): no Premium, so no game clock either (period, inning, time left): a plain LIVE or Final. */
-    @Volatile var noClock: Boolean = false
-
-    fun set(settings: Settings) { hidden = settings.hideScores; noClock = Premium.locked(Premium.Feature.SCORES) }
-
-    fun clean(list: List<Game>): List<Game> = if (!hidden && !noClock) list else list.map {
-        val game = if (hidden) it.withoutScores() else it
-        if (noClock) game.withoutClock() else game
-    }
-}
-
-private val calledOff = Regex("postpone|cancel|abandon|suspend|forfeit|walkover|delay", RegexOption.IGNORE_CASE)
-
-/** Without the clock: nothing beside LIVE, and "Final" for a finished game (unless it was postponed or called off). */
-fun Game.withoutClock(): Game = when (state) {
-    GameState.LIVE -> if (statusText.isEmpty()) this else copy(statusText = "")
-    GameState.FINISHED -> if (statusText == "Final" || calledOff.containsMatchIn(statusText)) this else copy(statusText = "Final")
-    GameState.UPCOMING -> this
+    fun clean(list: List<Game>): List<Game> = if (hidden) list.map { it.withoutScores() } else list
 }
 
 private val resultDetail = Regex("^(Leader|Winner|Won)\\b", RegexOption.IGNORE_CASE)

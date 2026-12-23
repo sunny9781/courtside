@@ -44,7 +44,7 @@ sealed class HomeSelection {
 
 class AppModel(app: Application) : AndroidViewModel(app) {
     private val context get() = getApplication<Application>()
-    val settings = Settings(app).also { ScoreGate.set(it); Theme.redGreenScores = it.redGreenScores }
+    val settings = Settings(app).also { ScoreGate.hidden = it.hideScores; Theme.redGreenScores = it.redGreenScores }
     /** 3.157: channels and categories locked with the parental PIN. */
     val lock = ChannelLock(settings)
     val whatsNew by lazy { WhatsNew.load(app) }   // 3.152: read when Settings asks, not at launch
@@ -59,8 +59,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     /** Signed in with the built-in demo login (Demo.kt). */
     val isDemo: Boolean get() = credentials?.let(Demo::on) == true
     init { demoChanged(); M3U.init(app) }
-    /** The demo login counts as Premium, so whether scores are kept (Live scores) can change with it. */
-    private fun demoChanged() { Demo.active = isDemo; ScoreGate.set(settings) }
+    private fun demoChanged() { Demo.active = isDemo }
     /** Movies & Shows (3.1): the provider's films and series, and the movie player's state. */
     val vod = VodStore(app, viewModelScope, settings).also { v ->
         v.asksPin = lock::asks
@@ -105,10 +104,6 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     init {
         // Movies & Shows follows the account that's on (switching, signing in or out).
         viewModelScope.launch { androidx.compose.runtime.snapshotFlow { credentials }.collect { vod.setAccount(it) } }
-        // 3.156: Live scores is Premium. Buying it brings the scores in straight away; losing it drops them.
-        viewModelScope.launch {
-            androidx.compose.runtime.snapshotFlow { settings.hideScores to Premium.locked(Premium.Feature.SCORES) }.collect { applyScores() }
-        }
     }
     var account by mutableStateOf<AccountInfo?>(null)
         private set
@@ -436,7 +431,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         CategoryGrouping.find(id, categoryTree)
             ?: categories.firstOrNull { it.id == id }?.let { CategoryGrouping.Node(it.id, it.name, emptyList(), listOf(it)) }
     }
-    // Hidden categories, groups and channels (Settings › Hidden turns them back on).
+    // Hidden categories, groups and channels (Settings › Hide & Lock turns them back on).
     val hiddenChannelIds: List<Int> get() = settings.hiddenChannels.split(",").mapNotNull { it.toIntOrNull() }
     val hiddenCategoryIds: List<String> get() = settings.hiddenCategories.split("\n").filter { it.isNotEmpty() }
     /** 3.156 (Sunny): hiding is Premium; showing something again never is, and what's hidden stays hidden without it. */
@@ -1297,7 +1292,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
     /**
-     * Before 3.26, adult categories were put in Settings › Hidden the first time they were seen. That
+     * Before 3.26, adult categories were put in Settings › Hide & Lock the first time they were seen. That
      * stopped, so those go back out of Hidden once (ones you hid yourself stay).
      */
     private fun releaseAutoHiddenAdult() {
@@ -1307,7 +1302,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         settings.adultHandled = ""
     }
 
-    /** Hides what's in Settings › Hidden, everywhere (called again when it changes). */
+    /** Hides what's in Settings › Hide & Lock, everywhere (called again when it changes). */
     suspend fun applyFilters() {
         releaseAutoHiddenAdult()
         val hiddenCats = hiddenCategoryIds.toSet()
@@ -1344,17 +1339,15 @@ class AppModel(app: Application) : AndroidViewModel(app) {
      * every 5 minutes, only for live/finished). Off = scores come back with the next download, straight away.
      */
     fun setHideScores(on: Boolean) {
-        settings.hideScores = on   // (turning scores on without Premium opens the panel and changes nothing)
+        settings.hideScores = on
         applyScores()
     }
 
     private fun applyScores() {
-        val hadScores = !ScoreGate.hidden
-        val hadClock = !ScoreGate.noClock
-        ScoreGate.set(settings)
-        if (hadScores == !ScoreGate.hidden && hadClock == !ScoreGate.noClock) return
-        // Something went away: drop it from what's here. (3.163: the game clock goes and comes back with Premium.)
-        if ((hadScores && ScoreGate.hidden) || (hadClock && ScoreGate.noClock)) {
+        val off = settings.hideScores
+        if (off == ScoreGate.hidden) return
+        ScoreGate.hidden = off
+        if (off) {
             Espn.recent.clear(); Espn.later.clear()
             allGames = ScoreGate.clean(allGames)
             updateGames(ScoreGate.clean(games))
@@ -1379,7 +1372,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     private fun stepLineup(item: NowPlaying): List<Channel> =
         item.lineup.filter { it.id == item.channel.id || !lock.blocks(it) }
 
-    /** Settings › Hidden › Parental PIN. */
+    /** Settings › Hide & Lock › Parental PIN. */
     fun setPinLock(on: Boolean) {
         settings.pinLock = on
         lock.close()
@@ -1405,7 +1398,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             notice = "$name is unlocked"
         }
     }
-    /** Everything locked, for Settings › Hidden: what you locked, and the categories that start out locked (key → name). */
+    /** Everything locked, for Settings › Hide & Lock: what you locked, and the categories that start out locked (key → name). */
     fun lockedList(): List<Pair<String, String>> {
         if (!lock.on) return emptyList()
         val all = LinkedHashMap<String, String>()
@@ -1830,8 +1823,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     fun multiviewCandidates(gameId: String, avoid: Set<Int>): List<StreamMatch> {
         val game = game(gameId) ?: return emptyList()
         val all = streams(gameId).let { l -> if (settings.hideSD) l.filter { it.quality != "SD" } else l }
-        val listing = StreamSections.build(all, game.league, measured = measuredQuality, fps = measuredFrameRate,
-            hdr = measuredHdr, audio = measuredAudio)
+        val listing = StreamSections.build(all, game.league)
         val english = listing.sections.flatMap { it.streams }
         val foreignIds = listing.foreign.flatMap { it.streams }.map { it.channel.id }.toSet()
         val ordered = (english + listing.foreign.flatMap { it.streams }).distinctBy { it.channel.id }
@@ -1845,6 +1837,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         return ordered.withIndex()
             .filter { (_, m) -> !isUhd(m) && !m.hidden && m.channel.id !in avoid && !lock.blocks(m.channel) }
             .sortedWith(compareBy<IndexedValue<StreamMatch>> { if (it.value.channel.id == picked) 0 else 1 }
+                .thenBy { measuredAudio[it.value.channel.id] == Playback.NO_SOUND }
                 .thenBy { rel(it.value) }
                 .thenByDescending { light(StreamSections.qualityRank(it.value, measuredQuality)) }
                 .thenBy { if (it.value.channel.id in favs) 0 else 1 }
@@ -1857,8 +1850,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     fun tileStreams(gameId: String): List<StreamMatch> {
         val game = game(gameId) ?: return emptyList()
         val all = streams(gameId).let { l -> if (settings.hideSD) l.filter { it.quality != "SD" } else l }
-        val listing = StreamSections.build(all, game.league, measured = measuredQuality, fps = measuredFrameRate,
-            hdr = measuredHdr, audio = measuredAudio)
+        val listing = StreamSections.build(all, game.league)
         return (listing.sections.flatMap { it.streams } + listing.foreign.flatMap { it.streams } + listing.extras)
             .distinctBy { it.channel.id }.filter { !isUhd(it) }
     }

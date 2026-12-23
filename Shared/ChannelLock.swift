@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 3.157 (Sunny 2026-12-22): the parental PIN locks channels. Settings › Hidden › Parental PIN switches it on; the menu on a
+/// 3.157 (Sunny 2026-12-22): the parental PIN locks channels. Settings › Hide & Lock › Parental PIN switches it on; the menu on a
 /// channel or a category (Live TV, Movies, TV Shows) then offers "Lock with PIN" / "Unlock". A locked one stays listed and
 /// asks for the PIN to open, until the app is left; up/down passes over it and multiview won't take it.
 ///
@@ -40,7 +40,7 @@ final class ChannelLock {
     static func key(_ ch: Channel) -> String { "ch:\(ch.id)" }
     static func key(_ cat: ChannelCategory) -> String { "cat:" + cat.id }
 
-    /// Settings › Hidden › Parental PIN (turning it off asks for the PIN first).
+    /// Settings › Hide & Lock › Parental PIN (turning it off asks for the PIN first).
     func turn(_ on: Bool) {
         self.on = on
         opened = false

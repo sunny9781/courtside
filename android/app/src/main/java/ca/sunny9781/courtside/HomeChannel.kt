@@ -216,9 +216,9 @@ class HomeChannelWorker(context: Context, params: WorkerParameters) : CoroutineW
         val context = applicationContext
         val creds = Prefs.loadCredentials(context) ?: return Result.success()
         if (Demo.on(creds)) return Result.success()
-        Premium.loadSaved(context)   // before Settings answers: live scores are Premium (3.156)
+        Premium.loadSaved(context)   // before Settings answers what's locked
         val settings = Settings(context)
-        ScoreGate.set(settings)   // a cold background process: Hide scores applies as the games are read
+        ScoreGate.hidden = settings.hideScores   // a cold background process: Hide scores applies as the games are read
         val leagues = League.all.filter {
             it.path.isNotEmpty() && !it.isEvent && it.id != "cricket" &&
                 it.sport !in settings.hiddenSportSet && it.id !in settings.hiddenLeagueSet

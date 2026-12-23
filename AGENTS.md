@@ -9,7 +9,7 @@ rules) and `docs/CHANGELOG.md` (history) when needed. `CLAUDE.md` holds the shor
 Courtside is a **sports-first IPTV player** for Xtream Codes providers (also M3U playlists and Stalker/MAC portals).
 Instead of a raw channel list, it pulls live scores and schedules (ESPN's public scoreboard, plus broadcaster
 schedules) and shows **one card per game** (e.g. "Raptors vs Celtics"). Opening a game lists every stream in the
-user's provider that is likely showing it, matched from channel names and the TV guide (XMLTV), sorted by quality.
+user's provider that is likely showing it, matched from channel names and the TV guide (XMLTV), in a steady order (3.164).
 
 Main features: Sports (Home) tab with score cards per sport/league; game screen with matched streams; Live TV tab
 (timeline EPG with sport colours, folders by country/language, favourites, hide); Movies and TV Shows (VOD) tabs;
@@ -251,7 +251,7 @@ conflict in it (a typo there once broke the Mac build).
 - Background player & Settings (3.71–3.98): `Background player` is On by default (Transparent browse
   mode; Off = Corner mini player). The 30s live score delay was removed in 3.98 (no setting, no delay logic; the old
   `scoreDelay` pref is deleted at launch). Settings tabs
-  are `Premium → Sports → Account → Playback → Hidden → Tips → About → Score sources → Changelog` (each app shows the ones it has); `Changelog` is capped at the 25 most recent
+  are `Premium → Sports → Account → Playback → Hide & Lock → Tips → About → Score sources → Changelog` (each app shows the ones it has); `Changelog` is capped at the 25 most recent
   updates for the current device.
 - Apple TV see-through redraw (3.96): `Theme.backdropActive` is a plain static SwiftUI can't watch, so panels drawn
   before it flipped stayed dark until focus moved. `TVShell` now also sets `.environment(\.backdropActive, …)`; any TV

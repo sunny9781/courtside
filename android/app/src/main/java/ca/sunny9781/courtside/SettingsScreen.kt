@@ -20,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -43,7 +44,7 @@ private enum class Section(val title: String, val icon: ImageVector) {
     /** How streams play: background player, multiview, frame rate, format, buffer. */
     PLAYBACK("Playback", Icons.Filled.PlayCircle),
     /** Hidden categories, groups and channels (hold the select button on one to hide it). */
-    HIDDEN("Hidden", Icons.Filled.VisibilityOff),
+    HIDDEN("Hide & Lock", Icons.Filled.VisibilityOff),
     /** Shortcuts that aren't obvious (hold Back, scrubbing the EPG…). */
     TIPS("Tips", Icons.Filled.Lightbulb),
     ABOUT("About", Icons.Filled.Info),
@@ -181,14 +182,14 @@ private fun Account(model: AppModel) {
 private fun PremiumSection() {
     SettingsPanel("Premium", isTop = true) {
         Action("${BuildConfig.APP_NAME} Premium", if (Premium.owned) "On. Manage or cancel it in the Play Store on your phone or computer." else
-            "Live scores, game feeds, multiview, several logins, folders, Clutch Alert and more.", value = if (Premium.active) "On" else "See plans") { Premium.open() }
+            "Game feeds, multiview, several logins, folders, Clutch Alert and more.", value = if (Premium.active) "On" else "See plans") { Premium.open() }
     }
-    // Every Premium feature with a picture of it (3.162, Sunny), and its lock while it's locked.
+    // Every Premium feature with a picture of it (3.162, Sunny), without locks (3.164): plans are at the top, and pressing one opens them.
     SettingsPanel("What Premium adds") {
         Premium.Feature.values().forEachIndexed { i, f ->
-            Action(f.title, f.about, lock = f, picture = {
+            Action(f.title, if (Premium.active) f.about else f.why, picture = {
                 PremiumPicture(f, Modifier.width(250.dp).clip(RoundedCornerShape(10.dp)).border(1.dp, Theme.border, RoundedCornerShape(10.dp)), after = i + 1)
-            }) {}
+            }) { if (Premium.locked(f)) Premium.open(f) }
         }
     }
 }
@@ -238,10 +239,21 @@ private fun AccountPanel(acct: Credentials, on: Boolean, isTop: Boolean = false,
     }
 }
 
-/** 3.71/3.72: groups related settings into a clean card panel; keeps its header visible when scrolling back up. */
+/** A list in Settings longer than this folds (3.164). */
+internal const val FOLD_OVER = 5
+
+/** "12 hidden" beside a folded list's heading, or null for a list short enough to stay open. Decided when the page opens. */
+@Composable
+internal fun foldLabel(count: Int, word: String): String? = "$count $word".takeIf { remember { count > FOLD_OVER } }
+
+/**
+ * 3.71/3.72: groups related settings into a clean card panel; keeps its header visible when scrolling back up.
+ * [folded]: a short count shown beside the heading; the panel then starts folded.
+ */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun SettingsPanel(title: String, isTop: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
+private fun SettingsPanel(title: String, isTop: Boolean = false, folded: String? = null, content: @Composable ColumnScope.() -> Unit) {
+    var open by remember(folded == null) { mutableStateOf(folded == null) }
     val shape = RoundedCornerShape(12.dp)
     val bringer = remember { BringIntoViewRequester() }
     val scrollToTop = LocalScrollToTop.current
@@ -255,12 +267,16 @@ private fun SettingsPanel(title: String, isTop: Boolean = false, content: @Compo
     Column(Modifier.fillMaxWidth().padding(bottom = 8.dp).clip(shape).background(fill)
         .border(1.dp, stroke, shape).padding(6.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        // 3.164 (Sunny): a long list starts folded; its heading is a button with a short count that opens and closes it.
+        if (folded != null) Box(Modifier.bringIntoViewRequester(bringer)) {
+            CompositionLocalProvider(LocalPanelHeader provides header) { Action(title, null, value = folded, open = open) { open = !open } }
+        }
         // 3.124 (Sunny): the heading lines up with its rows (it was centred), in the caption style.
-        Box(Modifier.fillMaxWidth().bringIntoViewRequester(bringer).padding(start = 10.dp, top = 6.dp, bottom = 2.dp),
+        else Box(Modifier.fillMaxWidth().bringIntoViewRequester(bringer).padding(start = 10.dp, top = 6.dp, bottom = 2.dp),
             contentAlignment = Alignment.CenterStart) {
             Label(title, size = 12.sp, weight = FontWeight.Bold, color = Theme.muted)
         }
-        CompositionLocalProvider(LocalPanelHeader provides header) { content() }
+        if (open) CompositionLocalProvider(LocalPanelHeader provides header) { content() }
     }
 }
 
@@ -289,10 +305,9 @@ private fun PlaybackSection(model: AppModel) {
         Toggle("Hide SD streams", "Most providers have HD versions of the same channels.", s.hideSD, lock = Premium.Feature.SD) { s.hideSD = it }
         Action("Stream format", "Which version of each stream to open first. If it shows no picture within 8 seconds, the other one is tried.",
             value = if (s.preferHls) "HLS first" else "TS first") { s.preferHls = !s.preferHls }
-        Toggle("Stats for nerds", "Full screen's information (the centre button) also shows the Stats for nerds panel with incoming speed, buffer, stalls, dropped frames, decoder and sound gaps.",
-            s.statsOverlay, lock = Premium.Feature.STATS) { s.statsOverlay = it }
-        Toggle("Stats for nerds on game screens", "Each feed on a game screen ends in columns: resolution, Mbps, fps, HDR and sound. The playing feed's Mbps is live; others show their last real play on this TV, or what the name says (grey) if never played. Off: the small tags instead.",
-            s.feedStats, lock = Premium.Feature.STATS) { s.feedStats = it }
+        // 3.164 (Sunny): one switch for the full-screen panel and the game screen's columns.
+        Toggle("Stats for nerds", "Shows how well a stream plays: speed, buffer, stalls and dropped frames in full screen (with the centre button), and columns beside each feed on a game screen (resolution, Mbps, fps, HDR and sound).",
+            s.statsForNerds, lock = Premium.Feature.STATS) { s.statsForNerds = it }
         Action("Buffer", "More buffer means fewer stalls but a longer delay behind live. Takes effect the next time the app opens.",
             value = "${s.bufferMs / 1000} s") {
             val list = listOf(1000, 2000, 3000, 5000)
@@ -308,11 +323,11 @@ private fun PlaybackSection(model: AppModel) {
 private fun SportsSection(model: AppModel) {
     val s = model.settings
     SettingsPanel("Scores", isTop = true) {
-        // 3.118 (Sunny); 3.156: "Hide scores" turned round, and Premium.
+        // 3.118 (Sunny); 3.156: "Hide scores" turned round. Free for everyone (3.164).
         Toggle("Live scores", "On: every game shows its score, updated each minute. Off: no scores anywhere, for watching later without spoilers. They aren't kept or saved: the app drops them as soon as the game list arrives. Clutch Alert still tells you a game is close, without the score.",
-            !s.hideScores, lock = Premium.Feature.SCORES) { model.setHideScores(!it) }
+            !s.hideScores) { model.setHideScores(!it) }
         // 3.124 (Sunny).
-        if (!Premium.locked(Premium.Feature.SCORES)) Toggle("Red and green scores", "On: the leading team's score is green and the trailing team's red. Off: the leader is white and the other team grey, easier for colour-blind eyes. A finished game's winner stays gold either way.", s.redGreenScores) { s.redGreenScores = it; Theme.redGreenScores = it }
+        Toggle("Red and green scores", "On: the leading team's score is green and the trailing team's red. Off: the leader is white and the other team grey, easier for colour-blind eyes. A finished game's winner stays gold either way.", s.redGreenScores) { s.redGreenScores = it; Theme.redGreenScores = it }
     }
     SportsToShow(model)   // 3.162 (Sunny): above Clutch Alert
     ClutchPanels(model)
@@ -333,14 +348,16 @@ private fun SportsToShow(model: AppModel) {
         }
         return
     }
-    SettingsPanel("Sports to Show") {
+    SettingsPanel("Sports to Show", folded = "${Sport.entries.count { it !in s.hiddenSportSet }} of ${Sport.entries.size} on") {
         Sport.entries.forEachIndexed { i, sport ->
             Toggle(sport.title, if (i == 0) "Off: the sport is gone from the Sports tab, and nothing is fetched or matched for it. To favourite one, hold the select button on it on the Sports tab." else null,
                 sport !in s.hiddenSportSet) { model.setSportHidden(sport, !it) }
         }
     }
-    SettingsPanel("Leagues to Show") {
-        for (sport in Sport.entries.filter { it !in s.hiddenSportSet && it.leagues.size > 1 }) {
+    val several = Sport.entries.filter { it !in s.hiddenSportSet && it.leagues.size > 1 }
+    val listed = several.flatMap { it.leagues }
+    SettingsPanel("Leagues to Show", folded = "${listed.count { it.id !in s.hiddenLeagueSet }} of ${listed.size} on") {
+        for (sport in several) {
             val off = sport.leagues.count { it.id in s.hiddenLeagueSet }
             Action("${sport.title} leagues", null, value = if (open == sport) "Close" else if (off == 0) "All ${sport.leagues.size}" else "${sport.leagues.size - off} of ${sport.leagues.size}") {
                 open = if (open == sport) null else sport
@@ -356,7 +373,7 @@ private fun ClutchPanels(model: AppModel) {
     val selected = Clutch.selectedLeagues(s.clutchLeagues)
     var choosing by remember { mutableStateOf(false) }
     SettingsPanel("Clutch Alert") {
-        Toggle("Clutch Alert", "While you watch, a small banner appears when another game in a selected league is close near the end. Press OK in full screen to switch to it.",
+        Toggle("Clutch Alert", "While you watch, a small banner appears when another game is close near the end. Press OK in full screen to switch to it. It watches the leagues you choose below; NBA and NFL are on to start with, and favourite sports don't change it.",
             s.clutchAlert, lock = Premium.Feature.CLUTCH) { s.clutchAlert = it }
         if (s.clutchAlert && !Premium.locked(Premium.Feature.CLUTCH)) Action("Leagues Clutch Alert watches", null,
             value = if (choosing) "Close" else "${selected.size} chosen") { choosing = !choosing }
@@ -542,7 +559,7 @@ private fun Hidden(model: AppModel) {
     }
     // 3.157: what the PIN locks.
     val locked = model.lockedList()
-    if (locked.isNotEmpty()) SettingsPanel("Locked With PIN") {
+    if (locked.isNotEmpty()) SettingsPanel("Locked With PIN", folded = foldLabel(locked.size, "locked")) {
         for ((key, name) in locked) Action(name, null, value = "Unlock") { model.unlockFromList(key, name) }
     }
     if (cats.isEmpty() && chans.isEmpty() && vodCats.isEmpty()) {
@@ -552,18 +569,18 @@ private fun Hidden(model: AppModel) {
     }
     Label("Click one to show it again.", size = 11.sp, maxLines = 3, color = Theme.muted, modifier = Modifier.padding(horizontal = 10.dp))
     if (cats.isNotEmpty()) {
-        SettingsPanel("Hidden Categories") {
+        SettingsPanel("Hidden Categories", folded = foldLabel(cats.size, "hidden")) {
             for ((id, name) in cats) Action(name, null, value = "Show") { model.setCategoryHidden(id, false) }
         }
     }
     if (chans.isNotEmpty()) {
-        SettingsPanel("Hidden Channels") {
+        SettingsPanel("Hidden Channels", folded = foldLabel(chans.size, "hidden")) {
             for ((id, name) in chans) Action(name, null, value = "Show") { model.setChannelHidden(id, false) }
         }
     }
     // 3.10/3.73: Movies and TV Shows categories hidden with the hold menu, in their own panel.
     if (vodCats.isNotEmpty()) {
-        SettingsPanel("Hidden Movie & TV Show Categories") {
+        SettingsPanel("Hidden Movie & TV Show Categories", folded = foldLabel(vodCats.size, "hidden")) {
             for ((key, name) in vodCats) Action(name, if (key.startsWith("SERIES:")) "TV Shows" else "Movies", value = "Show") { model.vod.unhide(key) }
         }
     }
@@ -598,7 +615,7 @@ internal fun TvSwitch(on: Boolean, focused: Boolean) {
 @Composable
 private fun Action(title: String, detail: String?, value: String? = null, destructive: Boolean = false,
                    modifier: Modifier = Modifier, onLongClick: (() -> Unit)? = null, lock: Premium.Feature? = null,
-                   switchOn: Boolean? = null, picture: (@Composable () -> Unit)? = null, perform: () -> Unit) {
+                   switchOn: Boolean? = null, open: Boolean? = null, picture: (@Composable () -> Unit)? = null, perform: () -> Unit) {
     // 3.110: a Premium feature that's locked shows its reason and a lock; pressing it opens the Premium panel.
     val locked = lock != null && Premium.locked(lock)
     val shownDetail = if (locked) "Available with Premium. ${lock!!.why}" else detail
@@ -631,6 +648,8 @@ private fun Action(title: String, detail: String?, value: String? = null, destru
             if (shownValue != null) Label(shownValue, size = 13.sp, weight = FontWeight.Bold,
                 color = if (focused) Theme.bg else if (shownValue == "Off") Theme.muted else Theme.accent)
             else if (switchOn != null) TvSwitch(switchOn, focused)
+            if (open != null) Icon(Icons.Filled.ChevronRight, if (open) "Close" else "Open", tint = if (focused) Theme.bg else Theme.muted,
+                modifier = Modifier.size(18.dp).rotate(if (open) 90f else 0f))
         }
     }
 }

@@ -21,10 +21,10 @@ struct IOSGameView: View {
             - IOSGameGuideRow.barWidth - 24, 56)
     }
     /// 3.119: Stats for nerds columns at the end of each row (Settings, on by default); off = the old chips.
-    @AppStorage(Prefs.feedStats) private var feedStats = true
+    @AppStorage(Prefs.statsForNerds) private var statsForNerds = true
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     private var endSpec: FeedColumns.Spec? {
-        feedStats ? (horizontalSizeClass == .regular ? FeedColumns.tablet : FeedColumns.phone) : nil
+        statsForNerds ? (horizontalSizeClass == .regular ? FeedColumns.tablet : FeedColumns.phone) : nil
     }
     @State private var dragFrom: Int?
     @State private var sideways: Bool?
@@ -41,9 +41,7 @@ struct IOSGameView: View {
     /// 4K, PPV for fights, the league's own channels, home-country broadcasters, other countries (StreamSections).
     private var listing: StreamSections.Result {
         guard let game else { return .empty }
-        return memo.build(allStreams, league: game.league, search: search,
-                                   measured: model.measuredQuality, fps: model.measuredFrameRate,
-                                   hdr: model.measuredHDR, audio: model.measuredAudio)
+        return memo.build(allStreams, league: game.league, search: search)
     }
 
     private var sections: [StreamSections.Section] { listing.sections }

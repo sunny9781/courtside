@@ -13,8 +13,7 @@ struct SettingsView: View {
     @AppStorage(Prefs.clutchLeagues) private var clutchLeaguesRaw = "nba,nfl"
     /// 3.64: the parental PIN question showing, if any.
     @State private var pinStep: PinStep?
-    @AppStorage(Prefs.statsOverlay) private var statsOverlay = false
-    @AppStorage(Prefs.feedStats) private var feedStats = true
+    @AppStorage(Prefs.statsForNerds) private var statsForNerds = true
     @AppStorage(Prefs.guidePreview) private var guidePreview = true
     @AppStorage(Prefs.sportOrder) private var sportOrder = ""
     @AppStorage(Prefs.hiddenSports) private var hiddenSports = ""
@@ -24,6 +23,8 @@ struct SettingsView: View {
     /// (`-settingsTab "Sports"` at launch opens that one, for screenshots.)
     @State private var section = SettingsSection(rawValue: UserDefaults.standard.string(forKey: "settingsTab") ?? "") ?? .sports
     @State private var openSport: Sport?
+    /// Long lists you unfolded (3.164, Sunny), by heading.
+    @State private var unfolded: Set<String> = []
     /// 3.161: Clutch Alert's own list of leagues, folded away until asked for.
     @State private var choosingClutch = false
     @State private var editingAccount = false
@@ -44,7 +45,7 @@ struct SettingsView: View {
         /// 3.35: the Movies and TV Shows tabs, Continue watching, the saved lists.
         case movies = "Movies & Shows"
         /// The parental PIN, and hidden categories and channels.
-        case hidden = "Hidden"
+        case hidden = "Hide & Lock"
         /// Shortcuts that aren't obvious (right-click menus, keys, scrubbing the EPG…).
         case tips = "Tips"
         /// 3.99: tests ESPN and the official score feeds with the VPN off and on.
@@ -189,7 +190,7 @@ struct SettingsView: View {
                 }
             }
             if !model.lockedList.isEmpty {
-                panel("Locked with PIN") {
+                panel("Locked with PIN", folded: SettingsFold.label(model.lockedList.count, "locked")) {
                     ForEach(model.lockedList, id: \.key) { item in
                         hiddenRow(item.name, icon: "lock", button: "Unlock") { model.unlockFromList(item.key, item.name) }
                     }
@@ -197,7 +198,7 @@ struct SettingsView: View {
             }
 
             // Categories and channels hidden in the EPG.
-            panel("Categories and channels") {
+            panel("Categories and channels", folded: SettingsFold.label(model.hiddenCategoryNames.count + model.hiddenChannelNames.count, "hidden")) {
                 let cats = model.hiddenCategoryNames
                 let chans = model.hiddenChannelNames
                 if cats.isEmpty && chans.isEmpty {
@@ -213,7 +214,7 @@ struct SettingsView: View {
                 }
             }
             if !vod.hidden.isEmpty {
-                panel("Movie and TV show categories") {
+                panel("Movie and TV show categories", folded: SettingsFold.label(vod.hidden.count, "hidden")) {
                     ForEach(vod.hidden.sorted { NaturalOrder.less($0.value.lowercased(), $1.value.lowercased()) }, id: \.key) { item in
                         hiddenRow(item.value, icon: item.key.hasPrefix("SERIES:") ? "tv" : "film") { vod.unhide(item.key) }
                     }
@@ -249,8 +250,7 @@ struct SettingsView: View {
                 }
                 toggle("Switch to the next stream when one stalls (USA and Canada first)", $autoSwitch)
                 toggle("Mini player previews (Live TV and game screens)", $guidePreview)
-                toggle("Stats for nerds on the player (incoming speed, buffer, stalls, dropped frames)", $statsOverlay)
-                toggle("Stats for nerds on game screens (resolution, Mbps, fps, HDR and sound columns on each feed)", $feedStats)
+                toggle("Stats for nerds (speed, buffer, stalls and dropped frames on the player; resolution, Mbps, fps, HDR and sound beside each feed)", $statsForNerds)
                 toggle("Hide SD streams", $hideSD)   // 3.162 (Sunny): moved here from Hidden
                 engineNote
             }
@@ -286,7 +286,7 @@ struct SettingsView: View {
             }
 
             // 3.162 (Sunny): above Clutch Alert.
-            panel("Sports and leagues") {
+            panel("Sports and leagues", folded: "\(Sport.allCases.count - Sport.hidden(hiddenSports).count) of \(Sport.allCases.count) on") {
                 Text("Order of the sports on the Sports tab (you can also drag them there). Switch a sport or league off to hide it. Click a sport to see its leagues.")
                     .font(.system(size: 12))
                     .foregroundStyle(Theme.muted)
@@ -308,7 +308,7 @@ struct SettingsView: View {
             panel("Clutch Alert") {
                 toggle("Clutch Alert (a banner while you watch when another selected-league game is close near the end)", $clutchAlert)
                 if clutchAlert {
-                    setting("Leagues Clutch Alert watches", "\(selected.count) chosen.") {
+                    setting("Leagues Clutch Alert watches", "\(selected.count) chosen. NBA and NFL are on to start with, and favourite sports don't change it.") {
                         Button(choosingClutch ? "Close" : "Choose…") { choosingClutch.toggle() }
                             .buttonStyle(GhostButtonStyle())
                     }
@@ -541,7 +541,7 @@ struct SettingsView: View {
         }
     }
 
-    /// 3.157: Settings › Hidden › Parental PIN; turning it off asks for the PIN.
+    /// 3.157: Settings › Hide & Lock › Parental PIN; turning it off asks for the PIN.
     private var pinLock: Binding<Bool> {
         Binding(get: { model.lock.on }, set: { on in
             if on { model.lock.turn(true) } else { pinStep = .turnOff }
@@ -567,12 +567,29 @@ struct SettingsView: View {
         .overlay(RoundedRectangle(cornerRadius: 16).stroke(on ? Theme.accent.opacity(0.55) : Theme.border, lineWidth: 1))
     }
 
-    private func panel<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
+    /// `folded`: a short count beside the heading of a long list, which then starts folded (3.164).
+    private func panel<Content: View>(_ title: String, folded: String? = nil, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text(title)
-                .font(Theme.display(18))
-                .foregroundStyle(Theme.text)
-            content()
+            if let folded {
+                let open = unfolded.contains(title)
+                Button { unfolded.formSymmetricDifference([title]) } label: {
+                    HStack(spacing: 10) {
+                        Text(title).font(Theme.display(18)).foregroundStyle(Theme.text)
+                        Spacer()
+                        Text(folded).font(.system(size: 13, weight: .bold)).foregroundStyle(Theme.accent)
+                        Image(systemName: open ? "chevron.down" : "chevron.right")
+                            .font(.system(size: 12, weight: .bold)).foregroundStyle(Theme.muted).frame(width: 14)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint(open ? "Closes the list" : "Opens the list")
+            } else {
+                Text(title)
+                    .font(Theme.display(18))
+                    .foregroundStyle(Theme.text)
+            }
+            if folded == nil || unfolded.contains(title) { content() }
         }
         .padding(24)
         .frame(maxWidth: .infinity, alignment: .leading)

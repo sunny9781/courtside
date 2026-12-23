@@ -12,11 +12,11 @@ struct GameDetailView: View {
     /// The list's full width (measured); the timeline gets what the channel and the end columns leave.
     @State private var listWidth: CGFloat = 1100
     private var area: CGFloat {
-        max(listWidth - 56 - GameStreamLine.channelWidth - (feedStats ? FeedColumns.mac.width : GameStreamLine.chipsWidth)
+        max(listWidth - 56 - GameStreamLine.channelWidth - (statsForNerds ? FeedColumns.mac.width : GameStreamLine.chipsWidth)
             - GameStreamLine.gutter - 16, 240)
     }
     /// 3.119: Stats for nerds columns at the end of each row (Settings, on by default); off = the old chips.
-    @AppStorage(Prefs.feedStats) private var feedStats = true
+    @AppStorage(Prefs.statsForNerds) private var statsForNerds = true
     let game: Game
     let onBack: () -> Void
 
@@ -29,9 +29,7 @@ struct GameDetailView: View {
     /// StreamSections), filtered by the search field.
     @State private var memo = StreamSections.Memo()
     private var listing: StreamSections.Result {
-        memo.build(allStreams, league: game.league, search: search,
-                             measured: model.measuredQuality, fps: model.measuredFrameRate,
-                             hdr: model.measuredHDR, audio: model.measuredAudio)
+        memo.build(allStreams, league: game.league, search: search)
     }
 
     /// The main sections (what autoplay picks from).
@@ -123,7 +121,7 @@ struct GameDetailView: View {
             if !current.isEmpty {
                 GameGuideHeader(title: game.start.map { "Tip-off \($0.formatted(date: .omitted, time: .shortened))" } ?? "",
                                 start: start, now: now, tipOff: game.start, area: area,
-                                columns: feedStats ? FeedColumns.mac : nil,
+                                columns: statsForNerds ? FeedColumns.mac : nil,
                                 back: shift > 0 ? { shift -= 1 } : nil, on: shift < limit ? { shift += 1 } : nil)
                     .padding(.horizontal, 28)
                     .padding(.top, 12)
@@ -153,7 +151,7 @@ struct GameDetailView: View {
                                            },
                                            onWatch: { watch(match.channel) }, game: game,
                                            start: start, now: now, area: area, gameKey: key,
-                                           columns: feedStats)
+                                           columns: statsForNerds)
                         }
                     }
                 }

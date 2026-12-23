@@ -218,7 +218,7 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
                 if (Premium.gate(Premium.Feature.HIDE)) return@HoldOption
                 if (fav) model.toggleFavoriteCategory(key)
                 model.setCategoryHidden(key, true)
-                model.notice = "$name is hidden. Settings › Hidden brings it back."
+                model.notice = "$name is hidden. Settings › Hide & Lock brings it back."
             }))
     }
     fun holdChannel(ch: Channel) {
@@ -235,7 +235,7 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
                 keepPlace(ch)
                 if (fav) model.toggleFavoriteChannel(ch.id)
                 model.setChannelHidden(ch.id, true)
-                model.notice = "${ch.name} is hidden. Settings › Hidden brings it back."
+                model.notice = "${ch.name} is hidden. Settings › Hide & Lock brings it back."
             }))
     }
     fun key(n: CategoryGrouping.Node) = if (n.isGroup) "g:${n.id}" else n.id

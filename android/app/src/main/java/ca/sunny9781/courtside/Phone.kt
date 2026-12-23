@@ -466,7 +466,7 @@ private fun PhoneFullScreen(model: AppModel, item: NowPlaying) {
                 RoundButton(Icons.Filled.Pause, "Pause", size = 58.dp) { poke++; Premium.open(Premium.Feature.PAUSE) }
                 Icon(Icons.Filled.Lock, "Premium", tint = Theme.accent, modifier = Modifier.align(Alignment.BottomEnd).size(18.dp))
             }
-        if (model.settings.statsOverlay && showControls) LiveStatsBox(Modifier.align(Alignment.TopEnd).padding(top = 24.dp, end = 24.dp))
+        if (model.settings.statsForNerds && showControls) LiveStatsBox(Modifier.align(Alignment.TopEnd).padding(top = 24.dp, end = 24.dp))
         flip?.let {
             Box(Modifier.align(Alignment.TopCenter).padding(top = 60.dp).clip(RoundedCornerShape(20.dp))
                 .background(Color.Black.copy(alpha = 0.75f)).padding(horizontal = 16.dp, vertical = 10.dp)) {

@@ -4,8 +4,8 @@ package ca.sunny9781.courtside
  * How a game screen lists its streams (the same as the Apple apps): 4K · PPV (fight cards) · the league's own
  * channels · the league's home-country broadcasters · other English-language countries · Other. Foreign-language
  * streams and local stations come back separately, for groups at the bottom that fold open. Within each section
- * the highest quality comes first (2.14: resolution, measured when it's been played, else from the name; then frame
- * rate), and the matcher's order among equals.
+ * the order is steady (3.164, Sunny): the surest matches first, then the provider's own channel order. What's measured
+ * while a stream plays (quality, frame rate, stalls) never moves a row.
  */
 object StreamSections {
     data class Section(val name: String, val streams: List<StreamMatch>)
@@ -75,37 +75,12 @@ object StreamSections {
         else -> m.qualityRank
     }
 
-    /** 4 = Atmos, 3 = Dolby+ (E-AC-3), 2 = 5.1 / Dolby, 1 = Stereo, 0 = not known yet. */
-    fun soundRank(label: String?): Int {
-        val s = label?.lowercase().orEmpty()
-        return when {
-            s.isEmpty() -> 0
-            s == "no sound" -> -1
-            "atmos" in s -> 4
-            "dolby+" in s || "eac3" in s || "dd+" in s -> 3
-            "dolby" in s || "5.1" in s || "7.1" in s -> 2
-            else -> 1
-        }
-    }
+    /** The surest match first, then the provider's channel number, then the name. Nothing in it changes by playing a stream. */
+    fun steady(list: List<StreamMatch>): List<StreamMatch> =
+        list.sortedWith(compareByDescending<StreamMatch> { it.score }.thenBy { it.channel.number ?: Int.MAX_VALUE }
+            .thenBy { it.channel.name }.thenBy { it.channel.id })
 
-    /**
-     * Highest quality first: resolution, then frame rate (59.94 counts as 60), then HDR (2.15), then sound (2.15);
-     * the given order among streams that tie on all of those (sortedWith is stable).
-     */
-    fun byQuality(list: List<StreamMatch>, measured: Map<Int, String>, fps: Map<Int, Float>,
-                  hdr: Map<Int, String> = emptyMap(), audio: Map<Int, String> = emptyMap()): List<StreamMatch> =
-        // A dead audio feed ("No sound") goes to the bottom of its category whatever its picture (2.17).
-        list.sortedWith(compareBy<StreamMatch> { audio[it.channel.id] == Playback.NO_SOUND }
-            .thenByDescending { qualityRank(it, measured) }
-            .thenByDescending { Math.round(fps[it.channel.id] ?: 0f) }
-            .thenByDescending { if (hdr[it.channel.id].isNullOrEmpty()) 0 else 1 }
-            .thenByDescending { soundRank(audio[it.channel.id]) })
-
-    fun build(all: List<StreamMatch>, league: League, search: String = "",
-              measured: Map<Int, String> = emptyMap(), fps: Map<Int, Float> = emptyMap(),
-              hdr: Map<Int, String> = emptyMap(), audio: Map<Int, String> = emptyMap()): Result {
-        fun byQuality(list: List<StreamMatch>, measured: Map<Int, String>, fps: Map<Int, Float>) =
-            StreamSections.byQuality(list, measured, fps, hdr, audio)
+    fun build(all: List<StreamMatch>, league: League, search: String = ""): Result {
         // Event sports (motorsport, golf, tennis, fights): a 4K channel the guide doesn't confirm is still listed up top
         // under 4K (4K channels carry these events, and the guide often names the race only as "F2 Feature Race").
         fun shown(m: StreamMatch) = !m.hidden || (league.isEvent && m.is4K)
@@ -126,7 +101,7 @@ object StreamSections {
             val picked = list.filter { it.channel.id !in used && pick(it) }
             if (picked.isEmpty()) return
             picked.forEach { used += it.channel.id }
-            sections += Section(name, byQuality(picked, measured, fps))
+            sections += Section(name, steady(picked))
         }
         take("4K") { it.is4K }
         if (league.sport == Sport.FIGHTING) take("PPV") { it.isPPV }
@@ -137,7 +112,7 @@ object StreamSections {
 
         val byGroup = foreignList.groupBy(::foreignGroup)
         val foreign = byGroup.keys.sortedWith(compareByDescending<String> { byGroup[it]!!.size }.thenBy { it })
-            .map { Section(it, byQuality(byGroup[it]!!, measured, fps)) }
-        return Result(sections, foreign, byQuality(extras.filter(::matchesSearch), measured, fps))
+            .map { Section(it, steady(byGroup[it]!!)) }
+        return Result(sections, foreign, steady(extras.filter(::matchesSearch)))
     }
 }

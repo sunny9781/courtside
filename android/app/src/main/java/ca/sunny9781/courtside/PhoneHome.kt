@@ -285,16 +285,6 @@ private fun GameList(model: AppModel, selection: HomeSelection, sport: Sport?, c
 
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(vertical = 12.dp)) {
         item(key = "status") { HomeStatus(model) }
-        // 3.156 (Sunny): why the cards have no scores without Premium; tap for the panel.
-        if (Premium.locked(Premium.Feature.SCORES)) item(key = "scoresLock") {
-            Row(Modifier.padding(horizontal = 16.dp, vertical = 5.dp).fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Theme.card)
-                .clickable { Premium.open(Premium.Feature.SCORES) }.padding(horizontal = 12.dp, vertical = 11.dp),
-                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Icon(Icons.Filled.Lock, null, tint = Theme.accent, modifier = Modifier.size(15.dp))
-                Label("Live scores are part of Premium", size = 13.sp, weight = FontWeight.SemiBold, color = Theme.soft, modifier = Modifier.weight(1f))
-                Icon(Icons.Filled.ChevronRight, null, tint = Theme.muted, modifier = Modifier.size(16.dp))
-            }
-        }
         val rzInNfl = redZone != null && sections.any { it.id == "nfl" }
         if (redZone != null && !rzInNfl) item(key = "rz") { RedZoneRow(model, redZone) }
         if (sections.isEmpty()) item(key = "empty") {
@@ -583,10 +573,7 @@ fun PhoneGame(model: AppModel, gameId: String) {
     var showLocal by remember(gameId) { mutableStateOf(false) }
     var folded by remember(gameId) { mutableStateOf(setOf<String>()) }
     val all = model.streams(gameId).let { list -> if (s.hideSD) list.filter { it.quality != "SD" } else list }
-    val listing = remember(all, game.league, search) {
-        StreamSections.build(all, game.league, search, model.measuredQuality, model.measuredFrameRate,
-            model.measuredHdr, model.measuredAudio)
-    }
+    val listing = remember(all, game.league, search) { StreamSections.build(all, game.league, search) }
     val sections = listing.sections
     val lineup = (sections.flatMap { it.streams } + (if (s.showForeign) listing.foreign.flatMap { it.streams } else emptyList()) +
         (if (showLocal) listing.extras else emptyList())).map { it.channel }
@@ -599,7 +586,7 @@ fun PhoneGame(model: AppModel, gameId: String) {
     val tablet = isTablet()
     // 3.116: Stats for nerds (Settings, on by default): each row ends in RES / MBPS / FPS / HDR / AUDIO columns
     // (narrower on phones).
-    val nerds = s.feedStats
+    val nerds = s.statsForNerds
     // 3.124 (Sunny): on phones each feed is a card (channel, what's on with a progress bar, its stats as chips);
     // the sideways timeline was squeezed into slivers there. Tablets keep the timeline.
     val cards = !tablet

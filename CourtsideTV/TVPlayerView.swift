@@ -16,7 +16,7 @@ struct TVPlayerView: View {
     @AppStorage(Prefs.bufferMs) private var bufferMs = 2000
     @AppStorage(Prefs.autoSwitch) private var autoSwitch = false
     @AppStorage(Prefs.matchFrameRate) private var matchFrameRate = false
-    @AppStorage(Prefs.statsOverlay) private var statsOverlay = false
+    @AppStorage(Prefs.statsForNerds) private var statsForNerds = true
     @ObservedObject private var controller = PlaybackController.shared
     @FocusState private var focused: Bool
     @State private var tried: Set<Int> = []
@@ -70,7 +70,7 @@ struct TVPlayerView: View {
             VStack(spacing: 0) {
                 infoBar
                     .opacity(showInfo || showDetails ? 1 : 0)
-                if statsOverlay && showDetails {
+                if statsForNerds && showDetails {
                     LiveStatsBox(stats: controller.live, scale: 1.55)
                         .frame(maxWidth: .infinity, alignment: .trailing)
                         .padding(.top, 12)

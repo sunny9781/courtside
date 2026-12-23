@@ -31,7 +31,7 @@ struct ParentalPinSheet: View {
         }
     }
 
-    private var hint: String { Prefs.pin == "0000" ? "The PIN is 0000 until you change it in Settings › Hidden." : "" }
+    private var hint: String { Prefs.pin == "0000" ? "The PIN is 0000 until you change it in Settings › Hide & Lock." : "" }
 
     var body: some View {
         VStack(spacing: 18) {

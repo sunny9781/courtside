@@ -270,7 +270,7 @@ struct TVMoviesView: View {
             LockButton(locked: model.lock.locked(cat)) { model.setLocked(cat.label, vod: [cat], $0) }
             Button("Hide", systemImage: "eye.slash") {
                 vod.setHidden([cat], hide: true)
-                model.notice = "\(cat.label) is hidden. Settings › Hidden brings it back."
+                model.notice = "\(cat.label) is hidden. Settings › Hide & Lock brings it back."
             }
         }
     }
@@ -327,7 +327,7 @@ struct TVMoviesView: View {
             LockButton(locked: cats.allSatisfy { model.lock.locked($0) }) { model.setLocked(name, vod: cats, $0) }
             Button("Hide all \(cats.count) categories", systemImage: "eye.slash") {
                 vod.setHidden(cats, hide: true)
-                model.notice = "\(name) is hidden. Settings › Hidden brings its categories back."
+                model.notice = "\(name) is hidden. Settings › Hide & Lock brings its categories back."
             }
         }
     }
