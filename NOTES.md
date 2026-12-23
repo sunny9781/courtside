@@ -3,6 +3,13 @@
 Look things up here by searching for the feature you touch (it is long; don't read it all). Keep sections current.
 Workflow since 2026-12-19: checks run on every branch push; merge with `scripts/merge-main.sh` (see docs/DECISIONS.md).
 
+## 3.168 Premium prices: quiet retries (TipoffTV, Sunny 2026-12-23)
+- `Billing.answered` / `loadPlans`: an error from Play is asked again after 1, 4, 10 and 30 s, and the panel only shows it once
+  three quiet tries have failed (about 15 s); until then it says "Loading prices from Google Play…". It used to show on the first
+  error, beside the built-in US prices (`Premium.fallbackPlans`), so it looked like prices were there and the error was wrong.
+- A plan Play says it doesn't have is still shown at once (not an error, so no retry). Prices already loaded never show an error.
+- One retry for both products together, and a new check (return to the app, panel opened) replaces a waiting one.
+
 ## 3.167 TV Settings: short list, explained beside it (Android TV / Fire TV + Apple TV, Sunny 2026-12-23)
 - Sunny picked mockup B (https://claude.ai/artifact/59b8h8Mk1mGngUZRYsu41W). Section list, short rows (name + value only), and one side panel
   about the focused row. `HelpBoard` / `Help` / `HelpPanel` in `SettingsScreen.kt`; `TVHelpBoard` / `TVHelp` / `TVHelpPanel` in `TVSettingsView.swift`.

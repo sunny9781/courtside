@@ -97,31 +97,48 @@ object Billing {
     /** Why a product didn't come back, by its id (main thread only). */
     private val reasons = mutableMapOf<String, String>()
 
+    /** How long to wait before each new try after an error. The panel only shows the error once [QUIET_TRIES] have failed. */
+    private val retryDelays = longArrayOf(1_000, 4_000, 10_000, 30_000)
+    private const val QUIET_TRIES = 3
+    /** The one waiting retry, and the newest round of price questions (late answers to an older round's errors are ignored). */
+    private var retry: Runnable? = null
+    private var round = 0
+
     /**
      * Notes what Play said about a product that didn't arrive. 3.161: Lifetime was missing on a TV and nothing said why.
-     * An error (not "we don't have it") is asked again after 5 s and 30 s.
+     * An error (not "we don't have it") usually passes, so it's asked again first and only shown if it keeps failing:
+     * it used to show at once, next to the built-in US prices, and vanish when the retry worked.
      */
-    private fun answered(product: String, r: BillingResult, result: QueryProductDetailsResult, got: Boolean, tries: Int) {
+    private fun answered(product: String, r: BillingResult, result: QueryProductDetailsResult, got: Boolean, tries: Int, asked: Int) {
         val code = result.unfetchedProductList.firstOrNull { it.productId == product }?.statusCode
         main.post {
-            if (got) reasons.remove(product)
+            if (!got && asked != round) return@post
+            val error = r.responseCode != BillingResponseCode.OK
+            if (got || (error && tries < QUIET_TRIES)) reasons.remove(product)
             else reasons[product] = when {
-                r.responseCode != BillingResponseCode.OK -> "Google Play answered with an error (code ${r.responseCode})"
+                error -> "Google Play answered with an error (code ${r.responseCode})"
                 code == UnfetchedProduct.StatusCode.PRODUCT_NOT_FOUND -> "Google Play can't find it (code $code)"
                 code == UnfetchedProduct.StatusCode.NO_ELIGIBLE_OFFER -> "Google Play doesn't offer it to this account or country (code $code)"
                 code != null -> "Google Play didn't send it (code $code)"
                 else -> "Google Play sent it without a price"
             }
-            if (r.responseCode != BillingResponseCode.OK && tries < 2)
-                main.postDelayed({ loadPlans(tries + 1) }, if (tries == 0) 5_000L else 30_000L)
+            if (!got && error && tries < retryDelays.size) {
+                // Both products are asked together, so when both fail there is still only one retry.
+                retry?.let(main::removeCallbacks)
+                retry = Runnable { loadPlans(tries + 1) }.also { main.postDelayed(it, retryDelays[tries]) }
+            }
             val same = reasons.values.distinct().singleOrNull()
-            missing = if (reasons.size == 2 && same != null) "Prices aren't available right now: $same." else listOf(Premium.SUBSCRIPTION to "Monthly and yearly aren't", Premium.LIFETIME to "Lifetime isn't")
+            missing = if (reasons.size == 2 && same != null) "You can't buy Premium right now: $same." else listOf(Premium.SUBSCRIPTION to "Monthly and yearly aren't", Premium.LIFETIME to "Lifetime isn't")
                 .mapNotNull { (id, name) -> reasons[id]?.let { "$name available right now: $it." } }.joinToString(" ").ifEmpty { null }
         }
     }
 
+    /** Main thread only. */
     private fun loadPlans(tries: Int = 0) {
         val c = client ?: return
+        retry?.let(main::removeCallbacks)
+        retry = null
+        val asked = ++round
         val subs = QueryProductDetailsParams.newBuilder().setProductList(listOf(
             QueryProductDetailsParams.Product.newBuilder().setProductId(Premium.SUBSCRIPTION).setProductType(ProductType.SUBS).build()
         )).build()
@@ -130,7 +147,7 @@ object Billing {
         )).build()
         c.queryProductDetailsAsync(subs) { r, result ->
             if (r.responseCode == BillingResponseCode.OK) result.productDetailsList.forEach(::addSubscription)
-            answered(Premium.SUBSCRIPTION, r, result, synchronized(details) { Premium.PLAN_MONTHLY in details || Premium.PLAN_YEARLY in details }, tries)
+            answered(Premium.SUBSCRIPTION, r, result, synchronized(details) { Premium.PLAN_MONTHLY in details || Premium.PLAN_YEARLY in details }, tries, asked)
             publish()
         }
         c.queryProductDetailsAsync(once) { r, result ->
@@ -138,7 +155,7 @@ object Billing {
                 val offer = lifetimeOffer(pd)
                 if (offer != null) synchronized(details) { details[Premium.LIFETIME] = pd to (if (pd.oneTimePurchaseOfferDetails != null) null else offer.offerToken) }
             }
-            answered(Premium.LIFETIME, r, result, synchronized(details) { Premium.LIFETIME in details }, tries)
+            answered(Premium.LIFETIME, r, result, synchronized(details) { Premium.LIFETIME in details }, tries, asked)
             publish()
         }
     }

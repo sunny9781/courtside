@@ -75,6 +75,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.168", date: "2026-12-23", time: "14:40", title: "No more false price error", changes: [
+            Change(text: "Premium: when Google Play has a hiccup, the app quietly tries again instead of showing an error straight away. You only see the error if Google Play keeps failing.", apps: android),
+        ]),
         Release(version: "3.167", date: "2026-12-23", time: "13:45", title: "TV settings you can read from the couch", changes: [
             Change(text: "Settings has a new look: a big page title, orange headings, larger text and brighter rows. Each page is a short list, and a panel on the right explains the setting you're on.", apps: tvAndroid),
             Change(text: "Settings with several choices show them all in that panel, with yours ticked, and switches that are off are easier to see.", apps: tvAndroid),
