@@ -65,8 +65,14 @@ PY
 check() {
   cd "$REPO" || exit 1
   git fetch -q origin main || exit 0
-  # The newest Android .aab first: it takes seconds, an Apple build takes minutes.
-  local out
+  # The newest Android .aab always comes first, before any Apple build (that takes minutes). If main's Android build is
+  # still running, wait for it (up to 25 minutes) so the .aab is copied the moment it finishes.
+  local out status waited=0
+  status() { gh api "repos/sunny9781/courtside/actions/workflows/android.yml/runs?branch=main&per_page=1" --jq '.workflow_runs[0].status' 2>/dev/null; }
+  while case "$(status)" in queued|in_progress|waiting|pending|requested) true ;; *) false ;; esac && [ $waited -lt 1500 ]; do
+    [ $waited -eq 0 ] && echo "=== $(date '+%Y-%m-%d %H:%M') Android build is running; waiting for it ==="
+    sleep 30; waited=$((waited + 30))
+  done
   if out=$(git show origin/main:scripts/fetch-aab.sh | COURTSIDE_REPO="$REPO" /bin/bash 2>&1); then
     if grep -q '^Saved' <<< "$out"; then
       echo "=== $(date '+%Y-%m-%d %H:%M') $(grep '^Saved' <<< "$out") ==="; notify "New TipoffTV .aab is in shortcuts."
