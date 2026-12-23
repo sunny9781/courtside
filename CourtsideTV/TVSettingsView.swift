@@ -465,8 +465,8 @@ struct TVSettingsView: View {
             ForEach(several) { sport in
                 let count = sport.leagues.count
                 let off = sport.leagues.filter { hiddenIds.contains($0.id) }.count
-                action("\(sport.rawValue) leagues", detail: "Pick which \(sport.rawValue) leagues you see.", ok: openSport == sport ? "Close" : "Open",
-                       value: openSport == sport ? "Close" : off == 0 ? "All \(count)" : "\(count - off) of \(count)") {
+                action("\(sport.rawValue) leagues", detail: "Pick which \(sport.rawValue) leagues you see.", value: off == 0 ? "All \(count)" : "\(count - off) of \(count)",
+                       open: openSport == sport) {
                     openSport = openSport == sport ? nil : sport
                 }
                 if openSport == sport {
@@ -494,7 +494,7 @@ struct TVSettingsView: View {
                    detail: "A small banner while you watch, when another game is close near the end. Press select in full screen to switch to it.\nIt watches the leagues you choose here, not your favourite sports.",
                    $clutchAlert)
             if clutchAlert {
-                action("Leagues to watch", detail: "The leagues Clutch Alert looks at. NBA and NFL are on to start with.", ok: choosingClutch ? "Close" : "Open", value: choosingClutch ? "Close" : "\(selected.count) chosen") { choosingClutch.toggle() }
+                action("Leagues to watch", detail: "The leagues Clutch Alert looks at. NBA and NFL are on to start with.", value: "\(selected.count) chosen", open: choosingClutch) { choosingClutch.toggle() }
             }
         }
         if clutchAlert && choosingClutch {
@@ -585,11 +585,11 @@ struct TVSettingsView: View {
     }
 
     private func action(_ title: String, detail: String?, ok: String? = nil, value: String? = nil, destructive: Bool = false,
-                        choices: [TVHelp.Choice] = [],
+                        choices: [TVHelp.Choice] = [], open: Bool? = nil,
                         perform: @escaping () -> Void) -> some View {
         Button(action: perform) {
-            TVSettingRow(help: TVHelp(title: title, text: detail, choices: choices, ok: ok ?? (value != nil ? "Change" : title)),
-                         value: value, destructive: destructive)
+            TVSettingRow(help: TVHelp(title: title, text: detail, choices: choices, ok: ok ?? open.map { $0 ? "Close" : "Open" } ?? (value != nil ? "Change" : title)),
+                         value: value, destructive: destructive, open: open)
         }
         .buttonStyle(TVSettingRowStyle())
     }
@@ -849,7 +849,7 @@ private struct TVSettingsSidebar: View {
         ScrollView(.vertical) {
             VStack(alignment: .leading, spacing: 6) {
                 Text("Settings")
-                    .font(.system(size: 32, weight: .bold)).foregroundStyle(Theme.soft)
+                    .font(.system(size: 38, weight: .bold)).foregroundStyle(Theme.text)
                     .padding(.leading, 22).frame(height: 56)
                 ForEach(TVSettingsView.Section.allCases) { item in
                     Button {

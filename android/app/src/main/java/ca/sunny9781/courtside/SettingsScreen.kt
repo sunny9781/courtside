@@ -86,7 +86,7 @@ fun SettingsScreen(model: AppModel) {
             .flushOn(settle, androidx.compose.ui.focus.FocusDirection.Right).enterAt { side[section] },
             verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Box(Modifier.height(36.dp).padding(start = 12.dp), contentAlignment = Alignment.CenterStart) {
-                Label("Settings", size = 16.sp, weight = FontWeight.Bold, color = Theme.soft)
+                Label("Settings", size = 20.sp, weight = FontWeight.Bold, color = Theme.text)
             }
             for (item in Section.entries.filter { it.shown }) {
                 TvButton(onClick = { settle.now { model.settingsSection = item.name } }, selected = section == item,
@@ -270,7 +270,7 @@ private fun Account(model: AppModel) {
 /** 3.110: Premium status, plans, restore and manage (TipoffTV, only while the locks are on). 3.156: its own tab. */
 @Composable
 private fun PremiumSection() {
-    SettingsPanel("Premium", isTop = true) {
+    SettingsPanel("", isTop = true) {
         Action("${BuildConfig.APP_NAME} Premium", if (Premium.owned) "On. Manage or cancel it in the Play Store on your phone or computer." else
             "Game feeds, multiview, several logins, folders, Clutch Alert and more.", value = if (Premium.active) "On" else "See plans", ok = if (Premium.active) "Open" else "See plans") { Premium.open() }
     }
@@ -283,7 +283,7 @@ private fun PremiumSection() {
 
 @Composable
 private fun AboutSection() {
-    SettingsPanel("About", isTop = true) {
+    SettingsPanel("", isTop = true) {
         Info("Version", "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
         Info("Privacy policy", PlayInfo.PRIVACY)
         Info("Support", PlayInfo.SUPPORT)
@@ -353,7 +353,8 @@ private fun SettingsPanel(title: String, isTop: Boolean = false, folded: String?
             CompositionLocalProvider(LocalPanelHeader provides header) { Action(title, foldAbout, value = folded, open = open) { open = !open } }
         }
         else Box(Modifier.fillMaxWidth().bringIntoViewRequester(bringer).padding(start = 2.dp)) {
-            Label(title, size = 14.5.sp, weight = FontWeight.Bold, color = Theme.heading)
+            // Empty when it would only repeat the page title (Premium, About).
+            if (title.isNotEmpty()) Label(title, size = 14.5.sp, weight = FontWeight.Bold, color = Theme.heading)
         }
         if (open) CompositionLocalProvider(LocalPanelHeader provides header) { content() }
     }
@@ -453,7 +454,7 @@ private fun SportsToShow(model: AppModel) {
     SettingsPanel("Leagues to show", foldAbout = "Pick which leagues you see, sport by sport.", folded = "${listed.count { it.id !in s.hiddenLeagueSet }} of ${listed.size} on") {
         for (sport in several) {
             val off = sport.leagues.count { it.id in s.hiddenLeagueSet }
-            Action("${sport.title} leagues", "Pick which ${sport.title} leagues you see.", ok = if (open == sport) "Close" else "Open", value = if (open == sport) "Close" else if (off == 0) "All ${sport.leagues.size}" else "${sport.leagues.size - off} of ${sport.leagues.size}") {
+            Action("${sport.title} leagues", "Pick which ${sport.title} leagues you see.", open = open == sport, value = if (off == 0) "All ${sport.leagues.size}" else "${sport.leagues.size - off} of ${sport.leagues.size}") {
                 open = if (open == sport) null else sport
             }
             if (open == sport) for (league in sport.leagues) Toggle(league.label, "Turn off to hide this league's games.", league.id !in s.hiddenLeagueSet) { model.setLeagueHidden(league.id, !it) }
@@ -469,8 +470,8 @@ private fun ClutchPanels(model: AppModel) {
     SettingsPanel("Clutch Alert") {
         Toggle("Clutch Alert", "A small banner while you watch, when another game is close near the end. Press OK in full screen to switch to it.\nIt watches the leagues you choose here, not your favourite sports.",
             s.clutchAlert, lock = Premium.Feature.CLUTCH) { s.clutchAlert = it }
-        if (s.clutchAlert && !Premium.locked(Premium.Feature.CLUTCH)) Action("Leagues to watch", "The leagues Clutch Alert looks at. NBA and NFL are on to start with.", ok = if (choosing) "Close" else "Open",
-            value = if (choosing) "Close" else "${selected.size} chosen") { choosing = !choosing }
+        if (s.clutchAlert && !Premium.locked(Premium.Feature.CLUTCH)) Action("Leagues to watch", "The leagues Clutch Alert looks at. NBA and NFL are on to start with.", open = choosing,
+            value = "${selected.size} chosen") { choosing = !choosing }
     }
     if (s.clutchAlert && choosing) {
         for (sport in Clutch.supportedSports) {
