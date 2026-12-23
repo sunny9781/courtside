@@ -32,7 +32,7 @@ import java.util.concurrent.TimeUnit
  * then each other sport that has games live right now (up to 6 each, up to 4 sports in all), in the Sports order.
  * Only two-team leagues (no tournaments or races), and sports and leagues you hid in Settings stay out. Nothing live
  * or coming up: one card per sport to jump straight in. Hide scores is respected (scores are dropped as ESPN's list
- * is read, ScoreGate, so the cards never see one). When ESPN is blocked the official NBA/NHL/MLB lists are used
+ * is read, ScoreGate, so the cards never see one). When ESPN is blocked the official NHL/MLB lists are used
  * (Espn.scheduleDetailed); a league that failed outright shows nothing rather than old scores.
  *
  * A card opens that game's feed screen (courtside://game/nba-401585123, handled by MainActivity / AppModel.openLink).

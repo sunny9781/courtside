@@ -114,7 +114,8 @@ Details and code pointers are in `NOTES.md`.
 - **League chips on TV sport pages only when they're needed** (3.165, Sunny): 2+ leagues with games and more than one screen of
   them. One league at a time, the most popular first, All last. When everything fits, no chips, every league under its heading.
 - **Leagues fold on Live Now only** (3.165, Sunny); sport pages always show their games.
-- **Live game cards have an orange outline that stays orange when selected; the selected card on a TV is lighter purple, not
+- **On sport pages, live game cards have an orange outline that stays orange when selected** (3.165), **but not on Live Now**, where
+  everything is live (3.166, Sunny). **The selected card on a TV is lighter purple, not
   white** (3.165, Sunny), so live games and score colours can be told apart while scrolling. Other TV buttons still turn white.
 - **Finished games** go under a "Finished" entry (2.45) on TVs, Mac and Android phone; iPhone/iPad puts them back in
   their league, sorted last (3.3).
@@ -196,7 +197,8 @@ Details and code pointers are in `NOTES.md`.
   games.
 - **Resilient schedules (game cards first, live scores second, 3.94):** ESPN requests use browser headers, gentle
   batching (max 4), and a backup host retry. Today + the next 3 days are saved on disk (`schedule-cache.json` /
-  `schedule.json`) so game cards appear instantly even if ESPN is blocked by a VPN; official NBA/NHL/MLB schedules
+  `schedule.json`) so game cards appear instantly even if ESPN is blocked by a VPN; official NHL/MLB schedules
+  (not the NBA's since 3.166, Sunny: its site was blocked with the VPN on and off)
   and TV-guide event matching serve as automatic fallbacks, with a quiet non-blocking notice if live scores can't be
   updated.
 - **Raptors:** TSN 4K / Sportsnet 4K go in the top 4K section on Raptors **home** games only (`Matcher.isRaptorsNetwork`,

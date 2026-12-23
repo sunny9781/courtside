@@ -732,7 +732,7 @@ struct ConnectionLogPanel: View {
     }
 }
 
-/// 3.99: tests each score source (ESPN, its backup address, official NBA / NHL / MLB, the saved schedule) with the
+/// 3.99: tests each score source (ESPN, its backup address, official NHL / MLB, the saved schedule) with the
 /// VPN off and on, to see what works and what doesn't.
 struct ScoreSourcesPanel: View {
     @ObservedObject private var check = SourceCheck.shared

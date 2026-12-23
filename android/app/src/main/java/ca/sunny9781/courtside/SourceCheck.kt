@@ -20,7 +20,7 @@ import java.util.Locale
 
 /**
  * 3.99: Settings › Score sources. Tests each place the app can get scores from (ESPN, ESPN's backup address, the
- * official NBA / NHL / MLB feeds) and the saved schedule on the device, so you can see what works with the VPN off
+ * official NHL / MLB feeds) and the saved schedule on the device, so you can see what works with the VPN off
  * and with it on. Each test is one small download; nothing here holds a login or a stream address.
  */
 object SourceCheck {
@@ -30,14 +30,13 @@ object SourceCheck {
     val sources = listOf(
         Source("espn", "ESPN", "First choice for every sport"),
         Source("espn2", "ESPN backup address", "Tried if ESPN's main address fails"),
-        Source("nba", "NBA official", "Used if ESPN fails (NBA)"),
         Source("nhl", "NHL official", "Used if ESPN fails (NHL)"),
         Source("mlb", "MLB official", "Used if ESPN fails (MLB)"),
         Source("saved", "Saved schedule", "Last good games kept on this device"),
     )
 
     /** The table's rows (3.102): id and the short name shown in the table. */
-    val rows = listOf("espn" to "ESPN", "espn2" to "ESPN backup", "nba" to "NBA", "nhl" to "NHL", "mlb" to "MLB", "saved" to "Saved")
+    val rows = listOf("espn" to "ESPN", "espn2" to "ESPN backup", "nhl" to "NHL", "mlb" to "MLB", "saved" to "Saved")
 
     /** A table cell: "✓ 0.4 s", "✗ blocked" or "–" (not tested yet). */
     fun cell(id: String, vpn: String): String = result(id, vpn)?.let { "${if (it.ok) "✓" else "✗"} ${it.detail}" } ?: "–"
@@ -58,7 +57,6 @@ object SourceCheck {
             val urls = listOf(
                 "espn" to "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard",
                 "espn2" to "https://site.web.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard",
-                "nba" to "https://cdn.nba.com/static/json/liveData/scoreboard/todaysScoreboard_00.json",
                 "nhl" to "https://api-web.nhle.com/v1/schedule/$iso",
                 "mlb" to "https://statsapi.mlb.com/api/v1/schedule?sportId=1&date=$iso",
             )

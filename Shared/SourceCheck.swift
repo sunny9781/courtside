@@ -1,7 +1,7 @@
 import Foundation
 
 /// 3.99: Settings › Score sources. Tests each place the app can get scores from (ESPN, ESPN's backup address,
-/// the official NBA / NHL / MLB feeds) and the saved schedule on the device, so you can see what works with the
+/// the official NHL / MLB feeds) and the saved schedule on the device, so you can see what works with the
 /// VPN off and with it on. Each test is one small download; nothing here holds a login or a stream address.
 @MainActor
 final class SourceCheck: ObservableObject {
@@ -21,7 +21,6 @@ final class SourceCheck: ObservableObject {
     static let sources: [Source] = [
         Source(id: "espn", title: "ESPN", note: "First choice for every sport"),
         Source(id: "espn2", title: "ESPN backup address", note: "Tried if ESPN's main address fails"),
-        Source(id: "nba", title: "NBA official", note: "Used if ESPN fails (NBA)"),
         Source(id: "nhl", title: "NHL official", note: "Used if ESPN fails (NHL)"),
         Source(id: "mlb", title: "MLB official", note: "Used if ESPN fails (MLB)"),
         Source(id: "disk", title: "Saved schedule", note: "Last good games kept on this device"),
@@ -29,7 +28,7 @@ final class SourceCheck: ObservableObject {
 
     /// The table's rows (3.102): one per source, with the short name shown in the table.
     static let rows: [(id: String, name: String)] = [
-        ("espn", "ESPN"), ("espn2", "ESPN backup"), ("nba", "NBA"), ("nhl", "NHL"), ("mlb", "MLB"), ("disk", "Saved"),
+        ("espn", "ESPN"), ("espn2", "ESPN backup"), ("nhl", "NHL"), ("mlb", "MLB"), ("disk", "Saved"),
     ]
 
     /// A table cell: "✓ 0.4 s", "✗ blocked" or "–" (not tested yet).
@@ -54,7 +53,6 @@ final class SourceCheck: ObservableObject {
         let urls: [(String, String)] = [
             ("espn", "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard"),
             ("espn2", "https://site.web.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard"),
-            ("nba", "https://cdn.nba.com/static/json/liveData/scoreboard/todaysScoreboard_00.json"),
             ("nhl", "https://api-web.nhle.com/v1/schedule/\(iso)"),
             ("mlb", "https://statsapi.mlb.com/api/v1/schedule?sportId=1&date=\(iso)"),
         ]

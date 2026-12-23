@@ -37,7 +37,7 @@ struct ScheduleClient {
     }
 
     /// 3.94: Fetches leagues in small batches (favourite/top sports first), retries on ESPN's backup host, and
-    /// falls back to official NBA/NHL/MLB schedules if ESPN is blocked or unreachable.
+    /// falls back to official NHL/MLB schedules if ESPN is blocked or unreachable.
     func scheduleDetailed(for leagues: [League], now: Date = Date()) async -> ScheduleResult {
         let ordered = orderedByUserPreference(leagues)
         let today = Self.dayAfter(0, now: now)
@@ -57,7 +57,7 @@ struct ScheduleClient {
                         if let r = try? await leagueSchedule(league, now: now) {
                             return (league.id, r.games, r.logo, false, false)
                         }
-                        let fallback = await BroadcastSources.fallbackGames(for: league, day: today, now: now)
+                        let fallback = await BroadcastSources.fallbackGames(for: league, day: today)
                         if !fallback.isEmpty {
                             return (league.id, fallback, nil, false, true)
                         }
@@ -156,7 +156,7 @@ struct ScheduleClient {
                     if let r = try? await leagueSchedule(league, now: now, day: day) {
                         return (league.id, r.games)
                     }
-                    let fb = await BroadcastSources.fallbackGames(for: league, day: day, now: now)
+                    let fb = await BroadcastSources.fallbackGames(for: league, day: day)
                     return (league.id, fb.isEmpty ? nil : fb)
                 }
             }

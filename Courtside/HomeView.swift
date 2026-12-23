@@ -19,14 +19,14 @@ struct SpecialGamesView: View {
                 if let error = model.errorMessage { Banner(text: error) }
                 // 3.150 (Sunny): RedZone sits at the top of the NFL league's cards; only when NFL isn't listed does it go on top.
                 let redZone = only4K ? nil : HomeFolds.redZone(model: model, sport: .football)
-                if let redZone, !leagueSections.contains(where: { $0.league.id == "nfl" }) { MacRedZoneBar(game: redZone, onOpen: onOpen) }
+                if let redZone, !leagueSections.contains(where: { $0.league.id == "nfl" }) { MacRedZoneBar(game: redZone, outlined: false, onOpen: onOpen) }
                 let sections = leagueSections
                 if sections.isEmpty {
                     Text(only4K ? "No live 4K games right now." : "No live games right now.")
                         .font(.system(size: 15)).foregroundStyle(Theme.muted)
                 } else {
                     ForEach(sections, id: \.league.id) { item in
-                        LeagueSection(league: item.league, games: item.games, showHeading: true, folds: true, onOpen: onOpen,
+                        LeagueSection(league: item.league, games: item.games, showHeading: true, liveNow: true, onOpen: onOpen,
                                       redZone: item.league.id == "nfl" ? redZone : nil)
                     }
                 }
@@ -141,8 +141,8 @@ struct LeagueSection: View {
     let league: League
     let games: [Game]
     let showHeading: Bool
-    /// 3.165 (Sunny): leagues fold on Live Now only; a sport's own page always shows them.
-    var folds = false
+    /// On Live Now leagues fold (3.165, Sunny: only there), and live games have no orange outline since they all are (3.166).
+    var liveNow = false
     let onOpen: (Game) -> Void
     /// The Finished chip's page (2.45): the finished games as ordinary cards, no fold.
     var finishedPage = false
@@ -154,13 +154,13 @@ struct LeagueSection: View {
 
     var body: some View {
         // 3.147 (Sunny): on Live Now, click the league heading to fold its score cards away (remembered per league).
-        let folded = folds && League.hidden(collapsedLeagues).contains(league.id)
+        let folded = liveNow && League.hidden(collapsedLeagues).contains(league.id)
         let live = games.filter { $0.state == .live }
         let upcoming = games.filter { $0.state == .upcoming }
         let finished = games.filter { $0.state == .finished }
 
         VStack(alignment: .leading, spacing: 16) {
-            if showHeading && !folds {
+            if showHeading && !liveNow {
                 LeagueSummary(league: league, games: games)
             } else if showHeading {
                 // Compact: a small logo and the name on one short line (it used to take a tall row).
@@ -179,7 +179,7 @@ struct LeagueSection: View {
                 .buttonStyle(.plain)
             }
             if !folded {
-            if let redZone { MacRedZoneBar(game: redZone, onOpen: onOpen) }
+            if let redZone { MacRedZoneBar(game: redZone, outlined: !liveNow, onOpen: onOpen) }
 
             // Live first, then coming up (greyed, by start time). "Finished" folds below, each
             // heading above its own cards (as on the TVs).
@@ -202,7 +202,7 @@ struct LeagueSection: View {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: width), spacing: 16, alignment: .top)],
                       alignment: .leading, spacing: 16) {
                 ForEach(cards) { game in
-                    LiveGameCard(game: game, streams: model.streamCount(game.id)) { onOpen(game) }.equatable()
+                    LiveGameCard(game: game, streams: model.streamCount(game.id), outlined: !liveNow) { onOpen(game) }.equatable()
                 }
             }
         }
@@ -362,10 +362,12 @@ struct LiveGameCard: View, Equatable {
     let game: Game
     let streams: Int
     var showLeague = false
+    /// 3.166 (Sunny): off on Live Now, where every game is live.
+    var outlined = true
     let action: () -> Void
 
     /// 3.148: redrawn only when what it shows changes, not every time another game's score does.
-    static func == (a: Self, b: Self) -> Bool { a.game == b.game && a.streams == b.streams && a.showLeague == b.showLeague }
+    static func == (a: Self, b: Self) -> Bool { a.game == b.game && a.streams == b.streams && a.showLeague == b.showLeague && a.outlined == b.outlined }
     /// Watched here so the Red and green scores switch still redraws the card.
     @AppStorage(Prefs.redGreenScores) private var redGreen = true
 
@@ -429,7 +431,7 @@ struct LiveGameCard: View, Equatable {
         }
         // 3.165 (Sunny): live games have an orange outline.
         .overlay {
-            if game.state == .live && !game.isChannel { RoundedRectangle(cornerRadius: 16).strokeBorder(Theme.accent, lineWidth: 2) }
+            if outlined && game.state == .live && !game.isChannel { RoundedRectangle(cornerRadius: 16).strokeBorder(Theme.accent, lineWidth: 2) }
         }
         .opacity(game.state == .upcoming ? 0.55 : 1)
         .help(model.homeDay > 0 ? "" : game.state == .upcoming ? "Starts \(game.statusText). Click to see its streams." : "")
@@ -609,6 +611,7 @@ struct EventLines: View {
 struct MacRedZoneBar: View {
     @Environment(AppModel.self) var model
     let game: Game
+    var outlined = true
     let onOpen: (Game) -> Void
     var body: some View {
         Button { onOpen(game) } label: {
@@ -624,7 +627,7 @@ struct MacRedZoneBar: View {
             .padding(.vertical, 10)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(RoundedRectangle(cornerRadius: 10).fill(Theme.card))
-            .overlay { RoundedRectangle(cornerRadius: 10).strokeBorder(Theme.accent, lineWidth: 2) }   // live (3.165)
+            .overlay { if outlined { RoundedRectangle(cornerRadius: 10).strokeBorder(Theme.accent, lineWidth: 2) } }   // live (3.165)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
