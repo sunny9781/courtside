@@ -322,12 +322,16 @@ private fun PlaybackSection(model: AppModel) {
 @Composable
 private fun SportsSection(model: AppModel) {
     val s = model.settings
-    SettingsPanel("Scores", isTop = true) {
+    // 3.165 (Sunny).
+    SettingsPanel("Games", isTop = true) {
+        Toggle("Future days", "On: Today and the next six days sit above the games. Off: only today, with one less row to move past.", s.futureDays) { model.setFutureDays(it) }
+    }
+    SettingsPanel("Scores") {
         // 3.118 (Sunny); 3.156: "Hide scores" turned round. Free for everyone (3.164).
         Toggle("Live scores", "On: every game shows its score, updated each minute. Off: no scores anywhere, for watching later without spoilers. They aren't kept or saved: the app drops them as soon as the game list arrives. Clutch Alert still tells you a game is close, without the score.",
             !s.hideScores) { model.setHideScores(!it) }
         // 3.124 (Sunny).
-        Toggle("Red and green scores", "On: the leading team's score is green and the trailing team's red. Off: the leader is white and the other team grey, easier for colour-blind eyes. A finished game's winner stays gold either way.", s.redGreenScores) { s.redGreenScores = it; Theme.redGreenScores = it }
+        Toggle("Red and green scores", "On: the leading team's score is green and the trailing team's red. Off: the leader is white and the other team grey, easier for colour-blind eyes.", s.redGreenScores) { s.redGreenScores = it; Theme.redGreenScores = it }
     }
     SportsToShow(model)   // 3.162 (Sunny): above Clutch Alert
     ClutchPanels(model)

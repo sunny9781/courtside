@@ -218,11 +218,11 @@ key DPAD_CENTER 2; shot 19-free-sport-favourite-panel; none free-sport-favourite
 hold_sport --ez free true; key DPAD_DOWN 0.8; key DPAD_CENTER 2; shot 19-free-sport-hide-panel; none free-sport-hide hiddenSports
 hold_sport --ez free false; key DPAD_CENTER 2; some premium-sport-favourite favoriteSports
 hold_sport --ez free false; shot 19-premium-sport-hold; key DPAD_DOWN 0.8; key DPAD_CENTER 2; shot 19-premium-sport-hidden; some premium-sport-hide hiddenSports
-free -S -W --es shot settings --es section SPORTS --ez free true; sleep 9; key DPAD_RIGHT 1.5; key DPAD_RIGHT 1.5; for i in 1 2 3; do key DPAD_DOWN 0.8; done; shot 19-free-sports-settings-hidden
+free -S -W --es shot settings --es section SPORTS --ez free true; sleep 9; key DPAD_RIGHT 1.5; key DPAD_RIGHT 1.5; for i in 1 2 3 4; do key DPAD_DOWN 0.8; done; shot 19-free-sports-settings-hidden
 key DPAD_CENTER 2; none free-sport-show-again hiddenSports; key BACK 1
 free -S -W --es shot settings --es section SPORTS; sleep 9; key DPAD_RIGHT 1.5; key DPAD_RIGHT 1.5; shot 20-sports-settings-top
 # 3.164: the long lists start folded; the heading opens and closes them.
-for i in 1 2; do key DPAD_DOWN 0.8; done; shot 20-sports-settings-folded; key DPAD_CENTER 1.5; shot 20-sports-settings-unfolded; none sport-heading-only-folds hiddenSports
+for i in 1 2 3; do key DPAD_DOWN 0.8; done; shot 20-sports-settings-folded; key DPAD_CENTER 1.5; shot 20-sports-settings-unfolded; none sport-heading-only-folds hiddenSports
 key DPAD_DOWN 0.8; key DPAD_CENTER 1.5; shot 20-sports-settings-one-off; some sport-off hiddenSports
 key DPAD_CENTER 1.5; shot 20-sports-settings-on-again; none sport-on-again hiddenSports
 key DPAD_UP 0.8; key DPAD_CENTER 1.5; shot 20-sports-settings-folded-again
@@ -230,6 +230,36 @@ key DPAD_DOWN 0.8; key DPAD_CENTER 1.5; key DPAD_DOWN 0.8; key DPAD_CENTER 1.5; 
 free -S -W --es shot settings --es section PREMIUM --ez owned true; sleep 9; key DPAD_RIGHT 1.5; key DPAD_RIGHT 1.5; key DPAD_CENTER 2; shot 21-premium-owned-panel; key BACK 1
 free -S -W --es shot settings --es section PREMIUM --ez free true --es missing "\"Lifetime isn't available right now: Google Play doesn't offer it to this account or country (code 4).\""; sleep 9
 key DPAD_RIGHT 1.5; key DPAD_RIGHT 1.5; key DPAD_CENTER 2; shot 22-plan-missing; for i in 1 2; do key DPAD_DOWN 0.6; done; shot 22-plan-missing-lifetime; key BACK 1
+
+# 9. (3.165) A sport with too many games for one screen: league chips. Right from the sports lands on the first game, Up on the
+#    chip that's on, stopping on a chip shows that league, Down goes to its first game; nothing folds there. Future days off = no day tabs.
+free -S -W --es shot home --ez busy true; sleep 14
+for i in 1 2 3; do key DPAD_LEFT 1; done; key DPAD_RIGHT 1; key DPAD_LEFT 1; shot 23-busy-live-now
+key DPAD_DOWN 1.5; echo "busy, on: $(focus)" | tee -a "$OUT/result.txt"
+key DPAD_RIGHT 1.5; shot 23-busy-nba
+check "busy-right-lands-on-first-league" "game:(demo|busy-nba)-.*" "$(focus)"
+key DPAD_RIGHT 0.8; key DPAD_RIGHT 0.8; key DPAD_UP 1
+check "busy-up-lands-on-chosen-chip" "chip:nba" "$(focus)"
+key DPAD_RIGHT 1.5; shot 24-busy-men-chip
+check "busy-next-chip" "chip:ncaam" "$(focus)"
+key DPAD_DOWN 1
+check "busy-down-to-its-first-game" "game:busy-ncaam-.*" "$(focus)"
+key DPAD_DOWN 0.8; key DPAD_DOWN 0.8; shot 24-busy-men-live-selected
+key DPAD_UP 0.8; key DPAD_UP 0.8; key DPAD_RIGHT 0.8; key DPAD_UP 1
+check "busy-back-up-to-its-chip" "chip:ncaam" "$(focus)"
+key DPAD_RIGHT 0.1; key DPAD_DOWN 1.2
+check "busy-quick-right-down" "game:busy-ncaaw-.*" "$(focus)"
+key DPAD_UP 1; key DPAD_UP 1; shot 24-busy-day-tabs; key DPAD_DOWN 1
+check "busy-down-from-day-tabs" "chip:ncaaw" "$(focus)"
+key DPAD_RIGHT 1.5; shot 24-busy-all
+check "busy-all-chip" "chip:all" "$(focus)"
+key DPAD_LEFT 1.5; adb shell input keyevent --longpress DPAD_CENTER; sleep 1.5; shot 24-busy-hold-chip
+key DPAD_CENTER 2; shot 24-busy-chip-hidden; some busy-chip-hides-league hiddenLeagues
+check "busy-focus-after-hiding" "game:.*" "$(focus)"
+free -S -W --es shot settings --es section SPORTS --ez busy true; sleep 9; key DPAD_RIGHT 1.5; key DPAD_RIGHT 1.5; key DPAD_CENTER 1.5; shot 25-future-days-off
+if prefs | grep -q 'name="futureDays" value="false"'; then echo "PASS future-days-off" | tee -a "$OUT/result.txt"; else echo "FAIL future-days-off: not saved" | tee -a "$OUT/result.txt"; FAILS=$((FAILS+1)); fi
+free -S -W --es shot home; sleep 14; for i in 1 2 3; do key DPAD_LEFT 1; done; key DPAD_RIGHT 1; key DPAD_LEFT 1; key DPAD_DOWN 1.5; key DPAD_RIGHT 1.5; shot 25-no-day-tabs
+free --es shot home --ez busy false; sleep 2
 
 # Frames from the reopen videos, to look for a flash of the side menu or "Loading channels".
 for v in reopen-epg reopen-sports; do

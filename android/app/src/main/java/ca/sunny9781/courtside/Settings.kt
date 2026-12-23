@@ -68,6 +68,8 @@ class Settings(context: Context) {
     var hideScores by Flag("hideScores", false)
     /** 3.124 (Sunny): live scores green (leader) and red (trailing); off = white and grey. Default on. */
     var redGreenScores by Flag("redGreenScores", true)
+    /** 3.165 (Sunny): the day tabs on Sports (Today and the next six days). Off = only today, no tabs. */
+    var futureDays by Flag("futureDays", true)
     var clutchLeagues by Words("clutchLeagues", "nba,nfl")
     /** 3.64 (Sunny): the parental PIN that locked channels ask for. Empty = the default, 0000. */
     private var parentalPinSaved by Words("parentalPin")

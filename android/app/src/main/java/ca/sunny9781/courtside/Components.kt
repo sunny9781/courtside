@@ -77,7 +77,10 @@ object Theme {
     val onAccent = Color(0xFF14100C)
     val winning = Color(0xFF4ADE80)
     val losing = Color(0xFFF87171)
-    val champion = Color(0xFFFACC15)
+    /** 3.165 (Sunny): a finished game's winning score: a darker green than a live lead (it was gold). */
+    val finalWin = Color(0xFF2BB268)
+    /** 3.165 (Sunny): the game card you're on: a lighter purple, so its scores keep their colours (it was white). */
+    val cardFocused = Color(0xFF40376B)
     /** 3.124: the trailing team's name and score when scores are shown in white/grey (Settings › Score colours). */
     val trailing = Color(0xFF9CA2BA)
     /** Page background: a purple glow from the top right fading into the night colour (bottom stays plain bg). */
@@ -165,6 +168,8 @@ fun TvButton(
     background: Color = Color.Transparent,
     /** Holding the select button down (instead of clicking). */
     onLongClick: (() -> Unit)? = null,
+    /** The glow round it when focused. */
+    glow: Color = Theme.focusGlow,
     content: @Composable BoxScope.(focused: Boolean) -> Unit
 ) {
     var focused by remember { mutableStateOf(false) }
@@ -193,7 +198,7 @@ fun TvButton(
             // Arena Night (3.58): a soft orange-pink glow around the one focused item (TV only; rows that draw
             // their own focus pass a transparent fill and get none).
             .then(if (focused && Device.tv && focusedFill != Color.Transparent) Modifier.shadow(14.dp, shape,
-                clip = false, ambientColor = Theme.focusGlow, spotColor = Theme.focusGlow) else Modifier)
+                clip = false, ambientColor = glow, spotColor = glow) else Modifier)
             .clip(shape)
             .then(
                 when {
@@ -312,7 +317,7 @@ fun scoreColor(game: Game, side: Team): Color {
     return when (game.state) {
         GameState.UPCOMING -> Theme.muted
         GameState.LIVE -> if (Theme.redGreenScores) { if (mine >= theirs) Theme.winning else Theme.losing } else if (mine >= theirs) Theme.text else Theme.trailing
-        GameState.FINISHED -> if (mine == theirs) Theme.text else if (mine > theirs) Theme.champion else Theme.muted
+        GameState.FINISHED -> if (mine < theirs) Theme.muted else if (mine > theirs && Theme.redGreenScores) Theme.finalWin else Theme.text
     }
 }
 

@@ -38,6 +38,8 @@ sealed class HomeSelection {
     data object LiveNow : HomeSelection()
     data class OfSport(val sport: Sport) : HomeSelection()
     data class OfLeague(val leagueId: String) : HomeSelection()
+    /** 3.165: the All chip on TVs. (There, OfSport opens on the sport's top league when it has too many games for one screen.) */
+    data class AllLeagues(val sport: Sport) : HomeSelection()
     /** A sport's finished games (2.45): their own entry at the end of the league list, out of the other lists. */
     data class Finished(val sport: Sport) : HomeSelection()
 }
@@ -523,6 +525,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             showDay(d)
         }
     }
+
+    /** 3.165: Settings › Sports › Future days. Off goes back to today, since its tabs are gone. */
+    fun setFutureDays(on: Boolean) { settings.futureDays = on; if (!on) showDay(0) }
 
     fun showDay(day: Int) {
         if (day == homeDay) return
