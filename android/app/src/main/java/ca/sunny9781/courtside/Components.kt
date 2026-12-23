@@ -68,6 +68,10 @@ object Theme {
     val card: Color get() = if (backdropActive) Color(0xFF161527).copy(alpha = 0.56f) else Color(0xFF161527)
     val raised: Color get() = if (backdropActive) Color(0xFF241F3A).copy(alpha = 0.60f) else Color(0xFF241F3A)
     val border = Color(0xFF4A4270)
+    /** 3.167 (Sunny): Settings rows on the TV: brighter than [card], with a lighter edge, and orange group headings. */
+    val settingRow = Color(0xFF2B2749)
+    val settingEdge = Color(0xFF4F4878)
+    val heading = Color(0xFFFFA262)
     val text = Color(0xFFF5F6FA)
     val soft = Color(0xFFD9DBE6)
     val muted = Color(0xFFA9AEC2)

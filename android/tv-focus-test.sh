@@ -264,6 +264,17 @@ for i in $(seq 8); do sleep 5; adb shell dumpsys window | grep mCurrentFocus | g
 sleep 8; for i in 1 2 3; do key DPAD_LEFT 1; done; key DPAD_RIGHT 1; key DPAD_LEFT 1; key DPAD_DOWN 1.5; key DPAD_RIGHT 1.5; shot 25-no-day-tabs
 free --es shot home --ez busy false; sleep 2
 
+# 10. (3.167) Settings: the panel beside the list, read by eye: each section from its menu and on a row, a setting with choices
+#     (pressed once: the panel follows), a locked one, and Settings with the corner player under the section list.
+opens() { free -S -W --es shot settings --es section "$1" "${@:2}"; sleep 8; key DPAD_RIGHT 1.5; shot "30-$1-menu"; key DPAD_RIGHT 1.5; shot "30-$1-row"; }
+opens PLAYBACK; key DPAD_DOWN 1; shot 31-pause; key DPAD_CENTER 1; shot 31-pause-changed; key DPAD_CENTER 0.8; key DPAD_CENTER 0.8
+for i in 1 2 3 4 5 6 7; do key DPAD_DOWN 0.6; done; shot 31-playback-bottom
+opens SPORTS; key DPAD_DOWN 1; shot 32-live-scores
+opens PREMIUM; key DPAD_DOWN 1; key DPAD_DOWN 1.5; shot 33-premium-picture
+opens ACCOUNT; key DPAD_DOWN 1; shot 34-sign-out
+opens HIDDEN; opens TIPS; opens ABOUT
+opens PLAYBACK --ez free true; shot 35-locked
+free --es shot settings --es section PLAYBACK
 # Frames from the reopen videos, to look for a flash of the side menu or "Loading channels".
 for v in reopen-epg reopen-sports; do
   [ -s "$OUT/$v.mp4" ] && ffmpeg -loglevel error -i "$OUT/$v.mp4" -vf fps=4 "$OUT/$v-%02d.png" || true

@@ -15,6 +15,10 @@ enum Theme {
     static let cardHover = Color(hex: 0x1D1A31)
     static var raised: Color { backdropActive ? Color(hex: 0x241F3A).opacity(0.60) : Color(hex: 0x241F3A) }
     static let border = Color(hex: 0x4A4270)   // 3.124: was 0x332D4D (1.4:1, invisible on bright TVs)
+    /// 3.167 (Sunny): Settings rows on Apple TV: brighter than `card`, with a lighter edge, and orange group headings.
+    static let settingRow = Color(hex: 0x2B2749)
+    static let settingEdge = Color(hex: 0x4F4878)
+    static let heading = Color(hex: 0xFFA262)
     static let text = Color(hex: 0xF5F6FA)
     static let soft = Color(hex: 0xD9DBE6)
     static let muted = Color(hex: 0xA9AEC2)
