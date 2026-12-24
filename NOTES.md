@@ -3,6 +3,13 @@
 Look things up here by searching for the feature you touch (it is long; don't read it all). Keep sections current.
 Workflow since 2026-12-19: checks run on every branch push; merge with `scripts/merge-main.sh` (see docs/DECISIONS.md).
 
+## 3.169 TV icon and banner (TipoffTV, Google Play rejection of 3.168, 2026-12-24)
+- "No full-size app banner and/or icon": the round TV mask cut the icon's top corners. `src/play/res/mipmap-anydpi-v26/ic_launcher.xml`
+  insets the drawing 9% (outer corners now ~30 of the 36 units of mask radius; keep any new art within 33). `ic_ball.xml` itself is
+  unchanged (also used on the sign-in screens). Android 7.1 uses the square `mipmap/ic_launcher`.
+- `src/play/res/drawable-xhdpi/banner.png` is exactly 320x180 (Google's stated size; was 640x360). Keep the app name on it.
+- `store/graphics/icon-512.png` already fits a circle; no change to the store listing.
+
 ## 3.168 Premium prices: quiet retries (TipoffTV, Sunny 2026-12-23)
 - `Billing.answered` / `loadPlans`: an error from Play is asked again after 1, 4, 10 and 30 s, and the panel only shows it once
   three quiet tries have failed (about 15 s); until then it says "Loading prices from Google Play…". It used to show on the first
