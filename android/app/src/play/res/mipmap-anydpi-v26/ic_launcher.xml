@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TipoffTV's adaptive icon. The inset keeps the whole TV inside the round mask (Google Play rejected 3.168 for
+     cut-off top corners). Android 7.1 uses the plain mipmap/ic_launcher from main. -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/icon_bg" />
+    <foreground>
+        <inset android:drawable="@drawable/ic_ball" android:inset="9%" />
+    </foreground>
+</adaptive-icon>

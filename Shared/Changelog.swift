@@ -75,6 +75,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.169", date: "2026-12-24", time: "13:40", title: "Icon fits round frames", changes: [
+            Change(text: "TipoffTV on Google TV: the whole icon now fits inside the round frame, and the home screen banner is the size Google asks for.", apps: android),
+        ]),
         Release(version: "3.168", date: "2026-12-23", time: "14:40", title: "No more false price error", changes: [
             Change(text: "Premium: when Google Play has a hiccup, the app quietly tries again instead of showing an error straight away. You only see the error if Google Play keeps failing.", apps: android),
         ]),
