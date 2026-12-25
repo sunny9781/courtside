@@ -1,0 +1,24 @@
+PASS two languages: plays
+tracks: tracks audio=[English · Stereo*, Spanish · Mono] text=[Off*, French]
+PASS two languages: both offered, first one on
+PASS two languages: subtitles offered, off
+connections used while starting: 1
+PASS picked Spanish
+PASS still playing in Spanish
+PASS the sound really changed
+PASS picking a language kept the one connection (1)
+PASS picked French subtitles
+PASS still playing with subtitles
+connections used by two.ts after turning subtitles on: 1
+PASS captions channel: plays
+tracks: tracks audio=[] text=[Off, Closed captions*]
+PASS captions inside the picture are found, and on (remembered)
+PASS one language: no audio choice
+PASS captions off
+PASS plain channel: plays
+PASS nothing to choose: nothing offered (tracks audio=[] text=[])
+tracks: tracks audio=[English · Stereo, Spanish · Mono*] text=[Off*, French]
+PASS Spanish remembered
+PASS subtitles stay off
+{"opened": {"two.ts": 2, "captions.ts": 2, "plain.ts": 1}, "open": {"two.ts": 1, "captions.ts": 0, "plain.ts": 0}, "peak": {"two.ts": 1, "captions.ts": 1, "plain.ts": 1}}
+FAILS=0

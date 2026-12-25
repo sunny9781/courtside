@@ -1,0 +1,209 @@
+--------- beginning of main
+12-25 21:08:22.720  2961  2961 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=806
+12-25 21:08:24.183  2961  2961 D TVTEST  : tracks audio=[English · Stereo*, Spanish · Mono] text=[Off*, French]
+12-25 21:08:24.349  2961  2961 D TVTEST  : live PLAYING at=4266 buffer=4223 picture=true sound= got=991
+12-25 21:08:25.687  2961  2961 D TVTEST  : live PLAYING at=5804 buffer=3859 picture=true sound=Stereo got=1151
+12-25 21:08:27.405  2961  2961 D TVTEST  : live PLAYING at=7527 buffer=4013 picture=true sound=Stereo got=1354
+12-25 21:08:28.654  2961  2961 D TVTEST  : restore effect shown=false restore=false channels=1
+12-25 21:08:28.764  2961  2961 D TVTEST  : live PLAYING at=8887 buffer=4061 picture=true sound=Stereo got=1507
+12-25 21:08:29.767  2961  2961 D TVTEST  : live PLAYING at=9884 buffer=4003 picture=true sound=Stereo got=1621
+12-25 21:08:30.772  2961  2961 D TVTEST  : live PLAYING at=10457 buffer=4369 picture=true sound=Stereo got=1732
+12-25 21:08:31.775  2961  2961 D TVTEST  : live PLAYING at=11460 buffer=4499 picture=true sound=Stereo got=1853
+12-25 21:08:32.780  2961  2961 D TVTEST  : live PLAYING at=12464 buffer=4474 picture=true sound=Stereo got=1967
+12-25 21:08:33.788  2961  2961 D TVTEST  : live PLAYING at=13463 buffer=4413 picture=true sound=Stereo got=2077
+12-25 21:08:34.792  2961  2961 D TVTEST  : live PLAYING at=14477 buffer=4522 picture=true sound=Stereo got=2200
+12-25 21:08:35.798  2961  2961 D TVTEST  : live PLAYING at=15478 buffer=4510 picture=true sound=Stereo got=2317
+12-25 21:08:36.800  2961  2961 D TVTEST  : live PLAYING at=16482 buffer=4445 picture=true sound=Stereo got=2429
+12-25 21:08:37.802  2961  2961 D TVTEST  : live PLAYING at=17487 buffer=4379 picture=true sound=Stereo got=2544
+12-25 21:08:38.808  2961  2961 D TVTEST  : live PLAYING at=18497 buffer=4502 picture=true sound=Stereo got=2663
+12-25 21:08:39.810  2961  2961 D TVTEST  : live PLAYING at=19499 buffer=4479 picture=true sound=Stereo got=2774
+12-25 21:08:40.814  2961  2961 D TVTEST  : live PLAYING at=20496 buffer=4420 picture=true sound=Stereo got=2892
+12-25 21:08:41.820  2961  2961 D TVTEST  : live PLAYING at=21507 buffer=4348 picture=true sound=Stereo got=3005
+12-25 21:08:42.825  2961  2961 D TVTEST  : live PLAYING at=22511 buffer=4488 picture=true sound=Stereo got=3120
+12-25 21:08:43.831  2961  2961 D TVTEST  : live PLAYING at=23518 buffer=4449 picture=true sound=Stereo got=3233
+12-25 21:08:44.835  2961  2961 D TVTEST  : live PLAYING at=24523 buffer=4383 picture=true sound=Stereo got=3354
+12-25 21:08:45.843  2961  2961 D TVTEST  : live PLAYING at=25531 buffer=4508 picture=true sound=Stereo got=3470
+12-25 21:08:46.846  2961  2961 D TVTEST  : live PLAYING at=26530 buffer=4487 picture=true sound=Stereo got=3582
+12-25 21:08:47.850  2961  2961 D TVTEST  : live PLAYING at=27534 buffer=4422 picture=true sound=Stereo got=3703
+12-25 21:08:48.856  2961  2961 D TVTEST  : live PLAYING at=28540 buffer=4355 picture=true sound=Stereo got=3815
+12-25 21:08:49.859  2961  2961 D TVTEST  : live PLAYING at=29540 buffer=4499 picture=true sound=Stereo got=3932
+12-25 21:08:50.862  2961  2961 D TVTEST  : live PLAYING at=30475 buffer=4532 picture=true sound=Stereo got=4050
+12-25 21:08:51.197  2961  2961 D TVTEST  : key 23
+12-25 21:08:52.258  2961  2961 D TVTEST  : live PLAYING at=31870 buffer=4545 picture=true sound=Stereo got=4209
+12-25 21:08:52.906  2961  2961 D TVTEST  : key 21
+12-25 21:08:53.268  2961  2961 D TVTEST  : live PLAYING at=32884 buffer=4470 picture=true sound=Stereo got=4324
+12-25 21:08:53.600  2961  2961 D TVTEST  : key 21
+12-25 21:08:54.211  2961  2961 D TVTEST  : key 21
+12-25 21:08:54.305  2961  2961 D TVTEST  : live PLAYING at=33923 buffer=4596 picture=true sound=Stereo got=4457
+12-25 21:08:54.866  2961  2961 D TVTEST  : key 21
+12-25 21:08:55.308  2961  2961 D TVTEST  : live PLAYING at=34923 buffer=4543 picture=true sound=Stereo got=4556
+12-25 21:08:55.505  2961  2961 D TVTEST  : key 21
+12-25 21:08:56.312  2961  2961 D TVTEST  : live PLAYING at=35922 buffer=4483 picture=true sound=Stereo got=4692
+12-25 21:08:57.392  2961  2961 D TVTEST  : live PLAYING at=37003 buffer=4556 picture=true sound=Stereo got=4808
+12-25 21:08:57.657  2961  2961 D TVTEST  : key 23
+12-25 21:08:58.469  2961  2961 D TVTEST  : live PLAYING at=38079 buffer=4438 picture=true sound=Stereo got=4928
+12-25 21:08:59.479  2961  2961 D TVTEST  : live PLAYING at=39088 buffer=4367 picture=true sound=Stereo got=5048
+12-25 21:08:59.859  2961  2961 D TVTEST  : key 20
+12-25 21:09:00.495  2961  2961 D TVTEST  : live PLAYING at=40098 buffer=4530 picture=true sound=Stereo got=5160
+12-25 21:09:00.536  2961  2961 D TVTEST  : key 23
+12-25 21:09:00.620  2961  2961 D TVTEST  : tracks audio=[English · Stereo, Spanish · Mono*] text=[Off*, French]
+12-25 21:09:01.499  2961  2961 D TVTEST  : live PLAYING at=40783 buffer=4762 picture=true sound=Mono got=5274
+12-25 21:09:02.520  2961  2961 D TVTEST  : live PLAYING at=41813 buffer=4885 picture=true sound=Mono got=5398
+12-25 21:09:03.525  2961  2961 D TVTEST  : live PLAYING at=42811 buffer=4825 picture=true sound=Mono got=5507
+12-25 21:09:04.537  2961  2961 D TVTEST  : live PLAYING at=43823 buffer=4752 picture=true sound=Mono got=5621
+12-25 21:09:05.546  2961  2961 D TVTEST  : live PLAYING at=44840 buffer=4866 picture=true sound=Mono got=5740
+12-25 21:09:06.553  2961  2961 D TVTEST  : live PLAYING at=45840 buffer=4804 picture=true sound=Mono got=5856
+12-25 21:09:07.557  2961  2961 D TVTEST  : live PLAYING at=46848 buffer=4871 picture=true sound=Mono got=5971
+12-25 21:09:08.569  2961  2961 D TVTEST  : live PLAYING at=47861 buffer=4822 picture=true sound=Mono got=6091
+12-25 21:09:09.575  2961  2961 D TVTEST  : live PLAYING at=48869 buffer=4741 picture=true sound=Mono got=6206
+12-25 21:09:10.093  2961  2961 D TVTEST  : key 23
+12-25 21:09:10.582  2961  2961 D TVTEST  : live PLAYING at=49873 buffer=4867 picture=true sound=Mono got=6323
+12-25 21:09:11.399  2961  2961 D TVTEST  : key 21
+12-25 21:09:11.657  2961  2961 D TVTEST  : live PLAYING at=50909 buffer=4930 picture=true sound=Mono got=6448
+12-25 21:09:12.045  2961  2961 D TVTEST  : key 21
+12-25 21:09:12.663  2961  2961 D TVTEST  : live PLAYING at=51913 buffer=4896 picture=true sound=Mono got=6561
+12-25 21:09:12.668  2961  2961 D TVTEST  : key 21
+12-25 21:09:13.289  2961  2961 D TVTEST  : key 21
+12-25 21:09:13.667  2961  2961 D TVTEST  : live PLAYING at=52917 buffer=4788 picture=true sound=Mono got=6670
+12-25 21:09:13.878  2961  2961 D TVTEST  : key 21
+12-25 21:09:14.476  2961  2961 D TVTEST  : key 23
+12-25 21:09:14.724  2961  2961 D TVTEST  : live PLAYING at=53964 buffer=4894 picture=true sound=Mono got=6799
+12-25 21:09:15.746  2961  2961 D TVTEST  : live PLAYING at=54996 buffer=4779 picture=true sound=Mono got=6911
+12-25 21:09:15.803  2961  2961 D TVTEST  : key 20
+12-25 21:09:16.375  2961  2961 D TVTEST  : key 20
+12-25 21:09:16.761  2961  2961 D TVTEST  : live PLAYING at=56009 buffer=4896 picture=true sound=Mono got=7029
+12-25 21:09:16.969  2961  2961 D TVTEST  : key 20
+12-25 21:09:17.767  2961  2961 D TVTEST  : live PLAYING at=57013 buffer=4831 picture=true sound=Mono got=7148
+12-25 21:09:18.148  2961  2961 D TVTEST  : key 23
+12-25 21:09:18.273  2961  2961 D TVTEST  : tracks audio=[English · Stereo, Spanish · Mono*] text=[Off, French*]
+12-25 21:09:18.819  2961  2961 D TVTEST  : live PLAYING at=58063 buffer=4912 picture=true sound=Mono got=7266
+12-25 21:09:19.823  2961  2961 D TVTEST  : live PLAYING at=59071 buffer=4800 picture=true sound=Mono got=7380
+12-25 21:09:20.831  2961  2961 D TVTEST  : live PLAYING at=60078 buffer=4921 picture=true sound=Mono got=7507
+12-25 21:09:21.844  2961  2961 D TVTEST  : live PLAYING at=61086 buffer=4854 picture=true sound=Mono got=7619
+12-25 21:09:22.859  2961  2961 D TVTEST  : live PLAYING at=62105 buffer=4934 picture=true sound=Mono got=7736
+12-25 21:09:23.866  2961  2961 D TVTEST  : live PLAYING at=63113 buffer=4896 picture=true sound=Mono got=7851
+12-25 21:09:24.871  2961  2961 D TVTEST  : live PLAYING at=64117 buffer=4810 picture=true sound=Mono got=7965
+12-25 21:09:25.876  2961  2961 D TVTEST  : live PLAYING at=65125 buffer=4954 picture=true sound=Mono got=8085
+12-25 21:09:26.883  2961  2961 D TVTEST  : live PLAYING at=66130 buffer=4888 picture=true sound=Mono got=8198
+12-25 21:09:27.887  2961  2961 D TVTEST  : live PLAYING at=67138 buffer=4776 picture=true sound=Mono got=8315
+12-25 21:09:28.901  2961  2961 D TVTEST  : live PLAYING at=68144 buffer=4935 picture=true sound=Mono got=8432
+12-25 21:09:29.905  2961  2961 D TVTEST  : live PLAYING at=69156 buffer=4827 picture=true sound=Mono got=8545
+12-25 21:09:30.912  2961  2961 D TVTEST  : live PLAYING at=70160 buffer=4919 picture=true sound=Mono got=8664
+12-25 21:09:31.918  2961  2961 D TVTEST  : live PLAYING at=71169 buffer=4883 picture=true sound=Mono got=8781
+12-25 21:09:32.927  2961  2961 D TVTEST  : live PLAYING at=72175 buffer=4773 picture=true sound=Mono got=8894
+12-25 21:09:33.936  2961  2961 D TVTEST  : live PLAYING at=73177 buffer=4923 picture=true sound=Mono got=9008
+12-25 21:09:34.942  2961  2961 D TVTEST  : live PLAYING at=74186 buffer=4832 picture=true sound=Mono got=9126
+12-25 21:09:35.951  2961  2961 D TVTEST  : live PLAYING at=75200 buffer=4919 picture=true sound=Mono got=9242
+12-25 21:09:36.957  2961  2961 D TVTEST  : live PLAYING at=76203 buffer=4884 picture=true sound=Mono got=9352
+12-25 21:09:37.961  2961  2961 D TVTEST  : live PLAYING at=77204 buffer=4779 picture=true sound=Mono got=9474
+12-25 21:09:38.967  2961  2961 D TVTEST  : live PLAYING at=78217 buffer=4897 picture=true sound=Mono got=9592
+12-25 21:09:39.972  2961  2961 D TVTEST  : live PLAYING at=79218 buffer=4835 picture=true sound=Mono got=9703
+12-25 21:09:40.976  2961  2961 D TVTEST  : live PLAYING at=80219 buffer=4940 picture=true sound=Mono got=9821
+12-25 21:09:41.983  2961  2961 D TVTEST  : live PLAYING at=81228 buffer=4872 picture=true sound=Mono got=9935
+12-25 21:09:42.988  2961  2961 D TVTEST  : live PLAYING at=82239 buffer=4778 picture=true sound=Mono got=10048
+12-25 21:09:43.994  2961  2961 D TVTEST  : live PLAYING at=83237 buffer=4911 picture=true sound=Mono got=10168
+12-25 21:09:44.494  2961  2961 D TVTEST  : key 20
+12-25 21:09:44.524  2961  2961 D TVTEST  : tracks audio=[] text=[]
+12-25 21:09:44.955  2961  2961 D TVTEST  : tracks audio=[] text=[]
+12-25 21:09:44.973  2961  2961 D TVTEST  : tracks audio=[] text=[Off, Closed captions*]
+12-25 21:09:45.052  2961  2961 D TVTEST  : live OPENING at=0 buffer=2960 picture=false sound= got=10552
+12-25 21:09:46.164  2961  2961 D TVTEST  : live PLAYING at=872 buffer=3247 picture=true sound=Stereo got=10668
+12-25 21:09:47.167  2961  2961 D TVTEST  : live PLAYING at=1872 buffer=3215 picture=true sound=Stereo got=10772
+12-25 21:09:48.183  2961  2961 D TVTEST  : live PLAYING at=2894 buffer=3132 picture=true sound=Stereo got=10873
+12-25 21:09:49.186  2961  2961 D TVTEST  : live PLAYING at=3897 buffer=3262 picture=true sound=Stereo got=10980
+12-25 21:09:50.196  2961  2961 D TVTEST  : live PLAYING at=4902 buffer=3217 picture=true sound=Stereo got=11085
+12-25 21:09:51.198  2961  2961 D TVTEST  : live PLAYING at=5909 buffer=3168 picture=true sound=Stereo got=11185
+12-25 21:09:52.205  2961  2961 D TVTEST  : live PLAYING at=6916 buffer=3099 picture=true sound=Stereo got=11286
+12-25 21:09:53.210  2961  2961 D TVTEST  : live PLAYING at=7916 buffer=3243 picture=true sound=Stereo got=11391
+12-25 21:09:54.214  2961  2961 D TVTEST  : live PLAYING at=8926 buffer=3212 picture=true sound=Stereo got=11489
+12-25 21:09:55.253  2961  2961 D TVTEST  : live PLAYING at=9960 buffer=3106 picture=true sound=Stereo got=11595
+12-25 21:09:56.258  2961  2961 D TVTEST  : live PLAYING at=10816 buffer=3383 picture=true sound=Stereo got=11704
+12-25 21:09:57.282  2961  2961 D TVTEST  : live PLAYING at=11837 buffer=3341 picture=true sound=Stereo got=11809
+12-25 21:09:58.300  2961  2961 D TVTEST  : live PLAYING at=12860 buffer=3257 picture=true sound=Stereo got=11911
+12-25 21:09:59.306  2961  2961 D TVTEST  : live PLAYING at=13834 buffer=3221 picture=true sound=Stereo got=12035
+12-25 21:10:00.311  2961  2961 D TVTEST  : live PLAYING at=14863 buffer=3365 picture=true sound=Stereo got=12115
+12-25 21:10:01.326  2961  2961 D TVTEST  : live PLAYING at=15881 buffer=3286 picture=true sound=Stereo got=12235
+12-25 21:10:02.402  2961  2961 D TVTEST  : live PLAYING at=16902 buffer=3204 picture=true sound=Stereo got=12349
+12-25 21:10:02.937  2961  2961 D TVTEST  : key 23
+12-25 21:10:03.417  2961  2961 D TVTEST  : live PLAYING at=17975 buffer=3304 picture=true sound=Stereo got=12446
+12-25 21:10:04.045  2961  2961 D TVTEST  : key 21
+12-25 21:10:04.420  2961  2961 D TVTEST  : live PLAYING at=18971 buffer=3247 picture=true sound=Stereo got=12549
+12-25 21:10:04.621  2961  2961 D TVTEST  : key 21
+12-25 21:10:05.159  2961  2961 D TVTEST  : key 21
+12-25 21:10:05.423  2961  2961 D TVTEST  : live PLAYING at=19981 buffer=3378 picture=true sound=Stereo got=12655
+12-25 21:10:05.742  2961  2961 D TVTEST  : key 21
+12-25 21:10:06.313  2961  2961 D TVTEST  : key 21
+12-25 21:10:06.479  2961  2961 D TVTEST  : live PLAYING at=21034 buffer=3295 picture=true sound=Stereo got=12760
+12-25 21:10:06.875  2961  2961 D TVTEST  : key 23
+12-25 21:10:07.536  2961  2961 D TVTEST  : live PLAYING at=22095 buffer=3384 picture=true sound=Stereo got=12867
+12-25 21:10:08.457  2961  2961 D TVTEST  : key 19
+12-25 21:10:08.540  2961  2961 D TVTEST  : live PLAYING at=23098 buffer=3344 picture=true sound=Stereo got=12970
+12-25 21:10:09.139  2961  2961 D TVTEST  : key 23
+12-25 21:10:09.203  2961  2961 D TVTEST  : tracks audio=[] text=[Off*, Closed captions]
+12-25 21:10:09.549  2961  2961 D TVTEST  : live PLAYING at=24103 buffer=3278 picture=true sound=Stereo got=13070
+12-25 21:10:10.557  2961  2961 D TVTEST  : live PLAYING at=25111 buffer=3408 picture=true sound=Stereo got=13177
+12-25 21:10:11.566  2961  2961 D TVTEST  : live PLAYING at=26119 buffer=3373 picture=true sound=Stereo got=13282
+12-25 21:10:12.577  2961  2961 D TVTEST  : live PLAYING at=27129 buffer=3302 picture=true sound=Stereo got=13383
+12-25 21:10:12.767  2961  2961 D TVTEST  : key 20
+12-25 21:10:12.791  2961  2961 D TVTEST  : tracks audio=[] text=[]
+12-25 21:10:13.216  2961  2961 D TVTEST  : tracks audio=[] text=[]
+12-25 21:10:13.780  2961  2961 D TVTEST  : live PLAYING at=136 buffer=3228 picture=true sound= got=13774
+12-25 21:10:14.839  2961  2961 D TVTEST  : live PLAYING at=1191 buffer=3328 picture=true sound=Stereo got=13886
+12-25 21:10:15.843  2961  2961 D TVTEST  : live PLAYING at=2197 buffer=3280 picture=true sound=Stereo got=13986
+12-25 21:10:16.845  2961  2961 D TVTEST  : live PLAYING at=3199 buffer=3216 picture=true sound=Stereo got=14091
+12-25 21:10:17.851  2961  2961 D TVTEST  : live PLAYING at=4205 buffer=3149 picture=true sound=Stereo got=14191
+12-25 21:10:18.854  2961  2961 D TVTEST  : live PLAYING at=5209 buffer=3310 picture=true sound=Stereo got=14295
+12-25 21:10:19.857  2961  2961 D TVTEST  : live PLAYING at=6210 buffer=3256 picture=true sound=Stereo got=14395
+12-25 21:10:20.862  2961  2961 D TVTEST  : live PLAYING at=7219 buffer=3185 picture=true sound=Stereo got=14501
+12-25 21:10:21.867  2961  2961 D TVTEST  : live PLAYING at=8221 buffer=3338 picture=true sound=Stereo got=14602
+12-25 21:10:22.869  2961  2961 D TVTEST  : live PLAYING at=9227 buffer=3290 picture=true sound=Stereo got=14705
+12-25 21:10:23.873  2961  2961 D TVTEST  : live PLAYING at=10126 buffer=3329 picture=true sound=Stereo got=14807
+12-25 21:10:24.875  2961  2961 D TVTEST  : live PLAYING at=11137 buffer=3422 picture=true sound=Stereo got=14907
+12-25 21:10:25.879  2961  2961 D TVTEST  : live PLAYING at=12137 buffer=3409 picture=true sound=Stereo got=15011
+12-25 21:10:26.884  2961  2961 D TVTEST  : live PLAYING at=13145 buffer=3340 picture=true sound=Stereo got=15115
+12-25 21:10:27.888  2961  2961 D TVTEST  : live PLAYING at=14149 buffer=3274 picture=true sound=Stereo got=15214
+12-25 21:10:28.890  2961  2961 D TVTEST  : live PLAYING at=15143 buffer=3416 picture=true sound=Stereo got=15318
+12-25 21:10:29.893  2961  2961 D TVTEST  : live PLAYING at=16150 buffer=3364 picture=true sound=Stereo got=15419
+12-25 21:10:30.099  2961  2961 D TVTEST  : key 23
+12-25 21:10:30.899  2961  2961 D TVTEST  : live PLAYING at=17157 buffer=3295 picture=true sound=Stereo got=15522
+12-25 21:10:31.125  2961  2961 D TVTEST  : key 21
+12-25 21:10:31.689  2961  2961 D TVTEST  : key 21
+12-25 21:10:31.901  2961  2961 D TVTEST  : live PLAYING at=18153 buffer=3238 picture=true sound=Stereo got=15629
+12-25 21:10:32.271  2961  2961 D TVTEST  : key 21
+12-25 21:10:32.805  2961  2961 D TVTEST  : key 21
+12-25 21:10:32.906  2961  2961 D TVTEST  : live PLAYING at=19160 buffer=3404 picture=true sound=Stereo got=15731
+12-25 21:10:33.344  2961  2961 D TVTEST  : key 21
+12-25 21:10:33.909  2961  2961 D TVTEST  : live PLAYING at=20170 buffer=3333 picture=true sound=Stereo got=15830
+12-25 21:10:34.470  2961  2961 D TVTEST  : key 4
+12-25 21:10:34.923  2961  2961 D TVTEST  : live PLAYING at=21177 buffer=3264 picture=true sound=Stereo got=15934
+12-25 21:10:35.521  2961  2961 D TVTEST  : key 19
+12-25 21:10:35.540  2961  2961 D TVTEST  : tracks audio=[] text=[]
+12-25 21:10:35.966  2961  2961 D TVTEST  : tracks audio=[] text=[]
+12-25 21:10:35.977  2961  2961 D TVTEST  : tracks audio=[] text=[Off*, Closed captions]
+12-25 21:10:36.446  2961  2961 D TVTEST  : live PLAYING at=107 buffer=3172 picture=true sound= got=16368
+12-25 21:10:37.449  2961  2961 D TVTEST  : live PLAYING at=1174 buffer=3089 picture=true sound=Stereo got=16471
+12-25 21:10:38.452  2961  2961 D TVTEST  : live PLAYING at=2179 buffer=3220 picture=true sound=Stereo got=16583
+12-25 21:10:39.455  2961  2961 D TVTEST  : live PLAYING at=3184 buffer=3175 picture=true sound=Stereo got=16682
+12-25 21:10:40.457  2961  2961 D TVTEST  : live PLAYING at=4186 buffer=3128 picture=true sound=Stereo got=16783
+12-25 21:10:41.459  2961  2961 D TVTEST  : live PLAYING at=5194 buffer=3059 picture=true sound=Stereo got=16887
+12-25 21:10:42.462  2961  2961 D TVTEST  : live PLAYING at=6192 buffer=3207 picture=true sound=Stereo got=16990
+12-25 21:10:43.466  2961  2961 D TVTEST  : live PLAYING at=7201 buffer=3163 picture=true sound=Stereo got=17092
+12-25 21:10:44.468  2961  2961 D TVTEST  : live PLAYING at=8203 buffer=3100 picture=true sound=Stereo got=17196
+12-25 21:10:45.471  2961  2961 D TVTEST  : live PLAYING at=9201 buffer=3040 picture=true sound=Stereo got=17296
+12-25 21:10:45.577  2961  2961 D TVTEST  : key 19
+12-25 21:10:45.586  2961  2961 D TVTEST  : tracks audio=[] text=[]
+12-25 21:10:46.005  2961  2961 D TVTEST  : tracks audio=[English · Stereo, Spanish · Mono*] text=[Off*, French]
+12-25 21:10:46.473  2961  2961 D TVTEST  : live PLAYING at=114 buffer=3069 picture=true sound= got=17718
+12-25 21:10:47.474  2961  2961 D TVTEST  : live PLAYING at=1111 buffer=3224 picture=true sound=Mono got=17838
+12-25 21:10:48.476  2961  2961 D TVTEST  : live PLAYING at=2114 buffer=3117 picture=true sound=Mono got=17947
+12-25 21:10:49.479  2961  2961 D TVTEST  : live PLAYING at=3112 buffer=3247 picture=true sound=Mono got=18065
+12-25 21:10:50.484  2961  2961 D TVTEST  : live PLAYING at=4121 buffer=3179 picture=true sound=Mono got=18182
+12-25 21:10:51.486  2961  2961 D TVTEST  : live PLAYING at=5122 buffer=3096 picture=true sound=Mono got=18295
+12-25 21:10:52.488  2961  2961 D TVTEST  : live PLAYING at=6130 buffer=3218 picture=true sound=Mono got=18412
+12-25 21:10:53.492  2961  2961 D TVTEST  : live PLAYING at=7132 buffer=3134 picture=true sound=Mono got=18530
+12-25 21:10:54.496  2961  2961 D TVTEST  : live PLAYING at=8133 buffer=3266 picture=true sound=Mono got=18643
+12-25 21:10:55.501  2961  2961 D TVTEST  : live PLAYING at=9133 buffer=3180 picture=true sound=Mono got=18756
+12-25 21:10:56.505  2961  2961 D TVTEST  : live PLAYING at=10068 buffer=3163 picture=true sound=Mono got=18874
+12-25 21:10:57.507  2961  2961 D TVTEST  : live PLAYING at=11073 buffer=3288 picture=true sound=Mono got=18991
+12-25 21:10:58.515  2961  2961 D TVTEST  : live PLAYING at=12086 buffer=3214 picture=true sound=Mono got=19103
+12-25 21:10:59.520  2961  2961 D TVTEST  : live PLAYING at=13082 buffer=3317 picture=true sound=Mono got=19222
