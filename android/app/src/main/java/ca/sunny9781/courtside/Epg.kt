@@ -711,12 +711,12 @@ internal fun CategoryRow(
     targets: FocusTargets, key: String, icon: androidx.compose.ui.graphics.vector.ImageVector?, name: String, value: String?,
     selected: Boolean, bold: Boolean = false, trailing: androidx.compose.ui.graphics.vector.ImageVector? = null,
     favorite: Boolean = false, switchOn: Boolean? = null, onLongClick: (() -> Unit)? = null,
-    onFocus: (() -> Unit)? = null, onClick: () -> Unit
+    onFocus: (() -> Unit)? = null, height: androidx.compose.ui.unit.Dp? = null, onClick: () -> Unit
 ) {
     TvButton(onClick = onClick, selected = selected, onFocus = onFocus, onLongClick = onLongClick,
-        modifier = Modifier.fillMaxWidth().tracked(targets, key)) { focused ->
+        modifier = Modifier.fillMaxWidth().then(if (height != null) Modifier.height(height) else Modifier).tracked(targets, key)) { focused ->
         val color = if (focused) Theme.bg else Theme.text
-        Row(Modifier.padding(horizontal = 10.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically,
+        Row(if (height != null) Modifier.fillMaxSize().padding(horizontal = 10.dp) else Modifier.padding(horizontal = 10.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             // 3.141: a favourite's heart comes first, like the Favourite channels row.
             if (favorite) Icon(Icons.Filled.Favorite, null, tint = if (focused) Theme.bg else Theme.accent, modifier = Modifier.size(12.dp))
@@ -851,6 +851,9 @@ internal object Guide {
     val chipsWidth = 88.dp
     /** 3.124: taller on TVs, for the bigger TV type (two title lines plus the time). */
     val rowHeight get() = if (Device.tv) 58.dp else 46.dp
+    /** 3.174: the TV game screen's grid: its header, categories and feed rows are all this tall. */
+    val gridHeight = 40.dp
+    val gridGap = 4.dp
 
     /** The guide starts at the last half hour, so up to 30 minutes of what's on is behind the line. */
     fun windowStart(now: Long): Long = now - now % STEP
@@ -995,14 +998,16 @@ internal object Guide {
 internal fun GuideHeader(title: String, start: Long, now: Long, scrubbed: Boolean = false, tipOff: Long? = null,
                         trailing: androidx.compose.ui.unit.Dp = 0.dp, leading: androidx.compose.ui.unit.Dp = 0.dp,
                         channelWidth: androidx.compose.ui.unit.Dp = Guide.channelWidth, columns: Boolean = false,
-                        compactColumns: Boolean = false) {
-    Row(Modifier.fillMaxWidth().height(18.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        compactColumns: Boolean = false, large: Boolean = false) {
+    // 3.174: large = the TV game screen's header: category-sized type in a row as tall as a category.
+    val textSize = if (large) 14.sp else 10.sp
+    Row(Modifier.fillMaxWidth().height(if (large) Guide.gridHeight else 18.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         // 3.109: room for the game rows' quality bar, which sits outside the channel, just left of it.
         if (leading > 0.dp) Spacer(Modifier.width(leading))
-        Row(Modifier.width(channelWidth), verticalAlignment = Alignment.CenterVertically) {
-            Label(title, size = 10.sp, weight = FontWeight.Bold, color = Theme.muted, maxLines = 1, modifier = Modifier.weight(1f))
+        Row(Modifier.width(channelWidth).fillMaxHeight(), verticalAlignment = Alignment.CenterVertically) {
+            Label(title, size = textSize, weight = FontWeight.Bold, color = Theme.muted, maxLines = 1, modifier = Modifier.weight(1f))
             // Scrubbed later (2.91): Back or Left back to the start brings it to now.
-            if (scrubbed) Label("◀ Now", size = 10.sp, weight = FontWeight.Bold, color = Theme.accent)
+            if (scrubbed) Label("◀ Now", size = textSize, weight = FontWeight.Bold, color = Theme.accent)
         }
         // 3.135: centred up and down, level with the column names (Stats for nerds) beside it.
         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.CenterStart) {
@@ -1010,7 +1015,8 @@ internal fun GuideHeader(title: String, start: Long, now: Long, scrubbed: Boolea
             val day = Guide.dayIfNotToday(start, now)
             // 3.124 (Sunny): labels never run into each other or the "now" pill: on a narrow guide only every other
             // half hour is labelled, and a label the pill would touch is left out.
-            val labelW = 46f
+            val labelW = if (large) 62f else 46f
+            val pillHalf = if (large) 19f else 14f
             val every = if (Guide.STEP * perMs < labelW + 6f) 2 else 1
             val nowX = (now - start) * perMs
             val showNow = now >= start && now <= start + Guide.SPAN
@@ -1018,21 +1024,23 @@ internal fun GuideHeader(title: String, start: Long, now: Long, scrubbed: Boolea
                 val t = start + i * Guide.STEP
                 val x = i * Guide.STEP * perMs
                 if (i % every != 0) continue
-                if (showNow && x < nowX + 22f + 6f && x + labelW > nowX - 14f - 6f) continue
-                Label(if (i == 0 && day.isNotEmpty()) "$day ${clockTime(t)}" else clockTime(t), size = 10.sp, color = Theme.muted,
+                if (showNow && x < nowX + (pillHalf + 8f) + 6f && x + labelW > nowX - pillHalf - 6f) continue
+                Label(if (i == 0 && day.isNotEmpty()) "$day ${clockTime(t)}" else clockTime(t), size = if (large) 13.sp else 10.sp, color = Theme.muted,
                     weight = if (i == 0 && day.isNotEmpty()) FontWeight.Bold else FontWeight.Normal,
                     modifier = Modifier.offset(x = x.dp))
             }
             if (now >= start && now <= start + Guide.SPAN) {
-                Box(Modifier.offset(x = ((now - start) * perMs).dp - 14.dp)
+                Box(Modifier.offset(x = ((now - start) * perMs).dp - pillHalf.dp)
                     .background(Theme.accent, androidx.compose.foundation.shape.RoundedCornerShape(8.dp)).padding(horizontal = 5.dp, vertical = 1.dp)) {
                     Label(clockTime(now).replace(" AM", "").replace(" PM", "").replace(" am", "").replace(" pm", ""),
-                        size = 9.sp, weight = FontWeight.Bold, color = Theme.onAccent)
+                        size = if (large) 12.sp else 9.sp, weight = FontWeight.Bold, color = Theme.onAccent)
                 }
             }
         }
         // 3.116: Stats for nerds on the game screen: the column names (RES, MBPS, FPS, HDR, AUDIO) over the rows' columns.
-        if (columns) Box(Modifier.width(trailing).fillMaxHeight()) { FeedColumnsHeader(compactColumns) }
+        if (columns) Box(Modifier.width(trailing).fillMaxHeight()) {
+            if (large) FeedColumnsHeader(compactColumns, FeedColumns.tvGrid) else FeedColumnsHeader(compactColumns)
+        }
         else if (trailing > 0.dp) Spacer(Modifier.width(trailing))
     }
 }
@@ -1048,7 +1056,7 @@ internal fun GuideRow(model: AppModel, channel: Channel, playing: Boolean, start
                       tags: String? = null, isGame: ((Programme) -> Boolean)? = null,
                       channelWidth: androidx.compose.ui.unit.Dp = Guide.channelWidth, chipsWidth: androidx.compose.ui.unit.Dp = Guide.chipsWidth,
                       columns: Boolean = false, compactColumns: Boolean = false, selectAt: Long? = null,
-                      onFocus: () -> Unit, onClick: () -> Unit) {
+                      grid: Boolean = false, onFocus: () -> Unit, onClick: () -> Unit) {
     // 3.97 (game screen mini guide): tags = the stream's quality, shown with its other measured tags under the name;
     // isGame = which programmes are this game: the rest are dulled and marked "not this game".
     // span: how much is laid out (more than shows when the phone's timeline slides it by slideMs, 2.91).
@@ -1071,7 +1079,7 @@ internal fun GuideRow(model: AppModel, channel: Channel, playing: Boolean, start
     val perMs = timelineWidth.value / Guide.SPAN
     val qualityColour = if (tags == null || Premium.locked(Premium.Feature.INDICATORS)) null else StreamStats.ratings[channel.id]?.let { ReliabilityColours.colourFor(it) }
     TvButton(onClick = onClick, onFocus = onFocus, onLongClick = onLongClick, focusedFill = androidx.compose.ui.graphics.Color.Transparent,
-        modifier = modifier.fillMaxWidth().height(Guide.rowHeight)) { focused ->
+        modifier = modifier.fillMaxWidth().height(if (grid) Guide.gridHeight else Guide.rowHeight)) { focused ->
         Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             // 3.109: on the game screen the feed's quality (green / amber / red) is a thin bar outside the channel, in the
             // gutter just left of it (kept even with no rating, so the rows line up).
@@ -1154,7 +1162,7 @@ internal fun GuideRow(model: AppModel, channel: Channel, playing: Boolean, start
                             Label("${clockTime(p.start)} – ${clockTime(p.end)}" + if (isNow) "   ${Guide.left(p.end - now)}" else "",
                                 size = 8.sp, color = sub)
                             Label(p.title, size = 11.sp, weight = FontWeight.Bold, color = titleColor, maxLines = 1, translate = false)
-                            if (upNext != null) Label("Next: ${upNext.title}", size = 8.sp, color = sub, maxLines = 1)
+                            if (upNext != null && !grid) Label("Next: ${upNext.title}", size = 8.sp, color = sub, maxLines = 1)
                         }
                     }
                 } else {
@@ -1212,11 +1220,12 @@ internal fun GuideRow(model: AppModel, channel: Channel, playing: Boolean, start
                         if (isNow)
                             Box(Modifier.offset(x = (elapsed - 1f).coerceAtLeast(0f).dp).width(2.dp).fillMaxHeight().background(Theme.accent))
                         Column(Modifier.fillMaxHeight().padding(horizontal = 6.dp), verticalArrangement = Arrangement.Center) {
-                            Label(if (ringed) "${clockTime(p.start)} – ${clockTime(p.end)}   ${if (p.start <= now && p.end > now) Guide.left(p.end - now) else if (ended) "ended" else Guide.until(p.start - now)}"
+                            // 3.174: a grid row gives both lines to the title; its times show on the row you're on.
+                            if (!grid || ringed) Label(if (ringed) "${clockTime(p.start)} – ${clockTime(p.end)}   ${if (p.start <= now && p.end > now) Guide.left(p.end - now) else if (ended) "ended" else Guide.until(p.start - now)}"
                                   else if (other) "${clockTime(p.start)} · not this game" else clockTime(p.start),
-                                size = 8.sp, color = sub)
-                            Label(p.title, size = 10.sp, weight = if (lit || isNow) FontWeight.Bold else FontWeight.Medium,
-                                color = titleColor, maxLines = 2, translate = false)
+                                size = if (grid) 9.sp else 8.sp, color = sub, maxLines = 1)
+                            Label(p.title, size = if (grid) 12.sp else 10.sp, weight = if (lit || isNow) FontWeight.Bold else FontWeight.Medium,
+                                color = titleColor, maxLines = if (grid && ringed) 1 else 2, translate = false)
                         }
                     }
                 }
@@ -1226,7 +1235,8 @@ internal fun GuideRow(model: AppModel, channel: Channel, playing: Boolean, start
             // 3.103: on the game screen the tags sit at the end of the row, not on the channel name (3.107: 2 x 2, phones too).
             if (tags != null) Box(Modifier.width(chipsWidth).fillMaxHeight(), contentAlignment = Alignment.CenterStart) {
                 // 3.116: Stats for nerds on: plain aligned columns instead of the chips (FeedStats.kt).
-                if (columns) FeedColumnsRow(model, channel.id, tags, playing, compactColumns)
+                if (columns && grid) FeedColumnsRow(model, channel.id, tags, playing, compactColumns, FeedColumns.tvGrid)
+                else if (columns) FeedColumnsRow(model, channel.id, tags, playing, compactColumns)
                 else StreamTags(model, channel.id, tags, focused)
             }
         }

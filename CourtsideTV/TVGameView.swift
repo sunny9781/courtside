@@ -101,7 +101,9 @@ struct TVGameView: View {
         HStack(alignment: .top, spacing: TVLayout.playerGap) {
             if let game {
                 VStack(spacing: 14) {
+                    // 3.174 (Sunny): "All" starts one grid row down, level with the first feed.
                     categoryList
+                        .padding(.top, Self.topGap + TVGuide.gridHeight + TVGuide.gap - Self.listInset)
                     // 3.171 (Sunny): the score, where the corner player sits, while nothing plays there.
                     if model.pinned == nil || model.backdropSession { scoreCard(game) }
                 }
@@ -191,7 +193,7 @@ struct TVGameView: View {
 
     private var categoryList: some View {
         ScrollView(.vertical) {
-            VStack(spacing: 14) {
+            VStack(spacing: TVGuide.gap) {
                 ForEach(categories, id: \.name) { item in
                     Button { selected = item.name } label: {
                         HStack {
@@ -208,11 +210,16 @@ struct TVGameView: View {
                     .focused($focusedCategory, equals: item.name)
                 }
             }
-            .padding(.vertical, 20)
+            .padding(.top, Self.listInset)
+            .padding(.bottom, 20)
         }
         // Coming back from the streams lands on the category you're in, not the one nearest the row you left.
         .defaultFocus($focusedCategory, selected, priority: .userInitiated)
     }
+
+    /// 3.174: the header's distance from the top, and room inside the category list for its focus glow.
+    private static let topGap: CGFloat = 10
+    private static let listInset: CGFloat = 12
 
     /// 3.119: the end of each row: Stats for nerds columns (Settings, on by default) or the old chips.
     private var endWidth: CGFloat { statsForNerds ? FeedColumns.tv.width : TVGuide.chipsWidth }
@@ -226,14 +233,14 @@ struct TVGameView: View {
             let base = GameGuide.windowStart(game, now: now)
             let start = base
             let key = GameGuide.key(game, streams: allStreams, guide: model.guide, start: base)
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: TVGuide.gap) {
                 TVGuideHeader(title: game.start.map { "Tip-off \(TVGuide.time($0))" } ?? "", start: start, now: now,
                               scrubbed: false, tipOff: game.start,
                               trailing: endWidth + TVGuide.gap, leading: TVGuideRow.barWidth,
-                              columns: statsForNerds ? FeedColumns.tv : nil)
-                    .padding(.top, 10)
+                              columns: statsForNerds ? FeedColumns.tv : nil, large: true)
+                    .padding(.top, Self.topGap)
                 ScrollView(.vertical) {
-                    LazyVStack(alignment: .leading, spacing: 6) {
+                    LazyVStack(alignment: .leading, spacing: TVGuide.gap) {
                         if list.isEmpty {
                             VStack(alignment: .leading, spacing: 20) {
                                 Text(tr(model.channels.isEmpty ? "Channels are still loading…" : "No streams found for this game yet."))
@@ -247,13 +254,16 @@ struct TVGameView: View {
                             .padding(.leading, 22)
                         }
                         ForEach(shown, id: \.name) { group in
-                            if selected == "All" && !group.streams.isEmpty {
+                            // 3.174: the first group has no heading (the first feed sits level with "All"); each later
+                            // heading takes a whole grid row, so the feeds under it stay level with the categories.
+                            if selected == "All" && !group.streams.isEmpty && group.name != shown.first(where: { !$0.streams.isEmpty })?.name {
                                 Text(tr(group.name).uppercased())
                                     .font(.system(size: 23, weight: .bold))
                                     .foregroundStyle(Theme.muted)
-                                    .frame(maxWidth: .infinity, alignment: .leading)
                                     .padding(.leading, 12)
-                                    .padding(.top, 18)
+                                    .padding(.bottom, 8)
+                                    .frame(maxWidth: .infinity, minHeight: TVGuide.gridHeight, maxHeight: TVGuide.gridHeight,
+                                           alignment: .bottomLeading)
                             }
                             ForEach(group.streams) { match in
                                 Button { select(match, game: game) } label: {
@@ -262,7 +272,7 @@ struct TVGameView: View {
                                                guideCount: model.guide[match.channel.epgID]?.count ?? 0,
                                                favorite: model.isFavorite(channel: match.channel.id),
                                                tags: model.measuredQuality[match.channel.id] ?? match.quality, gameKey: key,
-                                               columns: statsForNerds, nameQuality: match.quality)
+                                               columns: statsForNerds, nameQuality: match.quality, height: TVGuide.gridHeight)
                                         .equatable()
                                 }
                                 .buttonStyle(TVGuideButtonStyle())

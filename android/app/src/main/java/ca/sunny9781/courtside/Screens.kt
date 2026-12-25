@@ -1859,7 +1859,7 @@ fun GameScreen(model: AppModel, gameId: String) {
     val categories = listOf("All" to everything) + groups
     // 3.116: Stats for nerds (Settings, on by default): each row ends in RES / MBPS / FPS / HDR / AUDIO columns.
     val nerds = s.statsForNerds
-    val endWidth = if (nerds) FeedColumns.tv.width else Guide.chipsWidth
+    val endWidth = if (nerds) FeedColumns.tvGrid.width else Guide.chipsWidth
     var selected by remember(gameId) { mutableStateOf("All") }
     val catSettle = rememberSettle()
     val current = categories.firstOrNull { it.first == selected }?.second ?: everything
@@ -1914,12 +1914,13 @@ fun GameScreen(model: AppModel, gameId: String) {
         // Categories, on top of the player.
         Column(Modifier.width(Theme.playerWidth).fillMaxHeight().padding(bottom = topInset(model)),
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        LazyColumn(Modifier.weight(1f).fillMaxWidth().leftPanel(model)
+        // 3.174 (Sunny): "All" starts one grid row down, level with the first feed.
+        LazyColumn(Modifier.weight(1f).fillMaxWidth().padding(top = 4.dp + Guide.gridHeight).leftPanel(model)
             .onFocusChanged { model.sideFocused = it.hasFocus }
             .flushOn(catSettle, androidx.compose.ui.focus.FocusDirection.Right).enterAt { cats["cat:$selected"] },
-            verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(top = 4.dp, bottom = 8.dp)) {
+            verticalArrangement = Arrangement.spacedBy(Guide.gridGap), contentPadding = PaddingValues(top = Guide.gridGap, bottom = 8.dp)) {
             items(categories, key = { it.first }) { (name, streams) ->
-                CategoryRow(cats, "cat:$name", null, name, "${streams.size}", selected == name,
+                CategoryRow(cats, "cat:$name", null, name, "${streams.size}", selected == name, height = Guide.gridHeight,
                     onFocus = { if (selected != name) catSettle.later { selected = name } else catSettle.cancel() }) {
                     catSettle.now { selected = name }
                 }
@@ -1945,10 +1946,10 @@ fun GameScreen(model: AppModel, gameId: String) {
         Box(Modifier.weight(1f).fillMaxHeight()) { BehindPlayerBar(model) {
         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().clipToBounds()) {
         val timelineWidth = (maxWidth - Guide.channelWidth - endWidth - 16.dp).coerceAtLeast(1.dp)
-        Column(Modifier.fillMaxSize().padding(top = 11.dp)) {
+        Column(Modifier.fillMaxSize().padding(top = 4.dp)) {
         GuideHeader(game.start?.let { "Tip-off ${clockTime(it)}" } ?: "", guideStart, now, scrubbed = false, tipOff = game.start,
-            trailing = endWidth, leading = 4.dp, columns = nerds)
-        LazyColumn(Modifier.weight(1f).fillMaxWidth().enterAt { rows[lastRow ?: "s:$previewId"] }, verticalArrangement = Arrangement.spacedBy(3.dp), contentPadding = PaddingValues(top = 3.dp, bottom = 6.dp + barInset(model))) {
+            trailing = endWidth, leading = 4.dp, columns = nerds, large = true)
+        LazyColumn(Modifier.weight(1f).fillMaxWidth().enterAt { rows[lastRow ?: "s:$previewId"] }, verticalArrangement = Arrangement.spacedBy(Guide.gridGap), contentPadding = PaddingValues(top = Guide.gridGap, bottom = 6.dp + barInset(model))) {
             if (current.isEmpty()) item(key = "none") {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(10.dp)) {
                     Label(if (model.channels.isEmpty()) "Channels are still loading…" else "No streams found for this game yet.",
@@ -1959,15 +1960,19 @@ fun GameScreen(model: AppModel, gameId: String) {
             // "All": each group's name above its streams (just a heading).
             val shownGroups = if (selected == "All") groups else listOf(selected to current)
             for ((name, streams) in shownGroups) {
-                if (selected == "All" && streams.isNotEmpty()) item(key = "h:$name") {
-                    Label(name.uppercase(), size = 10.sp, weight = FontWeight.Bold, color = Theme.muted,
-                        modifier = Modifier.padding(start = 6.dp, top = 10.dp, bottom = 2.dp))
+                // 3.174: the first group has no heading (the first feed sits level with "All"); each later heading takes
+                // a whole grid row, so the feeds under it stay level with the categories.
+                if (selected == "All" && streams.isNotEmpty() && name != shownGroups.firstOrNull { it.second.isNotEmpty() }?.first) item(key = "h:$name") {
+                    Box(Modifier.height(Guide.gridHeight), contentAlignment = Alignment.BottomStart) {
+                        Label(name.uppercase(), size = 10.sp, weight = FontWeight.Bold, color = Theme.muted,
+                            modifier = Modifier.padding(start = 6.dp, bottom = 4.dp))
+                    }
                 }
                 items(streams, key = { "$name:${it.channel.id}" }, contentType = { "stream" }) { m ->
                     val k = "s:${m.channel.id}"
                     GuideRow(model, m.channel, m.channel.id == previewId, guideStart, now, timelineWidth, Modifier.tracked(rows, k),
                         onLongClick = hold(m), tags = model.measuredQuality[m.channel.id] ?: m.quality, isGame = isGame,
-                        chipsWidth = endWidth, columns = nerds, onFocus = { lastRow = k }) { select(m) }
+                        chipsWidth = endWidth, columns = nerds, grid = true, onFocus = { lastRow = k }) { select(m) }
                 }
             }
         }
