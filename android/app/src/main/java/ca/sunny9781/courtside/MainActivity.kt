@@ -79,6 +79,7 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)
         shot(intent)
+        if (intent.data != null) { leftWhilePlaying = false; model.remotePressed() }
         openLink(intent)
     }
 

@@ -511,13 +511,13 @@ struct FinalScoreCard: View, Equatable {
     private func line(_ team: Team, winner: Bool) -> some View {
         HStack(spacing: 10) {
             TeamBadge(abbr: team.abbr, logo: team.logo, size: 28)
-            Text(tr(team.shortName))
+            Text(team.shortName)
                 .font(.system(size: 14, weight: winner ? .bold : .regular))
                 .foregroundStyle(winner ? Theme.text : Theme.soft)
                 .lineLimit(2)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer()
-            Text(tr(team.score))
+            Text(team.score)
                 .font(.system(size: 16, weight: winner ? .bold : .regular))
                 .monospacedDigit()
                 .foregroundStyle(game.scoreColor(team))
@@ -534,7 +534,7 @@ struct FinalScoreCard: View, Equatable {
                     .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(Theme.muted)
                 if game.isEvent {
-                    Text(tr(game.eventTitle))
+                    Text(game.eventTitle)
                         .font(.system(size: 14, weight: .bold))
                         .foregroundStyle(Theme.text)
                         .lineLimit(1)

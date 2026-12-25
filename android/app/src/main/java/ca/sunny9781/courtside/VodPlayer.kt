@@ -470,8 +470,8 @@ fun VodPlayerScreen(model: AppModel, play: VodPlay) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     if (!tv) RoundButton(Icons.Filled.ArrowBack, "Close", fill = Color.White.copy(alpha = 0.2f)) { close() }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Label(play.title, size = if (tv) 24.sp else 17.sp, weight = FontWeight.Bold)
-                        if (subtitle != null) Label(subtitle, size = if (tv) 16.sp else 13.sp, color = Theme.soft)
+                        Label(play.title, size = if (tv) 24.sp else 17.sp, weight = FontWeight.Bold, translate = false)
+                        if (subtitle != null) Label(subtitle, size = if (tv) 16.sp else 13.sp, color = Theme.soft, translate = false)
                         // 3.6: picture and sound, as the player reports them.
                         if (info.isNotEmpty()) Row(Modifier.padding(top = 2.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             info.forEach { InfoChip(it, tv) }

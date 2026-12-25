@@ -776,7 +776,7 @@ struct TVChannelRow: View {
                     ReliabilityDot(channelID: channel.id, size: 12, bare: true)
                 } else {
                     // Game screen and channel sports (2.21): long names wrap onto a second line.
-                    Text(tr(channel.name))
+                    Text(channel.name)
                         .font(.system(size: 25, weight: .semibold))
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
@@ -1159,7 +1159,7 @@ struct TVGuideRow: View, Equatable {
                 .font(.system(size: 23))
                 .foregroundStyle(sub)
                 .lineLimit(1)
-                Text(tr(p.title))
+                Text(p.title)
                     .font(.system(size: 23, weight: .bold))
                     .foregroundStyle(lit ? Theme.bg : timing.title)
                     .lineLimit(1)
@@ -1217,7 +1217,7 @@ struct TVGuideRow: View, Equatable {
                 .font(.system(size: 23))
                 .foregroundStyle(sub)
                 .lineLimit(1)
-                Text(tr(p.title))
+                Text(p.title)
                     .font(.system(size: 23, weight: focused || isNow ? .bold : .medium))
                     .foregroundStyle(lit ? Theme.bg : timing.title)
                     .lineLimit(2)

@@ -99,7 +99,7 @@ struct IOSMoviesView: View {
                 NavigationLink(value: Route.item(item)) {
                     VStack(alignment: .leading, spacing: 4) {
                         VodPoster(item: item, progress: vod.spot(item.key)?.fraction, corner: 8)
-                        Text(tr(item.name)).font(.caption.weight(.semibold)).lineLimit(2).foregroundStyle(Theme.text)
+                        Text(item.name).font(.caption.weight(.semibold)).lineLimit(2).foregroundStyle(Theme.text)
                     }
                 }
                 .buttonStyle(.plain)
@@ -139,7 +139,7 @@ struct IOSMoviesView: View {
         return NavigationLink(value: Route.category(cat.key)) {
             HStack {
                 if fav { Image(systemName: "heart.fill").foregroundStyle(Theme.accent).font(.caption) }
-                Text(tr(cat.label))
+                Text(cat.label)
             }
         }
         .contextMenu {
@@ -199,7 +199,7 @@ struct IOSVodCategoryView: View {
                     NavigationLink(value: IOSMoviesView.Route.item(item)) {
                         VStack(alignment: .leading, spacing: 4) {
                             VodPoster(item: item, progress: vod.spot(item.key)?.fraction, corner: 8)
-                            Text(tr(item.name)).font(.caption.weight(.semibold)).lineLimit(2).foregroundStyle(Theme.text)
+                            Text(item.name).font(.caption.weight(.semibold)).lineLimit(2).foregroundStyle(Theme.text)
                             if let y = item.year { Text(tr(y)).font(.caption2).foregroundStyle(Theme.muted) }
                         }
                     }
@@ -229,14 +229,14 @@ struct IOSVodDetail: View {
                 HStack(alignment: .top, spacing: 16) {
                     VodPoster(item: item, corner: 10).frame(width: 130)
                     VStack(alignment: .leading, spacing: 8) {
-                        Text(tr(item.name)).font(.title2.bold()).foregroundStyle(Theme.text)
+                        Text(item.name).font(.title2.bold()).foregroundStyle(Theme.text)
                         Text(tr(facts)).font(.subheadline).foregroundStyle(Theme.muted)
                         if vod.detailLoading && details == nil { ProgressView() }
                         if let e = vod.detailError, details == nil { Text(tr(e)).font(.footnote).foregroundStyle(Theme.muted) }
                     }
                 }
                 if item.kind == .movie { movieButtons }
-                if let plot = details?.plot { Text(tr(plot)).font(.body).foregroundStyle(Theme.soft) }
+                if let plot = details?.plot { Text(plot).font(.body).foregroundStyle(Theme.soft) }
                 if let cast = details?.cast { Text("Cast: \(cast)").font(.footnote).foregroundStyle(Theme.muted) }
                 if let d = details?.director { Text("Director: \(d)").font(.footnote).foregroundStyle(Theme.muted) }
                 if item.kind == .series, let d = details { seasons(d) }
@@ -303,8 +303,8 @@ struct IOSVodDetail: View {
                 HStack(alignment: .top, spacing: 12) {
                     Text(tr(e.label)).font(.subheadline.bold()).frame(width: 64, alignment: .leading)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(tr(e.title)).font(.subheadline.weight(.semibold)).lineLimit(2)
-                        if let plot = e.plot { Text(tr(plot)).font(.caption).foregroundStyle(Theme.muted).lineLimit(2) }
+                        Text(e.title).font(.subheadline.weight(.semibold)).lineLimit(2)
+                        if let plot = e.plot { Text(plot).font(.caption).foregroundStyle(Theme.muted).lineLimit(2) }
                     }
                     Spacer()
                     if let s = vod.spot(e.key) {
@@ -371,7 +371,7 @@ struct IOSVodPlayerView: View {
         VStack(spacing: 0) {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(tr(player.play?.title ?? "")).font(.headline)
+                    Text(player.play?.title ?? "").font(.headline)
                     if let e = player.episode { Text("\(e.label) · \(e.title)").font(.subheadline).opacity(0.8) }
                     if !player.infoChips.isEmpty { Text(tr(player.infoChips.joined(separator: " · "))).font(.caption).opacity(0.7) }
                 }
@@ -389,7 +389,7 @@ struct IOSVodPlayerView: View {
                         Section("Sound") {
                             ForEach(player.audioTracks) { t in
                                 Button { player.setAudio(t.id) } label: {
-                                    if t.id == player.audioTrack { Label(tr(t.name), systemImage: "checkmark") } else { Text(tr(t.name)) }
+                                    if t.id == player.audioTrack { Label(t.name, systemImage: "checkmark") } else { Text(t.name) }
                                 }
                             }
                         }
@@ -400,7 +400,7 @@ struct IOSVodPlayerView: View {
                         }
                         ForEach(player.subtitleTracks) { t in
                             Button { player.setSubtitle(t.id) } label: {
-                                if t.id == player.subtitleTrack { Label(tr(t.name), systemImage: "checkmark") } else { Text(tr(t.name)) }
+                                if t.id == player.subtitleTrack { Label(t.name, systemImage: "checkmark") } else { Text(t.name) }
                             }
                         }
                     }

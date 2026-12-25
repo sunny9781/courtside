@@ -718,7 +718,7 @@ internal fun CategoryRow(
             // 3.141: a favourite's heart comes first, like the Favourite channels row.
             if (favorite) Icon(Icons.Filled.Favorite, null, tint = if (focused) Theme.bg else Theme.accent, modifier = Modifier.size(12.dp))
             if (icon != null) Icon(icon, null, tint = color.copy(alpha = 0.75f), modifier = Modifier.size(14.dp))
-            Label(name, size = 14.sp, weight = if (bold) FontWeight.Bold else FontWeight.SemiBold, color = color, modifier = Modifier.weight(1f))
+            Label(name, size = 14.sp, weight = if (bold) FontWeight.Bold else FontWeight.SemiBold, color = color, modifier = Modifier.weight(1f), translate = name == "Favourite channels")
             if (value != null) Label(value, size = 11.sp, color = color.copy(alpha = 0.8f))
             else if (switchOn != null) TvSwitch(switchOn, focused)   // 3.141: on/off rows are switches, like Settings
             if (trailing != null) Icon(trailing, null, tint = color.copy(alpha = 0.8f), modifier = Modifier.size(13.dp))
@@ -750,13 +750,13 @@ internal fun ChannelRow(model: AppModel, channel: Channel, playing: Boolean, mod
                     horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     ChannelIcon(channel.icon, 24.dp)
                     Label(channel.name, size = 12.sp, weight = FontWeight.SemiBold, color = if (playing && !focused) Theme.accent else color,
-                        maxLines = 2, modifier = Modifier.weight(1f, fill = false))
+                        maxLines = 2, modifier = Modifier.weight(1f, fill = false), translate = false)
                     if (playing) Icon(Icons.Filled.GraphicEq, null, tint = if (focused) Theme.bg else Theme.accent, modifier = Modifier.size(11.dp))
                     if (model.isFavoriteChannel(channel.id))
                         Icon(Icons.Filled.Favorite, null, tint = if (focused) Theme.bg else Theme.accent, modifier = Modifier.size(10.dp))
                 }
                 if (now != null) Column(Modifier.weight(0.58f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Label(now.title, size = 12.sp, color = color, maxLines = 2)
+                    Label(now.title, size = 12.sp, color = color, maxLines = 2, translate = false)
                     val total = (now.end - now.start).toFloat()
                     ProgressLine(if (total > 0) (System.currentTimeMillis() - now.start) / total else 0f, focused)
                 }
@@ -783,14 +783,14 @@ internal fun ChannelRow(model: AppModel, channel: Channel, playing: Boolean, mod
                 horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ChannelIcon(channel.icon, 24.dp)
                 Label(channel.name, size = 12.sp, weight = FontWeight.SemiBold, color = if (playing && !focused) Theme.accent else color,
-                    scroll = focused, modifier = Modifier.weight(1f, fill = false))
+                    scroll = focused, modifier = Modifier.weight(1f, fill = false), translate = false)
                 ReliabilityDot(channel.id, bare = true)
                 if (playing) Icon(Icons.Filled.GraphicEq, null, tint = if (focused) Theme.bg else Theme.accent, modifier = Modifier.size(11.dp))
                 if (model.isFavoriteChannel(channel.id))
                     Icon(Icons.Filled.Favorite, null, tint = if (focused) Theme.bg else Theme.accent, modifier = Modifier.size(10.dp))
             }
             Column(Modifier.width(NOW_WIDTH).padding(start = COLUMN_GAP, end = COLUMN_GAP), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Label(now?.title ?: "–", size = 12.sp, color = color, scroll = focused)
+                Label(now?.title ?: "–", size = 12.sp, color = color, scroll = focused, translate = false)
                 if (now != null) {
                     val total = (now.end - now.start).toFloat()
                     ProgressLine(if (total > 0) (System.currentTimeMillis() - now.start) / total else 0f, focused)
@@ -827,7 +827,7 @@ private fun HitHeader(hit: EpgSearch.Hit, open: Boolean, onClick: () -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Icon(if (open) Icons.Filled.ExpandMore else Icons.Filled.ChevronRight, null, tint = color, modifier = Modifier.size(15.dp))
             Column(Modifier.weight(1f)) {
-                Label(hit.category.name, size = 13.sp, weight = FontWeight.Bold, color = color)
+                Label(hit.category.name, size = 13.sp, weight = FontWeight.Bold, color = color, translate = false)
                 if (hit.path.isNotEmpty()) Label(hit.path, size = 10.sp, color = color.copy(alpha = 0.8f))
             }
             Label("${hit.channels.size}", size = 11.sp, color = color.copy(alpha = 0.8f))
@@ -1150,7 +1150,7 @@ internal fun GuideRow(model: AppModel, channel: Channel, playing: Boolean, start
                         Column(Modifier.fillMaxHeight().padding(horizontal = 8.dp), verticalArrangement = Arrangement.Center) {
                             Label("${clockTime(p.start)} – ${clockTime(p.end)}" + if (isNow) "   ${Guide.left(p.end - now)}" else "",
                                 size = 8.sp, color = sub)
-                            Label(p.title, size = 11.sp, weight = FontWeight.Bold, color = titleColor, maxLines = 1)
+                            Label(p.title, size = 11.sp, weight = FontWeight.Bold, color = titleColor, maxLines = 1, translate = false)
                             if (upNext != null) Label("Next: ${upNext.title}", size = 8.sp, color = sub, maxLines = 1)
                         }
                     }
@@ -1213,7 +1213,7 @@ internal fun GuideRow(model: AppModel, channel: Channel, playing: Boolean, start
                                   else if (other) "${clockTime(p.start)} · not this game" else clockTime(p.start),
                                 size = 8.sp, color = sub)
                             Label(p.title, size = 10.sp, weight = if (lit || isNow) FontWeight.Bold else FontWeight.Medium,
-                                color = titleColor, maxLines = 2)
+                                color = titleColor, maxLines = 2, translate = false)
                         }
                     }
                 }

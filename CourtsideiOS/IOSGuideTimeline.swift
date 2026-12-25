@@ -140,7 +140,7 @@ struct IOSGuideTimeline: View {
             HStack(spacing: 8) {
                 IOSChannelIcon(url: channel.icon, size: 28)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(tr(channel.name))
+                    Text(channel.name)
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(playing ? Theme.accent : Theme.text)
                         .lineLimit(2)
@@ -326,7 +326,7 @@ struct IOSGameGuideRow: View {
             HStack(spacing: 6) {
                 IOSChannelIcon(url: match.channel.icon, size: 24)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(tr(match.channel.name))
+                    Text(match.channel.name)
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(playing ? Theme.accent : Theme.text)
                         .lineLimit(1)

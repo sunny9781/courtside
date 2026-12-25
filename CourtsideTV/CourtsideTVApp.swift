@@ -211,8 +211,9 @@ struct TVShell: View {
     @State private var askedLastChannel = false
 
     private func openLastChannel() {
+        let tab = nav.tab
         Task {
-            await model.openLastChannel { nav.homePath.isEmpty && vod.playing == nil && !multiview.active }
+            await model.openLastChannel { nav.tab == tab && nav.homePath.isEmpty && vod.playing == nil && !multiview.active }
         }
     }
 

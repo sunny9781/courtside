@@ -79,7 +79,7 @@ struct IOSPinnedPlayer: View {
     @ViewBuilder
     private func scoreLine(_ game: Game) -> some View {
         if game.isEvent && !game.hasSides {
-            Text(tr(game.eventTitle)).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text).lineLimit(1)
+            Text(game.eventTitle).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text).lineLimit(1)
         } else {
             HStack(spacing: 6) {
                 IOSTeamLogo(team: game.away, size: 20)
@@ -195,7 +195,7 @@ struct IOSPinnedPlayer: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text(tr(game.map { GameScoreText.slim($0) } ?? model.playerTitle(item)))
                     .font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text).lineLimit(1)
-                Text(tr(item.channel.name)).font(.caption2).foregroundStyle(Theme.muted).lineLimit(1)
+                Text(item.channel.name).font(.caption2).foregroundStyle(Theme.muted).lineLimit(1)
             }
             Spacer()
             smallButton("rectangle.expand.vertical") { withAnimation(.easeOut(duration: 0.2)) { collapsed = false } }

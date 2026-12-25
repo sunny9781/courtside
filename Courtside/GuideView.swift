@@ -309,7 +309,7 @@ struct GuideView: View {
                     Button {
                         select(channel)
                     } label: {
-                        Text(tr(channel.name))
+                        Text(channel.name)
                             .font(.system(size: 12, weight: channel.id == selectedID ? .semibold : .regular))
                             .foregroundStyle(channel.id == selectedID ? Theme.accent : Theme.soft)
                             .lineLimit(1)
@@ -934,7 +934,7 @@ struct ChannelCell: View {
                 .frame(width: Self.numberWidth, alignment: .trailing)
 
             SmallLogoImage(url: channel.icon, size: 64) {
-                Text(tr(String(channel.name.prefix(3)).uppercased()))
+                Text(String(channel.name.prefix(3)).uppercased())
                     .font(.system(size: 10, weight: .bold))
                     .foregroundStyle(Theme.muted)
             }
@@ -952,7 +952,7 @@ struct ChannelCell: View {
                 if !nameFits && (hovering || selected) {
                     MacScrollingText(text: channel.name, font: .system(size: 13, weight: .semibold))
                 } else {
-                    Text(tr(channel.name))
+                    Text(channel.name)
                         .font(.system(size: 13, weight: .semibold))
                         .lineLimit(2)
                         .truncationMode(.tail)
@@ -994,7 +994,7 @@ struct ChannelCell: View {
             LockButton(locked: model.lock.locked(channel)) { model.setLocked(channel, $0) }
             if let onHide { Button("Hide", action: onHide) }
         }
-        .help(tr(channel.name))
+        .help(channel.name)
     }
 }
 
@@ -1074,7 +1074,7 @@ struct ProgrammeBlock: View {
                                                                 lineWidth: selectedRow && isNow ? 2 : 1))
         .contentShape(Rectangle())
         .onHover { hovering = $0 }
-        .help(tr(programme.title))
+        .help(programme.title)
     }
 
     private var detail: String {

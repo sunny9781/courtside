@@ -395,8 +395,8 @@
 "Local and likely" = "Locales et probables";
 "Starts %@" = "Début %1$@";
 "Starts %lld" = "Début %1$lld";
-"On %@" = "À %1$@";
-"On %lld" = "À %1$lld";
+"On %@" = "Sur %1$@";
+"On %lld" = "Sur %1$lld";
 "Not played yet" = "Pas encore lu";
 "Available with Premium. %@" = "Offert avec Premium. %1$@";
 "Available with Premium. %lld" = "Offert avec Premium. %1$lld";

@@ -344,7 +344,7 @@ private fun CollapsedBar(model: AppModel, item: NowPlaying) {
         Icon(Icons.Filled.GraphicEq, null, tint = Theme.accent, modifier = Modifier.size(18.dp))
         Column(Modifier.weight(1f)) {
             Label(model.playerTitle(item), size = 14.sp, weight = FontWeight.SemiBold)
-            Label(item.channel.name, size = 11.sp, color = Theme.muted)
+            Label(item.channel.name, size = 11.sp, color = Theme.muted, translate = false)
         }
         RoundButton(Icons.Filled.UnfoldMore, "Show the video", fill = Theme.raised) { PhoneUi.collapsed = false }
         RoundButton(Icons.Filled.Fullscreen, "Full screen", fill = Theme.raised) { model.play(item.channel, item.gameTitle, item.lineup, from = "strip") }

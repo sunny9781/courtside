@@ -370,7 +370,7 @@ struct TVPlayerView: View {
                             Text(tr(model.playerTitle(recent)))
                                 .font(.system(size: 25, weight: .semibold))
                                 .foregroundStyle(Theme.text)
-                            Text(tr(recent.channel.name))
+                            Text(recent.channel.name)
                                 .font(.system(size: 23))
                                 .foregroundStyle(Theme.soft)
                             if !tags.isEmpty {

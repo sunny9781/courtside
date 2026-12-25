@@ -195,7 +195,7 @@ struct TVGameView: View {
                 ForEach(categories, id: \.name) { item in
                     Button { selected = item.name } label: {
                         HStack {
-                            Text(tr(item.name))
+                            Text(item.name)
                                 .font(.system(size: 29, weight: .semibold))
                                 .lineLimit(1)
                             Spacer(minLength: 8)
@@ -248,7 +248,7 @@ struct TVGameView: View {
                         }
                         ForEach(shown, id: \.name) { group in
                             if selected == "All" && !group.streams.isEmpty {
-                                Text(tr(group.name.uppercased()))
+                                Text(tr(group.name).uppercased())
                                     .font(.system(size: 23, weight: .bold))
                                     .foregroundStyle(Theme.muted)
                                     .frame(maxWidth: .infinity, alignment: .leading)

@@ -224,11 +224,13 @@ fun Label(
     maxLines: Int = 1,
     modifier: Modifier = Modifier,
     align: androidx.compose.ui.text.style.TextAlign? = null,
-    scroll: Boolean = false
+    scroll: Boolean = false,
+    /** False for the provider's own words (channels, programmes, films): shown exactly as sent. */
+    translate: Boolean = true
 ) {
     // scroll: text too long for its space slides along inside it (used on the row you're on, in fixed columns).
     val sized = tvType(size)
-    val text = Tr.tr(text)   // 3.173: French and Spanish
+    val text = if (translate) Tr.tr(text) else text   // 3.173: French and Spanish
     if (scroll) ScrollingLabel(text, sized, color, weight, modifier)
     else Text(text, modifier = modifier, color = color, fontSize = sized, fontWeight = weight, maxLines = maxLines,
         overflow = TextOverflow.Ellipsis, textAlign = align)

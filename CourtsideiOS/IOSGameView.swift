@@ -262,12 +262,12 @@ struct IOSStreamRow: View {
         HStack(spacing: 12) {
             IOSChannelIcon(url: match.channel.icon, size: 34)
             VStack(alignment: .leading, spacing: 3) {
-                Text(tr(match.channel.name))
+                Text(match.channel.name)
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(previewing ? Theme.accent : Theme.text)
                     .lineLimit(2)
                 if !match.channel.categoryName.isEmpty {
-                    Label(tr(match.channel.categoryName), systemImage: "folder")
+                    Label(match.channel.categoryName, systemImage: "folder")
                         .font(.caption)
                         .foregroundStyle(Theme.soft)
                         .lineLimit(1)

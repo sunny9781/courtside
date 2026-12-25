@@ -37,12 +37,14 @@ enum Tr {
             guard cells.count == 3 else { continue }
             let english = cells[0].replacingOccurrences(of: "\\n", with: "\n")
             let out = cells[column].replacingOccurrences(of: "\\n", with: "\n")
-            let pieces = english.components(separatedBy: "{}")
+            // `{#}` only takes a number, so "S{#} E{#}" can't catch a channel called "Sportsnet East".
+            let pieces = english.replacingOccurrences(of: "{#}", with: "{}").components(separatedBy: "{}")
+            let kinds = english.components(separatedBy: "{").dropFirst().map { $0.hasPrefix("#") ? "([0-9][0-9.,:]*)" : "(.+?)" }
             if pieces.count == 1 {
                 exact[english] = out
             } else if pieces.joined().filter(\.isLetter).count >= 2,
                       let regex = try? NSRegularExpression(
-                        pattern: "^" + pieces.map(NSRegularExpression.escapedPattern(for:)).joined(separator: "(.+?)") + "$",
+                        pattern: "^" + pieces.enumerated().map { i, p in NSRegularExpression.escapedPattern(for: p) + (i < kinds.count ? kinds[i] : "") }.joined() + "$",
                         options: .dotMatchesLineSeparators) {
                 templates.append((pieces.joined().count, Template(head: pieces[0], tail: pieces[pieces.count - 1], regex: regex, out: out)))
             }

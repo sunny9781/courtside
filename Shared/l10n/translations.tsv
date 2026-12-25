@@ -83,7 +83,7 @@ NCAA Men|NCAA hommes|NCAA masculino
 NCAA Women|NCAA femmes|NCAA femenino
 Live scores unavailable — showing scheduled games|Scores en direct indisponibles : matchs prévus affichés|Marcadores no disponibles: se muestran los partidos programados
 Live scores unavailable — no games to show right now|Scores en direct indisponibles : aucun match à afficher|Marcadores no disponibles: no hay partidos ahora
-Channel {}|Chaîne {}|Canal {}
+Channel {#}|Chaîne {}|Canal {}
 Alert off for {}|Alerte désactivée pour {}|Alerta desactivada para {}
 You'll get an alert when {} starts, if TipoffTV is open|Vous serez averti au début de {}, si TipoffTV est ouvert|Recibirás un aviso cuando empiece {}, si TipoffTV está abierto
 You'll get an alert when {} starts|Vous serez averti au début de {}|Recibirás un aviso cuando empiece {}
@@ -97,7 +97,7 @@ Open {} on its own first: it asks for the parental PIN|Ouvrez d'abord {} seul : 
 {} is locked. Opening it asks for the PIN.|{} est verrouillé. Le NIP sera demandé à l'ouverture.|{} está bloqueado. Pide el PIN al abrirlo.
 {} is unlocked|{} est déverrouillé|{} está desbloqueado
 1 channel|1 chaîne|1 canal
-{} channels|{} chaînes|{} canales
+{#} channels|{} chaînes|{} canales
 RedZone channel|Chaîne RedZone|Canal RedZone
 Couldn't get the list from the provider. Try again.|Impossible d'obtenir la liste du fournisseur. Réessayez.|No se pudo obtener la lista del proveedor. Inténtalo de nuevo.
 {} keeps freezing. Try another channel.|{} se fige sans cesse. Essayez une autre chaîne.|{} se congela continuamente. Prueba otro canal.
@@ -153,11 +153,11 @@ Group Categories|Regrouper les catégories|Agrupar categorías
 Nothing matches "{}".|Aucun résultat pour « {} ».|Nada coincide con "{}".
 Unlock|Déverrouiller|Desbloquear
 Lock with PIN|Verrouiller par NIP|Bloquear con PIN
-in {}h {}m|dans {} h {} min|en {} h {} min
-in {}m|dans {} min|en {} min
-{}h {}m left|reste {} h {} min|quedan {} h {} min
-{}m left|reste {} min|quedan {} min
-{} min left|reste {} min|quedan {} min
+in {#}h {#}m|dans {} h {} min|en {} h {} min
+in {#}m|dans {} min|en {} min
+{#}h {#}m left|reste {} h {} min|quedan {} h {} min
+{#}m left|reste {} min|quedan {} min
+{#} min left|reste {} min|quedan {} min
 ended|terminé|terminado
 ◀ Now|◀ Maintenant|◀ Ahora
 No guide information|Aucune information de guide|Sin información de guía
@@ -178,7 +178,7 @@ Open in {}|Ouvrir dans {}|Abrir en {}
 Live games|Matchs en direct|Partidos en vivo
 Incoming {} Mb/s|Débit reçu {} Mb/s|Entrada {} Mb/s
 1 min: avg {} · low {} Mb/s|1 min : moy. {} · min. {} Mb/s|1 min: prom. {} · mín. {} Mb/s
-Buffer {} s|Tampon {} s|Búfer {} s
+Buffer {#} s|Tampon {} s|Búfer {} s
 Stalls {} in 5 min|Coupures : {} en 5 min|Cortes: {} en 5 min
 Stalls {} in 5 min ({} s)|Coupures : {} en 5 min ({} s)|Cortes: {} en 5 min ({} s)
 Dropped {} frames in 10 s|{} images perdues en 10 s|{} fotogramas perdidos en 10 s
@@ -187,11 +187,11 @@ Decoding {} fps|Décodage {} ips|Decodificando {} fps
 Decoder {}|Décodeur {}|Decodificador {}
 Sound {}: {}|Son {} : {}|Sonido {}: {}
 Sound gaps {} in 10 s|Trous de son : {} en 10 s|Cortes de sonido: {} en 10 s
-Track {}|Piste {}|Pista {}
+Track {#}|Piste {}|Pista {}
 Audio description|Audiodescription|Audiodescripción
 {} captions|Sous-titres codés ({})|Subtítulos ocultos ({})
 Closed captions|Sous-titres codés|Subtítulos ocultos
-Subtitles {}|Sous-titres {}|Subtítulos {}
+Subtitles {#}|Sous-titres {}|Subtítulos {}
 Subtitles|Sous-titres|Subtítulos
 Hard of hearing|Malentendants|Para sordos
 Audio|Audio|Audio
@@ -205,7 +205,7 @@ This stream couldn't be opened|Impossible d'ouvrir ce flux|No se pudo abrir esta
 The stream stopped|Le flux s'est arrêté|La transmisión se detuvo
 Sound|Son|Sonido
 Muted|Muet|Silenciado
-TILE {}|FENÊTRE {}|VENTANA {}
+TILE {#}|FENÊTRE {}|VENTANA {}
 Replace with…|Remplacer par…|Reemplazar por…
 Replace with|Remplacer par|Reemplazar por
 Streams|Flux|Transmisiones
@@ -273,9 +273,9 @@ Volume up|Monter le volume|Subir volumen
 Playing on {}|Lecture sur {}|Reproduciendo en {}
 Downloading channels…|Téléchargement des chaînes…|Descargando canales…
 All {} channels|Toutes les chaînes {}|Todos los canales {}
-{} live|{} en direct|{} en vivo
-{} games|{} matchs|{} partidos
-{} today|{} aujourd'hui|{} hoy
+{#} live|{} en direct|{} en vivo
+{#} games|{} matchs|{} partidos
+{#} today|{} aujourd'hui|{} hoy
 Hide {}|Masquer {}|Ocultar {}
 No games on {}.|Aucun match {}.|No hay partidos {}.
 Loading today's games…|Chargement des matchs du jour…|Cargando los partidos de hoy…
@@ -302,7 +302,7 @@ Foreign|Étrangers|Extranjeras
 Local stations and likely channels|Chaînes locales et probables|Canales locales y probables
 Local and likely|Locales et probables|Locales y probables
 Starts {}|Début {}|Empieza {}
-On {}|À {}|A las {}
+On {}|Sur {}|En {}
 Not played yet|Pas encore lu|Aún no reproducido
 Available with Premium. {}|Offert avec Premium. {}|Disponible con Premium. {}
 {} · on|{} · activé|{} · activado
@@ -320,7 +320,7 @@ Guide address|Adresse du guide|Dirección de la guía
 From the playlist|Selon la liste|De la lista
 No expiry date|Aucune expiration|Sin vencimiento
 Connections|Connexions|Conexiones
-{} of {} in use|{} sur {} utilisées|{} de {} en uso
+{#} of {#} in use|{} sur {} utilisées|{} de {} en uso
 Edit account|Modifier le compte|Editar cuenta
 Sign out|Se déconnecter|Cerrar sesión
 Switch to this account|Passer à ce compte|Cambiar a esta cuenta
@@ -347,7 +347,7 @@ Tap the Cast button on the player to play on a TV. The TV plays the provider's H
 Turn Chromecast back on|Réactiver Chromecast|Volver a activar Chromecast
 Chromecast comes back the next time {} opens.|Chromecast reviendra à la prochaine ouverture de {}.|Chromecast volverá la próxima vez que se abra {}.
 No Chromecasts found on this Wi-Fi|Aucun Chromecast trouvé sur ce Wi-Fi|No se encontraron Chromecasts en este Wi-Fi
-{} found on this Wi-Fi|{} trouvé(s) sur ce Wi-Fi|{} encontrados en este Wi-Fi
+{#} found on this Wi-Fi|{} trouvé(s) sur ce Wi-Fi|{} encontrados en este Wi-Fi
 Pause and rewind live TV|Pause et retour sur la TV en direct|Pausar y retroceder la TV en vivo
 Pause live TV|Mettre le direct en pause|Pausar la TV en vivo
 Changes start with the next channel you open.|Les changements s'appliquent à la prochaine chaîne ouverte.|Los cambios se aplican al próximo canal que abras.
@@ -372,11 +372,11 @@ On: the leading team's score is green and the trailing team's red. Off: the lead
 Red and green scores|Scores rouges et verts|Marcadores en rojo y verde
 Sports to show|Sports affichés|Deportes visibles
 Tap a sport for its leagues. Switch one off to hide it; the heart keeps it first on the Sports tab.|Touchez un sport pour voir ses ligues. Désactivez-le pour le masquer ; le cœur le garde en premier dans l'onglet Sports.|Toca un deporte para ver sus ligas. Desactívalo para ocultarlo; el corazón lo mantiene primero en Deportes.
-{} of {} on|{} sur {} activés|{} de {} activados
+{#} of {#} on|{} sur {} activés|{} de {} activados
 Clutch Alert|Alerte de fin serrée|Aviso de final reñido
 A banner while you watch when another game is close near the end. Tap Watch to switch. It watches the leagues you choose here; NBA and NFL are on to start with, and favourite sports don't change it.|Une bannière pendant que vous regardez quand un autre match est serré en fin de partie. Touchez Regarder pour changer. Elle suit les ligues choisies ici ; NBA et NFL au départ, sans lien avec les sports favoris.|Un aviso mientras ves algo cuando otro partido está reñido al final. Toca Ver para cambiar. Vigila las ligas que elijas aquí; NBA y NFL al principio, sin relación con tus deportes favoritos.
 Leagues Clutch Alert watches|Ligues suivies par l'alerte|Ligas que vigila el aviso
-{} chosen|{} choisies|{} elegidas
+{#} chosen|{} choisies|{} elegidas
 Clutch Alert: {}|Alerte de fin serrée : {}|Aviso de final reñido: {}
 All {}|Tous : {}|Todo: {}
 Updates|Mises à jour|Actualizaciones
@@ -410,7 +410,7 @@ Tap one to show it again.|Touchez-en un pour le réafficher.|Toca uno para volve
 Nothing hidden.|Rien de masqué.|Nada oculto.
 Movie and TV show categories|Catégories de films et séries|Categorías de películas y series
 1 change|1 changement|1 cambio
-{} changes|{} changements|{} cambios
+{#} changes|{} changements|{} cambios
 Latest · {}|Plus récent · {}|Lo último · {}
 That PIN doesn't match the one on the TV.|Ce NIP ne correspond pas à celui du téléviseur.|Ese PIN no coincide con el del televisor.
 That PIN doesn't match the one on the screen.|Ce NIP ne correspond pas à celui de l'écran.|Ese PIN no coincide con el de la pantalla.
@@ -497,7 +497,7 @@ Downloading|Téléchargement|Descargando
 Install update|Installer la mise à jour|Instalar actualización
 Update to {}|Passer à la version {}|Actualizar a {}
 Version {}|Version {}|Versión {}
-{} of {}|{} sur {}|{} de {}
+{#} of {#}|{} sur {}|{} de {}
 Rewinding live TV is available with Premium|Le retour sur le direct est offert avec Premium|Retroceder en directo está disponible con Premium
 This is live|C'est le direct|Esto es en directo
 Nothing saved to go back to yet|Rien d'enregistré pour reculer|Aún no hay nada guardado para retroceder
@@ -515,7 +515,7 @@ Back to live|Revenir au direct|Volver al directo
 today|aujourd'hui|hoy
 games|matchs|partidos
 {} starts {} at {}. Its streams show up on the day.|{} commence {} à {}. Les flux apparaîtront le jour même.|{} empieza {} a las {}. Las señales aparecen ese día.
-{} streams|{} flux|{} señales
+{#} streams|{} flux|{} señales
 1 stream|1 flux|1 señal
 Your plan, and what Premium adds, with a picture of each.|Votre forfait et ce qu'ajoute Premium, en images.|Tu plan y lo que añade Premium, con imágenes.
 Scores, the sports and leagues you see, and Clutch Alert.|Scores, sports et ligues affichés, et alerte de fin serrée.|Marcadores, deportes y ligas visibles, y aviso de final reñido.
@@ -754,8 +754,8 @@ Continue watching|Reprendre|Seguir viendo
 Films and episodes carry on from where you stopped, from the top of the Movies or TV Shows tab.|Films et épisodes reprennent où vous étiez, en haut des onglets Films ou Séries.|Películas y episodios continúan donde paraste, arriba en Películas o Series.
 Volume buttons|Boutons de volume|Botones de volumen
 While casting, they change the TV's volume.|Pendant la diffusion, ils règlent le volume du téléviseur.|Al transmitir, cambian el volumen del televisor.
-S{} E{}|S{} É{}|T{} E{}
-{}h {}m|{} h {} min|{} h {} min
+S{#} E{#}|S{} É{}|T{} E{}
+{#}h {#}m|{} h {} min|{} h {} min
 Couldn't load the movie and series lists.|Impossible de charger les listes de films et séries.|No se pudieron cargar las listas de películas y series.
 Couldn't load that category.|Impossible de charger cette catégorie.|No se pudo cargar esa categoría.
 Couldn't load the details.|Impossible de charger les détails.|No se pudieron cargar los detalles.
@@ -765,9 +765,9 @@ The server's movie list couldn't be read.|La liste de films du serveur est illis
 The server didn't send this movie's details.|Le serveur n'a pas envoyé les détails du film.|El servidor no envió los detalles de la película.
 The server didn't send this show's details.|Le serveur n'a pas envoyé les détails de la série.|El servidor no envió los detalles de la serie.
 The server didn't send this {}'s details.|Le serveur n'a pas envoyé les détails ({}).|El servidor no envió los detalles ({}).
-Episode {}|Épisode {}|Episodio {}
+Episode {#}|Épisode {}|Episodio {}
 Specials|Hors-série|Especiales
-Season {}|Saison {}|Temporada {}
+Season {#}|Saison {}|Temporada {}
 Season|Saison|Temporada
 This device can't play this file's format.|Cet appareil ne peut pas lire ce format.|Este dispositivo no puede reproducir este formato.
 The provider didn't send this video. It may be gone, or all your connections may be in use.|Le fournisseur n'a pas envoyé la vidéo. Elle n'existe peut-être plus, ou toutes vos connexions sont utilisées.|El proveedor no envió el video. Quizá ya no está o todas tus conexiones están en uso.
@@ -821,7 +821,7 @@ No channels match.|Aucune chaîne ne correspond.|Ningún canal coincide.
 Results for “{}”|Résultats pour « {} »|Resultados de "{}"
 All channels|Toutes les chaînes|Todos los canales
 Nothing matches.|Aucun résultat.|Sin resultados.
-+ {} more in the grid|+ {} autres dans la grille|+ {} más en la cuadrícula
++ {#} more in the grid|+ {} autres dans la grille|+ {} más en la cuadrícula
 Pick a channel|Choisissez une chaîne|Elige un canal
 Click a channel to select it. Double-click or press Return to watch full screen.|Cliquez sur une chaîne pour la sélectionner. Double-clic ou Retour pour le plein écran.|Haz clic en un canal. Doble clic o Intro para pantalla completa.
 Next  {}  {}|Suivant  {}  {}|Siguiente  {}  {}
@@ -924,7 +924,7 @@ Drag to resize the player|Glissez pour redimensionner|Arrastra para cambiar el t
 Check for a new version|Rechercher une nouvelle version|Buscar nueva versión
 All {} connections on your account are in use|Les {} connexions de votre compte sont utilisées|Las {} conexiones de tu cuenta están en uso
 {} of {} connections on your account in use|{} connexions sur {} utilisées|{} de {} conexiones en uso
-{} of {} connections|{} connexions sur {}|{} de {} conexiones
+{#} of {#} connections|{} connexions sur {}|{} de {} conexiones
 Updated {}|Mis à jour {}|Actualizado {}
 Download channels, guide and scores now|Télécharger chaînes, guide et scores|Descargar canales, guía y marcadores
 Download channels and the guide again now|Retélécharger les chaînes et le guide|Volver a descargar canales y guía
@@ -934,19 +934,19 @@ No {} games on {}.|Aucun match ({}) {}.|No hay partidos de {} {}.
 No {} games today.|Aucun match ({}) aujourd'hui.|No hay partidos de {} hoy.
 Loading today's games and your channels…|Chargement des matchs et des chaînes…|Cargando partidos y canales…
 Finished · {}|Terminés · {}|Terminados · {}
-{} coming up|{} à venir|{} por empezar
-{} finished|{} terminés|{} terminados
+{#} coming up|{} à venir|{} por empezar
+{#} finished|{} terminés|{} terminados
 Click to play in the mini player, double-click for full screen|Clic : mini-lecteur ; double-clic : plein écran|Clic: minirreproductor; doble clic: pantalla completa
 LIVE · {}|EN DIRECT · {}|EN VIVO · {}
 A 4K stream is available|Un flux 4K est offert|Hay una señal 4K
 No streams found yet|Aucun flux pour l'instant|Aún sin señales
 Starts {}. Click to see its streams.|Début {}. Cliquez pour voir les flux.|Empieza {}. Haz clic para ver las señales.
-{} live · {} still to play today|{} en direct · {} encore à venir|{} en vivo · {} por jugar hoy
+{#} live · {#} still to play today|{} en direct · {} encore à venir|{} en vivo · {} por jugar hoy
 No channels on your provider matched this game yet. If you know which channel has it, find it in Live TV.|Aucune chaîne de votre fournisseur ne correspond encore. Si vous la connaissez, cherchez-la dans TV en direct.|Ningún canal de tu proveedor coincide aún. Si sabes cuál es, búscalo en TV en vivo.
 Earlier|Plus tôt|Antes
 Later|Plus tard|Después
 Broadcasters: |Diffuseurs : |Transmiten: 
-{}OT|Prol. {}|TE {}
+{#}OT|Prol. {}|TE {}
 {} · CHANNEL|{} · CHAÎNE|{} · CANAL
 {} · LIVE · {}|{} · EN DIRECT · {}|{} · EN VIVO · {}
 {} · STARTS {}|{} · DÉBUT {}|{} · EMPIEZA {}
@@ -956,7 +956,7 @@ Your {}|Vos sports : {}|Tus deportes: {}
 Your sports|Vos sports|Tus deportes
 Live now: {}|En direct : {}|En vivo: {}
 Playing in picture in picture|Lecture en image dans l'image|Reproduciendo en imagen en imagen
-{}/{} LIVE|{}/{} EN DIRECT|{}/{} EN VIVO
+{#}/{#} LIVE|{}/{} EN DIRECT|{}/{} EN VIVO
 Tap a tile for its sound  ·  Press and hold to replace or remove|Touchez pour le son  ·  Maintenez pour remplacer ou retirer|Toca para el sonido  ·  Mantén para reemplazar o quitar
 Streams for {}|Flux de {}|Señales de {}
 Watch alongside (multiview)|Regarder à côté (multi-écran)|Ver al lado (multivista)
@@ -1003,7 +1003,7 @@ Sign in with your IPTV provider's M3U playlist.|Connectez-vous avec la liste M3U
 This account is an M3U playlist. Send a playlist address instead.|Ce compte est une liste M3U. Envoyez plutôt une adresse de liste.|Esta cuenta es una lista M3U. Envía una dirección de lista.
 This account is a Stalker portal. Send a portal address and MAC address instead.|Ce compte est un portail Stalker. Envoyez l'adresse du portail et l'adresse MAC.|Esta cuenta es un portal Stalker. Envía la dirección del portal y la MAC.
 This account is an Xtream Codes login. Send a server, username and password instead.|Ce compte est un accès Xtream Codes. Envoyez le serveur, le nom d'utilisateur et le mot de passe.|Esta cuenta es Xtream Codes. Envía servidor, usuario y contraseña.
-Replace tile {}|Remplacer la fenêtre {}|Reemplazar ventana {}
+Replace tile {#}|Remplacer la fenêtre {}|Reemplazar ventana {}
 Nothing to add right now.|Rien à ajouter pour l'instant.|Nada que añadir por ahora.
 Swipe up or down for another stream.|Balayez vers le haut ou le bas pour un autre flux.|Desliza arriba o abajo para otra señal.
 The stream stopped. Swipe up or down for another stream.|Le flux s'est arrêté. Balayez pour un autre flux.|La transmisión se detuvo. Desliza para otra.

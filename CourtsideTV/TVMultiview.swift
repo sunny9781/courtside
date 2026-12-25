@@ -231,7 +231,7 @@ struct TVMultiviewTile: View {
             if let id = tile.gameID, let game = model.game(id) {
                 HStack(spacing: 10) {
                     if game.isEvent && !game.hasSides {
-                        Text(tr(game.eventTitle)).foregroundStyle(Theme.text).lineLimit(1)
+                        Text(game.eventTitle).foregroundStyle(Theme.text).lineLimit(1)
                     } else {
                         Text(tr(abbr(game.away))).foregroundStyle(Theme.text)
                         if game.state != .upcoming && game.hasScore {
@@ -242,7 +242,7 @@ struct TVMultiviewTile: View {
                     Text(tr(status(game))).foregroundStyle(Theme.accent).lineLimit(1)
                 }
             } else {
-                Text(tr(tile.channel.name)).foregroundStyle(Theme.text).lineLimit(1)
+                Text(tile.channel.name).foregroundStyle(Theme.text).lineLimit(1)
             }
         }
         .font(.system(size: 23, weight: .bold))
@@ -273,7 +273,7 @@ struct TVMultiviewCaption: View {
     var body: some View {
         HStack(spacing: 12) {
             ReliabilityDot(channelID: channel.id, size: 12, bare: true)
-            Text(tr(channel.name))
+            Text(channel.name)
                 .font(.system(size: 23, weight: .semibold))
                 .foregroundStyle(Theme.text)
                 .lineLimit(1)
@@ -395,7 +395,7 @@ struct TVMultiviewPanel: View {
                     } label: {
                         HStack(spacing: 14) {
                             ReliabilityDot(channelID: match.channel.id, size: 12, bare: true)
-                            Text(tr(match.channel.name))
+                            Text(match.channel.name)
                                 .font(.system(size: 25, weight: .semibold))
                                 .lineLimit(1)
                             Spacer(minLength: 8)
@@ -454,7 +454,7 @@ struct TVMultiviewPanel: View {
             Button {
                 self.category = nil
             } label: {
-                Label(tr(category.name), systemImage: "chevron.left")
+                Label(category.name, systemImage: "chevron.left")
                     .font(.system(size: 29, weight: .semibold))
                     .lineLimit(1)
             }
@@ -501,7 +501,7 @@ struct TVMultiviewPanel: View {
                         place(nil, game: game)
                     } label: {
                         HStack(spacing: 14) {
-                            Text(tr(game.title))
+                            Text(game.title)
                                 .font(.system(size: 25, weight: .semibold))
                                 .lineLimit(1)
                             Spacer(minLength: 8)
@@ -570,7 +570,7 @@ struct TVMultiviewPanel: View {
         } label: {
             HStack(spacing: 14) {
                 ReliabilityDot(channelID: channel.id, size: 12, bare: true)
-                Text(tr(channel.name))
+                Text(channel.name)
                     .font(.system(size: 25, weight: .semibold))
                     .lineLimit(1)
                 Spacer(minLength: 8)

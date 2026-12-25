@@ -47,7 +47,7 @@ fun CatchupDialog(model: AppModel) {
     Dialog(onDismissRequest = { model.closeCatchup() }) {
         Column(Modifier.width(420.dp).heightIn(max = 520.dp).background(Theme.card, RoundedCornerShape(14.dp)).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Label(state.channel.name, size = 15.sp, weight = FontWeight.Bold, maxLines = 1)
+            Label(state.channel.name, size = 15.sp, weight = FontWeight.Bold, maxLines = 1, translate = false)
             val shows = state.archive?.programmes.orEmpty()
             if (shows.isEmpty()) {
                 Label(state.error ?: if (state.archive == null) "Loading…" else "The provider has nothing saved for this channel right now.",
@@ -64,7 +64,7 @@ fun CatchupDialog(model: AppModel) {
                         modifier = Modifier.fillMaxWidth().then(if (show === shows.first()) Modifier.focusRequester(first) else Modifier)) { focused ->
                         Column(Modifier.padding(horizontal = 10.dp, vertical = 7.dp)) {
                             Label(show.title, size = 14.sp, weight = FontWeight.SemiBold,
-                                color = if (focused) Theme.bg else Theme.text, maxLines = 1)
+                                color = if (focused) Theme.bg else Theme.text, maxLines = 1, translate = false)
                             val time = SimpleDateFormat("EEE h:mm a", Locale.getDefault()).format(Date(show.start))
                             Label(if (on) "On now · Start over from $time" else time, size = 11.sp,
                                 color = if (focused) Theme.bg else if (on) Theme.accent else Theme.muted)

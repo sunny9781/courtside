@@ -20,7 +20,7 @@ struct IOSTeamLogo: View {
     }
 
     private var fallback: some View {
-        Text(tr(team.abbr.isEmpty ? String(team.name.prefix(3)).uppercased() : team.abbr))
+        Text(team.abbr.isEmpty ? String(team.name.prefix(3)).uppercased() : team.abbr)
             .font(.system(size: size * 0.32, weight: .bold))
             .foregroundStyle(Theme.soft)
             .frame(width: size, height: size)

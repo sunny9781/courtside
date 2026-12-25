@@ -697,15 +697,15 @@ fun NowPlayingBar(model: AppModel, item: NowPlaying, modifier: Modifier = Modifi
             horizontalArrangement = Arrangement.spacedBy(9.dp)) {
             Icon(Icons.Filled.GraphicEq, null, tint = Theme.accent, modifier = Modifier.size(13.dp))
             ChannelIcon(channel.icon, 22.dp)
-            Label(channel.name, size = 13.sp, weight = FontWeight.SemiBold, color = Theme.soft)
+            Label(channel.name, size = 13.sp, weight = FontWeight.SemiBold, color = Theme.soft, translate = false)
             if (Playback.resolution.isNotEmpty()) Badge(Playback.resolution)
             if (Playback.hdr.isNotEmpty()) Badge(Playback.hdr)
             if (Playback.frameRate > 0) Badge(Playback.fpsLabel(Playback.frameRate))
             if (Playback.audio.isNotEmpty()) Badge(Playback.audio)
-            Label(title, size = 14.sp, weight = FontWeight.Bold, modifier = Modifier.weight(1f, fill = false))
+            Label(title, size = 14.sp, weight = FontWeight.Bold, modifier = Modifier.weight(1f, fill = false), translate = false)
             if (now != null) {
                 if (now.title.isNotEmpty() && now.title != title) Label(now.title, size = 13.sp, color = Theme.soft,
-                    modifier = Modifier.weight(1f, fill = false))
+                    modifier = Modifier.weight(1f, fill = false), translate = false)
                 Label("${clockTime(now.start)} – ${clockTime(now.end)}", size = 13.sp, color = Theme.muted)
                 val total = (now.end - now.start).toFloat()
                 ProgressLine(if (total > 0) (System.currentTimeMillis() - now.start) / total else 0f, false, width = 100.dp)
@@ -1096,7 +1096,7 @@ fun RecentCard(model: AppModel, recent: NowPlaying, picked: Boolean, width: andr
         ChannelIcon(recent.channel.icon, 28.dp)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Label(model.playerTitle(recent), size = 12.sp, weight = FontWeight.SemiBold, color = Color.White, maxLines = 1)
-            Label(recent.channel.name, size = 10.sp, color = Color.White.copy(alpha = 0.7f), maxLines = 1)
+            Label(recent.channel.name, size = 10.sp, color = Color.White.copy(alpha = 0.7f), maxLines = 1, translate = false)
             if (tags.isNotEmpty()) Row(Modifier.padding(top = 2.dp).horizontalScroll(rememberScrollState(), enabled = false),
                 horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 tags.forEach { Badge(it, fill = Color.White.copy(alpha = 0.12f), color = Color.White.copy(alpha = 0.85f)) }
@@ -1748,7 +1748,7 @@ private fun GameCard(game: Game, streams: Int, has4K: Boolean, later: Boolean = 
                         Logo(team.logo, 20.dp, team.abbr, grey = greyed(game, team))
                         Column(Modifier.weight(1f)) {
                             Label(team.shortName.ifEmpty { team.name }, size = 13.sp, weight = FontWeight.SemiBold,
-                                color = nameColor(game, team), maxLines = 2)
+                                color = nameColor(game, team), maxLines = 2, translate = false)
                             if (longScore) Label(team.score, size = 11.sp, weight = FontWeight.Bold,
                                 color = scoreColor(game, team), maxLines = 2)
                         }
@@ -1785,7 +1785,7 @@ private fun RedZoneBar(game: Game, streams: Int, outlined: Boolean, modifier: Mo
             horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Label("LIVE", size = 11.sp, weight = FontWeight.Bold, color = Theme.accent)
             Label(game.title, size = 14.sp, weight = FontWeight.Bold, color = Theme.text,
-                modifier = Modifier.weight(1f))
+                modifier = Modifier.weight(1f), translate = false)
             Label(if (streams == 1) "1 channel" else "$streams channels", size = 12.sp,
                 color = if (focused) Theme.soft else Theme.muted)
             Icon(Icons.Filled.ChevronRight, null, tint = if (focused) Theme.soft else Theme.muted, modifier = Modifier.size(16.dp))

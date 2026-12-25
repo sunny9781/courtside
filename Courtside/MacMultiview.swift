@@ -159,7 +159,7 @@ struct MacMultiviewView: View {
             if let game {
                 let list = mv.streams(game, model: model)
                 if !list.isEmpty {
-                    Section(tr(game.title)) {
+                    Section(game.title) {
                         ForEach(list) { match in
                             Button {
                                 mv.swap(index, to: match.channel, game: game, model: model)
@@ -247,7 +247,7 @@ struct MacMultiviewTile: View {
             if let id = tile.gameID, let game = model.game(id) {
                 HStack(spacing: 6) {
                     if game.isEvent && !game.hasSides {
-                        Text(tr(game.eventTitle)).foregroundStyle(Theme.text).lineLimit(1)
+                        Text(game.eventTitle).foregroundStyle(Theme.text).lineLimit(1)
                     } else {
                         Text(tr(abbr(game.away))).foregroundStyle(Theme.text)
                         if game.state != .upcoming && game.hasScore {
@@ -258,7 +258,7 @@ struct MacMultiviewTile: View {
                     Text(tr(status(game))).foregroundStyle(Theme.accent).lineLimit(1)
                 }
             } else {
-                Text(tr(tile.channel.name)).foregroundStyle(Theme.text).lineLimit(1)
+                Text(tile.channel.name).foregroundStyle(Theme.text).lineLimit(1)
             }
         }
         .font(.system(size: 12, weight: .bold))
@@ -289,7 +289,7 @@ struct MacMultiviewCaption: View {
     var body: some View {
         HStack(spacing: 8) {
             ReliabilityDot(channelID: channel.id, size: 9, bare: true)
-            Text(tr(channel.name))
+            Text(channel.name)
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(Theme.soft)
                 .lineLimit(1)

@@ -266,7 +266,7 @@ struct MacSportChannels: View {
             LazyVStack(alignment: .leading, spacing: 6) {
                 if let error = model.errorMessage { Banner(text: error) }
                 ForEach(groups, id: \.category) { group in
-                    Text(tr(group.category.uppercased()))
+                    Text(tr(group.category).uppercased())
                         .font(.system(size: 12, weight: .bold))
                         .foregroundStyle(Theme.muted)
                         .padding(.top, 14)
@@ -294,14 +294,14 @@ struct MacChannelLine: View {
         }) {
             HStack(spacing: 12) {
                 SmallLogoImage(url: channel.icon, size: 64) {
-                    Text(tr(String(channel.name.prefix(3)).uppercased()))
+                    Text(String(channel.name.prefix(3)).uppercased())
                         .font(.system(size: 10, weight: .bold))
                         .foregroundStyle(Theme.muted)
                 }
                 .padding(4)
                 .frame(width: 52, height: 34)
                 .background(RoundedRectangle(cornerRadius: 6).fill(Theme.raised))
-                Text(tr(channel.name))
+                Text(channel.name)
                     .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(playing ? Theme.accent : Theme.text)
                     .lineLimit(1)
@@ -458,13 +458,13 @@ struct TeamLine: View {
             TeamBadge(abbr: team.abbr, logo: team.logo, size: big ? 50 : 40)
                 .grayscale(grey ? 1 : 0).opacity(grey ? 0.6 : 1)
             VStack(alignment: .leading, spacing: 2) {
-                Text(tr(team.shortName))
+                Text(team.shortName)
                     .font(big ? Theme.display(30) : .system(size: 17, weight: .semibold))
                     .foregroundStyle(nameColor)
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
                 if team.hasLongScore {
-                    Text(tr(team.score))
+                    Text(team.score)
                         .font(.system(size: big ? 20 : 15, weight: .bold))
                         .monospacedDigit()
                         .foregroundStyle(scoreColor)
@@ -473,7 +473,7 @@ struct TeamLine: View {
             }
             Spacer(minLength: 12)
             if !team.hasLongScore {
-                Text(tr(team.score))
+                Text(team.score)
                     .font(Theme.display(big ? 30 : 22))
                     .monospacedDigit()
                     .foregroundStyle(scoreColor)
@@ -494,11 +494,11 @@ struct GameRowCard: View {
     private func team(_ t: Team, away: Bool) -> some View {
         HStack(spacing: 8) {
             if away {
-                Text(tr(t.shortName)).lineLimit(1)
+                Text(t.shortName).lineLimit(1)
                 TeamBadge(abbr: t.abbr, logo: t.logo, size: 28)
             } else {
                 TeamBadge(abbr: t.abbr, logo: t.logo, size: 28)
-                Text(tr(t.shortName)).lineLimit(1)
+                Text(t.shortName).lineLimit(1)
             }
         }
         .frame(width: 180, alignment: away ? .trailing : .leading)
@@ -532,7 +532,7 @@ struct GameRowCard: View {
                             .foregroundStyle(Theme.accent)
                             .frame(width: 26)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(tr(game.eventTitle))
+                            Text(game.eventTitle)
                                 .lineLimit(1)
                             if !game.eventDetail.isEmpty {
                                 Text(tr(game.eventDetail))
@@ -593,7 +593,7 @@ struct EventLines: View {
                 .frame(width: big ? 50 : 40, height: big ? 50 : 40)
                 .background(Circle().fill(Theme.raised))
             VStack(alignment: .leading, spacing: 4) {
-                Text(tr(game.eventTitle))
+                Text(game.eventTitle)
                     .font(big ? Theme.display(28) : .system(size: 17, weight: .semibold))
                     .foregroundStyle(Theme.text)
                     .lineLimit(2)
@@ -620,7 +620,7 @@ struct MacRedZoneBar: View {
         Button { onOpen(game) } label: {
             HStack(spacing: 12) {
                 Text("LIVE").font(.system(size: 11, weight: .bold)).foregroundStyle(Theme.accent)
-                Text(tr(game.title)).font(.system(size: 14, weight: .bold)).foregroundStyle(Theme.text)
+                Text(game.title).font(.system(size: 14, weight: .bold)).foregroundStyle(Theme.text)
                 Spacer(minLength: 8)
                 let n = model.streamCount(game.id)
                 Text(tr(n == 1 ? "1 channel" : "\(n) channels")).font(.system(size: 12)).foregroundStyle(Theme.muted)

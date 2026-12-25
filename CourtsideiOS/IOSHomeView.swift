@@ -570,7 +570,7 @@ struct IOSGameCard: View, Equatable {
             }
             if game.isEvent && !game.hasSides {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(tr(game.eventTitle)).font(compact ? .subheadline.weight(.semibold) : .headline).foregroundStyle(Theme.text).lineLimit(2)
+                    Text(game.eventTitle).font(compact ? .subheadline.weight(.semibold) : .headline).foregroundStyle(Theme.text).lineLimit(2)
                     if !game.eventDetail.isEmpty {
                         Text(tr(game.eventDetail)).font(.subheadline).foregroundStyle(Theme.soft).lineLimit(2)
                     }
@@ -603,7 +603,7 @@ struct IOSGameCard: View, Equatable {
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
                 if game.state != .upcoming && team.hasLongScore {
-                    Text(tr(team.score))
+                    Text(team.score)
                         .font(.subheadline.bold().monospacedDigit())
                         .foregroundStyle(game.scoreColor(team))
                         .fixedSize(horizontal: false, vertical: true)
@@ -611,7 +611,7 @@ struct IOSGameCard: View, Equatable {
             }
             Spacer(minLength: 6)
             if game.state != .upcoming && !team.hasLongScore {
-                Text(tr(team.score))
+                Text(team.score)
                     .font((compact ? Font.headline : Font.title3).bold().monospacedDigit())
                     .foregroundStyle(game.scoreColor(team))
             }

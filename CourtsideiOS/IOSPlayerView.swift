@@ -194,7 +194,7 @@ struct IOSPlayerView: View {
             VStack(spacing: 12) {
                 Image(systemName: "tv.and.mediabox").font(.system(size: 44)).foregroundStyle(Theme.accent)
                 Text("Playing on \(device)").font(.headline).foregroundStyle(.white)
-                Text(tr(item.channel.name)).font(.subheadline).foregroundStyle(.white.opacity(0.7))
+                Text(item.channel.name).font(.subheadline).foregroundStyle(.white.opacity(0.7))
             }
         } else if playback.av.pipActive {
             VStack(spacing: 10) {
@@ -361,7 +361,7 @@ struct IOSPlayerView: View {
                     Text(tr(model.playerTitle(recent)))
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(.white)
-                    Text(tr(recent.channel.name))
+                    Text(recent.channel.name)
                         .font(.caption2)
                         .foregroundStyle(.white.opacity(0.7))
                 }

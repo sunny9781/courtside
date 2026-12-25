@@ -193,7 +193,7 @@ struct MacMoviesView: View {
                         } label: {
                             VStack(alignment: .leading, spacing: 5) {
                                 VodPoster(item: item, progress: progress(item), corner: 8)
-                                Text(tr(item.name)).font(.system(size: 12, weight: .semibold)).lineLimit(2).foregroundStyle(Theme.text)
+                                Text(item.name).font(.system(size: 12, weight: .semibold)).lineLimit(2).foregroundStyle(Theme.text)
                                 Text(tr(caption(item))).font(.system(size: 11)).foregroundStyle(Theme.muted).lineLimit(1)
                             }
                             .contentShape(Rectangle())
@@ -236,9 +236,9 @@ struct MacVodDetail: View {
                 HStack(alignment: .top, spacing: 24) {
                     VodPoster(item: item, corner: 10).frame(width: 200)
                     VStack(alignment: .leading, spacing: 10) {
-                        Text(tr(item.name)).font(Theme.display(26)).foregroundStyle(Theme.text)
+                        Text(item.name).font(Theme.display(26)).foregroundStyle(Theme.text)
                         Text(tr(facts)).font(.system(size: 13)).foregroundStyle(Theme.muted)
-                        if let plot = details?.plot { Text(tr(plot)).font(.system(size: 14)).foregroundStyle(Theme.soft) }
+                        if let plot = details?.plot { Text(plot).font(.system(size: 14)).foregroundStyle(Theme.soft) }
                         if let cast = details?.cast { Text("Cast: \(cast)").font(.system(size: 12)).foregroundStyle(Theme.muted) }
                         if let d = details?.director { Text("Director: \(d)").font(.system(size: 12)).foregroundStyle(Theme.muted) }
                         if vod.detailLoading && details == nil { ProgressView().controlSize(.small) }
@@ -301,8 +301,8 @@ struct MacVodDetail: View {
                     HStack(alignment: .top, spacing: 14) {
                         Text(tr(e.label)).font(.system(size: 13, weight: .bold)).frame(width: 64, alignment: .leading)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(tr(e.title)).font(.system(size: 13, weight: .semibold)).lineLimit(1)
-                            if let plot = e.plot { Text(tr(plot)).font(.system(size: 12)).foregroundStyle(Theme.muted).lineLimit(2) }
+                            Text(e.title).font(.system(size: 13, weight: .semibold)).lineLimit(1)
+                            if let plot = e.plot { Text(plot).font(.system(size: 12)).foregroundStyle(Theme.muted).lineLimit(2) }
                         }
                         Spacer()
                         if let s = vod.spot(e.key) {
@@ -365,7 +365,7 @@ struct MacVodPlayerView: View {
         VStack(spacing: 0) {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(tr(player.play?.title ?? "")).font(.system(size: 18, weight: .bold))
+                    Text(player.play?.title ?? "").font(.system(size: 18, weight: .bold))
                     if let e = player.episode { Text("\(e.label) · \(e.title)").font(.system(size: 13)).opacity(0.8) }
                     if !player.infoChips.isEmpty { Text(tr(player.infoChips.joined(separator: " · "))).font(.system(size: 11)).opacity(0.7) }
                 }
@@ -374,14 +374,14 @@ struct MacVodPlayerView: View {
                     if player.audioTracks.count > 1 {
                         Section("Sound") {
                             ForEach(player.audioTracks) { t in
-                                Toggle(tr(t.name), isOn: Binding(get: { player.audioTrack == t.id }, set: { if $0 { player.setAudio(t.id) } }))
+                                Toggle(t.name, isOn: Binding(get: { player.audioTrack == t.id }, set: { if $0 { player.setAudio(t.id) } }))
                             }
                         }
                     }
                     Section("Subtitles") {
                         Toggle("Off", isOn: Binding(get: { player.subtitleTrack < 0 }, set: { if $0 { player.setSubtitle(-1) } }))
                         ForEach(player.subtitleTracks) { t in
-                            Toggle(tr(t.name), isOn: Binding(get: { player.subtitleTrack == t.id }, set: { if $0 { player.setSubtitle(t.id) } }))
+                            Toggle(t.name, isOn: Binding(get: { player.subtitleTrack == t.id }, set: { if $0 { player.setSubtitle(t.id) } }))
                         }
                     }
                 } label: {

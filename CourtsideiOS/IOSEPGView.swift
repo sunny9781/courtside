@@ -149,7 +149,7 @@ struct IOSEPGView: View {
                             IOSChip(selected: channel.id == playing?.id, action: { tap(channel, lineup: chans) }) {
                                 HStack(spacing: 6) {
                                     IOSChannelIcon(url: channel.icon, size: 20)
-                                    Text(tr(channel.name)).lineLimit(1)
+                                    Text(channel.name).lineLimit(1)
                                 }
                             }
                         }
@@ -331,7 +331,7 @@ struct IOSChannelRow: View {
             IOSChannelIcon(url: channel.icon, size: 38)
             VStack(alignment: .leading, spacing: 4) {
                 HStack {
-                    Text(tr(channel.name))
+                    Text(channel.name)
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(playing ? Theme.accent : Theme.text)
                         .lineLimit(1)
@@ -340,7 +340,7 @@ struct IOSChannelRow: View {
                     Spacer()
                 }
                 if let now {
-                    Text(tr(now.title)).font(.footnote).foregroundStyle(Theme.soft).lineLimit(1)
+                    Text(now.title).font(.footnote).foregroundStyle(Theme.soft).lineLimit(1)
                     // Its own clock: the row no longer redraws with every score update.
                     TimelineView(.periodic(from: .now, by: 60)) { _ in ProgressView(value: progress(now)).tint(Theme.accent) }
                 }

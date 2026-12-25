@@ -548,7 +548,7 @@ private fun PhoneGameCard(model: AppModel, game: Game, modifier: Modifier, onCli
                 val name = team.shortName.ifEmpty { team.name }
                 Column(Modifier.weight(1f)) {
                     Label(if (team.abbr.isNotEmpty() && name.length > 11) team.abbr else name, size = 14.sp, weight = FontWeight.SemiBold, maxLines = 2,
-                        color = nameColor(game, team))
+                        color = nameColor(game, team), translate = false)
                     if (game.state != GameState.UPCOMING && team.hasLongScore)
                         Label(team.score, size = 13.sp, weight = FontWeight.Bold, color = scoreColor(game, team))
                 }
@@ -721,7 +721,7 @@ private fun ScoreCard(model: AppModel, game: Game) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Logo(team.logo, 40.dp, team.abbr)
                 Column(Modifier.weight(1f)) {
-                    Label(team.name, size = 17.sp, weight = FontWeight.SemiBold, maxLines = 2)
+                    Label(team.name, size = 17.sp, weight = FontWeight.SemiBold, maxLines = 2, translate = false)
                     if (game.state != GameState.UPCOMING && team.hasLongScore)
                         Label(team.score, size = 18.sp, weight = FontWeight.Bold, color = scoreColor(game, team))
                     if (team.record.isNotEmpty()) Label(team.record, size = 12.sp, color = Theme.muted)
@@ -755,9 +755,9 @@ private fun StreamRow(model: AppModel, m: StreamMatch, previewing: Boolean, modi
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         ChannelIcon(m.channel.icon, 34.dp)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Label(m.channel.name, size = 14.sp, weight = FontWeight.SemiBold, color = if (previewing) Theme.accent else Theme.text, maxLines = 2)
+            Label(m.channel.name, size = 14.sp, weight = FontWeight.SemiBold, color = if (previewing) Theme.accent else Theme.text, maxLines = 2, translate = false)
             val now = model.currentProgramme(m.channel)
-            if (now != null && now.title.isNotEmpty()) Label(now.title, size = 12.sp, color = Theme.soft, maxLines = 2)
+            if (now != null && now.title.isNotEmpty()) Label(now.title, size = 12.sp, color = Theme.soft, maxLines = 2, translate = false)
             if (m.channel.categoryName.isNotEmpty()) Row(verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 Icon(Icons.Filled.Folder, null, tint = Theme.muted, modifier = Modifier.size(11.dp))

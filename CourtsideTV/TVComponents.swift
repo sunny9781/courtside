@@ -204,7 +204,7 @@ struct TVTeamLogo: View {
     }
 
     private var fallback: some View {
-        Text(tr(team.abbr.isEmpty ? String(team.name.prefix(3)).uppercased() : team.abbr))
+        Text(team.abbr.isEmpty ? String(team.name.prefix(3)).uppercased() : team.abbr)
             .font(.system(size: size * 0.32, weight: .bold))
             .foregroundStyle(Theme.soft)
             .frame(width: size, height: size)
@@ -282,7 +282,7 @@ struct TVSectionTitle: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Text(tr(text.uppercased()))
+            Text(tr(text).uppercased())
                 .font(.system(size: 23, weight: .bold))
                 .foregroundStyle(Theme.muted)
                 .kerning(1)

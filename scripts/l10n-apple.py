@@ -5,6 +5,7 @@ import itertools, pathlib
 
 here = pathlib.Path(__file__).resolve().parent.parent / "Shared" / "l10n"
 rows = [l.split("|") for l in (here / "translations.tsv").read_text().splitlines() if l and not l.startswith("#")]
+rows = [[c.replace("{#}", "{}") for c in r] for r in rows]
 
 
 def quoted(s):

@@ -49,7 +49,10 @@ object Tr {
         synchronized(cache) { cache.clear() }
         lang = code
         // Day and month names follow (dates in addresses all say Locale.US).
-        Locale.setDefault(if (code == "en") Locale.CANADA else Locale(code))
+        val device = Resources.getSystem().configuration.locales[0] ?: Locale.CANADA
+        val supported = names.any { it.first == device.language }
+        // A device in some other language keeps its own style while the app is in English.
+        Locale.setDefault(if (device.language == code || (code == "en" && !supported)) device else Locale(code, "CA"))
     }
 
     fun tr(text: String): String {
@@ -94,11 +97,14 @@ object Tr {
             if (cells.size != 3 || line.startsWith("#")) return@forEachLine
             val english = cells[0].replace("\\n", "\n")
             val out = cells[column].replace("\\n", "\n")
-            if ("{}" in english) {
-                val pieces = english.split("{}")
+            if ("{}" in english || "{#}" in english) {
+                // `{#}` only takes a number, so "S{#} E{#}" can't catch a channel called "Sportsnet East".
+                val slot = Regex("\\{#?\\}")
+                val pieces = english.split(slot)
+                val kinds = slot.findAll(english).map { if (it.value == "{#}") "([0-9][0-9.,:]*)" else "(.+?)" }.toList()
                 val letters = pieces.sumOf { p -> p.count { it.isLetter() } }
                 if (letters >= 2) templates.add(pieces.sumOf { it.length } to Template(pieces.first(), pieces.last(),
-                    Regex(pieces.joinToString("(.+?)") { Regex.escape(it) }, RegexOption.DOT_MATCHES_ALL), out))
+                    Regex(pieces.mapIndexed { i, p -> Regex.escape(p) + kinds.getOrElse(i) { "" } }.joinToString(""), RegexOption.DOT_MATCHES_ALL), out))
             } else {
                 exact[english] = out
                 caps[english.uppercase(Locale.US)] = out.uppercase(Locale(code))

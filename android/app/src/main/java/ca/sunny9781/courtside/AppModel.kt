@@ -600,6 +600,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     /** Called every few seconds while the app is on screen. */
     private fun checkAlerts() {
+        if (startAlert?.let { System.currentTimeMillis() - it.start >= 30 * 60_000L } == true) startAlert = null
         if (alerts.isEmpty()) {
             // The phone's notification may have taken one off the saved list.
             return
@@ -1207,6 +1208,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
      * courtside://sport/BASKETBALL opens that sport on Home. Waits for today's games if the app was just started.
      */
     fun openLink(uri: android.net.Uri) {
+        remotePressed()   // 3.170: what you picked wins over opening the last channel
         if (credentials == null) return
         when (uri.host) {
             "sport" -> {

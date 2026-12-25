@@ -719,7 +719,7 @@ struct TVHelpPanel: View {
     private func choice(_ c: TVHelp.Choice) -> some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
-                Text(tr(c.name)).font(.system(size: 30, weight: .bold)).foregroundStyle(Theme.text)
+                Text(c.name).font(.system(size: 30, weight: .bold)).foregroundStyle(Theme.text)
                 if let about = c.about { Text(tr(about)).font(.system(size: 28)).foregroundStyle(Theme.soft) }
             }
             Spacer()

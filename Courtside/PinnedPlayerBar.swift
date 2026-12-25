@@ -292,7 +292,7 @@ struct PinnedInfo: View {
                 .foregroundStyle(Theme.text)
                 .lineLimit(2)
                 .minimumScaleFactor(0.8)
-            Text(tr(item.channel.name))
+            Text(item.channel.name)
                 .font(.system(size: max(10, 12 * scale)))
                 .foregroundStyle(Theme.muted)
                 .lineLimit(1)
@@ -307,7 +307,7 @@ struct PinnedInfo: View {
             if let now = model.currentProgramme(item.channel) {
                 let next = model.guide[item.channel.epgID]?.first { $0.start >= now.end }
                 if !now.title.isEmpty && (item.gameTitle == nil || now.title != item.gameTitle) {
-                    Text(tr(now.title))
+                    Text(now.title)
                         .font(.system(size: max(10, 12 * scale)))
                         .foregroundStyle(Theme.soft)
                         .lineLimit(2)
@@ -377,7 +377,7 @@ struct PopOutPlayer: View {
             if showInfo, let item = model.pinned {
                 HStack(spacing: 8) {
                     Text(tr(model.playerTitle(item))).font(.system(size: 13, weight: .semibold)).foregroundStyle(.white)
-                    Text(tr(item.channel.name)).font(.system(size: 12)).foregroundStyle(.white.opacity(0.7))
+                    Text(item.channel.name).font(.system(size: 12)).foregroundStyle(.white.opacity(0.7))
                     if !controller.resolution.isEmpty { Badge(text: controller.resolution) }
                     if controller.frameRate > 0 { Badge(text: PlaybackController.fpsLabel(controller.frameRate)) }
                     if !controller.audio.isEmpty { Badge(text: controller.audio) }

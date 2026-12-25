@@ -256,7 +256,7 @@ private struct IOSMultiviewTileFrame<Video: View>: View {
             if let id = tile.gameID, let game = model.game(id) {
                 Text(tr(GameScoreText.slim(game)))
             } else {
-                Text(tr(tile.channel.name))
+                Text(tile.channel.name)
             }
         }
         .font(.caption.weight(.bold))
@@ -299,7 +299,7 @@ private struct IOSMultiviewCaption: View {
     var body: some View {
         HStack(spacing: 6) {
             ReliabilityDot(channelID: channel.id, size: 8, bare: true)
-            Text(tr(channel.name))
+            Text(channel.name)
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(Theme.soft)
                 .lineLimit(1)

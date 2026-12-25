@@ -254,7 +254,7 @@ struct TVMoviesView: View {
         } label: {
             HStack(spacing: 12) {
                 if fav { Image(systemName: "heart.fill").font(.system(size: 23)).foregroundStyle(Theme.accent) }
-                Text(tr(cat.label)).font(.system(size: 29, weight: .semibold)).lineLimit(1)
+                Text(cat.label).font(.system(size: 29, weight: .semibold)).lineLimit(1)
                 Spacer()
                 if vod.listLoading.contains(cat.key) { ProgressView().scaleEffect(0.7) }
             }
@@ -424,7 +424,7 @@ private struct TVVodPosterGrid: View {
                     Button { onPick(item) } label: {
                         VStack(alignment: .leading, spacing: 8) {
                             VodPoster(item: item, progress: p, corner: 12)
-                            Text(tr(item.name)).font(.system(size: 23, weight: .semibold)).lineLimit(2)
+                            Text(item.name).font(.system(size: 23, weight: .semibold)).lineLimit(2)
                                 .foregroundStyle(Theme.text)
                             Text(tr(caption(item))).font(.system(size: 23)).foregroundStyle(Theme.muted).lineLimit(1)
                         }
@@ -479,10 +479,10 @@ struct TVVodDetail: View {
                     VodPoster(item: item, corner: 14)
                         .frame(width: 280)
                     VStack(alignment: .leading, spacing: 14) {
-                        Text(tr(item.name)).font(.system(size: 44, weight: .bold)).foregroundStyle(Theme.text).lineLimit(2)
+                        Text(item.name).font(.system(size: 44, weight: .bold)).foregroundStyle(Theme.text).lineLimit(2)
                         Text(tr(facts)).font(.system(size: 25)).foregroundStyle(Theme.muted)
                         if let plot = details?.plot {
-                            Text(tr(plot)).font(.system(size: 25)).foregroundStyle(Theme.soft).lineLimit(6)
+                            Text(plot).font(.system(size: 25)).foregroundStyle(Theme.soft).lineLimit(6)
                         }
                         if let cast = details?.cast {
                             Text("Cast: \(cast)").font(.system(size: 23)).foregroundStyle(Theme.muted).lineLimit(2)
@@ -568,8 +568,8 @@ struct TVVodDetail: View {
                     HStack(spacing: 18) {
                         Text(tr(e.label)).font(.system(size: 25, weight: .bold)).frame(width: 110, alignment: .leading)
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(tr(e.title)).font(.system(size: 25, weight: .semibold)).lineLimit(1)
-                            if let plot = e.plot { Text(tr(plot)).font(.system(size: 23)).opacity(0.7).lineLimit(2) }
+                            Text(e.title).font(.system(size: 25, weight: .semibold)).lineLimit(1)
+                            if let plot = e.plot { Text(plot).font(.system(size: 23)).opacity(0.7).lineLimit(2) }
                         }
                         Spacer()
                         if let s = vod.spot(e.key) {
@@ -635,12 +635,12 @@ struct TVVodPlayerView: View {
         .confirmationDialog(choosing == .subtitles ? "Subtitles" : "Sound", isPresented: Binding(
             get: { choosing != nil }, set: { if !$0 { choosing = nil } })) {
             if choosing == .audio {
-                ForEach(player.audioTracks) { t in Button(tr(t.name)) { player.setAudio(t.id) } }
+                ForEach(player.audioTracks) { t in Button(t.name) { player.setAudio(t.id) } }
                 if !player.subtitleTracks.isEmpty { Button("Subtitles…") { Task { choosing = .subtitles } } }
                 if player.play?.next.isEmpty == false { Button("Next episode") { player.nextEpisode() } }
             } else {
                 Button("Off") { player.setSubtitle(-1) }
-                ForEach(player.subtitleTracks) { t in Button(tr(t.name)) { player.setSubtitle(t.id) } }
+                ForEach(player.subtitleTracks) { t in Button(t.name) { player.setSubtitle(t.id) } }
             }
             Button("Cancel", role: .cancel) {}
         }
@@ -650,7 +650,7 @@ struct TVVodPlayerView: View {
         VStack(alignment: .leading, spacing: 18) {
             Spacer()
             HStack(alignment: .firstTextBaseline, spacing: 18) {
-                Text(tr(player.play?.title ?? "")).font(.system(size: 38, weight: .bold))
+                Text(player.play?.title ?? "").font(.system(size: 38, weight: .bold))
                 if let e = player.episode {
                     Text("\(e.label) · \(e.title)").font(.system(size: 29)).opacity(0.8)
                 }

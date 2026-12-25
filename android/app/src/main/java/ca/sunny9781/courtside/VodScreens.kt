@@ -262,7 +262,7 @@ fun MoviesScreen(model: AppModel, kind: VodKind) {
                         Row(Modifier.padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             Icon(if (entry.open) Icons.Filled.FolderOpen else Icons.Filled.Folder, null, tint = color, modifier = Modifier.size(17.dp))
-                            Label(entry.folder.name, size = 14.sp, weight = FontWeight.SemiBold, color = color, scroll = focused, modifier = Modifier.weight(1f))
+                            Label(entry.folder.name, size = 14.sp, weight = FontWeight.SemiBold, color = color, scroll = focused, modifier = Modifier.weight(1f), translate = false)
                             Label("${entry.folder.cats.size}", size = 12.sp, color = if (focused) Theme.bg else Theme.muted)
                             Icon(if (entry.open) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, null, tint = color, modifier = Modifier.size(18.dp))
                         }
@@ -416,7 +416,7 @@ private fun PosterCard(model: AppModel, item: VodItem, caption: String?, progres
     TvButton(onClick = onClick, onLongClick = onLongClick, modifier = modifier.fillMaxWidth(), shape = RoundedCornerShape(10.dp)) { focused ->
         Column(Modifier.padding(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Poster(model, item, Modifier.fillMaxWidth(), progress)
-            Label(item.name, size = 12.sp, weight = FontWeight.SemiBold, maxLines = 2, color = if (focused) Theme.bg else Theme.text)
+            Label(item.name, size = 12.sp, weight = FontWeight.SemiBold, maxLines = 2, color = if (focused) Theme.bg else Theme.text, translate = false)
             if (!caption.isNullOrEmpty()) Label(caption, size = 11.sp, color = if (focused) Theme.bg.copy(alpha = 0.7f) else Theme.muted)
         }
     }
@@ -431,7 +431,7 @@ private fun Poster(model: AppModel, item: VodItem, modifier: Modifier, progress:
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(8.dp)) {
                 Icon(if (item.kind == VodKind.MOVIE) Icons.Filled.Movie else Icons.Filled.LiveTv, null, tint = Theme.muted, modifier = Modifier.size(26.dp))
                 Spacer(Modifier.height(6.dp))
-                Label(item.name, size = 12.sp, color = Theme.soft, maxLines = 4, align = androidx.compose.ui.text.style.TextAlign.Center)
+                Label(item.name, size = 12.sp, color = Theme.soft, maxLines = 4, align = androidx.compose.ui.text.style.TextAlign.Center, translate = false)
             }
         }
         if (progress != null && progress > 0f) Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(6.dp)) {
@@ -493,7 +493,7 @@ private fun VodDetail(model: AppModel, item: VodItem, tv: Boolean) {
         Row(horizontalArrangement = Arrangement.spacedBy(if (tv) 24.dp else 14.dp)) {
             Poster(model, item, Modifier.width(if (tv) 190.dp else 110.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Label(item.name, size = (24 * big).sp, weight = FontWeight.Bold, maxLines = 3)
+                Label(item.name, size = (24 * big).sp, weight = FontWeight.Bold, maxLines = 3, translate = false)
                 val meta = listOfNotNull(d?.year ?: item.year, d?.durationSecs?.takeIf { it > 0 }?.let(::vodDuration),
                     (d?.rating ?: item.rating)?.let { "★ $it" }, d?.seasons?.takeIf { it.isNotEmpty() }?.let { "${it.size} season${if (it.size == 1) "" else "s"}" })
                 if (meta.isNotEmpty()) Label(meta.joinToString("  ·  "), size = 14.sp, color = Theme.soft)
@@ -589,7 +589,7 @@ private fun Episodes(model: AppModel, item: VodItem, d: VodDetails, tv: Boolean)
                     Label("${ep.number}", size = 15.sp, weight = FontWeight.Bold, color = if (focused) Theme.bg else Theme.muted,
                         modifier = Modifier.width(28.dp))
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Label(ep.title, size = 14.sp, weight = FontWeight.SemiBold, color = if (focused) Theme.bg else Theme.text, maxLines = 2)
+                        Label(ep.title, size = 14.sp, weight = FontWeight.SemiBold, color = if (focused) Theme.bg else Theme.text, maxLines = 2, translate = false)
                         ep.plot?.let { Label(it, size = 12.sp, color = if (focused) Theme.bg.copy(alpha = 0.7f) else Theme.muted, maxLines = 2) }
                         if (spot != null && !spot.finished && spot.position > 0) ThinProgress(spot.fraction, Modifier.widthIn(max = 220.dp))
                     }
@@ -717,7 +717,7 @@ private fun PhoneMoviesHome(model: AppModel, kind: VodKind) {
                         .combinedClickable(onLongClick = { prompt = holdPrompt(model, row.cat) { next -> prompt = next } }) { vod.selected = row.cat.key }
                         .padding(horizontal = 14.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Label(row.cat.label, size = 15.sp, modifier = Modifier.weight(1f))
+                        Label(row.cat.label, size = 15.sp, modifier = Modifier.weight(1f), translate = false)
                         if (vod.isFavourite(row.cat)) Icon(Icons.Filled.Favorite, "Favourite", tint = Theme.accent, modifier = Modifier.size(16.dp))
                         Icon(Icons.Filled.ChevronRight, null, tint = Theme.muted, modifier = Modifier.size(20.dp))
                     }

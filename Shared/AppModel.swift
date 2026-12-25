@@ -1,4 +1,5 @@
 import Foundation
+import CryptoKit
 #if !os(tvOS)
 import UserNotifications
 #endif
@@ -153,6 +154,7 @@ final class AppModel {
     /// Called every few seconds while the app is up.
     func checkAlerts() {
         let now = Date()
+        if let shown = startAlert, now.timeIntervalSince(shown.start) >= 30 * 60 { startAlert = nil }
         let due = alerts.filter { $0.start <= now }
         guard !due.isEmpty else { return }
         // Over half an hour late (the app was closed): not "starting" any more.
@@ -1791,10 +1793,18 @@ final class AppModel {
     private static let lastLiveAccount = "lastLiveAccount", lastLiveChannel = "lastLiveChannel"
     private static let lastLiveAt = "lastLiveAt", openingLast = "openingLast"
 
-    private var accountKey: String? { credentials.map { $0.server + "|" + $0.username } }
+    /// A fingerprint, not the address itself: an M3U address holds the login.
+    private var accountKey: String? {
+        credentials.map { SHA256.hash(data: Data(($0.server + "|" + $0.username).utf8)).map { String(format: "%02x", $0) }.joined() }
+    }
 
     private func saveLastChannel(_ id: Int) {
         let d = UserDefaults.standard
+        // Only Apple TV opens on the last channel; elsewhere nothing is kept (and what 3.170 kept is removed).
+        #if !os(tvOS)
+        d.removeObject(forKey: Self.lastLiveAccount)
+        return
+        #endif
         d.set(accountKey, forKey: Self.lastLiveAccount)
         d.set(id, forKey: Self.lastLiveChannel)
         d.set(Date().timeIntervalSince1970, forKey: Self.lastLiveAt)

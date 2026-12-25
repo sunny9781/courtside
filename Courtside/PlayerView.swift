@@ -318,7 +318,7 @@ struct PlayerView: View {
                                 Text(tr(model.playerTitle(recent)))
                                     .font(.system(size: 13, weight: .semibold))
                                     .foregroundStyle(Theme.text)
-                                Text(tr(recent.channel.name))
+                                Text(recent.channel.name)
                                     .font(.system(size: 11))
                                     .foregroundStyle(Theme.muted)
                             }
