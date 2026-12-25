@@ -307,8 +307,8 @@ private fun PlaybackSettings(model: AppModel) {
         }
     }
     if (Premium.locked(Premium.Feature.PAUSE)) Group("Pause and rewind live TV") { PremiumLine("Pause live TV", Premium.Feature.PAUSE) }
-    else Group("Pause and rewind live TV", footer = TimeShiftWords.explain(TimeShift.choice) + (if (TimeShift.choice == TimeShift.OFF) "" else " " + TimeShift.roomLabel()) +
-        " Changes start with the next channel you open.") {
+    else Group("Pause and rewind live TV", footer = Tr.tr(TimeShiftWords.explain(TimeShift.choice)) + (if (TimeShift.choice == TimeShift.OFF) "" else " " + Tr.tr(TimeShift.roomLabel())) +
+        " " + Tr.tr("Changes start with the next channel you open.")) {
         Choice("Pause live TV", listOf(TimeShift.OFF to "Off", TimeShift.PAUSE to "Pause", TimeShift.REWIND to "Rewind too"), TimeShift.choice) { TimeShift.choose(it) }
     }
     Group("Language", footer = "Channel and show names stay as your provider sends them.") {

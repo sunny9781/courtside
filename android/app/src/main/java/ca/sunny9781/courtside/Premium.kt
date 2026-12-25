@@ -54,7 +54,7 @@ object Premium {
         RECENT("Recently watched", "Jump back to the channels you just watched.");
 
         /** [why] without its "Free: …" part, for someone who has Premium. */
-        val about: String get() = why.substringBefore(" Free:")
+        val about: String get() = Tr.tr(why).substringBefore(" Free:").substringBefore(" Gratuit :").substringBefore(" Gratis:")
     }
 
     /** A plan as the panel shows it. `price` and `trial` come from Play; null price = Play hasn't answered (yet). */

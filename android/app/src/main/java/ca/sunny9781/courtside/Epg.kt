@@ -687,6 +687,9 @@ internal fun HoldMenu(p: HoldPrompt, dismiss: () -> Unit) {
     LaunchedEffect(Unit) { delay(50); runCatching { first.requestFocus() } }
 }
 
+/** Rows the app names itself (the rest are the provider's, shown as sent). */
+private val APP_ROW_NAMES = setOf("Favourite channels", "All", "Foreign", "Other", "Local and likely")
+
 private data class Entry(val id: String, val name: String, val categories: List<ChannelCategory>)
 
 
@@ -718,7 +721,7 @@ internal fun CategoryRow(
             // 3.141: a favourite's heart comes first, like the Favourite channels row.
             if (favorite) Icon(Icons.Filled.Favorite, null, tint = if (focused) Theme.bg else Theme.accent, modifier = Modifier.size(12.dp))
             if (icon != null) Icon(icon, null, tint = color.copy(alpha = 0.75f), modifier = Modifier.size(14.dp))
-            Label(name, size = 14.sp, weight = if (bold) FontWeight.Bold else FontWeight.SemiBold, color = color, modifier = Modifier.weight(1f), translate = name == "Favourite channels")
+            Label(name, size = 14.sp, weight = if (bold) FontWeight.Bold else FontWeight.SemiBold, color = color, modifier = Modifier.weight(1f), translate = name in APP_ROW_NAMES)
             if (value != null) Label(value, size = 11.sp, color = color.copy(alpha = 0.8f))
             else if (switchOn != null) TvSwitch(switchOn, focused)   // 3.141: on/off rows are switches, like Settings
             if (trailing != null) Icon(trailing, null, tint = color.copy(alpha = 0.8f), modifier = Modifier.size(13.dp))

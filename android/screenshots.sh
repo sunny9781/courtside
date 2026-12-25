@@ -104,6 +104,8 @@ done
 more en-again home 15 --es lang en
 if [ "$DEVICE" = tv ]; then
   more catchup-0-epg epg-sports 15
+  # Into the categories, then across to the channels, and hold.
+  adb shell input keyevent DPAD_CENTER; sleep 2; adb shell input keyevent DPAD_RIGHT; sleep 2
   adb shell input keyevent --longpress DPAD_CENTER; sleep 3
   adb exec-out screencap -p > "$OUT/check/catchup-1-menu.png"
   adb shell input keyevent DPAD_CENTER; sleep 4
