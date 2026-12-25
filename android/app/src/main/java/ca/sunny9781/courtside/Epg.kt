@@ -1004,7 +1004,7 @@ internal fun GuideHeader(title: String, start: Long, now: Long, scrubbed: Boolea
     Row(Modifier.fillMaxWidth().height(if (large) Guide.gridHeight else 18.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         // 3.109: room for the game rows' quality bar, which sits outside the channel, just left of it.
         if (leading > 0.dp) Spacer(Modifier.width(leading))
-        Row(Modifier.width(channelWidth), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.width(channelWidth).fillMaxHeight(), verticalAlignment = Alignment.CenterVertically) {
             Label(title, size = textSize, weight = FontWeight.Bold, color = Theme.muted, maxLines = 1, modifier = Modifier.weight(1f))
             // Scrubbed later (2.91): Back or Left back to the start brings it to now.
             if (scrubbed) Label("◀ Now", size = textSize, weight = FontWeight.Bold, color = Theme.accent)
@@ -1220,11 +1220,12 @@ internal fun GuideRow(model: AppModel, channel: Channel, playing: Boolean, start
                         if (isNow)
                             Box(Modifier.offset(x = (elapsed - 1f).coerceAtLeast(0f).dp).width(2.dp).fillMaxHeight().background(Theme.accent))
                         Column(Modifier.fillMaxHeight().padding(horizontal = 6.dp), verticalArrangement = Arrangement.Center) {
-                            Label(if (ringed) "${clockTime(p.start)} – ${clockTime(p.end)}   ${if (p.start <= now && p.end > now) Guide.left(p.end - now) else if (ended) "ended" else Guide.until(p.start - now)}"
+                            // 3.174: a grid row gives both lines to the title; its times show on the row you're on.
+                            if (!grid || ringed) Label(if (ringed) "${clockTime(p.start)} – ${clockTime(p.end)}   ${if (p.start <= now && p.end > now) Guide.left(p.end - now) else if (ended) "ended" else Guide.until(p.start - now)}"
                                   else if (other) "${clockTime(p.start)} · not this game" else clockTime(p.start),
                                 size = if (grid) 9.sp else 8.sp, color = sub, maxLines = 1)
                             Label(p.title, size = if (grid) 12.sp else 10.sp, weight = if (lit || isNow) FontWeight.Bold else FontWeight.Medium,
-                                color = titleColor, maxLines = if (grid) 1 else 2, translate = false)
+                                color = titleColor, maxLines = if (grid && ringed) 1 else 2, translate = false)
                         }
                     }
                 }

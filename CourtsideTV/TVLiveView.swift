@@ -1221,19 +1221,22 @@ struct TVGuideRow: View, Equatable {
             }
             // Times on top, then the title over up to two lines (three on the row you're on).
             VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 12) {
-                    Text(tr(ringed ? "\(TVGuide.time(p.start)) – \(TVGuide.time(p.end))" : other ? "\(TVGuide.time(p.start)) · not this game" : TVGuide.time(p.start)))
-                    if ringed {
-                        Text(tr(onNow ? TVGuide.left(p.end.timeIntervalSince(now)) : p.end <= now ? "ended" : TVGuide.until(p.start.timeIntervalSince(now))))
+                // 3.174: a grid row gives both lines to the title; its times show on the row you're on.
+                if !compact || ringed {
+                    HStack(spacing: 12) {
+                        Text(tr(ringed ? "\(TVGuide.time(p.start)) – \(TVGuide.time(p.end))" : other ? "\(TVGuide.time(p.start)) · not this game" : TVGuide.time(p.start)))
+                        if ringed {
+                            Text(tr(onNow ? TVGuide.left(p.end.timeIntervalSince(now)) : p.end <= now ? "ended" : TVGuide.until(p.start.timeIntervalSince(now))))
+                        }
                     }
+                    .font(.system(size: 23))
+                    .foregroundStyle(sub)
+                    .lineLimit(1)
                 }
-                .font(.system(size: 23))
-                .foregroundStyle(sub)
-                .lineLimit(1)
                 Text(p.title)
                     .font(.system(size: 23, weight: focused || isNow ? .bold : .medium))
                     .foregroundStyle(lit ? Theme.bg : timing.title)
-                    .lineLimit(compact ? 1 : 2)
+                    .lineLimit(compact && ringed ? 1 : 2)
                     .minimumScaleFactor(0.85)
             }
             .padding(.horizontal, 12)

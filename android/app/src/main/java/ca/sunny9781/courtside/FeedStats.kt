@@ -35,7 +35,7 @@ object FeedColumns {
     val tv = Spec(42.dp, 36.dp, 40.dp, 40.dp, 60.dp, 4.dp, 11f, 9f)
     val phone = Spec(34.dp, 28.dp, 22.dp, 28.dp, 32.dp, 3.dp, 10f, 8.5f)
     /** 3.174: the TV game screen's bigger type (tablets keep [tv]). */
-    val tvGrid = Spec(46.dp, 42.dp, 44.dp, 46.dp, 66.dp, 4.dp, 13f, 11.5f)
+    val tvGrid = Spec(50.dp, 42.dp, 44.dp, 46.dp, 66.dp, 4.dp, 13f, 11.5f)
 
     fun spec(compact: Boolean) = if (compact) phone else tv
 
