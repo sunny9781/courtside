@@ -35,8 +35,18 @@ final class AppUpdater: ObservableObject {
         guard (try? files.moveItem(at: old, to: new)) != nil else { return }
         let helper = Process()
         helper.executableURL = URL(fileURLWithPath: "/bin/sh")
-        helper.arguments = ["-c", "while kill -0 \"$1\" 2>/dev/null; do sleep 0.2; done; /usr/bin/open \"$2\"",
-                            "sh", String(ProcessInfo.processInfo.processIdentifier), new.path]
+        // macOS can still think the old copy is running for a moment after it's gone, and then only brings that one
+        // forward. So: a short pause, `open -n` (always starts a new copy), and another try if nothing came up.
+        let script = """
+        while kill -0 "$1" 2>/dev/null; do sleep 0.2; done
+        for try in 1 2 3; do
+          sleep 1
+          /usr/bin/open -n "$2"
+          sleep 3
+          /usr/bin/pgrep -f "TipoffTV.app/Contents/MacOS/Courtside" >/dev/null && break
+        done
+        """
+        helper.arguments = ["-c", script, "sh", String(ProcessInfo.processInfo.processIdentifier), new.path]
         do {
             try helper.run()
         } catch {

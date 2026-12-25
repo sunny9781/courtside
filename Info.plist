@@ -2,8 +2,6 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>CFBundleName</key>
-	<string>TipoffTV</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>TipoffTV shows a sign-in page on your home network so you can type your Xtream details on your phone.</string>
 	<key>NSAppTransportSecurity</key>
