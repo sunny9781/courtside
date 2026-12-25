@@ -1,5 +1,6 @@
 import AppKit
 import Foundation
+import os
 
 /// Keeps the Mac app up to date from the courtside repo's releases.
 ///
@@ -33,23 +34,18 @@ final class AppUpdater: ObservableObject {
         }
         // Fails without permission to change that folder; the app then just carries on under the old name.
         guard (try? files.moveItem(at: old, to: new)) != nil else { return }
-        let helper = Process()
-        helper.executableURL = URL(fileURLWithPath: "/bin/sh")
-        // macOS can still think the old copy is running for a moment after it's gone, and then only brings that one
-        // forward. So: a short pause, `open -n` (always starts a new copy), and another try if nothing came up.
-        let script = """
-        while kill -0 "$1" 2>/dev/null; do sleep 0.2; done
-        for try in 1 2 3; do
-          sleep 1
-          /usr/bin/open -n "$2"
-          sleep 3
-          /usr/bin/pgrep -f "TipoffTV.app/Contents/MacOS/Courtside" >/dev/null && break
-        done
-        """
-        helper.arguments = ["-c", script, "sh", String(ProcessInfo.processInfo.processIdentifier), new.path]
-        do {
-            try helper.run()
-        } catch {
+        // macOS starts the renamed copy itself, and this one quits once it has. (A helper script that reopened the app
+        // after it quit failed about one time in three: macOS could end the script along with the app.)
+        let setup = NSWorkspace.OpenConfiguration()
+        setup.createsNewApplicationInstance = true
+        let answered = DispatchSemaphore(value: 0)
+        let failed = OSAllocatedUnfairLock(initialState: false)
+        NSWorkspace.shared.openApplication(at: new, configuration: setup) { app, _ in
+            failed.withLock { $0 = app == nil }
+            answered.signal()
+        }
+        _ = answered.wait(timeout: .now() + 15)
+        if failed.withLock({ $0 }) {
             try? files.moveItem(at: new, to: old)
             return
         }
