@@ -1839,6 +1839,45 @@ final class AppModel {
         d.set(false, forKey: Self.openingLast)
     }
 
+    // MARK: Start over and catch-up (3.172)
+
+    var catchup: CatchupState?
+
+    func canCatchUp(_ channel: Channel) -> Bool {
+        guard (channel.archiveDays ?? 0) > 0, let creds = credentials else { return false }
+        return !creds.isM3U && !creds.isStalker
+    }
+
+    func openCatchup(_ channel: Channel) {
+        if lock.asks(lock.locked(channel), then: { [weak self] in self?.openCatchup(channel) }) { return }
+        guard let creds = credentials else { return }
+        catchup = CatchupState(channel: channel)
+        Task { @MainActor in
+            var state = CatchupState(channel: channel)
+            do {
+                let found = try await XtreamClient(creds: creds).archive(of: channel)
+                state.shows = found.shows
+                state.zone = found.zone
+            } catch {
+                state.error = "Couldn't get the list from the provider. Try again."
+            }
+            if catchup?.id == channel.id { catchup = state }
+        }
+    }
+
+    func closeCatchup() { catchup = nil }
+
+    func playCatchup(_ show: Programme) {
+        guard let state = catchup, let creds = credentials,
+              let url = XtreamClient(creds: creds).timeshiftURL(for: state.channel, show: show, zone: state.zone) else { return }
+        catchup = nil
+        // A moment for the list to close first, so the player isn't opened under it.
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(350))
+            VodStore.shared.playCatchup(state.channel, show: show, url: url)
+        }
+    }
+
     /// The lineup is what up/down flips through while watching.
     func play(_ channel: Channel, gameTitle: String? = nil, lineup: [Channel] = []) {
         if lock.asks(lock.locked(channel), then: { [weak self] in self?.play(channel, gameTitle: gameTitle, lineup: lineup) }) { return }

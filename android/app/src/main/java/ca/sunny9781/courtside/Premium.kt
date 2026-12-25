@@ -50,7 +50,7 @@ object Premium {
         TRANSPARENT("Transparent player", "Keep the game playing full size behind the menus while you browse. Free: the corner mini player."),
         PIN("Parental PIN", "Lock any channel or category with a four-digit PIN."),
         SD("Hide SD streams", "Leaves the low-quality copies of a channel off game screens."),
-        PAUSE("Pause and rewind live TV", "Pause a live channel and carry on from there, or go back up to 5 minutes."),
+        PAUSE("Pause, rewind and catch-up", "Pause a live channel and carry on from there, or go back up to 5 minutes. Where your provider saves a channel, start a show over or watch an earlier one."),
         RECENT("Recently watched", "Jump back to the channels you just watched.");
 
         /** [why] without its "Free: …" part, for someone who has Premium. */

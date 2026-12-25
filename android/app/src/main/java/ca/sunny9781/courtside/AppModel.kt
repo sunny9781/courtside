@@ -1836,6 +1836,40 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         startStream(item)
     }
 
+    /** 3.172: the start over / catch-up list that's open. */
+    var catchup by mutableStateOf<CatchupState?>(null)
+        private set
+    private var catchupLoad: Job? = null
+
+    fun canCatchUp(channel: Channel): Boolean = channel.archiveDays > 0 && credentials?.let { !it.isM3U && !it.isStalker } == true
+
+    fun openCatchup(channel: Channel) {
+        if (Premium.gate(Premium.Feature.PAUSE)) return
+        if (lock.asks(lock.locked(channel)) { openCatchup(channel) }) return
+        val creds = credentials ?: return
+        catchup = CatchupState(channel)
+        catchupLoad?.cancel()
+        catchupLoad = viewModelScope.launch {
+            val result = runCatching { XtreamClient(creds).archive(channel) }
+            if (catchup?.channel?.id != channel.id) return@launch
+            catchup = result.fold({ CatchupState(channel, it) },
+                { CatchupState(channel, error = "Couldn't get the list from the provider. Try again.") })
+        }
+    }
+
+    fun closeCatchup() {
+        catchupLoad?.cancel()
+        catchup = null
+    }
+
+    fun playCatchup(show: Programme) {
+        val state = catchup ?: return
+        val archive = state.archive ?: return
+        val creds = credentials ?: return
+        closeCatchup()
+        vod.playCatchup(state.channel, show, XtreamClient(creds).timeshiftUrl(state.channel, show, archive.zone))
+    }
+
     /** Leaving full screen: carries on in the corner player or transparent full-screen browse mode (3.74). */
     fun closePlayer(transparent: Boolean? = null) {
         val closing = nowPlaying ?: return

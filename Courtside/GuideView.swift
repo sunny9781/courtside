@@ -987,6 +987,7 @@ struct ChannelCell: View {
         .contextMenu {
             // Watch this channel beside the stream that's playing (2.44, like the TVs' 2.39).
             MacWatchAlongsideButton(channel: channel)
+            CatchupButton(channel: channel)
             if let onFavorite {
                 Button(favorite ? "Remove from Favourites" : "Add to Favourites", action: onFavorite)
             }

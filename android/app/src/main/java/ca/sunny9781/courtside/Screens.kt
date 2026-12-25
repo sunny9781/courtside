@@ -1900,10 +1900,14 @@ fun GameScreen(model: AppModel, gameId: String) {
     var prompt by remember { mutableStateOf<HoldPrompt?>(null) }
     prompt?.let { p -> HoldMenu(p) { prompt = null } }
     val alongside = model.canWatchAlongside
-    fun hold(m: StreamMatch): (() -> Unit)? =
-        if (!alongside || m.channel.id == model.pinned?.channel?.id) null
-        else ({ prompt = HoldPrompt(m.channel.name, listOf(
-            HoldOption("Watch alongside", if (Premium.locked(Premium.Feature.MULTIVIEW)) Icons.Filled.Lock else Icons.Filled.ViewColumn) { model.watchAlongside(gameId, m) })) })
+    fun hold(m: StreamMatch): (() -> Unit)? {
+        val beside = alongside && m.channel.id != model.pinned?.channel?.id
+        val replay = model.canCatchUp(m.channel)   // 3.172: start over / catch-up
+        if (!beside && !replay) return null
+        return { prompt = HoldPrompt(m.channel.name, listOfNotNull(
+            if (beside) HoldOption("Watch alongside", if (Premium.locked(Premium.Feature.MULTIVIEW)) Icons.Filled.Lock else Icons.Filled.ViewColumn) { model.watchAlongside(gameId, m) } else null,
+            if (replay) HoldOption("Start over / Catch-up", if (Premium.locked(Premium.Feature.PAUSE)) Icons.Filled.Lock else Icons.Filled.History) { model.openCatchup(m.channel) } else null)) }
+    }
 
     Row(Modifier.fillMaxSize().padding(end = Theme.margin).enterAt { rows["s:$previewId"] },
         horizontalArrangement = Arrangement.spacedBy(16.dp)) {

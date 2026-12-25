@@ -253,6 +253,7 @@ class MainActivity : ComponentActivity() {
             // 3.110: the Premium panel (never opens while Premium.LOCKS_ON is false).
             PremiumPanel()
             PinQuestion(model)
+            CatchupDialog(model)
             // In full screen, switch the TV to a refresh rate that matches the stream (Settings › Player).
             val full = model.nowPlaying != null
             // While a stream is opening or playing (full screen or the player in the corner), keep the TV awake: without

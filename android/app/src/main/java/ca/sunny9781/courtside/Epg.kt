@@ -225,7 +225,10 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
         // 2.39: Watch alongside, while another stream plays.
         val alongside = if (model.canWatchAlongside && ch.id != model.pinned?.channel?.id)
             listOf(HoldOption("Watch alongside", if (Premium.locked(Premium.Feature.MULTIVIEW)) Icons.Filled.Lock else Icons.Filled.ViewColumn) { model.watchChannelAlongside(ch) }) else emptyList()
-        prompt = HoldPrompt(ch.name, alongside + listOfNotNull(
+        // 3.172: channels the provider keeps an archive of.
+        val replay = if (model.canCatchUp(ch))
+            listOf(HoldOption("Start over / Catch-up", if (Premium.locked(Premium.Feature.PAUSE)) Icons.Filled.Lock else Icons.Filled.History) { model.openCatchup(ch) }) else emptyList()
+        prompt = HoldPrompt(ch.name, alongside + replay + listOfNotNull(
             HoldOption(if (fav) "Remove from Favourites" else "Add to Favourites",
                 if (fav) Icons.Filled.HeartBroken else Icons.Filled.Favorite) { keepPlace(ch); model.toggleFavoriteChannel(ch.id) },
             lockOption(model, model.lock.locked(ch)) { model.setLocked(ch, it) },

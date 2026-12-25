@@ -507,6 +507,7 @@ struct TVLiveView: View {
         .focused($focusedChannel, equals: channel.id)
         .contextMenu {
             WatchAlongsideButton(channel: channel)
+            CatchupButton(channel: channel)
             favoriteButton(channel: channel.id)
             LockButton(locked: model.lock.locked(channel)) { model.setLocked(channel, $0) }
             hideButton(channel: channel)
@@ -725,6 +726,7 @@ struct TVGuideChannels: View, Equatable {
         .id(channel.id)
         .contextMenu {
             WatchAlongsideButton(channel: channel)
+            CatchupButton(channel: channel)
             let on = model.isFavorite(channel: channel.id)
             Button(on ? "Remove from Favourites" : "Add to Favourites", systemImage: on ? "heart.slash" : "heart") {
                 hold(channel.id)

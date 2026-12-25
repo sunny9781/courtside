@@ -201,13 +201,13 @@ struct IOSGameView: View {
                         if horizontalSizeClass != .regular {
                             IOSFeedCard(match: match, playing: match.channel.id == previewID, now: now, gameKey: key)
                                 .onTapGesture { tap(match) }
-                                .contextMenu { IOSWatchAlongsideButton(channel: match.channel, game: game) }
+                                .contextMenu { CatchupButton(channel: match.channel); IOSWatchAlongsideButton(channel: match.channel, game: game) }
                         } else {
                         IOSGameGuideRow(match: match, quality: model.measuredQuality[match.channel.id] ?? match.quality,
                                         playing: match.channel.id == previewID, start: start, now: now, area: area, gameKey: key,
                                         columns: endSpec, nameQuality: match.quality)
                             .onTapGesture { tap(match) }
-                            .contextMenu { IOSWatchAlongsideButton(channel: match.channel, game: game) }
+                            .contextMenu { CatchupButton(channel: match.channel); IOSWatchAlongsideButton(channel: match.channel, game: game) }
                         }
                     }
                 }

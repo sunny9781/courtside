@@ -133,7 +133,7 @@ class XtreamClient(private val creds: Credentials) {
                     while (r.hasNext()) {
                         if (r.peek() != android.util.JsonToken.BEGIN_OBJECT) { r.skipValue(); continue }
                         var id: Int? = null; var num: Int? = null; var name = ""; var catId = ""
-                        var icon: String? = null; var epg = ""
+                        var icon: String? = null; var epg = ""; var saved = false; var days = 0
                         r.beginObject()
                         while (r.hasNext()) {
                             when (r.nextName()) {
@@ -143,11 +143,14 @@ class XtreamClient(private val creds: Credentials) {
                                 "category_id" -> catId = r.flex()?.let { v -> v.toFlexInt()?.toString() ?: v } ?: ""
                                 "stream_icon" -> icon = r.flex()?.takeIf { it.lowercase().startsWith("http") }
                                 "epg_channel_id" -> epg = r.flex()?.trim()?.lowercase() ?: ""
+                                "tv_archive" -> saved = r.flex()?.toFlexInt() == 1
+                                "tv_archive_duration" -> days = r.flex()?.toFlexInt() ?: 0
                                 else -> r.skipValue()
                             }
                         }
                         r.endObject()
-                        if (id != null && name.isNotEmpty()) out.add(Channel(id, num, name, catId, names[catId] ?: "", epg, icon))
+                        if (id != null && name.isNotEmpty()) out.add(Channel(id, num, name, catId, names[catId] ?: "", epg, icon,
+                            archiveDays = if (saved) days.coerceIn(0, 30) else 0))
                     }
                     r.endArray()
                 }
@@ -267,6 +270,39 @@ class XtreamClient(private val creds: Credentials) {
             conn.disconnect()
         }
     }
+
+    /** 3.172: the saved programmes of a channel with an archive: the one on now, then earlier ones, newest first. */
+    suspend fun archive(channel: Channel): Archive {
+        val now = System.currentTimeMillis()
+        if (Demo.on(creds)) return Archive(Demo.archive(now), "")
+        // The provider's time zone (timeshift addresses use its clock).
+        val server = runCatching { JSONObject(get(apiUrl(null), timeoutMs = 15_000)).optJSONObject("server_info") }.getOrNull()
+        val zone = server?.optString("timezone").orEmpty()
+        val text = get(apiUrl("get_simple_data_table") + "&stream_id=${channel.id}", timeoutMs = 30_000)
+        val listings = runCatching { JSONObject(text).optJSONArray("epg_listings") }.getOrNull() ?: return Archive(emptyList(), zone)
+        val from = now - channel.archiveDays * 86_400_000L
+        val out = ArrayList<Programme>()
+        for (i in 0 until listings.length()) {
+            val o = listings.optJSONObject(i) ?: continue
+            val start = (o.flexString("start_timestamp")?.toLongOrNull() ?: continue) * 1000
+            val stop = (o.flexString("stop_timestamp")?.toLongOrNull() ?: continue) * 1000
+            if (stop <= start || start > now || start < from) continue
+            // The show on now is often marked "not saved" until it ends; starting it over still works.
+            if (stop <= now && o.flexString("has_archive") == "0") continue
+            val raw = o.optString("title", "")
+            val title = runCatching {
+                String(android.util.Base64.decode(raw, android.util.Base64.DEFAULT), Charsets.UTF_8)
+            }.getOrNull()?.takeIf { it.isNotBlank() && it.none { c -> c == '\uFFFD' } } ?: raw
+            out.add(Programme(title.trim(), start, stop))
+        }
+        return Archive(out.sortedByDescending { it.start }.distinctBy { it.start }.take(400), zone)
+    }
+
+    /** 3.172: a saved programme (five minutes extra, as shows run over). Contains the login: never log it. */
+    fun timeshiftUrl(channel: Channel, show: Programme, zone: String): String =
+        if (Demo.on(creds)) Demo.streamUrl(channel)
+        else "$base/timeshift/${enc(creds.username)}/${enc(creds.password)}/" +
+            "${timeshiftPath(show.start, (show.end - show.start) / 60_000 + 5, zone)}/${channel.id}.ts"
 
     /** 3.1: a movie's address (`ext` is the file's own type, mp4 or mkv usually). Contains the login: never log it. */
     fun movieUrl(id: Int, ext: String?): String =

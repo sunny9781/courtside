@@ -258,6 +258,7 @@ struct IOSEPGView: View {
             .buttonStyle(.plain)
             .contextMenu {
                 IOSWatchAlongsideButton(channel: channel)
+                CatchupButton(channel: channel)
                 LockButton(locked: model.lock.locked(channel)) { model.setLocked(channel, $0) }
             }
             heart(model.isFavorite(channel: channel.id)) { model.toggleFavorite(channel: channel.id) }

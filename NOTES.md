@@ -3,6 +3,12 @@
 Look things up here by searching for the feature you touch (it is long; don't read it all). Keep sections current.
 Workflow since 2026-12-19: checks run on every branch push; merge with `scripts/merge-main.sh` (see docs/DECISIONS.md).
 
+## 3.172 Start over and catch-up (Sunny, all apps)
+- Channels with Xtream `tv_archive` = 1 (`Channel.archiveDays`); hold a channel. List from `get_simple_data_table`, played
+  as `/timeshift/user/pass/minutes/yyyy-MM-dd:HH-mm/id.ts` in the film player, written in the server's `server_info.timezone`.
+- Keeps no place and stays out of Continue watching. Android: under Premium `PAUSE` ("Pause, rewind and catch-up").
+- `Catchup.kt`, `Shared/Catchup.swift`. Never tried against a real provider's archive yet.
+
 ## 3.171 Game-start alerts and the score card on the game screen (Sunny, all apps)
 - Alerts are free. Hold a not-started score card (click-and-hold / right-click / long press) or use the game screen.
 - Android: `GameAlerts.kt` (phones also get a system notification via AlarmManager; Android TV only alerts while open).

@@ -75,7 +75,10 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
-        Release(version: "3.171", date: "2026-12-25", time: "02:15", title: "Game-start alerts", changes: [
+        Release(version: "3.172", date: "2026-12-25", time: "01:05", title: "Start over and catch-up", changes: [
+        Change(text: "Where your provider saves a channel, press and hold it (on Live TV or a game screen) to start the show over or watch an earlier one. Not for M3U playlist or portal logins.", apps: everywhere),
+    ]),
+    Release(version: "3.171", date: "2026-12-25", time: "00:55", title: "Game-start alerts", changes: [
         Change(text: "Ask for an alert when a game starts: press and hold its score card, or use the game screen. On Apple TV and Android TV the alert shows while TipoffTV is open.", apps: everywhere),
         Change(text: "The game screen shows the score where the corner player sits, when nothing is playing there.", apps: everywhere),
     ]),

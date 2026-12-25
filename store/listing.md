@@ -25,6 +25,7 @@ FREE TO USE
 WITH PREMIUM
 • Tap a game to see every channel in your lineup that's showing it, so you pick a stream instead of hunting for one
 • Pause live TV, or go back up to 5 minutes
+• Start over and catch-up on channels your provider saves
 • Multiview: up to four streams at once, when your provider allows it
 • Clutch Alert: a banner when another game is close near the end, in the leagues you pick
 • Channels, movies and series sorted into country and language folders

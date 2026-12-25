@@ -256,7 +256,7 @@ struct GameStreamLine: View {
         }
         .simultaneousGesture(TapGesture(count: 2).onEnded { onWatch() })
         // Right-click › Watch alongside (2.44, like the TVs): this stream beside the one playing.
-        .contextMenu { MacWatchAlongsideButton(channel: channel, game: game) }
+        .contextMenu { CatchupButton(channel: channel); MacWatchAlongsideButton(channel: channel, game: game) }
         .help("\(channel.name)\(channel.categoryName.isEmpty ? "" : " · \(channel.categoryName)") — click to watch full screen")
         // 3.109: the quality (green / amber / red) is a thin bar outside the row, in the gutter just left of it.
         .overlay(alignment: .leading) {

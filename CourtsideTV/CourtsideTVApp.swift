@@ -14,6 +14,7 @@ struct CourtsideTVApp: App {
         WindowGroup {
             TVRootView()
                 .pinQuestion()
+                .catchupSheet()
                 .environment(model)
                 .environmentObject(nav)
                 .preferredColorScheme(.dark)

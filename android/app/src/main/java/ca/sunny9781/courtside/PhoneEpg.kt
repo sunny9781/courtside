@@ -214,11 +214,14 @@ fun PhoneChannelRow(model: AppModel, channel: Channel, playing: Boolean, heart: 
             // Hold (3.40): Watch alongside, while another stream plays (multiview with this channel).
             var menu by remember { mutableStateOf(false) }
             val alongside = model.canWatchAlongside && !playing
+            val replay = model.canCatchUp(channel)   // 3.172
             androidx.compose.material3.DropdownMenu(menu, { menu = false }) {
-                androidx.compose.material3.DropdownMenuItem(text = { androidx.compose.material3.Text("Watch alongside") },
+                if (alongside) androidx.compose.material3.DropdownMenuItem(text = { androidx.compose.material3.Text("Watch alongside") },
                     onClick = { menu = false; model.watchChannelAlongside(channel) })
+                if (replay) androidx.compose.material3.DropdownMenuItem(text = { androidx.compose.material3.Text("Start over / Catch-up") },
+                    onClick = { menu = false; model.openCatchup(channel) })
             }
-            Row(Modifier.weight(1f).combinedClickable(onClick = onClick, onLongClick = if (alongside) ({ menu = true }) else null)
+            Row(Modifier.weight(1f).combinedClickable(onClick = onClick, onLongClick = if (alongside || replay) ({ menu = true }) else null)
                 .padding(start = 10.dp, end = if (heart) 0.dp else 10.dp, top = 10.dp, bottom = 10.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Box(Modifier.width(4.dp).height(44.dp).clip(RoundedCornerShape(2.dp))

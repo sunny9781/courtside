@@ -269,6 +269,7 @@ struct TVGameView: View {
                                 .focused($focusedStream, equals: match.channel.id)
                                 // Hold select (2.30): this stream beside the one playing.
                                 .contextMenu {
+                                    CatchupButton(channel: match.channel)
                                     if multiviewOn && model.pinned != nil && match.channel.id != model.pinned?.channel.id {
                                         Button("Watch alongside", systemImage: "rectangle.split.2x1") {
                                             TVMultiview.shared.watchAlongside(match.channel, game: game, model: model)

@@ -40,7 +40,7 @@ struct XtreamClient {
         return s
     }
 
-    private func url(_ path: String, action: String? = nil) throws -> URL {
+    private func url(_ path: String, action: String? = nil, extra: [URLQueryItem] = []) throws -> URL {
         guard var comps = URLComponents(string: base + path) else { throw XtreamError.badServer }
         var items = [
             URLQueryItem(name: "username", value: creds.username),
@@ -49,7 +49,7 @@ struct XtreamClient {
         if let action {
             items.append(URLQueryItem(name: "action", value: action))
         }
-        comps.queryItems = items
+        comps.queryItems = items + extra
         guard let url = comps.url else { throw XtreamError.badServer }
         return url
     }
@@ -57,8 +57,8 @@ struct XtreamClient {
     /// The sign-in address.
     func apiURL() -> URL? { try? url("/player_api.php") }
 
-    private func getJSON(action: String?) async throws -> Any {
-        var request = URLRequest(url: try url("/player_api.php", action: action))
+    private func getJSON(action: String?, extra: [URLQueryItem] = []) async throws -> Any {
+        var request = URLRequest(url: try url("/player_api.php", action: action, extra: extra))
         request.timeoutInterval = 45
         let (data, response) = try await URLSession.shared.data(for: request)
         guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {
@@ -136,7 +136,8 @@ struct XtreamClient {
                 icon = URL(string: raw)
             }
             return Channel(id: id, number: Flex.int(item["num"]), name: name, categoryID: categoryID,
-                           categoryName: names[categoryID] ?? "", epgID: epg, icon: icon)
+                           categoryName: names[categoryID] ?? "", epgID: epg, icon: icon,
+                           archiveDays: Flex.int(item["tv_archive"]) == 1 ? min(max(Flex.int(item["tv_archive_duration"]) ?? 0, 0), 30) : nil)
         }
         return (categories, channels)
     }
@@ -272,6 +273,42 @@ struct XtreamClient {
 
     /// A series episode's address. Contains the login: never log it.
     func episodeURL(id: Int, ext: String?) -> URL? { vodPath("series", id, ext) }
+
+    /// 3.172: the saved programmes of a channel with an archive (the one on now, then earlier ones, newest first) and
+    /// the provider's time zone, which its timeshift addresses are written in.
+    func archive(of channel: Channel) async throws -> (shows: [Programme], zone: String) {
+        let account = try? await getJSON(action: nil) as? [String: Any]
+        let zone = (account?["server_info"] as? [String: Any])?["timezone"] as? String ?? ""
+        let answer = try await getJSON(action: "get_simple_data_table",
+                                       extra: [URLQueryItem(name: "stream_id", value: String(channel.id))])
+        let listings = (answer as? [String: Any])?["epg_listings"] as? [[String: Any]] ?? []
+        let now = Date(), from = now.addingTimeInterval(-Double(channel.archiveDays ?? 0) * 86_400)
+        var seen = Set<Date>()
+        let shows: [Programme] = listings.compactMap { item in
+            guard let s = Flex.int(item["start_timestamp"]), let e = Flex.int(item["stop_timestamp"]), e > s else { return nil }
+            let start = Date(timeIntervalSince1970: Double(s)), end = Date(timeIntervalSince1970: Double(e))
+            // The show on now is often marked "not saved" until it ends; starting it over still works.
+            guard start <= now, start >= from, end > now || Flex.int(item["has_archive"]) != 0,
+                  seen.insert(start).inserted else { return nil }
+            let raw = item["title"] as? String ?? ""
+            let title = Data(base64Encoded: raw).flatMap { String(data: $0, encoding: .utf8) } ?? raw
+            return Programme(title: title.trimmingCharacters(in: .whitespacesAndNewlines), start: start, end: end)
+        }
+        return (Array(shows.sorted { $0.start > $1.start }.prefix(400)), zone)
+    }
+
+    /// 3.172: a saved programme (five minutes extra, as shows run over). Contains the login: never log it.
+    func timeshiftURL(for channel: Channel, show: Programme, zone: String) -> URL? {
+        let format = DateFormatter()
+        format.locale = Locale(identifier: "en_US_POSIX")
+        format.dateFormat = "yyyy-MM-dd:HH-mm"
+        if let z = TimeZone(identifier: zone) { format.timeZone = z }
+        let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-._~"))
+        guard let user = creds.username.addingPercentEncoding(withAllowedCharacters: allowed),
+              let pass = creds.password.addingPercentEncoding(withAllowedCharacters: allowed) else { return nil }
+        let minutes = Int(show.end.timeIntervalSince(show.start) / 60) + 5
+        return URL(string: "\(base)/timeshift/\(user)/\(pass)/\(minutes)/\(format.string(from: show.start))/\(channel.id).ts")
+    }
 
     func streamURL(for channel: Channel, hls: Bool) -> URL? {
         if creds.isStalker { return Stalker.streamURL(creds, channel: channel, hls: hls) }

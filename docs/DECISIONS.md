@@ -14,7 +14,7 @@ Details and code pointers are in `NOTES.md`.
 - **Movies and series (VOD) are in** (3.1 Android, 3.35 Apple). Reverses the original "no VOD" requirement.
 - **Logins supported:** Xtream Codes, M3U playlists (2.96), Stalker/MAC portals (3.21 Android, 3.44 Apple; a trial,
   to be removed if it doesn't work with real portals). Several saved accounts, one active at a time (2.92).
-- **No catch-up/replay** for now. "Watch replay" on finished games is a later phase of the VOD plan.
+- **Start over and catch-up** (3.172, Sunny 2026-12-25; reverses "no catch-up") wherever the provider keeps an archive (Xtream `tv_archive`): hold a channel. It plays in the film player and counts as part of "Pause, rewind and catch-up" (Premium, Claude's choice). Not for M3U or portal logins.
 - **No built-in VPN or proxy** (removed in 2.60). Reason: Google Play rejects VPN code in non-VPN apps; people use
   their VPN provider's app or a router VPN.
 - **Friendly to 1-2 connection plans.** Reason: most people have one provider connection. Streams must start and stop

@@ -643,7 +643,8 @@ fun PhoneGame(model: AppModel, gameId: String) {
             GuideRow(model, m.channel, m.channel.id == previewId, guideStart, now, timelineWidth,
                 Modifier.padding(horizontal = 16.dp, vertical = 2.dp), tags = model.measuredQuality[m.channel.id] ?: m.quality,
                 isGame = isGame, channelWidth = PHONE_FEED_CHANNEL, chipsWidth = endWidth,
-                columns = nerds, compactColumns = !tablet, onFocus = {}) { tap(m) }
+                columns = nerds, compactColumns = !tablet, onFocus = {},
+                onLongClick = if (model.canCatchUp(m.channel)) ({ model.openCatchup(m.channel) }) else null) { tap(m) }
         }
     }
 

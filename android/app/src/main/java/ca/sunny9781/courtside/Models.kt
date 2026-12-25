@@ -79,7 +79,9 @@ data class Channel(
      * 2.96: an M3U channel's own stream address (null for Xtream, where it's built from the login).
      * Contains the provider's login, so never log or share it.
      */
-    val url: String? = null
+    val url: String? = null,
+    /** 3.172: how many days back the provider keeps this channel (start over and catch-up); 0 = not at all. */
+    val archiveDays: Int = 0
 ) {
     /** For the EPG filter, which checks every channel on each key press. */
     val lowerName: String by lazy(LazyThreadSafetyMode.PUBLICATION) { name.lowercase() }
