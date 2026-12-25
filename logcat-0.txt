@@ -1,0 +1,427 @@
+--------- beginning of main
+12-25 21:13:28.815  9254  9254 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 21:13:28.816  9254  9254 D AndroidRuntime: CheckJNI is OFF
+12-25 21:13:28.816  9254  9254 E cutils-trace: Error opening trace file: Permission denied (13)
+12-25 21:13:28.838  9254  9254 W art     : Unexpected CPU variant for X86 using defaults: x86
+12-25 21:13:28.840  9254  9254 D ICU     : No timezone override file found: /data/misc/zoneinfo/current/icu/icu_tzdata.dat
+12-25 21:13:28.846  9254  9254 E memtrack: Couldn't load memtrack module (No such file or directory)
+12-25 21:13:28.846  9254  9254 E android.os.Debug: failed to load memtrack module: -2
+12-25 21:13:28.846  9254  9254 I Radio-JNI: register_android_hardware_Radio DONE
+12-25 21:13:28.850  9254  9254 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+--------- beginning of system
+12-25 21:13:28.852  1558  1678 I ActivityManager: START u0 {flg=0x10000000 cmp=ca.sunny9781.courtside/.MainActivity (has extras)} from uid 2000 on display 0
+12-25 21:13:28.855  2033  2033 D LeanbackLauncher: onPause
+12-25 21:13:28.860  9263  9263 I art     : Late-enabling -Xcheck:jni
+12-25 21:13:28.860  9263  9263 W art     : Unexpected CPU variant for X86 using defaults: x86
+12-25 21:13:28.868  1558  2719 I ActivityManager: Start proc 9263:ca.sunny9781.courtside/u0a44 for activity ca.sunny9781.courtside/.MainActivity
+12-25 21:13:28.936  9263  9263 D WM-WrkMgrInitializer: Initializing WorkManager with default configuration.
+12-25 21:13:28.941  1297  1366 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 8294400
+12-25 21:13:28.957  9263  9263 D WM-PackageManagerHelper: Skipping component enablement for androidx.work.impl.background.systemjob.SystemJobService
+12-25 21:13:28.957  9263  9263 D WM-Schedulers: Created SystemJobScheduler and enabled SystemJobService
+12-25 21:13:28.981  9263  9278 D WM-ForceStopRunnable: The default process name was not specified.
+12-25 21:13:28.982  9263  9278 D WM-ForceStopRunnable: Performing cleanup operations.
+12-25 21:13:28.994  9263  9278 D WM-SystemJobScheduler: Reconciling jobs
+12-25 21:13:29.023  9263  9278 D WM-ForceStopRunnable: Found unfinished work, scheduling it.
+12-25 21:13:29.036  9263  9278 D WM-SystemJobScheduler: Scheduling work ID b0005645-35a5-472e-b021-9fc13e7b82baJob ID 0
+12-25 21:13:29.048  2033  2076 D EGL_emulation: eglMakeCurrent: 0xb1d85000: ver 3 0 (tinfo 0xb1d837d0)
+12-25 21:13:29.055  9263  9280 D WM-PackageManagerHelper: Skipping component enablement for androidx.work.impl.background.systemalarm.RescheduleReceiver
+12-25 21:13:29.122  9263  9263 I ExoPlayerImpl: Init 16e0563 [AndroidXMedia3/1.5.1] [generic_x86, sdk_google_atv_x86, unknown, 25]
+12-25 21:13:29.133  9263  9263 I DefaultRenderersFactory: Loaded FfmpegAudioRenderer.
+12-25 21:13:29.168  9263  9263 D TVTEST  : shift locked
+12-25 21:13:29.170  9263  9263 D EventLogger: timeline [eventTime=0.00, mediaPos=0.00, window=0, periodCount=1, windowCount=1, reason=PLAYLIST_CHANGED
+12-25 21:13:29.170  9263  9263 D EventLogger:   period [?]
+12-25 21:13:29.170  9263  9263 D EventLogger:   window [?, seekable=false, dynamic=true]
+12-25 21:13:29.170  9263  9263 D EventLogger: ]
+12-25 21:13:29.170  9263  9263 D EventLogger: mediaItem [eventTime=0.00, mediaPos=0.00, window=0, reason=PLAYLIST_CHANGED]
+12-25 21:13:29.171  9263  9263 D EventLogger: state [eventTime=0.00, mediaPos=0.00, window=0, BUFFERING]
+12-25 21:13:29.172  9263  9263 D EventLogger: playWhenReady [eventTime=0.00, mediaPos=0.00, window=0, true, USER_REQUEST]
+12-25 21:13:29.177  9263  9287 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-25 21:13:29.205  1297  3084 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+12-25 21:13:29.207  9263  9263 D         : HostConnection::get() New Host Connection established 0xacb6b380, tid 9263
+12-25 21:13:29.345  9263  9285 I VideoCapabilities: Unsupported profile 4 for video/mp4v-es
+12-25 21:13:29.356  1312  1754 I MediaPlayerService: MediaPlayerService::getOMX
+12-25 21:13:29.356  9263  9293 I OMXClient: MuxOMX ctor
+12-25 21:13:29.356  1309  3046 I OMXMaster: makeComponentInstance(OMX.google.aac.decoder) in mediacodec process
+12-25 21:13:29.358  1309  6347 E OMXNodeInstance: setConfig(51d0035:google.aac.decoder, ConfigPriority(0x6f800002)) ERROR: Undefined(0x80001001)
+12-25 21:13:29.358  9263  9293 I ACodec  : codec does not support config priority (err -2147483648)
+12-25 21:13:29.358  1309  1309 E OMXNodeInstance: setConfig(51d0035:google.aac.decoder, ConfigOperatingRate(0x6f800003)) ERROR: Undefined(0x80001001)
+12-25 21:13:29.358  9263  9293 I ACodec  : codec does not support config operating rate (err -2147483648)
+12-25 21:13:29.373  1309  9294 I SoftAAC2: Reconfiguring decoder: 0->48000 Hz, 0->2 channels
+12-25 21:13:29.393  9263  9285 D AudioTrack: Client defaulted notificationFrames to 4000 for frameCount 12000
+12-25 21:13:29.456  9263  9268 I art     : Do partial code cache collection, code=9KB, data=30KB
+12-25 21:13:29.456  9263  9268 I art     : After code cache collection, code=9KB, data=30KB
+12-25 21:13:29.456  9263  9268 I art     : Increasing code cache capacity to 128KB
+12-25 21:13:29.477  9263  9263 I ViewConfigCompat: Could not find method getScaledScrollFactor() on ViewConfiguration
+12-25 21:13:29.480  9263  9263 D EventLogger: surfaceSize [eventTime=0.31, mediaPos=0.00, window=0, 0, 0]
+12-25 21:13:29.494  9263  9268 I art     : Do partial code cache collection, code=39KB, data=62KB
+12-25 21:13:29.494  9263  9268 I art     : After code cache collection, code=39KB, data=62KB
+12-25 21:13:29.494  9263  9268 I art     : Increasing code cache capacity to 256KB
+12-25 21:13:29.558  9263  9268 I art     : Do full code cache collection, code=94KB, data=125KB
+12-25 21:13:29.558  9263  9268 I art     : Starting a blocking GC JitCodeCache
+12-25 21:13:29.558  9263  9268 I art     : After code cache collection, code=61KB, data=51KB
+12-25 21:13:29.609  9263  9292 D         : HostConnection::get() New Host Connection established 0x8f589680, tid 9292
+12-25 21:13:29.644  9263  9292 I OpenGLRenderer: Initialized EGL, version 1.4
+12-25 21:13:29.644  9263  9292 D OpenGLRenderer: Swap behavior 1
+12-25 21:13:29.647  9263  9292 D EGL_emulation: eglCreateContext: 0xa3e5ba80: maj 3 min 0 rcv 3
+12-25 21:13:29.648  9263  9292 D EGL_emulation: eglMakeCurrent: 0xa3e5ba80: ver 3 0 (tinfo 0x9153f170)
+12-25 21:13:29.664  9263  9263 D EventLogger: surfaceSize [eventTime=0.50, mediaPos=0.00, window=0, 1920, 1080]
+12-25 21:13:29.666  9263  9263 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=351
+12-25 21:13:29.668  9263  9263 D EventLogger: loading [eventTime=0.50, mediaPos=0.00, window=0, period=0, true]
+12-25 21:13:29.669  9263  9263 D EventLogger: timeline [eventTime=0.50, mediaPos=0.00, window=0, period=0, periodCount=1, windowCount=1, reason=SOURCE_UPDATE
+12-25 21:13:29.669  9263  9263 D EventLogger:   period [?]
+12-25 21:13:29.669  9263  9263 D EventLogger:   window [?, seekable=false, dynamic=false]
+12-25 21:13:29.669  9263  9263 D EventLogger: ]
+12-25 21:13:29.692  1312  1394 I MediaPlayerService: MediaPlayerService::getOMX
+12-25 21:13:29.693  9263  9299 I OMXClient: MuxOMX ctor
+12-25 21:13:29.693  1309  3046 I OMXMaster: makeComponentInstance(OMX.google.h264.decoder) in mediacodec process
+12-25 21:13:29.716  9263  9297 I MediaCodec: [OMX.google.h264.decoder] setting surface generation to 9485313
+12-25 21:13:29.716  1309  1309 W OMXNodeInstance: [51d0036:google.h264.decoder] component does not support metadata mode; using fallback
+12-25 21:13:29.716  9263  9299 E ACodec  : [OMX.google.h264.decoder] storeMetaDataInBuffers failed w/ err -1010
+12-25 21:13:29.725  1309  1902 D SoftVideoDecoderOMXComponent: Color Aspects preference: 1 
+12-25 21:13:29.726  1309  1377 E OMXNodeInstance: setConfig(51d0036:google.h264.decoder, ConfigPriority(0x6f800002)) ERROR: UnsupportedIndex(0x8000101a)
+12-25 21:13:29.726  9263  9299 I ACodec  : codec does not support config priority (err -1010)
+12-25 21:13:29.726  1309  6919 E OMXNodeInstance: getConfig(51d0036:google.h264.decoder, ??(0x7f000003)) ERROR: UnsupportedSetting(0x80001019)
+12-25 21:13:29.747  1309  9303 D SoftVideoDecoderOMXComponent: Color Aspects preference: 1 
+12-25 21:13:29.747  1309  6919 E OMXNodeInstance: getConfig(51d0036:google.h264.decoder, ??(0x7f000003)) ERROR: UnsupportedSetting(0x80001019)
+12-25 21:13:29.807  9263  9297 D MediaCodec: [OMX.google.h264.decoder] setting dataspace on output surface to #103
+12-25 21:13:29.817  1297  1366 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 348160
+12-25 21:13:29.818  9263  9297 D         : HostConnection::get() New Host Connection established 0x8f589e80, tid 9297
+12-25 21:13:29.854  9263  9268 I art     : Do partial code cache collection, code=85KB, data=124KB
+12-25 21:13:29.854  9263  9268 I art     : After code cache collection, code=76KB, data=117KB
+12-25 21:13:29.854  9263  9268 I art     : Increasing code cache capacity to 512KB
+12-25 21:13:29.864  9263  9274 I art     : Background partial concurrent mark sweep GC freed 29608(1419KB) AllocSpace objects, 2(44KB) LOS objects, 37% free, 6MB/10MB, paused 1.576ms total 109.606ms
+12-25 21:13:29.872  9263  9297 D SoftwareRenderer: setting dataspace on output surface to #103
+12-25 21:13:29.873  9263  9292 D EGL_emulation: eglMakeCurrent: 0xa3e5ba80: ver 3 0 (tinfo 0x9153f170)
+12-25 21:13:30.127  1297  1366 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 348160
+12-25 21:13:30.263  1297  3084 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 348160
+12-25 21:13:31.391  9263  9263 D EventLogger: timeline [eventTime=2.22, mediaPos=0.00, window=0, period=0, periodCount=1, windowCount=1, reason=SOURCE_UPDATE
+12-25 21:13:31.391  9263  9263 D EventLogger:   period [?]
+12-25 21:13:31.391  9263  9263 D EventLogger:   window [?, seekable=false, dynamic=false]
+12-25 21:13:31.391  9263  9263 D EventLogger: ]
+12-25 21:13:31.392  9263  9263 D EventLogger: videoEnabled [eventTime=2.22, mediaPos=0.00, window=0, period=0]
+12-25 21:13:31.392  9263  9263 D EventLogger: audioEnabled [eventTime=2.22, mediaPos=0.00, window=0, period=0]
+12-25 21:13:31.392  9263  9263 D EventLogger: tracks [eventTime=2.22, mediaPos=0.00, window=0, period=0
+12-25 21:13:31.392  9263  9263 D EventLogger:   group [
+12-25 21:13:31.392  9263  9263 D EventLogger:     [X] Track:0, id=1/256, mimeType=video/avc, codecs=avc1.42C01E, res=640x360, color=NA/NA/NA/8/8, supported=YES
+12-25 21:13:31.392  9263  9263 D EventLogger:   ]
+12-25 21:13:31.392  9263  9263 D EventLogger:   group [
+12-25 21:13:31.393  9263  9263 D EventLogger:     [X] Track:0, id=1/257, mimeType=audio/mp4a-latm, codecs=mp4a.40.2, channels=2, sample_rate=48000, language=en, supported=YES
+12-25 21:13:31.393  9263  9263 D EventLogger:   ]
+12-25 21:13:31.393  9263  9263 D EventLogger:   group [
+12-25 21:13:31.393  9263  9263 D EventLogger:     [ ] Track:0, id=1/8448, mimeType=application/cea-608, supported=YES
+12-25 21:13:31.393  9263  9263 D EventLogger:   ]
+12-25 21:13:31.393  9263  9263 D EventLogger: ]
+12-25 21:13:31.395  9263  9263 D TVTEST  : tracks audio=[] text=[]
+12-25 21:13:31.395  1558  1594 I ActivityManager: Displayed ca.sunny9781.courtside/.MainActivity: +2s535ms
+12-25 21:13:31.396  9254  9254 D AndroidRuntime: Shutting down VM
+12-25 21:13:31.399  9263  9263 D EventLogger: downstreamFormat [eventTime=2.23, mediaPos=0.00, window=0, period=0, id=1/256, mimeType=video/avc, codecs=avc1.42C01E, res=640x360, color=NA/NA/NA/8/8]
+12-25 21:13:31.399  9263  9263 D EventLogger: videoInputFormat [eventTime=2.23, mediaPos=0.00, window=0, period=0, id=1/256, mimeType=video/avc, codecs=avc1.42C01E, res=640x360, color=NA/NA/NA/8/8]
+12-25 21:13:31.402  9263  9263 D EventLogger: downstreamFormat [eventTime=2.23, mediaPos=0.00, window=0, period=0, id=1/257, mimeType=audio/mp4a-latm, codecs=mp4a.40.2, channels=2, sample_rate=48000, language=en]
+12-25 21:13:31.402  9263  9263 D EventLogger: audioDecoderInitialized [eventTime=2.23, mediaPos=0.00, window=0, period=0, OMX.google.aac.decoder]
+12-25 21:13:31.402  9263  9263 D EventLogger: audioInputFormat [eventTime=2.24, mediaPos=0.00, window=0, period=0, id=1/257, mimeType=audio/mp4a-latm, codecs=mp4a.40.2, channels=2, sample_rate=48000, language=en]
+12-25 21:13:31.408  9263  9263 D EventLogger: rendererReady [eventTime=2.24, mediaPos=0.00, window=0, period=0, rendererIndex=1, audio, true]
+12-25 21:13:31.408  9263  9263 D EventLogger: rendererReady [eventTime=2.24, mediaPos=0.00, window=0, period=0, rendererIndex=0, video, true]
+12-25 21:13:31.408  9263  9263 D EventLogger: audioTrackInit [eventTime=2.24, mediaPos=0.00, window=0, period=0, 2,12,48000,false,false,48000]
+12-25 21:13:31.409  9263  9263 D EventLogger: state [eventTime=2.24, mediaPos=1.74, window=0, period=0, READY]
+12-25 21:13:31.410  9263  9263 D EventLogger: isPlaying [eventTime=2.24, mediaPos=1.74, window=0, period=0, true]
+12-25 21:13:31.420  9263  9263 I Choreographer: Skipped 102 frames!  The application may be doing too much work on its main thread.
+12-25 21:13:31.467  9263  9263 D EventLogger: videoDecoderInitialized [eventTime=2.30, mediaPos=1.94, window=0, period=0, OMX.google.h264.decoder]
+12-25 21:13:31.468  9263  9263 D EventLogger: videoSize [eventTime=2.30, mediaPos=1.94, window=0, period=0, 640, 360]
+12-25 21:13:31.469  9263  9263 D EventLogger: renderedFirstFrame [eventTime=2.30, mediaPos=1.94, window=0, period=0, Surface(name=null)/@0xbd0a7d6]
+12-25 21:13:31.469  9263  9263 D TVTEST  : live PLAYING at=1936 buffer=3223 picture=true sound= got=541
+12-25 21:13:31.470  9263  9263 E EventLogger: audioTrackUnderrun [eventTime=2.30, mediaPos=1.95, window=0, period=0, 48000, 250, 496]
+12-25 21:13:31.470  9263  9263 E EventLogger: audioTrackUnderrun [eventTime=2.30, mediaPos=1.95, window=0, period=0, 48000, 250, 112]
+12-25 21:13:31.471  9263  9263 E EventLogger: audioTrackUnderrun [eventTime=2.30, mediaPos=1.95, window=0, period=0, 48000, 250, 161]
+12-25 21:13:31.513  9263  9268 I art     : Do full code cache collection, code=231KB, data=251KB
+12-25 21:13:31.513  9263  9268 I art     : Starting a blocking GC JitCodeCache
+12-25 21:13:31.513  9263  9268 I art     : After code cache collection, code=203KB, data=167KB
+12-25 21:13:31.557  9263  9268 I art     : Do partial code cache collection, code=204KB, data=182KB
+12-25 21:13:31.557  9263  9268 I art     : After code cache collection, code=204KB, data=182KB
+12-25 21:13:31.557  9263  9268 I art     : Increasing code cache capacity to 1024KB
+12-25 21:13:31.557  9263  9268 I art     : JIT allocated 80KB for stack maps of void ca.sunny9781.courtside.ScreensKt.Shell(ca.sunny9781.courtside.AppModel, androidx.compose.runtime.Composer, int)
+12-25 21:13:31.575  9263  9268 I art     : Compiler allocated 10MB to compile void ca.sunny9781.courtside.ScreensKt.Shell(ca.sunny9781.courtside.AppModel, androidx.compose.runtime.Composer, int)
+12-25 21:13:32.138  9263  9263 E EventLogger: audioTrackUnderrun [eventTime=2.97, mediaPos=2.46, window=0, period=0, 48000, 250, 161]
+12-25 21:13:32.259  9263  9268 I art     : Do full code cache collection, code=359KB, data=482KB
+12-25 21:13:32.260  9263  9268 I art     : Starting a blocking GC JitCodeCache
+12-25 21:13:32.260  9263  9268 I art     : After code cache collection, code=337KB, data=376KB
+12-25 21:13:32.287  2033  2033 D LeanbackLauncher: onStop
+12-25 21:13:32.288  2033  2033 D ViewRootImpl[MainActivity]: changeCanvasOpacity: opaque=false
+12-25 21:13:32.288  2033  2033 D LeanbackLauncher: Launcher overlay shy mode set to: false
+12-25 21:13:32.288  2033  2033 E LeanbackLauncherEventLogger: GoogleApiClient is not connected.
+12-25 21:13:32.288  2033  2033 D LeanbackLauncher: Event Logger flush result: false
+12-25 21:13:32.289  2033  2033 D ViewRootImpl[MainActivity]: changeCanvasOpacity: opaque=false
+12-25 21:13:32.576  9263  9263 D TVTEST  : live PLAYING at=3053 buffer=3079 picture=true sound=Stereo got=649
+12-25 21:13:33.583  9263  9263 D TVTEST  : live PLAYING at=4055 buffer=3224 picture=true sound=Stereo got=753
+12-25 21:13:34.615  9263  9263 D TVTEST  : restore effect shown=false restore=false channels=1
+12-25 21:13:34.627  9263  9263 D TVTEST  : live PLAYING at=5099 buffer=3146 picture=true sound=Stereo got=858
+12-25 21:13:34.674  9263  9268 I art     : Do partial code cache collection, code=365KB, data=479KB
+12-25 21:13:34.674  9263  9268 I art     : After code cache collection, code=362KB, data=477KB
+12-25 21:13:34.674  9263  9268 I art     : Increasing code cache capacity to 2MB
+12-25 21:13:34.674  9263  9268 I art     : JIT allocated 110KB for stack maps of void ca.sunny9781.courtside.EpgKt.EpgScreen(ca.sunny9781.courtside.AppModel, boolean, androidx.compose.runtime.Composer, int, int)
+12-25 21:13:34.688  9263  9268 I art     : Compiler allocated 11MB to compile void ca.sunny9781.courtside.EpgKt.EpgScreen(ca.sunny9781.courtside.AppModel, boolean, androidx.compose.runtime.Composer, int, int)
+12-25 21:13:35.003  9263  9268 I art     : JIT allocated 134KB for stack maps of void ca.sunny9781.courtside.EpgKt$GuideRow$1.invoke(androidx.compose.foundation.layout.BoxScope, boolean, androidx.compose.runtime.Composer, int)
+12-25 21:13:35.014  9263  9268 I art     : Compiler allocated 13MB to compile void ca.sunny9781.courtside.EpgKt$GuideRow$1.invoke(androidx.compose.foundation.layout.BoxScope, boolean, androidx.compose.runtime.Composer, int)
+12-25 21:13:35.154  9263  9449 D ProfileInstaller: Installing profile for ca.sunny9781.courtside
+12-25 21:13:35.520  9263  9268 I art     : JIT allocated 93KB for stack maps of void ca.sunny9781.courtside.ScreensKt.FullScreenPlayer(ca.sunny9781.courtside.AppModel, ca.sunny9781.courtside.NowPlaying, androidx.compose.runtime.Composer, int)
+12-25 21:13:35.525  9263  9268 I art     : Compiler allocated 9MB to compile void ca.sunny9781.courtside.ScreensKt.FullScreenPlayer(ca.sunny9781.courtside.AppModel, ca.sunny9781.courtside.NowPlaying, androidx.compose.runtime.Composer, int)
+12-25 21:13:35.629  9263  9263 D TVTEST  : live PLAYING at=6101 buffer=3082 picture=true sound=Stereo got=958
+12-25 21:13:36.634  9263  9263 D TVTEST  : live PLAYING at=7106 buffer=3213 picture=true sound=Stereo got=1067
+12-25 21:13:37.636  9263  9263 D TVTEST  : live PLAYING at=8115 buffer=3180 picture=true sound=Stereo got=1166
+12-25 21:13:38.639  9263  9263 D TVTEST  : live PLAYING at=9111 buffer=3123 picture=true sound=Stereo got=1268
+12-25 21:13:39.640  9263  9263 D TVTEST  : live PLAYING at=10045 buffer=3314 picture=true sound=Stereo got=1375
+12-25 21:13:40.641  9263  9263 D TVTEST  : live PLAYING at=10861 buffer=3458 picture=true sound=Stereo got=1473
+12-25 21:13:41.645  9263  9263 D TVTEST  : live PLAYING at=11870 buffer=3393 picture=true sound=Stereo got=1576
+12-25 21:13:42.647  9263  9263 D TVTEST  : live PLAYING at=12862 buffer=3340 picture=true sound=Stereo got=1682
+12-25 21:13:43.650  9263  9263 D TVTEST  : live PLAYING at=13871 buffer=3448 picture=true sound=Stereo got=1784
+12-25 21:13:44.653  9263  9263 D TVTEST  : live PLAYING at=14863 buffer=3450 picture=true sound=Stereo got=1884
+12-25 21:13:45.656  9263  9263 D TVTEST  : live PLAYING at=15866 buffer=3386 picture=true sound=Stereo got=1987
+12-25 21:13:46.658  9263  9263 D TVTEST  : live PLAYING at=16875 buffer=3316 picture=true sound=Stereo got=2089
+12-25 21:13:47.660  9263  9263 D TVTEST  : live PLAYING at=17886 buffer=3473 picture=true sound=Stereo got=2192
+12-25 21:13:48.664  9263  9263 D TVTEST  : live PLAYING at=18868 buffer=3435 picture=true sound=Stereo got=2292
+12-25 21:13:49.668  9263  9263 D TVTEST  : live PLAYING at=19887 buffer=3355 picture=true sound=Stereo got=2393
+12-25 21:13:50.671  9263  9263 D TVTEST  : live PLAYING at=20890 buffer=3469 picture=true sound=Stereo got=2498
+12-25 21:13:51.674  9263  9263 D TVTEST  : live PLAYING at=21891 buffer=3462 picture=true sound=Stereo got=2603
+12-25 21:13:52.675  9263  9263 D TVTEST  : live PLAYING at=22894 buffer=3399 picture=true sound=Stereo got=2700
+12-25 21:13:52.901  1304  1398 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 661 frames
+12-25 21:13:53.678  9263  9263 D TVTEST  : live PLAYING at=23899 buffer=3332 picture=true sound=Stereo got=2804
+12-25 21:13:54.681  9263  9263 D TVTEST  : live PLAYING at=24907 buffer=3492 picture=true sound=Stereo got=2911
+12-25 21:13:54.976  9947  9947 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 21:13:54.978  9947  9947 D AndroidRuntime: CheckJNI is OFF
+12-25 21:13:54.978  9947  9947 E cutils-trace: Error opening trace file: Permission denied (13)
+12-25 21:13:55.034  9947  9947 W art     : Unexpected CPU variant for X86 using defaults: x86
+12-25 21:13:55.037  9947  9947 D ICU     : No timezone override file found: /data/misc/zoneinfo/current/icu/icu_tzdata.dat
+12-25 21:13:55.047  9947  9947 E memtrack: Couldn't load memtrack module (No such file or directory)
+12-25 21:13:55.047  9947  9947 E android.os.Debug: failed to load memtrack module: -2
+12-25 21:13:55.047  9947  9947 I Radio-JNI: register_android_hardware_Radio DONE
+12-25 21:13:55.053  9947  9947 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-25 21:13:55.061  9947  9947 I Input   : injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_MEDIA_PLAY_PAUSE, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=372916, downTime=372916, deviceId=-1, source=0x101 }
+12-25 21:13:55.064  9263  9263 D TVTEST  : key 85
+12-25 21:13:55.065  9263  9263 D EventLogger: playWhenReady [eventTime=25.90, mediaPos=25.29, window=0, period=0, false, USER_REQUEST]
+12-25 21:13:55.065  9263  9263 D EventLogger: isPlaying [eventTime=25.90, mediaPos=25.29, window=0, period=0, false]
+12-25 21:13:55.066  9947  9947 I Input   : injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_MEDIA_PLAY_PAUSE, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=372916, downTime=372916, deviceId=-1, source=0x101 }
+12-25 21:13:55.066  9263  9263 D EventLogger: droppedFrames [eventTime=25.90, mediaPos=25.29, window=0, period=0, 2]
+12-25 21:13:55.071  2033  2033 I LeanbackLauncher: Received media button event in LeanbackLauncher, ignoring.
+12-25 21:13:55.073  9947  9947 D AndroidRuntime: Shutting down VM
+12-25 21:13:55.684  9263  9263 D TVTEST  : live PAUSED at=25292 buffer=3347 picture=true sound=Stereo got=3011
+12-25 21:13:56.686  9263  9263 D TVTEST  : live PAUSED at=25292 buffer=4467 picture=true sound=Stereo got=3111
+12-25 21:13:57.688  9263  9263 D TVTEST  : live PAUSED at=25292 buffer=5459 picture=true sound=Stereo got=3217
+12-25 21:13:58.133  1304  1399 W audio_hw_generic: Not supplying enough data to HAL, expected position 13214057 , only wrote 11445215
+12-25 21:13:58.689  9263  9263 D TVTEST  : live PAUSED at=25292 buffer=6398 picture=true sound=Stereo got=3316
+12-25 21:13:59.690  9263  9263 D TVTEST  : live PAUSED at=25292 buffer=7336 picture=true sound=Stereo got=3418
+12-25 21:13:59.691  9263  9268 I art     : Do full code cache collection, code=735KB, data=1015KB
+12-25 21:13:59.691  9263  9268 I art     : Starting a blocking GC JitCodeCache
+12-25 21:13:59.692  9263  9268 I art     : After code cache collection, code=670KB, data=899KB
+12-25 21:14:00.692  9263  9263 D TVTEST  : live PAUSED at=25292 buffer=8467 picture=true sound=Stereo got=3521
+12-25 21:14:01.694  9263  9263 D TVTEST  : live PAUSED at=25292 buffer=9427 picture=true sound=Stereo got=3625
+12-25 21:14:02.696  9263  9263 D TVTEST  : live PAUSED at=25292 buffer=10366 picture=true sound=Stereo got=3725
+12-25 21:14:03.285  9973  9973 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 21:14:03.286  9973  9973 D AndroidRuntime: CheckJNI is OFF
+12-25 21:14:03.286  9973  9973 E cutils-trace: Error opening trace file: Permission denied (13)
+12-25 21:14:03.308  9973  9973 W art     : Unexpected CPU variant for X86 using defaults: x86
+12-25 21:14:03.310  9973  9973 D ICU     : No timezone override file found: /data/misc/zoneinfo/current/icu/icu_tzdata.dat
+12-25 21:14:03.317  9973  9973 E memtrack: Couldn't load memtrack module (No such file or directory)
+12-25 21:14:03.317  9973  9973 E android.os.Debug: failed to load memtrack module: -2
+12-25 21:14:03.317  9973  9973 I Radio-JNI: register_android_hardware_Radio DONE
+12-25 21:14:03.321  9973  9973 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-25 21:14:03.321  9973  9973 I Input   : injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_MEDIA_PLAY_PAUSE, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=381175, downTime=381175, deviceId=-1, source=0x101 }
+12-25 21:14:03.322  9263  9263 D TVTEST  : key 85
+12-25 21:14:03.323  9263  9263 D EventLogger: playWhenReady [eventTime=34.16, mediaPos=25.29, window=0, period=0, true, USER_REQUEST]
+12-25 21:14:03.323  9263  9263 D EventLogger: isPlaying [eventTime=34.16, mediaPos=25.29, window=0, period=0, true]
+12-25 21:14:03.326  1304  1398 W audio_hw_generic: Not supplying enough data to HAL, expected position 11445265 , only wrote 11445215
+12-25 21:14:03.328  9973  9973 I Input   : injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_MEDIA_PLAY_PAUSE, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=381175, downTime=381175, deviceId=-1, source=0x101 }
+12-25 21:14:03.334  9973  9973 D AndroidRuntime: Shutting down VM
+12-25 21:14:03.336  2033  2033 I LeanbackLauncher: Received media button event in LeanbackLauncher, ignoring.
+12-25 21:14:03.701  9263  9263 D TVTEST  : live PLAYING at=25705 buffer=11595 picture=true sound=Stereo got=3824
+12-25 21:14:04.707  9263  9263 D TVTEST  : live PLAYING at=26711 buffer=11528 picture=true sound=Stereo got=3925
+12-25 21:14:05.708  9263  9263 D TVTEST  : live PLAYING at=27732 buffer=11667 picture=true sound=Stereo got=4028
+12-25 21:14:06.710  9263  9263 D TVTEST  : live PLAYING at=28732 buffer=11597 picture=true sound=Stereo got=4132
+12-25 21:14:07.712  9263  9263 D TVTEST  : live PLAYING at=29733 buffer=11535 picture=true sound=Stereo got=4234
+12-25 21:14:08.717  9263  9263 D TVTEST  : live PLAYING at=30736 buffer=11703 picture=true sound=Stereo got=4342
+12-25 21:14:09.720  9263  9263 D TVTEST  : live PLAYING at=31738 buffer=11643 picture=true sound=Stereo got=4446
+12-25 21:14:10.724  9263  9263 D TVTEST  : live PLAYING at=32744 buffer=11575 picture=true sound=Stereo got=4544
+12-25 21:14:11.729  9263  9263 D TVTEST  : live PLAYING at=33753 buffer=11686 picture=true sound=Stereo got=4648
+12-25 21:14:12.731  9263  9263 D TVTEST  : live PLAYING at=34753 buffer=11678 picture=true sound=Stereo got=4751
+12-25 21:14:12.752 10220 10220 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 21:14:12.753 10220 10220 D AndroidRuntime: CheckJNI is OFF
+12-25 21:14:12.753 10220 10220 E cutils-trace: Error opening trace file: Permission denied (13)
+12-25 21:14:12.802 10220 10220 W art     : Unexpected CPU variant for X86 using defaults: x86
+12-25 21:14:12.806 10220 10220 D ICU     : No timezone override file found: /data/misc/zoneinfo/current/icu/icu_tzdata.dat
+12-25 21:14:12.817 10220 10220 E memtrack: Couldn't load memtrack module (No such file or directory)
+12-25 21:14:12.817 10220 10220 E android.os.Debug: failed to load memtrack module: -2
+12-25 21:14:12.818 10220 10220 I Radio-JNI: register_android_hardware_Radio DONE
+12-25 21:14:12.830 10220 10220 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-25 21:14:12.830 10220 10220 I Input   : injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_DPAD_CENTER, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=390685, downTime=390685, deviceId=-1, source=0x101 }
+12-25 21:14:12.832  9263  9263 D TVTEST  : key 23
+12-25 21:14:12.833 10220 10220 I Input   : injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_DPAD_CENTER, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=390685, downTime=390685, deviceId=-1, source=0x101 }
+12-25 21:14:12.833 10220 10220 D AndroidRuntime: Shutting down VM
+12-25 21:14:13.459  1806  2466 W GLSUser : [AppCertManager] Failed to get security token.
+12-25 21:14:13.459  1806  2466 W GLSUser : java.io.IOException: Invalid scope
+12-25 21:14:13.459  1806  2466 W GLSUser : 	at qqg.a(:com.google.android.gms@202414084@20.24.14 (080706-319035315):46)
+12-25 21:14:13.459  1806  2466 W GLSUser : 	at qqg.a(:com.google.android.gms@202414084@20.24.14 (080706-319035315):18)
+12-25 21:14:13.459  1806  2466 W GLSUser : 	at geu.a(:com.google.android.gms@202414084@20.24.14 (080706-319035315):17)
+12-25 21:14:13.459  1806  2466 W GLSUser : 	at ges.b(:com.google.android.gms@202414084@20.24.14 (080706-319035315):2)
+12-25 21:14:13.459  1806  2466 W GLSUser : 	at gen.a(:com.google.android.gms@202414084@20.24.14 (080706-319035315):0)
+12-25 21:14:13.459  1806  2466 W GLSUser : 	at geq.a(:com.google.android.gms@202414084@20.24.14 (080706-319035315):10)
+12-25 21:14:13.459  1806  2466 W GLSUser : 	at epi.call(:com.google.android.gms@202414084@20.24.14 (080706-319035315):0)
+12-25 21:14:13.459  1806  2466 W GLSUser : 	at java.util.concurrent.FutureTask.run(FutureTask.java:237)
+12-25 21:14:13.459  1806  2466 W GLSUser : 	at joa.b(:com.google.android.gms@202414084@20.24.14 (080706-319035315):12)
+12-25 21:14:13.459  1806  2466 W GLSUser : 	at joa.run(:com.google.android.gms@202414084@20.24.14 (080706-319035315):7)
+12-25 21:14:13.459  1806  2466 W GLSUser : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1133)
+12-25 21:14:13.459  1806  2466 W GLSUser : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:607)
+12-25 21:14:13.459  1806  2466 W GLSUser : 	at jtw.run(:com.google.android.gms@202414084@20.24.14 (080706-319035315):0)
+12-25 21:14:13.459  1806  2466 W GLSUser : 	at java.lang.Thread.run(Thread.java:761)
+12-25 21:14:13.466  1806  2466 I Auth    : [ReflectiveChannelBinder] Successfully bound channel!
+12-25 21:14:13.509  1806  2466 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-25 21:14:13.509  1806  2466 W Conscrypt: 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@202414084@20.24.14 (080706-319035315):2)
+12-25 21:14:13.509  1806  2466 W Conscrypt: 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@202414084@20.24.14 (080706-319035315):0)
+12-25 21:14:13.536  1806  2466 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-25 21:14:13.536  1806  2466 W Conscrypt: 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@202414084@20.24.14 (080706-319035315):2)
+12-25 21:14:13.536  1806  2466 W Conscrypt: 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@202414084@20.24.14 (080706-319035315):0)
+12-25 21:14:13.564  1806  2466 W GLSUser : [AppCertManager] IOException while requesting key: 
+12-25 21:14:13.564  1806  2466 W GLSUser : java.io.IOException: Invalid device key response.
+12-25 21:14:13.564  1806  2466 W GLSUser : 	at geu.a(:com.google.android.gms@202414084@20.24.14 (080706-319035315):49)
+12-25 21:14:13.564  1806  2466 W GLSUser : 	at ges.b(:com.google.android.gms@202414084@20.24.14 (080706-319035315):2)
+12-25 21:14:13.564  1806  2466 W GLSUser : 	at gen.a(:com.google.android.gms@202414084@20.24.14 (080706-319035315):0)
+12-25 21:14:13.564  1806  2466 W GLSUser : 	at geq.a(:com.google.android.gms@202414084@20.24.14 (080706-319035315):10)
+12-25 21:14:13.564  1806  2466 W GLSUser : 	at epi.call(:com.google.android.gms@202414084@20.24.14 (080706-319035315):0)
+12-25 21:14:13.564  1806  2466 W GLSUser : 	at java.util.concurrent.FutureTask.run(FutureTask.java:237)
+12-25 21:14:13.564  1806  2466 W GLSUser : 	at joa.b(:com.google.android.gms@202414084@20.24.14 (080706-319035315):12)
+12-25 21:14:13.564  1806  2466 W GLSUser : 	at joa.run(:com.google.android.gms@202414084@20.24.14 (080706-319035315):7)
+12-25 21:14:13.564  1806  2466 W GLSUser : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1133)
+12-25 21:14:13.564  1806  2466 W GLSUser : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:607)
+12-25 21:14:13.564  1806  2466 W GLSUser : 	at jtw.run(:com.google.android.gms@202414084@20.24.14 (080706-319035315):0)
+12-25 21:14:13.564  1806  2466 W GLSUser : 	at java.lang.Thread.run(Thread.java:761)
+12-25 21:14:13.736  9263  9263 D TVTEST  : live PLAYING at=35690 buffer=11680 picture=true sound=Stereo got=4850
+12-25 21:14:14.152 10269 10269 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 21:14:14.154 10269 10269 D AndroidRuntime: CheckJNI is OFF
+12-25 21:14:14.154 10269 10269 E cutils-trace: Error opening trace file: Permission denied (13)
+12-25 21:14:14.226 10269 10269 W art     : Unexpected CPU variant for X86 using defaults: x86
+12-25 21:14:14.240 10269 10269 D ICU     : No timezone override file found: /data/misc/zoneinfo/current/icu/icu_tzdata.dat
+12-25 21:14:14.249 10269 10269 E memtrack: Couldn't load memtrack module (No such file or directory)
+12-25 21:14:14.249 10269 10269 E android.os.Debug: failed to load memtrack module: -2
+12-25 21:14:14.250 10269 10269 I Radio-JNI: register_android_hardware_Radio DONE
+12-25 21:14:14.262 10269 10269 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-25 21:14:14.265 10269 10269 I Input   : injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_DPAD_LEFT, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=392119, downTime=392119, deviceId=-1, source=0x101 }
+12-25 21:14:14.267  9263  9263 D TVTEST  : key 21
+12-25 21:14:14.268 10269 10269 I Input   : injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_DPAD_LEFT, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=392119, downTime=392119, deviceId=-1, source=0x101 }
+12-25 21:14:14.274 10269 10269 D AndroidRuntime: Shutting down VM
+12-25 21:14:14.741  9263  9263 D TVTEST  : live PLAYING at=36701 buffer=11607 picture=true sound=Stereo got=4952
+12-25 21:14:15.351 10305 10305 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 21:14:15.353 10305 10305 D AndroidRuntime: CheckJNI is OFF
+12-25 21:14:15.353 10305 10305 E cutils-trace: Error opening trace file: Permission denied (13)
+12-25 21:14:15.417 10305 10305 W art     : Unexpected CPU variant for X86 using defaults: x86
+12-25 21:14:15.419 10305 10305 D ICU     : No timezone override file found: /data/misc/zoneinfo/current/icu/icu_tzdata.dat
+12-25 21:14:15.428 10305 10305 E memtrack: Couldn't load memtrack module (No such file or directory)
+12-25 21:14:15.428 10305 10305 E android.os.Debug: failed to load memtrack module: -2
+12-25 21:14:15.428 10305 10305 I Radio-JNI: register_android_hardware_Radio DONE
+12-25 21:14:15.449 10305 10305 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-25 21:14:15.449 10305 10305 I Input   : injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_DPAD_LEFT, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=393303, downTime=393303, deviceId=-1, source=0x101 }
+12-25 21:14:15.450  9263  9263 D TVTEST  : key 21
+12-25 21:14:15.451 10305 10305 I Input   : injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_DPAD_LEFT, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=393303, downTime=393303, deviceId=-1, source=0x101 }
+12-25 21:14:15.452 10305 10305 D AndroidRuntime: Shutting down VM
+12-25 21:14:15.743  9263  9263 D TVTEST  : live PLAYING at=37699 buffer=11740 picture=true sound=Stereo got=5058
+12-25 21:14:16.588 10344 10344 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 21:14:16.590 10344 10344 D AndroidRuntime: CheckJNI is OFF
+12-25 21:14:16.590 10344 10344 E cutils-trace: Error opening trace file: Permission denied (13)
+12-25 21:14:16.648 10344 10344 W art     : Unexpected CPU variant for X86 using defaults: x86
+12-25 21:14:16.650 10344 10344 D ICU     : No timezone override file found: /data/misc/zoneinfo/current/icu/icu_tzdata.dat
+12-25 21:14:16.659 10344 10344 E memtrack: Couldn't load memtrack module (No such file or directory)
+12-25 21:14:16.659 10344 10344 E android.os.Debug: failed to load memtrack module: -2
+12-25 21:14:16.659 10344 10344 I Radio-JNI: register_android_hardware_Radio DONE
+12-25 21:14:16.683 10344 10344 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-25 21:14:16.683 10344 10344 I Input   : injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_DPAD_LEFT, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=394537, downTime=394537, deviceId=-1, source=0x101 }
+12-25 21:14:16.684  9263  9263 D TVTEST  : key 21
+12-25 21:14:16.685 10344 10344 I Input   : injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_DPAD_LEFT, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=394537, downTime=394537, deviceId=-1, source=0x101 }
+12-25 21:14:16.686 10344 10344 D AndroidRuntime: Shutting down VM
+12-25 21:14:16.748  9263  9263 D TVTEST  : live PLAYING at=38710 buffer=11711 picture=true sound=Stereo got=5157
+12-25 21:14:17.568 10386 10386 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 21:14:17.569 10386 10386 D AndroidRuntime: CheckJNI is OFF
+12-25 21:14:17.569 10386 10386 E cutils-trace: Error opening trace file: Permission denied (13)
+12-25 21:14:17.632 10386 10386 W art     : Unexpected CPU variant for X86 using defaults: x86
+12-25 21:14:17.634 10386 10386 D ICU     : No timezone override file found: /data/misc/zoneinfo/current/icu/icu_tzdata.dat
+12-25 21:14:17.651 10386 10386 E memtrack: Couldn't load memtrack module (No such file or directory)
+12-25 21:14:17.651 10386 10386 E android.os.Debug: failed to load memtrack module: -2
+12-25 21:14:17.656 10386 10386 I Radio-JNI: register_android_hardware_Radio DONE
+12-25 21:14:17.664 10386 10386 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-25 21:14:17.664 10386 10386 I Input   : injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_DPAD_LEFT, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=395519, downTime=395519, deviceId=-1, source=0x101 }
+12-25 21:14:17.666  9263  9263 D TVTEST  : key 21
+12-25 21:14:17.669 10386 10386 I Input   : injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_DPAD_LEFT, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=395519, downTime=395519, deviceId=-1, source=0x101 }
+12-25 21:14:17.670 10386 10386 D AndroidRuntime: Shutting down VM
+12-25 21:14:17.750  9263  9263 D TVTEST  : live PLAYING at=39705 buffer=11654 picture=true sound=Stereo got=5259
+12-25 21:14:18.359  1297  1362 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+12-25 21:14:18.360 10423 10423 E cutils-trace: Error opening trace file: Permission denied (13)
+12-25 21:14:18.360  1297  1366 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 8294400
+12-25 21:14:18.362 10423 10423 D         : HostConnection::get() New Host Connection established 0xb141b2c0, tid 10423
+12-25 21:14:18.752  9263  9263 D TVTEST  : live PLAYING at=40705 buffer=11593 picture=true sound=Stereo got=5368
+12-25 21:14:19.055 10437 10437 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 21:14:19.058 10437 10437 D AndroidRuntime: CheckJNI is OFF
+12-25 21:14:19.059 10437 10437 E cutils-trace: Error opening trace file: Permission denied (13)
+12-25 21:14:19.116 10437 10437 W art     : Unexpected CPU variant for X86 using defaults: x86
+12-25 21:14:19.118 10437 10437 D ICU     : No timezone override file found: /data/misc/zoneinfo/current/icu/icu_tzdata.dat
+12-25 21:14:19.135 10437 10437 E memtrack: Couldn't load memtrack module (No such file or directory)
+12-25 21:14:19.136 10437 10437 E android.os.Debug: failed to load memtrack module: -2
+12-25 21:14:19.136 10437 10437 I Radio-JNI: register_android_hardware_Radio DONE
+12-25 21:14:19.150 10437 10437 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-25 21:14:19.150 10437 10437 I Input   : injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_DPAD_RIGHT, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=397005, downTime=397005, deviceId=-1, source=0x101 }
+12-25 21:14:19.154  9263  9263 D TVTEST  : key 22
+12-25 21:14:19.158 10437 10437 I Input   : injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_DPAD_RIGHT, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=397005, downTime=397005, deviceId=-1, source=0x101 }
+12-25 21:14:19.159 10437 10437 D AndroidRuntime: Shutting down VM
+12-25 21:14:19.755  9263  9263 D TVTEST  : live PLAYING at=41699 buffer=11740 picture=true sound=Stereo got=5464
+12-25 21:14:20.109 10474 10474 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 21:14:20.111 10474 10474 D AndroidRuntime: CheckJNI is OFF
+12-25 21:14:20.111 10474 10474 E cutils-trace: Error opening trace file: Permission denied (13)
+12-25 21:14:20.144 10474 10474 W art     : Unexpected CPU variant for X86 using defaults: x86
+12-25 21:14:20.146 10474 10474 D ICU     : No timezone override file found: /data/misc/zoneinfo/current/icu/icu_tzdata.dat
+12-25 21:14:20.154 10474 10474 E memtrack: Couldn't load memtrack module (No such file or directory)
+12-25 21:14:20.154 10474 10474 E android.os.Debug: failed to load memtrack module: -2
+12-25 21:14:20.155 10474 10474 I Radio-JNI: register_android_hardware_Radio DONE
+12-25 21:14:20.165 10474 10474 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-25 21:14:20.165 10474 10474 I Input   : injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_DPAD_LEFT, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=398019, downTime=398019, deviceId=-1, source=0x101 }
+12-25 21:14:20.166  9263  9263 D TVTEST  : key 21
+12-25 21:14:20.167 10474 10474 I Input   : injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_DPAD_LEFT, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=398019, downTime=398019, deviceId=-1, source=0x101 }
+12-25 21:14:20.168 10474 10474 D AndroidRuntime: Shutting down VM
+12-25 21:14:20.173 10474 10491 W art     : Thread attaching while runtime is shutting down: Binder:10474_2
+12-25 21:14:20.173 10474 10491 I AndroidRuntime: NOTE: attach of thread 'Binder:10474_2' failed
+12-25 21:14:20.758  9263  9263 D TVTEST  : live PLAYING at=42701 buffer=11709 picture=true sound=Stereo got=5568
+12-25 21:14:21.064 10508 10508 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 21:14:21.066 10508 10508 D AndroidRuntime: CheckJNI is OFF
+12-25 21:14:21.066 10508 10508 E cutils-trace: Error opening trace file: Permission denied (13)
+12-25 21:14:21.112 10508 10508 W art     : Unexpected CPU variant for X86 using defaults: x86
+12-25 21:14:21.116 10508 10508 D ICU     : No timezone override file found: /data/misc/zoneinfo/current/icu/icu_tzdata.dat
+12-25 21:14:21.128 10508 10508 E memtrack: Couldn't load memtrack module (No such file or directory)
+12-25 21:14:21.128 10508 10508 E android.os.Debug: failed to load memtrack module: -2
+12-25 21:14:21.128 10508 10508 I Radio-JNI: register_android_hardware_Radio DONE
+12-25 21:14:21.140 10508 10508 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-25 21:14:21.140 10508 10508 I Input   : injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_DPAD_CENTER, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=398995, downTime=398995, deviceId=-1, source=0x101 }
+12-25 21:14:21.141  9263  9263 D TVTEST  : key 23
+12-25 21:14:21.142 10508 10508 I Input   : injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_DPAD_CENTER, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=398995, downTime=398995, deviceId=-1, source=0x101 }
+12-25 21:14:21.143 10508 10508 D AndroidRuntime: Shutting down VM
+12-25 21:14:21.193  9263  9268 I art     : Do partial code cache collection, code=766KB, data=1015KB
+12-25 21:14:21.200  9263  9268 I art     : After code cache collection, code=749KB, data=1000KB
+12-25 21:14:21.200  9263  9268 I art     : Increasing code cache capacity to 3MB
+12-25 21:14:21.311  9263  9292 D EGL_emulation: eglMakeCurrent: 0xa3e5ba80: ver 3 0 (tinfo 0x9153f170)
+12-25 21:14:21.641  9263  9292 D EGL_emulation: eglMakeCurrent: 0xa3e5ba80: ver 3 0 (tinfo 0x9153f170)
+12-25 21:14:22.108  9263  9263 D TVTEST  : live PLAYING at=44067 buffer=11732 picture=true sound=Stereo got=5709
+12-25 21:14:23.113  9263  9263 D TVTEST  : live PLAYING at=45070 buffer=11686 picture=true sound=Stereo got=5810
+12-25 21:14:23.248  1297  2088 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+12-25 21:14:23.249 10580 10580 E cutils-trace: Error opening trace file: Permission denied (13)
+12-25 21:14:23.255  1297  3084 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 8294400
+12-25 21:14:23.260 10580 10580 D         : HostConnection::get() New Host Connection established 0xb4a9b2c0, tid 10580
+12-25 21:14:23.938 10594 10594 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 21:14:23.947 10594 10594 D AndroidRuntime: CheckJNI is OFF
+12-25 21:14:23.947 10594 10594 E cutils-trace: Error opening trace file: Permission denied (13)
+12-25 21:14:24.005 10594 10594 W art     : Unexpected CPU variant for X86 using defaults: x86
+12-25 21:14:24.007 10594 10594 D ICU     : No timezone override file found: /data/misc/zoneinfo/current/icu/icu_tzdata.dat
+12-25 21:14:24.017 10594 10594 E memtrack: Couldn't load memtrack module (No such file or directory)
+12-25 21:14:24.018 10594 10594 E android.os.Debug: failed to load memtrack module: -2
+12-25 21:14:24.018 10594 10594 I Radio-JNI: register_android_hardware_Radio DONE
+12-25 21:14:24.049 10594 10594 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-25 21:14:24.049 10594 10594 I Input   : injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=401904, downTime=401904, deviceId=-1, source=0x101 }
+12-25 21:14:24.052 10594 10594 I Input   : injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=401904, downTime=401904, deviceId=-1, source=0x101 }
+12-25 21:14:24.059 10594 10594 D AndroidRuntime: Shutting down VM
+12-25 21:14:24.153  9263  9263 D TVTEST  : live PLAYING at=46104 buffer=11591 picture=true sound=Stereo got=5923
+12-25 21:14:25.156  9263  9263 D TVTEST  : live PLAYING at=47101 buffer=11738 picture=true sound=Stereo got=6023
+12-25 21:14:26.161  9263  9263 D TVTEST  : live PLAYING at=48099 buffer=11708 picture=true sound=Stereo got=6122
+12-25 21:14:27.164  9263  9263 D TVTEST  : live PLAYING at=49124 buffer=11622 picture=true sound=Stereo got=6224
+12-25 21:14:28.168  9263  9263 D TVTEST  : live PLAYING at=50127 buffer=11752 picture=true sound=Stereo got=6329
+12-25 21:14:29.170  9263  9263 D TVTEST  : live PLAYING at=51128 buffer=11709 picture=true sound=Stereo got=6430

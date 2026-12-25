@@ -1,0 +1,23 @@
+--------- beginning of main
+--------- beginning of system
+12-25 21:14:31.761 10790 10790 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=351
+12-25 21:14:33.500 10790 10790 D TVTEST  : tracks audio=[] text=[]
+12-25 21:14:33.549 10790 10790 D TVTEST  : live PLAYING at=1786 buffer=3173 picture=true sound= got=539
+12-25 21:14:34.582 10790 10790 D TVTEST  : live PLAYING at=2987 buffer=3146 picture=true sound=Stereo got=644
+12-25 21:14:35.584 10790 10790 D TVTEST  : live PLAYING at=3982 buffer=3089 picture=true sound=Stereo got=744
+12-25 21:14:36.586 10790 10790 D TVTEST  : live PLAYING at=4980 buffer=3030 picture=true sound=Stereo got=847
+12-25 21:14:36.731 10790 10790 D TVTEST  : restore effect shown=false restore=false channels=1
+12-25 21:14:37.591 10790 10790 D TVTEST  : live PLAYING at=5987 buffer=3196 picture=true sound=Stereo got=951
+12-25 21:14:38.594 10790 10790 D TVTEST  : live PLAYING at=6984 buffer=3138 picture=true sound=Stereo got=1051
+12-25 21:14:39.601 10790 10790 D TVTEST  : live PLAYING at=8012 buffer=3049 picture=true sound=Stereo got=1154
+12-25 21:14:40.605 10790 10790 D TVTEST  : live PLAYING at=9016 buffer=3183 picture=true sound=Stereo got=1258
+12-25 21:14:41.607 10790 10790 D TVTEST  : live PLAYING at=10010 buffer=3162 picture=true sound=Stereo got=1358
+12-25 21:14:42.608 10790 10790 D TVTEST  : live PLAYING at=10822 buffer=3289 picture=true sound=Stereo got=1461
+12-25 21:14:43.611 10790 10790 D TVTEST  : live PLAYING at=11847 buffer=3203 picture=true sound=Stereo got=1562
+12-25 21:14:44.616 10790 10790 D TVTEST  : live PLAYING at=12850 buffer=3349 picture=true sound=Stereo got=1670
+12-25 21:14:45.619 10790 10790 D TVTEST  : live PLAYING at=13854 buffer=3286 picture=true sound=Stereo got=1771
+12-25 21:14:46.620 10790 10790 D TVTEST  : live PLAYING at=14853 buffer=3226 picture=true sound=Stereo got=1870
+12-25 21:14:47.623 10790 10790 D TVTEST  : live PLAYING at=15852 buffer=3387 picture=true sound=Stereo got=1971
+12-25 21:14:48.624 10790 10790 D TVTEST  : live PLAYING at=16855 buffer=3336 picture=true sound=Stereo got=2076
+12-25 21:14:49.627 10790 10790 D TVTEST  : live PLAYING at=17858 buffer=3271 picture=true sound=Stereo got=2178
+12-25 21:14:50.629 10790 10790 D TVTEST  : live PLAYING at=18859 buffer=3209 picture=true sound=Stereo got=2278

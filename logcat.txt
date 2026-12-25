@@ -1,0 +1,183 @@
+--------- beginning of main
+12-25 21:14:30.905 10781 10781 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 21:14:30.906 10781 10781 D AndroidRuntime: CheckJNI is OFF
+12-25 21:14:30.906 10781 10781 E cutils-trace: Error opening trace file: Permission denied (13)
+12-25 21:14:30.929 10781 10781 W art     : Unexpected CPU variant for X86 using defaults: x86
+12-25 21:14:30.931 10781 10781 D ICU     : No timezone override file found: /data/misc/zoneinfo/current/icu/icu_tzdata.dat
+12-25 21:14:30.937 10781 10781 E memtrack: Couldn't load memtrack module (No such file or directory)
+12-25 21:14:30.937 10781 10781 E android.os.Debug: failed to load memtrack module: -2
+12-25 21:14:30.938 10781 10781 I Radio-JNI: register_android_hardware_Radio DONE
+12-25 21:14:30.942 10781 10781 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+--------- beginning of system
+12-25 21:14:30.944  1558  1678 I ActivityManager: START u0 {flg=0x10000000 cmp=ca.sunny9781.courtside/.MainActivity (has extras)} from uid 2000 on display 0
+12-25 21:14:30.945  2033  2033 D LeanbackLauncher: onPause
+12-25 21:14:30.951 10790 10790 I art     : Late-enabling -Xcheck:jni
+12-25 21:14:30.951 10790 10790 W art     : Unexpected CPU variant for X86 using defaults: x86
+12-25 21:14:30.959  1558  2116 I ActivityManager: Start proc 10790:ca.sunny9781.courtside/u0a44 for activity ca.sunny9781.courtside/.MainActivity
+12-25 21:14:30.980 10790 10790 D WM-WrkMgrInitializer: Initializing WorkManager with default configuration.
+12-25 21:14:30.995  1297  1366 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 8294400
+12-25 21:14:31.011 10790 10790 D WM-PackageManagerHelper: Skipping component enablement for androidx.work.impl.background.systemjob.SystemJobService
+12-25 21:14:31.011 10790 10790 D WM-Schedulers: Created SystemJobScheduler and enabled SystemJobService
+12-25 21:14:31.027 10790 10805 D WM-ForceStopRunnable: The default process name was not specified.
+12-25 21:14:31.027 10790 10805 D WM-ForceStopRunnable: Performing cleanup operations.
+12-25 21:14:31.049 10790 10805 D WM-SystemJobScheduler: Reconciling jobs
+12-25 21:14:31.061 10790 10805 D WM-ForceStopRunnable: Found unfinished work, scheduling it.
+12-25 21:14:31.083 10790 10805 D WM-SystemJobScheduler: Scheduling work ID b0005645-35a5-472e-b021-9fc13e7b82baJob ID 0
+12-25 21:14:31.111  2033  2076 D EGL_emulation: eglMakeCurrent: 0xb1d85000: ver 3 0 (tinfo 0xb1d837d0)
+12-25 21:14:31.127 10790 10806 D WM-PackageManagerHelper: Skipping component enablement for androidx.work.impl.background.systemalarm.RescheduleReceiver
+12-25 21:14:31.217 10790 10790 I ExoPlayerImpl: Init 16e0563 [AndroidXMedia3/1.5.1] [generic_x86, sdk_google_atv_x86, unknown, 25]
+12-25 21:14:31.231 10790 10790 I DefaultRenderersFactory: Loaded FfmpegAudioRenderer.
+12-25 21:14:31.258 10790 10790 D EventLogger: timeline [eventTime=0.00, mediaPos=0.00, window=0, periodCount=1, windowCount=1, reason=PLAYLIST_CHANGED
+12-25 21:14:31.258 10790 10790 D EventLogger:   period [?]
+12-25 21:14:31.258 10790 10790 D EventLogger:   window [?, seekable=false, dynamic=true]
+12-25 21:14:31.258 10790 10790 D EventLogger: ]
+12-25 21:14:31.258 10790 10790 D EventLogger: mediaItem [eventTime=0.00, mediaPos=0.00, window=0, reason=PLAYLIST_CHANGED]
+12-25 21:14:31.259 10790 10790 D EventLogger: state [eventTime=0.00, mediaPos=0.00, window=0, BUFFERING]
+12-25 21:14:31.260 10790 10790 D EventLogger: playWhenReady [eventTime=0.01, mediaPos=0.00, window=0, true, USER_REQUEST]
+12-25 21:14:31.263 10790 10813 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-25 21:14:31.292  1297  1362 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+12-25 21:14:31.297 10790 10790 D         : HostConnection::get() New Host Connection established 0xacb58080, tid 10790
+12-25 21:14:31.426 10790 10811 I VideoCapabilities: Unsupported profile 4 for video/mp4v-es
+12-25 21:14:31.446  1312  1394 I MediaPlayerService: MediaPlayerService::getOMX
+12-25 21:14:31.446 10790 10819 I OMXClient: MuxOMX ctor
+12-25 21:14:31.446  1309  1309 I OMXMaster: makeComponentInstance(OMX.google.aac.decoder) in mediacodec process
+12-25 21:14:31.448  1309  1309 E OMXNodeInstance: setConfig(51d0037:google.aac.decoder, ConfigPriority(0x6f800002)) ERROR: Undefined(0x80001001)
+12-25 21:14:31.448 10790 10819 I ACodec  : codec does not support config priority (err -2147483648)
+12-25 21:14:31.448  1309  3046 E OMXNodeInstance: setConfig(51d0037:google.aac.decoder, ConfigOperatingRate(0x6f800003)) ERROR: Undefined(0x80001001)
+12-25 21:14:31.448 10790 10819 I ACodec  : codec does not support config operating rate (err -2147483648)
+12-25 21:14:31.451  1309 10820 I SoftAAC2: Reconfiguring decoder: 0->48000 Hz, 0->2 channels
+12-25 21:14:31.466 10790 10811 D AudioTrack: Client defaulted notificationFrames to 4000 for frameCount 12000
+12-25 21:14:31.553 10790 10790 I ViewConfigCompat: Could not find method getScaledScrollFactor() on ViewConfiguration
+12-25 21:14:31.561 10790 10795 I art     : Do partial code cache collection, code=5KB, data=30KB
+12-25 21:14:31.562 10790 10790 D EventLogger: surfaceSize [eventTime=0.31, mediaPos=0.00, window=0, 0, 0]
+12-25 21:14:31.576 10790 10795 I art     : After code cache collection, code=4KB, data=30KB
+12-25 21:14:31.576 10790 10795 I art     : Increasing code cache capacity to 128KB
+12-25 21:14:31.606 10790 10801 I art     : Background sticky concurrent mark sweep GC freed 25217(2MB) AllocSpace objects, 9(200KB) LOS objects, 24% free, 5MB/7MB, paused 1.173ms total 162.073ms
+12-25 21:14:31.658 10790 10795 I art     : Do partial code cache collection, code=36KB, data=62KB
+12-25 21:14:31.663 10790 10795 I art     : After code cache collection, code=35KB, data=61KB
+12-25 21:14:31.663 10790 10795 I art     : Increasing code cache capacity to 256KB
+12-25 21:14:31.694 10790 10818 D         : HostConnection::get() New Host Connection established 0xacb3d380, tid 10818
+12-25 21:14:31.730 10790 10818 I OpenGLRenderer: Initialized EGL, version 1.4
+12-25 21:14:31.730 10790 10818 D OpenGLRenderer: Swap behavior 1
+12-25 21:14:31.731 10790 10818 D EGL_emulation: eglCreateContext: 0xb1d860e0: maj 3 min 0 rcv 3
+12-25 21:14:31.733 10790 10818 D EGL_emulation: eglMakeCurrent: 0xb1d860e0: ver 3 0 (tinfo 0xa68ac4f0)
+12-25 21:14:31.760 10790 10790 D EventLogger: surfaceSize [eventTime=0.51, mediaPos=0.00, window=0, 1920, 1080]
+12-25 21:14:31.761 10790 10790 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=351
+12-25 21:14:31.765 10790 10790 D EventLogger: loading [eventTime=0.51, mediaPos=0.00, window=0, period=0, true]
+12-25 21:14:31.766 10790 10790 D EventLogger: timeline [eventTime=0.51, mediaPos=0.00, window=0, period=0, periodCount=1, windowCount=1, reason=SOURCE_UPDATE
+12-25 21:14:31.766 10790 10790 D EventLogger:   period [?]
+12-25 21:14:31.766 10790 10790 D EventLogger:   window [?, seekable=false, dynamic=false]
+12-25 21:14:31.766 10790 10790 D EventLogger: ]
+12-25 21:14:31.780  1312  1754 I MediaPlayerService: MediaPlayerService::getOMX
+12-25 21:14:31.780 10790 10824 I OMXClient: MuxOMX ctor
+12-25 21:14:31.781  1309  1902 I OMXMaster: makeComponentInstance(OMX.google.h264.decoder) in mediacodec process
+12-25 21:14:31.816 10790 10795 I art     : Do full code cache collection, code=80KB, data=125KB
+12-25 21:14:31.823 10790 10823 I MediaCodec: [OMX.google.h264.decoder] setting surface generation to 11048961
+12-25 21:14:31.823 10790 10795 I art     : Starting a blocking GC JitCodeCache
+12-25 21:14:31.823 10790 10795 I art     : After code cache collection, code=68KB, data=61KB
+12-25 21:14:31.826  1309  1911 W OMXNodeInstance: [51d0038:google.h264.decoder] component does not support metadata mode; using fallback
+12-25 21:14:31.826 10790 10824 E ACodec  : [OMX.google.h264.decoder] storeMetaDataInBuffers failed w/ err -1010
+12-25 21:14:31.827  1309  9305 D SoftVideoDecoderOMXComponent: Color Aspects preference: 1 
+12-25 21:14:31.827  1309  1769 E OMXNodeInstance: setConfig(51d0038:google.h264.decoder, ConfigPriority(0x6f800002)) ERROR: UnsupportedIndex(0x8000101a)
+12-25 21:14:31.827 10790 10824 I ACodec  : codec does not support config priority (err -1010)
+12-25 21:14:31.827  1309  9305 E OMXNodeInstance: getConfig(51d0038:google.h264.decoder, ??(0x7f000003)) ERROR: UnsupportedSetting(0x80001019)
+12-25 21:14:31.841  1309 10829 D SoftVideoDecoderOMXComponent: Color Aspects preference: 1 
+12-25 21:14:31.841  1309  1769 E OMXNodeInstance: getConfig(51d0038:google.h264.decoder, ??(0x7f000003)) ERROR: UnsupportedSetting(0x80001019)
+12-25 21:14:31.902 10790 10818 D EGL_emulation: eglMakeCurrent: 0xb1d860e0: ver 3 0 (tinfo 0xa68ac4f0)
+12-25 21:14:31.905 10790 10823 D MediaCodec: [OMX.google.h264.decoder] setting dataspace on output surface to #103
+12-25 21:14:31.911  1297  1362 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 348160
+12-25 21:14:31.912 10790 10823 D         : HostConnection::get() New Host Connection established 0xacb3d900, tid 10823
+12-25 21:14:31.965 10790 10823 D SoftwareRenderer: setting dataspace on output surface to #103
+12-25 21:14:32.012 10790 10795 I art     : Do partial code cache collection, code=103KB, data=122KB
+12-25 21:14:32.012 10790 10795 I art     : After code cache collection, code=101KB, data=122KB
+12-25 21:14:32.012 10790 10795 I art     : Increasing code cache capacity to 512KB
+12-25 21:14:32.106  1297  3084 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 348160
+12-25 21:14:32.223  1297  2088 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 348160
+12-25 21:14:33.493 10790 10790 D EventLogger: timeline [eventTime=2.24, mediaPos=0.00, window=0, period=0, periodCount=1, windowCount=1, reason=SOURCE_UPDATE
+12-25 21:14:33.493 10790 10790 D EventLogger:   period [?]
+12-25 21:14:33.493 10790 10790 D EventLogger:   window [?, seekable=false, dynamic=false]
+12-25 21:14:33.493 10790 10790 D EventLogger: ]
+12-25 21:14:33.496 10790 10790 D EventLogger: videoEnabled [eventTime=2.24, mediaPos=0.00, window=0, period=0]
+12-25 21:14:33.498 10790 10790 D EventLogger: audioEnabled [eventTime=2.24, mediaPos=0.00, window=0, period=0]
+12-25 21:14:33.498 10790 10790 D EventLogger: tracks [eventTime=2.24, mediaPos=0.00, window=0, period=0
+12-25 21:14:33.499 10790 10790 D EventLogger:   group [
+12-25 21:14:33.499  1558  1594 I ActivityManager: Displayed ca.sunny9781.courtside/.MainActivity: +2s550ms
+12-25 21:14:33.499 10790 10790 D EventLogger:     [X] Track:0, id=1/256, mimeType=video/avc, codecs=avc1.42C01E, res=640x360, color=NA/NA/NA/8/8, supported=YES
+12-25 21:14:33.499 10790 10790 D EventLogger:   ]
+12-25 21:14:33.499 10790 10790 D EventLogger:   group [
+12-25 21:14:33.499 10790 10790 D EventLogger:     [X] Track:0, id=1/257, mimeType=audio/mp4a-latm, codecs=mp4a.40.2, channels=2, sample_rate=48000, language=en, supported=YES
+12-25 21:14:33.499 10790 10790 D EventLogger:   ]
+12-25 21:14:33.499 10790 10790 D EventLogger:   group [
+12-25 21:14:33.499 10790 10790 D EventLogger:     [ ] Track:0, id=1/8448, mimeType=application/cea-608, supported=YES
+12-25 21:14:33.499 10790 10790 D EventLogger:   ]
+12-25 21:14:33.499 10790 10790 D EventLogger: ]
+12-25 21:14:33.499 10781 10781 D AndroidRuntime: Shutting down VM
+12-25 21:14:33.500 10790 10790 D TVTEST  : tracks audio=[] text=[]
+12-25 21:14:33.500 10790 10790 D EventLogger: downstreamFormat [eventTime=2.25, mediaPos=0.00, window=0, period=0, id=1/256, mimeType=video/avc, codecs=avc1.42C01E, res=640x360, color=NA/NA/NA/8/8]
+12-25 21:14:33.501 10790 10790 D EventLogger: videoInputFormat [eventTime=2.25, mediaPos=0.00, window=0, period=0, id=1/256, mimeType=video/avc, codecs=avc1.42C01E, res=640x360, color=NA/NA/NA/8/8]
+12-25 21:14:33.501 10790 10790 D EventLogger: downstreamFormat [eventTime=2.25, mediaPos=0.00, window=0, period=0, id=1/257, mimeType=audio/mp4a-latm, codecs=mp4a.40.2, channels=2, sample_rate=48000, language=en]
+12-25 21:14:33.502 10790 10790 D EventLogger: audioDecoderInitialized [eventTime=2.25, mediaPos=0.00, window=0, period=0, OMX.google.aac.decoder]
+12-25 21:14:33.502 10790 10790 D EventLogger: audioInputFormat [eventTime=2.25, mediaPos=0.00, window=0, period=0, id=1/257, mimeType=audio/mp4a-latm, codecs=mp4a.40.2, channels=2, sample_rate=48000, language=en]
+12-25 21:14:33.503 10790 10790 D EventLogger: rendererReady [eventTime=2.25, mediaPos=0.00, window=0, period=0, rendererIndex=1, audio, true]
+12-25 21:14:33.503 10790 10790 D EventLogger: rendererReady [eventTime=2.25, mediaPos=0.00, window=0, period=0, rendererIndex=0, video, true]
+12-25 21:14:33.503 10790 10790 D EventLogger: audioTrackInit [eventTime=2.25, mediaPos=0.00, window=0, period=0, 2,12,48000,false,false,48000]
+12-25 21:14:33.504 10790 10790 D EventLogger: state [eventTime=2.25, mediaPos=1.79, window=0, period=0, READY]
+12-25 21:14:33.504 10790 10790 D EventLogger: isPlaying [eventTime=2.25, mediaPos=1.79, window=0, period=0, true]
+12-25 21:14:33.511 10790 10790 I Choreographer: Skipped 101 frames!  The application may be doing too much work on its main thread.
+12-25 21:14:33.547 10790 10790 D EventLogger: videoDecoderInitialized [eventTime=2.29, mediaPos=1.79, window=0, period=0, OMX.google.h264.decoder]
+12-25 21:14:33.547 10790 10790 D EventLogger: videoSize [eventTime=2.29, mediaPos=1.79, window=0, period=0, 640, 360]
+12-25 21:14:33.548 10790 10790 D EventLogger: renderedFirstFrame [eventTime=2.29, mediaPos=1.79, window=0, period=0, Surface(name=null)/@0xbd0a7d6]
+12-25 21:14:33.549 10790 10790 D TVTEST  : live PLAYING at=1786 buffer=3173 picture=true sound= got=539
+12-25 21:14:33.557  1304  1398 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 661 frames
+12-25 21:14:33.589 10790 10795 I art     : Do full code cache collection, code=208KB, data=251KB
+12-25 21:14:33.589 10790 10795 I art     : Starting a blocking GC JitCodeCache
+12-25 21:14:33.589 10790 10795 I art     : After code cache collection, code=154KB, data=137KB
+12-25 21:14:33.628 10790 10795 I art     : Do partial code cache collection, code=161KB, data=170KB
+12-25 21:14:33.628 10790 10795 I art     : After code cache collection, code=161KB, data=170KB
+12-25 21:14:33.628 10790 10795 I art     : Increasing code cache capacity to 1024KB
+12-25 21:14:34.043 10790 10790 E EventLogger: audioTrackUnderrun [eventTime=2.79, mediaPos=2.38, window=0, period=0, 48000, 250, 283]
+12-25 21:14:34.119  2033  2033 D LeanbackLauncher: onStop
+12-25 21:14:34.119  2033  2033 D ViewRootImpl[MainActivity]: changeCanvasOpacity: opaque=false
+12-25 21:14:34.131  2033  2033 D LeanbackLauncher: Launcher overlay shy mode set to: false
+12-25 21:14:34.131  2033  2033 E LeanbackLauncherEventLogger: GoogleApiClient is not connected.
+12-25 21:14:34.131  2033  2033 D LeanbackLauncher: Event Logger flush result: false
+12-25 21:14:34.145 10790 10795 I art     : JIT allocated 62KB for stack maps of java.util.Map ca.sunny9781.courtside.Matcher.matchAll(java.util.List, java.util.List, java.util.Map, java.util.Map, java.util.Set, long, java.util.Map, ca.sunny9781.courtside.Matcher$Tables)
+12-25 21:14:34.153  2033  2033 D ViewRootImpl[MainActivity]: changeCanvasOpacity: opaque=false
+12-25 21:14:34.154 10790 10795 I art     : Compiler allocated 6MB to compile java.util.Map ca.sunny9781.courtside.Matcher.matchAll(java.util.List, java.util.List, java.util.Map, java.util.Map, java.util.Set, long, java.util.Map, ca.sunny9781.courtside.Matcher$Tables)
+12-25 21:14:34.344 10790 10795 I art     : Compiler allocated 4MB to compile void ca.sunny9781.courtside.ScreensKt$GameCard$1.invoke(androidx.compose.foundation.layout.BoxScope, boolean, androidx.compose.runtime.Composer, int)
+12-25 21:14:34.520 10790 10795 I art     : Do full code cache collection, code=398KB, data=505KB
+12-25 21:14:34.520 10790 10795 I art     : Starting a blocking GC JitCodeCache
+12-25 21:14:34.520 10790 10795 I art     : After code cache collection, code=388KB, data=425KB
+12-25 21:14:34.582 10790 10790 D TVTEST  : live PLAYING at=2987 buffer=3146 picture=true sound=Stereo got=644
+12-25 21:14:35.584 10790 10790 D TVTEST  : live PLAYING at=3982 buffer=3089 picture=true sound=Stereo got=744
+12-25 21:14:36.586 10790 10790 D TVTEST  : live PLAYING at=4980 buffer=3030 picture=true sound=Stereo got=847
+12-25 21:14:36.731 10790 10790 D TVTEST  : restore effect shown=false restore=false channels=1
+12-25 21:14:36.739 10790 10795 I art     : Do partial code cache collection, code=437KB, data=506KB
+12-25 21:14:36.739 10790 10795 I art     : After code cache collection, code=419KB, data=495KB
+12-25 21:14:36.739 10790 10795 I art     : Increasing code cache capacity to 2MB
+12-25 21:14:36.810 10790 10795 I art     : JIT allocated 80KB for stack maps of void ca.sunny9781.courtside.ScreensKt.Shell(ca.sunny9781.courtside.AppModel, androidx.compose.runtime.Composer, int)
+12-25 21:14:36.822 10790 10795 I art     : Compiler allocated 10MB to compile void ca.sunny9781.courtside.ScreensKt.Shell(ca.sunny9781.courtside.AppModel, androidx.compose.runtime.Composer, int)
+12-25 21:14:36.897 10790 10795 I art     : JIT allocated 110KB for stack maps of void ca.sunny9781.courtside.EpgKt.EpgScreen(ca.sunny9781.courtside.AppModel, boolean, androidx.compose.runtime.Composer, int, int)
+12-25 21:14:36.905 10790 10795 I art     : Compiler allocated 11MB to compile void ca.sunny9781.courtside.EpgKt.EpgScreen(ca.sunny9781.courtside.AppModel, boolean, androidx.compose.runtime.Composer, int, int)
+12-25 21:14:37.000 10790 10969 D ProfileInstaller: Installing profile for ca.sunny9781.courtside
+12-25 21:14:37.056 10790 10795 I art     : JIT allocated 134KB for stack maps of void ca.sunny9781.courtside.EpgKt$GuideRow$1.invoke(androidx.compose.foundation.layout.BoxScope, boolean, androidx.compose.runtime.Composer, int)
+12-25 21:14:37.063 10790 10795 I art     : Compiler allocated 13MB to compile void ca.sunny9781.courtside.EpgKt$GuideRow$1.invoke(androidx.compose.foundation.layout.BoxScope, boolean, androidx.compose.runtime.Composer, int)
+12-25 21:14:37.591 10790 10790 D TVTEST  : live PLAYING at=5987 buffer=3196 picture=true sound=Stereo got=951
+12-25 21:14:37.677 10790 10795 I art     : Do full code cache collection, code=617KB, data=941KB
+12-25 21:14:37.682 10790 10795 I art     : Starting a blocking GC JitCodeCache
+12-25 21:14:37.683 10790 10795 I art     : After code cache collection, code=390KB, data=608KB
+12-25 21:14:37.683 10790 10795 I art     : JIT allocated 93KB for stack maps of void ca.sunny9781.courtside.ScreensKt.FullScreenPlayer(ca.sunny9781.courtside.AppModel, ca.sunny9781.courtside.NowPlaying, androidx.compose.runtime.Composer, int)
+12-25 21:14:38.594 10790 10790 D TVTEST  : live PLAYING at=6984 buffer=3138 picture=true sound=Stereo got=1051
+12-25 21:14:39.601 10790 10790 D TVTEST  : live PLAYING at=8012 buffer=3049 picture=true sound=Stereo got=1154
+12-25 21:14:40.605 10790 10790 D TVTEST  : live PLAYING at=9016 buffer=3183 picture=true sound=Stereo got=1258
+12-25 21:14:41.607 10790 10790 D TVTEST  : live PLAYING at=10010 buffer=3162 picture=true sound=Stereo got=1358
+12-25 21:14:42.608 10790 10790 D TVTEST  : live PLAYING at=10822 buffer=3289 picture=true sound=Stereo got=1461
+12-25 21:14:43.104  1304  1398 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 661 frames
+12-25 21:14:43.611 10790 10790 D TVTEST  : live PLAYING at=11847 buffer=3203 picture=true sound=Stereo got=1562
+12-25 21:14:44.616 10790 10790 D TVTEST  : live PLAYING at=12850 buffer=3349 picture=true sound=Stereo got=1670
+12-25 21:14:45.619 10790 10790 D TVTEST  : live PLAYING at=13854 buffer=3286 picture=true sound=Stereo got=1771
+12-25 21:14:46.620 10790 10790 D TVTEST  : live PLAYING at=14853 buffer=3226 picture=true sound=Stereo got=1870
+12-25 21:14:47.623 10790 10790 D TVTEST  : live PLAYING at=15852 buffer=3387 picture=true sound=Stereo got=1971
+12-25 21:14:48.624 10790 10790 D TVTEST  : live PLAYING at=16855 buffer=3336 picture=true sound=Stereo got=2076
+12-25 21:14:49.627 10790 10790 D TVTEST  : live PLAYING at=17858 buffer=3271 picture=true sound=Stereo got=2178
+12-25 21:14:50.629 10790 10790 D TVTEST  : live PLAYING at=18859 buffer=3209 picture=true sound=Stereo got=2278
