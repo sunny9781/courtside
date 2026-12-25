@@ -284,5 +284,38 @@ for v in reopen-epg reopen-sports; do
 done
 adb logcat -d -v time > "$OUT/logcat.txt"
 log > "$OUT/tvtest-log.txt"
+# 3.170: opens on the channel watched last. Live TV, a channel full screen, closed, opened again.
+adb shell am start -S -W -n "$APP/$ACTIVITY" --es shot epg-sports >/dev/null
+sleep 30
+key DPAD_RIGHT 2
+for i in 1 2 3; do case "$(focus)" in c:*) break ;; *) key DPAD_RIGHT 1.5 ;; esac; done
+echo "picking: $(focus)" | tee -a "$OUT/result.txt"
+key DPAD_CENTER 8
+shot 20-watching
+key HOME 4
+adb shell am force-stop "$APP"
+mark lastchannel
+adb shell am start -S -W -n "$APP/$ACTIVITY" >/dev/null
+sleep 25
+shot 21-reopened
+if since lastchannel | grep -q "open last channel"; then echo "PASS opens-on-last-channel" | tee -a "$OUT/result.txt"
+else echo "FAIL opens-on-last-channel" | tee -a "$OUT/result.txt"; FAILS=$((FAILS+1)); fi
+key BACK 3
+shot 22-back-from-full-screen
+# Home while watching, then back to the app: the channel again.
+key DPAD_CENTER 3
+key HOME 4
+mark cameback
+adb shell am start -W -n "$APP/$ACTIVITY" >/dev/null
+sleep 12
+shot 23-came-back
+if since cameback | grep -q "open last channel"; then echo "PASS reopens-after-home" | tee -a "$OUT/result.txt"
+else echo "FAIL reopens-after-home" | tee -a "$OUT/result.txt"; FAILS=$((FAILS+1)); fi
+
+# The switch itself, in Settings › Playback (a picture to look at).
+adb shell am start -S -W -n "$APP/$ACTIVITY" --es shot settings --es section PLAYBACK >/dev/null
+sleep 25
+shot 24-settings-playback
+
 echo "FAILS=$FAILS" | tee -a "$OUT/result.txt"
 exit 0

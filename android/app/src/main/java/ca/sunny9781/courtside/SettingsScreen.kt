@@ -369,6 +369,8 @@ private fun PlaybackSection(model: AppModel) {
             s.backdropBrowse, lock = Premium.Feature.TRANSPARENT) { s.backdropBrowse = it; if (model.pinned != null) model.backdropSession = s.backdropBrowse }
     }
     SettingsPanel("Live TV") {
+        if (Device.tv) Toggle("Open on last channel", "Opening the app goes straight back to the channel you watched last, in full screen. Not the next day: the day turns over at 5 AM.",
+            s.openLastChannel) { s.openLastChannel = it }
         // 3.159: pause and rewind, with what it does to this device's storage.
         val keep = TimeShift.choice
         Action("Pause live TV", "Pause a live channel and carry on from there, or go back up to ${TimeShift.MINUTES} minutes.",

@@ -18,6 +18,7 @@ enum Prefs {
     static let measuredQuality = "measuredQuality"
     static let measuredFrameRate = "measuredFrameRate"
     static let matchFrameRate = "matchFrameRate"
+    static let openLastChannel = "openLastChannel"   // 3.170, Apple TV
     /// The player's stats panel (2.83) and the columns on game-screen feed rows (3.119): one switch since 3.164 (Sunny).
     static let statsForNerds = "statsForNerds"
     static let backdropBrowse = "backdropBrowse"   // 3.71: TiviMate-style full-screen background while browsing (TV); default off
@@ -75,6 +76,7 @@ enum Prefs {
             refreshHours: 6,
             autoSwitch: false,
             matchFrameRate: false,       // 3.162 (Sunny): off until switched on
+            openLastChannel: true,
             guideGrouped: true,
             multiview: true,
             multiviewSelect: "big",

@@ -12,6 +12,7 @@ struct TVSettingsView: View {
     @State private var pinStep: PinStep?
     @AppStorage(Prefs.backdropBrowse) private var backdropBrowse = true
     @AppStorage(Prefs.matchFrameRate) private var matchFrameRate = false
+    @AppStorage(Prefs.openLastChannel) private var openLastChannel = true
     @AppStorage(Prefs.statsForNerds) private var statsForNerds = true
     @AppStorage(Prefs.hdrPlayerFor4K) private var hdrPlayerFor4K = true
     @AppStorage(Prefs.guideGrouped) private var grouped = true
@@ -265,6 +266,9 @@ struct TVSettingsView: View {
                        Binding(get: { backdropBrowse }, set: { backdropBrowse = $0; if model.pinned != nil { model.backdropSession = $0 } }))
             }
             settingsPanel("Live TV") {
+                toggle("Open on last channel",
+                       detail: "Opening the app goes straight back to the channel you watched last, in full screen. Not the next day: the day turns over at 5 AM.",
+                       $openLastChannel)
                 toggle("Multiview",
                        detail: "Watch up to four streams at once.\nHold select on a stream or a game and choose Watch alongside, then Add stream for more. Each needs a free connection.",
                        $multiview)

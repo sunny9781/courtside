@@ -157,6 +157,9 @@ Details and code pointers are in `NOTES.md`.
   Reason: the owner liked mockup A's colours but didn't want layouts to change. Panels stay solid (no blur) so slow
   boxes aren't slowed.
 
+- **Open on last channel** (3.170, Sunny): TVs only, not "the next day" (5 AM turnover, plus 4 hours either way).
+- **Free trial: 7 days** (Sunny 2026-12-25, was 3). Set in Play Console; change the website's trial FAQ when Play has it.
+
 ## Live TV (EPG)
 
 - **Timeline guide** (option C mock-up): cells coloured by sport, orange now line, live programmes stand out,

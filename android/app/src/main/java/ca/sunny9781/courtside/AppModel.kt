@@ -71,6 +71,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             stopMultiview()
             if (nowPlaying != null) { nowPlaying = null }
             stopPinned()
+            LastChannel.forget(app)
         }
     }
     /** The Movies & Shows tab is in the rail / tab bar. */
@@ -705,6 +706,12 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         Playback.onRepeatedFreezing = { skipFrozenStream() }
         Playback.onNotice = { notice = it }
         if (credentials != null) refresh()
+        viewModelScope.launch(kotlinx.coroutines.Dispatchers.Main) {
+            while (true) {
+                delay(60_000)
+                if (onScreen) (nowPlaying ?: pinned)?.let(::saveLastChannel)
+            }
+        }
         // Checks for a new version now and every 30 minutes and downloads it, so "Install update" appears on its own.
         // 3.13: TVs download by themselves again (2.20 had them only look), but never while a stream or film plays,
         // so a slower TV's stream isn't held up: the download waits until you stop watching.
@@ -1617,6 +1624,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         val now = System.currentTimeMillis()
         val previous = watching
         watching = item
+        saveLastChannel(item)
         if (previous?.channel?.id == item.channel.id) return
         if (previous != null && now - watchingSince >= 5000) {
             watched.removeAll { it.channel.id == previous.channel.id }
@@ -1643,6 +1651,43 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         if (Premium.locked(Premium.Feature.RECENT)) emptyList() else watched.filter { it.channel.id != item.channel.id }.take(limit)
 
     /** Opens a stream here, or on the Chromecast while one is connected (phone app; the phone's player then stops). */
+    private fun saveLastChannel(item: NowPlaying) {
+        credentials?.let { LastChannel.save(context, it, item.channel.id) }
+    }
+
+    /** MainActivity has asked once since the app process started. */
+    var askedLastChannel = false
+    private var openLastJob: kotlinx.coroutines.Job? = null
+
+    /** A remote press while the channels are still loading: you're doing something else, so nothing opens by itself. */
+    fun remotePressed() { openLastJob?.cancel(); openLastJob = null }
+
+    /** 3.170: full screen on the channel watched last (TVs, Settings › Playback). */
+    fun openLastChannel() {
+        if (!Device.tv || !settings.openLastChannel) return
+        // The last try never got as far as playing for a while: skip this once.
+        if (LastChannel.opening(context)) { LastChannel.setOpening(context, false); return }
+        val creds = credentials ?: return
+        val id = LastChannel.due(context, creds) ?: return
+        openLastJob?.cancel()
+        openLastJob = viewModelScope.launch(kotlinx.coroutines.Dispatchers.Main) {
+            val channel = kotlinx.coroutines.withTimeoutOrNull(15_000) {
+                androidx.compose.runtime.snapshotFlow { channelById[id] }.first { it != null }
+            } ?: return@launch
+            if (nowPlaying != null || pinned != null || multiview || vod.playing != null) return@launch
+            // Never a PIN question at start-up, and never a channel that has been hidden since.
+            if (lock.locked(channel) || channel.id in hiddenChannelIds) return@launch
+            openLastJob = null
+            Dbg.log("open last channel ${channel.id}")
+            LastChannel.setOpening(context, true)
+            play(channel, lineup = channelsByCategory[channel.categoryId].orEmpty(), from = "strip")
+            viewModelScope.launch {
+                delay(15_000)
+                LastChannel.setOpening(context, false)
+            }
+        }
+    }
+
     private fun startStream(item: NowPlaying) {
         val (ts, hls) = urls(item.channel) ?: return
         if (Cast.connected) {

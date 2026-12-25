@@ -841,6 +841,8 @@ final class AppModel {
     /// 3.35: a film or episode is about to play: multiview, full screen and the corner player stop first, so the
     /// provider only sees one connection.
     func stopForFilm() {
+        // 3.170: the last thing watched is now a film, not a channel.
+        UserDefaults.standard.removeObject(forKey: "lastLiveChannel")
         Multiview.shared.end(model: self)
         nowPlaying = nil
         pinned = nil
@@ -1697,7 +1699,61 @@ final class AppModel {
     /// Recently watched channels rank higher next time the streams are matched. The list isn't re-sorted
     /// straight away, so streams don't jump around while you tap through them.
     private func remember(_ id: Int) {
+        saveLastChannel(id)
         recentChannelIDs = [id] + recentChannelIDs.filter { $0 != id }
+    }
+
+    // MARK: Open on last channel (3.170, Apple TV)
+
+    private static let lastLiveAccount = "lastLiveAccount", lastLiveChannel = "lastLiveChannel"
+    private static let lastLiveAt = "lastLiveAt", openingLast = "openingLast"
+
+    private var accountKey: String? { credentials.map { $0.server + "|" + $0.username } }
+
+    private func saveLastChannel(_ id: Int) {
+        let d = UserDefaults.standard
+        d.set(accountKey, forKey: Self.lastLiveAccount)
+        d.set(id, forKey: Self.lastLiveChannel)
+        d.set(Date().timeIntervalSince1970, forKey: Self.lastLiveAt)
+    }
+
+    /// Called every minute while the app is up, so a TV switched off mid-game still has the right time.
+    func keepLastChannelFresh() {
+        if let id = (nowPlaying ?? pinned)?.channel.id { saveLastChannel(id) }
+    }
+
+    /// The channel to open, unless it was watched on an earlier day. The day turns over at 5 AM, and anything from
+    /// the last 4 hours counts too, so watching across midnight (or 5 AM) still carries on.
+    private var lastChannelDue: Int? {
+        let d = UserDefaults.standard
+        guard d.string(forKey: Self.lastLiveAccount) == accountKey,
+              let id = d.object(forKey: Self.lastLiveChannel) as? Int else { return nil }
+        let then = Date(timeIntervalSince1970: d.double(forKey: Self.lastLiveAt)), now = Date()
+        let shift: TimeInterval = -5 * 3600
+        guard now.timeIntervalSince(then) < 4 * 3600
+                || Calendar.current.isDate(then.addingTimeInterval(shift), inSameDayAs: now.addingTimeInterval(shift))
+        else { return nil }
+        return id
+    }
+
+    /// Full screen on the channel watched last. `stillWanted` is asked again once the channels have loaded.
+    func openLastChannel(stillWanted: @escaping () -> Bool) async {
+        let d = UserDefaults.standard
+        guard d.bool(forKey: Prefs.openLastChannel) else { return }
+        // The last try never got as far as playing for a while (the app closed on it): skip this once.
+        if d.bool(forKey: Self.openingLast) { d.set(false, forKey: Self.openingLast); return }
+        guard let id = lastChannelDue else { return }
+        // A moment for a Top Shelf card to arrive, then up to 15 seconds for the channels.
+        for _ in 0..<30 {
+            try? await Task.sleep(for: .milliseconds(500))
+            if channelByID[id] != nil { break }
+        }
+        guard let channel = channelByID[id], nowPlaying == nil, pinned == nil, stillWanted(),
+              !lock.locked(channel), !hiddenChannelIDs.contains(id) else { return }
+        d.set(true, forKey: Self.openingLast)
+        play(channel, lineup: channels.filter { $0.categoryID == channel.categoryID })
+        try? await Task.sleep(for: .seconds(15))
+        d.set(false, forKey: Self.openingLast)
     }
 
     /// The lineup is what up/down flips through while watching.

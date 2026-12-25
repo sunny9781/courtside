@@ -51,6 +51,7 @@ class Settings(context: Context) {
         get() = backdropBrowseSaved && !Premium.locked(Premium.Feature.TRANSPARENT)
         set(value) { if (value && Premium.gate(Premium.Feature.TRANSPARENT)) return; backdropBrowseSaved = value }
     var matchFrameRate by Flag("matchFrameRate", false)   // 3.162 (Sunny): off until switched on
+    var openLastChannel by Flag("openLastChannel", true)   // 3.170, TVs
     /**
      * 3.64 Clutch Alert (Sunny): while you watch, a small banner when another game in a watched league is close near
      * the end, with a way to switch to it. 3.95: configurable per sport/league in Settings › Sports.
