@@ -143,9 +143,10 @@ Workflow since 2026-12-19: checks run on every branch push; merge with `scripts/
 ## 3.160 Apple apps renamed TipoffTV (Apple, Sunny 2026-12-22)
 - Name, icons, Top Shelf art, sign-in screens and on-screen text say TipoffTV; still the unlocked build (no paywall).
   Settings shows "TipoffTV (unlocked)" by the version number. Android (Courtside on Fire Stick) unchanged.
-- Kept on purpose: bundle ids, keychain groups, `courtside://`, data folders, scheme/product names. The Mac file stays
-  `Courtside.app` (the updater and `mac-install.sh` look for it); Finder/Dock show TipoffTV through
-  `LSHasLocalizedDisplayName` + `Courtside/en.lproj/InfoPlist.strings`.
+- Kept on purpose: bundle ids, keychain groups, `courtside://`, data folders, scheme/product names.
+- Mac (3.175): the release zip and executable are still `Courtside.app` / `Courtside` (older copies' updater looks for
+  them). On launch the app renames its own file to `TipoffTV.app` and reopens (`AppUpdater.renameAppFile`). The menu bar
+  name comes from `Courtside/*.lproj/InfoPlist.strings` (a plain Info.plist `CFBundleName` is overridden by Xcode).
 
 ## 3.159 Pause and rewind live TV (Android, Sunny 2026-12-22)
 - Up to 5 minutes, TS channels, main player only. Settings › Playback: Off / Pause only / Pause and rewind. Default: Pause
