@@ -89,13 +89,31 @@ if [ -n "$UDID" ]; then DEST="platform=$OSNAME,id=$UDID"; else DEST="generic/pla
 APP="$BUILD_DIR/Build/Products/$SDKDIR/$SCHEME.app"
 # The marker includes the device, so a new phone/TV always gets the app even if the code has not changed.
 COMMIT="$(git rev-parse HEAD 2>/dev/null || echo unknown)-${UDID:-$DEVICE}"
-days_left() {
-  [ -f "$APP/embedded.mobileprovision" ] || { echo 0; return; }
-  security cms -D -i "$APP/embedded.mobileprovision" 2>/dev/null | /usr/bin/python3 -c '
+# Days left on one provisioning profile (0 if it can't be read).
+expiry_days() {
+  security cms -D -i "$1" 2>/dev/null | /usr/bin/python3 -c '
 import plistlib, sys, datetime
 p = plistlib.loads(sys.stdin.buffer.read())
 left = p["ExpirationDate"].replace(tzinfo=datetime.timezone.utc) - datetime.datetime.now(datetime.timezone.utc)
 print(max(int(left.total_seconds() // 86400), 0))' 2>/dev/null || echo 0
+}
+days_left() {
+  [ -f "$APP/embedded.mobileprovision" ] || { echo 0; return; }
+  expiry_days "$APP/embedded.mobileprovision"
+}
+PROFILE_DIRS=("$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles" "$HOME/Library/MobileDevice/Provisioning Profiles")
+# The same for the profiles Xcode has saved for this app (the soonest to expire; 0 if there are none). The automatic
+# installer builds from a fresh copy, where there is no earlier app to read the date from.
+saved_days_left() {
+  local dir f d min=""
+  for dir in "${PROFILE_DIRS[@]}"; do
+    for f in "$dir"/*.mobileprovision; do
+      grep -q "$BUNDLE_ID" "$f" 2>/dev/null || continue
+      d=$(expiry_days "$f")
+      if [ -z "$min" ] || [ "$d" -lt "$min" ]; then min=$d; fi
+    done
+  done
+  echo "${min:-0}"
 }
 DAYS=$(days_left)
 if [ -f $BUILD_DIR/.installed ] && [ "$(cat $BUILD_DIR/.installed)" = "$COMMIT" ] && [ "$DAYS" -gt 3 ]; then
@@ -103,10 +121,11 @@ if [ -f $BUILD_DIR/.installed ] && [ "$(cat $BUILD_DIR/.installed)" = "$COMMIT" 
   exit 0
 fi
 
-# Renew the 7-day signature only when it's close to running out (asking Apple adds a few seconds).
-if [ "$DAYS" -le 3 ]; then
+# Renew the 7-day signature only when it's close to running out. Renewing needs Xcode to reach the Apple account,
+# which sometimes fails ("No Accounts"), so a profile with more than 3 days left is kept and reused.
+if [ "$(saved_days_left)" -le 3 ]; then
   echo "Renewing the signature…"
-  for dir in "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles" "$HOME/Library/MobileDevice/Provisioning Profiles"; do
+  for dir in "${PROFILE_DIRS[@]}"; do
     [ -d "$dir" ] || continue
     grep -l "$BUNDLE_ID" "$dir"/*.mobileprovision 2>/dev/null | while read -r f; do rm -f "$f"; done || true
   done
