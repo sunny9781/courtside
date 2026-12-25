@@ -1,6 +1,7 @@
 #!/bin/bash
 # Keeps Sunny's devices and Play upload file current by itself. A launchd job on the Mac runs this every 10 minutes:
 #   - puts new Apple releases on the Apple TV and iPhone
+#   - installs them again, freshly signed, when the 7-day free signature has less than 3 days left
 #   - saves the .aab of each new successful Android build on main in shortcuts/ and deletes the older ones
 # The job reads this file (and fetch-aab.sh) from origin/main, and builds from a throwaway copy of origin/main in
 # build-auto/, so it never checks out, pulls or changes anything you are working on in the main folder.
@@ -17,6 +18,7 @@ LOG_FILE="$HOME/Library/Logs/courtside-auto-install.log"
 # What goes into the Apple TV and iPhone apps. Android, docs and script changes don't start an install.
 APPLE_PATHS=(Shared Courtside CourtsideTV CourtsideiOS CourtsideTopShelf Courtside.xcodeproj '*.plist' '*.entitlements')
 RETRY_SECONDS=3600
+RENEW_SECONDS=$((3 * 86400))
 SRC="$REPO/build-auto"
 
 notify() { osascript -e "display notification \"$1\" with title \"Courtside\"" >/dev/null 2>&1 || true; }
@@ -62,6 +64,43 @@ PY
   return $ok
 }
 
+# When the first of these provisioning profiles runs out, in seconds since 1970 (empty if none can be read).
+soonest_expiry() {
+  local f t min=""
+  for f in "$@"; do
+    t=$(security cms -D -i "$f" 2>/dev/null | /usr/bin/python3 -c '
+import calendar, plistlib, sys
+print(calendar.timegm(plistlib.loads(sys.stdin.buffer.read())["ExpirationDate"].utctimetuple()))' 2>/dev/null)
+    [ -n "$t" ] || continue
+    if [ -z "$min" ] || [ "$t" -lt "$min" ]; then min=$t; fi
+  done
+  echo "$min"
+}
+
+# Is the signature of the app installed on this kind of device ("tv" or "ios") close to running out?
+renew_due() {
+  local expires bundle dir f files=()
+  expires=$(cat "$STATE/$1.expires" 2>/dev/null)
+  if [ -z "$expires" ]; then  # installed before the date was recorded: go by the profiles Xcode has saved
+    bundle="ca.sunny9781.courtside.$1"
+    for dir in "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles" "$HOME/Library/MobileDevice/Provisioning Profiles"; do
+      for f in "$dir"/*.mobileprovision; do
+        if grep -q "$bundle" "$f" 2>/dev/null; then files+=("$f"); fi
+      done
+    done
+    expires=$(soonest_expiry ${files[@]+"${files[@]}"})
+  fi
+  [ -z "$expires" ] || [ $((expires - $(date +%s))) -lt $RENEW_SECONDS ]
+}
+
+# Notes when the app that was just built and installed runs out (a week from now if it can't be read).
+record_expiry() {
+  local f expires files=()
+  while IFS= read -r f; do files+=("$f"); done < <(find "$SRC/build-$1/Build/Products" -name embedded.mobileprovision 2>/dev/null)
+  expires=$(soonest_expiry ${files[@]+"${files[@]}"})
+  echo "${expires:-$(($(date +%s) + 7 * 86400))}" > "$STATE/$1.expires"
+}
+
 check() {
   cd "$REPO" || exit 1
   git fetch -q origin main || exit 0
@@ -80,24 +119,29 @@ check() {
   else
     echo "=== $(date '+%Y-%m-%d %H:%M') Android .aab: $out"
   fi
-  local head kind platform nice done_sha failed
+  local head kind platform nice done_sha failed doing did
   head=$(git rev-parse origin/main)
   mkdir -p "$STATE"
   for kind in tv ios; do
     if [ "$kind" = tv ]; then platform=tvOS; nice="Apple TV"; else platform=iOS; nice="iPhone"; fi
     done_sha=$(cat "$STATE/$kind" 2>/dev/null)
-    if [ -n "$done_sha" ] && git diff --quiet "$done_sha" "$head" -- "${APPLE_PATHS[@]}"; then continue; fi
+    doing="installing"; did="updated"
+    if [ -n "$done_sha" ] && git diff --quiet "$done_sha" "$head" -- "${APPLE_PATHS[@]}"; then
+      renew_due "$kind" || continue
+      doing="renewing the signature with"; did="signature renewed"
+    fi
     # After a failure, wait before building the same version again.
     failed="$STATE/$kind.failed"
     if [ "$(cat "$failed" 2>/dev/null)" = "$head" ] && [ $(($(date +%s) - $(stat -f %m "$failed"))) -lt $RETRY_SECONDS ]; then continue; fi
     reachable "$platform" || continue
     # A fresh copy of main's files, so the main folder's branch and local changes are left alone.
     rm -rf "$SRC" && mkdir -p "$SRC" && git archive "$head" | tar -x -C "$SRC" || exit 1
-    echo "=== $(date '+%Y-%m-%d %H:%M') $nice: installing ${head:0:7} ==="
+    echo "=== $(date '+%Y-%m-%d %H:%M') $nice: $doing ${head:0:7} ==="
     if (cd "$SRC" && PACKAGES_DIR="$REPO/build-packages" scripts/device-install.sh "$kind"); then
       echo "$head" > "$STATE/$kind"
+      record_expiry "$kind"
       rm -f "$failed"
-      notify "$nice updated."
+      notify "$nice $did."
     else
       echo "$head" > "$failed"
       notify "$nice update failed. It will try again in an hour."
