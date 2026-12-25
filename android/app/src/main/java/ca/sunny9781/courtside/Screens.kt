@@ -1913,10 +1913,8 @@ fun GameScreen(model: AppModel, gameId: String) {
     Row(Modifier.fillMaxSize().padding(end = Theme.margin).enterAt { rows["s:$previewId"] },
         horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         // Categories, on top of the player.
-        Column(Modifier.width(Theme.playerWidth).fillMaxHeight().padding(bottom = topInset(model)),
-            verticalArrangement = Arrangement.spacedBy(8.dp)) {
         // 3.174 (Sunny): "All" starts one grid row down, level with the first feed.
-        LazyColumn(Modifier.weight(1f).fillMaxWidth().padding(top = 4.dp + Guide.gridHeight).leftPanel(model)
+        LazyColumn(Modifier.width(Theme.playerWidth).fillMaxHeight().padding(top = 4.dp + Guide.gridHeight, bottom = topInset(model)).leftPanel(model)
             .onFocusChanged { model.sideFocused = it.hasFocus }
             .flushOn(catSettle, androidx.compose.ui.focus.FocusDirection.Right).enterAt { cats["cat:$selected"] },
             verticalArrangement = Arrangement.spacedBy(Guide.gridGap), contentPadding = PaddingValues(top = Guide.gridGap, bottom = 8.dp)) {
@@ -1926,20 +1924,6 @@ fun GameScreen(model: AppModel, gameId: String) {
                     catSettle.now { selected = name }
                 }
             }
-        }
-        // 3.171 (Sunny): the game's score card where the corner player sits, while nothing is in the corner. OK on a
-        // game that hasn't started turns its start alert on or off; on a live one it plays the top feed.
-        if (model.pinned == null || model.backdropSession) {
-            val toggle = if (model.canAlert(game)) ({ model.toggleAlert(game) }) else null
-            GameCard(game, main.size, main.any { it.is4K }, alert = model.hasAlert(game.id), outlined = true,
-                modifier = Modifier.fillMaxWidth().padding(bottom = Theme.margin), onFocus = { catSettle.cancel() },
-                onHold = toggle?.let { t -> { prompt = HoldPrompt(game.title, listOf(HoldOption(
-                    if (model.hasAlert(game.id)) "Turn off start alert" else "Alert me when it starts", Icons.Filled.NotificationsActive, t))) } }) {
-                if (toggle != null) toggle() else everything.firstOrNull()?.let { select(it) }
-            }
-            if (model.canAlert(game)) Label(if (model.hasAlert(game.id)) "Alert is on. OK on the card turns it off." else "OK on the card to be told when it starts.",
-                size = 11.sp, color = Theme.muted, maxLines = 2, modifier = Modifier.padding(bottom = 8.dp))
-        }
         }
         // 3.97 (Sunny): the channels in that category as a mini Live TV guide: each stream's programmes by time from the
         // half hour before tip-off (the game in its sport colour, other shows dulled), its quality tags under its name.

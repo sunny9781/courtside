@@ -75,6 +75,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.178", date: "2026-12-25", time: "15:25", title: "Cleaner game screen", changes: [
+        Change(text: "The score card in the bottom-left corner of the game screen is gone. To set a start alert, hold a game's score card on the Sports page.", apps: [.tv, .android]),
+    ]),
         Release(version: "3.177", date: "2026-12-25", time: "15:00", title: "Roomier Sports page on the Mac", changes: [
         Change(text: "Score cards are wider so times, clocks and team names fit, and the day chips, league chips and cards have more room and line up.", apps: [.mac]),
         Change(text: "The game screen no longer has big gaps above and below its time bar, and lines up as one grid with \"All\" level with the first feed.", apps: [.mac]),

@@ -213,9 +213,6 @@
 "Alert me when it starts" = "Avisarme cuando empiece";
 "Alert on" = "Aviso activado";
 "Start alert on" = "Aviso de inicio activado";
-"Press OK for a start alert" = "Pulsa OK para un aviso al empezar";
-"Alert is on. OK on the card turns it off." = "Aviso activado. OK en la tarjeta lo desactiva.";
-"OK on the card to be told when it starts." = "OK en la tarjeta para que te avise al empezar.";
 "Favourite · open in %@" = "Favorito · abrir en %1$@";
 "Favourite · open in %lld" = "Favorito · abrir en %1$lld";
 "Open in %@" = "Abrir en %1$@";
