@@ -434,17 +434,6 @@ private fun SportsSection(model: AppModel) {
 private fun SportsToShow(model: AppModel) {
     val s = model.settings
     var open by remember { mutableStateOf<Sport?>(null) }
-    if (Premium.locked(Premium.Feature.SPORTS)) {
-        // Without Premium: what it's for, then anything already hidden or favourited, to undo (always free).
-        val sports = Sport.entries.filter { it in s.hiddenSportSet }
-        val leagues = League.all.filter { it.id in s.hiddenLeagueSet && it.sport !in s.hiddenSportSet }
-        SettingsPanel("Sports and Leagues") {
-            Action(Premium.Feature.SPORTS.title, null, lock = Premium.Feature.SPORTS) {}
-            for (sport in sports) Action(sport.title, "Hidden from the Sports tab.", value = "Show", ok = "Show again") { model.setSportHidden(sport, false) }
-            for (league in leagues) Action(league.label, "Hidden. A ${sport(league)} league.", value = "Show", ok = "Show again") { model.setLeagueHidden(league.id, false) }
-        }
-        return
-    }
     SettingsPanel("Sports to show", foldAbout = "Pick which sports are on the Sports tab. To favourite one, hold select on it there.", folded = "${Sport.entries.count { it !in s.hiddenSportSet }} of ${Sport.entries.size} on") {
         Sport.entries.forEach { sport ->
             Toggle(sport.title, "Turn off to take ${sport.title} off the Sports tab. Nothing is fetched or matched for it.",

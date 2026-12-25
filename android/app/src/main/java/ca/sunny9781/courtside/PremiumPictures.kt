@@ -35,9 +35,6 @@ object PremiumPictures {
             Premium.Feature.INDICATORS -> indicators(p)
             Premium.Feature.TRANSPARENT -> transparent(p)
             Premium.Feature.PIN -> pin(p)
-            Premium.Feature.FAVOURITES -> favourites(p)
-            Premium.Feature.HIDE -> hide(p)
-            Premium.Feature.SPORTS -> sports(p)
             Premium.Feature.SD -> sd(p)
             Premium.Feature.PAUSE -> pause(p)
             Premium.Feature.RECENT -> recent(p)
@@ -188,42 +185,8 @@ object PremiumPictures {
         }
     }
 
-    private fun favourites(p: Pen) {
-        val list = listOf("Sports One", "News Now", "Arena TV", "Kids Club")
-        list.forEachIndexed { i, name ->
-            val y = 10f + i * 41f
-            row(p, y + 2f, picked = false, high = 35f)
-            p.heart(37f, y + 20f, 9f, if (i < 2) PINK else LINE)
-            p.text(name, 58f, y + 25f, 15.5f, if (i < 2) WHITE else MUTED, bold = true)
-            if (i < 2) p.text("Favourite", 292f, y + 24.5f, 13f, PINK, right = true)
-        }
-    }
 
-    private fun hide(p: Pen) {
-        val list = listOf("Sports One", "Shopping", "News Now", "Weather")
-        list.forEachIndexed { i, name ->
-            val y = 12f + i * 41f
-            val gone = i % 2 == 1
-            row(p, y, picked = false, high = 35f, faint = gone)
-            p.text(name, 32f, y + 23f, 15.5f, if (gone) 0xFF6D7086 else WHITE, bold = true)
-            if (gone) {
-                p.text("Hidden", 262f, y + 22.5f, 13f, MUTED, right = true)
-                p.eyeOff(280f, y + 17.5f, 11f, MUTED)
-            }
-        }
-    }
 
-    private fun sports(p: Pen) {
-        val list = listOf("Basketball", "Hockey", "Golf", "Tennis")
-        list.forEachIndexed { i, name ->
-            val y = 12f + i * 41f
-            val on = i < 2 || i == 3
-            row(p, y, picked = false, high = 35f, faint = !on)
-            p.heart(37f, y + 18f, 9f, if (i == 0) PINK else LINE)
-            p.text(name, 58f, y + 23f, 15.5f, if (on) WHITE else 0xFF6D7086, bold = true)
-            switch(p, 256f, y + 7f, on)
-        }
-    }
 
     private fun sd(p: Pen) {
         val list = listOf(Triple("Sports One", "4K", true), Triple("Arena TV", "HD", true), Triple("Sports One", "SD", false), Triple("Arena TV", "SD", false))

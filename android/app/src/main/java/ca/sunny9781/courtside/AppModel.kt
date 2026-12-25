@@ -418,12 +418,10 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         return id in favCategorySet
     }
     fun toggleFavoriteChannel(id: Int) {
-        if (Premium.gate(Premium.Feature.FAVOURITES)) return
         val list = favoriteChannelIds
         settings.favoriteChannels = (if (id in list) list - id else list + id).joinToString(",")
     }
     fun toggleFavoriteCategory(id: String) {
-        if (Premium.gate(Premium.Feature.FAVOURITES)) return
         val list = favoriteCategoryIds
         settings.favoriteCategories = (if (id in list) list - id else list + id).joinToString("\n")
     }
@@ -437,15 +435,12 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     // Hidden categories, groups and channels (Settings › Hide & Lock turns them back on).
     val hiddenChannelIds: List<Int> get() = settings.hiddenChannels.split(",").mapNotNull { it.toIntOrNull() }
     val hiddenCategoryIds: List<String> get() = settings.hiddenCategories.split("\n").filter { it.isNotEmpty() }
-    /** 3.156 (Sunny): hiding is Premium; showing something again never is, and what's hidden stays hidden without it. */
     fun setChannelHidden(id: Int, hidden: Boolean) {
-        if (hidden && Premium.gate(Premium.Feature.HIDE)) return
         val list = hiddenChannelIds - id
         settings.hiddenChannels = (if (hidden) list + id else list).joinToString(",")
         filtersChanged()
     }
     fun setCategoryHidden(id: String, hidden: Boolean) {
-        if (hidden && Premium.gate(Premium.Feature.HIDE)) return
         val list = hiddenCategoryIds - id
         settings.hiddenCategories = (if (hidden) list + id else list).joinToString("\n")
         filtersChanged()
@@ -1494,15 +1489,13 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         return League.all.filter { it.sport !in sports && it.id !in leagues }
     }
 
-    /** Favourite a sport (it moves to the top of the Sports tab). 3.161 (Sunny): Premium; taking it off again is free. */
+    /** Favourite a sport (it moves to the top of the Sports tab). Free (3.170). */
     fun toggleFavoriteSport(sport: Sport) {
-        if (sport !in settings.favoriteSet && Premium.gate(Premium.Feature.SPORTS)) return
         settings.toggleFavorite(sport)
     }
 
-    /** Hide (switch off) or show a sport: nothing is fetched or matched for it while hidden. 3.161: hiding is Premium. */
+    /** Hide (switch off) or show a sport: nothing is fetched or matched for it while hidden. */
     fun setSportHidden(sport: Sport, hidden: Boolean) {
-        if (hidden && Premium.gate(Premium.Feature.SPORTS)) return
         settings.setHidden(sport, hidden)
         scheduleSignature = ""
         invalidateDayGames()
@@ -1510,7 +1503,6 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun setLeagueHidden(id: String, hidden: Boolean) {
-        if (hidden && Premium.gate(Premium.Feature.SPORTS)) return
         settings.setLeagueHidden(id, hidden)
         scheduleSignature = ""
         invalidateDayGames()

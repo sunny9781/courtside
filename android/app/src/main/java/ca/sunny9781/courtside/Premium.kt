@@ -10,8 +10,9 @@ import androidx.compose.runtime.setValue
  * Free: the guide (Live TV), today's games with live scores (3.164), one login, channel playback, movies and series.
  * Premium: tapping a game to open its feeds, multiview, several logins, the automatic country and language folders,
  * and Clutch Alert; added the same day: playback stats, the green/amber/red feed indicators, the transparent player,
- * the parental PIN, favourites and recently watched. 3.156 (Sunny 2026-12-22): also
- * hiding channels and categories, and Hide SD streams. Prices: $1 a month, $6 a year, $12 for life (set in Play Console; the app shows Play's prices).
+ * the parental PIN and recently watched. 3.156 (Sunny 2026-12-22): also Hide SD streams. 3.170 (Sunny 2026-12-25):
+ * favourites (channels, categories, sports) and hiding (channels, categories, sports, leagues) are FREE, to keep up
+ * with the free players. Prices: $1 a month, $6 a year, $12 for life (set in Play Console; the app shows Play's prices).
  *
  * One switch, [LOCKS_ON], decides whether any of this is enforced. While it is false (as shipped) every feature works
  * for everyone, nothing shows a lock and the Premium panel never opens. Locks only ever apply to the Google Play build
@@ -48,9 +49,6 @@ object Premium {
         INDICATORS("Feed indicators", "Green, amber and red marks showing how well each feed has played for you."),
         TRANSPARENT("Transparent player", "Keep the game playing full size behind the menus while you browse. Free: the corner mini player."),
         PIN("Parental PIN", "Lock any channel or category with a four-digit PIN."),
-        FAVOURITES("Favourites", "Keep your favourite channels and categories at the top of Live TV."),
-        HIDE("Hide channels and categories", "Clear out the channels, categories and folders you never watch. Anything already hidden stays hidden, and you can always show it again."),
-        SPORTS("Favourite and hide sports", "Keep your sports at the top and switch off the sports and leagues you don't follow. Anything already hidden stays hidden, and you can always show it again."),
         SD("Hide SD streams", "Leaves the low-quality copies of a channel off game screens."),
         PAUSE("Pause and rewind live TV", "Pause a live channel and carry on from there, or go back up to 5 minutes."),
         RECENT("Recently watched", "Jump back to the channels you just watched.");

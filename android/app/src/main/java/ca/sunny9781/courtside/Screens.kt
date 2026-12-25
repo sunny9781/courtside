@@ -1305,9 +1305,8 @@ private fun SportList(model: AppModel, targets: FocusTargets, compact: Boolean, 
                         val fav = sport in favs
                         prompt = HoldPrompt(sport.title, listOf(
                             HoldOption(if (fav) "Remove from Favourites" else "Add to Favourites",
-                                if (fav) Icons.Filled.HeartBroken else if (Premium.locked(Premium.Feature.SPORTS)) Icons.Filled.Lock else Icons.Filled.Favorite) { model.toggleFavoriteSport(sport) },
-                            HoldOption("Hide", if (Premium.locked(Premium.Feature.SPORTS)) Icons.Filled.Lock else Icons.Filled.VisibilityOff) {
-                                if (Premium.gate(Premium.Feature.SPORTS)) return@HoldOption
+                                if (fav) Icons.Filled.HeartBroken else Icons.Filled.Favorite) { model.toggleFavoriteSport(sport) },
+                            HoldOption("Hide", Icons.Filled.VisibilityOff) {
                                 model.setSportHidden(sport, true)
                                 if (open == sport) model.homeSelection = HomeSelection.LiveNow
                                 model.notice = "${sport.title} is hidden. Settings › Sports brings it back."
@@ -1427,8 +1426,7 @@ private fun GamesPane(model: AppModel, targets: FocusTargets, onOpen: (String) -
     fun leagueHold(l: League, folded: Boolean?) = HoldPrompt(l.label, listOfNotNull(
         if (folded == null) null else HoldOption(if (folded) "Show scores" else "Minimise scores", if (folded) Icons.Filled.ExpandMore else Icons.Filled.ExpandLess) {
             model.settings.toggleLeagueCollapsed(l.id) },
-        HoldOption("Hide ${l.label}", if (Premium.locked(Premium.Feature.SPORTS)) Icons.Filled.Lock else Icons.Filled.VisibilityOff) {
-            if (Premium.gate(Premium.Feature.SPORTS)) return@HoldOption
+        HoldOption("Hide ${l.label}", Icons.Filled.VisibilityOff) {
             if (model.homeSelection == HomeSelection.OfLeague(l.id)) model.homeSelection = HomeSelection.OfSport(l.sport)
             model.setLeagueHidden(l.id, true)
             // Its chip is gone: carry on from the first game left, not from wherever focus falls.
@@ -1437,8 +1435,7 @@ private fun GamesPane(model: AppModel, targets: FocusTargets, onOpen: (String) -
         }))
     fun cardHold(game: Game, canAlongside: Boolean) = HoldPrompt(game.title, listOfNotNull(
         if (canAlongside) HoldOption("Watch alongside", if (Premium.locked(Premium.Feature.MULTIVIEW)) Icons.Filled.Lock else Icons.Filled.ViewColumn) { model.watchAlongside(game.id) } else null,
-        HoldOption("Hide ${game.league.label}", if (Premium.locked(Premium.Feature.SPORTS)) Icons.Filled.Lock else Icons.Filled.VisibilityOff) {
-            if (Premium.gate(Premium.Feature.SPORTS)) return@HoldOption
+        HoldOption("Hide ${game.league.label}", Icons.Filled.VisibilityOff) {
             if (model.homeSelection == HomeSelection.OfLeague(game.league.id)) model.homeSelection = HomeSelection.OfSport(game.league.sport)
             model.setLeagueHidden(game.league.id, true)
             model.notice = "${game.league.label} is hidden. Settings › Sports brings it back."

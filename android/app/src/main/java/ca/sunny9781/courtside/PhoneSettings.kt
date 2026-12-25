@@ -354,25 +354,6 @@ private fun SportsSection(model: AppModel) {
 @Composable
 private fun SportsToShow(model: AppModel) {
     val s = model.settings
-    if (Premium.locked(Premium.Feature.SPORTS)) {
-        // Without Premium: what it's for, then anything already hidden or favourited, to undo (always free).
-        Group("Sports and leagues") {
-            PremiumLine(Premium.Feature.SPORTS.title, Premium.Feature.SPORTS)
-            for (sport in Sport.entries.filter { it in s.favoriteSet }) {
-                Divider()
-                Line(sport.title, "Unfavourite", detail = "Favourite", valueColor = Theme.accent, onClick = { model.toggleFavoriteSport(sport) })
-            }
-            for (sport in Sport.entries.filter { it in s.hiddenSportSet }) {
-                Divider()
-                Line(sport.title, "Show", detail = "Hidden", valueColor = Theme.accent, onClick = { model.setSportHidden(sport, false) })
-            }
-            for (league in League.all.filter { it.id in s.hiddenLeagueSet && it.sport !in s.hiddenSportSet }) {
-                Divider()
-                Line(league.label, "Show", detail = "Hidden", valueColor = Theme.accent, onClick = { model.setLeagueHidden(league.id, false) })
-            }
-        }
-        return
-    }
     var openSport by remember { mutableStateOf<Sport?>(null) }
     Group("Sports to show", footer = "Tap a sport for its leagues. Switch one off to hide it; the heart keeps it first on the Sports tab.",
         folded = "${Sport.entries.count { it !in s.hiddenSportSet }} of ${Sport.entries.size} on") {
