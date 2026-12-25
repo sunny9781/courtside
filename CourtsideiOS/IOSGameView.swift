@@ -89,7 +89,17 @@ struct IOSGameView: View {
         return VStack(spacing: 0) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    // No score here (3.3, Sunny): Home's cards already show it.
+                    // 3.171 (Sunny): the score, while nothing plays in the player at the top.
+                    if model.pinned == nil, let game {
+                        IOSGameCard(game: game).frame(maxWidth: 420)
+                    }
+                    if let game, model.canAlert(game) {
+                        Button { model.toggleAlert(game) } label: {
+                            Label(model.hasAlert(game.id) ? "Turn off start alert" : "Alert me when it starts",
+                                  systemImage: model.hasAlert(game.id) ? "bell.slash" : "bell")
+                        }
+                        .buttonStyle(.bordered)
+                    }
                     // Only worth a filter when there are more than 10 streams (or one is already typed).
                     if allStreams.filter({ !$0.hidden }).count > 10 || !search.isEmpty {
                     HStack(spacing: 8) {

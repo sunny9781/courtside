@@ -1,4 +1,7 @@
 import Foundation
+#if !os(tvOS)
+import UserNotifications
+#endif
 import Combine
 import Observation
 #if os(macOS)
@@ -39,7 +42,7 @@ final class AppModel {
     /// Goes up whenever `channelsByCategory` changes, so screens can keep their own lists until then (2.28).
     private(set) var channelsVersion = 0
     var channelByID: [Int: Channel] = [:]
-    var games: [Game] = [] { didSet { gamesByLeague = Dictionary(grouping: games, by: \.league.id) } }
+    var games: [Game] = [] { didSet { gamesByLeague = Dictionary(grouping: games, by: \.league.id); moveAlerts() } }
     /// 3.37: `games` by league, kept with it, so Home's sections don't filter every game once per league per redraw.
     private(set) var gamesByLeague: [String: [Game]] = [:]
     /// Home's games for a league: today's, or a later day's when a day tab is picked (3.64).
@@ -101,6 +104,86 @@ final class AppModel {
     func laterNotice(_ game: Game) -> String {
         let time = game.start.map { $0.formatted(date: .omitted, time: .shortened) } ?? game.statusText
         return "\(game.title) starts \(dayTabs[homeDay]) at \(time). Its streams show up on the day."
+    }
+
+    // MARK: Game-start alerts (3.171, Sunny)
+
+    private(set) var alerts: [GameAlert] = GameAlert.load()
+    /// The alerted game that is starting now: shown until watched or dismissed.
+    private(set) var startAlert: GameAlert?
+
+    func hasAlert(_ gameID: String) -> Bool { alerts.contains { $0.id == gameID } }
+
+    func canAlert(_ game: Game) -> Bool {
+        game.state == .upcoming && !game.isChannel && (game.start ?? .distantPast) > Date()
+    }
+
+    func toggleAlert(_ game: Game) {
+        if let old = alerts.first(where: { $0.id == game.id }) {
+            old.cancel()
+            alerts.removeAll { $0.id == game.id }
+            notice = "Alert off for \(game.title)"
+        } else {
+            guard let start = game.start else { return }
+            let alert = GameAlert(id: game.id, start: start, title: game.title, league: game.league.name)
+            alerts.append(alert)
+            alert.schedule()
+            #if os(tvOS)
+            notice = "You'll get an alert when \(game.title) starts, if TipoffTV is open"
+            #else
+            notice = "You'll get an alert when \(game.title) starts"
+            #endif
+        }
+        GameAlert.save(alerts)
+    }
+
+    /// A game moved: its alert moves with it.
+    private func moveAlerts() {
+        guard !alerts.isEmpty else { return }
+        var changed = false
+        for i in alerts.indices {
+            guard let start = games.first(where: { $0.id == alerts[i].id })?.start, start != alerts[i].start else { continue }
+            alerts[i].start = start
+            alerts[i].schedule()
+            changed = true
+        }
+        if changed { GameAlert.save(alerts) }
+    }
+
+    /// Called every few seconds while the app is up.
+    func checkAlerts() {
+        let now = Date()
+        let due = alerts.filter { $0.start <= now }
+        guard !due.isEmpty else { return }
+        // Over half an hour late (the app was closed): not "starting" any more.
+        if let fresh = due.last(where: { now.timeIntervalSince($0.start) < 30 * 60 }) { startAlert = fresh }
+        alerts.removeAll { a in due.contains { $0.id == a.id } }
+        GameAlert.save(alerts)
+    }
+
+    /// A banner is up (game start or Clutch Alert), so full screen's Select, Left, Right and Back go to it.
+    var bannerID: String? { startAlert?.id ?? clutch?.id }
+
+    func dismissBanner() {
+        if startAlert != nil { startAlert = nil } else { dismissClutch() }
+    }
+
+    func watchBanner() {
+        guard let alert = startAlert else { watchClutch(); return }
+        startAlert = nil
+        let main = mainStreams(alert.id)
+        guard let first = main.first else {
+            if let g = game(alert.id) { NotificationCenter.default.post(name: .clutchBackToGame, object: g) }
+            return
+        }
+        play(first.channel, gameTitle: game(alert.id)?.title ?? alert.title, lineup: main.map(\.channel))
+    }
+
+    /// Back with a banner showing: the game whose screen to open (the banner is cleared).
+    func takeBannerForBack() -> Game? {
+        guard let alert = startAlert else { return takeClutchForBack() }
+        startAlert = nil
+        return game(alert.id)
     }
 
     // MARK: Clutch Alert (3.64, Sunny)
@@ -1905,4 +1988,44 @@ final class AppModel {
 extension Notification.Name {
     /// 3.121: full screen closed after a Clutch Alert swap; the object is that `Game`, whose feed screen should open.
     static let clutchBackToGame = Notification.Name("clutchBackToGame")
+}
+
+/// A game you asked to be told about when it starts (3.171). Kept on this device. While the app is open a banner comes
+/// up; iPhone, iPad and Mac also get a notification when it's closed (Apple TV can't show one).
+struct GameAlert: Codable, Equatable {
+    let id: String
+    var start: Date
+    let title: String
+    let league: String
+
+    static func load() -> [GameAlert] {
+        UserDefaults.standard.data(forKey: "gameAlerts")
+            .flatMap { try? JSONDecoder().decode([GameAlert].self, from: $0) } ?? []
+    }
+
+    static func save(_ alerts: [GameAlert]) {
+        UserDefaults.standard.set(try? JSONEncoder().encode(alerts), forKey: "gameAlerts")
+    }
+
+    func schedule() {
+        #if !os(tvOS)
+        let delay = start.timeIntervalSinceNow
+        guard delay > 1 else { return }
+        let content = UNMutableNotificationContent()
+        content.title = title
+        content.body = "\(league) · Starting now"
+        content.sound = .default
+        let request = UNNotificationRequest(identifier: id, content: content,
+                                            trigger: UNTimeIntervalNotificationTrigger(timeInterval: delay, repeats: false))
+        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { allowed, _ in
+            if allowed { UNUserNotificationCenter.current().add(request) }
+        }
+        #endif
+    }
+
+    func cancel() {
+        #if !os(tvOS)
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [id])
+        #endif
+    }
 }

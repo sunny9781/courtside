@@ -382,6 +382,12 @@ struct TVShell: View {
         }
         .task { await model.refresh() }
         .task {
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(10))
+                if scenePhase == .active { model.checkAlerts() }
+            }
+        }
+        .task {
             guard !askedLastChannel else { return }
             askedLastChannel = true
             openLastChannel()

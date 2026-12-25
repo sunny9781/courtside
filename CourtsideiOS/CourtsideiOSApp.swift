@@ -120,6 +120,12 @@ struct IOSShell: View {
         }
         .animation(.easeOut(duration: 0.25), value: model.pinned == nil)
         .task { await model.refresh() }
+        .task {
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(10))
+                if scenePhase == .active { model.checkAlerts() }
+            }
+        }
         .onChange(of: scenePhase) {
             switch scenePhase {
             case .active:

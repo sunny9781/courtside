@@ -421,6 +421,10 @@ struct TVGamesPane: View {
         .focused($focusedGame, equals: game.id)
         // Hold select (2.30): this game's best stream beside the one playing.
         .contextMenu {
+            if model.canAlert(game) {
+                Button(model.hasAlert(game.id) ? "Turn off start alert" : "Alert me when it starts",
+                       systemImage: model.hasAlert(game.id) ? "bell.slash" : "bell") { model.toggleAlert(game) }
+            }
             if multiviewOn && model.pinned != nil && model.homeDay == 0 && !main.isEmpty {
                 Button("Watch alongside", systemImage: "rectangle.split.2x1") {
                     TVMultiview.shared.watchAlongside(nil, game: game, model: model)

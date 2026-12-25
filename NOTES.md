@@ -3,6 +3,13 @@
 Look things up here by searching for the feature you touch (it is long; don't read it all). Keep sections current.
 Workflow since 2026-12-19: checks run on every branch push; merge with `scripts/merge-main.sh` (see docs/DECISIONS.md).
 
+## 3.171 Game-start alerts and the score card on the game screen (Sunny, all apps)
+- Alerts are free. Hold a not-started score card (click-and-hold / right-click / long press) or use the game screen.
+- Android: `GameAlerts.kt` (phones also get a system notification via AlarmManager; Android TV only alerts while open).
+  Apple: `GameAlert` in `Shared/AppModel.swift` (iPhone/iPad/Mac notifications; Apple TV only while open).
+- An alert more than 30 minutes late is dropped. It shares the Clutch Alert banner.
+- Game screen: score card under the feed categories on TV when the corner player is empty (iOS: at the top).
+
 ## 3.170 Open on last channel (Android TV / Fire TV + Apple TV, Sunny 2026-12-25)
 - TVs only (a phone or Mac opening by itself would take the provider connection from the TV). Settings › Playback, on by default, free.
 - Opens full screen at app start, and on return if something was playing when you left. Not from a home screen / Top Shelf card.

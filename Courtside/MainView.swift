@@ -103,6 +103,12 @@ struct ShellView: View {
         .task {
             await model.refresh()
         }
+        .task {
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(10))
+                model.checkAlerts()
+            }
+        }
         .onGeometryChange(for: CGSize.self) { $0.size } action: { windowSize = $0 }
         // 3.152: the Mac going to sleep (lid closed) stops the stream, so it doesn't hold a connection meanwhile.
         .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.willSleepNotification)) { _ in

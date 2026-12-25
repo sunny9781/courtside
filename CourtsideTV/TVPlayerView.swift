@@ -60,7 +60,7 @@ struct TVPlayerView: View {
             // 2.66: clicking left/right on the remote (not swiping) flips back to the last stream.
             TVArrowClick { dir in
                 if !showDetails {
-                    if model.clutch != nil { clutchDismissSelected = dir > 0 } else { flipToLast() }
+                    if model.bannerID != nil { clutchDismissSelected = dir > 0 } else { flipToLast() }
                 }
             }
                 .frame(width: 0, height: 0)
@@ -92,7 +92,7 @@ struct TVPlayerView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
                 .padding(.top, 50)
                 .padding(.trailing, 60)
-                .onChange(of: model.clutch?.id) { clutchDismissSelected = false }
+                .onChange(of: model.bannerID) { clutchDismissSelected = false }
 
             if let flipLabel {
                 Text(flipLabel)
@@ -117,9 +117,9 @@ struct TVPlayerView: View {
                 moveInStrip(-1)
             case .right where showDetails:
                 moveInStrip(1)
-            case .left where !showDetails && model.clutch != nil:
+            case .left where !showDetails && model.bannerID != nil:
                 clutchDismissSelected = false
-            case .right where !showDetails && model.clutch != nil:
+            case .right where !showDetails && model.bannerID != nil:
                 clutchDismissSelected = true
             default: poke()
             }
@@ -150,7 +150,7 @@ struct TVPlayerView: View {
             if showDetails {
                 detailsTask?.cancel()
                 withAnimation(.easeOut(duration: 0.2)) { showDetails = false }
-            } else if let g = model.takeClutchForBack() {
+            } else if let g = model.takeBannerForBack() {
                 // 3.98 (Sunny): Back with the Clutch Alert showing opens that game's feed screen (the stream you
                 // were on carries on in the mini player); OK is what switches to it.
                 model.closePlayer()
@@ -299,8 +299,8 @@ struct TVPlayerView: View {
         // The release that ends a hold (watch alongside) isn't a click.
         guard !TVRemoteHold.justHeld else { return }
         // 3.64/3.92: while the Clutch Alert banner shows, Select watches (or dismisses if X is selected via Right).
-        if !showDetails, model.clutch != nil {
-            if clutchDismissSelected { model.dismissClutch() } else { model.watchClutch() }
+        if !showDetails, model.bannerID != nil {
+            if clutchDismissSelected { model.dismissBanner() } else { model.watchBanner() }
             clutchDismissSelected = false
             return
         }

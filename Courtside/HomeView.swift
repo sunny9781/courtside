@@ -437,6 +437,9 @@ struct LiveGameCard: View, Equatable {
         .help(model.homeDay > 0 ? "" : game.state == .upcoming ? "Starts \(game.statusText). Click to see its streams." : "")
         // Right-click › Watch alongside (2.44, like the TVs): the best stream of this game beside the one playing.
         .contextMenu {
+            if model.canAlert(game) {
+                Button(model.hasAlert(game.id) ? "Turn off start alert" : "Alert me when it starts") { model.toggleAlert(game) }
+            }
             if !game.isChannel, game.state != .finished { MacWatchAlongsideButton(game: game) }
         }
     }

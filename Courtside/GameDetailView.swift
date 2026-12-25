@@ -455,6 +455,11 @@ struct GameScorePanel: View {
                 Text(statusLine)
                     .font(.system(size: z(12, min: 10), weight: .semibold))
                     .foregroundStyle(game.state == .live ? Theme.accent : Theme.muted)
+                if model.canAlert(game) {
+                    Button(model.hasAlert(game.id) ? "Turn off start alert" : "Alert me when it starts",
+                           systemImage: model.hasAlert(game.id) ? "bell.slash" : "bell") { model.toggleAlert(game) }
+                        .controlSize(.small)
+                }
                 if game.isEvent {
                     EventLines(game: game, big: true)
                 } else {

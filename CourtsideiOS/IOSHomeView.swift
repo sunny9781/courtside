@@ -229,7 +229,7 @@ struct IOSGamesList: View {
                                 foldHeading(section)
                                 if !isFolded(section) { ForEach(section.games) { game in
                                     IOSCardLink(game: game) { IOSGameCard(game: game, compact: true, outlined: nav.homeSelection != .liveNow).equatable() }
-                                        .contextMenu { if game.state == .live { IOSWatchAlongsideButton(game: game) } }
+                                        .contextMenu { IOSCardMenu(game: game) }
                                 } }
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -255,7 +255,7 @@ struct IOSGamesList: View {
                                 IOSCardLink(game: game) {
                                     IOSGameCard(game: game, compact: showsSportChips, outlined: nav.homeSelection != .liveNow).equatable()
                                 }
-                                .contextMenu { if game.state == .live { IOSWatchAlongsideButton(game: game) } }
+                                .contextMenu { IOSCardMenu(game: game) }
                             }
                         }
                         .padding(.horizontal)
@@ -616,5 +616,21 @@ struct IOSGameCard: View, Equatable {
                     .foregroundStyle(game.scoreColor(team))
             }
         }
+    }
+}
+
+/// Press and hold on a score card: a start alert before the game (3.171), Watch alongside while it's live.
+struct IOSCardMenu: View {
+    @Environment(AppModel.self) var model
+    let game: Game
+
+    var body: some View {
+        if model.canAlert(game) {
+            Button { model.toggleAlert(game) } label: {
+                Label(model.hasAlert(game.id) ? "Turn off start alert" : "Alert me when it starts",
+                      systemImage: model.hasAlert(game.id) ? "bell.slash" : "bell")
+            }
+        }
+        if game.state == .live { IOSWatchAlongsideButton(game: game) }
     }
 }

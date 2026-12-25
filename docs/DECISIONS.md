@@ -158,6 +158,7 @@ Details and code pointers are in `NOTES.md`.
   boxes aren't slowed.
 
 - **Open on last channel** (3.170, Sunny): TVs only, not "the next day" (5 AM turnover, plus 4 hours either way).
+- **Game-start alerts are free** (3.171, Sunny asked for alerts 2026-12-25). TVs (Apple TV, Android TV) can only alert while the app is open.
 - **Favourites and hiding are free** (3.170, Sunny 2026-12-25): channels, categories, sports, leagues. Hide SD streams and
   recently watched stay Premium. This wins over older Premium lines below.
 - **Free trial: 7 days** (Sunny 2026-12-25, was 3). Set in Play Console; change the website's trial FAQ when Play has it.
