@@ -135,6 +135,8 @@ struct PinnedPlayerBar<Details: View>: View {
                     if model.poppedOut { dismissWindow(id: PopOutPlayer.windowID); collapsed = false } else { collapsed.toggle() }
                 }
             }
+            RoundIconButton(symbol: controller.muted ? "speaker.slash.fill" : "speaker.wave.2.fill",
+                            help: controller.muted ? "Sound on" : "Mute", glass: glass) { controller.setMuted(!controller.muted) }
             RoundIconButton(symbol: "arrow.up.left.and.arrow.down.right", help: "Full screen", glass: glass) { fullScreen() }
             RoundIconButton(symbol: model.poppedOut ? "rectangle.inset.filled.and.person.filled" : "macwindow.on.rectangle",
                             help: model.poppedOut ? "Bring the player back into the app" : "Open in its own window", glass: glass) { popOut() }
@@ -157,7 +159,7 @@ struct PinnedPlayerBar<Details: View>: View {
     /// Collapsed (or popped out): everything in one slim row.
     private var slimRow: some View {
         HStack(spacing: 12) {
-            Image(systemName: model.poppedOut ? "macwindow.on.rectangle" : "speaker.wave.2.fill")
+            Image(systemName: model.poppedOut ? "macwindow.on.rectangle" : (controller.muted ? "speaker.slash.fill" : "speaker.wave.2.fill"))
                 .font(.system(size: 14))
                 .foregroundStyle(Theme.accent)
             VStack(alignment: .leading, spacing: 2) {

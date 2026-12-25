@@ -1423,3 +1423,9 @@
 "To manage or cancel a subscription, use your phone or computer: %@ Lifetime never renews, so there's nothing to cancel." = "Para gestionar o cancelar, usa tu teléfono o computadora: %1$@ De por vida no se renueva, no hay nada que cancelar.";
 "To manage or cancel a subscription, use your phone or computer: %lld Lifetime never renews, so there's nothing to cancel." = "Para gestionar o cancelar, usa tu teléfono o computadora: %1$lld De por vida no se renueva, no hay nada que cancelar.";
 "Close the app and open it again to finish." = "Cierra la app y vuelve a abrirla para terminar.";
+"Mute" = "Silenciar";
+"Sound on" = "Activar sonido";
+"Mute (M)" = "Silenciar (M)";
+"Sound on (M)" = "Activar sonido (M)";
+"M, or the speaker button" = "M, o el botón del altavoz";
+"Turns the sound off and back on." = "Apaga y vuelve a encender el sonido.";

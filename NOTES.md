@@ -3,6 +3,10 @@
 Look things up here by searching for the feature you touch (it is long; don't read it all). Keep sections current.
 Workflow since 2026-12-19: checks run on every branch push; merge with `scripts/merge-main.sh` (see docs/DECISIONS.md).
 
+## 3.176 Mac mute button (Sunny)
+- Speaker button in the Mac full-screen bar and mini player buttons (and M in full screen), using
+  `PlaybackController.setMuted`. MainView unmutes once nothing is playing. Pop-out window and movies unchanged.
+
 ## 3.175 Feed stats always on (Sunny, all apps)
 - Settings › Stats for nerds now only switches the full-screen player panel. Game screens always show the RES / MBPS /
   FPS / HDR / AUDIO columns; the old row chips are removed. Android keeps them Premium (locked = nothing at the row end).
