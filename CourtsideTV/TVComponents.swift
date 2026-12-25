@@ -204,7 +204,7 @@ struct TVTeamLogo: View {
     }
 
     private var fallback: some View {
-        Text(team.abbr.isEmpty ? String(team.name.prefix(3)).uppercased() : team.abbr)
+        Text(tr(team.abbr.isEmpty ? String(team.name.prefix(3)).uppercased() : team.abbr))
             .font(.system(size: size * 0.32, weight: .bold))
             .foregroundStyle(Theme.soft)
             .frame(width: size, height: size)
@@ -240,7 +240,7 @@ struct TVBadge: View {
     var color: Color = Theme.soft
 
     var body: some View {
-        Text(text)
+        Text(tr(text))
             .font(.system(size: 23, weight: .bold))
             .foregroundStyle(color)
             .padding(.horizontal, 11)
@@ -282,7 +282,7 @@ struct TVSectionTitle: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Text(text.uppercased())
+            Text(tr(text.uppercased()))
                 .font(.system(size: 23, weight: .bold))
                 .foregroundStyle(Theme.muted)
                 .kerning(1)
@@ -361,7 +361,7 @@ struct TVScrollingText: View {
     var body: some View {
         Group {
             if active {
-                Text(text).font(font).lineLimit(1).fixedSize()
+                Text(tr(text)).font(font).lineLimit(1).fixedSize()
                     .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { textWidth = $0 }
                     .offset(x: offset)
                     // minWidth 0: the column keeps its own width, however long the text (it scrolls inside it).
@@ -382,7 +382,7 @@ struct TVScrollingText: View {
                         withAnimation(.easeOut(duration: 0.3)) { offset = 0 }
                     }
             } else {
-                Text(text).font(font).lineLimit(1)
+                Text(tr(text)).font(font).lineLimit(1)
                     .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
             }
         }

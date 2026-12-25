@@ -135,7 +135,7 @@ fun LiveStatsBox(modifier: Modifier = Modifier, scale: Float = 1f) {
         verticalArrangement = Arrangement.spacedBy((2 * scale).dp)) {
         val s = LiveStats
         @Composable fun line(text: String, size: Float, color: Color = Color.White, bold: Boolean = false) =
-            Text(text, color = color, fontSize = (size * scale).sp, maxLines = 1,
+            Text(Tr.tr(text), color = color, fontSize = (size * scale).sp, maxLines = 1,
                 fontWeight = if (bold) FontWeight.SemiBold else FontWeight.Medium,
                 style = TextStyle(fontFeatureSettings = "tnum"))
         val buffer = Playback.bufferedMs / 1000f

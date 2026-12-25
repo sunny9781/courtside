@@ -62,7 +62,7 @@ struct IOSGameView: View {
             page(now: context.date)
         }
         .background(PageBackground())
-        .navigationTitle(game?.league.name ?? "")
+        .navigationTitle(tr(game?.league.name ?? ""))
         .navigationBarTitleDisplayMode(.inline)
         // No back button or title bar, to save space: swipe from the left edge to go back.
         .toolbar(.hidden, for: .navigationBar)
@@ -95,7 +95,7 @@ struct IOSGameView: View {
                     }
                     if let game, model.canAlert(game) {
                         Button { model.toggleAlert(game) } label: {
-                            Label(model.hasAlert(game.id) ? "Turn off start alert" : "Alert me when it starts",
+                            Label(tr(model.hasAlert(game.id) ? "Turn off start alert" : "Alert me when it starts"),
                                   systemImage: model.hasAlert(game.id) ? "bell.slash" : "bell")
                         }
                         .buttonStyle(.bordered)
@@ -125,8 +125,8 @@ struct IOSGameView: View {
                     }
 
                     if sections.isEmpty {
-                        Text(model.channels.isEmpty ? "Channels are still loading…"
-                             : (search.isEmpty ? "No streams found for this game yet." : "No streams match \"\(search)\"."))
+                        Text(tr(model.channels.isEmpty ? "Channels are still loading…"
+                             : (search.isEmpty ? "No streams found for this game yet." : "No streams match \"\(search)\".")))
                             .foregroundStyle(Theme.muted)
                     }
 
@@ -184,7 +184,7 @@ struct IOSGameView: View {
                     Image(systemName: "chevron.right")
                         .font(.caption2.bold())
                         .rotationEffect(.degrees(folded.contains(section.name) ? 0 : 90))
-                    Text(section.name.uppercased()).font(.caption.bold())
+                    Text(tr(section.name.uppercased())).font(.caption.bold())
                     Text("\(section.streams.count)").font(.caption).opacity(0.7)
                     Spacer()
                 }
@@ -223,7 +223,7 @@ struct IOSGameView: View {
                 Image(systemName: "chevron.right")
                     .font(.caption.bold())
                     .rotationEffect(.degrees(open ? 90 : 0))
-                Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
+                Text(tr(title)).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
                 Text("\(count)").font(.caption)
                 Spacer()
             }
@@ -262,12 +262,12 @@ struct IOSStreamRow: View {
         HStack(spacing: 12) {
             IOSChannelIcon(url: match.channel.icon, size: 34)
             VStack(alignment: .leading, spacing: 3) {
-                Text(match.channel.name)
+                Text(tr(match.channel.name))
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(previewing ? Theme.accent : Theme.text)
                     .lineLimit(2)
                 if !match.channel.categoryName.isEmpty {
-                    Label(match.channel.categoryName, systemImage: "folder")
+                    Label(tr(match.channel.categoryName), systemImage: "folder")
                         .font(.caption)
                         .foregroundStyle(Theme.soft)
                         .lineLimit(1)
@@ -323,7 +323,7 @@ struct IOSFeedCard: View {
         if let audio { chips.append(audio) }
         return VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 5) {
-                Text(shown.name)
+                Text(tr(shown.name))
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(playing ? Theme.accent : Theme.text)
                     .lineLimit(1)
@@ -331,8 +331,8 @@ struct IOSFeedCard: View {
                 ForEach(shown.tags, id: \.self) { IOSBadge(text: $0) }
             }
             if let p {
-                Text(other ? "\(p.title) · not this game"
-                     : "\(p.title) · \(p.start.formatted(date: .omitted, time: .shortened))–\(p.end.formatted(date: .omitted, time: .shortened))")
+                Text(tr(other ? "\(p.title) · not this game"
+                     : "\(p.title) · \(p.start.formatted(date: .omitted, time: .shortened))–\(p.end.formatted(date: .omitted, time: .shortened))"))
                     .font(.footnote)
                     .foregroundStyle(other ? Theme.muted : Theme.soft)
                     .lineLimit(1)

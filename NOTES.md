@@ -3,6 +3,13 @@
 Look things up here by searching for the feature you touch (it is long; don't read it all). Keep sections current.
 Workflow since 2026-12-19: checks run on every branch push; merge with `scripts/merge-main.sh` (see docs/DECISIONS.md).
 
+## 3.173 French and Spanish (Sunny, all apps)
+- Code stays in English. `Shared/l10n/translations.tsv` is the one word list (`English|Français|Español`, `{}` = changing part).
+- Android: `Tr.kt` translates at display time (inside `Label` and the few direct `Text` calls). Switches at once.
+- Apple: literals in views use `fr.lproj`/`es.lproj` (run `scripts/l10n-apple.py` after editing the list); text built in
+  code goes through `tr()` (`Shared/Tr.swift`). Switches after reopening (Apple's per-app language).
+- **New or changed visible text needs a line in the list**, or it shows in English.
+
 ## 3.172 Start over and catch-up (Sunny, all apps)
 - Channels with Xtream `tv_archive` = 1 (`Channel.archiveDays`); hold a channel. List from `get_simple_data_table`, played
   as `/timeshift/user/pass/minutes/yyyy-MM-dd:HH-mm/id.ts` in the film player, written in the server's `server_info.timezone`.

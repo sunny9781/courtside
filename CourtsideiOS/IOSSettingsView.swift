@@ -120,6 +120,7 @@ struct IOSSettingsView: View {
                 }
 
                 if section == .playback {
+                Section(tr("Language")) { LanguagePicker() }
                 Section {
                     Toggle("Switch to the next stream when one stalls", isOn: $autoSwitch)
                     Toggle("Hide SD streams", isOn: $hideSD)   // 3.162 (Sunny): moved here from Hidden
@@ -130,7 +131,7 @@ struct IOSSettingsView: View {
                             CastManager.enableAgain()
                             castNote = "Chromecast comes back the next time TipoffTV opens."
                         }
-                        Text(castNote ?? "Chromecast was turned off because it made TipoffTV close while starting.")
+                        Text(tr(castNote ?? "Chromecast was turned off because it made TipoffTV close while starting."))
                             .font(.footnote)
                             .foregroundStyle(Theme.muted)
                     }
@@ -187,7 +188,7 @@ struct IOSSettingsView: View {
                     Toggle("Clutch Alert", isOn: $clutchAlert)
                     if clutchAlert {
                         Button { choosingClutch.toggle() } label: {
-                            LabeledContent("Leagues Clutch Alert watches") { Text(choosingClutch ? "Close" : "\(selected.count) chosen").foregroundStyle(.tint) }
+                            LabeledContent("Leagues Clutch Alert watches") { Text(tr(choosingClutch ? "Close" : "\(selected.count) chosen")).foregroundStyle(.tint) }
                         }
                         .foregroundStyle(Theme.text)
                     }
@@ -213,7 +214,7 @@ struct IOSSettingsView: View {
                                     ))
                                 }
                                 ForEach(leagues) { league in
-                                    Toggle(league.name, isOn: Binding(
+                                    Toggle(tr(league.name), isOn: Binding(
                                         get: { selected.contains(league.id) },
                                         set: { on in
                                             var next = selected
@@ -281,7 +282,7 @@ struct IOSSettingsView: View {
                     Text("Channels and guide download at 3 PM, 9 PM, 3 AM and 9 AM (after the stream, if one is playing).")
                         .font(.footnote)
                         .foregroundStyle(Theme.soft)
-                    Button(model.downloadingChannels ? "Downloading…" : "Refresh now") {
+                    Button(tr(model.downloadingChannels ? "Downloading…" : "Refresh now")) {
                         Task { await model.refresh(force: true) }
                     }
                     .disabled(model.downloadingChannels)
@@ -296,7 +297,7 @@ struct IOSSettingsView: View {
                 // 3.35: Movies & Shows.
                 Section {
                     Toggle("Show Movies and TV Shows", isOn: $vodTab)
-                    Button(clearedProgress ? "Cleared" : "Clear Continue watching") {
+                    Button(tr(clearedProgress ? "Cleared" : "Clear Continue watching")) {
                         vod.clearProgress(); clearedProgress = true
                     }
                     Button("Refresh the movie and series lists") { vod.clearCache() }
@@ -315,11 +316,11 @@ struct IOSSettingsView: View {
 
                 if section == .tips {
                     ForEach(Tips.forThisApp) { group in
-                        Section(group.title) {
+                        Section(tr(group.title)) {
                             ForEach(group.tips, id: \.self) { tip in
                                 VStack(alignment: .leading, spacing: 3) {
-                                    Text(tip.how).font(.subheadline.weight(.semibold))
-                                    Text(tip.what).font(.subheadline).foregroundStyle(Theme.soft)
+                                    Text(tr(tip.how)).font(.subheadline.weight(.semibold))
+                                    Text(tr(tip.what)).font(.subheadline).foregroundStyle(Theme.soft)
                                 }
                                 .padding(.vertical, 2)
                             }
@@ -337,15 +338,15 @@ struct IOSSettingsView: View {
                             })) {
                             ForEach(release.changes, id: \.self) { change in
                                 Label {
-                                    Text(change.text).font(.subheadline).foregroundStyle(Theme.soft)
+                                    Text(tr(change.text)).font(.subheadline).foregroundStyle(Theme.soft)
                                 } icon: {
                                     Circle().fill(Theme.accent).frame(width: 6, height: 6)
                                 }
                             }
                         } label: {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(release.heading).font(.subheadline.weight(.semibold))
-                                Text(index == 0 ? "Latest · \(release.dateLabel)" : release.dateLabel)
+                                Text(tr(release.heading)).font(.subheadline.weight(.semibold))
+                                Text(tr(index == 0 ? "Latest · \(release.dateLabel)" : release.dateLabel))
                                     .font(.caption).foregroundStyle(Theme.muted)
                             }
                         }
@@ -390,7 +391,7 @@ struct IOSSettingsView: View {
                         HStack(spacing: 6) {
                             // A fixed-size box keeps every icon centred, whatever its shape.
                             Image(systemName: item.symbol).frame(width: 22, height: 22)
-                            if section == item { Text(item.rawValue) }
+                            if section == item { Text(tr(item.rawValue)) }
                         }
                         .frame(minHeight: 30)
                     }
@@ -411,9 +412,9 @@ struct IOSSettingsView: View {
         let open = unfolded.contains(title)
         return Button { withAnimation { unfolded.formSymmetricDifference([title]) } } label: {
             HStack(spacing: 10) {
-                Text(title).foregroundStyle(Theme.text)
+                Text(tr(title)).foregroundStyle(Theme.text)
                 Spacer()
-                Text(count).foregroundStyle(Theme.accent)
+                Text(tr(count)).foregroundStyle(Theme.accent)
                 Image(systemName: "chevron.right").font(.footnote.bold()).foregroundStyle(Theme.muted)
                     .rotationEffect(.degrees(open ? 90 : 0))
             }
@@ -430,9 +431,9 @@ struct IOSSettingsView: View {
             if let folded { foldHeading(title, folded) }
             if open { content() }
         } header: {
-            if folded == nil { Text(title) }
+            if folded == nil { Text(tr(title)) }
         } footer: {
-            if open, let footer { Text(footer) }
+            if open, let footer { Text(tr(footer)) }
         }
     }
 
@@ -452,10 +453,10 @@ struct IOSSettingsView: View {
                 NavigationLink {
                     leagueList(sport)
                 } label: {
-                    Label(sport.rawValue, systemImage: sport.symbol)
+                    Label(tr(sport.rawValue), systemImage: sport.symbol)
                 }
             } else {
-                Label(sport.rawValue, systemImage: sport.symbol)
+                Label(tr(sport.rawValue), systemImage: sport.symbol)
             }
             Spacer()
             Toggle("", isOn: Binding(get: { !hidden }, set: { setHidden(sport, !$0) }))
@@ -473,7 +474,7 @@ struct IOSSettingsView: View {
                 )) {
                     HStack {
                         IOSLeagueLogo(league: league, size: 24)
-                        Text(league.name)
+                        Text(tr(league.name))
                     }
                 }
             }
@@ -481,18 +482,18 @@ struct IOSSettingsView: View {
             .listRowBackground(Theme.card)
         }
         .arenaForm()
-        .navigationTitle(sport.rawValue)
+        .navigationTitle(tr(sport.rawValue))
     }
 
     /// One saved account's heading (3.34): its name, type and server, and On or Off.
     private func accountHeader(_ acct: XtreamCredentials, on: Bool) -> some View {
         HStack(alignment: .firstTextBaseline) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(acct.title).font(.headline).foregroundStyle(Theme.text).textCase(nil)
+                Text(tr(acct.title)).font(.headline).foregroundStyle(Theme.text).textCase(nil)
                 Text("\(acct.kindName) · \(acct.host)").font(.caption).foregroundStyle(Theme.muted).textCase(nil)
             }
             Spacer()
-            Text(on ? "On" : "Off").font(.caption.bold()).foregroundStyle(on ? Theme.accent : Theme.muted)
+            Text(tr(on ? "On" : "Off")).font(.caption.bold()).foregroundStyle(on ? Theme.accent : Theme.muted)
         }
     }
 
@@ -569,7 +570,7 @@ struct IOSLoginView: View {
                     .frame(height: 60)
                     .padding(.top, 60)
                 Text("Tipoff\(Text("TV").foregroundStyle(Theme.accent))").font(.largeTitle.bold()).foregroundStyle(Theme.text)
-                Text(intro)
+                Text(tr(intro))
                     .font(.subheadline)
                     .foregroundStyle(Theme.muted)
                     .multilineTextAlignment(.center)
@@ -577,7 +578,7 @@ struct IOSLoginView: View {
                 // Editing keeps the account's type.
                 if editing == nil {
                     Picker("Login type", selection: $kind) {
-                        ForEach(LoginKind.allCases) { Text($0.title).tag($0) }
+                        ForEach(LoginKind.allCases) { Text(tr($0.title)).tag($0) }
                     }
                     .pickerStyle(.segmented)
                     .disabled(working)
@@ -614,7 +615,7 @@ struct IOSLoginView: View {
                 .autocorrectionDisabled()
 
                 if let error {
-                    Text(error).font(.footnote).foregroundStyle(Theme.danger).multilineTextAlignment(.center)
+                    Text(tr(error)).font(.footnote).foregroundStyle(Theme.danger).multilineTextAlignment(.center)
                 }
 
                 Button {
@@ -639,7 +640,7 @@ struct IOSLoginView: View {
                 } label: {
                     HStack {
                         if working { ProgressView().tint(Theme.onAccent) }
-                        Text(working ? (editing == nil && !adding ? "Signing in…" : "Checking…") : (adding ? "Add account" : editing == nil ? "Sign in" : "Save")).bold()
+                        Text(tr(working ? (editing == nil && !adding ? "Signing in…" : "Checking…") : (adding ? "Add account" : editing == nil ? "Sign in" : "Save"))).bold()
                     }
                     .frame(maxWidth: .infinity)
                     .frame(height: 50)
@@ -711,7 +712,7 @@ struct IOSConnectionLogSection: View {
                     Text("Nothing yet.").font(.footnote).foregroundStyle(.secondary)
                 }
                 ForEach(Array(log.entries.enumerated()), id: \.offset) { _, line in
-                    Text(line).font(.caption.monospacedDigit()).foregroundStyle(Theme.soft)
+                    Text(tr(line)).font(.caption.monospacedDigit()).foregroundStyle(Theme.soft)
                 }
             } label: {
                 Text("Connection log")
@@ -728,7 +729,7 @@ struct IOSScoreSourcesSection: View {
 
     private func cell(_ id: String, _ vpn: String) -> some View {
         let ok = check.isOK(id, vpn: vpn)
-        return Text(check.cell(id, vpn: vpn))
+        return Text(tr(check.cell(id, vpn: vpn)))
             .font(.footnote.monospacedDigit())
             .foregroundStyle(ok == nil ? Color.secondary : (ok! ? Color.primary : Color.red))
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -736,9 +737,9 @@ struct IOSScoreSourcesSection: View {
 
     var body: some View {
         Section {
-            Button(check.running == "off" ? "Testing…" : "Test with VPN off") { Task { await check.run(vpn: "off") } }
+            Button(tr(check.running == "off" ? "Testing…" : "Test with VPN off")) { Task { await check.run(vpn: "off") } }
                 .disabled(check.running != nil)
-            Button(check.running == "on" ? "Testing…" : "Test with VPN on") { Task { await check.run(vpn: "on") } }
+            Button(tr(check.running == "on" ? "Testing…" : "Test with VPN on")) { Task { await check.run(vpn: "on") } }
                 .disabled(check.running != nil)
         } header: {
             Text("Score sources")
@@ -754,7 +755,7 @@ struct IOSScoreSourcesSection: View {
             .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
             ForEach(SourceCheck.rows, id: \.id) { row in
                 HStack {
-                    Text(row.name).font(.footnote.weight(.semibold)).frame(width: 90, alignment: .leading)
+                    Text(tr(row.name)).font(.footnote.weight(.semibold)).frame(width: 90, alignment: .leading)
                     cell(row.id, "off")
                     cell(row.id, "on")
                 }

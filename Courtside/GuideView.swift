@@ -55,7 +55,7 @@ struct GuideView: View {
                     }
 
                     if list.isEmpty {
-                        Text(model.isLoading ? "Loading channels…" : (channelSearch.isEmpty ? "No channels here." : "No channels match."))
+                        Text(tr(model.isLoading ? "Loading channels…" : (channelSearch.isEmpty ? "No channels here." : "No channels match.")))
                             .foregroundStyle(Theme.muted)
                             .padding(.top, 20)
                         Spacer()
@@ -303,13 +303,13 @@ struct GuideView: View {
                 categorySearch = ""
                 choose(hit.category.id)
             }
-            .help(hit.path.isEmpty ? hit.category.name : "\(hit.path) › \(hit.category.name)")
+            .help(tr(hit.path.isEmpty ? hit.category.name : "\(hit.path) › \(hit.category.name)"))
             if isOpen(hit) {
                 ForEach(hit.channels.prefix(60)) { channel in
                     Button {
                         select(channel)
                     } label: {
-                        Text(channel.name)
+                        Text(tr(channel.name))
                             .font(.system(size: 12, weight: channel.id == selectedID ? .semibold : .regular))
                             .foregroundStyle(channel.id == selectedID ? Theme.accent : Theme.soft)
                             .lineLimit(1)
@@ -354,7 +354,7 @@ struct GuideView: View {
 
     private func listHeader(count: Int) -> some View {
         HStack(spacing: 12) {
-            Text(currentTitle)
+            Text(tr(currentTitle))
                 .font(Theme.display(20))
                 .foregroundStyle(Theme.text)
                 .lineLimit(1)
@@ -399,7 +399,7 @@ struct GuideView: View {
                 let gameID = current.flatMap { model.guideLinks[Matcher.linkKey(channel.epgID, $0.start)] }
 
                 VStack(alignment: .leading, spacing: 10) {
-                    Text(current.map { $0.title.isEmpty ? channel.name : $0.title } ?? channel.name)
+                    Text(tr(current.map { $0.title.isEmpty ? channel.name : $0.title } ?? channel.name))
                         .font(Theme.display(26))
                         .foregroundStyle(Theme.text)
                         .lineLimit(2)
@@ -418,7 +418,7 @@ struct GuideView: View {
                         .foregroundStyle(Theme.soft)
                     }
 
-                    Text([channel.number.map(String.init), channel.name].compactMap { $0 }.joined(separator: " · "))
+                    Text(tr([channel.number.map(String.init), channel.name].compactMap { $0 }.joined(separator: " · ")))
                         .font(.system(size: 13))
                         .foregroundStyle(Theme.muted)
 
@@ -555,7 +555,7 @@ struct GuideView: View {
         HStack(spacing: 8) {
             HStack(spacing: 6) {
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(currentTitle)
+                    Text(tr(currentTitle))
                         .font(.system(size: 15, weight: .bold))
                         .foregroundStyle(Theme.text)
                         .lineLimit(1)
@@ -577,7 +577,7 @@ struct GuideView: View {
                 GuideSlide(scrub: scrub, slotWidth: slotWidth) {
                     ZStack(alignment: .leading) {
                         ForEach(0...(Int(area / slotWidth) + 2), id: \.self) { i in
-                            Text(Self.headerTime(windowStart.addingTimeInterval(Double(i) * 1800)))
+                            Text(tr(Self.headerTime(windowStart.addingTimeInterval(Double(i) * 1800))))
                                 .font(.system(size: 13, weight: .semibold))
                                 .foregroundStyle(Theme.muted)
                                 .offset(x: CGFloat(i) * slotWidth)
@@ -643,7 +643,7 @@ struct GuideView: View {
                 Color.clear.frame(width: area, height: rowHeight)
 
                 if progs.isEmpty {
-                    Text(channel.epgID.isEmpty ? "No guide for this channel" : "No guide information")
+                    Text(tr(channel.epgID.isEmpty ? "No guide for this channel" : "No guide information"))
                         .font(.system(size: 12))
                         .foregroundStyle(Theme.muted)
                         .padding(.horizontal, 12)
@@ -835,7 +835,7 @@ struct CategoryRow: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .help(expanded == true ? "Hide its categories" : "Show its categories")
+                .help(tr(expanded == true ? "Hide its categories" : "Show its categories"))
             }
 
             Button(action: action) {
@@ -843,10 +843,10 @@ struct CategoryRow: View {
                     if let symbol {
                         Image(systemName: symbol).foregroundStyle(selected ? Theme.bg : Theme.accent)
                     }
-                    Text(name)
+                    Text(tr(name))
                         .lineLimit(1)
                     Spacer(minLength: 4)
-                    Text(count.formatted())
+                    Text(tr(count.formatted()))
                         .font(.system(size: 11))
                         .opacity(0.7)
                 }
@@ -868,12 +868,12 @@ struct CategoryRow: View {
                 .buttonStyle(.plain)
                 .opacity(on || hovering ? 1 : 0)
                 .padding(.trailing, 4)
-                .help(on ? "Remove from favourites" : "Add to favourites")
+                .help(tr(on ? "Remove from favourites" : "Add to favourites"))
             }
         }
         .contextMenu {
             if let onFavorite {
-                Button(favorite == true ? "Remove from Favourites" : "Add to Favourites", action: onFavorite)
+                Button(tr(favorite == true ? "Remove from Favourites" : "Add to Favourites"), action: onFavorite)
             }
             if let lockID {
                 LockButton(locked: model.isLocked(category: lockID)) { model.setLocked(category: lockID, name: name, $0) }
@@ -885,7 +885,7 @@ struct CategoryRow: View {
         .background(RoundedRectangle(cornerRadius: 9)
             .fill(selected ? Theme.text : (hovering ? Theme.card : Color.clear)))
         .onHover { hovering = $0 }
-        .help(name)
+        .help(tr(name))
     }
 }
 
@@ -925,7 +925,7 @@ struct ChannelCell: View {
 
     var body: some View {
         HStack(spacing: Self.spacing) {
-            Text(channel.number.map(String.init) ?? "")
+            Text(tr(channel.number.map(String.init) ?? ""))
                 .font(.system(size: 12, weight: .medium))
                 .monospacedDigit()
                 .lineLimit(1)
@@ -934,7 +934,7 @@ struct ChannelCell: View {
                 .frame(width: Self.numberWidth, alignment: .trailing)
 
             SmallLogoImage(url: channel.icon, size: 64) {
-                Text(String(channel.name.prefix(3)).uppercased())
+                Text(tr(String(channel.name.prefix(3)).uppercased()))
                     .font(.system(size: 10, weight: .bold))
                     .foregroundStyle(Theme.muted)
             }
@@ -952,7 +952,7 @@ struct ChannelCell: View {
                 if !nameFits && (hovering || selected) {
                     MacScrollingText(text: channel.name, font: .system(size: 13, weight: .semibold))
                 } else {
-                    Text(channel.name)
+                    Text(tr(channel.name))
                         .font(.system(size: 13, weight: .semibold))
                         .lineLimit(2)
                         .truncationMode(.tail)
@@ -972,7 +972,7 @@ struct ChannelCell: View {
                 }
                 .buttonStyle(.plain)
                 .opacity(favorite || hovering ? 1 : 0)
-                .help(favorite ? "Remove from favourites" : "Add to favourites")
+                .help(tr(favorite ? "Remove from favourites" : "Add to favourites"))
             } else {
                 Color.clear.frame(width: Self.heartWidth)
             }
@@ -989,12 +989,12 @@ struct ChannelCell: View {
             MacWatchAlongsideButton(channel: channel)
             CatchupButton(channel: channel)
             if let onFavorite {
-                Button(favorite ? "Remove from Favourites" : "Add to Favourites", action: onFavorite)
+                Button(tr(favorite ? "Remove from Favourites" : "Add to Favourites"), action: onFavorite)
             }
             LockButton(locked: model.lock.locked(channel)) { model.setLocked(channel, $0) }
             if let onHide { Button("Hide", action: onHide) }
         }
-        .help(channel.name)
+        .help(tr(channel.name))
     }
 }
 
@@ -1007,7 +1007,7 @@ struct MacScrollingText: View {
     @State private var offset: CGFloat = 0
 
     var body: some View {
-        Text(text).font(font).lineLimit(1).fixedSize()
+        Text(tr(text)).font(font).lineLimit(1).fixedSize()
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { textWidth = $0 }
             .offset(x: offset)
             .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
@@ -1046,11 +1046,11 @@ struct ProgrammeBlock: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
             if width > 50 {
-                Text(programme.title.isEmpty ? "Untitled" : programme.title)
+                Text(tr(programme.title.isEmpty ? "Untitled" : programme.title))
                     .font(.system(size: 13, weight: isNow ? .bold : gameID != nil ? .semibold : .medium))
                     .foregroundStyle(timing.title)
                     .lineLimit(1)
-                Text(detail)
+                Text(tr(detail))
                     .font(.system(size: 11))
                     .foregroundStyle(timing.detail)
                     .lineLimit(1)
@@ -1074,7 +1074,7 @@ struct ProgrammeBlock: View {
                                                                 lineWidth: selectedRow && isNow ? 2 : 1))
         .contentShape(Rectangle())
         .onHover { hovering = $0 }
-        .help(programme.title)
+        .help(tr(programme.title))
     }
 
     private var detail: String {
@@ -1155,7 +1155,7 @@ struct GuidePreview: View {
                         .contentShape(Circle())
                 }
                 .buttonStyle(.plain)
-                .help(stopped ? "Play" : "Stop")
+                .help(tr(stopped ? "Play" : "Stop"))
                 .padding(10)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
                 .zIndex(2)

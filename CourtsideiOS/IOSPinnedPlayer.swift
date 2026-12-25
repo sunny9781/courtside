@@ -67,7 +67,7 @@ struct IOSPinnedPlayer: View {
             if let game {
                 scoreLine(game)
             } else {
-                Text(model.playerTitle(item)).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
+                Text(tr(model.playerTitle(item))).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
             }
             Text("· \(item.channel.name)").font(.caption).foregroundStyle(Theme.muted)
                 .layoutPriority(-1)
@@ -79,19 +79,19 @@ struct IOSPinnedPlayer: View {
     @ViewBuilder
     private func scoreLine(_ game: Game) -> some View {
         if game.isEvent && !game.hasSides {
-            Text(game.eventTitle).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text).lineLimit(1)
+            Text(tr(game.eventTitle)).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text).lineLimit(1)
         } else {
             HStack(spacing: 6) {
                 IOSTeamLogo(team: game.away, size: 20)
-                Text(game.away.abbr).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
+                Text(tr(game.away.abbr)).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
                 if game.state != .upcoming {
-                    Text(game.away.score).font(.subheadline.bold().monospacedDigit()).foregroundStyle(game.scoreColor(game.away))
+                    Text(tr(game.away.score)).font(.subheadline.bold().monospacedDigit()).foregroundStyle(game.scoreColor(game.away))
                     Text("–").foregroundStyle(Theme.muted)
-                    Text(game.home.score).font(.subheadline.bold().monospacedDigit()).foregroundStyle(game.scoreColor(game.home))
+                    Text(tr(game.home.score)).font(.subheadline.bold().monospacedDigit()).foregroundStyle(game.scoreColor(game.home))
                 } else {
                     Text("at").font(.caption).foregroundStyle(Theme.muted)
                 }
-                Text(game.home.abbr).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
+                Text(tr(game.home.abbr)).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
                 IOSTeamLogo(team: game.home, size: 20)
                 Text("· \(game.statusText)")
                     .font(.caption.weight(.semibold))
@@ -193,9 +193,9 @@ struct IOSPinnedPlayer: View {
         HStack(spacing: 10) {
             Image(systemName: "speaker.wave.2.fill").foregroundStyle(Theme.accent)
             VStack(alignment: .leading, spacing: 1) {
-                Text(game.map { GameScoreText.slim($0) } ?? model.playerTitle(item))
+                Text(tr(game.map { GameScoreText.slim($0) } ?? model.playerTitle(item)))
                     .font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text).lineLimit(1)
-                Text(item.channel.name).font(.caption2).foregroundStyle(Theme.muted).lineLimit(1)
+                Text(tr(item.channel.name)).font(.caption2).foregroundStyle(Theme.muted).lineLimit(1)
             }
             Spacer()
             smallButton("rectangle.expand.vertical") { withAnimation(.easeOut(duration: 0.2)) { collapsed = false } }

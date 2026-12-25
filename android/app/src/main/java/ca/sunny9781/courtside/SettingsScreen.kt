@@ -387,6 +387,13 @@ private fun PlaybackSection(model: AppModel) {
             value = if (s.multiviewMakeBig) "Make big" else "Move sound",
             choices = listOf(HelpChoice("Make big", "The tile grows and plays the sound", s.multiviewMakeBig), HelpChoice("Move sound", "The tiles stay the same size", !s.multiviewMakeBig))) { s.multiviewMakeBig = !s.multiviewMakeBig }
     }
+    // 3.173 (Sunny): the app's own words; channel and programme names stay as the provider sends them.
+    SettingsPanel("Language") {
+        val at = Tr.names.indexOfFirst { it.first == Tr.lang }
+        Action("App language", "English, Français or Español. Channel and show names stay as your provider sends them.",
+            value = Tr.names[at.coerceAtLeast(0)].second,
+            choices = Tr.names.map { (code, name) -> HelpChoice(name, null, code == Tr.lang) }) { Tr.choose(Tr.names[(at + 1) % Tr.names.size].first) }
+    }
     SettingsPanel("Picture") {
         Toggle("Match frame rate", "Switches your TV to each stream's frame rate (50 or 60 fps) in full screen, for smoother motion.",
             s.matchFrameRate) { s.matchFrameRate = it }

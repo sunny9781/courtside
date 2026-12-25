@@ -228,6 +228,7 @@ fun Label(
 ) {
     // scroll: text too long for its space slides along inside it (used on the row you're on, in fixed columns).
     val sized = tvType(size)
+    val text = Tr.tr(text)   // 3.173: French and Spanish
     if (scroll) ScrollingLabel(text, sized, color, weight, modifier)
     else Text(text, modifier = modifier, color = color, fontSize = sized, fontWeight = weight, maxLines = maxLines,
         overflow = TextOverflow.Ellipsis, textAlign = align)

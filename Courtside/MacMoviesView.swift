@@ -59,7 +59,7 @@ struct MacMoviesView: View {
                 if vod.categoriesLoading && !vod.categoriesLoaded {
                     HStack { ProgressView().controlSize(.small); Text("Loading…").foregroundStyle(Theme.muted) }.padding(12)
                 } else if let error = vod.error, !vod.categoriesLoaded {
-                    Text(error).font(.system(size: 12)).foregroundStyle(Theme.muted).padding(12)
+                    Text(tr(error)).font(.system(size: 12)).foregroundStyle(Theme.muted).padding(12)
                 }
                 ForEach(g.top) { categoryRow($0, depth: 0) }
                 rows(g.rows, depth: 0)
@@ -102,9 +102,9 @@ struct MacMoviesView: View {
         Button(action: action) {
             HStack(spacing: 8) {
                 if let symbol { Image(systemName: symbol).frame(width: 18).foregroundStyle(Theme.muted) }
-                Text(name).font(.system(size: 13, weight: selected ? .semibold : .regular)).lineLimit(1)
+                Text(tr(name)).font(.system(size: 13, weight: selected ? .semibold : .regular)).lineLimit(1)
                 Spacer()
-                if let trailing { Text(trailing).font(.system(size: 11)).foregroundStyle(Theme.muted) }
+                if let trailing { Text(tr(trailing)).font(.system(size: 11)).foregroundStyle(Theme.muted) }
             }
             .foregroundStyle(selected ? Theme.text : Theme.soft)
             .padding(.leading, 10 + CGFloat(depth) * 16)
@@ -121,9 +121,9 @@ struct MacMoviesView: View {
         return row(symbol: fav ? "heart.fill" : nil, name: cat.label, selected: vod.selected == cat.key, depth: depth,
                    trailing: vod.listLoading.contains(cat.key) ? "…" : nil) { pick(cat.key) }
             .contextMenu {
-                Button(fav ? "Remove from Favourites" : "Add to Favourites") { vod.toggleFavourite(cat) }
+                Button(tr(fav ? "Remove from Favourites" : "Add to Favourites")) { vod.toggleFavourite(cat) }
                 Menu("Move to folder") {
-                    ForEach(VodGrouping.moveTargets, id: \.self) { to in Button(to) { move(cat, to, to) } }
+                    ForEach(VodGrouping.moveTargets, id: \.self) { to in Button(tr(to)) { move(cat, to, to) } }
                     ForEach(countries, id: \.self) { c in
                         Button("Countries › \(c)") { move(cat, "\(VodGrouping.countriesFolder)/\(c)", "Countries › \(c)") }
                     }
@@ -193,8 +193,8 @@ struct MacMoviesView: View {
                         } label: {
                             VStack(alignment: .leading, spacing: 5) {
                                 VodPoster(item: item, progress: progress(item), corner: 8)
-                                Text(item.name).font(.system(size: 12, weight: .semibold)).lineLimit(2).foregroundStyle(Theme.text)
-                                Text(caption(item)).font(.system(size: 11)).foregroundStyle(Theme.muted).lineLimit(1)
+                                Text(tr(item.name)).font(.system(size: 12, weight: .semibold)).lineLimit(2).foregroundStyle(Theme.text)
+                                Text(tr(caption(item))).font(.system(size: 11)).foregroundStyle(Theme.muted).lineLimit(1)
                             }
                             .contentShape(Rectangle())
                         }
@@ -236,13 +236,13 @@ struct MacVodDetail: View {
                 HStack(alignment: .top, spacing: 24) {
                     VodPoster(item: item, corner: 10).frame(width: 200)
                     VStack(alignment: .leading, spacing: 10) {
-                        Text(item.name).font(Theme.display(26)).foregroundStyle(Theme.text)
-                        Text(facts).font(.system(size: 13)).foregroundStyle(Theme.muted)
-                        if let plot = details?.plot { Text(plot).font(.system(size: 14)).foregroundStyle(Theme.soft) }
+                        Text(tr(item.name)).font(Theme.display(26)).foregroundStyle(Theme.text)
+                        Text(tr(facts)).font(.system(size: 13)).foregroundStyle(Theme.muted)
+                        if let plot = details?.plot { Text(tr(plot)).font(.system(size: 14)).foregroundStyle(Theme.soft) }
                         if let cast = details?.cast { Text("Cast: \(cast)").font(.system(size: 12)).foregroundStyle(Theme.muted) }
                         if let d = details?.director { Text("Director: \(d)").font(.system(size: 12)).foregroundStyle(Theme.muted) }
                         if vod.detailLoading && details == nil { ProgressView().controlSize(.small) }
-                        if let e = vod.detailError, details == nil { Text(e).foregroundStyle(Theme.muted) }
+                        if let e = vod.detailError, details == nil { Text(tr(e)).foregroundStyle(Theme.muted) }
                         if item.kind == .movie { movieButtons.padding(.top, 6) }
                     }
                 }
@@ -284,12 +284,12 @@ struct MacVodDetail: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 10) {
                 if let current {
-                    Button { vod.playEpisode(item, current) } label: { Label(resumeLabel(current), systemImage: "play.fill") }
+                    Button { vod.playEpisode(item, current) } label: { Label(tr(resumeLabel(current)), systemImage: "play.fill") }
                         .buttonStyle(AccentButtonStyle())
                 }
                 if d.seasons.count > 1 {
                     Picker("", selection: Binding(get: { shown ?? 1 }, set: { season = $0 })) {
-                        ForEach(d.seasons, id: \.number) { s in Text(s.name).tag(s.number) }
+                        ForEach(d.seasons, id: \.number) { s in Text(tr(s.name)).tag(s.number) }
                     }
                     .labelsHidden()
                     .frame(width: 180)
@@ -299,16 +299,16 @@ struct MacVodDetail: View {
             ForEach(d.seasons.first { $0.number == shown }?.episodes ?? []) { e in
                 Button { vod.playEpisode(item, e) } label: {
                     HStack(alignment: .top, spacing: 14) {
-                        Text(e.label).font(.system(size: 13, weight: .bold)).frame(width: 64, alignment: .leading)
+                        Text(tr(e.label)).font(.system(size: 13, weight: .bold)).frame(width: 64, alignment: .leading)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(e.title).font(.system(size: 13, weight: .semibold)).lineLimit(1)
-                            if let plot = e.plot { Text(plot).font(.system(size: 12)).foregroundStyle(Theme.muted).lineLimit(2) }
+                            Text(tr(e.title)).font(.system(size: 13, weight: .semibold)).lineLimit(1)
+                            if let plot = e.plot { Text(tr(plot)).font(.system(size: 12)).foregroundStyle(Theme.muted).lineLimit(2) }
                         }
                         Spacer()
                         if let s = vod.spot(e.key) {
-                            Text(s.finished ? "Watched" : vodClock(s.position)).font(.system(size: 12)).foregroundStyle(Theme.muted)
+                            Text(tr(s.finished ? "Watched" : vodClock(s.position))).font(.system(size: 12)).foregroundStyle(Theme.muted)
                         } else if e.durationSecs > 0 {
-                            Text(vodDuration(e.durationSecs)).font(.system(size: 12)).foregroundStyle(Theme.muted)
+                            Text(tr(vodDuration(e.durationSecs))).font(.system(size: 12)).foregroundStyle(Theme.muted)
                         }
                     }
                     .foregroundStyle(Theme.text)
@@ -343,7 +343,7 @@ struct MacVodPlayerView: View {
             VodVideoSurface(view: player.view)
             if player.buffering && player.failed == nil { ProgressView().controlSize(.large) }
             if let failed = player.failed {
-                Text(failed).font(.system(size: 16, weight: .semibold)).foregroundStyle(.white)
+                Text(tr(failed)).font(.system(size: 16, weight: .semibold)).foregroundStyle(.white)
                     .padding(20).background(RoundedRectangle(cornerRadius: 12).fill(.black.opacity(0.8)))
             }
             if showControls || !player.playing || player.failed != nil { controls.transition(.opacity) }
@@ -365,23 +365,23 @@ struct MacVodPlayerView: View {
         VStack(spacing: 0) {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(player.play?.title ?? "").font(.system(size: 18, weight: .bold))
+                    Text(tr(player.play?.title ?? "")).font(.system(size: 18, weight: .bold))
                     if let e = player.episode { Text("\(e.label) · \(e.title)").font(.system(size: 13)).opacity(0.8) }
-                    if !player.infoChips.isEmpty { Text(player.infoChips.joined(separator: " · ")).font(.system(size: 11)).opacity(0.7) }
+                    if !player.infoChips.isEmpty { Text(tr(player.infoChips.joined(separator: " · "))).font(.system(size: 11)).opacity(0.7) }
                 }
                 Spacer()
                 Menu {
                     if player.audioTracks.count > 1 {
                         Section("Sound") {
                             ForEach(player.audioTracks) { t in
-                                Toggle(t.name, isOn: Binding(get: { player.audioTrack == t.id }, set: { if $0 { player.setAudio(t.id) } }))
+                                Toggle(tr(t.name), isOn: Binding(get: { player.audioTrack == t.id }, set: { if $0 { player.setAudio(t.id) } }))
                             }
                         }
                     }
                     Section("Subtitles") {
                         Toggle("Off", isOn: Binding(get: { player.subtitleTrack < 0 }, set: { if $0 { player.setSubtitle(-1) } }))
                         ForEach(player.subtitleTracks) { t in
-                            Toggle(t.name, isOn: Binding(get: { player.subtitleTrack == t.id }, set: { if $0 { player.setSubtitle(t.id) } }))
+                            Toggle(tr(t.name), isOn: Binding(get: { player.subtitleTrack == t.id }, set: { if $0 { player.setSubtitle(t.id) } }))
                         }
                     }
                 } label: {
@@ -402,7 +402,7 @@ struct MacVodPlayerView: View {
                 }
                 .tint(Theme.accent)
                 HStack(spacing: 20) {
-                    Text(vodClock(Int(dragging ?? Double(player.position)))).monospacedDigit()
+                    Text(tr(vodClock(Int(dragging ?? Double(player.position))))).monospacedDigit()
                     Spacer()
                     Button { player.skip(-10) } label: { Image(systemName: "gobackward.10") }.buttonStyle(.plain)
                     Button { player.togglePause() } label: { Image(systemName: player.playing ? "pause.fill" : "play.fill").font(.system(size: 22)) }
@@ -412,7 +412,7 @@ struct MacVodPlayerView: View {
                         Button("Next episode") { player.nextEpisode() }.buttonStyle(GhostButtonStyle(tint: .white))
                     }
                     Spacer()
-                    Text(player.duration > 0 ? vodClock(player.duration) : "--:--").monospacedDigit()
+                    Text(tr(player.duration > 0 ? vodClock(player.duration) : "--:--")).monospacedDigit()
                 }
                 .font(.system(size: 13))
             }

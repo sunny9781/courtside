@@ -20,7 +20,7 @@ struct IOSTeamLogo: View {
     }
 
     private var fallback: some View {
-        Text(team.abbr.isEmpty ? String(team.name.prefix(3)).uppercased() : team.abbr)
+        Text(tr(team.abbr.isEmpty ? String(team.name.prefix(3)).uppercased() : team.abbr))
             .font(.system(size: size * 0.32, weight: .bold))
             .foregroundStyle(Theme.soft)
             .frame(width: size, height: size)
@@ -55,7 +55,7 @@ struct IOSBadge: View {
     var color: Color = Theme.soft
 
     var body: some View {
-        Text(text)
+        Text(tr(text))
             .font(.system(size: 11, weight: .bold))
             .foregroundStyle(color)
             .padding(.horizontal, 7)

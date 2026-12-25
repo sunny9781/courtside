@@ -295,7 +295,7 @@ struct IOSNotice: View {
 
     var body: some View {
         if let message = model.notice {
-            Label(message, systemImage: "exclamationmark.circle.fill")
+            Label(tr(message), systemImage: "exclamationmark.circle.fill")
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(Theme.onAccent)
                 .multilineTextAlignment(.leading)

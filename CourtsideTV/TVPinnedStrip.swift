@@ -89,15 +89,15 @@ struct TVNowPlayingBar: View {
             HStack(spacing: 18) {
                 Image(systemName: "speaker.wave.2.fill").font(.system(size: 25)).foregroundStyle(Theme.accent)
                 TVChannelIcon(url: channel.icon, size: 44)
-                Text(channel.name).font(.system(size: 29, weight: .semibold)).foregroundStyle(Theme.soft).lineLimit(1)
+                Text(tr(channel.name)).font(.system(size: 29, weight: .semibold)).foregroundStyle(Theme.soft).lineLimit(1)
                 if !controller.resolution.isEmpty { TVBadge(text: controller.resolution) }
                 if !controller.dynamicRange.isEmpty { TVBadge(text: controller.dynamicRange) }
                 if controller.frameRate > 0 { TVBadge(text: PlaybackController.fpsLabel(controller.frameRate)) }
                 if !controller.audio.isEmpty { TVBadge(text: controller.audio) }
-                Text(title).font(.system(size: 29, weight: .bold)).foregroundStyle(Theme.text).lineLimit(1)
+                Text(tr(title)).font(.system(size: 29, weight: .bold)).foregroundStyle(Theme.text).lineLimit(1)
                 if let now {
                     if !now.title.isEmpty && now.title != title {
-                        Text(now.title).font(.system(size: 25)).foregroundStyle(Theme.soft).lineLimit(1)
+                        Text(tr(now.title)).font(.system(size: 25)).foregroundStyle(Theme.soft).lineLimit(1)
                     }
                     Text("\(now.start.formatted(date: .omitted, time: .shortened)) – \(now.end.formatted(date: .omitted, time: .shortened))")
                         .font(.system(size: 25)).foregroundStyle(Theme.muted).fixedSize()
@@ -108,7 +108,7 @@ struct TVNowPlayingBar: View {
                 // The EPG refresh at the right end (the closed rail only has room for "EPG…").
                 GuideLoadWatcher(load: model.guideLoad) {
                     if let epg = tvEPGStatus(model), epg.busy {
-                        Text(epg.text).font(.system(size: 23)).foregroundStyle(Theme.muted).lineLimit(1).fixedSize()
+                        Text(tr(epg.text)).font(.system(size: 23)).foregroundStyle(Theme.muted).lineLimit(1).fixedSize()
                     }
                 }
             }

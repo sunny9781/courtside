@@ -72,7 +72,7 @@ struct TVGameView: View {
     /// only text, the remote couldn't leave the side menu and the Sports tab was stuck.
     private var missingGame: some View {
         VStack(spacing: 30) {
-            Text(model.gameIsGone(gameID) ? "This game is no longer on today's schedule." : "Finding this game…")
+            Text(tr(model.gameIsGone(gameID) ? "This game is no longer on today's schedule." : "Finding this game…"))
                 .font(.system(size: 29))
                 .foregroundStyle(Theme.muted)
             Button("Back to Sports") { nav.lockRail(); nav.homePath = [] }
@@ -181,7 +181,7 @@ struct TVGameView: View {
             }
             .buttonStyle(TVCardButtonStyle(live: game.state == .live))
             if model.canAlert(game) {
-                Label(model.hasAlert(game.id) ? "Start alert on" : "Press OK for a start alert",
+                Label(tr(model.hasAlert(game.id) ? "Start alert on" : "Press OK for a start alert"),
                       systemImage: model.hasAlert(game.id) ? "bell.fill" : "bell")
                     .font(.system(size: 23))
                     .foregroundStyle(Theme.muted)
@@ -195,7 +195,7 @@ struct TVGameView: View {
                 ForEach(categories, id: \.name) { item in
                     Button { selected = item.name } label: {
                         HStack {
-                            Text(item.name)
+                            Text(tr(item.name))
                                 .font(.system(size: 29, weight: .semibold))
                                 .lineLimit(1)
                             Spacer(minLength: 8)
@@ -236,7 +236,7 @@ struct TVGameView: View {
                     LazyVStack(alignment: .leading, spacing: 6) {
                         if list.isEmpty {
                             VStack(alignment: .leading, spacing: 20) {
-                                Text(model.channels.isEmpty ? "Channels are still loading…" : "No streams found for this game yet.")
+                                Text(tr(model.channels.isEmpty ? "Channels are still loading…" : "No streams found for this game yet."))
                                     .font(.system(size: 29))
                                     .foregroundStyle(Theme.muted)
                                 Button("Back to the games") { if !nav.homePath.isEmpty { nav.homePath.removeLast() } }
@@ -248,7 +248,7 @@ struct TVGameView: View {
                         }
                         ForEach(shown, id: \.name) { group in
                             if selected == "All" && !group.streams.isEmpty {
-                                Text(group.name.uppercased())
+                                Text(tr(group.name.uppercased()))
                                     .font(.system(size: 23, weight: .bold))
                                     .foregroundStyle(Theme.muted)
                                     .frame(maxWidth: .infinity, alignment: .leading)

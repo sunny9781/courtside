@@ -53,6 +53,7 @@ object GameAlerts {
 /** Posts the phone notification, and sets the alarms again after a restart (Android forgets them). */
 class GameAlertReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        Tr.init(context)
         if (intent.action == Intent.ACTION_BOOT_COMPLETED || intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) {
             val tv = context.packageManager.hasSystemFeature("android.software.leanback")
             if (!tv) GameAlerts.load(context).forEach { GameAlerts.schedule(context, it) }
@@ -63,7 +64,7 @@ class GameAlertReceiver : BroadcastReceiver() {
         if (GuideRefresh.appInFront) return
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
         if (Build.VERSION.SDK_INT >= 26) manager.createNotificationChannel(
-            NotificationChannel("games", "Game start alerts", NotificationManager.IMPORTANCE_HIGH))
+            NotificationChannel("games", Tr.tr("Game start alerts"), NotificationManager.IMPORTANCE_HIGH))
         val open = PendingIntent.getActivity(context, 0,
             Intent(Intent.ACTION_VIEW, link, context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
@@ -71,7 +72,7 @@ class GameAlertReceiver : BroadcastReceiver() {
         val notification = NotificationCompat.Builder(context, "games")
             .setSmallIcon(R.drawable.ic_alert)
             .setContentTitle(intent.getStringExtra("title").orEmpty())
-            .setContentText("${intent.getStringExtra("league").orEmpty()} · Starting now")
+            .setContentText(Tr.tr("${intent.getStringExtra("league").orEmpty()} · Starting now"))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
             .setContentIntent(open)

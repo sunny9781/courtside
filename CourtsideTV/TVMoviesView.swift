@@ -145,7 +145,7 @@ struct TVMoviesView: View {
     private var sidePanel: some View {
         ScrollView(.vertical) {
             LazyVStack(alignment: .leading, spacing: 6) {
-                Text(kind == .movie ? "MOVIES" : "TV SHOWS")
+                Text(tr(kind == .movie ? "MOVIES" : "TV SHOWS"))
                     .font(.system(size: 23, weight: .bold))
                     .foregroundStyle(Theme.muted)
                     .padding(.leading, 22)
@@ -159,7 +159,7 @@ struct TVMoviesView: View {
                         Image(systemName: "folder").frame(width: 34)
                         Text("Group Categories").font(.system(size: 29, weight: .semibold))
                         Spacer()
-                        Text(grouped ? "On" : "Off").font(.system(size: 25, weight: .bold))
+                        Text(tr(grouped ? "On" : "Off")).font(.system(size: 25, weight: .bold))
                             .foregroundStyle(grouped ? Theme.accent : Theme.muted)
                     }
                 }
@@ -185,7 +185,7 @@ struct TVMoviesView: View {
                 if vod.categoriesLoading && !vod.categoriesLoaded {
                     HStack(spacing: 14) { ProgressView(); Text("Loading…").foregroundStyle(Theme.muted) }.padding(22)
                 } else if let error = vod.error, !vod.categoriesLoaded {
-                    Text(error).font(.system(size: 23)).foregroundStyle(Theme.muted).padding(22)
+                    Text(tr(error)).font(.system(size: 23)).foregroundStyle(Theme.muted).padding(22)
                 }
                 ForEach(entries) { entry in
                     switch entry {
@@ -237,7 +237,7 @@ struct TVMoviesView: View {
         } label: {
             HStack(spacing: 14) {
                 Image(systemName: symbol).frame(width: 34)
-                Text(name).font(.system(size: 29, weight: .semibold)).lineLimit(1)
+                Text(tr(name)).font(.system(size: 29, weight: .semibold)).lineLimit(1)
                 Spacer()
             }
         }
@@ -254,7 +254,7 @@ struct TVMoviesView: View {
         } label: {
             HStack(spacing: 12) {
                 if fav { Image(systemName: "heart.fill").font(.system(size: 23)).foregroundStyle(Theme.accent) }
-                Text(cat.label).font(.system(size: 29, weight: .semibold)).lineLimit(1)
+                Text(tr(cat.label)).font(.system(size: 29, weight: .semibold)).lineLimit(1)
                 Spacer()
                 if vod.listLoading.contains(cat.key) { ProgressView().scaleEffect(0.7) }
             }
@@ -263,7 +263,7 @@ struct TVMoviesView: View {
         .buttonStyle(TVRowButtonStyle(selected: vod.selected == cat.key))
         .focused($side, equals: .row(cat.key))
         .contextMenu {
-            Button(fav ? "Remove from Favourites" : "Add to Favourites", systemImage: fav ? "heart.slash" : "heart") {
+            Button(tr(fav ? "Remove from Favourites" : "Add to Favourites"), systemImage: fav ? "heart.slash" : "heart") {
                 vod.toggleFavourite(cat)
             }
             Menu("Move to folder…", systemImage: "folder") { moveMenu(cat) }
@@ -278,7 +278,7 @@ struct TVMoviesView: View {
     @ViewBuilder
     private func moveMenu(_ cat: VodCategory) -> some View {
         ForEach(VodGrouping.moveTargets, id: \.self) { to in
-            Button(to) { move(cat, to, label: to) }
+            Button(tr(to)) { move(cat, to, label: to) }
         }
         ForEach(countries, id: \.self) { c in
             Button("Countries › \(c)") { move(cat, "\(VodGrouping.countriesFolder)/\(c)", label: "Countries › \(c)") }
@@ -314,7 +314,7 @@ struct TVMoviesView: View {
         } label: {
             HStack(spacing: 12) {
                 Image(systemName: open ? "folder.fill" : "folder").frame(width: 34)
-                Text(name).font(.system(size: 29, weight: .semibold)).lineLimit(1)
+                Text(tr(name)).font(.system(size: 29, weight: .semibold)).lineLimit(1)
                 Spacer()
                 Text("\(cats.count)").font(.system(size: 23)).opacity(0.8)
                 Image(systemName: open ? "chevron.down" : "chevron.right").font(.system(size: 23))
@@ -353,9 +353,9 @@ struct TVMoviesView: View {
                     .font(.system(size: 29))
                     .padding(.horizontal, 8)
                 if vod.query.trimmingCharacters(in: .whitespaces).count < 2 {
-                    Text(vod.everything[kind] == nil && vod.everythingLoading.contains(kind)
+                    Text(tr(vod.everything[kind] == nil && vod.everythingLoading.contains(kind)
                          ? "Type at least two letters. The full list is still downloading, so only the categories you've opened are searched."
-                         : "Type at least two letters.")
+                         : "Type at least two letters."))
                         .font(.system(size: 25)).foregroundStyle(Theme.muted).padding(.horizontal, 8)
                 }
             }
@@ -424,9 +424,9 @@ private struct TVVodPosterGrid: View {
                     Button { onPick(item) } label: {
                         VStack(alignment: .leading, spacing: 8) {
                             VodPoster(item: item, progress: p, corner: 12)
-                            Text(item.name).font(.system(size: 23, weight: .semibold)).lineLimit(2)
+                            Text(tr(item.name)).font(.system(size: 23, weight: .semibold)).lineLimit(2)
                                 .foregroundStyle(Theme.text)
-                            Text(caption(item)).font(.system(size: 23)).foregroundStyle(Theme.muted).lineLimit(1)
+                            Text(tr(caption(item))).font(.system(size: 23)).foregroundStyle(Theme.muted).lineLimit(1)
                         }
                     }
                     .buttonStyle(.borderless)
@@ -479,10 +479,10 @@ struct TVVodDetail: View {
                     VodPoster(item: item, corner: 14)
                         .frame(width: 280)
                     VStack(alignment: .leading, spacing: 14) {
-                        Text(item.name).font(.system(size: 44, weight: .bold)).foregroundStyle(Theme.text).lineLimit(2)
-                        Text(facts).font(.system(size: 25)).foregroundStyle(Theme.muted)
+                        Text(tr(item.name)).font(.system(size: 44, weight: .bold)).foregroundStyle(Theme.text).lineLimit(2)
+                        Text(tr(facts)).font(.system(size: 25)).foregroundStyle(Theme.muted)
                         if let plot = details?.plot {
-                            Text(plot).font(.system(size: 25)).foregroundStyle(Theme.soft).lineLimit(6)
+                            Text(tr(plot)).font(.system(size: 25)).foregroundStyle(Theme.soft).lineLimit(6)
                         }
                         if let cast = details?.cast {
                             Text("Cast: \(cast)").font(.system(size: 23)).foregroundStyle(Theme.muted).lineLimit(2)
@@ -492,7 +492,7 @@ struct TVVodDetail: View {
                         }
                         if vod.detailLoading && details == nil { ProgressView() }
                         if let e = vod.detailError, details == nil {
-                            Text(e).font(.system(size: 23)).foregroundStyle(Theme.muted)
+                            Text(tr(e)).font(.system(size: 23)).foregroundStyle(Theme.muted)
                         }
                         if item.kind == .movie { movieButtons }
                     }
@@ -543,7 +543,7 @@ struct TVVodDetail: View {
         VStack(alignment: .leading, spacing: 18) {
             if let current {
                 Button { vod.playEpisode(item, current) } label: {
-                    Label(resumeLabel(current), systemImage: "play.fill").font(.system(size: 29, weight: .semibold))
+                    Label(tr(resumeLabel(current)), systemImage: "play.fill").font(.system(size: 29, weight: .semibold))
                 }
                 .focused($focus, equals: "play")
             }
@@ -552,7 +552,7 @@ struct TVVodDetail: View {
                     HStack(spacing: 14) {
                         ForEach(d.seasons, id: \.number) { s in
                             Button { season = s.number } label: {
-                                Text(s.name).font(.system(size: 25, weight: .semibold))
+                                Text(tr(s.name)).font(.system(size: 25, weight: .semibold))
                                     .foregroundStyle(s.number == shown ? Theme.accent : Theme.text)
                             }
                         }
@@ -566,16 +566,16 @@ struct TVVodDetail: View {
             ForEach(d.seasons.first { $0.number == shown }?.episodes ?? []) { e in
                 Button { vod.playEpisode(item, e) } label: {
                     HStack(spacing: 18) {
-                        Text(e.label).font(.system(size: 25, weight: .bold)).frame(width: 110, alignment: .leading)
+                        Text(tr(e.label)).font(.system(size: 25, weight: .bold)).frame(width: 110, alignment: .leading)
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(e.title).font(.system(size: 25, weight: .semibold)).lineLimit(1)
-                            if let plot = e.plot { Text(plot).font(.system(size: 23)).opacity(0.7).lineLimit(2) }
+                            Text(tr(e.title)).font(.system(size: 25, weight: .semibold)).lineLimit(1)
+                            if let plot = e.plot { Text(tr(plot)).font(.system(size: 23)).opacity(0.7).lineLimit(2) }
                         }
                         Spacer()
                         if let s = vod.spot(e.key) {
-                            Text(s.finished ? "Watched" : vodClock(s.position)).font(.system(size: 23)).opacity(0.7)
+                            Text(tr(s.finished ? "Watched" : vodClock(s.position))).font(.system(size: 23)).opacity(0.7)
                         } else if e.durationSecs > 0 {
-                            Text(vodDuration(e.durationSecs)).font(.system(size: 23)).opacity(0.7)
+                            Text(tr(vodDuration(e.durationSecs))).font(.system(size: 23)).opacity(0.7)
                         }
                     }
                 }
@@ -610,7 +610,7 @@ struct TVVodPlayerView: View {
                     ProgressView().scaleEffect(1.6)
                 }
                 if let failed = player.failed {
-                    Text(failed).font(.system(size: 34, weight: .semibold)).foregroundStyle(Theme.text)
+                    Text(tr(failed)).font(.system(size: 34, weight: .semibold)).foregroundStyle(Theme.text)
                         .padding(30).background(RoundedRectangle(cornerRadius: 20).fill(.black.opacity(0.8)))
                 }
                 if showControls || !player.playing { controls.transition(.opacity) }
@@ -635,12 +635,12 @@ struct TVVodPlayerView: View {
         .confirmationDialog(choosing == .subtitles ? "Subtitles" : "Sound", isPresented: Binding(
             get: { choosing != nil }, set: { if !$0 { choosing = nil } })) {
             if choosing == .audio {
-                ForEach(player.audioTracks) { t in Button(t.name) { player.setAudio(t.id) } }
+                ForEach(player.audioTracks) { t in Button(tr(t.name)) { player.setAudio(t.id) } }
                 if !player.subtitleTracks.isEmpty { Button("Subtitles…") { Task { choosing = .subtitles } } }
                 if player.play?.next.isEmpty == false { Button("Next episode") { player.nextEpisode() } }
             } else {
                 Button("Off") { player.setSubtitle(-1) }
-                ForEach(player.subtitleTracks) { t in Button(t.name) { player.setSubtitle(t.id) } }
+                ForEach(player.subtitleTracks) { t in Button(tr(t.name)) { player.setSubtitle(t.id) } }
             }
             Button("Cancel", role: .cancel) {}
         }
@@ -650,12 +650,12 @@ struct TVVodPlayerView: View {
         VStack(alignment: .leading, spacing: 18) {
             Spacer()
             HStack(alignment: .firstTextBaseline, spacing: 18) {
-                Text(player.play?.title ?? "").font(.system(size: 38, weight: .bold))
+                Text(tr(player.play?.title ?? "")).font(.system(size: 38, weight: .bold))
                 if let e = player.episode {
                     Text("\(e.label) · \(e.title)").font(.system(size: 29)).opacity(0.8)
                 }
                 ForEach(player.infoChips, id: \.self) { chip in
-                    Text(chip).font(.system(size: 23, weight: .bold))
+                    Text(tr(chip)).font(.system(size: 23, weight: .bold))
                         .padding(.horizontal, 10).padding(.vertical, 4)
                         .background(Capsule().stroke(Color.white.opacity(0.6)))
                 }

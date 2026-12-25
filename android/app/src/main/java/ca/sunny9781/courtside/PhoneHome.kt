@@ -223,7 +223,7 @@ private fun LeagueChip(model: AppModel, league: League, sport: Sport, selection:
             else if (g.isNotEmpty()) Label("${g.size}", size = 13.sp, color = color.copy(alpha = 0.8f))
         }
         androidx.compose.material3.DropdownMenu(menu, { menu = false }) {
-            androidx.compose.material3.DropdownMenuItem(text = { androidx.compose.material3.Text("Hide ${league.label}") },
+            androidx.compose.material3.DropdownMenuItem(text = { androidx.compose.material3.Text(Tr.tr("Hide ${league.label}")) },
                 onClick = {
                     menu = false
                     if (selection == HomeSelection.OfLeague(league.id)) model.homeSelection = HomeSelection.OfSport(sport)
@@ -510,9 +510,9 @@ private fun PhoneGameCard(model: AppModel, game: Game, modifier: Modifier, onCli
     Box(modifier) {
     androidx.compose.material3.DropdownMenu(menu, { menu = false }) {
         if (canAlert) androidx.compose.material3.DropdownMenuItem(
-            text = { androidx.compose.material3.Text(if (model.hasAlert(game.id)) "Turn off start alert" else "Alert me when it starts") },
+            text = { androidx.compose.material3.Text(Tr.tr(if (model.hasAlert(game.id)) "Turn off start alert" else "Alert me when it starts")) },
             onClick = { menu = false; model.toggleAlert(game) })
-        if (alongside) androidx.compose.material3.DropdownMenuItem(text = { androidx.compose.material3.Text(if (Premium.locked(Premium.Feature.MULTIVIEW)) "Watch alongside (Premium)" else "Watch alongside") },
+        if (alongside) androidx.compose.material3.DropdownMenuItem(text = { androidx.compose.material3.Text(Tr.tr(if (Premium.locked(Premium.Feature.MULTIVIEW)) "Watch alongside (Premium)" else "Watch alongside")) },
             onClick = { menu = false; model.watchAlongside(game.id) })
     }
     // 3.165 (Sunny): a live game has an orange outline (3.166: not on Live Now, where they all are).

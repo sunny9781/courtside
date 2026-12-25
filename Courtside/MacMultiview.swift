@@ -23,9 +23,9 @@ struct MacMultiviewView: View {
                         .frame(width: geo.size.width, height: geo.size.height)
                 }
             }
-            Text(selectMode == "sound"
+            Text(tr(selectMode == "sound"
                  ? "Click a tile to move the sound  ·  Right-click to replace or remove  ·  Esc to leave"
-                 : "Click a tile to make it big and move the sound  ·  Right-click to replace or remove  ·  Esc to leave")
+                 : "Click a tile to make it big and move the sound  ·  Right-click to replace or remove  ·  Esc to leave"))
                 .font(.system(size: 12, weight: .medium))
                 .foregroundStyle(Theme.muted)
                 .frame(maxWidth: .infinity)
@@ -76,7 +76,7 @@ struct MacMultiviewView: View {
             .menuStyle(.borderlessButton)
             .fixedSize()
             .disabled(blocked != nil || mv.adding)
-            .help(blocked ?? "Add a live game or a channel as another tile")
+            .help(tr(blocked ?? "Add a live game or a channel as another tile"))
             Button {
                 toggleWindowFullScreen()
             } label: {
@@ -159,7 +159,7 @@ struct MacMultiviewView: View {
             if let game {
                 let list = mv.streams(game, model: model)
                 if !list.isEmpty {
-                    Section(game.title) {
+                    Section(tr(game.title)) {
                         ForEach(list) { match in
                             Button {
                                 mv.swap(index, to: match.channel, game: game, model: model)
@@ -167,9 +167,9 @@ struct MacMultiviewView: View {
                                 let quality = model.measuredQuality[match.channel.id] ?? match.quality
                                 let name = "\(match.channel.name)\(quality.isEmpty ? "" : "  ·  \(quality)")"
                                 if match.channel.id == tile.channel.id {
-                                    Label(name, systemImage: "checkmark")
+                                    Label(tr(name), systemImage: "checkmark")
                                 } else {
-                                    Text(name)
+                                    Text(tr(name))
                                 }
                             }
                             .disabled(match.channel.id == tile.channel.id)
@@ -247,18 +247,18 @@ struct MacMultiviewTile: View {
             if let id = tile.gameID, let game = model.game(id) {
                 HStack(spacing: 6) {
                     if game.isEvent && !game.hasSides {
-                        Text(game.eventTitle).foregroundStyle(Theme.text).lineLimit(1)
+                        Text(tr(game.eventTitle)).foregroundStyle(Theme.text).lineLimit(1)
                     } else {
-                        Text(abbr(game.away)).foregroundStyle(Theme.text)
+                        Text(tr(abbr(game.away))).foregroundStyle(Theme.text)
                         if game.state != .upcoming && game.hasScore {
                             Text("\(game.away.score) – \(game.home.score)").foregroundStyle(Theme.text).monospacedDigit()
                         }
-                        Text(abbr(game.home)).foregroundStyle(Theme.text)
+                        Text(tr(abbr(game.home))).foregroundStyle(Theme.text)
                     }
-                    Text(status(game)).foregroundStyle(Theme.accent).lineLimit(1)
+                    Text(tr(status(game))).foregroundStyle(Theme.accent).lineLimit(1)
                 }
             } else {
-                Text(tile.channel.name).foregroundStyle(Theme.text).lineLimit(1)
+                Text(tr(tile.channel.name)).foregroundStyle(Theme.text).lineLimit(1)
             }
         }
         .font(.system(size: 12, weight: .bold))
@@ -289,7 +289,7 @@ struct MacMultiviewCaption: View {
     var body: some View {
         HStack(spacing: 8) {
             ReliabilityDot(channelID: channel.id, size: 9, bare: true)
-            Text(channel.name)
+            Text(tr(channel.name))
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(Theme.soft)
                 .lineLimit(1)

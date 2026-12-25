@@ -137,7 +137,7 @@ struct GameDetailView: View {
                     }
                     ForEach(shown, id: \.name) { group in
                         if selected == "All" && !group.streams.isEmpty {
-                            Text(group.name.uppercased())
+                            Text(tr(group.name.uppercased()))
                                 .font(.system(size: 12, weight: .bold))
                                 .foregroundStyle(Theme.muted)
                                 .padding(.leading, 4)
@@ -213,7 +213,7 @@ struct GameStreamLine: View {
             HStack(spacing: 8) {
                 HStack(spacing: 10) {
                     SmallLogoImage(url: channel.icon, size: 64) {
-                        Text(String(channel.name.prefix(3)).uppercased())
+                        Text(tr(String(channel.name.prefix(3)).uppercased()))
                             .font(.system(size: 10, weight: .bold))
                             .foregroundStyle(Theme.muted)
                     }
@@ -222,7 +222,7 @@ struct GameStreamLine: View {
                     .background(RoundedRectangle(cornerRadius: 6).fill(Theme.raised))
                     VStack(alignment: .leading, spacing: 4) {
                         HStack(spacing: 6) {
-                            Text(channel.name)
+                            Text(tr(channel.name))
                                 .font(.system(size: 13, weight: .semibold))
                                 .foregroundStyle(playing ? Theme.accent : Theme.text)
                                 .lineLimit(1)
@@ -301,12 +301,12 @@ struct GameStreamLine: View {
                             .frame(maxHeight: .infinity, alignment: .bottom)
                     }
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(other ? "\(p.start.formatted(date: .omitted, time: .shortened)) · not this game"
-                             : "\(p.start.formatted(date: .omitted, time: .shortened)) – \(p.end.formatted(date: .omitted, time: .shortened))")
+                        Text(tr(other ? "\(p.start.formatted(date: .omitted, time: .shortened)) · not this game"
+                             : "\(p.start.formatted(date: .omitted, time: .shortened)) – \(p.end.formatted(date: .omitted, time: .shortened))"))
                             .font(.system(size: 10))
                             .foregroundStyle(timing.detail)
                             .lineLimit(1)
-                        Text(p.title.isEmpty ? "Untitled" : p.title)
+                        Text(tr(p.title.isEmpty ? "Untitled" : p.title))
                             .font(.system(size: 12, weight: timing == .live ? .bold : .medium))
                             .foregroundStyle(timing.title)
                             .lineLimit(2)
@@ -342,7 +342,7 @@ struct GameGuideHeader: View {
         HStack(spacing: 8) {
             Color.clear.frame(width: GameStreamLine.gutter - 8)
             HStack(spacing: 6) {
-                Text(title).font(.system(size: 12, weight: .bold)).foregroundStyle(Theme.muted).lineLimit(1)
+                Text(tr(title)).font(.system(size: 12, weight: .bold)).foregroundStyle(Theme.muted).lineLimit(1)
                 Spacer(minLength: 4)
                 Button { back?() } label: { Image(systemName: "chevron.left") }
                     .buttonStyle(.borderless).disabled(back == nil).help("Earlier")
@@ -360,7 +360,7 @@ struct GameGuideHeader: View {
                 }
                 ForEach(0..<5, id: \.self) { i in
                     let t = start.addingTimeInterval(Double(i) * GameGuide.step)
-                    Text(t.formatted(date: .omitted, time: .shortened))
+                    Text(tr(t.formatted(date: .omitted, time: .shortened)))
                         .font(.system(size: 11, weight: .semibold))
                         .foregroundStyle(Theme.muted)
                         .fixedSize()
@@ -391,12 +391,12 @@ struct StreamRow: View {
             CardButton(radius: 10, action: onSelect) {
                 HStack(alignment: .center, spacing: 10) {
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(match.channel.name)
+                        Text(tr(match.channel.name))
                             .font(.system(size: 14, weight: .semibold))
                             .foregroundStyle(previewing ? Theme.accent : Theme.text)
                             .fixedSize(horizontal: false, vertical: true)
                         if !match.channel.categoryName.isEmpty {
-                            Label(match.channel.categoryName, systemImage: "folder")
+                            Label(tr(match.channel.categoryName), systemImage: "folder")
                                 .font(.system(size: 12, weight: .medium))
                                 .foregroundStyle(Theme.soft)
                                 .labelStyle(.titleAndIcon)
@@ -452,11 +452,11 @@ struct GameScorePanel: View {
     var body: some View {
         HStack(alignment: .top, spacing: z(28)) {
             VStack(alignment: .leading, spacing: z(14, min: 4)) {
-                Text(statusLine)
+                Text(tr(statusLine))
                     .font(.system(size: z(12, min: 10), weight: .semibold))
                     .foregroundStyle(game.state == .live ? Theme.accent : Theme.muted)
                 if model.canAlert(game) {
-                    Button(model.hasAlert(game.id) ? "Turn off start alert" : "Alert me when it starts",
+                    Button(tr(model.hasAlert(game.id) ? "Turn off start alert" : "Alert me when it starts"),
                            systemImage: model.hasAlert(game.id) ? "bell.slash" : "bell") { model.toggleAlert(game) }
                         .controlSize(.small)
                 }
@@ -481,26 +481,26 @@ struct GameScorePanel: View {
         HStack(spacing: z(12, min: 6)) {
             TeamBadge(abbr: team.abbr, logo: team.logo, size: z(50, min: 26))
             VStack(alignment: .leading, spacing: 2) {
-                Text(team.shortName)
+                Text(tr(team.shortName))
                     .font(Theme.display(z(28, min: 15)))
                     .foregroundStyle(Theme.text)
                     .lineLimit(scale < 1 ? 1 : 2)
                     .minimumScaleFactor(0.7)
                 if team.hasLongScore {
-                    Text(team.score)
+                    Text(tr(team.score))
                         .font(.system(size: z(20, min: 12), weight: .bold))
                         .monospacedDigit()
                         .foregroundStyle(game.scoreColor(team))
                 }
                 if !team.record.isEmpty {
-                    Text(team.record)
+                    Text(tr(team.record))
                         .font(.system(size: z(12, min: 10)))
                         .foregroundStyle(Theme.muted)
                 }
             }
             Spacer(minLength: 12)
             if !team.hasLongScore {
-                Text(team.score)
+                Text(tr(team.score))
                     .font(Theme.display(z(30, min: 16)))
                     .monospacedDigit()
                     .foregroundStyle(game.scoreColor(team))
@@ -517,7 +517,7 @@ struct GameScorePanel: View {
                     GridRow {
                         Text("").gridColumnAlignment(.leading)
                         ForEach(0..<periods, id: \.self) { i in
-                            Text(periodLabel(i))
+                            Text(tr(periodLabel(i)))
                         }
                         Text("T")
                     }
@@ -525,14 +525,14 @@ struct GameScorePanel: View {
                     .foregroundStyle(Theme.muted)
                     ForEach([game.away, game.home], id: \.self) { team in
                         GridRow {
-                            Text(team.abbr)
+                            Text(tr(team.abbr))
                                 .font(.system(size: z(13, min: 10), weight: .semibold))
                                 .foregroundStyle(Theme.soft)
                                 .gridColumnAlignment(.leading)
                             ForEach(0..<periods, id: \.self) { i in
-                                Text(i < team.linescores.count ? team.linescores[i] : "–")
+                                Text(tr(i < team.linescores.count ? team.linescores[i] : "–"))
                             }
-                            Text(team.score)
+                            Text(tr(team.score))
                                 .fontWeight(.bold)
                                 .foregroundStyle(Theme.text)
                         }
@@ -546,18 +546,18 @@ struct GameScorePanel: View {
             }
 
             if !game.venue.isEmpty {
-                Label(game.venue, systemImage: "mappin.and.ellipse")
+                Label(tr(game.venue), systemImage: "mappin.and.ellipse")
                     .font(.system(size: z(12, min: 10)))
                     .foregroundStyle(Theme.soft)
                     .lineLimit(scale < 1 ? 1 : 2)
             }
             if let start = game.start {
-                Label(start.formatted(date: .abbreviated, time: .shortened), systemImage: "clock")
+                Label(tr(start.formatted(date: .abbreviated, time: .shortened)), systemImage: "clock")
                     .font(.system(size: z(12, min: 10)))
                     .foregroundStyle(Theme.soft)
             }
             if !broadcasterLine.isEmpty {
-                Label(broadcasterLine.replacingOccurrences(of: "Broadcasters: ", with: ""), systemImage: "tv")
+                Label(tr(broadcasterLine.replacingOccurrences(of: "Broadcasters: ", with: "")), systemImage: "tv")
                     .font(.system(size: z(12, min: 10)))
                     .foregroundStyle(Theme.soft)
                     .lineLimit(scale < 1 ? 1 : 3)

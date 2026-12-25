@@ -216,9 +216,9 @@ fun PhoneChannelRow(model: AppModel, channel: Channel, playing: Boolean, heart: 
             val alongside = model.canWatchAlongside && !playing
             val replay = model.canCatchUp(channel)   // 3.172
             androidx.compose.material3.DropdownMenu(menu, { menu = false }) {
-                if (alongside) androidx.compose.material3.DropdownMenuItem(text = { androidx.compose.material3.Text("Watch alongside") },
+                if (alongside) androidx.compose.material3.DropdownMenuItem(text = { androidx.compose.material3.Text(Tr.tr("Watch alongside")) },
                     onClick = { menu = false; model.watchChannelAlongside(channel) })
-                if (replay) androidx.compose.material3.DropdownMenuItem(text = { androidx.compose.material3.Text("Start over / Catch-up") },
+                if (replay) androidx.compose.material3.DropdownMenuItem(text = { androidx.compose.material3.Text(Tr.tr("Start over / Catch-up")) },
                     onClick = { menu = false; model.openCatchup(channel) })
             }
             Row(Modifier.weight(1f).combinedClickable(onClick = onClick, onLongClick = if (alongside || replay) ({ menu = true }) else null)

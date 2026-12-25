@@ -163,7 +163,7 @@ struct SettingsView: View {
                             .buttonStyle(GhostButtonStyle())
                             .disabled(model.switchingAccount)
                         Spacer()
-                        Button(removingAccount == acct.id ? "Click again to remove" : "Remove") {
+                        Button(tr(removingAccount == acct.id ? "Click again to remove" : "Remove")) {
                             if removingAccount == acct.id { removingAccount = nil; model.removeAccount(acct) } else { removingAccount = acct.id }
                         }
                         .buttonStyle(GhostButtonStyle(tint: Theme.danger))
@@ -228,7 +228,7 @@ struct SettingsView: View {
                     Toggle("", isOn: $vodTab).toggleStyle(.switch).labelsHidden()
                 }
                 setting("Continue watching", "Forgets where you stopped in every film and episode on this Mac.") {
-                    Button(clearedProgress ? "Cleared" : "Clear") { vod.clearProgress(); clearedProgress = true }
+                    Button(tr(clearedProgress ? "Cleared" : "Clear")) { vod.clearProgress(); clearedProgress = true }
                         .buttonStyle(GhostButtonStyle())
                 }
                 setting("Movie and series lists", "They're kept for a day; this downloads them again now.") {
@@ -238,6 +238,7 @@ struct SettingsView: View {
             }
 
         case .playback:
+            panel("Language") { LanguagePicker() }
             panel("Player") {
                 setting("Buffer", "More buffer means fewer stalls but a longer delay behind live.") {
                     Picker("", selection: $bufferMs) {
@@ -317,7 +318,7 @@ struct SettingsView: View {
                 toggle("Clutch Alert (a banner while you watch when another selected-league game is close near the end)", $clutchAlert)
                 if clutchAlert {
                     setting("Leagues Clutch Alert watches", "\(selected.count) chosen. NBA and NFL are on to start with, and favourite sports don't change it.") {
-                        Button(choosingClutch ? "Close" : "Choose…") { choosingClutch.toggle() }
+                        Button(tr(choosingClutch ? "Close" : "Choose…")) { choosingClutch.toggle() }
                             .buttonStyle(GhostButtonStyle())
                     }
                 }
@@ -372,11 +373,11 @@ struct SettingsView: View {
                     EmptyView()
                 }
                 HStack {
-                    Text(model.savedAt.map { "Last downloaded \($0.formatted(date: .abbreviated, time: .shortened))" } ?? "Not downloaded yet")
+                    Text(tr(model.savedAt.map { "Last downloaded \($0.formatted(date: .abbreviated, time: .shortened))" } ?? "Not downloaded yet"))
                         .font(.system(size: 12))
                         .foregroundStyle(Theme.muted)
                     Spacer()
-                    Button(model.downloadingChannels ? "Downloading…" : "Refresh now") {
+                    Button(tr(model.downloadingChannels ? "Downloading…" : "Refresh now")) {
                         Task { await model.refresh(force: true) }
                     }
                     .buttonStyle(GhostButtonStyle())
@@ -395,11 +396,11 @@ struct SettingsView: View {
                     VStack(alignment: .leading, spacing: 12) {
                         ForEach(group.tips, id: \.self) { tip in
                             HStack(alignment: .firstTextBaseline, spacing: 16) {
-                                Text(tip.how)
+                                Text(tr(tip.how))
                                     .font(.system(size: 13, weight: .semibold))
                                     .foregroundStyle(Theme.text)
                                     .frame(width: 200, alignment: .leading)
-                                Text(tip.what)
+                                Text(tr(tip.what))
                                     .font(.system(size: 13))
                                     .foregroundStyle(Theme.soft)
                                     .fixedSize(horizontal: false, vertical: true)
@@ -431,7 +432,7 @@ struct SettingsView: View {
                     Image(systemName: sport.symbol)
                         .foregroundStyle(Theme.accent)
                         .frame(width: 20)
-                    Text(sport.rawValue)
+                    Text(tr(sport.rawValue))
                         .font(.system(size: 14, weight: .semibold))
                         .foregroundStyle(hidden ? Theme.muted : Theme.text)
                     Spacer()
@@ -440,7 +441,7 @@ struct SettingsView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .help(sport.leagues.count > 1 ? "Show its leagues" : "")
+            .help(tr(sport.leagues.count > 1 ? "Show its leagues" : ""))
 
             Toggle("", isOn: Binding(
                 get: { !hidden },
@@ -466,7 +467,7 @@ struct SettingsView: View {
         let hidden = League.hidden(hiddenLeagues).contains(league.id)
         return HStack(spacing: 12) {
             LeagueLogo(league: league, size: 22)
-            Text(league.name)
+            Text(tr(league.name))
                 .font(.system(size: 13))
                 .foregroundStyle(hidden || sportHidden ? Theme.muted : Theme.soft)
             Spacer()
@@ -479,7 +480,7 @@ struct SettingsView: View {
             .controlSize(.small)
             .tint(Theme.accent)
             .disabled(sportHidden)
-            .help(sportHidden ? "Turn the sport on first" : "Show or hide this league")
+            .help(tr(sportHidden ? "Turn the sport on first" : "Show or hide this league"))
         }
         .padding(.leading, 64)
         .padding(.trailing, 12)
@@ -543,9 +544,9 @@ struct SettingsView: View {
     private func hiddenRow(_ name: String, icon: String, button: String = "Show", show: @escaping () -> Void) -> some View {
         HStack(spacing: 10) {
             Image(systemName: icon).foregroundStyle(Theme.muted).frame(width: 18)
-            Text(name).font(.system(size: 13)).foregroundStyle(Theme.text).lineLimit(1)
+            Text(tr(name)).font(.system(size: 13)).foregroundStyle(Theme.text).lineLimit(1)
             Spacer()
-            Button(button, action: show).buttonStyle(GhostButtonStyle())
+            Button(tr(button), action: show).buttonStyle(GhostButtonStyle())
         }
     }
 
@@ -561,11 +562,11 @@ struct SettingsView: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(acct.title).font(Theme.display(18)).foregroundStyle(Theme.text)
+                    Text(tr(acct.title)).font(Theme.display(18)).foregroundStyle(Theme.text)
                     Text("\(acct.kindName) · \(acct.host)").font(.system(size: 12)).foregroundStyle(Theme.muted)
                 }
                 Spacer()
-                Text(on ? "On" : "Off").font(.system(size: 13, weight: .bold)).foregroundStyle(on ? Theme.accent : Theme.muted)
+                Text(tr(on ? "On" : "Off")).font(.system(size: 13, weight: .bold)).foregroundStyle(on ? Theme.accent : Theme.muted)
             }
             content()
         }
@@ -582,9 +583,9 @@ struct SettingsView: View {
                 let open = unfolded.contains(title)
                 Button { unfolded.formSymmetricDifference([title]) } label: {
                     HStack(spacing: 10) {
-                        Text(title).font(Theme.display(18)).foregroundStyle(Theme.text)
+                        Text(tr(title)).font(Theme.display(18)).foregroundStyle(Theme.text)
                         Spacer()
-                        Text(folded).font(.system(size: 13, weight: .bold)).foregroundStyle(Theme.accent)
+                        Text(tr(folded)).font(.system(size: 13, weight: .bold)).foregroundStyle(Theme.accent)
                         Image(systemName: open ? "chevron.down" : "chevron.right")
                             .font(.system(size: 12, weight: .bold)).foregroundStyle(Theme.muted).frame(width: 14)
                     }
@@ -593,7 +594,7 @@ struct SettingsView: View {
                 .buttonStyle(.plain)
                 .accessibilityHint(open ? "Closes the list" : "Opens the list")
             } else {
-                Text(title)
+                Text(tr(title))
                     .font(Theme.display(18))
                     .foregroundStyle(Theme.text)
             }
@@ -606,10 +607,10 @@ struct SettingsView: View {
 
     private func row(_ label: String, _ value: String) -> some View {
         HStack {
-            Text(label)
+            Text(tr(label))
                 .foregroundStyle(Theme.muted)
             Spacer()
-            Text(value)
+            Text(tr(value))
                 .foregroundStyle(Theme.text)
                 .textSelection(.enabled)
         }
@@ -619,10 +620,10 @@ struct SettingsView: View {
     private func setting<Control: View>(_ label: String, _ help: String, @ViewBuilder control: () -> Control) -> some View {
         HStack(alignment: .center, spacing: 20) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(label)
+                Text(tr(label))
                     .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(Theme.text)
-                Text(help)
+                Text(tr(help))
                     .font(.system(size: 12))
                     .foregroundStyle(Theme.muted)
                     .fixedSize(horizontal: false, vertical: true)
@@ -635,7 +636,7 @@ struct SettingsView: View {
 
     private func toggle(_ label: String, _ binding: Binding<Bool>) -> some View {
         Toggle(isOn: binding) {
-            Text(label)
+            Text(tr(label))
                 .font(.system(size: 14, weight: .semibold))
                 .foregroundStyle(Theme.text)
         }
@@ -671,7 +672,7 @@ struct AppVersionPanel: View {
                     Text("TipoffTV (unlocked) \(updater.currentVersion)")
                         .font(.system(size: 14, weight: .semibold))
                         .foregroundStyle(Theme.text)
-                    Text(statusText)
+                    Text(tr(statusText))
                         .font(.system(size: 12))
                         .foregroundStyle(Theme.muted)
                 }
@@ -711,7 +712,7 @@ struct ConnectionLogPanel: View {
                         .foregroundStyle(Theme.muted)
                 }
                 Spacer()
-                Button(open ? "Hide" : "Show") { open.toggle() }
+                Button(tr(open ? "Hide" : "Show")) { open.toggle() }
                     .buttonStyle(GhostButtonStyle())
             }
             if open {
@@ -719,7 +720,7 @@ struct ConnectionLogPanel: View {
                     Text("Nothing yet.").font(.system(size: 12)).foregroundStyle(Theme.muted)
                 }
                 ForEach(Array(log.entries.enumerated()), id: \.offset) { _, line in
-                    Text(line)
+                    Text(tr(line))
                         .font(.system(size: 12).monospacedDigit())
                         .foregroundStyle(Theme.soft)
                         .textSelection(.enabled)
@@ -739,7 +740,7 @@ struct ScoreSourcesPanel: View {
 
     private func cell(_ id: String, _ vpn: String) -> some View {
         let ok = check.isOK(id, vpn: vpn)
-        return Text(check.cell(id, vpn: vpn))
+        return Text(tr(check.cell(id, vpn: vpn)))
             .font(.system(size: 13).monospacedDigit())
             .foregroundStyle(ok == nil ? Theme.muted : (ok! ? Theme.text : Theme.danger))
             .frame(width: 130, alignment: .leading)
@@ -756,9 +757,9 @@ struct ScoreSourcesPanel: View {
                     .foregroundStyle(Theme.muted)
             }
             HStack {
-                Button(check.running == "off" ? "Testing…" : "Test with VPN off") { Task { await check.run(vpn: "off") } }
+                Button(tr(check.running == "off" ? "Testing…" : "Test with VPN off")) { Task { await check.run(vpn: "off") } }
                     .buttonStyle(GhostButtonStyle())
-                Button(check.running == "on" ? "Testing…" : "Test with VPN on") { Task { await check.run(vpn: "on") } }
+                Button(tr(check.running == "on" ? "Testing…" : "Test with VPN on")) { Task { await check.run(vpn: "on") } }
                     .buttonStyle(GhostButtonStyle())
             }
             .disabled(check.running != nil)
@@ -771,7 +772,7 @@ struct ScoreSourcesPanel: View {
                 .font(.system(size: 12, weight: .semibold)).foregroundStyle(Theme.muted)
                 ForEach(SourceCheck.rows, id: \.id) { row in
                     HStack(spacing: 0) {
-                        Text(row.name).font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.text)
+                        Text(tr(row.name)).font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.text)
                             .frame(width: 110, alignment: .leading)
                         cell(row.id, "off")
                         cell(row.id, "on")

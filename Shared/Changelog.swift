@@ -75,7 +75,10 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
-        Release(version: "3.172", date: "2026-12-25", time: "01:05", title: "Start over and catch-up", changes: [
+        Release(version: "3.173", date: "2026-12-25", time: "02:00", title: "French and Spanish", changes: [
+        Change(text: "The app can be used in French or Spanish: Settings › Playback (General on phones) › Language. It follows your device's language to start with. Channel and show names stay as your provider sends them. On Apple devices, close and reopen the app after changing it.", apps: everywhere),
+    ]),
+    Release(version: "3.172", date: "2026-12-25", time: "01:05", title: "Start over and catch-up", changes: [
         Change(text: "Where your provider saves a channel, press and hold it (on Live TV or a game screen) to start the show over or watch an earlier one. Not for M3U playlist or portal logins.", apps: everywhere),
     ]),
     Release(version: "3.171", date: "2026-12-25", time: "00:55", title: "Game-start alerts", changes: [

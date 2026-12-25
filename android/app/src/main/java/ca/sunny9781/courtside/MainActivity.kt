@@ -39,6 +39,8 @@ class MainActivity : ComponentActivity() {
         intent.getStringExtra("missing")?.let { Billing.missing = it }
         // (`--ez locked true` is the same, for the live TV check, where `free` is the storage.)
         Premium.debugFree = intent.getBooleanExtra("free", false) || intent.getBooleanExtra("locked", false)
+        // `--es lang fr`: the app in French (es: Spanish, en: back to English).
+        intent.getStringExtra("lang")?.let { Tr.choose(it) }
         // `--ez owned true`: as if Premium was bought (the Premium panel then says how to manage it).
         if (intent.hasExtra("owned")) Premium.owned = intent.getBooleanExtra("owned", false)
         intent.getStringExtra("section")?.let { model.settingsSection = it }
@@ -92,6 +94,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         // 3.152: before the model is made (below), so someone who owns Premium never starts locked.
         Premium.loadSaved(this)
+        Tr.init(this)
         if (BuildConfig.DEBUG) Demo.many = getSharedPreferences("courtside", MODE_PRIVATE).getBoolean("demoMany", false)
         if (BuildConfig.DEBUG) Demo.busy = getSharedPreferences("courtside", MODE_PRIVATE).getBoolean("demoBusy", false)
         shot(intent)

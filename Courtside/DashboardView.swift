@@ -70,7 +70,7 @@ struct DashboardView: View {
                         if i > 0 && selectedLeague == finishedLeagueID { selectedLeague = nil }
                         model.showDay(i)
                     } label: {
-                        Text(name)
+                        Text(tr(name))
                             .font(.system(size: 13, weight: .semibold))
                             .foregroundStyle(on ? Theme.text : Theme.soft)
                             .padding(.horizontal, 14)
@@ -139,7 +139,7 @@ struct DashboardView: View {
                         }
                         .contextMenu {
                             let fav = favorites.contains(sport)
-                            Button(fav ? "Remove from Favourites" : "Add to Favourites") { toggleFavorite(sport) }
+                            Button(tr(fav ? "Remove from Favourites" : "Add to Favourites")) { toggleFavorite(sport) }
                             Button("Hide") { hide(sport) }
                         }
                         .draggable(sport.rawValue)
@@ -205,7 +205,7 @@ struct DashboardView: View {
                     Button { selectedLeague = league.id } label: {
                         HStack(spacing: 6) {
                             LeagueLogo(league: league, size: 16)
-                            Text(league.name)
+                            Text(tr(league.name))
                             chipCount(live: leagueGames.filter { $0.state == .live }.count, total: leagueGames.count,
                                       selected: selectedLeague == league.id)
                         }
@@ -255,7 +255,7 @@ struct DashboardView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 32) {
                     HStack {
-                        Text(subtitle(now, live: live.count))
+                        Text(tr(subtitle(now, live: live.count)))
                             .font(.system(size: 13))
                             .foregroundStyle(Theme.muted)
                         Spacer()
@@ -400,7 +400,7 @@ struct SportRow: View {
                         .font(.system(size: 17))
                         .foregroundStyle(Theme.accent)
                         .frame(width: 24)
-                    Text(name)
+                    Text(tr(name))
                         .font(.system(size: 14, weight: selected ? .semibold : .medium))
                         .foregroundStyle(Theme.text)
                         .lineLimit(1)
@@ -415,7 +415,7 @@ struct SportRow: View {
                             .padding(.vertical, 3)
                             .background(Capsule().fill(Theme.accent))
                     } else if let detail {
-                        Text(detail)
+                        Text(tr(detail))
                             .font(.system(size: 11))
                             .foregroundStyle(Theme.muted)
                             .fixedSize()
@@ -438,7 +438,7 @@ struct SportRow: View {
                 }
                 .buttonStyle(.plain)
                 .opacity(favorite || hovering ? 1 : 0)
-                .help(favorite ? "Remove from favourites" : "Favourite: keep this sport first")
+                .help(tr(favorite ? "Remove from favourites" : "Favourite: keep this sport first"))
             } else if alignWithHearts {
                 Color.clear.frame(width: 28, height: 44)
             }
@@ -465,7 +465,7 @@ struct LeagueRow: View {
         Button(action: action) {
             HStack(spacing: 10) {
                 LeagueLogo(league: league, size: 24)
-                Text(league.name)
+                Text(tr(league.name))
                     .font(.system(size: 13, weight: selected ? .semibold : .regular))
                     .foregroundStyle(selected ? Theme.text : Theme.soft)
                     .lineLimit(1)
@@ -480,7 +480,7 @@ struct LeagueRow: View {
                         .padding(.vertical, 3)
                         .background(Capsule().fill(Theme.accent))
                 } else {
-                    Text(detail)
+                    Text(tr(detail))
                         .font(.system(size: 11))
                         .foregroundStyle(Theme.muted)
                         .fixedSize()
@@ -511,13 +511,13 @@ struct FinalScoreCard: View, Equatable {
     private func line(_ team: Team, winner: Bool) -> some View {
         HStack(spacing: 10) {
             TeamBadge(abbr: team.abbr, logo: team.logo, size: 28)
-            Text(team.shortName)
+            Text(tr(team.shortName))
                 .font(.system(size: 14, weight: winner ? .bold : .regular))
                 .foregroundStyle(winner ? Theme.text : Theme.soft)
                 .lineLimit(2)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer()
-            Text(team.score)
+            Text(tr(team.score))
                 .font(.system(size: 16, weight: winner ? .bold : .regular))
                 .monospacedDigit()
                 .foregroundStyle(game.scoreColor(team))
@@ -534,11 +534,11 @@ struct FinalScoreCard: View, Equatable {
                     .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(Theme.muted)
                 if game.isEvent {
-                    Text(game.eventTitle)
+                    Text(tr(game.eventTitle))
                         .font(.system(size: 14, weight: .bold))
                         .foregroundStyle(Theme.text)
                         .lineLimit(1)
-                    Text(game.eventDetail.isEmpty ? " " : game.eventDetail)
+                    Text(tr(game.eventDetail.isEmpty ? " " : game.eventDetail))
                         .font(.system(size: 13))
                         .foregroundStyle(Theme.soft)
                         .lineLimit(1)

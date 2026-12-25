@@ -1,0 +1,1101 @@
+# English|Français|Español. {} is a part that changes ({2} puts the second part first). See Tr.kt / Tr.swift.
+Sports|Sports|Deportes
+Live TV|TV en direct|TV en vivo
+Movies|Films|Películas
+TV Shows|Séries|Series
+Shows|Séries|Series
+Settings|Réglages|Ajustes
+Home|Accueil|Inicio
+Guide|Guide|Guía
+Today|Aujourd'hui|Hoy
+Live|En direct|En vivo
+Live Now|En direct|En vivo
+Now|Maintenant|Ahora
+Next|Suivant|Siguiente
+All|Tout|Todo
+Other|Autres|Otros
+Final|Final|Final
+Finished|Terminés|Terminados
+No games|Aucun match|Sin partidos
+Back|Retour|Atrás
+Close|Fermer|Cerrar
+Cancel|Annuler|Cancelar
+Done|Terminé|Listo
+Save|Enregistrer|Guardar
+Clear|Effacer|Borrar
+Delete|Supprimer|Borrar
+Remove|Retirer|Quitar
+Add|Ajouter|Añadir
+Hide|Masquer|Ocultar
+Show|Afficher|Mostrar
+Open|Ouvrir|Abrir
+Stop|Arrêter|Detener
+Play|Lire|Reproducir
+Pause|Pause|Pausa
+Playing|En lecture|Reproduciendo
+Paused|En pause|En pausa
+Stopped|Arrêté|Detenido
+On|Activé|Activado
+Off|Désactivé|Desactivado
+Filter|Filtrer|Filtrar
+Search|Rechercher|Buscar
+Refresh|Actualiser|Actualizar
+Install|Installer|Instalar
+Update|Mettre à jour|Actualizar
+Change|Modifier|Cambiar
+Switch|Changer|Cambiar
+Connect|Connecter|Conectar
+Selected|Sélectionné|Seleccionado
+Picked|Choisi|Elegido
+Watch|Regarder|Ver
+Dismiss|Ignorer|Descartar
+Set|Défini|Definido
+None|Aucun|Ninguno
+General|Général|General
+Account|Compte|Cuenta
+Playback|Lecture|Reproducción
+About|À propos|Acerca de
+Tips|Astuces|Consejos
+Premium|Premium|Premium
+Hide & Lock|Masquer et verrouiller|Ocultar y bloquear
+Movies & Shows|Films et séries|Películas y series
+Score sources|Sources des scores|Fuentes de marcadores
+Changelog|Nouveautés|Novedades
+Language|Langue|Idioma
+App language|Langue de l'appli|Idioma de la app
+English, Français or Español. Channel and show names stay as your provider sends them.|English, Français ou Español. Les noms des chaînes et des émissions restent ceux de votre fournisseur.|English, Français o Español. Los nombres de canales y programas quedan como los envía tu proveedor.
+Channel and show names stay as your provider sends them.|Les noms des chaînes et des émissions restent ceux de votre fournisseur.|Los nombres de canales y programas quedan como los envía tu proveedor.
+Basketball|Basketball|Baloncesto
+Football|Football américain|Fútbol americano
+Hockey|Hockey|Hockey
+Tennis|Tennis|Tenis
+Soccer|Soccer|Fútbol
+Baseball|Baseball|Béisbol
+Golf|Golf|Golf
+Rugby|Rugby|Rugby
+Cricket|Cricket|Críquet
+Lacrosse|Crosse|Lacrosse
+Fighting|Combat|Combate
+Motorsport|Sports mécaniques|Automovilismo
+Aussie Rules|Football australien|Fútbol australiano
+Pickleball|Pickleball|Pickleball
+NCAA Men|NCAA hommes|NCAA masculino
+NCAA Women|NCAA femmes|NCAA femenino
+Live scores unavailable — showing scheduled games|Scores en direct indisponibles : matchs prévus affichés|Marcadores no disponibles: se muestran los partidos programados
+Live scores unavailable — no games to show right now|Scores en direct indisponibles : aucun match à afficher|Marcadores no disponibles: no hay partidos ahora
+Channel {}|Chaîne {}|Canal {}
+Alert off for {}|Alerte désactivée pour {}|Alerta desactivada para {}
+You'll get an alert when {} starts, if TipoffTV is open|Vous serez averti au début de {}, si TipoffTV est ouvert|Recibirás un aviso cuando empiece {}, si TipoffTV está abierto
+You'll get an alert when {} starts|Vous serez averti au début de {}|Recibirás un aviso cuando empiece {}
+No streams found for {}|Aucun flux trouvé pour {}|No se encontraron transmisiones para {}
+Couldn't sign in with those details.|Connexion impossible avec ces informations.|No se pudo iniciar sesión con esos datos.
+Couldn't sign in.|Connexion impossible.|No se pudo iniciar sesión.
+Couldn't load your channels.|Impossible de charger vos chaînes.|No se pudieron cargar tus canales.
+This playlist doesn't link its channels to a guide (no tvg-id).|Cette liste ne relie pas ses chaînes à un guide (aucun tvg-id).|Esta lista no vincula sus canales a una guía (sin tvg-id).
+Your provider doesn't link its channels to a guide.|Votre fournisseur ne relie pas ses chaînes à un guide.|Tu proveedor no vincula sus canales a una guía.
+Open {} on its own first: it asks for the parental PIN|Ouvrez d'abord {} seul : le NIP parental sera demandé|Abre primero {} solo: pide el PIN parental
+{} is locked. Opening it asks for the PIN.|{} est verrouillé. Le NIP sera demandé à l'ouverture.|{} está bloqueado. Pide el PIN al abrirlo.
+{} is unlocked|{} est déverrouillé|{} está desbloqueado
+1 channel|1 chaîne|1 canal
+{} channels|{} chaînes|{} canales
+RedZone channel|Chaîne RedZone|Canal RedZone
+Couldn't get the list from the provider. Try again.|Impossible d'obtenir la liste du fournisseur. Réessayez.|No se pudo obtener la lista del proveedor. Inténtalo de nuevo.
+{} keeps freezing. Try another channel.|{} se fige sans cesse. Essayez une autre chaîne.|{} se congela continuamente. Prueba otro canal.
+{} kept freezing, so this is the next stream|{} se figeait, voici le flux suivant|{} se congelaba, así que esta es la siguiente transmisión
+Multiview shows up to {} streams|Le multi-écran affiche jusqu'à {} flux|La multivista muestra hasta {} transmisiones
+This device plays two streams at most|Cet appareil lit deux flux au maximum|Este dispositivo reproduce dos transmisiones como máximo
+Your plan allows {} connections|Votre forfait permet {} connexions|Tu plan permite {} conexiones
+Start a stream first, then hold a channel to watch it alongside|Lancez d'abord un flux, puis maintenez sur une chaîne pour la regarder à côté|Inicia una transmisión y luego mantén pulsado un canal para verlo al lado
+{} is already playing|{} est déjà en lecture|{} ya se está reproduciendo
+No free connection for multiview|Aucune connexion libre pour le multi-écran|No hay conexión libre para la multivista
+Your plan allows {} connections, and multiview is using them all|Votre forfait permet {} connexions, toutes utilisées par le multi-écran|Tu plan permite {} conexiones y la multivista las usa todas
+No free connection for multiview ({} of {} in use)|Aucune connexion libre pour le multi-écran ({} sur {} utilisées)|No hay conexión libre para la multivista ({} de {} en uso)
+No other stream for this game|Aucun autre flux pour ce match|No hay otra transmisión para este partido
+Multiview is off in Settings › Playback|Le multi-écran est désactivé dans Réglages › Lecture|La multivista está desactivada en Ajustes › Reproducción
+Another tile is playing {}|Une autre fenêtre lit {}|Otra ventana está reproduciendo {}
+No stream found for that game|Aucun flux trouvé pour ce match|No se encontró transmisión para ese partido
+Couldn't play this stream|Impossible de lire ce flux|No se pudo reproducir esta transmisión
+The Chromecast couldn't play this stream. Try another one.|Le Chromecast n'a pas pu lire ce flux. Essayez-en un autre.|El Chromecast no pudo reproducir esta transmisión. Prueba otra.
+Couldn't play this video|Impossible de lire cette vidéo|No se pudo reproducir este video
+The Chromecast couldn't play this video (it may not support the {} format).|Le Chromecast n'a pas pu lire cette vidéo (format {} peut-être non pris en charge).|El Chromecast no pudo reproducir este video (quizá no admite el formato {}).
+Couldn't connect to the Chromecast.|Connexion au Chromecast impossible.|No se pudo conectar con el Chromecast.
+The provider has nothing saved for this channel right now.|Le fournisseur n'a rien d'enregistré pour cette chaîne en ce moment.|El proveedor no tiene nada guardado de este canal ahora.
+Loading…|Chargement…|Cargando…
+On now · Start over from {}|En cours · Reprendre depuis le début ({})|En emisión · Ver desde el inicio ({})
+Start over / Catch-up|Depuis le début / Rattrapage|Desde el inicio / Repetición
+STARTING NOW · {}|ÇA COMMENCE · {}|EMPIEZA AHORA · {}
+CLUTCH ALERT · {}|FIN SERRÉE · {}|FINAL REÑIDO · {}
+OK to watch|OK pour regarder|OK para ver
+The game you asked about|Le match que vous attendiez|El partido que pediste
+{} at {} · Close game|{} à {} · Match serré|{} en {} · Partido reñido
+{} · Starting now|{} · Ça commence|{} · Empieza ahora
+Starting now: {}|Ça commence : {}|Empieza ahora: {}
+STARTS {}|DÉBUT {}|EMPIEZA {}
+Court|Terrain|Cancha
+Loading channels…|Chargement des chaînes…|Cargando canales…
+No channels yet.|Aucune chaîne pour l'instant.|Todavía no hay canales.
+No channels yet|Aucune chaîne pour l'instant|Todavía no hay canales
+No channels.|Aucune chaîne.|No hay canales.
+Favourite channels|Chaînes favorites|Canales favoritos
+Favourites|Favoris|Favoritos
+Favourite|Favori|Favorito
+Unfavourite|Retirer des favoris|Quitar de favoritos
+Remove from Favourites|Retirer des favoris|Quitar de favoritos
+Add to Favourites|Ajouter aux favoris|Añadir a favoritos
+Remove from favourites|Retirer des favoris|Quitar de favoritos
+Add to favourites|Ajouter aux favoris|Añadir a favoritos
+{} is hidden. Settings › Hide & Lock brings it back.|{} est masqué. Réglages › Masquer et verrouiller permet de le réafficher.|{} está oculto. Ajustes › Ocultar y bloquear lo recupera.
+{} is hidden. Settings › Sports brings it back.|{} est masqué. Réglages › Sports permet de le réafficher.|{} está oculto. Ajustes › Deportes lo recupera.
+Watch alongside|Regarder à côté|Ver al lado
+Watch alongside (Premium)|Regarder à côté (Premium)|Ver al lado (Premium)
+Clear filter|Effacer le filtre|Borrar filtro
+Group Categories|Regrouper les catégories|Agrupar categorías
+Nothing matches "{}".|Aucun résultat pour « {} ».|Nada coincide con "{}".
+Unlock|Déverrouiller|Desbloquear
+Lock with PIN|Verrouiller par NIP|Bloquear con PIN
+in {}h {}m|dans {} h {} min|en {} h {} min
+in {}m|dans {} min|en {} min
+{}h {}m left|reste {} h {} min|quedan {} h {} min
+{}m left|reste {} min|quedan {} min
+{} min left|reste {} min|quedan {} min
+ended|terminé|terminado
+◀ Now|◀ Maintenant|◀ Ahora
+No guide information|Aucune information de guide|Sin información de guía
+Next: {}|Ensuite : {}|A continuación: {}
+{} · not this game|{} · pas ce match|{} · no es este partido
+Stereo|Stéréo|Estéreo
+Mono|Mono|Mono
+Game start alerts|Alertes de début de match|Avisos de inicio de partido
+Turn off start alert|Désactiver l'alerte de début|Desactivar aviso de inicio
+Alert me when it starts|M'avertir au début|Avisarme cuando empiece
+Alert on|Alerte activée|Aviso activado
+Start alert on|Alerte de début activée|Aviso de inicio activado
+Press OK for a start alert|Appuyez sur OK pour une alerte au début|Pulsa OK para un aviso al empezar
+Alert is on. OK on the card turns it off.|Alerte activée. OK sur la carte la désactive.|Aviso activado. OK en la tarjeta lo desactiva.
+OK on the card to be told when it starts.|OK sur la carte pour être averti au début.|OK en la tarjeta para que te avise al empezar.
+Favourite · open in {}|Favori · ouvrir dans {}|Favorito · abrir en {}
+Open in {}|Ouvrir dans {}|Abrir en {}
+Live games|Matchs en direct|Partidos en vivo
+Incoming {} Mb/s|Débit reçu {} Mb/s|Entrada {} Mb/s
+1 min: avg {} · low {} Mb/s|1 min : moy. {} · min. {} Mb/s|1 min: prom. {} · mín. {} Mb/s
+Buffer {} s|Tampon {} s|Búfer {} s
+Stalls {} in 5 min|Coupures : {} en 5 min|Cortes: {} en 5 min
+Stalls {} in 5 min ({} s)|Coupures : {} en 5 min ({} s)|Cortes: {} en 5 min ({} s)
+Dropped {} frames in 10 s|{} images perdues en 10 s|{} fotogramas perdidos en 10 s
+Video {}|Vidéo {}|Video {}
+Decoding {} fps|Décodage {} ips|Decodificando {} fps
+Decoder {}|Décodeur {}|Decodificador {}
+Sound {}: {}|Son {} : {}|Sonido {}: {}
+Sound gaps {} in 10 s|Trous de son : {} en 10 s|Cortes de sonido: {} en 10 s
+Track {}|Piste {}|Pista {}
+Audio description|Audiodescription|Audiodescripción
+{} captions|Sous-titres codés ({})|Subtítulos ocultos ({})
+Closed captions|Sous-titres codés|Subtítulos ocultos
+Subtitles {}|Sous-titres {}|Subtítulos {}
+Subtitles|Sous-titres|Subtítulos
+Hard of hearing|Malentendants|Para sordos
+Audio|Audio|Audio
+Audio language|Langue audio|Idioma del audio
+Audio and subtitles|Audio et sous-titres|Audio y subtítulos
+Audio language and subtitles|Langue audio et sous-titres|Idioma del audio y subtítulos
+{} closed unexpectedly last time: {}|{} s'est fermé de façon inattendue la dernière fois : {}|{} se cerró inesperadamente la última vez: {}
+Add stream|Ajouter un flux|Añadir transmisión
+Add a stream|Ajouter un flux|Añadir una transmisión
+This stream couldn't be opened|Impossible d'ouvrir ce flux|No se pudo abrir esta transmisión
+The stream stopped|Le flux s'est arrêté|La transmisión se detuvo
+Sound|Son|Sonido
+Muted|Muet|Silenciado
+TILE {}|FENÊTRE {}|VENTANA {}
+Replace with…|Remplacer par…|Reemplazar por…
+Replace with|Remplacer par|Reemplazar por
+Streams|Flux|Transmisiones
+Replace with another game or channel…|Remplacer par un autre match ou une chaîne…|Reemplazar por otro partido o canal…
+Add another stream…|Ajouter un autre flux…|Añadir otra transmisión…
+Add another stream|Ajouter un autre flux|Añadir otra transmisión
+Remove tile|Retirer la fenêtre|Quitar ventana
+Recently watched|Vus récemment|Vistos recientemente
+Channels|Chaînes|Canales
+Nothing to add right now|Rien à ajouter pour l'instant|Nada que añadir por ahora
+Multiview · {} of {}|Multi-écran · {} sur {}|Multivista · {} de {}
+Tap a stream to hear it. Hold it for more.|Touchez un flux pour l'entendre. Maintenez pour plus d'options.|Toca una transmisión para oírla. Mantén pulsado para más opciones.
+Multiview|Multi-écran|Multivista
+Parental PIN|NIP parental|PIN parental
+This is locked. The PIN is 0000 until you change it in Settings › Hide & Lock.|C'est verrouillé. Le NIP est 0000 tant que vous ne le changez pas dans Réglages › Masquer et verrouiller.|Está bloqueado. El PIN es 0000 hasta que lo cambies en Ajustes › Ocultar y bloquear.
+This is locked.|C'est verrouillé.|Está bloqueado.
+Wrong PIN|Mauvais NIP|PIN incorrecto
+It's 0000 until you change it.|C'est 0000 tant que vous ne le changez pas.|Es 0000 hasta que lo cambies.
+Enter the PIN to turn it off.|Entrez le NIP pour le désactiver.|Introduce el PIN para desactivarlo.
+Current PIN|NIP actuel|PIN actual
+New PIN|Nouveau NIP|PIN nuevo
+Four digits.|Quatre chiffres.|Cuatro dígitos.
+Parental PIN changed|NIP parental modifié|PIN parental cambiado
+Enter PIN|Entrez le NIP|Introduce el PIN
+Fold|Réduire|Plegar
+Full screen|Plein écran|Pantalla completa
+Show the video|Afficher la vidéo|Mostrar el video
+Switched|Changé|Cambiado
+The stream stalled|Le flux s'est bloqué|La transmisión se detuvo
+{}. No other streams left to try.|{}. Plus aucun flux à essayer.|{}. No quedan transmisiones por probar.
+{}. Switched to {}|{}. Passage à {}|{}. Se cambió a {}
+Opening {}…|Ouverture de {}…|Abriendo {}…
+This stream couldn't be opened.|Impossible d'ouvrir ce flux.|No se pudo abrir esta transmisión.
+Try again|Réessayer|Reintentar
+The stream stopped.|Le flux s'est arrêté.|La transmisión se detuvo.
+Reconnect|Reconnecter|Reconectar
+Picture in picture|Image dans l'image|Imagen en imagen
+Previous stream|Flux précédent|Transmisión anterior
+Next stream|Flux suivant|Transmisión siguiente
+Stalker portal login|Connexion portail Stalker|Acceso por portal Stalker
+M3U playlist|Liste M3U|Lista M3U
+Xtream Codes login|Connexion Xtream Codes|Acceso Xtream Codes
+Add another {}. It's saved switched off; turn it on in Settings › Account.|Ajoutez un autre accès ({}). Il est enregistré désactivé ; activez-le dans Réglages › Compte.|Añade otro acceso ({}). Se guarda desactivado; actívalo en Ajustes › Cuenta.
+Sign in with your IPTV provider's Xtream Codes login, M3U playlist or Stalker portal.|Connectez-vous avec l'accès Xtream Codes, la liste M3U ou le portail Stalker de votre fournisseur IPTV.|Inicia sesión con el acceso Xtream Codes, la lista M3U o el portal Stalker de tu proveedor IPTV.
+Change your {}.|Modifiez votre {}.|Cambia tu {}.
+MAC address, 00:1A:79:…|Adresse MAC, 00:1A:79:…|Dirección MAC, 00:1A:79:…
+Both are in the box's settings (Servers › Portals) or the provider's setup email.|Les deux figurent dans les réglages du boîtier (Servers › Portals) ou dans le courriel du fournisseur.|Ambos están en los ajustes del equipo (Servers › Portals) o en el correo del proveedor.
+Playlist address (M3U)|Adresse de la liste (M3U)|Dirección de la lista (M3U)
+Guide address (XMLTV, optional)|Adresse du guide (XMLTV, facultatif)|Dirección de la guía (XMLTV, opcional)
+Leave the guide empty to use the one the playlist names, if any.|Laissez le guide vide pour utiliser celui indiqué par la liste, le cas échéant.|Deja la guía vacía para usar la que indique la lista, si la hay.
+Username|Nom d'utilisateur|Usuario
+Password|Mot de passe|Contraseña
+Server|Serveur|Servidor
+Signing in…|Connexion…|Iniciando sesión…
+Add account|Ajouter un compte|Añadir cuenta
+Sign in|Se connecter|Iniciar sesión
+Casting to {}|Diffusion sur {}|Transmitiendo a {}
+Play on a TV|Lire sur un téléviseur|Reproducir en un televisor
+Streams play on the TV while it's connected. Stop casting to play them on the phone again.|Les flux sont lus sur le téléviseur tant qu'il est connecté. Arrêtez la diffusion pour revenir au téléphone.|Las transmisiones se ven en el televisor mientras esté conectado. Deja de transmitir para volver al teléfono.
+Looking for Chromecasts on this Wi-Fi…|Recherche de Chromecast sur ce Wi-Fi…|Buscando Chromecasts en este Wi-Fi…
+Stop casting|Arrêter la diffusion|Dejar de transmitir
+on {}|sur {}|en {}
+Volume down|Baisser le volume|Bajar volumen
+Volume up|Monter le volume|Subir volumen
+Playing on {}|Lecture sur {}|Reproduciendo en {}
+Downloading channels…|Téléchargement des chaînes…|Descargando canales…
+All {} channels|Toutes les chaînes {}|Todos los canales {}
+{} live|{} en direct|{} en vivo
+{} games|{} matchs|{} partidos
+{} today|{} aujourd'hui|{} hoy
+Hide {}|Masquer {}|Ocultar {}
+No games on {}.|Aucun match {}.|No hay partidos {}.
+Loading today's games…|Chargement des matchs du jour…|Cargando los partidos de hoy…
+No games today.|Aucun match aujourd'hui.|No hay partidos hoy.
+Show scores|Afficher les scores|Mostrar marcadores
+Minimise scores|Réduire les scores|Minimizar marcadores
+Downloading {}|Téléchargement de {}|Descargando {}
+Courtside {} is ready|Courtside {} est prêt|Courtside {} está listo
+Opening installer…|Ouverture de l'installateur…|Abriendo el instalador…
+EPG refreshes after this stream|Le guide sera actualisé après ce flux|La guía se actualiza después de esta transmisión
+Refreshing EPG…|Actualisation du guide…|Actualizando la guía…
+Nothing on today.|Rien aujourd'hui.|Nada hoy.
+No feeds|Aucun flux|Sin señales
+This game is no longer on today's schedule.|Ce match n'est plus au programme d'aujourd'hui.|Este partido ya no está en la programación de hoy.
+Finding this game…|Recherche de ce match…|Buscando este partido…
+Back to the games|Retour aux matchs|Volver a los partidos
+Back to Sports|Retour aux sports|Volver a Deportes
+Tip-off {}|Début {}|Inicio {}
+Channels are still loading…|Les chaînes se chargent encore…|Los canales aún se están cargando…
+No streams found for this game yet.|Aucun flux trouvé pour ce match pour l'instant.|Aún no hay transmisiones para este partido.
+No streams match "{}".|Aucun flux ne correspond à « {} ».|Ninguna transmisión coincide con "{}".
+Foreign streams|Flux étrangers|Transmisiones extranjeras
+Foreign|Étrangers|Extranjeras
+Local stations and likely channels|Chaînes locales et probables|Canales locales y probables
+Local and likely|Locales et probables|Locales y probables
+Starts {}|Début {}|Empieza {}
+On {}|À {}|A las {}
+Not played yet|Pas encore lu|Aún no reproducido
+Available with Premium. {}|Offert avec Premium. {}|Disponible con Premium. {}
+{} · on|{} · activé|{} · activado
+Stalker portals don't report connections. Most allow one stream at a time.|Les portails Stalker n'indiquent pas les connexions. La plupart permettent un seul flux à la fois.|Los portales Stalker no informan de las conexiones. La mayoría permite una transmisión a la vez.
+M3U playlists don't report connections or an expiry date.|Les listes M3U n'indiquent ni les connexions ni la date d'expiration.|Las listas M3U no informan de conexiones ni de vencimiento.
+Type|Type|Tipo
+Portal|Portail|Portal
+MAC address|Adresse MAC|Dirección MAC
+Status|État|Estado
+Active|Actif|Activa
+Expires|Expire|Vence
+Not given|Non précisé|No indicado
+Playlist|Liste|Lista
+Guide address|Adresse du guide|Dirección de la guía
+From the playlist|Selon la liste|De la lista
+No expiry date|Aucune expiration|Sin vencimiento
+Connections|Connexions|Conexiones
+{} of {} in use|{} sur {} utilisées|{} de {} en uso
+Edit account|Modifier le compte|Editar cuenta
+Sign out|Se déconnecter|Cerrar sesión
+Switch to this account|Passer à ce compte|Cambiar a esta cuenta
+Only one account is on at a time.|Un seul compte est actif à la fois.|Solo hay una cuenta activa a la vez.
+Remove {}?|Retirer {} ?|¿Quitar {}?
+This Stalker portal login is removed from this phone.|Cet accès au portail Stalker est retiré de ce téléphone.|Este acceso al portal Stalker se quita de este teléfono.
+This playlist is removed from this phone.|Cette liste est retirée de ce téléphone.|Esta lista se quita de este teléfono.
+This login ({}) is removed from this phone.|Cet accès ({}) est retiré de ce téléphone.|Este acceso ({}) se quita de este teléfono.
+Sign out of {}?|Se déconnecter de {} ?|¿Cerrar sesión en {}?
+This login is removed from this phone and your next saved account switches on.|Cet accès est retiré de ce téléphone et votre compte enregistré suivant s'active.|Este acceso se quita de este teléfono y se activa tu siguiente cuenta guardada.
+Your login is removed from this phone.|Votre accès est retiré de ce téléphone.|Tu acceso se quita de este teléfono.
+Manage or cancel it in Google Play.|Gérez-le ou annulez-le dans Google Play.|Gestiónalo o cancélalo en Google Play.
+Game feeds, multiview, several logins, folders, Clutch Alert and more.|Flux des matchs, multi-écran, plusieurs comptes, dossiers, alertes de fin serrée et plus.|Señales de partidos, multivista, varias cuentas, carpetas, avisos de final reñido y más.
+{} Premium|{} Premium|{} Premium
+See plans|Voir les forfaits|Ver planes
+What Premium adds|Ce qu'ajoute Premium|Lo que añade Premium
+TipoffTV is a media player only. It doesn't provide, host or sell any channels or content: it plays the source you sign in with, from a provider you already have.|TipoffTV est seulement un lecteur multimédia. Il ne fournit, n'héberge ni ne vend aucune chaîne ni aucun contenu : il lit la source de votre propre fournisseur.|TipoffTV es solo un reproductor. No ofrece, aloja ni vende canales ni contenido: reproduce la fuente de un proveedor que ya tienes.
+Version|Version|Versión
+Privacy policy|Politique de confidentialité|Política de privacidad
+Support|Assistance|Soporte
+Chromecast was turned off because it made {} close while starting.|Chromecast a été désactivé parce qu'il faisait fermer {} au démarrage.|Se desactivó Chromecast porque hacía que {} se cerrara al iniciar.
+Chromecast needs Google Play services on this phone.|Chromecast nécessite les services Google Play sur ce téléphone.|Chromecast necesita los servicios de Google Play en este teléfono.
+Tap the Cast button on the player to play on a TV. The TV plays the provider's HLS version of the channel, and the phone's own player stops, so only one connection is used.|Touchez le bouton Cast du lecteur pour lire sur un téléviseur. Le téléviseur lit la version HLS du fournisseur et le téléphone s'arrête : une seule connexion est utilisée.|Toca el botón Cast del reproductor para verlo en un televisor. El televisor usa la versión HLS del proveedor y el teléfono se detiene, así que solo se usa una conexión.
+Turn Chromecast back on|Réactiver Chromecast|Volver a activar Chromecast
+Chromecast comes back the next time {} opens.|Chromecast reviendra à la prochaine ouverture de {}.|Chromecast volverá la próxima vez que se abra {}.
+No Chromecasts found on this Wi-Fi|Aucun Chromecast trouvé sur ce Wi-Fi|No se encontraron Chromecasts en este Wi-Fi
+{} found on this Wi-Fi|{} trouvé(s) sur ce Wi-Fi|{} encontrados en este Wi-Fi
+Pause and rewind live TV|Pause et retour sur la TV en direct|Pausar y retroceder la TV en vivo
+Pause live TV|Mettre le direct en pause|Pausar la TV en vivo
+Changes start with the next channel you open.|Les changements s'appliquent à la prochaine chaîne ouverte.|Los cambios se aplican al próximo canal que abras.
+Rewind too|Retour aussi|También retroceder
+Picking a channel opens it in the mini player first; tapping it again goes full screen. USA and Canada streams are tried first when switching. More buffer means fewer stalls but a longer delay behind live (takes effect the next time the app opens).|Choisir une chaîne l'ouvre d'abord dans le mini-lecteur ; la toucher de nouveau passe en plein écran. Les flux des États-Unis et du Canada sont essayés en premier. Plus de tampon : moins de coupures, mais plus de retard sur le direct (à la prochaine ouverture de l'appli).|Al elegir un canal se abre primero en el minirreproductor; tócalo otra vez para pantalla completa. Al cambiar se prueban primero las señales de EE. UU. y Canadá. Más búfer significa menos cortes pero más retraso respecto al directo (se aplica la próxima vez que abras la app).
+Switch to the next stream when one stalls|Passer au flux suivant quand un flux bloque|Pasar a la siguiente transmisión si una se corta
+Multiview (hold a game or channel: Watch alongside)|Multi-écran (maintenir un match ou une chaîne : Regarder à côté)|Multivista (mantén pulsado un partido o canal: Ver al lado)
+Buffer|Tampon|Búfer
+Stream format|Format du flux|Formato de transmisión
+Hide SD streams|Masquer les flux SD|Ocultar señales SD
+Most providers have HD versions of the same channels.|La plupart des fournisseurs ont des versions HD des mêmes chaînes.|La mayoría de proveedores tiene versiones HD de los mismos canales.
+Stats for nerds|Statistiques avancées|Estadísticas avanzadas
+Shows how well a stream plays: speed, buffer, stalls and dropped frames on the player, and resolution, Mbps, fps, HDR and sound beside each feed on a game screen.|Montre la qualité de lecture : débit, tampon, coupures et images perdues sur le lecteur, puis résolution, Mb/s, ips, HDR et son à côté de chaque flux d'un match.|Muestra cómo va una transmisión: velocidad, búfer, cortes y fotogramas perdidos en el reproductor, y resolución, Mbps, fps, HDR y sonido junto a cada señal de un partido.
+Games|Matchs|Partidos
+On: Today and the next six days sit above the games. Off: only today.|Activé : aujourd'hui et les six jours suivants au-dessus des matchs. Désactivé : aujourd'hui seulement.|Activado: hoy y los seis días siguientes sobre los partidos. Desactivado: solo hoy.
+Future days|Jours à venir|Próximos días
+Scores|Scores|Marcadores
+On: every game shows its score, updated each minute. Off: no scores anywhere, for watching later without spoilers. They aren't kept or saved: the app drops them as soon as the game list arrives. Clutch Alert still tells you a game is close, without the score.|Activé : chaque match affiche son score, mis à jour chaque minute. Désactivé : aucun score, pour regarder plus tard sans divulgâcheur. Ils ne sont pas conservés. L'alerte de fin serrée vous prévient toujours, sans le score.|Activado: cada partido muestra su marcador, actualizado cada minuto. Desactivado: sin marcadores, para verlo después sin spoilers. No se guardan. El aviso de final reñido sigue avisando, sin el marcador.
+Live scores|Scores en direct|Marcadores en vivo
+Score colours|Couleurs des scores|Colores del marcador
+On: the leading team's score is green and the trailing team's red. Off: the leader is white and the other team grey, easier for colour-blind eyes.|Activé : score de l'équipe en tête en vert, l'autre en rouge. Désactivé : en tête en blanc, l'autre en gris, plus lisible pour les daltoniens.|Activado: el equipo que gana en verde y el otro en rojo. Desactivado: el que gana en blanco y el otro en gris, más fácil para daltónicos.
+Red and green scores|Scores rouges et verts|Marcadores en rojo y verde
+Sports to show|Sports affichés|Deportes visibles
+Tap a sport for its leagues. Switch one off to hide it; the heart keeps it first on the Sports tab.|Touchez un sport pour voir ses ligues. Désactivez-le pour le masquer ; le cœur le garde en premier dans l'onglet Sports.|Toca un deporte para ver sus ligas. Desactívalo para ocultarlo; el corazón lo mantiene primero en Deportes.
+{} of {} on|{} sur {} activés|{} de {} activados
+Clutch Alert|Alerte de fin serrée|Aviso de final reñido
+A banner while you watch when another game is close near the end. Tap Watch to switch. It watches the leagues you choose here; NBA and NFL are on to start with, and favourite sports don't change it.|Une bannière pendant que vous regardez quand un autre match est serré en fin de partie. Touchez Regarder pour changer. Elle suit les ligues choisies ici ; NBA et NFL au départ, sans lien avec les sports favoris.|Un aviso mientras ves algo cuando otro partido está reñido al final. Toca Ver para cambiar. Vigila las ligas que elijas aquí; NBA y NFL al principio, sin relación con tus deportes favoritos.
+Leagues Clutch Alert watches|Ligues suivies par l'alerte|Ligas que vigila el aviso
+{} chosen|{} choisies|{} elegidas
+Clutch Alert: {}|Alerte de fin serrée : {}|Aviso de final reñido: {}
+All {}|Tous : {}|Todo: {}
+Updates|Mises à jour|Actualizaciones
+Last downloaded {}.|Dernier téléchargement : {}.|Última descarga: {}.
+Last downloaded {}|Dernier téléchargement : {}|Última descarga: {}
+Channels and guide download at 3 PM, 9 PM, 3 AM and 9 AM. Scores update every minute.|Les chaînes et le guide sont téléchargés à 15 h, 21 h, 3 h et 9 h. Les scores se mettent à jour chaque minute.|Los canales y la guía se descargan a las 15:00, 21:00, 3:00 y 9:00. Los marcadores se actualizan cada minuto.
+Refreshes after this stream|Actualisation après ce flux|Se actualiza después de esta transmisión
+Refresh now|Actualiser maintenant|Actualizar ahora
+Install version {}|Installer la version {}|Instalar versión {}
+Android's own screen asks you to confirm the install.|L'écran d'Android vous demande de confirmer l'installation.|Android te pedirá confirmar la instalación.
+Check for updates|Rechercher des mises à jour|Buscar actualizaciones
+Courtside checks by itself every time it opens.|Courtside vérifie tout seul à chaque ouverture.|Courtside lo comprueba solo cada vez que se abre.
+Streams opened and closed, downloads, and what the provider said was in use.|Flux ouverts et fermés, téléchargements et connexions signalées par le fournisseur.|Transmisiones abiertas y cerradas, descargas y lo que el proveedor indicó en uso.
+Connection log|Journal des connexions|Registro de conexiones
+Last crash|Dernier plantage|Último fallo
+VPN off|Sans VPN|Sin VPN
+VPN on|Avec VPN|Con VPN
+Test with VPN off|Tester sans VPN|Probar sin VPN
+Test with VPN on|Tester avec VPN|Probar con VPN
+Where you stopped in each film and episode stays on this device. The lists are kept for a day.|L'endroit où vous vous êtes arrêté dans chaque film et épisode reste sur cet appareil. Les listes sont gardées un jour.|El punto donde paraste en cada película y episodio queda en este dispositivo. Las listas se guardan un día.
+Show the Movies and TV Shows tabs|Afficher les onglets Films et Séries|Mostrar las pestañas Películas y Series
+Cleared|Effacé|Borrado
+Clear Continue watching|Effacer « Reprendre »|Borrar "Seguir viendo"
+Refresh the lists now|Actualiser les listes|Actualizar las listas ahora
+Channels and categories you lock ask for a PIN to open. Press and hold one in Live TV, Movies or TV Shows and choose Lock with PIN. Any with 18+ in the name start out locked.|Les chaînes et catégories verrouillées demandent un NIP. Maintenez-en une dans TV en direct, Films ou Séries et choisissez Verrouiller par NIP. Celles dont le nom contient 18+ sont verrouillées au départ.|Los canales y categorías bloqueados piden un PIN. Mantén pulsado uno en TV en vivo, Películas o Series y elige Bloquear con PIN. Los que tienen 18+ en el nombre empiezan bloqueados.
+Change PIN|Changer le NIP|Cambiar PIN
+Locked with PIN|Verrouillés par NIP|Bloqueados con PIN
+Tap one to unlock it.|Touchez-en un pour le déverrouiller.|Toca uno para desbloquearlo.
+Categories and channels|Catégories et chaînes|Categorías y canales
+Tap one to show it again.|Touchez-en un pour le réafficher.|Toca uno para volver a mostrarlo.
+Nothing hidden.|Rien de masqué.|Nada oculto.
+Movie and TV show categories|Catégories de films et séries|Categorías de películas y series
+1 change|1 changement|1 cambio
+{} changes|{} changements|{} cambios
+Latest · {}|Plus récent · {}|Lo último · {}
+That PIN doesn't match the one on the TV.|Ce NIP ne correspond pas à celui du téléviseur.|Ese PIN no coincide con el del televisor.
+That PIN doesn't match the one on the screen.|Ce NIP ne correspond pas à celui de l'écran.|Ese PIN no coincide con el de la pantalla.
+Fill in the portal address and a MAC address like 00:1A:79:AB:CD:EF.|Indiquez l'adresse du portail et une adresse MAC comme 00:1A:79:AB:CD:EF.|Escribe la dirección del portal y una MAC como 00:1A:79:AB:CD:EF.
+Fill in the playlist address.|Indiquez l'adresse de la liste.|Escribe la dirección de la lista.
+Fill in the server, username and password.|Indiquez le serveur, le nom d'utilisateur et le mot de passe.|Escribe el servidor, el usuario y la contraseña.
+Signed in|Connecté|Sesión iniciada
+The TV is loading your channels. You can close this page.|Le téléviseur charge vos chaînes. Vous pouvez fermer cette page.|El televisor está cargando tus canales. Puedes cerrar esta página.
+Or set up from your phone|Ou configurez depuis votre téléphone|O configúralo desde tu teléfono
+Connect the TV to your home network to use your phone.|Connectez le téléviseur à votre réseau pour utiliser votre téléphone.|Conecta el televisor a tu red para usar el teléfono.
+Connect to your home network to use your phone.|Connectez-vous à votre réseau pour utiliser votre téléphone.|Conéctate a tu red para usar el teléfono.
+Scan with your phone's camera|Balayez avec l'appareil photo de votre téléphone|Escanea con la cámara del teléfono
+QR code|Code QR|Código QR
+or go to|ou allez à|o ve a
+PIN  {}|NIP  {}|PIN  {}
+Phone and TV need to be on the same Wi-Fi.|Le téléphone et le téléviseur doivent être sur le même Wi-Fi.|El teléfono y el televisor deben estar en la misma red Wi-Fi.
+Your phone needs to be on the same Wi-Fi.|Votre téléphone doit être sur le même Wi-Fi.|Tu teléfono debe estar en la misma red Wi-Fi.
+(software)|(logiciel)|(software)
+sent to the TV|envoyé au téléviseur|enviado al televisor
+No sound|Aucun son|Sin sonido
+This device can't keep up with 4K H.264 — try another stream (HEVC 4K or 1080p).|Cet appareil ne suit pas le 4K H.264 : essayez un autre flux (4K HEVC ou 1080p).|Este dispositivo no puede con 4K H.264: prueba otra señal (4K HEVC o 1080p).
+This device is struggling to decode this stream — try another feed.|Cet appareil peine à décoder ce flux : essayez-en un autre.|A este dispositivo le cuesta decodificar esta señal: prueba otra.
+Game feeds|Flux des matchs|Señales de partidos
+Tap a game to see every channel showing it, matched for you. Free: find it in Live TV.|Touchez un match pour voir toutes les chaînes qui le diffusent. Gratuit : cherchez-le dans TV en direct.|Toca un partido para ver todos los canales que lo emiten. Gratis: búscalo en TV en vivo.
+Watch up to four streams at once.|Regardez jusqu'à quatre flux à la fois.|Ve hasta cuatro transmisiones a la vez.
+Several logins|Plusieurs comptes|Varias cuentas
+Save more than one login and switch between them. Free: one login.|Enregistrez plusieurs accès et passez de l'un à l'autre. Gratuit : un seul.|Guarda varios accesos y cambia entre ellos. Gratis: uno.
+Country and language folders|Dossiers par pays et langue|Carpetas por país e idioma
+Channels, movies and series sorted into folders for you (Country › India › Punjabi). Free: your provider's own categories, A to Z.|Chaînes, films et séries classés en dossiers (Pays › Inde › Punjabi). Gratuit : les catégories de votre fournisseur, de A à Z.|Canales, películas y series ordenados en carpetas (País › India › Punjabi). Gratis: las categorías de tu proveedor, de la A a la Z.
+A banner while you watch when another game is close near the end, with a way to switch. You pick the leagues it watches in Settings › Sports; it starts with the NBA and NFL.|Une bannière quand un autre match est serré en fin de partie, avec la possibilité de changer. Choisissez les ligues dans Réglages › Sports ; NBA et NFL au départ.|Un aviso cuando otro partido está reñido al final, con opción de cambiar. Eliges las ligas en Ajustes › Deportes; empieza con NBA y NFL.
+Bitrate, buffer, stalls and dropped frames on screen, and every feed of a game compared side by side, to judge each feed's quality.|Débit, tampon, coupures et images perdues à l'écran, et les flux d'un match comparés côte à côte.|Bitrate, búfer, cortes y fotogramas perdidos en pantalla, y las señales de un partido comparadas lado a lado.
+Feed indicators|Indicateurs de flux|Indicadores de señal
+Green, amber and red marks showing how well each feed has played for you.|Des repères verts, orange et rouges indiquant la qualité passée de chaque flux.|Marcas verdes, ámbar y rojas que muestran cómo te ha ido con cada señal.
+Transparent player|Lecteur transparent|Reproductor transparente
+Keep the game playing full size behind the menus while you browse. Free: the corner mini player.|Le match continue en plein écran derrière les menus. Gratuit : le mini-lecteur dans le coin.|El partido sigue a pantalla completa detrás de los menús. Gratis: el minirreproductor de la esquina.
+Lock any channel or category with a four-digit PIN.|Verrouillez une chaîne ou une catégorie avec un NIP à quatre chiffres.|Bloquea cualquier canal o categoría con un PIN de cuatro dígitos.
+Leaves the low-quality copies of a channel off game screens.|Retire les copies de basse qualité des écrans de match.|Quita las copias de baja calidad de las pantallas de partido.
+Pause, rewind and catch-up|Pause, retour et rattrapage|Pausa, retroceso y repetición
+Pause a live channel and carry on from there, or go back up to 5 minutes. Where your provider saves a channel, start a show over or watch an earlier one.|Mettez une chaîne en pause ou reculez jusqu'à 5 minutes. Si votre fournisseur l'enregistre, reprenez une émission au début ou regardez-en une passée.|Pausa un canal o retrocede hasta 5 minutos. Si tu proveedor lo guarda, ve un programa desde el inicio o uno anterior.
+Jump back to the channels you just watched.|Revenez aux chaînes que vous venez de regarder.|Vuelve a los canales que acabas de ver.
+Monthly|Mensuel|Mensual
+Yearly|Annuel|Anual
+Lifetime|À vie|De por vida
+one time|une fois|pago único
+{} is part of Premium.|{} fait partie de Premium.|{} es parte de Premium.
+Premium is on. Thank you!|Premium est activé. Merci !|Premium está activado. ¡Gracias!
+Premium adds:|Premium ajoute :|Premium añade:
+Purchases are made in the Google Play version, TipoffTV.|Les achats se font dans la version Google Play, TipoffTV.|Las compras se hacen en la versión de Google Play, TipoffTV.
+Loading prices from Google Play…|Chargement des prix de Google Play…|Cargando precios de Google Play…
+Prices above are in US dollars. Google Play shows yours once it can be reached.|Les prix ci-dessus sont en dollars américains. Google Play affichera les vôtres une fois joignable.|Los precios están en dólares estadounidenses. Google Play mostrará los tuyos cuando haya conexión.
+Restore purchases|Restaurer les achats|Restaurar compras
+Manage or cancel|Gérer ou annuler|Gestionar o cancelar
+Not now|Pas maintenant|Ahora no
+{}: {}, then {} a {}|{} : {}, puis {} par {}|{}: {}, luego {} por {}
+{}: {}, {}|{} : {}, {}|{}: {}, {}
+{}: {} a {}|{} : {} par {}|{}: {} por {}
+month|mois|mes
+year|an|año
+Pay once, Premium for good. Never renews.|Payez une fois, Premium pour toujours. Aucun renouvellement.|Paga una vez y Premium para siempre. No se renueva.
+Renews every {} until you cancel.|Se renouvelle chaque {} jusqu'à annulation.|Se renueva cada {} hasta que canceles.
+Cancel during the trial and you pay nothing.|Annulez pendant l'essai et vous ne payez rien.|Cancela durante la prueba y no pagas nada.
+Game screen|Écran du match|Pantalla del partido
+Example picture: {}|Exemple : {}|Imagen de ejemplo: {}
+Speed|Débit|Velocidad
+Picture|Image|Imagen
+Stalls|Coupures|Cortes
+Dropped|Images perdues|Perdidos
+Plays smoothly|Lecture fluide|Se ve fluido
+Stalls sometimes|Coupe parfois|A veces se corta
+Stalls a lot|Coupe souvent|Se corta mucho
+Just now|À l'instant|Ahora mismo
+20 min ago|il y a 20 min|hace 20 min
+1 hour ago|il y a 1 h|hace 1 h
+2:10 behind live|2:10 en retard sur le direct|2:10 detrás del directo
+Refreshing channels…|Actualisation des chaînes…|Actualizando canales…
+Refreshing EPG · {}%|Actualisation du guide · {} %|Actualizando la guía · {} %
+Refreshing EPG · {} MB|Actualisation du guide · {} Mo|Actualizando la guía · {} MB
+Reading EPG…|Lecture du guide…|Leyendo la guía…
+Add another {} (saved switched off)|Ajouter un autre accès {} (enregistré désactivé)|Añadir otro acceso {} (se guarda desactivado)
+Sign in with an Xtream Codes login, an M3U playlist or a Stalker portal|Connectez-vous avec un accès Xtream Codes, une liste M3U ou un portail Stalker|Inicia sesión con Xtream Codes, una lista M3U o un portal Stalker
+Change your {}|Modifiez votre {}|Cambia tu {}
+MAC address (00:1A:79:…)|Adresse MAC (00:1A:79:…)|Dirección MAC (00:1A:79:…)
+Downloading|Téléchargement|Descargando
+Install update|Installer la mise à jour|Instalar actualización
+Update to {}|Passer à la version {}|Actualizar a {}
+Version {}|Version {}|Versión {}
+{} of {}|{} sur {}|{} de {}
+Rewinding live TV is available with Premium|Le retour sur le direct est offert avec Premium|Retroceder en directo está disponible con Premium
+This is live|C'est le direct|Esto es en directo
+Nothing saved to go back to yet|Rien d'enregistré pour reculer|Aún no hay nada guardado para retroceder
+This channel can't be rewound|Impossible de reculer sur cette chaîne|No se puede retroceder en este canal
+Back to {}|Retour à {}|Volver a {}
+Press up or down for another stream.|Appuyez sur haut ou bas pour un autre flux.|Pulsa arriba o abajo para otra transmisión.
+Press Back to choose another channel.|Appuyez sur Retour pour choisir une autre chaîne.|Pulsa Atrás para elegir otro canal.
+The stream stopped. Press up or down for another stream.|Le flux s'est arrêté. Haut ou bas pour un autre flux.|La transmisión se detuvo. Arriba o abajo para otra.
+{} · {} of {} · Press up or down to switch|{} · {} sur {} · Haut ou bas pour changer|{} · {} de {} · Arriba o abajo para cambiar
+OK to play · Left and right move 10 seconds|OK pour lire · Gauche et droite : 10 secondes|OK para reproducir · Izquierda y derecha: 10 segundos
+OK to play|OK pour lire|OK para reproducir
+Left and right move 10 seconds · OK for back to live|Gauche et droite : 10 secondes · OK pour revenir au direct|Izquierda y derecha: 10 segundos · OK para volver al directo
+Clear recent streams|Effacer les flux récents|Borrar recientes
+Back to live|Revenir au direct|Volver al directo
+today|aujourd'hui|hoy
+games|matchs|partidos
+{} starts {} at {}. Its streams show up on the day.|{} commence {} à {}. Les flux apparaîtront le jour même.|{} empieza {} a las {}. Las señales aparecen ese día.
+{} streams|{} flux|{} señales
+1 stream|1 flux|1 señal
+Your plan, and what Premium adds, with a picture of each.|Votre forfait et ce qu'ajoute Premium, en images.|Tu plan y lo que añade Premium, con imágenes.
+Scores, the sports and leagues you see, and Clutch Alert.|Scores, sports et ligues affichés, et alerte de fin serrée.|Marcadores, deportes y ligas visibles, y aviso de final reñido.
+Your logins, and refreshing channels and the guide.|Vos accès, et l'actualisation des chaînes et du guide.|Tus accesos y la actualización de canales y guía.
+Pausing live TV, multiview, and how the picture plays.|Pause du direct, multi-écran et affichage de l'image.|Pausa en directo, multivista y cómo se ve la imagen.
+Multiview, and how the picture plays.|Multi-écran et affichage de l'image.|Multivista y cómo se ve la imagen.
+Lock channels with a PIN, and bring back what you've hidden.|Verrouillez des chaînes par NIP et réaffichez ce qui est masqué.|Bloquea canales con PIN y recupera lo oculto.
+LIVE · 3rd|EN DIRECT · 3e|EN VIVO · 3.º
+Change the portal address or MAC address.|Modifier l'adresse du portail ou l'adresse MAC.|Cambiar la dirección del portal o la MAC.
+Change the playlist or guide address.|Modifier l'adresse de la liste ou du guide.|Cambiar la dirección de la lista o la guía.
+Change the server, username or password.|Modifier le serveur, le nom d'utilisateur ou le mot de passe.|Cambiar servidor, usuario o contraseña.
+Click again to sign out|Cliquez de nouveau pour vous déconnecter|Haz clic otra vez para cerrar sesión
+Press Back or move away to cancel.|Appuyez sur Retour ou déplacez-vous pour annuler.|Pulsa Atrás o muévete para cancelar.
+Removes this account; your next saved account switches on.|Retire ce compte ; le compte enregistré suivant s'active.|Quita esta cuenta; se activa la siguiente.
+Turns this account on and the one above off. Channels and the guide load again.|Active ce compte et désactive l'autre. Les chaînes et le guide se rechargent.|Activa esta cuenta y desactiva la otra. Se vuelven a cargar canales y guía.
+Click again to remove|Cliquez de nouveau pour retirer|Haz clic otra vez para quitar
+Move away to cancel.|Déplacez-vous pour annuler.|Muévete para cancelar.
+Save another Xtream Codes login, M3U playlist or Stalker portal. Only one account is on at a time.|Enregistrez un autre accès Xtream Codes, liste M3U ou portail Stalker. Un seul compte actif à la fois.|Guarda otro acceso Xtream Codes, lista M3U o portal Stalker. Solo una cuenta activa a la vez.
+Channels and guide|Chaînes et guide|Canales y guía
+Channels update automatically every 6 hours, and the TV guide updates as needed. Scores update every minute.|Les chaînes se mettent à jour toutes les 6 heures et le guide au besoin. Les scores chaque minute.|Los canales se actualizan cada 6 horas y la guía según haga falta. Los marcadores, cada minuto.
+Channels update automatically every 6 hours, and the TV guide updates as needed.|Les chaînes se mettent à jour toutes les 6 heures et le guide au besoin.|Los canales se actualizan cada 6 horas y la guía según haga falta.
+After this stream|Après ce flux|Después de esta transmisión
+On. Manage or cancel it in the Play Store on your phone or computer.|Activé. Gérez-le ou annulez-le dans le Play Store sur votre téléphone ou ordinateur.|Activado. Gestiónalo o cancélalo en Play Store desde tu teléfono o computadora.
+While you browse|Pendant la navigation|Mientras navegas
+Background player|Lecteur en arrière-plan|Reproductor de fondo
+On: the game keeps playing full size behind the menus.\nOff: it plays in the corner.\nHold Back in full screen to switch to the other one.|Activé : le match continue en grand derrière les menus.\nDésactivé : il joue dans le coin.\nMaintenez Retour en plein écran pour passer à l'autre.|Activado: el partido sigue en grande detrás de los menús.\nDesactivado: se ve en la esquina.\nMantén Atrás en pantalla completa para cambiar al otro.
+Open on last channel|Ouvrir sur la dernière chaîne|Abrir en el último canal
+Opening the app goes straight back to the channel you watched last, in full screen. Not the next day: the day turns over at 5 AM.|L'appli rouvre directement la dernière chaîne regardée, en plein écran. Pas le lendemain : la journée change à 5 h.|La app vuelve directo al último canal que viste, a pantalla completa. No al día siguiente: el día cambia a las 5:00.
+Pause a live channel and carry on from there, or go back up to {} minutes.|Mettez le direct en pause ou reculez jusqu'à {} minutes.|Pausa el directo o retrocede hasta {} minutos.
+Saves video while you're paused or behind|Enregistre la vidéo pendant la pause ou le retard|Guarda video mientras está en pausa o atrasado
+Always saves the last {} minutes, so it uses storage more|Garde toujours les {} dernières minutes, donc sollicite plus le stockage|Guarda siempre los últimos {} minutos, así que usa más el almacenamiento
+Saves nothing on this device|N'enregistre rien sur cet appareil|No guarda nada en este dispositivo
+Watch up to four streams at once.\nHold select on a stream or a score card and choose Watch alongside, then Add stream for more. Each needs a free connection.|Regardez jusqu'à quatre flux.\nMaintenez OK sur un flux ou une carte et choisissez Regarder à côté, puis Ajouter un flux. Chacun demande une connexion libre.|Ve hasta cuatro transmisiones.\nMantén OK en una señal o tarjeta, elige Ver al lado y luego Añadir transmisión. Cada una necesita una conexión libre.
+Select in multiview|OK en multi-écran|OK en multivista
+What pressing select on a tile does. Either way, only one tile plays sound.|Ce que fait OK sur une fenêtre. Dans les deux cas, une seule a le son.|Qué hace OK en una ventana. En ambos casos solo una tiene sonido.
+Make big|Agrandir|Agrandar
+Move sound|Déplacer le son|Mover el sonido
+The tile grows and plays the sound|La fenêtre s'agrandit et a le son|La ventana crece y tiene el sonido
+The tiles stay the same size|Les fenêtres gardent la même taille|Las ventanas mantienen el tamaño
+Match frame rate|Adapter la fréquence d'images|Igualar la frecuencia de imagen
+Switches your TV to each stream's frame rate (50 or 60 fps) in full screen, for smoother motion.|Règle le téléviseur sur la fréquence de chaque flux (50 ou 60 ips) en plein écran, pour plus de fluidité.|Ajusta el televisor a la frecuencia de cada señal (50 o 60 fps) en pantalla completa, para más fluidez.
+Leaves out low-quality copies. Most providers have HD versions of the same channels.|Écarte les copies de basse qualité. La plupart des fournisseurs ont des versions HD.|Omite las copias de baja calidad. La mayoría de proveedores tiene versiones HD.
+Advanced|Avancé|Avanzado
+Shows how well a stream plays.\nFull screen: speed, buffer, stalls and dropped frames, with the centre button.\nGame screens: resolution, Mbps, fps, HDR and sound beside each feed.|Montre la qualité de lecture.\nPlein écran : débit, tampon, coupures et images perdues, avec le bouton central.\nMatchs : résolution, Mb/s, ips, HDR et son à côté de chaque flux.|Muestra cómo va la transmisión.\nPantalla completa: velocidad, búfer, cortes y fotogramas perdidos, con el botón central.\nPartidos: resolución, Mbps, fps, HDR y sonido junto a cada señal.
+Which version of each stream to open first. If it shows no picture within 8 seconds, the other one is tried.|Version de chaque flux à ouvrir en premier. Sans image après 8 secondes, l'autre est essayée.|Qué versión de cada señal abrir primero. Si no hay imagen en 8 segundos, se prueba la otra.
+HLS first|HLS d'abord|HLS primero
+TS first|TS d'abord|TS primero
+More buffer means fewer stalls but a longer delay behind live.|Plus de tampon : moins de coupures, mais plus de retard sur le direct.|Más búfer: menos cortes, pero más retraso.
+Takes effect the next time the app opens.|Prend effet à la prochaine ouverture de l'appli.|Se aplica la próxima vez que abras la app.
+Shows Today and the next six days above the games.\nTurn off for only today, with one less row to move past.|Affiche aujourd'hui et les six jours suivants.\nDésactivez pour aujourd'hui seulement.|Muestra hoy y los seis días siguientes.\nDesactívalo para ver solo hoy.
+Every game shows its score, updated each minute.\nTurn off to watch later without spoilers: scores aren't kept or saved. Clutch Alert still tells you a game is close, without the score.|Chaque match affiche son score, mis à jour chaque minute.\nDésactivez pour regarder plus tard sans divulgâcheur : rien n'est conservé. L'alerte vous prévient toujours, sans le score.|Cada partido muestra su marcador, actualizado cada minuto.\nDesactívalo para verlo después sin spoilers: no se guardan. El aviso sigue avisando, sin el marcador.
+On: green for the leading team, red for the other.\nOff: white for the leader and grey for the other, easier for colour-blind eyes.|Activé : vert pour l'équipe en tête, rouge pour l'autre.\nDésactivé : blanc et gris, plus lisible pour les daltoniens.|Activado: verde para el que gana, rojo para el otro.\nDesactivado: blanco y gris, más fácil para daltónicos.
+Pick which sports are on the Sports tab. To favourite one, hold select on it there.|Choisissez les sports de l'onglet Sports. Pour en mettre un en favori, maintenez OK dessus là-bas.|Elige los deportes de la pestaña Deportes. Para marcar favorito, mantén OK allí.
+Turn off to take {} off the Sports tab. Nothing is fetched or matched for it.|Désactivez pour retirer {} de l'onglet Sports. Rien ne sera chargé.|Desactívalo para quitar {} de Deportes. No se carga nada.
+Leagues to show|Ligues affichées|Ligas visibles
+Pick which leagues you see, sport by sport.|Choisissez les ligues affichées, sport par sport.|Elige las ligas que ves, deporte por deporte.
+{} leagues|Ligues : {}|Ligas: {}
+Pick which {} leagues you see.|Choisissez les ligues ({}) affichées.|Elige las ligas de {} que ves.
+Turn off to hide this league's games.|Désactivez pour masquer les matchs de cette ligue.|Desactívalo para ocultar los partidos de esta liga.
+A small banner while you watch, when another game is close near the end. Press OK in full screen to switch to it.\nIt watches the leagues you choose here, not your favourite sports.|Une petite bannière quand un autre match est serré en fin de partie. OK en plein écran pour y passer.\nElle suit les ligues choisies ici, pas vos sports favoris.|Un aviso cuando otro partido está reñido al final. Pulsa OK en pantalla completa para cambiar.\nVigila las ligas que elijas aquí, no tus favoritos.
+Leagues to watch|Ligues à suivre|Ligas a vigilar
+The leagues Clutch Alert looks at. NBA and NFL are on to start with.|Les ligues suivies par l'alerte. NBA et NFL au départ.|Las ligas que mira el aviso. NBA y NFL al principio.
+Watch every {} league below for close finishes.|Suivre toutes les ligues ({}) ci-dessous.|Vigilar todas las ligas de {} de abajo.
+Clutch Alert tells you when one of its games gets close.|L'alerte vous prévient quand un de ses matchs devient serré.|El aviso te dice cuando uno de sus partidos se pone reñido.
+Current version|Version actuelle|Versión actual
+Already downloaded. Android's own screen asks you to confirm the install.|Déjà téléchargée. Android vous demandera de confirmer.|Ya descargada. Android te pedirá confirmar.
+Downloading version {}|Téléchargement de la version {}|Descargando versión {}
+Download version {}|Télécharger la version {}|Descargar versión {}
+Then Install update installs it.|Puis « Installer la mise à jour » l'installe.|Luego "Instalar actualización" la instala.
+Parental controls|Contrôle parental|Control parental
+Channels and categories you lock ask for a PIN to open.\nHold one in Live TV, Movies or TV Shows and choose Lock with PIN. Any with 18+ in the name start out locked.|Les chaînes et catégories verrouillées demandent un NIP.\nMaintenez-en une et choisissez Verrouiller par NIP. Celles avec 18+ sont verrouillées au départ.|Los canales y categorías bloqueados piden un PIN.\nMantén pulsado uno y elige Bloquear con PIN. Los que tienen 18+ empiezan bloqueados.
+Asks for the current one first.|Demande d'abord l'actuel.|Primero pide el actual.
+What asks for your PIN to open.|Ce qui demande votre NIP.|Lo que pide tu PIN.
+Asks for your PIN to open.|Demande votre NIP à l'ouverture.|Pide tu PIN para abrir.
+Nothing is hidden. Hold the select button on a category or channel in Live TV and choose Hide. Sports and leagues are in Settings › Sports.|Rien n'est masqué. Maintenez OK sur une catégorie ou une chaîne et choisissez Masquer. Les sports et ligues sont dans Réglages › Sports.|No hay nada oculto. Mantén OK en una categoría o canal y elige Ocultar. Deportes y ligas están en Ajustes › Deportes.
+Hidden categories|Catégories masquées|Categorías ocultas
+What you've hidden, to show again.|Ce que vous avez masqué.|Lo que has ocultado.
+Hidden, with every channel in it.|Masquée, avec toutes ses chaînes.|Oculta, con todos sus canales.
+Show again|Réafficher|Volver a mostrar
+Hidden channels|Chaînes masquées|Canales ocultos
+Hidden from Live TV and game screens.|Masqué de la TV en direct et des matchs.|Oculto de TV en vivo y de los partidos.
+Hidden movie & show categories|Catégories de films et séries masquées|Categorías de cine y series ocultas
+Hidden from TV Shows.|Masqué des séries.|Oculto de Series.
+Hidden from Movies.|Masqué des films.|Oculto de Películas.
+Turn off|Désactiver|Desactivar
+Turn on|Activer|Activar
+Turn off {}|Désactiver {}|Desactivar {}
+First choice for every sport|Premier choix pour chaque sport|Primera opción para cada deporte
+ESPN backup address|Adresse de secours ESPN|Dirección de respaldo de ESPN
+Tried if ESPN's main address fails|Essayée si l'adresse principale d'ESPN échoue|Se usa si falla la dirección principal de ESPN
+Used if ESPN fails (NHL)|Utilisée si ESPN échoue (LNH)|Se usa si falla ESPN (NHL)
+Used if ESPN fails (MLB)|Utilisée si ESPN échoue (MLB)|Se usa si falla ESPN (MLB)
+Saved schedule|Calendrier enregistré|Calendario guardado
+Last good games kept on this device|Derniers matchs gardés sur cet appareil|Últimos partidos guardados en este dispositivo
+ESPN backup|Secours ESPN|Respaldo ESPN
+Saved|Enregistré|Guardado
+bad data|données illisibles|datos erróneos
+bad address|adresse invalide|dirección errónea
+timed out|délai dépassé|tiempo agotado
+no connection|aucune connexion|sin conexión
+Off for now: this device has {} free, and {} is always left alone.|Désactivé pour l'instant : {} libres sur cet appareil, et {} restent toujours réservés.|Desactivado por ahora: hay {} libres y siempre se reservan {}.
+This device has {} free. It uses up to {} while you watch, always leaves {} free, and empties it when you change channel or close the app.|{} libres. Utilise jusqu'à {} pendant le visionnage, laisse toujours {} libres et se vide au changement de chaîne ou à la fermeture.|Hay {} libres. Usa hasta {} mientras ves, deja siempre {} libres y se vacía al cambiar de canal o cerrar la app.
+Only the last {} minutes are kept|Seules les {} dernières minutes sont gardées|Solo se guardan los últimos {} minutos
+Saved live TV was cleared|Le direct enregistré a été effacé|Se borró el directo guardado
+No room to save live TV|Pas de place pour enregistrer le direct|No hay espacio para guardar el directo
+Storage is low: live TV isn't being saved|Stockage faible : le direct n'est pas enregistré|Poco almacenamiento: no se guarda el directo
+Storage is too slow to save live TV|Stockage trop lent pour enregistrer le direct|El almacenamiento es demasiado lento para guardar el directo
+Paused stream dropped: opening it again|Flux en pause perdu : réouverture|Se perdió la señal en pausa: abriendo de nuevo
+The channel started over: back to live after what was saved|La chaîne a redémarré : retour au direct après la partie enregistrée|El canal se reinició: vuelta al directo tras lo guardado
+Paused · {} behind live|En pause · {} de retard|En pausa · {} de retraso
+{} behind live|{} de retard sur le direct|{} detrás del directo
+{} behind · Go to live|{} de retard · Aller au direct|{} de retraso · Ir al directo
+10 seconds back|Reculer de 10 secondes|Retroceder 10 segundos
+10 seconds forward|Avancer de 10 secondes|Avanzar 10 segundos
+Pause only|Pause seulement|Solo pausa
+Pause and rewind|Pause et retour|Pausa y retroceso
+Pause a live channel and carry on from there, up to {} minutes. Video is saved on this device only while you're paused or behind.|Mettez une chaîne en pause et reprenez, jusqu'à {} minutes. La vidéo n'est enregistrée que pendant la pause ou le retard.|Pausa un canal y continúa, hasta {} minutos. El video solo se guarda mientras está en pausa o atrasado.
+Pause a live channel, or go back up to {} minutes at any time. The last {} minutes are always being saved on this device, which uses its storage more.|Mettez en pause ou reculez jusqu'à {} minutes. Les {} dernières minutes sont toujours enregistrées, ce qui sollicite plus le stockage.|Pausa o retrocede hasta {} minutos. Los últimos {} minutos se guardan siempre, lo que usa más el almacenamiento.
+Live channels can't be carried on from where you paused, and nothing is saved on this device.|Impossible de reprendre où vous avez mis en pause, et rien n'est enregistré.|No se puede continuar desde la pausa y no se guarda nada.
+Corner mini player|Mini-lecteur dans le coin|Minirreproductor en la esquina
+Mini player|Mini-lecteur|Minirreproductor
+Hold Back|Maintenir Retour|Mantener Atrás
+The corner mini player goes full screen, from any screen. Clicking the video does too.|Le mini-lecteur passe en plein écran, depuis n'importe quel écran. Cliquer sur la vidéo aussi.|El minirreproductor pasa a pantalla completa desde cualquier pantalla. Hacer clic en el video también.
+The corner mini player goes full screen, from any screen.|Le mini-lecteur passe en plein écran, depuis n'importe quel écran.|El minirreproductor pasa a pantalla completa desde cualquier pantalla.
+Press Play/Pause|Appuyer sur Lecture/Pause|Pulsar Reproducir/Pausa
+Hold Play/Pause|Maintenir Lecture/Pause|Mantener Reproducir/Pausa
+Stops the corner mini player and frees the connection. In full screen it pauses instead.|Arrête le mini-lecteur et libère la connexion. En plein écran, met en pause.|Detiene el minirreproductor y libera la conexión. En pantalla completa, pausa.
+Hold select on the video|Maintenir OK sur la vidéo|Mantener OK en el video
+Stops the corner mini player and frees the connection.|Arrête le mini-lecteur et libère la connexion.|Detiene el minirreproductor y libera la conexión.
+Pick a stream|Choisir un flux|Elegir una transmisión
+Picking a channel or stream always opens it full screen. Back out and it carries on in the corner mini player (or the transparent player).|Un flux choisi s'ouvre toujours en plein écran. Avec Retour, il continue dans le mini-lecteur (ou le lecteur transparent).|Lo que eliges se abre a pantalla completa. Al volver sigue en el minirreproductor (o el transparente).
+Up / Down|Haut / Bas|Arriba / Abajo
+The previous or next stream for the same game (or the next channel in the list).|Flux précédent ou suivant du même match (ou chaîne suivante).|La señal anterior o siguiente del mismo partido (o el siguiente canal).
+The previous or next stream for the same game.|Flux précédent ou suivant du même match.|La señal anterior o siguiente del mismo partido.
+Channel up/down too.|Aussi avec les touches de chaîne.|También con canal arriba/abajo.
+Left or Right|Gauche ou Droite|Izquierda o Derecha
+Flips back to the stream you watched just before. Press again to flip back.|Revient au flux regardé juste avant. Appuyez encore pour revenir.|Vuelve a lo que veías justo antes. Pulsa otra vez para regresar.
+Centre button, then the pause icon|Bouton central, puis l'icône pause|Botón central y luego el icono de pausa
+Pauses live TV, and carries on from there for up to 5 minutes. While paused or behind live, Left and Right move 10 seconds and the centre button plays. To catch up, press Right to the end, or the centre button and the Back to live icon. Settings › Playback says how it uses this device's storage.|Met le direct en pause, jusqu'à 5 minutes. En pause ou en retard, Gauche et Droite avancent de 10 secondes et le bouton central relance. Pour rattraper, allez au bout à droite ou utilisez « Revenir au direct ». Voir Réglages › Lecture pour le stockage.|Pausa el directo y continúa desde ahí, hasta 5 minutos. En pausa o atrasado, Izquierda y Derecha mueven 10 segundos y el botón central reproduce. Para ponerte al día, ve al final o usa "Volver al directo". Ajustes › Reproducción explica el almacenamiento.
+Centre button|Bouton central|Botón central
+Shows your recent streams. Left and right pick one, the centre button plays it. Left of them: audio language and subtitles (when the channel has a choice), pause, Reconnect (for a stuck stream) and a bin that clears the list.|Affiche vos flux récents. Gauche et droite pour choisir, bouton central pour lire. À gauche : audio et sous-titres, pause, Reconnecter et une corbeille qui vide la liste.|Muestra lo reciente. Izquierda y derecha para elegir, botón central para ver. A la izquierda: audio y subtítulos, pausa, Reconectar y una papelera que borra la lista.
+Centre button during a Clutch Alert|Bouton central pendant une alerte|Botón central durante un aviso
+While the Clutch Alert banner shows (another game close near the end, in a league you chose in Settings › Sports), the centre button switches to that game, and Back opens that game's screen (its streams) instead.|Pendant la bannière d'alerte, le bouton central passe à ce match et Retour ouvre son écran (ses flux).|Mientras se muestra el aviso, el botón central cambia a ese partido y Atrás abre su pantalla (sus señales).
+Hold the centre button on a recent stream|Maintenir le bouton central sur un flux récent|Mantener el botón central en una señal reciente
+Watches it alongside the one playing (multiview). Streams you had in multiview are in the recent list too.|Le regarde à côté de celui en cours (multi-écran). Les flux du multi-écran sont aussi dans les récents.|Lo muestra junto al actual (multivista). Las de multivista también salen en recientes.
+Hides the recent streams first, then opens the transparent full-screen player so you can browse over the live video.|Masque d'abord les récents, puis ouvre le lecteur transparent pour naviguer par-dessus la vidéo.|Primero oculta lo reciente y luego abre el reproductor transparente para navegar sobre el video.
+Shrinks straight to the corner mini player instead (or opens the transparent player if the corner mini player is your default in Settings › Playback).|Réduit directement dans le mini-lecteur (ou ouvre le lecteur transparent si le mini-lecteur est le choix par défaut).|Reduce al minirreproductor (o abre el transparente si el mini es tu opción predeterminada).
+Hold select on a sport|Maintenir OK sur un sport|Mantener OK en un deporte
+Favourite it (it moves to the top) or Hide it (switched off: no scores, nothing matched).|Mettez-le en favori (il monte en haut) ou masquez-le (plus de scores ni de flux).|Márcalo favorito (sube arriba) u ocúltalo (sin marcadores ni señales).
+Select a league heading|Choisir un titre de ligue|Elegir un encabezado de liga
+Folds that league's score cards away (and shows them again); it's remembered. Hold select on it to Minimise or Hide the league. Settings › Sports brings a hidden league back.|Replie les cartes de la ligue (et les réaffiche). Maintenez OK pour réduire ou masquer la ligue. Réglages › Sports la fait revenir.|Pliega las tarjetas de la liga (y las vuelve a mostrar). Mantén OK para minimizar u ocultarla. Ajustes › Deportes la recupera.
+Hold select on a score card|Maintenir OK sur une carte de match|Mantener OK en una tarjeta de partido
+While something plays: Watch alongside, the two games side by side (needs a second free connection).|Pendant une lecture : Regarder à côté, les deux matchs côte à côte (2e connexion requise).|Mientras algo se reproduce: Ver al lado, los dos partidos juntos (requiere otra conexión libre).
+Hide its league from Sports (Settings › Sports brings it back), or while something plays: Watch alongside, the two games side by side (needs a second free connection).|Masquer sa ligue (Réglages › Sports la fait revenir) ou, pendant une lecture, Regarder à côté (2e connexion requise).|Ocultar su liga (Ajustes › Deportes la recupera) o, mientras ves algo, Ver al lado (requiere otra conexión).
+Hold select on a stream|Maintenir OK sur un flux|Mantener OK en una señal
+Watch alongside the one that's playing (multiview).|Regarder à côté de celui en cours (multi-écran).|Ver junto al actual (multivista).
+Watch alongside the stream that's playing (multiview).|Regarder à côté du flux en cours (multi-écran).|Ver junto a la señal actual (multivista).
+Watch alongside the one that's playing.|Regarder à côté de celui en cours.|Ver junto al actual.
+Right on a channel|Droite sur une chaîne|Derecha en un canal
+Moves the guide on half an hour. Hold it to keep going; Left moves it back.|Avance le guide d'une demi-heure. Maintenez pour continuer ; Gauche recule.|Avanza la guía media hora. Mantén para seguir; Izquierda retrocede.
+Back while scrubbed|Retour pendant le défilement|Atrás mientras te desplazas
+Jumps the guide straight back to now, on the same channel.|Ramène le guide à maintenant, sur la même chaîne.|Devuelve la guía al momento actual, en el mismo canal.
+Up on the first channel|Haut sur la première chaîne|Arriba en el primer canal
+Jumps to the last one (and Down on the last goes back to the first).|Va à la dernière (et Bas sur la dernière revient à la première).|Salta al último (y Abajo en el último vuelve al primero).
+Hold select on a channel|Maintenir OK sur une chaîne|Mantener OK en un canal
+Watch alongside, add to Favourites (listed first) or Hide.|Regarder à côté, ajouter aux favoris (en premier) ou masquer.|Ver al lado, añadir a favoritos (primero) u ocultar.
+Hold select on a category|Maintenir OK sur une catégorie|Mantener OK en una categoría
+Add to Favourites or Hide.|Ajouter aux favoris ou masquer.|Añadir a favoritos u ocultar.
+Enter on the filter keyboard|Entrée sur le clavier du filtre|Intro en el teclado del filtro
+Done on the filter keyboard|Terminé sur le clavier du filtre|Listo en el teclado del filtro
+Jumps to the first result.|Va au premier résultat.|Salta al primer resultado.
+Back on the categories|Retour sur les catégories|Atrás en las categorías
+Left on the categories|Gauche sur les catégories|Izquierda en las categorías
+Back to the games, the same as Back.|Retour aux matchs, comme Retour.|Vuelve a los partidos, como Atrás.
+While something is typed in the filter, clears it first (or press the X beside it).|Si un filtre est saisi, l'efface d'abord (ou le X à côté).|Si hay texto en el filtro, primero lo borra (o la X al lado).
+Select on a tile|OK sur une fenêtre|OK en una ventana
+Gives it the sound (and makes it big, if Settings › Playback › Multiview says so).|Lui donne le son (et l'agrandit selon Réglages › Lecture › Multi-écran).|Le da el sonido (y la agranda según Ajustes › Reproducción › Multivista).
+Gives it the sound (and makes it big, if Settings › Playback › Multiview says so). 1 to 4 do the same.|Lui donne le son (et l'agrandit selon Réglages › Lecture › Multi-écran). 1 à 4 font de même.|Le da el sonido (y la agranda según Ajustes › Reproducción › Multivista). Del 1 al 4 igual.
+Gives it the sound.|Lui donne le son.|Le da el sonido.
+Hold select on a tile|Maintenir OK sur une fenêtre|Mantener OK en una ventana
+Another stream of its game, replace it with any live game or channel, add another tile, or remove it.|Un autre flux du match, la remplacer par un match ou une chaîne, ajouter une fenêtre ou la retirer.|Otra señal del partido, reemplazarla por otro partido o canal, añadir o quitar.
+Another stream of that game, replace it with any live game or channel, add another tile, or remove it.|Un autre flux du match, la remplacer par un match ou une chaîne, ajouter une fenêtre ou la retirer.|Otra señal del partido, reemplazarla por otro partido o canal, añadir o quitar.
+Add stream (bottom of the screen)|Ajouter un flux (bas de l'écran)|Añadir transmisión (abajo)
+Add stream (bottom, or the empty fourth spot)|Ajouter un flux (en bas ou la 4e case vide)|Añadir transmisión (abajo o el cuarto hueco)
+Add stream (top bar)|Ajouter un flux (barre du haut)|Añadir transmisión (barra superior)
+Add (top bar)|Ajouter (barre du haut)|Añadir (barra superior)
+Browse recently watched streams, live games and channels; your pick joins as a new tile (up to 4).|Parcourez les récents, les matchs en direct et les chaînes ; votre choix s'ajoute (jusqu'à 4).|Explora recientes, partidos en vivo y canales; tu elección se añade (hasta 4).
+A live game or any channel joins as a new tile (up to 4).|Un match en direct ou une chaîne s'ajoute comme fenêtre (jusqu'à 4).|Un partido en vivo o un canal se añade como ventana (hasta 4).
+Leaves multiview; the game with the sound keeps playing.|Quitte le multi-écran ; le match avec le son continue.|Sale de la multivista; sigue el partido con sonido.
+Leaves multiview.|Quitte le multi-écran.|Sale de la multivista.
+Leaves multiview; the tile with the sound keeps playing at the top.|Quitte le multi-écran ; la fenêtre avec le son continue en haut.|Sale de la multivista; la ventana con sonido sigue arriba.
+Add to Favourites (they stay at the top; New releases starts as one) or Hide. On a folder: hide all of it.|Ajouter aux favoris (en haut ; Nouveautés l'est au départ) ou masquer. Sur un dossier : tout masquer.|Añadir a favoritos (quedan arriba; Estrenos ya lo es) u ocultar. En una carpeta: ocultar todo.
+Add to Favourites (listed first), Move to folder, or Hide. On a folder: hide all of it.|Ajouter aux favoris, Déplacer vers un dossier ou Masquer. Sur un dossier : tout masquer.|Añadir a favoritos, Mover a carpeta u Ocultar. En una carpeta: ocultar todo.
+Add to Favourites (listed first), Move to folder, or Hide.|Ajouter aux favoris, Déplacer vers un dossier ou Masquer.|Añadir a favoritos, Mover a carpeta u Ocultar.
+Left / Right while a film plays|Gauche / Droite pendant un film|Izquierda / Derecha durante una película
+Back or forward 10 seconds; hold for 30.|Recule ou avance de 10 secondes ; maintenir pour 30.|Retrocede o avanza 10 segundos; mantén para 30.
+Select or Play/Pause pauses.|OK ou Lecture/Pause met en pause.|OK o Reproducir/Pausa pausan.
+Select pauses.|OK met en pause.|OK pausa.
+Up or Down while a film plays|Haut ou Bas pendant un film|Arriba o Abajo durante una película
+Shows the controls: picture and sound (resolution, HDR, 5.1…), audio language, subtitles and the next episode.|Affiche les commandes : image et son, langue audio, sous-titres et épisode suivant.|Muestra los controles: imagen y sonido, idioma, subtítulos y siguiente episodio.
+Back while a film plays|Retour pendant un film|Atrás durante una película
+Hides the controls first, then closes the film. It carries on from there next time (Continue watching).|Masque d'abord les commandes, puis ferme le film. Il reprendra là (Reprendre).|Primero oculta los controles y luego cierra. La próxima vez continúa (Seguir viendo).
+Getting around|Se déplacer|Moverse
+Steps out one level at a time: the page, its menu on the left, the side menu, Sports, then out of the app.|Remonte d'un niveau : la page, son menu à gauche, le menu latéral, Sports, puis hors de l'appli.|Sale un nivel cada vez: la página, su menú, el menú lateral, Deportes y la app.
+Settings › Account|Réglages › Compte|Ajustes › Cuenta
+Each saved account has its own panel: Switch to this account turns it on (the other goes off); Remove deletes one that's off.|Chaque compte a son panneau : Passer à ce compte l'active ; Retirer supprime un compte inactif.|Cada cuenta tiene su panel: Cambiar a esta cuenta la activa; Quitar borra una inactiva.
+Player at the top|Lecteur en haut|Reproductor arriba
+Tap a stream again|Toucher de nouveau un flux|Tocar otra vez una señal
+A stream or channel you tap always opens full screen. Go back and it carries on in the player at the top.|Un flux touché s'ouvre en plein écran. Au retour, il continue dans le lecteur du haut.|Lo que tocas se abre a pantalla completa. Al volver sigue arriba.
+Double-tap the video|Toucher deux fois la vidéo|Doble toque en el video
+Full screen.|Plein écran.|Pantalla completa.
+Turn the phone sideways|Tourner le téléphone|Girar el teléfono
+On a game whose stream is playing: full screen. Turn it back upright to leave.|Sur un match en lecture : plein écran. Redressez pour quitter.|En un partido en reproducción: pantalla completa. Vuelve a vertical para salir.
+On a game whose stream is playing: full screen.|Sur un match en lecture : plein écran.|En un partido en reproducción: pantalla completa.
+Tap the video|Toucher la vidéo|Tocar el video
+Shows the quality and the buttons.|Affiche la qualité et les boutons.|Muestra la calidad y los botones.
+Leave the app|Quitter l'appli|Salir de la app
+The stream keeps playing in a small floating window (picture in picture). Closing the window or locking the phone stops it.|Le flux continue dans une petite fenêtre. La fermer ou verrouiller le téléphone l'arrête.|Sigue en una ventana flotante. Cerrarla o bloquear el teléfono la detiene.
+Tap|Toucher|Tocar
+Shows the controls, the previous / next stream buttons, audio language and subtitles (when the channel has a choice), Reconnect and your recent streams (tap one to go back to it).|Affiche les commandes, flux précédent / suivant, audio et sous-titres, Reconnecter et vos flux récents.|Muestra los controles, señal anterior / siguiente, audio y subtítulos, Reconectar y lo reciente.
+Tap the video, then the pause button in the middle: the channel carries on from there for up to 5 minutes. Beside it: back and forward 10 seconds, and Go to live. Settings › Playback says how it uses this device's storage.|Touchez la vidéo puis pause : la chaîne reprendra de là, jusqu'à 5 minutes. À côté : ±10 secondes et Aller au direct. Voir Réglages › Lecture pour le stockage.|Toca el video y luego pausa: el canal continúa desde ahí, hasta 5 minutos. Al lado: ±10 segundos e Ir al directo. Ajustes › Reproducción explica el almacenamiento.
+Swipe up or down|Balayer vers le haut ou le bas|Deslizar arriba o abajo
+Back to the player at the top.|Retour au lecteur du haut.|Vuelve al reproductor de arriba.
+Pull down|Tirer vers le bas|Deslizar hacia abajo
+Downloads the channels and guide again. Tapping "Updated" at the top does too.|Retélécharge les chaînes et le guide. Toucher « Mis à jour » en haut aussi.|Vuelve a descargar canales y guía. Tocar "Actualizado" arriba también.
+Downloads the channels and guide again.|Retélécharge les chaînes et le guide.|Vuelve a descargar canales y guía.
+Press and hold a league chip|Maintenir une pastille de ligue|Mantener pulsada una liga
+Hide that league from Sports. Settings › Sports brings it back.|Masquer la ligue. Réglages › Sports la fait revenir.|Ocultar esa liga. Ajustes › Deportes la recupera.
+In a category: the timeline guide.|Dans une catégorie : le guide chronologique.|En una categoría: la guía por horas.
+Drag the timeline sideways|Glisser la chronologie|Arrastrar la línea de tiempo
+Scrubs through the schedule; Now brings it back.|Parcourt l'horaire ; Maintenant y revient.|Recorre la programación; Ahora vuelve.
+Press and hold a category|Maintenir une catégorie|Mantener pulsada una categoría
+Tap a film while it plays|Toucher un film pendant la lecture|Tocar una película mientras se ve
+Shows the controls: drag the bar to move through it, audio language and subtitles on the right.|Affiche les commandes : glissez la barre ; audio et sous-titres à droite.|Muestra los controles: arrastra la barra; audio y subtítulos a la derecha.
+Continue watching|Reprendre|Seguir viendo
+Films and episodes carry on from where you stopped, from the top of the Movies or TV Shows tab.|Films et épisodes reprennent où vous étiez, en haut des onglets Films ou Séries.|Películas y episodios continúan donde paraste, arriba en Películas o Series.
+Volume buttons|Boutons de volume|Botones de volumen
+While casting, they change the TV's volume.|Pendant la diffusion, ils règlent le volume du téléviseur.|Al transmitir, cambian el volumen del televisor.
+S{} E{}|S{} É{}|T{} E{}
+{}h {}m|{} h {} min|{} h {} min
+Couldn't load the movie and series lists.|Impossible de charger les listes de films et séries.|No se pudieron cargar las listas de películas y series.
+Couldn't load that category.|Impossible de charger cette catégorie.|No se pudo cargar esa categoría.
+Couldn't load the details.|Impossible de charger les détails.|No se pudieron cargar los detalles.
+Not signed in.|Non connecté.|Sin sesión iniciada.
+Not loaded.|Non chargé.|Sin cargar.
+The server's movie list couldn't be read.|La liste de films du serveur est illisible.|No se pudo leer la lista de películas del servidor.
+The server didn't send this movie's details.|Le serveur n'a pas envoyé les détails du film.|El servidor no envió los detalles de la película.
+The server didn't send this show's details.|Le serveur n'a pas envoyé les détails de la série.|El servidor no envió los detalles de la serie.
+The server didn't send this {}'s details.|Le serveur n'a pas envoyé les détails ({}).|El servidor no envió los detalles ({}).
+Episode {}|Épisode {}|Episodio {}
+Specials|Hors-série|Especiales
+Season {}|Saison {}|Temporada {}
+Season|Saison|Temporada
+This device can't play this file's format.|Cet appareil ne peut pas lire ce format.|Este dispositivo no puede reproducir este formato.
+The provider didn't send this video. It may be gone, or all your connections may be in use.|Le fournisseur n'a pas envoyé la vidéo. Elle n'existe peut-être plus, ou toutes vos connexions sont utilisées.|El proveedor no envió el video. Quizá ya no está o todas tus conexiones están en uso.
+This video couldn't play ({}).|Impossible de lire cette vidéo ({}).|No se pudo reproducir el video ({}).
+This film couldn't be played. The provider may not have it right now.|Impossible de lire ce film. Le fournisseur ne l'a peut-être pas en ce moment.|No se pudo reproducir. Puede que el proveedor no lo tenga ahora.
+Cast|Diffuser|Transmitir
+Ends at {}|Se termine à {}|Termina a las {}
+Back 10 seconds|Reculer de 10 secondes|Retroceder 10 segundos
+Forward 10 seconds|Avancer de 10 secondes|Avanzar 10 segundos
+Next episode|Épisode suivant|Siguiente episodio
+Move to folder…|Déplacer vers un dossier…|Mover a carpeta…
+Move to folder|Déplacer vers un dossier|Mover a carpeta
+{} is sorted automatically again.|{} est de nouveau classé automatiquement.|{} vuelve a ordenarse solo.
+{} moved to {}.|{} déplacé vers {}.|{} movido a {}.
+Sort automatically|Classer automatiquement|Ordenar automáticamente
+Move {} to|Déplacer {} vers|Mover {} a
+Hide all {} categories|Masquer les {} catégories|Ocultar las {} categorías
+{} is hidden. Settings › Hide & Lock brings its categories back.|{} est masqué. Réglages › Masquer et verrouiller réaffiche ses catégories.|{} está oculto. Ajustes › Ocultar y bloquear recupera sus categorías.
+Search movies|Rechercher des films|Buscar películas
+Search TV shows|Rechercher des séries|Buscar series
+Refresh list|Actualiser la liste|Actualizar lista
+Refreshing movies…|Actualisation des films…|Actualizando películas…
+Refreshing TV shows…|Actualisation des séries…|Actualizando series…
+Hold select on a title to reset its watch history.|Maintenez OK sur un titre pour effacer son historique.|Mantén OK en un título para borrar su historial.
+Cleared movie watch history.|Historique des films effacé.|Historial de películas borrado.
+Cleared TV show watch history.|Historique des séries effacé.|Historial de series borrado.
+Reset watch history|Effacer l'historique|Borrar historial
+Reset watch history for {}.|Effacer l'historique de {}.|Borrar historial de {}.
+Your provider has no movies.|Votre fournisseur n'a aucun film.|Tu proveedor no tiene películas.
+Your provider has no TV shows.|Votre fournisseur n'a aucune série.|Tu proveedor no tiene series.
+Nothing in this category.|Rien dans cette catégorie.|No hay nada en esta categoría.
+Type at least two letters (the full list is still downloading, so early results may be partial).|Tapez au moins deux lettres (la liste se télécharge encore, les résultats peuvent être partiels).|Escribe al menos dos letras (la lista aún se descarga, puede haber resultados parciales).
+Type at least two letters.|Tapez au moins deux lettres.|Escribe al menos dos letras.
+Nothing found.|Aucun résultat.|No se encontró nada.
+Director: {}|Réalisation : {}|Dirección: {}
+Cast: {}|Distribution : {}|Reparto: {}
+Resume from {}|Reprendre à {}|Continuar desde {}
+Play from the start|Lire depuis le début|Ver desde el inicio
+Resume {} · {}|Reprendre {} · {}|Continuar {} · {}
+Play {}|Lire {}|Ver {}
+Resume {}|Reprendre {}|Continuar {}
+Resume {} from {}|Reprendre {} à {}|Continuar {} desde {}
+From the start|Depuis le début|Desde el inicio
+No episodes listed.|Aucun épisode.|No hay episodios.
+Watched|Vu|Visto
+See all|Tout voir|Ver todo
+Couldn't check for updates.|Impossible de vérifier les mises à jour.|No se pudieron buscar actualizaciones.
+Couldn't install the update.|Impossible d'installer la mise à jour.|No se pudo instalar la actualización.
+No channels here.|Aucune chaîne ici.|No hay canales aquí.
+No channels match.|Aucune chaîne ne correspond.|Ningún canal coincide.
+Results for “{}”|Résultats pour « {} »|Resultados de "{}"
+All channels|Toutes les chaînes|Todos los canales
+Nothing matches.|Aucun résultat.|Sin resultados.
++ {} more in the grid|+ {} autres dans la grille|+ {} más en la cuadrícula
+Pick a channel|Choisissez une chaîne|Elige un canal
+Click a channel to select it. Double-click or press Return to watch full screen.|Cliquez sur une chaîne pour la sélectionner. Double-clic ou Retour pour le plein écran.|Haz clic en un canal. Doble clic o Intro para pantalla completa.
+Next  {}  {}|Suivant  {}  {}|Siguiente  {}  {}
+Next {}  {}|Suivant {}  {}|Siguiente {}  {}
+All streams for this game|Tous les flux de ce match|Todas las señales del partido
+Earlier (Left arrow)|Plus tôt (flèche gauche)|Antes (flecha izquierda)
+Later (Right arrow)|Plus tard (flèche droite)|Después (flecha derecha)
+No guide for this channel|Aucun guide pour cette chaîne|Sin guía para este canal
+Hide its categories|Masquer ses catégories|Ocultar sus categorías
+Show its categories|Afficher ses catégories|Mostrar sus categorías
+Untitled|Sans titre|Sin título
+Preview unavailable|Aperçu indisponible|Vista previa no disponible
+Watch full screen (or double-click)|Plein écran (ou double-clic)|Pantalla completa (o doble clic)
+Channels and categories you lock ask for a PIN to open. Right-click one in Live TV, Movies or TV Shows and choose Lock with PIN. Any with 18+ in the name start out locked.|Les chaînes et catégories verrouillées demandent un NIP. Clic droit dans TV en direct, Films ou Séries, puis Verrouiller par NIP. Celles avec 18+ sont verrouillées au départ.|Los canales y categorías bloqueados piden un PIN. Clic derecho en TV en vivo, Películas o Series y elige Bloquear con PIN. Los que tienen 18+ empiezan bloqueados.
+Nothing hidden. Right-click a category or channel in Live TV to hide it.|Rien de masqué. Clic droit sur une catégorie ou une chaîne pour la masquer.|Nada oculto. Clic derecho en una categoría o canal para ocultarlo.
+Show Movies and TV Shows|Afficher Films et Séries|Mostrar Películas y Series
+Your provider's films and series, in two tabs of their own beside Live TV (only when your account has them).|Les films et séries de votre fournisseur, dans deux onglets à côté de la TV en direct (si votre compte en a).|Las películas y series de tu proveedor, en dos pestañas junto a TV en vivo (si tu cuenta las tiene).
+Forgets where you stopped in every film and episode on this Mac.|Oublie où vous vous êtes arrêté dans chaque film et épisode sur ce Mac.|Olvida dónde paraste en cada película y episodio en este Mac.
+Movie and series lists|Listes de films et séries|Listas de películas y series
+They're kept for a day; this downloads them again now.|Gardées un jour ; ceci les retélécharge maintenant.|Se guardan un día; esto las descarga de nuevo.
+Player|Lecteur|Reproductor
+Switch to the next stream when one stalls (USA and Canada first)|Passer au flux suivant quand un flux bloque (É.-U. et Canada d'abord)|Pasar a la siguiente señal si una se corta (EE. UU. y Canadá primero)
+Mini player previews (Live TV and game screens)|Aperçus du mini-lecteur (TV en direct et matchs)|Vistas previas del minirreproductor (TV en vivo y partidos)
+Stats for nerds (speed, buffer, stalls and dropped frames on the player; resolution, Mbps, fps, HDR and sound beside each feed)|Statistiques avancées (débit, tampon, coupures et images perdues ; résolution, Mb/s, ips, HDR et son par flux)|Estadísticas avanzadas (velocidad, búfer, cortes y fotogramas; resolución, Mbps, fps, HDR y sonido por señal)
+Watch alongside (right-click a stream, a game or a Live TV channel while something plays)|Regarder à côté (clic droit sur un flux, un match ou une chaîne pendant une lecture)|Ver al lado (clic derecho en una señal, partido o canal mientras ves algo)
+Clicking a tile|Cliquer sur une fenêtre|Al hacer clic en una ventana
+Moves the sound there; the tiles stay the same size.|Y déplace le son ; même taille pour toutes.|Mueve el sonido; las ventanas no cambian de tamaño.
+Moves the sound there and makes it big; again goes back to side by side.|Y déplace le son et l'agrandit ; un autre clic revient côte à côte.|Mueve el sonido y la agranda; otro clic vuelve a lado a lado.
+Move sound only|Déplacer le son seulement|Solo mover el sonido
+Tabs for the next six days above the scores on Sports, with their start times. Off: only today's games.|Onglets des six prochains jours avec les heures de début. Désactivé : aujourd'hui seulement.|Pestañas de los próximos seis días con sus horarios. Desactivado: solo hoy.
+Sports and leagues|Sports et ligues|Deportes y ligas
+Order of the sports on the Sports tab (you can also drag them there). Switch a sport or league off to hide it. Click a sport to see its leagues.|Ordre des sports de l'onglet Sports (on peut aussi les glisser). Désactivez un sport ou une ligue pour le masquer. Cliquez sur un sport pour ses ligues.|Orden de los deportes (también puedes arrastrarlos). Desactiva un deporte o liga para ocultarlo. Haz clic en un deporte para ver sus ligas.
+Clutch Alert (a banner while you watch when another selected-league game is close near the end)|Alerte de fin serrée (bannière quand un match d'une ligue choisie est serré en fin de partie)|Aviso de final reñido (cuando un partido de tus ligas está reñido al final)
+{} chosen. NBA and NFL are on to start with, and favourite sports don't change it.|{} choisies. NBA et NFL au départ, sans lien avec les sports favoris.|{} elegidas. NBA y NFL al principio, sin relación con tus favoritos.
+Hours to show|Heures affichées|Horas visibles
+How far ahead the guide goes. Takes effect on the next refresh.|Jusqu'où va le guide. Prend effet à la prochaine actualisation.|Hasta dónde llega la guía. Se aplica en la próxima actualización.
+Download at 3 PM, 9 PM, 3 AM and 9 AM (after the stream, if one is playing). Scores always update every minute.|Téléchargement à 15 h, 21 h, 3 h et 9 h (après le flux en cours). Scores chaque minute.|Descarga a las 15:00, 21:00, 3:00 y 9:00 (tras la transmisión en curso). Marcadores cada minuto.
+Not downloaded yet|Pas encore téléchargé|Aún sin descargar
+Show its leagues|Afficher ses ligues|Mostrar sus ligas
+Show or hide this sport|Afficher ou masquer ce sport|Mostrar u ocultar este deporte
+Turn the sport on first|Activez d'abord le sport|Activa primero el deporte
+Show or hide this league|Afficher ou masquer cette ligue|Mostrar u ocultar esta liga
+Built-in player engine: VLC. Plays nearly every stream format.|Moteur intégré : VLC. Lit presque tous les formats.|Motor integrado: VLC. Reproduce casi todos los formatos.
+Built-in player engine: Apple. Many Xtream streams won't play with it. Add the VLCKit package in Xcode to switch to VLC.|Moteur intégré : Apple. Beaucoup de flux Xtream ne fonctionneront pas. Ajoutez VLCKit dans Xcode pour passer à VLC.|Motor integrado: Apple. Muchas señales Xtream no funcionarán. Añade VLCKit en Xcode para usar VLC.
+Closes the list|Ferme la liste|Cierra la lista
+Opens the list|Ouvre la liste|Abre la lista
+Built in Xcode, so it doesn't update itself|Compilée dans Xcode : pas de mise à jour automatique|Compilada en Xcode: no se actualiza sola
+Checked {}|Vérifié {}|Comprobado {}
+Up to date|À jour|Actualizada
+Downloading version {}…|Téléchargement de la version {}…|Descargando versión {}…
+Version {} is ready|La version {} est prête|La versión {} está lista
+App version|Version de l'appli|Versión de la app
+TipoffTV (unlocked) {}|TipoffTV (déverrouillé) {}|TipoffTV (desbloqueado) {}
+TipoffTV (unlocked)|TipoffTV (déverrouillé)|TipoffTV (desbloqueado)
+{} · TipoffTV (unlocked)|{} · TipoffTV (déverrouillé)|{} · TipoffTV (desbloqueado)
+Restart to update|Redémarrer pour mettre à jour|Reiniciar para actualizar
+Nothing yet.|Rien pour l'instant.|Nada todavía.
+MAC address, like 00:1A:79:AB:CD:EF|Adresse MAC, comme 00:1A:79:AB:CD:EF|Dirección MAC, como 00:1A:79:AB:CD:EF
+The portal address and MAC address your provider gave you for a MAG box. Most portals allow one stream at a time.|L'adresse du portail et l'adresse MAC données par votre fournisseur pour un boîtier MAG. La plupart des portails permettent un seul flux.|La dirección del portal y la MAC que te dio tu proveedor para un equipo MAG. La mayoría permite una sola transmisión.
+Add a Stalker portal login. It's saved switched off; turn it on in Settings › Account.|Ajoutez un portail Stalker. Il est enregistré désactivé ; activez-le dans Réglages › Compte.|Añade un portal Stalker. Se guarda desactivado; actívalo en Ajustes › Cuenta.
+Sign in with your Stalker portal address and MAC address. They're saved privately on this Mac and never leave it.|Connectez-vous avec l'adresse du portail et l'adresse MAC. Elles restent sur ce Mac.|Inicia sesión con la dirección del portal y la MAC. Se quedan en este Mac.
+Change the portal address or MAC address. They're checked before they're saved.|Modifiez l'adresse du portail ou MAC. Vérifiées avant l'enregistrement.|Cambia la dirección del portal o la MAC. Se comprueban antes de guardar.
+Add an M3U playlist. It's saved switched off; turn it on in Settings › Account.|Ajoutez une liste M3U. Elle est enregistrée désactivée ; activez-la dans Réglages › Compte.|Añade una lista M3U. Se guarda desactivada; actívala en Ajustes › Cuenta.
+Sign in with your M3U playlist address. It's saved privately on this Mac and never leaves it.|Connectez-vous avec l'adresse de votre liste M3U. Elle reste sur ce Mac.|Inicia sesión con la dirección de tu lista M3U. Se queda en este Mac.
+Change your playlist or guide address. They're checked before they're saved.|Modifiez l'adresse de la liste ou du guide. Vérifiées avant l'enregistrement.|Cambia la dirección de la lista o la guía. Se comprueban antes de guardar.
+Add another Xtream Codes login. It's saved switched off; turn it on in Settings › Account.|Ajoutez un accès Xtream Codes. Il est enregistré désactivé ; activez-le dans Réglages › Compte.|Añade otro acceso Xtream Codes. Se guarda desactivado; actívalo en Ajustes › Cuenta.
+Sign in with your Xtream Codes details. They're saved privately on this Mac and never leave it.|Connectez-vous avec vos identifiants Xtream Codes. Ils restent sur ce Mac.|Inicia sesión con tus datos Xtream Codes. Se quedan en este Mac.
+Change your Xtream Codes details. They're checked before they're saved.|Modifiez vos identifiants Xtream Codes. Vérifiés avant l'enregistrement.|Cambia tus datos Xtream Codes. Se comprueban antes de guardar.
+Final scores|Scores finaux|Resultados finales
+Nothing live right now, and nothing else scheduled today.|Rien en direct, et plus rien de prévu aujourd'hui.|Nada en vivo ahora y no hay más programado hoy.
+Nothing live right now. Next up: {}, {}, {}.|Rien en direct. À venir : {}, {}, {}.|Nada en vivo. A continuación: {}, {}, {}.
+Favourite: keep this sport first|Favori : garder ce sport en premier|Favorito: mantener este deporte primero
+Click a tile to move the sound  ·  Right-click to replace or remove  ·  Esc to leave|Clic : déplacer le son  ·  Clic droit : remplacer ou retirer  ·  Échap : quitter|Clic: mover el sonido  ·  Clic derecho: reemplazar o quitar  ·  Esc: salir
+Click a tile to make it big and move the sound  ·  Right-click to replace or remove  ·  Esc to leave|Clic : agrandir et déplacer le son  ·  Clic droit : remplacer ou retirer  ·  Échap : quitter|Clic: agrandar y mover el sonido  ·  Clic derecho: reemplazar o quitar  ·  Esc: salir
+Add a live game or a channel as another tile|Ajouter un match en direct ou une chaîne|Añadir un partido en vivo o un canal
+Leave multiview: the tile with the sound carries on in the player (Esc)|Quitter le multi-écran : la fenêtre avec le son continue (Échap)|Salir de multivista: la ventana con sonido sigue (Esc)
+Switched to…|Passé à…|Cambiado a…
+Reconnect to this stream|Reconnecter ce flux|Reconectar esta señal
+Stream information|Infos sur le flux|Información de la señal
+Channel|Chaîne|Canal
+Video|Vidéo|Video
+Waiting for the picture…|En attente de l'image…|Esperando la imagen…
+Number|Numéro|Número
+{} · {} of {} · Up/Down to switch · click for info and recent|{} · {} sur {} · Haut/Bas pour changer · clic pour infos et récents|{} · {} de {} · Arriba/Abajo para cambiar · clic para info y recientes
+Back to the mini player (Esc or double-click)|Retour au mini-lecteur (Échap ou double-clic)|Volver al minirreproductor (Esc o doble clic)
+Previous recent stream|Flux récent précédent|Reciente anterior
+Next recent stream|Flux récent suivant|Reciente siguiente
+Play recent stream|Lire le flux récent|Ver reciente
+Countries › {}|Pays › {}|Países › {}
+Pick a category on the left.|Choisissez une catégorie à gauche.|Elige una categoría a la izquierda.
+Nothing here.|Rien ici.|Nada aquí.
+Back (⌘[)|Retour (⌘[)|Atrás (⌘[)
+Show the player|Afficher le lecteur|Mostrar reproductor
+Shrink to a slim bar (keeps playing)|Réduire en barre (la lecture continue)|Reducir a una barra (sigue reproduciendo)
+Bring the player back into the app|Ramener le lecteur dans l'appli|Volver a traer el reproductor a la app
+Open in its own window|Ouvrir dans sa propre fenêtre|Abrir en su propia ventana
+Stop (frees the connection)|Arrêter (libère la connexion)|Detener (libera la conexión)
+{} · playing in its own window|{} · lecture dans sa fenêtre|{} · en su propia ventana
+Drag to resize the player|Glissez pour redimensionner|Arrastra para cambiar el tamaño
+Check for a new version|Rechercher une nouvelle version|Buscar nueva versión
+All {} connections on your account are in use|Les {} connexions de votre compte sont utilisées|Las {} conexiones de tu cuenta están en uso
+{} of {} connections on your account in use|{} connexions sur {} utilisées|{} de {} conexiones en uso
+{} of {} connections|{} connexions sur {}|{} de {} conexiones
+Updated {}|Mis à jour {}|Actualizado {}
+Download channels, guide and scores now|Télécharger chaînes, guide et scores|Descargar canales, guía y marcadores
+Download channels and the guide again now|Retélécharger les chaînes et le guide|Volver a descargar canales y guía
+No live 4K games right now.|Aucun match 4K en direct.|No hay partidos 4K en vivo.
+No live games right now.|Aucun match en direct.|No hay partidos en vivo.
+No {} games on {}.|Aucun match ({}) {}.|No hay partidos de {} {}.
+No {} games today.|Aucun match ({}) aujourd'hui.|No hay partidos de {} hoy.
+Loading today's games and your channels…|Chargement des matchs et des chaînes…|Cargando partidos y canales…
+Finished · {}|Terminés · {}|Terminados · {}
+{} coming up|{} à venir|{} por empezar
+{} finished|{} terminés|{} terminados
+Click to play in the mini player, double-click for full screen|Clic : mini-lecteur ; double-clic : plein écran|Clic: minirreproductor; doble clic: pantalla completa
+LIVE · {}|EN DIRECT · {}|EN VIVO · {}
+A 4K stream is available|Un flux 4K est offert|Hay una señal 4K
+No streams found yet|Aucun flux pour l'instant|Aún sin señales
+Starts {}. Click to see its streams.|Début {}. Cliquez pour voir les flux.|Empieza {}. Haz clic para ver las señales.
+{} live · {} still to play today|{} en direct · {} encore à venir|{} en vivo · {} por jugar hoy
+No channels on your provider matched this game yet. If you know which channel has it, find it in Live TV.|Aucune chaîne de votre fournisseur ne correspond encore. Si vous la connaissez, cherchez-la dans TV en direct.|Ningún canal de tu proveedor coincide aún. Si sabes cuál es, búscalo en TV en vivo.
+Earlier|Plus tôt|Antes
+Later|Plus tard|Después
+Broadcasters: |Diffuseurs : |Transmiten: 
+{}OT|Prol. {}|TE {}
+{} · CHANNEL|{} · CHAÎNE|{} · CANAL
+{} · LIVE · {}|{} · EN DIRECT · {}|{} · EN VIVO · {}
+{} · STARTS {}|{} · DÉBUT {}|{} · EMPIEZA {}
+No scores right now|Aucun score pour l'instant|Sin marcadores ahora
+Jump in|Plonger|Entrar
+Your {}|Vos sports : {}|Tus deportes: {}
+Your sports|Vos sports|Tus deportes
+Live now: {}|En direct : {}|En vivo: {}
+Playing in picture in picture|Lecture en image dans l'image|Reproduciendo en imagen en imagen
+{}/{} LIVE|{}/{} EN DIRECT|{}/{} EN VIVO
+Tap a tile for its sound  ·  Press and hold to replace or remove|Touchez pour le son  ·  Maintenez pour remplacer ou retirer|Toca para el sonido  ·  Mantén para reemplazar o quitar
+Streams for {}|Flux de {}|Señales de {}
+Watch alongside (multiview)|Regarder à côté (multi-écran)|Ver al lado (multivista)
+Chromecast comes back the next time TipoffTV opens.|Chromecast reviendra à la prochaine ouverture de TipoffTV.|Chromecast volverá al abrir TipoffTV.
+Chromecast was turned off because it made TipoffTV close while starting.|Chromecast a été désactivé parce qu'il faisait fermer TipoffTV au démarrage.|Se desactivó Chromecast porque cerraba TipoffTV al iniciar.
+USA and Canada streams are tried first when switching. More buffer means fewer stalls but a longer delay behind live. Watch alongside: press and hold a stream, a live game or a Live TV channel while something plays, for two streams one under the other; Add in multiview adds up to four.|Les flux des É.-U. et du Canada sont essayés en premier. Plus de tampon : moins de coupures, plus de retard. Regarder à côté : maintenez un flux, un match ou une chaîne pendant une lecture ; Ajouter va jusqu'à quatre.|Se prueban primero las señales de EE. UU. y Canadá. Más búfer: menos cortes, más retraso. Ver al lado: mantén pulsada una señal, partido o canal mientras ves algo; Añadir llega hasta cuatro.
+On: every game shows its score, updated each minute. Off: no scores anywhere, for watching later without spoilers. They aren't kept or saved: the app drops them as soon as the game list arrives. Clutch Alert still tells you a game is close, without the score. Red and green scores: green for the team ahead, red for the team behind; off, they're white and grey (easier for colour-blind eyes).|Activé : chaque match affiche son score, mis à jour chaque minute. Désactivé : aucun score ni divulgâcheur ; rien n'est conservé, et l'alerte vous prévient sans le score. Rouge et vert : vert en tête, rouge derrière ; désactivé, blanc et gris.|Activado: cada partido muestra su marcador, actualizado cada minuto. Desactivado: sin marcadores ni spoilers; no se guardan y el aviso sigue sin el marcador. Rojo y verde: verde el que gana, rojo el que pierde; desactivado, blanco y gris.
+Channels and categories you lock ask for a PIN to open. Press and hold one in Live TV, Movies or TV Shows and choose Lock with PIN. Any with 18+ in the name start out locked. The PIN is 0000 until you change it.|Les chaînes et catégories verrouillées demandent un NIP. Maintenez-en une et choisissez Verrouiller par NIP. Celles avec 18+ sont verrouillées au départ. Le NIP est 0000 au départ.|Los canales y categorías bloqueados piden un PIN. Mantén pulsado uno y elige Bloquear con PIN. Los que tienen 18+ empiezan bloqueados. El PIN inicial es 0000.
+Channels and guide download at 3 PM, 9 PM, 3 AM and 9 AM (after the stream, if one is playing).|Chaînes et guide téléchargés à 15 h, 21 h, 3 h et 9 h (après le flux en cours).|Canales y guía se descargan a las 15:00, 21:00, 3:00 y 9:00 (tras la transmisión en curso).
+Channels and guide last downloaded {}. Scores update every minute.|Chaînes et guide téléchargés : {}. Scores chaque minute.|Canales y guía descargados: {}. Marcadores cada minuto.
+Refresh the movie and series lists|Actualiser les listes de films et séries|Actualizar listas de películas y series
+Your provider's films and series, in two tabs of their own (only when your account has them). The lists are kept for a day.|Les films et séries de votre fournisseur, dans deux onglets (si votre compte en a). Listes gardées un jour.|Las películas y series de tu proveedor, en dos pestañas (si tu cuenta las tiene). Las listas se guardan un día.
+Sign out of TipoffTV?|Se déconnecter de TipoffTV ?|¿Cerrar sesión en TipoffTV?
+This login is removed and your next saved account switches on.|Cet accès est retiré et le compte suivant s'active.|Este acceso se quita y se activa la siguiente cuenta.
+Remove this account?|Retirer ce compte ?|¿Quitar esta cuenta?
+{} ({}) is forgotten on this device.|{} ({}) est oublié sur cet appareil.|{} ({}) se olvida en este dispositivo.
+Login type|Type de connexion|Tipo de acceso
+Change your Stalker portal login.|Modifiez votre portail Stalker.|Cambia tu portal Stalker.
+Sign in with your provider's Stalker portal and MAC address.|Connectez-vous avec le portail Stalker et l'adresse MAC de votre fournisseur.|Inicia sesión con el portal Stalker y la MAC de tu proveedor.
+Change your M3U playlist.|Modifiez votre liste M3U.|Cambia tu lista M3U.
+Change your Xtream Codes login.|Modifiez votre accès Xtream Codes.|Cambia tu acceso Xtream Codes.
+Sign in with your IPTV provider's M3U playlist address.|Connectez-vous avec l'adresse M3U de votre fournisseur IPTV.|Inicia sesión con la dirección M3U de tu proveedor IPTV.
+Sign in with your IPTV provider's Xtream Codes login.|Connectez-vous avec l'accès Xtream Codes de votre fournisseur IPTV.|Inicia sesión con el acceso Xtream Codes de tu proveedor IPTV.
+In the categories opened so far|Dans les catégories ouvertes jusqu'ici|En las categorías abiertas hasta ahora
+Results|Résultats|Resultados
+Picture in Picture|Image dans l'image|Imagen en imagen
+Type at least two letters. The full list is still downloading, so only the categories you've opened are searched.|Tapez au moins deux lettres. La liste se télécharge encore : seules les catégories ouvertes sont cherchées.|Escribe al menos dos letras. La lista aún se descarga: solo se busca en las categorías abiertas.
+Left: back 10 s   ·   Right: forward 30 s   ·   Down: sound, subtitles{}|Gauche : −10 s   ·   Droite : +30 s   ·   Bas : son, sous-titres{}|Izquierda: −10 s   ·   Derecha: +30 s   ·   Abajo: sonido, subtítulos{}
+Forgets this account on this TV.|Oublie ce compte sur ce téléviseur.|Olvida esta cuenta en este televisor.
+Channels and categories you lock ask for a PIN to open.\nHold select on one in Live TV, Movies or TV Shows and choose Lock with PIN. Any with 18+ in the name start out locked.|Les chaînes et catégories verrouillées demandent un NIP.\nMaintenez OK sur l'une et choisissez Verrouiller par NIP. Celles avec 18+ sont verrouillées au départ.|Los canales y categorías bloqueados piden un PIN.\nMantén OK en uno y elige Bloquear con PIN. Los que tienen 18+ empiezan bloqueados.
+On: the game keeps playing full size behind the menus.\nOff: it plays in the corner.\nHold Play/Pause in full screen to switch to the other one.|Activé : le match continue en grand derrière les menus.\nDésactivé : il joue dans le coin.\nMaintenez Lecture/Pause en plein écran pour passer à l'autre.|Activado: el partido sigue en grande detrás de los menús.\nDesactivado: en la esquina.\nMantén Reproducir/Pausa para cambiar al otro.
+Watch up to four streams at once.\nHold select on a stream or a game and choose Watch alongside, then Add stream for more. Each needs a free connection.|Regardez jusqu'à quatre flux.\nMaintenez OK sur un flux ou un match, choisissez Regarder à côté, puis Ajouter un flux. Chacun demande une connexion libre.|Ve hasta cuatro transmisiones.\nMantén OK en una señal o partido, elige Ver al lado y luego Añadir. Cada una necesita una conexión libre.
+Not available on this Apple TV's version of tvOS.|Non offert sur cette version de tvOS.|No disponible en esta versión de tvOS.
+Switches your TV between 50 and 60 fps for smoother sports motion. Turn off to avoid brief black screens when switching frame rates.|Passe le téléviseur entre 50 et 60 ips pour plus de fluidité. Désactivez pour éviter les brefs écrans noirs.|Cambia el televisor entre 50 y 60 fps para más fluidez. Desactívalo para evitar pantallas negras breves.
+Also turn on Settings › Video and Audio › Match Content › Match Frame Rate on the Apple TV.|Activez aussi Réglages › Vidéo et audio › Adapter au contenu sur l'Apple TV.|Activa también Ajustes › Video y audio › Adaptar al contenido en el Apple TV.
+HDR playback|Lecture HDR|Reproducción HDR
+Plays HDR channels in true HDR on supported TVs (with automatic fallback if a stream won't open). Turn off to keep everything in standard range with no HDR screen flicker.|Lit les chaînes HDR en vrai HDR sur les téléviseurs compatibles (repli automatique). Désactivez pour tout garder en plage standard.|Reproduce los canales HDR en HDR real en televisores compatibles (con alternativa automática). Desactívalo para usar siempre el rango estándar.
+To update, double-click "Update Apple TV and iPhone" in the shortcuts folder on your Mac (at least weekly).|Pour mettre à jour, double-cliquez sur « Update Apple TV and iPhone » dans le dossier shortcuts de votre Mac (au moins chaque semaine).|Para actualizar, haz doble clic en "Update Apple TV and iPhone" en la carpeta shortcuts de tu Mac (al menos cada semana).
+A small banner while you watch, when another game is close near the end. Press select in full screen to switch to it.\nIt watches the leagues you choose here, not your favourite sports.|Une petite bannière quand un autre match est serré en fin de partie. OK en plein écran pour y passer.\nElle suit les ligues choisies ici, pas vos sports favoris.|Un aviso cuando otro partido está reñido al final. Pulsa OK en pantalla completa para cambiar.\nVigila las ligas elegidas aquí, no tus favoritos.
+Add a Stalker portal login. It's saved switched off.|Ajoutez un portail Stalker. Enregistré désactivé.|Añade un portal Stalker. Se guarda desactivado.
+Add an M3U playlist. It's saved switched off.|Ajoutez une liste M3U. Enregistrée désactivée.|Añade una lista M3U. Se guarda desactivada.
+Add another Xtream Codes login. It's saved switched off.|Ajoutez un accès Xtream Codes. Enregistré désactivé.|Añade un acceso Xtream Codes. Se guarda desactivado.
+Sign in with your IPTV provider's M3U playlist.|Connectez-vous avec la liste M3U de votre fournisseur IPTV.|Inicia sesión con la lista M3U de tu proveedor IPTV.
+This account is an M3U playlist. Send a playlist address instead.|Ce compte est une liste M3U. Envoyez plutôt une adresse de liste.|Esta cuenta es una lista M3U. Envía una dirección de lista.
+This account is a Stalker portal. Send a portal address and MAC address instead.|Ce compte est un portail Stalker. Envoyez l'adresse du portail et l'adresse MAC.|Esta cuenta es un portal Stalker. Envía la dirección del portal y la MAC.
+This account is an Xtream Codes login. Send a server, username and password instead.|Ce compte est un accès Xtream Codes. Envoyez le serveur, le nom d'utilisateur et le mot de passe.|Esta cuenta es Xtream Codes. Envía servidor, usuario y contraseña.
+Replace tile {}|Remplacer la fenêtre {}|Reemplazar ventana {}
+Nothing to add right now.|Rien à ajouter pour l'instant.|Nada que añadir por ahora.
+Swipe up or down for another stream.|Balayez vers le haut ou le bas pour un autre flux.|Desliza arriba o abajo para otra señal.
+The stream stopped. Swipe up or down for another stream.|Le flux s'est arrêté. Balayez pour un autre flux.|La transmisión se detuvo. Desliza para otra.
+{} · {} of {} · Swipe up or down to switch|{} · {} sur {} · Balayez pour changer|{} · {} de {} · Desliza para cambiar
+Couldn't reach your provider, so this is the saved channel list. {}|Fournisseur injoignable : voici la liste de chaînes enregistrée. {}|No se pudo contactar con el proveedor: esta es la lista guardada. {}
+Couldn't load today's schedule. Channels and the guide still work.|Impossible de charger le calendrier. Les chaînes et le guide fonctionnent.|No se pudo cargar el calendario. Los canales y la guía funcionan.
+Updating the guide…|Mise à jour du guide…|Actualizando la guía…
+The portal didn't send a guide for these channels.|Le portail n'a pas envoyé de guide pour ces chaînes.|El portal no envió guía para estos canales.
+Couldn't update the guide. {}|Impossible de mettre à jour le guide. {}|No se pudo actualizar la guía. {}
+That player isn't installed on this Mac. Change the player in Settings.|Ce lecteur n'est pas installé sur ce Mac. Changez-le dans Réglages.|Ese reproductor no está instalado en este Mac. Cámbialo en Ajustes.
+Neither IINA nor VLC is installed on this Mac.|Ni IINA ni VLC ne sont installés sur ce Mac.|No están instalados IINA ni VLC en este Mac.
+Enter the PIN to turn it off. {}|Entrez le NIP pour le désactiver. {}|Introduce el PIN para desactivarlo. {}
+This is locked. {}|C'est verrouillé. {}|Está bloqueado. {}
+The PIN is 0000 until you change it in Settings › Hide & Lock.|Le NIP est 0000 tant que vous ne le changez pas dans Réglages › Masquer et verrouiller.|El PIN es 0000 hasta que lo cambies en Ajustes › Ocultar y bloquear.
+Four digits|Quatre chiffres|Cuatro dígitos
+the TV|le téléviseur|el televisor
+the Mac|le Mac|el Mac
+Click left or right|Clic à gauche ou à droite|Clic izquierda o derecha
+Flips back to the stream you watched just before. Click again to flip back. A swipe only shows the info bar.|Revient au flux précédent. Cliquez encore pour revenir. Un balayage affiche seulement les infos.|Vuelve a lo anterior. Haz clic otra vez para regresar. Deslizar solo muestra la información.
+Shows your recent streams. Left and right pick one, the centre button plays it, holding it watches it alongside this one. Left of them: audio language and subtitles (when the channel has a choice), Reconnect (for a stuck stream) and a bin that clears the list.|Affiche vos flux récents. Gauche et droite pour choisir, bouton central pour lire, maintenir pour regarder à côté. À gauche : audio, sous-titres, Reconnecter et corbeille.|Muestra lo reciente. Izquierda y derecha para elegir, botón central para ver, mantener para ver al lado. A la izquierda: audio, subtítulos, Reconectar y papelera.
+Movies and TV Shows|Films et séries|Películas y series
+Left and right in a film|Gauche et droite pendant un film|Izquierda y derecha en una película
+Move back 10 seconds or forward 30. Play/Pause or the centre button pauses.|Recule de 10 secondes ou avance de 30. Lecture/Pause ou le bouton central met en pause.|Retrocede 10 segundos o avanza 30. Reproducir/Pausa o el botón central pausan.
+Down in a film|Bas pendant un film|Abajo en una película
+Sound, subtitles and the next episode.|Son, sous-titres et épisode suivant.|Sonido, subtítulos y siguiente episodio.
+Back in a film|Retour pendant un film|Atrás en una película
+Closes it and remembers where you stopped (Continue watching).|Le ferme et retient où vous étiez (Reprendre).|La cierra y recuerda dónde paraste (Seguir viendo).
+Each saved account has its own panel: Switch to this account turns it on (the other goes off); Remove, clicked twice, deletes it.|Chaque compte a son panneau : Passer à ce compte l'active ; Retirer, cliqué deux fois, le supprime.|Cada cuenta tiene su panel: Cambiar a esta cuenta la activa; Quitar, con dos clics, la borra.
+Click the video|Cliquer sur la vidéo|Clic en el video
+Drag the handle under it|Glisser la poignée dessous|Arrastrar el tirador de abajo
+Makes the player bigger or smaller. Drag past the smallest size to fold it into a slim bar.|Agrandit ou réduit le lecteur. Au-delà du minimum, il devient une barre.|Agranda o reduce el reproductor. Pasado el mínimo, se convierte en barra.
+Pop-out button|Bouton de fenêtre séparée|Botón de ventana aparte
+Opens the player in its own window; double-click that window for full screen.|Ouvre le lecteur dans sa fenêtre ; double-clic pour le plein écran.|Abre el reproductor en su ventana; doble clic para pantalla completa.
+Click the video, or I|Clic sur la vidéo, ou I|Clic en el video, o I
+Shows the details and your recent streams. ← / → pick one, Return plays it; right-click one to watch it alongside.|Affiche les détails et les récents. ← / → pour choisir, Retour pour lire ; clic droit pour regarder à côté.|Muestra detalles y recientes. ← / → para elegir, Intro para ver; clic derecho para ver al lado.
+Esc, or double-click|Échap ou double-clic|Esc o doble clic
+Back to the mini player.|Retour au mini-lecteur.|Vuelve al minirreproductor.
+Drag a sport|Glisser un sport|Arrastrar un deporte
+Drop it on another sport in the list to reorder them.|Déposez-le sur un autre pour changer l'ordre.|Suéltalo sobre otro para reordenar.
+Right-click a sport|Clic droit sur un sport|Clic derecho en un deporte
+Right-click a league chip|Clic droit sur une pastille de ligue|Clic derecho en una liga
+Right-click a score card|Clic droit sur une carte de match|Clic derecho en una tarjeta de partido
+Click a stream|Cliquer sur un flux|Clic en una señal
+Opens it full screen.|L'ouvre en plein écran.|La abre a pantalla completa.
+Right-click a stream|Clic droit sur un flux|Clic derecho en una señal
+Drag the programmes sideways|Glisser les émissions de côté|Arrastrar los programas a los lados
+Scrubs through the schedule. Two fingers sideways on the trackpad (or Shift + scroll wheel) does it too.|Parcourt l'horaire. Deux doigts sur le pavé (ou Maj + molette) aussi.|Recorre la programación. Dos dedos en el trackpad (o Mayús + rueda) también.
+Moves the guide half an hour at a time. ↑ / ↓ pick a channel, Return plays it.|Avance le guide par demi-heure. ↑ / ↓ choisissent une chaîne, Retour la lit.|Mueve la guía media hora. ↑ / ↓ eligen canal, Intro lo reproduce.
+A channel plays it full screen; a game in the guide opens its streams.|Une chaîne s'ouvre en plein écran ; un match du guide ouvre ses flux.|Un canal se abre a pantalla completa; un partido abre sus señales.
+Right-click a channel or category|Clic droit sur une chaîne ou une catégorie|Clic derecho en un canal o categoría
+Watch alongside, add to Favourites or Hide.|Regarder à côté, ajouter aux favoris ou masquer.|Ver al lado, añadir a favoritos u ocultar.
+X in the filter box|X dans le filtre|X en el filtro
+Clears what's typed.|Efface le texte saisi.|Borra lo escrito.
+Right-click a category|Clic droit sur une catégorie|Clic derecho en una categoría
+Space, ← and → in a film|Espace, ← et → pendant un film|Espacio, ← y → en una película
+Pause, move back 10 seconds, forward 30. Esc closes it and remembers where you stopped.|Pause, recul de 10 s, avance de 30 s. Échap ferme et retient la position.|Pausa, retrocede 10 s, avanza 30 s. Esc cierra y recuerda dónde paraste.
+Click a tile|Cliquer sur une fenêtre|Clic en una ventana
+Right-click a tile|Clic droit sur une fenêtre|Clic derecho en una ventana
+Esc|Échap|Esc
+Shows the quality and the buttons (fold it into a slim bar, full screen, stop).|Affiche la qualité et les boutons (réduire, plein écran, arrêter).|Muestra la calidad y los botones (plegar, pantalla completa, detener).
+Swipe up to leave the app|Balayer vers le haut pour quitter|Desliza arriba para salir
+The stream keeps playing in a small floating window (Picture in Picture).|Le flux continue dans une petite fenêtre (image dans l'image).|Sigue en una ventana flotante (imagen en imagen).
+Press and hold a stream, a live game or a Live TV channel|Maintenir un flux, un match ou une chaîne|Mantén pulsada una señal, partido o canal
+While something plays: Watch alongside, two streams one under the other.|Pendant une lecture : Regarder à côté, deux flux superposés.|Mientras ves algo: Ver al lado, dos señales una bajo otra.
+Tap a tile|Toucher une fenêtre|Tocar una ventana
+Press and hold a tile|Maintenir une fenêtre|Mantener pulsada una ventana
+Shows the controls, the arrows for the previous or next stream, audio language and subtitles (when the channel has a choice), Reconnect and your recent streams (tap one to go back to it, press and hold to watch it alongside).|Affiche les commandes, les flèches, audio et sous-titres, Reconnecter et les récents (toucher pour revenir, maintenir pour regarder à côté).|Muestra los controles, las flechas, audio y subtítulos, Reconectar y recientes (toca para volver, mantén para ver al lado).
+Swipe|Balayer|Deslizar
+In a category: the timeline guide. Drag sideways to scrub through the schedule; Now brings it back.|Dans une catégorie : guide chronologique. Glissez de côté ; Maintenant y revient.|En una categoría: guía por horas. Arrastra a los lados; Ahora vuelve.
+Swipe from the left edge|Balayer depuis le bord gauche|Deslizar desde el borde izquierdo
+Goes back.|Revient en arrière.|Vuelve atrás.
+Tap a playing film|Toucher un film en lecture|Tocar una película en curso
+Shows the controls: back 10 seconds, forward 30, sound and subtitles. Done remembers where you stopped.|Affiche les commandes : −10 s, +30 s, son et sous-titres. Terminé retient la position.|Muestra los controles: −10 s, +30 s, sonido y subtítulos. Listo recuerda la posición.
+Each saved account has its own group: Switch to this account turns it on (the other goes off).|Chaque compte a son groupe : Passer à ce compte l'active.|Cada cuenta tiene su grupo: Cambiar a esta cuenta la activa.
+Multiview needs an account with 2 connections (this one has {})|Le multi-écran demande un compte à 2 connexions (celui-ci : {})|La multivista necesita una cuenta con 2 conexiones (esta tiene {})
+Waiting for the provider to free a connection ({} of {} in use)…|En attente d'une connexion libre ({} sur {} utilisées)…|Esperando una conexión libre ({} de {} en uso)…
+No free connection for multiview ({} of {} in use). Another device may be watching.|Aucune connexion libre ({} sur {}). Un autre appareil regarde peut-être.|No hay conexión libre ({} de {}). Quizá otro dispositivo está viendo.
+Bring the player back into the window first, then watch alongside|Ramenez d'abord le lecteur dans la fenêtre|Primero devuelve el reproductor a la ventana
+No other stream for {}|Aucun autre flux pour {}|No hay otra señal para {}
+{} is already playing in multiview|{} est déjà dans le multi-écran|{} ya está en la multivista
+{} is already playing in another tile|{} est déjà dans une autre fenêtre|{} ya está en otra ventana
+Nothing is live right now|Rien en direct pour l'instant|Nada en vivo ahora
+This stream couldn't be opened. Try another stream for this game.|Impossible d'ouvrir ce flux. Essayez-en un autre pour ce match.|No se pudo abrir. Prueba otra señal del partido.
+Apple's player can't play this stream. Add the VLCKit package in Xcode for the built-in VLC engine.|Le lecteur d'Apple ne peut pas lire ce flux. Ajoutez VLCKit dans Xcode.|El reproductor de Apple no puede con esta señal. Añade VLCKit en Xcode.
+Reliable|Fiable|Fiable
+Sometimes buffers|Met parfois en mémoire tampon|A veces se detiene
+Unreliable|Peu fiable|Poco fiable
+Monthly and yearly are subscriptions charged to your Google Play account. They renew automatically at the price shown until you cancel.|Les forfaits mensuel et annuel sont des abonnements facturés sur votre compte Google Play. Ils se renouvellent au prix affiché jusqu'à annulation.|Los planes mensual y anual son suscripciones cargadas a tu cuenta de Google Play. Se renuevan al precio indicado hasta que canceles.
+Cancel any time in the Play Store on your phone, or at play.google.com/store/account/subscriptions.|Annulez quand vous voulez dans le Play Store de votre téléphone ou sur play.google.com/store/account/subscriptions.|Cancela cuando quieras en Play Store de tu teléfono o en play.google.com/store/account/subscriptions.
+Cancel any time in Google Play › Payments & subscriptions › Subscriptions (or with Manage or cancel below).|Annulez quand vous voulez dans Google Play › Paiements et abonnements (ou avec « Gérer ou annuler »).|Cancela cuando quieras en Google Play › Pagos y suscripciones (o con "Gestionar o cancelar").
+Premium stays on until the end of the period you paid for.|Premium reste actif jusqu'à la fin de la période payée.|Premium sigue activo hasta el fin del periodo pagado.
+After a free trial ends, the plan's price is charged unless you cancel before then.|À la fin de l'essai gratuit, le prix du forfait est facturé sauf annulation avant.|Al terminar la prueba gratis se cobra el plan salvo que canceles antes.
+Lifetime is a single payment.|À vie : un seul paiement.|De por vida es un solo pago.
+To manage or cancel a subscription, use your phone or computer: {} Lifetime never renews, so there's nothing to cancel.|Pour gérer ou annuler un abonnement, utilisez votre téléphone ou ordinateur : {} « À vie » ne se renouvelle pas, rien à annuler.|Para gestionar o cancelar, usa tu teléfono o computadora: {} De por vida no se renueva, no hay nada que cancelar.
+Close the app and open it again to finish.|Fermez l'appli et rouvrez-la pour terminer.|Cierra la app y vuelve a abrirla para terminar.

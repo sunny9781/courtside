@@ -83,7 +83,7 @@ struct RefreshStrip: View {
         if let state = model.refreshState {
             VStack(alignment: .trailing, spacing: labelSize * 0.35) {
                 if showLabel {
-                    Text(state.label)
+                    Text(tr(state.label))
                         .font(.system(size: labelSize, weight: .medium))
                         .foregroundStyle(Theme.soft)
                         .lineLimit(1)

@@ -28,7 +28,7 @@ struct IOSEPGView: View {
         VStack(spacing: 0) {
             if model.channels.isEmpty {
                 Spacer()
-                Text(model.downloadingChannels ? "Downloading channels…" : (model.errorMessage ?? "No channels yet."))
+                Text(tr(model.downloadingChannels ? "Downloading channels…" : (model.errorMessage ?? "No channels yet.")))
                     .foregroundStyle(Theme.muted)
                 Spacer()
             } else {
@@ -37,7 +37,7 @@ struct IOSEPGView: View {
                         .toolbar(.hidden, for: .navigationBar)
                         .navigationDestination(for: String.self) { id in
                             page(id)
-                                .navigationTitle(title(id))
+                                .navigationTitle(tr(title(id)))
                                 .navigationBarTitleDisplayMode(.inline)
                                 .toolbarBackground(Theme.bg, for: .navigationBar)
                         }
@@ -138,7 +138,7 @@ struct IOSEPGView: View {
                                 search = ""
                                 path = [node.isGroup ? node.id : "cat:" + node.id]
                             }) {
-                                Label(node.name, systemImage: node.isGroup ? "folder.fill" : "list.bullet")
+                                Label(tr(node.name), systemImage: node.isGroup ? "folder.fill" : "list.bullet")
                                     .lineLimit(1)
                             }
                         }
@@ -149,7 +149,7 @@ struct IOSEPGView: View {
                             IOSChip(selected: channel.id == playing?.id, action: { tap(channel, lineup: chans) }) {
                                 HStack(spacing: 6) {
                                     IOSChannelIcon(url: channel.icon, size: 20)
-                                    Text(channel.name).lineLimit(1)
+                                    Text(tr(channel.name)).lineLimit(1)
                                 }
                             }
                         }
@@ -230,9 +230,9 @@ struct IOSEPGView: View {
                         .foregroundStyle(Theme.muted)
                         .rotationEffect(.degrees(isOpen(hit) ? 90 : 0))
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(hit.category.name).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text).lineLimit(1)
+                        Text(tr(hit.category.name)).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text).lineLimit(1)
                         if !hit.path.isEmpty {
-                            Text(hit.path).font(.caption2).foregroundStyle(Theme.muted).lineLimit(1)
+                            Text(tr(hit.path)).font(.caption2).foregroundStyle(Theme.muted).lineLimit(1)
                         }
                     }
                     Spacer()
@@ -277,7 +277,7 @@ struct IOSEPGView: View {
                     Image(systemName: group ? "folder.fill" : "list.bullet")
                         .foregroundStyle(group ? Theme.accent : Theme.muted)
                         .frame(width: 24)
-                    Text(name).foregroundStyle(Theme.text).lineLimit(1)
+                    Text(tr(name)).foregroundStyle(Theme.text).lineLimit(1)
                     Spacer()
                     Text("\(count)").font(.subheadline).foregroundStyle(Theme.muted)
                     Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(Theme.muted)
@@ -331,7 +331,7 @@ struct IOSChannelRow: View {
             IOSChannelIcon(url: channel.icon, size: 38)
             VStack(alignment: .leading, spacing: 4) {
                 HStack {
-                    Text(channel.name)
+                    Text(tr(channel.name))
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(playing ? Theme.accent : Theme.text)
                         .lineLimit(1)
@@ -340,7 +340,7 @@ struct IOSChannelRow: View {
                     Spacer()
                 }
                 if let now {
-                    Text(now.title).font(.footnote).foregroundStyle(Theme.soft).lineLimit(1)
+                    Text(tr(now.title)).font(.footnote).foregroundStyle(Theme.soft).lineLimit(1)
                     // Its own clock: the row no longer redraws with every score update.
                     TimelineView(.periodic(from: .now, by: 60)) { _ in ProgressView(value: progress(now)).tint(Theme.accent) }
                 }

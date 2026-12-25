@@ -30,9 +30,9 @@ struct ClutchBanner: View {
             HStack(spacing: s(12)) {
                 Image(systemName: "flame.fill").font(.system(size: f(20))).foregroundStyle(Theme.accent)
                 VStack(alignment: .leading, spacing: s(2)) {
-                    Text(heading).font(.system(size: f(11), weight: .bold)).foregroundStyle(Theme.accent)
-                    Text(main).font(.system(size: f(16), weight: .bold)).foregroundStyle(Theme.text).lineLimit(1)
-                    Text(detail).font(.system(size: f(12))).foregroundStyle(Theme.soft).lineLimit(1)
+                    Text(tr(heading)).font(.system(size: f(11), weight: .bold)).foregroundStyle(Theme.accent)
+                    Text(tr(main)).font(.system(size: f(16), weight: .bold)).foregroundStyle(Theme.text).lineLimit(1)
+                    Text(tr(detail)).font(.system(size: f(12))).foregroundStyle(Theme.soft).lineLimit(1)
                 }
                 #if os(tvOS)
                 if fullScreen {

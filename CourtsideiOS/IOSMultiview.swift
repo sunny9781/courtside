@@ -153,9 +153,9 @@ struct IOSMultiviewView: View {
                                 let quality = model.measuredQuality[match.channel.id] ?? match.quality
                                 let name = "\(match.channel.name)\(quality.isEmpty ? "" : "  ·  \(quality)")"
                                 if match.channel.id == tile.channel.id {
-                                    Label(name, systemImage: "checkmark")
+                                    Label(tr(name), systemImage: "checkmark")
                                 } else {
-                                    Text(name)
+                                    Text(tr(name))
                                 }
                             }
                             .disabled(match.channel.id == tile.channel.id)
@@ -254,9 +254,9 @@ private struct IOSMultiviewTileFrame<Video: View>: View {
     private var chip: some View {
         Group {
             if let id = tile.gameID, let game = model.game(id) {
-                Text(GameScoreText.slim(game))
+                Text(tr(GameScoreText.slim(game)))
             } else {
-                Text(tile.channel.name)
+                Text(tr(tile.channel.name))
             }
         }
         .font(.caption.weight(.bold))
@@ -299,7 +299,7 @@ private struct IOSMultiviewCaption: View {
     var body: some View {
         HStack(spacing: 6) {
             ReliabilityDot(channelID: channel.id, size: 8, bare: true)
-            Text(channel.name)
+            Text(tr(channel.name))
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(Theme.soft)
                 .lineLimit(1)

@@ -268,7 +268,7 @@ struct TVShell: View {
                     .zIndex(2)
             }
             if let message = model.notice {
-                Text(message)
+                Text(tr(message))
                     .font(.system(size: 29, weight: .semibold))
                     .foregroundStyle(Theme.text)
                     .padding(.horizontal, 30)
@@ -556,7 +556,7 @@ struct TVRail: View {
                             .font(.system(size: 29))
                             .frame(width: 40)
                         if open {
-                            Text(tab.rawValue)
+                            Text(tr(tab.rawValue))
                                 .font(.system(size: 29, weight: .semibold))
                                 .lineLimit(1)
                                 .fixedSize()
@@ -582,7 +582,7 @@ struct TVRail: View {
                     Image(systemName: versions.newer != nil ? "arrow.down.circle.fill" : "info.circle")
                         .font(.system(size: 29))
                         .frame(width: 40)
-                    Text(versions.newer.map { "Update to \($0)" } ?? "Version \(appVersion)")
+                    Text(tr(versions.newer.map { "Update to \($0)" } ?? "Version \(appVersion)"))
                         .font(.system(size: 25, weight: .semibold))
                         .lineLimit(1)
                         .fixedSize()
@@ -601,7 +601,7 @@ struct TVRail: View {
                     }
                     .foregroundStyle(Theme.champion)
                 } else {
-                    Text(appVersion)
+                    Text(tr(appVersion))
                         .font(.system(size: 23, weight: .semibold))
                         .foregroundStyle(Theme.muted)
                         .lineLimit(1)

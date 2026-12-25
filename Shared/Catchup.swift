@@ -33,7 +33,7 @@ private struct CatchupList: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             if let state = model.catchup {
-                Text(state.channel.name).font(.headline).lineLimit(1)
+                Text(tr(state.channel.name)).font(.headline).lineLimit(1)
                 if let shows = state.shows, !shows.isEmpty {
                     ScrollView {
                         LazyVStack(spacing: 8) {
@@ -46,7 +46,7 @@ private struct CatchupList: View {
                         }
                     }
                 } else {
-                    Text(state.error ?? (state.shows == nil ? "Loading…" : "The provider has nothing saved for this channel right now."))
+                    Text(tr(state.error ?? (state.shows == nil ? "Loading…" : "The provider has nothing saved for this channel right now.")))
                         .foregroundStyle(Theme.muted)
                     Spacer(minLength: 0)
                 }
@@ -63,8 +63,8 @@ private struct CatchupList: View {
         let on = show.start <= Date() && show.end > Date()
         let time = show.start.formatted(.dateTime.weekday(.abbreviated).hour().minute())
         return VStack(alignment: .leading, spacing: 2) {
-            Text(show.title).lineLimit(1)
-            Text(on ? "On now · Start over from \(time)" : time).font(.caption).opacity(0.7)
+            Text(tr(show.title)).lineLimit(1)
+            Text(tr(on ? "On now · Start over from \(time)" : time)).font(.caption).opacity(0.7)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

@@ -96,7 +96,7 @@ struct PlayerView: View {
             keyboardShortcuts
 
             if let flipLabel {
-                Text(flipLabel)
+                Text(tr(flipLabel))
                     .font(.system(size: 15, weight: .semibold))
                     .foregroundStyle(Theme.text)
                     .padding(.horizontal, 20)
@@ -315,10 +315,10 @@ struct PlayerView: View {
                             }
                             .frame(width: 32, height: 32)
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(model.playerTitle(recent))
+                                Text(tr(model.playerTitle(recent)))
                                     .font(.system(size: 13, weight: .semibold))
                                     .foregroundStyle(Theme.text)
-                                Text(recent.channel.name)
+                                Text(tr(recent.channel.name))
                                     .font(.system(size: 11))
                                     .foregroundStyle(Theme.muted)
                             }
@@ -357,11 +357,11 @@ struct PlayerView: View {
         func time(_ d: Date) -> String { d.formatted(date: .omitted, time: .shortened) }
         func row(_ label: String, _ value: String) -> some View {
             HStack(alignment: .firstTextBaseline, spacing: 14) {
-                Text(label)
+                Text(tr(label))
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(Theme.muted)
                     .frame(width: 80, alignment: .leading)
-                Text(value)
+                Text(tr(value))
                     .font(.system(size: 14))
                     .foregroundStyle(Theme.text)
                     .lineLimit(2)
@@ -406,7 +406,7 @@ struct PlayerView: View {
             VStack(spacing: 12) {
                 ProgressView()
                     .controlSize(.large)
-                Text(controller.status == .buffering ? "Buffering…" : "Opening \(item.channel.name)…")
+                Text(tr(controller.status == .buffering ? "Buffering…" : "Opening \(item.channel.name)…"))
                     .foregroundStyle(Theme.soft)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -415,7 +415,7 @@ struct PlayerView: View {
                 Image(systemName: "exclamationmark.triangle.fill")
                     .font(.system(size: 34))
                     .foregroundStyle(Theme.accent)
-                Text(why)
+                Text(tr(why))
                     .foregroundStyle(Theme.soft)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: 420)
@@ -449,12 +449,12 @@ struct PlayerView: View {
     private var bottomBar: some View {
         HStack(alignment: .center, spacing: 16) {
             VStack(alignment: .leading, spacing: 3) {
-                Text(model.playerTitle(item))
+                Text(tr(model.playerTitle(item)))
                     .font(.system(size: 17, weight: .semibold))
                     .foregroundStyle(Theme.text)
-                Text(item.lineup.count > 1
+                Text(tr(item.lineup.count > 1
                      ? "\(item.channel.name) · \(position) of \(item.lineup.count) · Up/Down to switch · click for info and recent"
-                     : item.channel.name)
+                     : item.channel.name))
                     .font(.system(size: 12))
                     .foregroundStyle(Theme.muted)
             }

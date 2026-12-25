@@ -119,14 +119,14 @@ private fun planDetail(plan: Premium.Plan): String = when (plan.key) {
 private const val MANAGE_ELSEWHERE = "open the Play Store app, tap your profile picture, then Payments & subscriptions › Subscriptions, " +
     "or go to play.google.com/store/account/subscriptions. Use the same Google account as this TV."
 
-private fun terms(plans: List<Premium.Plan>): String =
-    "Monthly and yearly are subscriptions charged to your Google Play account. They renew automatically at the price " +
-        "shown until you cancel. " +
-        (if (Device.tv) "Cancel any time in the Play Store on your phone, or at play.google.com/store/account/subscriptions." else
-            "Cancel any time in Google Play › Payments & subscriptions › Subscriptions (or with Manage or cancel below).") +
-        " Premium stays on until the end of the period you paid for." +
-        (if (plans.any { it.trial != null }) " After a free trial ends, the plan's price is charged unless you cancel before then." else "") +
-        " Lifetime is a single payment."
+private fun terms(plans: List<Premium.Plan>): String = listOfNotNull(
+    "Monthly and yearly are subscriptions charged to your Google Play account. They renew automatically at the price shown until you cancel.",
+    if (Device.tv) "Cancel any time in the Play Store on your phone, or at play.google.com/store/account/subscriptions." else
+        "Cancel any time in Google Play › Payments & subscriptions › Subscriptions (or with Manage or cancel below).",
+    "Premium stays on until the end of the period you paid for.",
+    if (plans.any { it.trial != null }) "After a free trial ends, the plan's price is charged unless you cancel before then." else null,
+    "Lifetime is a single payment.",
+).joinToString(" ") { Tr.tr(it) }
 
 @Composable
 private fun PanelButton(title: String, detail: String?, strong: Boolean = false, enabled: Boolean,

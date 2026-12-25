@@ -48,7 +48,7 @@ struct IOSPlayerView: View {
             if showControls { controls }
 
             if let flipLabel {
-                Text(flipLabel)
+                Text(tr(flipLabel))
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.white)
                     .padding(.horizontal, 16)
@@ -194,7 +194,7 @@ struct IOSPlayerView: View {
             VStack(spacing: 12) {
                 Image(systemName: "tv.and.mediabox").font(.system(size: 44)).foregroundStyle(Theme.accent)
                 Text("Playing on \(device)").font(.headline).foregroundStyle(.white)
-                Text(item.channel.name).font(.subheadline).foregroundStyle(.white.opacity(0.7))
+                Text(tr(item.channel.name)).font(.subheadline).foregroundStyle(.white.opacity(0.7))
             }
         } else if playback.av.pipActive {
             VStack(spacing: 10) {
@@ -206,13 +206,13 @@ struct IOSPlayerView: View {
             case .opening, .buffering, .idle:
                 VStack(spacing: 12) {
                     ProgressView().tint(.white)
-                    Text(playback.status == .buffering ? "Buffering…" : "Opening \(item.channel.name)…")
+                    Text(tr(playback.status == .buffering ? "Buffering…" : "Opening \(item.channel.name)…"))
                         .foregroundStyle(.white.opacity(0.8))
                 }
             case .failed(let why):
                 VStack(spacing: 12) {
                     Image(systemName: "exclamationmark.triangle.fill").font(.largeTitle).foregroundStyle(Theme.accent)
-                    Text(why).foregroundStyle(.white.opacity(0.8)).multilineTextAlignment(.center).padding(.horizontal, 40)
+                    Text(tr(why)).foregroundStyle(.white.opacity(0.8)).multilineTextAlignment(.center).padding(.horizontal, 40)
                     Button("Try again") { playback.stop(); start() }.buttonStyle(.borderedProminent)
                 }
             case .ended:
@@ -271,12 +271,12 @@ struct IOSPlayerView: View {
 
             HStack(alignment: .bottom, spacing: 12) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(model.playerTitle(item))
+                    Text(tr(model.playerTitle(item)))
                         .font(.headline)
                         .foregroundStyle(.white)
-                    Text(item.lineup.count > 1
+                    Text(tr(item.lineup.count > 1
                          ? "\(item.channel.name) · \(position) of \(item.lineup.count)"
-                         : item.channel.name)
+                         : item.channel.name))
                         .font(.caption)
                         .foregroundStyle(.white.opacity(0.75))
                 }
@@ -358,10 +358,10 @@ struct IOSPlayerView: View {
             HStack(spacing: 8) {
                 IOSChannelIcon(url: recent.channel.icon, size: 26)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(model.playerTitle(recent))
+                    Text(tr(model.playerTitle(recent)))
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(.white)
-                    Text(recent.channel.name)
+                    Text(tr(recent.channel.name))
                         .font(.caption2)
                         .foregroundStyle(.white.opacity(0.7))
                 }
