@@ -10,6 +10,8 @@ val appVersion = (project.findProperty("appVersion") as String?) ?: "1.0"
 
 android {
     namespace = "ca.sunny9781.courtside"
+    // 3.173: the French and Spanish words, one file for these apps and the Apple ones.
+    sourceSets["main"].assets.srcDir("../../Shared/l10n")
     // 36: Google Play needs new apps to target Android 16 (API 36) since Aug 31, 2026 (the TipoffTV build below).
     compileSdk = 36
 

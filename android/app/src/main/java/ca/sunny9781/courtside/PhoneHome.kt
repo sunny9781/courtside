@@ -223,7 +223,7 @@ private fun LeagueChip(model: AppModel, league: League, sport: Sport, selection:
             else if (g.isNotEmpty()) Label("${g.size}", size = 13.sp, color = color.copy(alpha = 0.8f))
         }
         androidx.compose.material3.DropdownMenu(menu, { menu = false }) {
-            androidx.compose.material3.DropdownMenuItem(text = { androidx.compose.material3.Text("Hide ${league.label}") },
+            androidx.compose.material3.DropdownMenuItem(text = { androidx.compose.material3.Text(Tr.tr("Hide ${league.label}")) },
                 onClick = {
                     menu = false
                     if (selection == HomeSelection.OfLeague(league.id)) model.homeSelection = HomeSelection.OfSport(sport)
@@ -506,15 +506,19 @@ private fun PhoneGameCard(model: AppModel, game: Game, modifier: Modifier, onCli
     var menu by remember { mutableStateOf(false) }
     val alongside = model.canWatchAlongside && main.isNotEmpty() && game.state != GameState.FINISHED && model.homeDay == 0
     val later = model.homeDay > 0
+    val canAlert = model.canAlert(game)
     Box(modifier) {
     androidx.compose.material3.DropdownMenu(menu, { menu = false }) {
-        androidx.compose.material3.DropdownMenuItem(text = { androidx.compose.material3.Text(if (Premium.locked(Premium.Feature.MULTIVIEW)) "Watch alongside (Premium)" else "Watch alongside") },
+        if (canAlert) androidx.compose.material3.DropdownMenuItem(
+            text = { androidx.compose.material3.Text(Tr.tr(if (model.hasAlert(game.id)) "Turn off start alert" else "Alert me when it starts")) },
+            onClick = { menu = false; model.toggleAlert(game) })
+        if (alongside) androidx.compose.material3.DropdownMenuItem(text = { androidx.compose.material3.Text(Tr.tr(if (Premium.locked(Premium.Feature.MULTIVIEW)) "Watch alongside (Premium)" else "Watch alongside")) },
             onClick = { menu = false; model.watchAlongside(game.id) })
     }
     // 3.165 (Sunny): a live game has an orange outline (3.166: not on Live Now, where they all are).
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Theme.card)
         .outline(game.state == GameState.LIVE && model.homeSelection != HomeSelection.LiveNow, shape = RoundedCornerShape(14.dp))
-        .combinedClickable(onClick = onClick, onLongClick = if (alongside) ({ menu = true }) else null)
+        .combinedClickable(onClick = onClick, onLongClick = if (alongside || canAlert) ({ menu = true }) else null)
         .alpha(if (game.state == GameState.UPCOMING) 0.6f else 1f)
         .padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -522,6 +526,7 @@ private fun PhoneGameCard(model: AppModel, game: Game, modifier: Modifier, onCli
                 color = if (game.state == GameState.LIVE) Theme.accent else Theme.soft, modifier = Modifier.weight(1f))
             if (main.any { it.is4K }) Badge("4K", fill = if (game.state == GameState.FINISHED) Theme.raised else Theme.accent,
                 color = if (game.state == GameState.FINISHED) Theme.muted else Theme.onAccent)
+            if (canAlert && model.hasAlert(game.id)) Icon(Icons.Filled.NotificationsActive, "Alert on", tint = Theme.accent, modifier = Modifier.size(12.dp))
             // 3.110: game feeds are Premium; locked = a small lock (tapping opens the Premium panel).
             if (!later && Premium.locked(Premium.Feature.GAME_FEEDS)) Icon(Icons.Filled.Lock, "Premium", tint = Theme.muted, modifier = Modifier.size(12.dp))
             // A later day (3.64): no streams yet, so no count.
@@ -543,7 +548,7 @@ private fun PhoneGameCard(model: AppModel, game: Game, modifier: Modifier, onCli
                 val name = team.shortName.ifEmpty { team.name }
                 Column(Modifier.weight(1f)) {
                     Label(if (team.abbr.isNotEmpty() && name.length > 11) team.abbr else name, size = 14.sp, weight = FontWeight.SemiBold, maxLines = 2,
-                        color = nameColor(game, team))
+                        color = nameColor(game, team), translate = false)
                     if (game.state != GameState.UPCOMING && team.hasLongScore)
                         Label(team.score, size = 13.sp, weight = FontWeight.Bold, color = scoreColor(game, team))
                 }
@@ -638,7 +643,8 @@ fun PhoneGame(model: AppModel, gameId: String) {
             GuideRow(model, m.channel, m.channel.id == previewId, guideStart, now, timelineWidth,
                 Modifier.padding(horizontal = 16.dp, vertical = 2.dp), tags = model.measuredQuality[m.channel.id] ?: m.quality,
                 isGame = isGame, channelWidth = PHONE_FEED_CHANNEL, chipsWidth = endWidth,
-                columns = nerds, compactColumns = !tablet, onFocus = {}) { tap(m) }
+                columns = nerds, compactColumns = !tablet, onFocus = {},
+                onLongClick = if (model.canCatchUp(m.channel)) ({ model.openCatchup(m.channel) }) else null) { tap(m) }
         }
     }
 
@@ -715,7 +721,7 @@ private fun ScoreCard(model: AppModel, game: Game) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Logo(team.logo, 40.dp, team.abbr)
                 Column(Modifier.weight(1f)) {
-                    Label(team.name, size = 17.sp, weight = FontWeight.SemiBold, maxLines = 2)
+                    Label(team.name, size = 17.sp, weight = FontWeight.SemiBold, maxLines = 2, translate = false)
                     if (game.state != GameState.UPCOMING && team.hasLongScore)
                         Label(team.score, size = 18.sp, weight = FontWeight.Bold, color = scoreColor(game, team))
                     if (team.record.isNotEmpty()) Label(team.record, size = 12.sp, color = Theme.muted)
@@ -729,6 +735,10 @@ private fun ScoreCard(model: AppModel, game: Game) {
             game.venue.ifEmpty { null },
             if (game.broadcasters.isEmpty()) null else "On " + game.broadcasters.joinToString(", "))
         if (info.isNotEmpty()) Label(info.joinToString(" · "), size = 12.sp, color = Theme.muted, maxLines = 3)
+        if (model.canAlert(game)) Label(if (model.hasAlert(game.id)) "Turn off start alert" else "Alert me when it starts",
+            size = 14.sp, weight = FontWeight.Bold, color = Theme.onAccent,
+            modifier = Modifier.clip(RoundedCornerShape(14.dp)).background(Theme.accent)
+                .clickable { model.toggleAlert(game) }.padding(horizontal = 16.dp, vertical = 9.dp))
     }
 }
 
@@ -745,9 +755,9 @@ private fun StreamRow(model: AppModel, m: StreamMatch, previewing: Boolean, modi
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         ChannelIcon(m.channel.icon, 34.dp)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Label(m.channel.name, size = 14.sp, weight = FontWeight.SemiBold, color = if (previewing) Theme.accent else Theme.text, maxLines = 2)
+            Label(m.channel.name, size = 14.sp, weight = FontWeight.SemiBold, color = if (previewing) Theme.accent else Theme.text, maxLines = 2, translate = false)
             val now = model.currentProgramme(m.channel)
-            if (now != null && now.title.isNotEmpty()) Label(now.title, size = 12.sp, color = Theme.soft, maxLines = 2)
+            if (now != null && now.title.isNotEmpty()) Label(now.title, size = 12.sp, color = Theme.soft, maxLines = 2, translate = false)
             if (m.channel.categoryName.isNotEmpty()) Row(verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 Icon(Icons.Filled.Folder, null, tint = Theme.muted, modifier = Modifier.size(11.dp))

@@ -13,7 +13,9 @@ object LastChannel {
 
     private fun prefs(context: Context) = context.getSharedPreferences("courtside", Context.MODE_PRIVATE)
 
-    private fun account(c: Credentials) = c.server + "|" + c.username
+    // A fingerprint, not the address itself: an M3U address holds the login.
+    private fun account(c: Credentials) = java.security.MessageDigest.getInstance("SHA-256")
+        .digest((c.server + "|" + c.username).toByteArray()).joinToString("") { "%02x".format(it) }
 
     fun save(context: Context, creds: Credentials, channelId: Int) {
         prefs(context).edit().putString("lastLiveAccount", account(creds)).putInt("lastLiveChannel", channelId)

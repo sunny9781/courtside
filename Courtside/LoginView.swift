@@ -36,14 +36,14 @@ struct LoginView: View {
                 }
                 .font(Theme.display(28))
 
-                Text(intro)
+                Text(tr(intro))
                     .font(.system(size: 14))
                     .foregroundStyle(Theme.muted)
                     .fixedSize(horizontal: false, vertical: true)
 
                 if editing == nil {
                     Picker("", selection: $kind) {
-                        ForEach(LoginKind.allCases) { Text($0.title).tag($0) }
+                        ForEach(LoginKind.allCases) { Text(tr($0.title)).tag($0) }
                     }
                     .pickerStyle(.segmented)
                     .labelsHidden()
@@ -77,13 +77,13 @@ struct LoginView: View {
                 }
 
                 if let message {
-                    Text(message)
+                    Text(tr(message))
                         .font(.system(size: 13))
                         .foregroundStyle(Theme.danger)
                 }
 
                 HStack(spacing: 12) {
-                    Button(adding ? "Add account" : editing == nil ? "Sign in" : "Save") {
+                    Button(tr(adding ? "Add account" : editing == nil ? "Sign in" : "Save")) {
                         Task { await signIn() }
                     }
                     .buttonStyle(AccentButtonStyle())

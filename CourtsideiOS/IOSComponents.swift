@@ -55,7 +55,7 @@ struct IOSBadge: View {
     var color: Color = Theme.soft
 
     var body: some View {
-        Text(text)
+        Text(tr(text))
             .font(.system(size: 11, weight: .bold))
             .foregroundStyle(color)
             .padding(.horizontal, 7)

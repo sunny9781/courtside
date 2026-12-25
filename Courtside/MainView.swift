@@ -87,7 +87,7 @@ struct ShellView: View {
         }
         .overlay(alignment: .bottom) {
             if let notice = model.notice {
-                Text(notice)
+                Text(tr(notice))
                     .font(.system(size: 13, weight: .medium))
                     .foregroundStyle(Theme.text)
                     .padding(.horizontal, 18)
@@ -102,6 +102,12 @@ struct ShellView: View {
         }
         .task {
             await model.refresh()
+        }
+        .task {
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(10))
+                model.checkAlerts()
+            }
         }
         .onGeometryChange(for: CGSize.self) { $0.size } action: { windowSize = $0 }
         // 3.152: the Mac going to sleep (lid closed) stops the stream, so it doesn't hold a connection meanwhile.
@@ -290,7 +296,7 @@ struct TopBar: View {
             .font(.system(size: 12))
             .foregroundStyle(Theme.muted)
         } else if let note = model.guideStatus, !model.guideDownloading {
-            Label(note, systemImage: "tablecells")
+            Label(tr(note), systemImage: "tablecells")
                 .font(.system(size: 12))
                 .foregroundStyle(Theme.muted)
                 .lineLimit(1)
@@ -354,8 +360,8 @@ struct ConnectionsPill: View {
             .padding(.horizontal, 10)
             .frame(height: 26)
             .background(Capsule().fill(full ? Theme.accent : Theme.raised))
-            .help(full ? "All \(max) connections on your account are in use"
-                       : "\(active) of \(max) connections on your account in use")
+            .help(tr(full ? "All \(max) connections on your account are in use"
+                       : "\(active) of \(max) connections on your account in use"))
         }
     }
 }
@@ -400,7 +406,7 @@ struct UpdatedButton: View {
             HStack(spacing: 6) {
                 Image(systemName: "arrow.clockwise")
                     .font(.system(size: 11, weight: .semibold))
-                Text(text)
+                Text(tr(text))
                     .font(.system(size: 12, weight: .medium))
             }
             .foregroundStyle(hovering ? Theme.text : Theme.muted)
@@ -430,7 +436,7 @@ struct TopTab: View {
                         .font(.system(size: 17, weight: .semibold))
                         .foregroundStyle(selected ? Theme.accent : Theme.soft)
                 }
-                Text(title)
+                Text(tr(title))
                     .font(.system(size: 17, weight: selected ? .bold : .medium))
                     .foregroundStyle(selected ? Theme.text : Theme.soft)
             }
@@ -457,7 +463,7 @@ struct EPGProgress: View {
 
     var body: some View {
         GuideLoadWatcher(load: model.guideLoad) {
-            Text(model.refreshState?.label ?? "Refreshing EPG…")
+            Text(tr(model.refreshState?.label ?? "Refreshing EPG…"))
                 .font(.system(size: 12, weight: .medium))
                 .foregroundStyle(Theme.muted)
                 .padding(.horizontal, 12)

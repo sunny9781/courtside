@@ -104,7 +104,7 @@ struct TVSettingsView: View {
                 .focusSection()
 
             VStack(alignment: .leading, spacing: 0) {
-                Text(section.rawValue)
+                Text(tr(section.rawValue))
                     .font(.system(size: 56, weight: .heavy))
                     .foregroundStyle(Theme.text)
                     .frame(height: 84)
@@ -205,8 +205,8 @@ struct TVSettingsView: View {
             action("Add account", detail: "Save another Xtream Codes login, M3U playlist or Stalker portal. Only one account is on at a time.") { addingAccount = true }
                 .padding(.bottom, 14)
             settingsPanel("Channels and guide") {
-                action("Refresh now", detail: (model.savedAt.map { "Last downloaded \($0.formatted(date: .abbreviated, time: .shortened)).\n" } ?? "")
-                           + "Channels update automatically every 6 hours, and the TV guide updates as needed.",
+                action("Refresh now", detail: (model.savedAt.map { tr("Last downloaded \($0.formatted(date: .abbreviated, time: .shortened)).") + "\n" } ?? "")
+                           + tr("Channels update automatically every 6 hours, and the TV guide updates as needed."),
                        value: model.refreshWaiting ? "After this stream" : (model.downloadingChannels || model.guideDownloading ? "Refreshing…" : nil)) {
                     Task { await model.refresh(force: true) }
                 }
@@ -260,6 +260,7 @@ struct TVSettingsView: View {
             }
 
         case .playback:
+            settingsPanel("Language") { LanguagePicker() }
             settingsPanel("While you browse") {
                 toggle("Background player",
                        detail: "On: the game keeps playing full size behind the menus.\nOff: it plays in the corner.\nHold Play/Pause in full screen to switch to the other one.",
@@ -324,11 +325,11 @@ struct TVSettingsView: View {
                     .font(.system(size: 28, weight: .bold)).foregroundStyle(Theme.soft)
                     ForEach(SourceCheck.rows, id: \.id) { row in
                         HStack(spacing: 0) {
-                            Text(row.name).font(.system(size: 29, weight: .semibold)).foregroundStyle(Theme.text)
+                            Text(tr(row.name)).font(.system(size: 29, weight: .semibold)).foregroundStyle(Theme.text)
                                 .frame(width: 260, alignment: .leading)
                             ForEach(["off", "on"], id: \.self) { vpn in
                                 let ok = sourceCheck.isOK(row.id, vpn: vpn)
-                                Text(sourceCheck.cell(row.id, vpn: vpn)).font(.system(size: 29).monospacedDigit())
+                                Text(tr(sourceCheck.cell(row.id, vpn: vpn))).font(.system(size: 29).monospacedDigit())
                                     .foregroundStyle(ok == nil ? Theme.muted : (ok! ? Theme.text : Theme.danger))
                                     .frame(width: 300, alignment: .leading)
                             }
@@ -360,7 +361,7 @@ struct TVSettingsView: View {
             ForEach(Tips.forThisApp) { group in
                 Button {} label: {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(group.title)
+                        Text(tr(group.title))
                             .font(Theme.display(36))
                             .foregroundStyle(Theme.heading)
                             .padding(.horizontal, 22)
@@ -394,9 +395,9 @@ struct TVSettingsView: View {
                             Image(systemName: openReleases.contains(release.id) ? "chevron.down" : "chevron.right")
                                 .font(.system(size: 23, weight: .semibold))
                                 .frame(width: 24)
-                            Text(release.heading).font(.system(size: 29, weight: .semibold))
+                            Text(tr(release.heading)).font(.system(size: 29, weight: .semibold))
                             Spacer()
-                            Text(index == 0 ? "Latest · \(release.dateLabel)" : release.dateLabel)
+                            Text(tr(index == 0 ? "Latest · \(release.dateLabel)" : release.dateLabel))
                                 .font(.system(size: 26)).opacity(0.8)
                         }
                         if openReleases.contains(release.id) {
@@ -404,7 +405,7 @@ struct TVSettingsView: View {
                                 ForEach(release.changes, id: \.self) { change in
                                     HStack(alignment: .firstTextBaseline, spacing: 12) {
                                         Text("•")
-                                        Text(change.text).fixedSize(horizontal: false, vertical: true)
+                                        Text(tr(change.text)).fixedSize(horizontal: false, vertical: true)
                                     }
                                     .font(.system(size: 28))
                                     .opacity(0.85)
@@ -426,7 +427,7 @@ struct TVSettingsView: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(acct.title).font(.system(size: 36, weight: .bold)).foregroundStyle(Theme.text)
+                    Text(tr(acct.title)).font(.system(size: 36, weight: .bold)).foregroundStyle(Theme.text)
                     Text("\(acct.kindName) · \(acct.host)").font(.system(size: 28)).foregroundStyle(Theme.soft)
                 }
                 .lineLimit(1)
@@ -548,7 +549,7 @@ struct TVSettingsView: View {
                 }
                 .buttonStyle(TVSettingRowStyle())
             } else {
-                Text(title)
+                Text(tr(title))
                     .font(.system(size: 29, weight: .bold))
                     .foregroundStyle(Theme.heading)
                     .padding(.leading, 4)
@@ -562,9 +563,9 @@ struct TVSettingsView: View {
 
     private func info(_ label: String, _ value: String) -> some View {
         HStack {
-            Text(label).foregroundStyle(Theme.soft)
+            Text(tr(label)).foregroundStyle(Theme.soft)
             Spacer()
-            Text(value).fontWeight(.semibold).foregroundStyle(Theme.text)
+            Text(tr(value)).fontWeight(.semibold).foregroundStyle(Theme.text)
         }
         .font(.system(size: 30))
         .padding(.horizontal, 24)
@@ -623,11 +624,11 @@ struct TVTipRow: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 28) {
-            Text(tip.how)
+            Text(tr(tip.how))
                 .font(.system(size: 30, weight: .semibold))
                 .foregroundStyle(Theme.text)
                 .frame(width: 400, alignment: .leading)
-            Text(tip.what)
+            Text(tr(tip.what))
                 .font(.system(size: 28))
                 .foregroundStyle(Theme.soft)
                 .fixedSize(horizontal: false, vertical: true)
@@ -691,10 +692,10 @@ struct TVHelpPanel: View {
         let h = board.shown ?? TVHelp(title: title, text: about)
         VStack(alignment: .leading, spacing: 22) {
             if h.scores { sample }
-            Text(h.title).font(.system(size: 46, weight: .heavy)).foregroundStyle(Theme.text)
+            Text(tr(h.title)).font(.system(size: 46, weight: .heavy)).foregroundStyle(Theme.text)
             if let text = h.text {
                 ForEach(Array(text.split(separator: "\n").enumerated()), id: \.offset) { _, line in
-                    Text(String(line)).font(.system(size: 30)).foregroundStyle(Theme.soft)
+                    Text(tr(String(line))).font(.system(size: 30)).foregroundStyle(Theme.soft)
                 }
             }
             if !h.choices.isEmpty {
@@ -703,7 +704,7 @@ struct TVHelpPanel: View {
             if let ok = h.ok {
                 HStack(spacing: 16) {
                     Image(systemName: "button.programmable").font(.system(size: 30, weight: .bold))
-                    Text(ok).font(.system(size: 30, weight: .semibold))
+                    Text(tr(ok)).font(.system(size: 30, weight: .semibold))
                 }
                 .foregroundStyle(Theme.text)
             }
@@ -719,7 +720,7 @@ struct TVHelpPanel: View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
                 Text(c.name).font(.system(size: 30, weight: .bold)).foregroundStyle(Theme.text)
-                if let about = c.about { Text(about).font(.system(size: 28)).foregroundStyle(Theme.soft) }
+                if let about = c.about { Text(tr(about)).font(.system(size: 28)).foregroundStyle(Theme.soft) }
             }
             Spacer()
             if c.picked { Image(systemName: "checkmark.circle.fill").font(.system(size: 34)).foregroundStyle(Theme.heading) }
@@ -743,9 +744,9 @@ struct TVHelpPanel: View {
 
     private func team(_ name: String, _ score: String, _ color: Color) -> some View {
         HStack {
-            Text(name).foregroundStyle(Theme.text)
+            Text(tr(name)).foregroundStyle(Theme.text)
             Spacer()
-            if liveScores { Text(score).foregroundStyle(color) }
+            if liveScores { Text(tr(score)).foregroundStyle(color) }
         }
         .font(.system(size: 32, weight: .bold))
     }
@@ -787,18 +788,18 @@ struct TVSettingRow: View {
     var body: some View {
         HStack(spacing: 20) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(help.title)
+                Text(tr(help.title))
                     .font(.system(size: 32, weight: .bold))
                     .foregroundStyle(focused ? Theme.bg : (destructive ? Theme.danger : Theme.text))
                     .lineLimit(2)
                 if board == nil, let detail = help.text {
-                    Text(detail).font(.system(size: 28))
+                    Text(tr(detail)).font(.system(size: 28))
                         .foregroundStyle(focused ? Theme.bg.opacity(0.8) : Theme.soft)
                 }
             }
             Spacer(minLength: 0)
             if let value {
-                Text(value)
+                Text(tr(value))
                     .font(.system(size: 30, weight: .bold))
                     .foregroundStyle(focused ? Theme.bg : Theme.heading)
                     .lineLimit(1)
@@ -865,7 +866,7 @@ private struct TVSettingsSidebar: View {
                             Image(systemName: item.symbol)
                                 .font(.system(size: 29))
                                 .frame(width: 40)
-                            Text(item.rawValue)
+                            Text(tr(item.rawValue))
                                 .font(.system(size: 32, weight: section == item ? .bold : .medium))
                             Spacer()
                         }

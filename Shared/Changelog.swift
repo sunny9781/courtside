@@ -75,7 +75,17 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
-        Release(version: "3.170", date: "2026-12-25", time: "00:30", title: "Opens on your last channel", changes: [
+        Release(version: "3.173", date: "2026-12-25", time: "02:00", title: "French and Spanish", changes: [
+        Change(text: "The app can be used in French or Spanish: Settings › Playback (General on phones) › Language. It follows your device's language to start with. Channel and show names stay as your provider sends them. On Apple devices, close and reopen the app after changing it.", apps: everywhere),
+    ]),
+    Release(version: "3.172", date: "2026-12-25", time: "01:05", title: "Start over and catch-up", changes: [
+        Change(text: "Where your provider saves a channel, press and hold it (on Live TV or a game screen) to start the show over or watch an earlier one. Not for M3U playlist or portal logins.", apps: everywhere),
+    ]),
+    Release(version: "3.171", date: "2026-12-25", time: "00:55", title: "Game-start alerts", changes: [
+        Change(text: "Ask for an alert when a game starts: press and hold its score card, or use the game screen. On Apple TV and Android TV the alert shows while TipoffTV is open.", apps: everywhere),
+        Change(text: "The game screen shows the score where the corner player sits, when nothing is playing there.", apps: everywhere),
+    ]),
+    Release(version: "3.170", date: "2026-12-25", time: "00:30", title: "Opens on your last channel", changes: [
             Change(text: "TVs: opening the app goes straight back to the channel you watched last, in full screen. Not the next day (the day turns over at 5 AM, and watching across midnight still carries on). Switch it off in Settings › Playback.", apps: tvAndroid),
             Change(text: "TipoffTV: favourites (channels, categories and sports) and hiding channels, categories, sports and leagues are now free for everyone.", apps: android),
         ]),

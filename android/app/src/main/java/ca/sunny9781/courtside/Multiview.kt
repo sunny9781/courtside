@@ -433,7 +433,7 @@ private fun TileView(model: AppModel, i: Int, tile: AppModel.Tile, width: Dp, fo
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 ReliabilityDot(channel.id, bare = true)
                 Label(channel.name, size = 11.sp, weight = FontWeight.SemiBold, color = Theme.soft,
-                    modifier = Modifier.weight(1f, fill = false))
+                    modifier = Modifier.weight(1f, fill = false), translate = false)
                 val quality = resolution.ifEmpty { model.measuredQuality[channel.id] ?: "" }
                 if (quality.isNotEmpty()) Badge(quality)
             }
@@ -471,7 +471,7 @@ private fun ScoreChip(model: AppModel, tile: AppModel.Tile, modifier: Modifier) 
         .padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         if (game == null || game.isChannel) {
-            Label(tile.item.channel.name, size = 12.sp, weight = FontWeight.SemiBold)
+            Label(tile.item.channel.name, size = 12.sp, weight = FontWeight.SemiBold, translate = false)
         } else {
             Label(scoreLine(game), size = 12.sp, weight = FontWeight.Bold)
             Label(gameStatus(game), size = 11.sp, weight = FontWeight.SemiBold, color = Theme.accent)
@@ -537,7 +537,7 @@ private fun TilePanel(model: AppModel, panel: MvPanel, open: (MvPanel) -> Unit, 
                         }
                         else -> {
                             Label("TILE ${target!! + 1}", size = 10.sp, weight = FontWeight.Bold, color = Theme.muted)
-                            Label(game?.takeIf { !it.isChannel }?.title ?: tile!!.item.channel.name, size = 15.sp, weight = FontWeight.Bold, maxLines = 2)
+                            Label(game?.takeIf { !it.isChannel }?.title ?: tile!!.item.channel.name, size = 15.sp, weight = FontWeight.Bold, maxLines = 2, translate = false)
                             if (game != null && !game.isChannel) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Label(scoreLine(game), size = 12.sp, color = Theme.soft)
                                 Label(gameStatus(game), size = 12.sp, weight = FontWeight.SemiBold, color = Theme.accent)
@@ -772,7 +772,7 @@ private fun PhoneTileView(model: AppModel, i: Int, tile: AppModel.Tile, modifier
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             ReliabilityDot(channel.id, bare = true)
             Label(channel.name, size = 11.sp, weight = FontWeight.SemiBold, color = Theme.soft,
-                modifier = Modifier.weight(1f, fill = false))
+                modifier = Modifier.weight(1f, fill = false), translate = false)
             val quality = resolution.ifEmpty { model.measuredQuality[channel.id] ?: "" }
             if (quality.isNotEmpty()) Badge(quality)
         }

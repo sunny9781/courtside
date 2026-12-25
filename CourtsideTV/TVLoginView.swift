@@ -53,14 +53,14 @@ struct TVLoginView: View {
             Text("Tipoff\(Text("TV").foregroundStyle(Theme.accent))")
                 .font(.system(size: 64, weight: .bold))
                 .foregroundStyle(Theme.text)
-            Text(intro)
+            Text(tr(intro))
                 .font(.system(size: 29))
                 .foregroundStyle(Theme.muted)
 
             // Edit keeps the account's type, so the choice is only offered when signing in or adding.
             if editing == nil {
                 Picker("Login type", selection: $kind) {
-                    ForEach(LoginKind.allCases) { Text($0.title).tag($0) }
+                    ForEach(LoginKind.allCases) { Text(tr($0.title)).tag($0) }
                 }
                 .pickerStyle(.segmented)
                 .frame(width: 900)
@@ -95,7 +95,7 @@ struct TVLoginView: View {
             .frame(width: 820)
 
             if let error {
-                Text(error)
+                Text(tr(error))
                     .font(.system(size: 29))
                     .foregroundStyle(Theme.danger)
                     .multilineTextAlignment(.center)
@@ -107,7 +107,7 @@ struct TVLoginView: View {
             } label: {
                 HStack(spacing: 16) {
                     if working { ProgressView() }
-                    Text(working ? (editing == nil && !adding ? "Signing in…" : "Checking…") : (adding ? "Add account" : editing == nil ? "Sign in" : "Save"))
+                    Text(tr(working ? (editing == nil && !adding ? "Signing in…" : "Checking…") : (adding ? "Add account" : editing == nil ? "Sign in" : "Save")))
                 }
                 .frame(width: 360)
             }

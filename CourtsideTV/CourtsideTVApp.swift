@@ -14,6 +14,7 @@ struct CourtsideTVApp: App {
         WindowGroup {
             TVRootView()
                 .pinQuestion()
+                .catchupSheet()
                 .environment(model)
                 .environmentObject(nav)
                 .preferredColorScheme(.dark)
@@ -210,8 +211,9 @@ struct TVShell: View {
     @State private var askedLastChannel = false
 
     private func openLastChannel() {
+        let tab = nav.tab
         Task {
-            await model.openLastChannel { nav.homePath.isEmpty && vod.playing == nil && !multiview.active }
+            await model.openLastChannel { nav.tab == tab && nav.homePath.isEmpty && vod.playing == nil && !multiview.active }
         }
     }
 
@@ -267,7 +269,7 @@ struct TVShell: View {
                     .zIndex(2)
             }
             if let message = model.notice {
-                Text(message)
+                Text(tr(message))
                     .font(.system(size: 29, weight: .semibold))
                     .foregroundStyle(Theme.text)
                     .padding(.horizontal, 30)
@@ -381,6 +383,12 @@ struct TVShell: View {
             if model.pinned == nil && model.nowPlaying == nil { DisplayMatcher.reset() }
         }
         .task { await model.refresh() }
+        .task {
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(10))
+                if scenePhase == .active { model.checkAlerts() }
+            }
+        }
         .task {
             guard !askedLastChannel else { return }
             askedLastChannel = true
@@ -549,7 +557,7 @@ struct TVRail: View {
                             .font(.system(size: 29))
                             .frame(width: 40)
                         if open {
-                            Text(tab.rawValue)
+                            Text(tr(tab.rawValue))
                                 .font(.system(size: 29, weight: .semibold))
                                 .lineLimit(1)
                                 .fixedSize()
@@ -575,7 +583,7 @@ struct TVRail: View {
                     Image(systemName: versions.newer != nil ? "arrow.down.circle.fill" : "info.circle")
                         .font(.system(size: 29))
                         .frame(width: 40)
-                    Text(versions.newer.map { "Update to \($0)" } ?? "Version \(appVersion)")
+                    Text(tr(versions.newer.map { "Update to \($0)" } ?? "Version \(appVersion)"))
                         .font(.system(size: 25, weight: .semibold))
                         .lineLimit(1)
                         .fixedSize()
@@ -594,7 +602,7 @@ struct TVRail: View {
                     }
                     .foregroundStyle(Theme.champion)
                 } else {
-                    Text(appVersion)
+                    Text(tr(appVersion))
                         .font(.system(size: 23, weight: .semibold))
                         .foregroundStyle(Theme.muted)
                         .lineLimit(1)

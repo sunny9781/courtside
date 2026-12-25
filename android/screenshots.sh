@@ -91,3 +91,23 @@ for who in free premium; do
   done
 done
 ls -l "$OUT"
+
+# 3.173: French and Spanish, checked by eye; 3.172: the hold menu and the catch-up list.
+for lang in fr es; do
+  more "$lang-home" home 20 --es lang $lang
+  more "$lang-game" game 20
+  more "$lang-epg" epg-sports 15
+  more "$lang-playback" settings 9 --es section PLAYBACK
+  more "$lang-sports" settings 9 --es section SPORTS
+  more "$lang-premium" settings 9 --es section PREMIUM
+done
+more en-again home 15 --es lang en
+if [ "$DEVICE" = tv ]; then
+  more catchup-0-epg epg-sports 15
+  # Into the categories, then across to the channels, and hold.
+  adb shell input keyevent DPAD_CENTER; sleep 2; adb shell input keyevent DPAD_RIGHT; sleep 2
+  adb shell input keyevent --longpress DPAD_CENTER; sleep 3
+  adb exec-out screencap -p > "$OUT/check/catchup-1-menu.png"
+  adb shell input keyevent DPAD_CENTER; sleep 4
+  adb exec-out screencap -p > "$OUT/check/catchup-2-list.png"
+fi

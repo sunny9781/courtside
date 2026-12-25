@@ -28,7 +28,7 @@ object Cache {
             w.name("channels").beginArray()
             for (c in channels) {
                 w.beginArray().value(c.id.toLong()).value(c.number?.toLong() ?: -1L).value(c.name).value(c.categoryId)
-                    .value(c.categoryName).value(c.epgId).value(c.icon ?: "").value(c.url ?: "").endArray()
+                    .value(c.categoryName).value(c.epgId).value(c.icon ?: "").value(c.url ?: "").value(c.archiveDays.toLong()).endArray()
             }
             w.endArray()
             w.endObject()
@@ -64,7 +64,8 @@ object Cache {
                             val epg = r.nextString(); val icon = r.nextString().ifEmpty { null }
                             // 2.96: an M3U channel's own address (missing in files saved before).
                             val url = if (r.hasNext()) r.nextString().ifEmpty { null } else null
-                            chans.add(Channel(id, number, name, catId, catName, epg, icon, url))
+                            val archive = if (r.hasNext()) r.nextLong().toInt() else 0
+                            chans.add(Channel(id, number, name, catId, catName, epg, icon, url, archive))
                             r.endArray()
                         }
                         r.endArray()

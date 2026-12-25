@@ -83,7 +83,7 @@ struct Badge: View {
     var highlight = false
 
     var body: some View {
-        Text(text)
+        Text(tr(text))
             .font(.system(size: 12, weight: .semibold))
             .padding(.horizontal, 9)
             .padding(.vertical, 5)
@@ -102,7 +102,7 @@ struct TeamBadge: View {
         ZStack {
             Circle().fill(Theme.raised)
             SmallLogoImage(url: logo, size: size, inset: size * 0.14) {
-                Text(abbr)
+                Text(tr(abbr))
                     .font(.system(size: size * 0.3, weight: .semibold))
                     .foregroundStyle(Theme.text)
             }
@@ -115,7 +115,7 @@ struct SectionTitle: View {
     let text: String
 
     var body: some View {
-        Text(text)
+        Text(tr(text))
             .font(Theme.display(20))
             .foregroundStyle(Theme.text)
     }
@@ -129,11 +129,11 @@ struct ScreenHeader<Trailing: View>: View {
     var body: some View {
         HStack(alignment: .bottom, spacing: 16) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(title)
+                Text(tr(title))
                     .font(Theme.display(38))
                     .foregroundStyle(Theme.text)
                 if !subtitle.isEmpty {
-                    Text(subtitle)
+                    Text(tr(subtitle))
                         .font(.system(size: 14))
                         .foregroundStyle(Theme.muted)
                 }
@@ -152,7 +152,7 @@ struct Banner: View {
         HStack(spacing: 10) {
             Image(systemName: icon)
                 .foregroundStyle(Theme.accent)
-            Text(text)
+            Text(tr(text))
                 .foregroundStyle(Theme.soft)
             Spacer()
         }
@@ -211,7 +211,7 @@ struct BackButton: View {
             HStack(spacing: 8) {
                 Image(systemName: "chevron.left")
                     .font(.system(size: 13, weight: .bold))
-                Text(title)
+                Text(tr(title))
                     .font(.system(size: 14, weight: .semibold))
             }
             .foregroundStyle(Theme.text)
@@ -248,6 +248,6 @@ struct RoundIconButton: View {
         }
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
-        .help(help)
+        .help(tr(help))
     }
 }

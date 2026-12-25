@@ -3,6 +3,26 @@
 Look things up here by searching for the feature you touch (it is long; don't read it all). Keep sections current.
 Workflow since 2026-12-19: checks run on every branch push; merge with `scripts/merge-main.sh` (see docs/DECISIONS.md).
 
+## 3.173 French and Spanish (Sunny, all apps)
+- Code stays in English. `Shared/l10n/translations.tsv` is the one word list (`English|Français|Español`, `{}` = changing part).
+- Android: `Tr.kt` translates at display time (inside `Label` and the few direct `Text` calls). Switches at once.
+- Apple: literals in views use `fr.lproj`/`es.lproj` (run `scripts/l10n-apple.py` after editing the list); text built in
+  code goes through `tr()` (`Shared/Tr.swift`). Switches after reopening (Apple's per-app language).
+- **New or changed visible text needs a line in the list**, or it shows in English.
+
+## 3.172 Start over and catch-up (Sunny, all apps)
+- Channels with Xtream `tv_archive` = 1 (`Channel.archiveDays`); hold a channel. List from `get_simple_data_table`, played
+  as `/timeshift/user/pass/minutes/yyyy-MM-dd:HH-mm/id.ts` in the film player, written in the server's `server_info.timezone`.
+- Keeps no place and stays out of Continue watching. Android: under Premium `PAUSE` ("Pause, rewind and catch-up").
+- `Catchup.kt`, `Shared/Catchup.swift`. Never tried against a real provider's archive yet.
+
+## 3.171 Game-start alerts and the score card on the game screen (Sunny, all apps)
+- Alerts are free. Hold a not-started score card (click-and-hold / right-click / long press) or use the game screen.
+- Android: `GameAlerts.kt` (phones also get a system notification via AlarmManager; Android TV only alerts while open).
+  Apple: `GameAlert` in `Shared/AppModel.swift` (iPhone/iPad/Mac notifications; Apple TV only while open).
+- An alert more than 30 minutes late is dropped. It shares the Clutch Alert banner.
+- Game screen: score card under the feed categories on TV when the corner player is empty (iOS: at the top).
+
 ## 3.170 Open on last channel (Android TV / Fire TV + Apple TV, Sunny 2026-12-25)
 - TVs only (a phone or Mac opening by itself would take the provider connection from the TV). Settings › Playback, on by default, free.
 - Opens full screen at app start, and on return if something was playing when you left. Not from a home screen / Top Shelf card.

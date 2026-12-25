@@ -19,8 +19,8 @@ object Tips {
             tip("Pick a stream", "Picking a channel or stream always opens it full screen. Back out and it carries on in the corner mini player (or the transparent player)."),
         )),
         Group("Full screen", listOf(
-            tip("Up / Down", "The previous or next stream for the same game (or the next channel in the list)." +
-                if (keys.channel) " Channel up/down too." else ""),
+            tip("Up / Down", Tr.tr("The previous or next stream for the same game (or the next channel in the list).") +
+                if (keys.channel) Tr.tr(" Channel up/down too.") else ""),
             tip("Left or Right", "Flips back to the stream you watched just before. Press again to flip back."),
             tip(if (keys.playPause) "Play/Pause" else "Centre button, then the pause icon", "Pauses live TV, and carries on from there for up to 5 minutes. While paused or behind live, Left and Right move 10 seconds and the centre button plays. To catch up, press Right to the end, or the centre button and the Back to live icon. Settings › Playback says how it uses this device's storage."),
             tip("Centre button", "Shows your recent streams. Left and right pick one, the centre button plays it. Left of them: audio language and subtitles (when the channel has a choice), pause, Reconnect (for a stuck stream) and a bin that clears the list."),
@@ -54,8 +54,8 @@ object Tips {
         )),
         Group("Movies & Shows", listOf(
             tip("Hold select on a category", "Add to Favourites (they stay at the top; New releases starts as one) or Hide. On a folder: hide all of it."),
-            tip("Left / Right while a film plays", "Back or forward 10 seconds; hold for 30. " +
-                if (keys.playPause) "Select or Play/Pause pauses." else "Select pauses."),
+            tip("Left / Right while a film plays", Tr.tr("Back or forward 10 seconds; hold for 30. ") +
+                Tr.tr(if (keys.playPause) "Select or Play/Pause pauses." else "Select pauses.")),
             tip("Up or Down while a film plays", "Shows the controls: picture and sound (resolution, HDR, 5.1…), audio language, subtitles and the next episode."),
             tip("Back while a film plays", "Hides the controls first, then closes the film. It carries on from there next time (Continue watching)."),
         )),

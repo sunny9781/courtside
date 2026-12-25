@@ -146,7 +146,7 @@ private fun LazyListScope.searchResults(model: AppModel, hits: List<EpgSearch.Hi
                 horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Icon(Icons.Filled.ChevronRight, null, tint = Theme.muted, modifier = Modifier.size(16.dp).rotate(if (open) 90f else 0f))
                 Column(Modifier.weight(1f)) {
-                    Label(hit.category.name, size = 14.sp, weight = FontWeight.SemiBold)
+                    Label(hit.category.name, size = 14.sp, weight = FontWeight.SemiBold, translate = false)
                     if (hit.path.isNotEmpty()) Label(hit.path, size = 11.sp, color = Theme.muted)
                 }
                 Label("${hit.channels.size}", size = 12.sp, color = Theme.muted)
@@ -214,11 +214,14 @@ fun PhoneChannelRow(model: AppModel, channel: Channel, playing: Boolean, heart: 
             // Hold (3.40): Watch alongside, while another stream plays (multiview with this channel).
             var menu by remember { mutableStateOf(false) }
             val alongside = model.canWatchAlongside && !playing
+            val replay = model.canCatchUp(channel)   // 3.172
             androidx.compose.material3.DropdownMenu(menu, { menu = false }) {
-                androidx.compose.material3.DropdownMenuItem(text = { androidx.compose.material3.Text("Watch alongside") },
+                if (alongside) androidx.compose.material3.DropdownMenuItem(text = { androidx.compose.material3.Text(Tr.tr("Watch alongside")) },
                     onClick = { menu = false; model.watchChannelAlongside(channel) })
+                if (replay) androidx.compose.material3.DropdownMenuItem(text = { androidx.compose.material3.Text(Tr.tr("Start over / Catch-up")) },
+                    onClick = { menu = false; model.openCatchup(channel) })
             }
-            Row(Modifier.weight(1f).combinedClickable(onClick = onClick, onLongClick = if (alongside) ({ menu = true }) else null)
+            Row(Modifier.weight(1f).combinedClickable(onClick = onClick, onLongClick = if (alongside || replay) ({ menu = true }) else null)
                 .padding(start = 10.dp, end = if (heart) 0.dp else 10.dp, top = 10.dp, bottom = 10.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Box(Modifier.width(4.dp).height(44.dp).clip(RoundedCornerShape(2.dp))
@@ -227,11 +230,11 @@ fun PhoneChannelRow(model: AppModel, channel: Channel, playing: Boolean, heart: 
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         Label(channel.name, size = 14.sp, weight = FontWeight.SemiBold, color = if (playing) Theme.accent else Theme.text,
-                            modifier = Modifier.weight(1f, fill = false))
+                            modifier = Modifier.weight(1f, fill = false), translate = false)
                         ReliabilityDot(channel.id, bare = true)
                     }
                     if (now != null) {
-                        Label(now.title, size = 13.sp, color = Theme.soft)
+                        Label(now.title, size = 13.sp, color = Theme.soft, translate = false)
                         val total = (now.end - now.start).toFloat()
                         ThinProgress(if (total > 0) (System.currentTimeMillis() - now.start) / total else 0f)
                     }
@@ -272,14 +275,14 @@ private fun EpgBottomBar(model: AppModel, search: String, setSearch: (String) ->
                     val target = if (node.isGroup) node.id else "cat:" + node.id
                     TouchChip(PhoneUi.epgPath.lastOrNull() == target, onClick = { setSearch(""); PhoneUi.epgPath = listOf(target) }) { color ->
                         Icon(if (node.isGroup) Icons.Filled.Folder else Icons.Filled.List, null, tint = color, modifier = Modifier.size(16.dp))
-                        Label(node.name, size = 14.sp, weight = FontWeight.SemiBold, color = color)
+                        Label(node.name, size = 14.sp, weight = FontWeight.SemiBold, color = color, translate = false)
                     }
                 }
                 if (cats.isNotEmpty() && chans.isNotEmpty()) Box(Modifier.padding(horizontal = 4.dp).width(1.dp).height(24.dp).background(Theme.border))
                 for (ch in chans) {
                     TouchChip(ch.id == playing, onClick = { tapChannel(model, ch, chans) }) { color ->
                         ChannelIcon(ch.icon, 20.dp)
-                        Label(ch.name, size = 14.sp, weight = FontWeight.SemiBold, color = color)
+                        Label(ch.name, size = 14.sp, weight = FontWeight.SemiBold, color = color, translate = false)
                     }
                 }
             }

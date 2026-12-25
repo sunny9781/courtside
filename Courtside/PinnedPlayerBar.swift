@@ -161,11 +161,11 @@ struct PinnedPlayerBar<Details: View>: View {
                 .font(.system(size: 14))
                 .foregroundStyle(Theme.accent)
             VStack(alignment: .leading, spacing: 2) {
-                Text(slimTitle ?? model.playerTitle(item))
+                Text(tr(slimTitle ?? model.playerTitle(item)))
                     .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(Theme.text)
                     .lineLimit(1)
-                Text(model.poppedOut ? "\(item.channel.name) · playing in its own window" : item.channel.name)
+                Text(tr(model.poppedOut ? "\(item.channel.name) · playing in its own window" : item.channel.name))
                     .font(.system(size: 11))
                     .foregroundStyle(Theme.muted)
                     .lineLimit(1)
@@ -287,7 +287,7 @@ struct PinnedInfo: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: max(3, 5 * scale)) {
-            Text(model.playerTitle(item))
+            Text(tr(model.playerTitle(item)))
                 .font(.system(size: max(12, 17 * scale), weight: .semibold))
                 .foregroundStyle(Theme.text)
                 .lineLimit(2)
@@ -376,7 +376,7 @@ struct PopOutPlayer: View {
         .overlay(alignment: .bottomLeading) {
             if showInfo, let item = model.pinned {
                 HStack(spacing: 8) {
-                    Text(model.playerTitle(item)).font(.system(size: 13, weight: .semibold)).foregroundStyle(.white)
+                    Text(tr(model.playerTitle(item))).font(.system(size: 13, weight: .semibold)).foregroundStyle(.white)
                     Text(item.channel.name).font(.system(size: 12)).foregroundStyle(.white.opacity(0.7))
                     if !controller.resolution.isEmpty { Badge(text: controller.resolution) }
                     if controller.frameRate > 0 { Badge(text: PlaybackController.fpsLabel(controller.frameRate)) }
@@ -395,7 +395,7 @@ struct PopOutPlayer: View {
         .frame(minWidth: 480, minHeight: 270)
         .aspectRatio(16 / 9, contentMode: .fit)
         .background(Color.black)
-        .navigationTitle(model.pinned.map { model.playerTitle($0) } ?? "TipoffTV")
+        .navigationTitle(tr(model.pinned.map { model.playerTitle($0) } ?? "TipoffTV"))
         .onAppear { model.poppedOut = true }
         .onDisappear {
             // Give the window a moment to let go of the video before the pinned player takes it back.

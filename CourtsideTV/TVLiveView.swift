@@ -129,7 +129,7 @@ struct TVLiveView: View {
         if model.channels.isEmpty {
             VStack(spacing: 20) {
                 if model.isLoading || model.downloadingChannels { ProgressView() }
-                Text(model.downloadingChannels || model.guideDownloading ? "Refreshing EPG…" : (model.errorMessage ?? "No channels yet."))
+                Text(tr(model.downloadingChannels || model.guideDownloading ? "Refreshing EPG…" : (model.errorMessage ?? "No channels yet.")))
                     .font(.system(size: 29))
                     .foregroundStyle(Theme.muted)
             }
@@ -283,7 +283,7 @@ struct TVLiveView: View {
                             Text("Group Categories")
                                 .font(.system(size: 25, weight: .medium))
                             Spacer()
-                            Text(grouped ? "On" : "Off")
+                            Text(tr(grouped ? "On" : "Off"))
                                 .font(.system(size: 23, weight: .semibold))
                                 .opacity(0.75)
                         }
@@ -314,7 +314,7 @@ struct TVLiveView: View {
                             HStack(spacing: 14) {
                                 Image(systemName: "chevron.left")
                                     .font(.system(size: 23, weight: .semibold))
-                                Text(openNodes.map(\.name).joined(separator: " › "))
+                                Text(tr(openNodes.map(\.name).joined(separator: " › ")))
                                     .font(.system(size: 29, weight: .bold))
                                     .lineLimit(1)
                                 Spacer()
@@ -334,7 +334,7 @@ struct TVLiveView: View {
                                     Image(systemName: "folder.fill")
                                         .font(.system(size: 23))
                                         .opacity(0.7)
-                                    Text(node.name)
+                                    Text(tr(node.name))
                                         .font(.system(size: 29, weight: .semibold))
                                         .lineLimit(1)
                                     if model.isFavorite(category: node.id) {
@@ -413,7 +413,7 @@ struct TVLiveView: View {
                 if let symbol {
                     Image(systemName: symbol).font(.system(size: 23)).foregroundStyle(Theme.accent)
                 }
-                Text(entry.name)
+                Text(tr(entry.name))
                     .font(.system(size: 29, weight: .medium))
                     .lineLimit(1)
                 if favorite {
@@ -440,7 +440,7 @@ struct TVLiveView: View {
     /// Hold the select button on a row: add it to favourites (listed first), or take it off.
     private func favoriteButton(category id: String) -> some View {
         let on = model.isFavorite(category: id)
-        return Button(on ? "Remove from Favourites" : "Add to Favourites", systemImage: on ? "heart.slash" : "heart") {
+        return Button(tr(on ? "Remove from Favourites" : "Add to Favourites"), systemImage: on ? "heart.slash" : "heart") {
             model.toggleFavorite(category: id)
         }
     }
@@ -464,7 +464,7 @@ struct TVLiveView: View {
 
     private func favoriteButton(channel id: Int) -> some View {
         let on = model.isFavorite(channel: id)
-        return Button(on ? "Remove from Favourites" : "Add to Favourites", systemImage: on ? "heart.slash" : "heart") {
+        return Button(tr(on ? "Remove from Favourites" : "Add to Favourites"), systemImage: on ? "heart.slash" : "heart") {
             model.toggleFavorite(channel: id)
         }
     }
@@ -507,6 +507,7 @@ struct TVLiveView: View {
         .focused($focusedChannel, equals: channel.id)
         .contextMenu {
             WatchAlongsideButton(channel: channel)
+            CatchupButton(channel: channel)
             favoriteButton(channel: channel.id)
             LockButton(locked: model.lock.locked(channel)) { model.setLocked(channel, $0) }
             hideButton(channel: channel)
@@ -547,9 +548,9 @@ struct TVLiveView: View {
                         .font(.system(size: 23, weight: .bold))
                         .frame(width: 26)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(hit.category.name).font(.system(size: 29, weight: .bold)).lineLimit(1)
+                        Text(tr(hit.category.name)).font(.system(size: 29, weight: .bold)).lineLimit(1)
                         if !hit.path.isEmpty {
-                            Text(hit.path).font(.system(size: 23)).opacity(0.8).lineLimit(1)
+                            Text(tr(hit.path)).font(.system(size: 23)).opacity(0.8).lineLimit(1)
                         }
                     }
                     Spacer()
@@ -725,8 +726,9 @@ struct TVGuideChannels: View, Equatable {
         .id(channel.id)
         .contextMenu {
             WatchAlongsideButton(channel: channel)
+            CatchupButton(channel: channel)
             let on = model.isFavorite(channel: channel.id)
-            Button(on ? "Remove from Favourites" : "Add to Favourites", systemImage: on ? "heart.slash" : "heart") {
+            Button(tr(on ? "Remove from Favourites" : "Add to Favourites"), systemImage: on ? "heart.slash" : "heart") {
                 hold(channel.id)
                 model.toggleFavorite(channel: channel.id)
             }
@@ -800,7 +802,7 @@ struct TVChannelRow: View {
                     if showNext {
                         TVScrollingText(text: now?.title ?? "–", font: .system(size: 25, weight: .medium), active: focused)
                     } else {
-                        Text(now?.title ?? "–")
+                        Text(tr(now?.title ?? "–"))
                             .font(.system(size: 25, weight: .medium))
                             .lineLimit(2)
                             .fixedSize(horizontal: false, vertical: true)
@@ -916,7 +918,7 @@ struct TVGuideHeader: View {
         HStack(spacing: TVGuide.gap) {
             if leading > 0 { Color.clear.frame(width: leading) }
             HStack(spacing: 8) {
-                Text(title)
+                Text(tr(title))
                     .lineLimit(1)
                 if scrubbed {
                     Spacer(minLength: 0)
@@ -946,7 +948,7 @@ struct TVGuideHeader: View {
                         // On a narrow guide (the game screen with Stats for nerds) only every other half hour.
                         let every = 1800 * perSecond < 100 ? 2 : 1
                         let covered = (showNow && x < nowX + 50 + 14 && x + 88 > nowX - 28 - 14) || i % every != 0
-                        Text(i == 0 && otherDay ? "\(t.formatted(.dateTime.weekday(.abbreviated))) \(TVGuide.time(t))" : TVGuide.time(t))
+                        Text(tr(i == 0 && otherDay ? "\(t.formatted(.dateTime.weekday(.abbreviated))) \(TVGuide.time(t))" : TVGuide.time(t)))
                             .font(.system(size: 23, weight: i == 0 && otherDay ? .bold : .medium))
                             .foregroundStyle(Theme.muted)
                             .fixedSize()
@@ -954,8 +956,8 @@ struct TVGuideHeader: View {
                             .opacity(covered ? 0 : 1)
                     }
                     if now >= start && now <= start.addingTimeInterval(TVGuide.span) {
-                        Text(now.formatted(date: .omitted, time: .shortened).replacingOccurrences(of: " AM", with: "")
-                            .replacingOccurrences(of: " PM", with: ""))
+                        Text(tr(now.formatted(date: .omitted, time: .shortened).replacingOccurrences(of: " AM", with: "")
+                            .replacingOccurrences(of: " PM", with: "")))
                             .font(.system(size: 23, weight: .bold))
                             .foregroundStyle(Theme.onAccent)
                             .padding(.horizontal, 10)
@@ -1069,7 +1071,7 @@ struct TVGuideRow: View, Equatable {
             TVChannelIcon(url: channel.icon, size: 56)
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 8) {
-                    Text(shown.name)
+                    Text(tr(shown.name))
                         .font(.system(size: 25, weight: .semibold))
                         .lineLimit(shown.tags.isEmpty ? 3 : 2)
                         .minimumScaleFactor(0.75)
@@ -1083,7 +1085,7 @@ struct TVGuideRow: View, Equatable {
                 if !shown.tags.isEmpty {
                     HStack(spacing: 6) {
                         ForEach(shown.tags, id: \.self) { t in
-                            Text(t)
+                            Text(tr(t))
                                 .font(.system(size: 19, weight: .bold))
                                 .foregroundStyle(focused ? Theme.text : Theme.soft)
                                 .padding(.horizontal, 8).padding(.vertical, 2)
@@ -1152,7 +1154,7 @@ struct TVGuideRow: View, Equatable {
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 12) {
                     Text("\(TVGuide.time(p.start)) – \(TVGuide.time(p.end))")
-                    if isNow { Text(TVGuide.left(p.end.timeIntervalSince(now))) }
+                    if isNow { Text(tr(TVGuide.left(p.end.timeIntervalSince(now)))) }
                 }
                 .font(.system(size: 23))
                 .foregroundStyle(sub)
@@ -1207,9 +1209,9 @@ struct TVGuideRow: View, Equatable {
             // Times on top, then the title over up to two lines (three on the row you're on).
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 12) {
-                    Text(ringed ? "\(TVGuide.time(p.start)) – \(TVGuide.time(p.end))" : other ? "\(TVGuide.time(p.start)) · not this game" : TVGuide.time(p.start))
+                    Text(tr(ringed ? "\(TVGuide.time(p.start)) – \(TVGuide.time(p.end))" : other ? "\(TVGuide.time(p.start)) · not this game" : TVGuide.time(p.start)))
                     if ringed {
-                        Text(onNow ? TVGuide.left(p.end.timeIntervalSince(now)) : p.end <= now ? "ended" : TVGuide.until(p.start.timeIntervalSince(now)))
+                        Text(tr(onNow ? TVGuide.left(p.end.timeIntervalSince(now)) : p.end <= now ? "ended" : TVGuide.until(p.start.timeIntervalSince(now))))
                     }
                 }
                 .font(.system(size: 23))

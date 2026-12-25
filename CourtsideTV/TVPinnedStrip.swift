@@ -94,7 +94,7 @@ struct TVNowPlayingBar: View {
                 if !controller.dynamicRange.isEmpty { TVBadge(text: controller.dynamicRange) }
                 if controller.frameRate > 0 { TVBadge(text: PlaybackController.fpsLabel(controller.frameRate)) }
                 if !controller.audio.isEmpty { TVBadge(text: controller.audio) }
-                Text(title).font(.system(size: 29, weight: .bold)).foregroundStyle(Theme.text).lineLimit(1)
+                Text(tr(title)).font(.system(size: 29, weight: .bold)).foregroundStyle(Theme.text).lineLimit(1)
                 if let now {
                     if !now.title.isEmpty && now.title != title {
                         Text(now.title).font(.system(size: 25)).foregroundStyle(Theme.soft).lineLimit(1)
@@ -108,7 +108,7 @@ struct TVNowPlayingBar: View {
                 // The EPG refresh at the right end (the closed rail only has room for "EPG…").
                 GuideLoadWatcher(load: model.guideLoad) {
                     if let epg = tvEPGStatus(model), epg.busy {
-                        Text(epg.text).font(.system(size: 23)).foregroundStyle(Theme.muted).lineLimit(1).fixedSize()
+                        Text(tr(epg.text)).font(.system(size: 23)).foregroundStyle(Theme.muted).lineLimit(1).fixedSize()
                     }
                 }
             }

@@ -99,7 +99,7 @@ struct IOSGuideTimeline: View {
         return HStack(spacing: 0) {
             HStack(spacing: 6) {
                 if !Calendar.current.isDateInToday(at) {
-                    Text(at.formatted(.dateTime.weekday(.abbreviated)))
+                    Text(tr(at.formatted(.dateTime.weekday(.abbreviated))))
                         .font(.caption.weight(.bold))
                         .foregroundStyle(Theme.text)
                 }
@@ -122,7 +122,7 @@ struct IOSGuideTimeline: View {
             ZStack(alignment: .leading) {
                 ForEach(0..<8, id: \.self) { i in
                     let t = base.addingTimeInterval(Double(i) * 1800)
-                    Text(t.formatted(date: .omitted, time: .shortened))
+                    Text(tr(t.formatted(date: .omitted, time: .shortened)))
                         .font(.caption2.weight(.semibold))
                         .foregroundStyle(Theme.muted)
                         .offset(x: CGFloat(t.timeIntervalSince(base)) * perSecond + 4)
@@ -223,12 +223,12 @@ private struct IOSGuideStrip: View, Equatable {
                 Rectangle().fill(Theme.accent).frame(width: 2).frame(maxHeight: .infinity).offset(x: max(past - 1, 0))
             }
             VStack(alignment: .leading, spacing: 1) {
-                Text(p.title.isEmpty ? "Untitled" : p.title)
+                Text(tr(p.title.isEmpty ? "Untitled" : p.title))
                     .font(.caption.weight(timing == .live ? .bold : .medium))
                     .foregroundStyle(timing.title)
                     .lineLimit(2)
-                Text(other ? "\(p.start.formatted(date: .omitted, time: .shortened)) · not this game"
-                     : "\(p.start.formatted(date: .omitted, time: .shortened)) – \(p.end.formatted(date: .omitted, time: .shortened))")
+                Text(tr(other ? "\(p.start.formatted(date: .omitted, time: .shortened)) · not this game"
+                     : "\(p.start.formatted(date: .omitted, time: .shortened)) – \(p.end.formatted(date: .omitted, time: .shortened))"))
                     .font(.caption2)
                     .foregroundStyle(timing.detail)
                     .lineLimit(1)
@@ -258,7 +258,7 @@ struct IOSGameGuideHeader: View {
         HStack(spacing: 8) {
             Color.clear.frame(width: IOSGameGuideRow.barWidth)
             HStack(spacing: 6) {
-                Text(title).font(.caption2.weight(.semibold)).foregroundStyle(Theme.muted).lineLimit(1)
+                Text(tr(title)).font(.caption2.weight(.semibold)).foregroundStyle(Theme.muted).lineLimit(1)
                 if scrubbed {
                     Button(action: onNow) {
                         Text("Back")
@@ -283,7 +283,7 @@ struct IOSGameGuideHeader: View {
                 let every = GameGuide.step * perSecond < 64 ? 2 : 1
                 ForEach(Array(stride(from: 0, to: 5, by: every)), id: \.self) { i in
                     let t = start.addingTimeInterval(Double(i) * GameGuide.step)
-                    Text(t.formatted(date: .omitted, time: .shortened))
+                    Text(tr(t.formatted(date: .omitted, time: .shortened)))
                         .font(.caption2.weight(.semibold))
                         .foregroundStyle(Theme.muted)
                         .fixedSize()

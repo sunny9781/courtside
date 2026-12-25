@@ -112,7 +112,7 @@ struct TVMultiviewView: View {
         } label: {
             HStack(spacing: 12) {
                 if mv.adding { ProgressView() } else { Image(systemName: "plus.rectangle.on.rectangle") }
-                Text(mv.adding ? "Adding…" : "Add stream")
+                Text(tr(mv.adding ? "Adding…" : "Add stream"))
             }
             .font(.system(size: 25, weight: .semibold))
             .foregroundStyle(focusedTile == Self.addFocus ? Theme.onAccent : (blocked == nil ? Theme.text : Theme.muted))
@@ -159,7 +159,7 @@ struct TVMultiviewView: View {
                         if mv.adding { ProgressView() } else {
                             Image(systemName: "plus").font(.system(size: 40, weight: .semibold))
                         }
-                        Text(mv.adding ? "Adding…" : "Add stream").font(.system(size: 29, weight: .semibold))
+                        Text(tr(mv.adding ? "Adding…" : "Add stream")).font(.system(size: 29, weight: .semibold))
                     }
                     .foregroundStyle(on ? Theme.accent : Theme.muted)
                     .opacity(blocked == nil ? 1 : 0.6)
@@ -233,13 +233,13 @@ struct TVMultiviewTile: View {
                     if game.isEvent && !game.hasSides {
                         Text(game.eventTitle).foregroundStyle(Theme.text).lineLimit(1)
                     } else {
-                        Text(abbr(game.away)).foregroundStyle(Theme.text)
+                        Text(tr(abbr(game.away))).foregroundStyle(Theme.text)
                         if game.state != .upcoming && game.hasScore {
                             Text("\(game.away.score) – \(game.home.score)").foregroundStyle(Theme.text).monospacedDigit()
                         }
-                        Text(abbr(game.home)).foregroundStyle(Theme.text)
+                        Text(tr(abbr(game.home))).foregroundStyle(Theme.text)
                     }
-                    Text(status(game)).foregroundStyle(Theme.accent).lineLimit(1)
+                    Text(tr(status(game))).foregroundStyle(Theme.accent).lineLimit(1)
                 }
             } else {
                 Text(tile.channel.name).foregroundStyle(Theme.text).lineLimit(1)
@@ -365,7 +365,7 @@ struct TVMultiviewPanel: View {
     private var tileContent: some View {
         if let tile, let index {
             VStack(alignment: .leading, spacing: 6) {
-                Text(game?.title ?? tile.channel.name)
+                Text(tr(game?.title ?? tile.channel.name))
                     .font(.system(size: 34, weight: .bold))
                     .foregroundStyle(Theme.text)
                     .lineLimit(2)
@@ -374,7 +374,7 @@ struct TVMultiviewPanel: View {
                         .font(.system(size: 25, weight: .semibold).monospacedDigit())
                         .foregroundStyle(Theme.accent)
                 } else if let game {
-                    Text(game.headerText).font(.system(size: 25, weight: .semibold)).foregroundStyle(Theme.accent)
+                    Text(tr(game.headerText)).font(.system(size: 25, weight: .semibold)).foregroundStyle(Theme.accent)
                 }
             }
             .padding(.horizontal, 22)
@@ -428,7 +428,7 @@ struct TVMultiviewPanel: View {
     private func actionRow(_ title: String, icon: String, id: String, danger: Bool = false,
                            action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Label(title, systemImage: icon)
+            Label(tr(title), systemImage: icon)
                 .font(.system(size: 29, weight: .semibold))
                 .foregroundStyle(danger ? Theme.danger : Theme.text)
         }
@@ -445,7 +445,7 @@ struct TVMultiviewPanel: View {
 
     @ViewBuilder
     private var browseContent: some View {
-        Text(index.map { "Replace tile \($0 + 1)" } ?? "Add a stream")
+        Text(tr(index.map { "Replace tile \($0 + 1)" } ?? "Add a stream"))
             .font(.system(size: 34, weight: .bold))
             .foregroundStyle(Theme.text)
             .padding(.horizontal, 22)
@@ -475,12 +475,12 @@ struct TVMultiviewPanel: View {
                     } label: {
                         HStack(spacing: 14) {
                             ReliabilityDot(channelID: r.channel.id, size: 12, bare: true)
-                            Text(model.playerTitle(r))
+                            Text(tr(model.playerTitle(r)))
                                 .font(.system(size: 25, weight: .semibold))
                                 .lineLimit(1)
                             Spacer(minLength: 8)
                             if r.gameTitle != nil || model.playerTitle(r) != r.channel.name {
-                                Text(r.channel.name)
+                                Text(tr(r.channel.name))
                                     .font(.system(size: 23, weight: .semibold))
                                     .opacity(0.8)
                                     .lineLimit(1)
@@ -509,7 +509,7 @@ struct TVMultiviewPanel: View {
                                 Text("\(game.away.score) – \(game.home.score)")
                                     .font(.system(size: 23, weight: .bold).monospacedDigit())
                             }
-                            Text(game.statusText)
+                            Text(tr(game.statusText))
                                 .font(.system(size: 23, weight: .semibold))
                                 .opacity(0.7)
                                 .lineLimit(1)
@@ -537,7 +537,7 @@ struct TVMultiviewPanel: View {
                     category = entry.category
                 } label: {
                     HStack(spacing: 14) {
-                        Text(entry.category.name)
+                        Text(tr(entry.category.name))
                             .font(.system(size: 25, weight: .semibold))
                             .lineLimit(1)
                         Spacer(minLength: 8)

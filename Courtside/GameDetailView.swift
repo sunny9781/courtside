@@ -137,7 +137,7 @@ struct GameDetailView: View {
                     }
                     ForEach(shown, id: \.name) { group in
                         if selected == "All" && !group.streams.isEmpty {
-                            Text(group.name.uppercased())
+                            Text(tr(group.name).uppercased())
                                 .font(.system(size: 12, weight: .bold))
                                 .foregroundStyle(Theme.muted)
                                 .padding(.leading, 4)
@@ -256,7 +256,7 @@ struct GameStreamLine: View {
         }
         .simultaneousGesture(TapGesture(count: 2).onEnded { onWatch() })
         // Right-click › Watch alongside (2.44, like the TVs): this stream beside the one playing.
-        .contextMenu { MacWatchAlongsideButton(channel: channel, game: game) }
+        .contextMenu { CatchupButton(channel: channel); MacWatchAlongsideButton(channel: channel, game: game) }
         .help("\(channel.name)\(channel.categoryName.isEmpty ? "" : " · \(channel.categoryName)") — click to watch full screen")
         // 3.109: the quality (green / amber / red) is a thin bar outside the row, in the gutter just left of it.
         .overlay(alignment: .leading) {
@@ -301,12 +301,12 @@ struct GameStreamLine: View {
                             .frame(maxHeight: .infinity, alignment: .bottom)
                     }
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(other ? "\(p.start.formatted(date: .omitted, time: .shortened)) · not this game"
-                             : "\(p.start.formatted(date: .omitted, time: .shortened)) – \(p.end.formatted(date: .omitted, time: .shortened))")
+                        Text(tr(other ? "\(p.start.formatted(date: .omitted, time: .shortened)) · not this game"
+                             : "\(p.start.formatted(date: .omitted, time: .shortened)) – \(p.end.formatted(date: .omitted, time: .shortened))"))
                             .font(.system(size: 10))
                             .foregroundStyle(timing.detail)
                             .lineLimit(1)
-                        Text(p.title.isEmpty ? "Untitled" : p.title)
+                        Text(tr(p.title.isEmpty ? "Untitled" : p.title))
                             .font(.system(size: 12, weight: timing == .live ? .bold : .medium))
                             .foregroundStyle(timing.title)
                             .lineLimit(2)
@@ -342,7 +342,7 @@ struct GameGuideHeader: View {
         HStack(spacing: 8) {
             Color.clear.frame(width: GameStreamLine.gutter - 8)
             HStack(spacing: 6) {
-                Text(title).font(.system(size: 12, weight: .bold)).foregroundStyle(Theme.muted).lineLimit(1)
+                Text(tr(title)).font(.system(size: 12, weight: .bold)).foregroundStyle(Theme.muted).lineLimit(1)
                 Spacer(minLength: 4)
                 Button { back?() } label: { Image(systemName: "chevron.left") }
                     .buttonStyle(.borderless).disabled(back == nil).help("Earlier")
@@ -360,7 +360,7 @@ struct GameGuideHeader: View {
                 }
                 ForEach(0..<5, id: \.self) { i in
                     let t = start.addingTimeInterval(Double(i) * GameGuide.step)
-                    Text(t.formatted(date: .omitted, time: .shortened))
+                    Text(tr(t.formatted(date: .omitted, time: .shortened)))
                         .font(.system(size: 11, weight: .semibold))
                         .foregroundStyle(Theme.muted)
                         .fixedSize()
@@ -452,9 +452,14 @@ struct GameScorePanel: View {
     var body: some View {
         HStack(alignment: .top, spacing: z(28)) {
             VStack(alignment: .leading, spacing: z(14, min: 4)) {
-                Text(statusLine)
+                Text(tr(statusLine))
                     .font(.system(size: z(12, min: 10), weight: .semibold))
                     .foregroundStyle(game.state == .live ? Theme.accent : Theme.muted)
+                if model.canAlert(game) {
+                    Button(tr(model.hasAlert(game.id) ? "Turn off start alert" : "Alert me when it starts"),
+                           systemImage: model.hasAlert(game.id) ? "bell.slash" : "bell") { model.toggleAlert(game) }
+                        .controlSize(.small)
+                }
                 if game.isEvent {
                     EventLines(game: game, big: true)
                 } else {
@@ -512,7 +517,7 @@ struct GameScorePanel: View {
                     GridRow {
                         Text("").gridColumnAlignment(.leading)
                         ForEach(0..<periods, id: \.self) { i in
-                            Text(periodLabel(i))
+                            Text(tr(periodLabel(i)))
                         }
                         Text("T")
                     }
@@ -525,7 +530,7 @@ struct GameScorePanel: View {
                                 .foregroundStyle(Theme.soft)
                                 .gridColumnAlignment(.leading)
                             ForEach(0..<periods, id: \.self) { i in
-                                Text(i < team.linescores.count ? team.linescores[i] : "–")
+                                Text(tr(i < team.linescores.count ? team.linescores[i] : "–"))
                             }
                             Text(team.score)
                                 .fontWeight(.bold)
@@ -547,12 +552,12 @@ struct GameScorePanel: View {
                     .lineLimit(scale < 1 ? 1 : 2)
             }
             if let start = game.start {
-                Label(start.formatted(date: .abbreviated, time: .shortened), systemImage: "clock")
+                Label(tr(start.formatted(date: .abbreviated, time: .shortened)), systemImage: "clock")
                     .font(.system(size: z(12, min: 10)))
                     .foregroundStyle(Theme.soft)
             }
             if !broadcasterLine.isEmpty {
-                Label(broadcasterLine.replacingOccurrences(of: "Broadcasters: ", with: ""), systemImage: "tv")
+                Label(tr(broadcasterLine.replacingOccurrences(of: "Broadcasters: ", with: "")), systemImage: "tv")
                     .font(.system(size: z(12, min: 10)))
                     .foregroundStyle(Theme.soft)
                     .lineLimit(scale < 1 ? 1 : 3)

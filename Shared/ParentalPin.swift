@@ -35,8 +35,8 @@ struct ParentalPinSheet: View {
 
     var body: some View {
         VStack(spacing: 18) {
-            Text(title).font(.title2.bold()).foregroundStyle(Theme.text)
-            Text(detail).foregroundStyle(Theme.muted).multilineTextAlignment(.center)
+            Text(tr(title)).font(.title2.bold()).foregroundStyle(Theme.text)
+            Text(tr(detail)).foregroundStyle(Theme.muted).multilineTextAlignment(.center)
             SecureField("PIN", text: $pin)
                 #if os(iOS)
                 .keyboardType(.numberPad)
@@ -53,7 +53,7 @@ struct ParentalPinSheet: View {
                     if digits.count == 4 { check() }
                     #endif
                 }
-            Text(error ?? " ").foregroundStyle(Theme.danger)
+            Text(tr(error ?? " ")).foregroundStyle(Theme.danger)
             HStack(spacing: 20) {
                 Button("Cancel") { step = nil }
                 Button("OK", action: check)

@@ -15,6 +15,7 @@ struct CourtsideiOSApp: App {
         WindowGroup {
             IOSRootView()
                 .pinQuestion()
+                .catchupSheet()
                 .environment(model)
                 .environmentObject(nav)
                 .preferredColorScheme(.dark)
@@ -120,6 +121,12 @@ struct IOSShell: View {
         }
         .animation(.easeOut(duration: 0.25), value: model.pinned == nil)
         .task { await model.refresh() }
+        .task {
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(10))
+                if scenePhase == .active { model.checkAlerts() }
+            }
+        }
         .onChange(of: scenePhase) {
             switch scenePhase {
             case .active:
@@ -288,7 +295,7 @@ struct IOSNotice: View {
 
     var body: some View {
         if let message = model.notice {
-            Label(message, systemImage: "exclamationmark.circle.fill")
+            Label(tr(message), systemImage: "exclamationmark.circle.fill")
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(Theme.onAccent)
                 .multilineTextAlignment(.leading)

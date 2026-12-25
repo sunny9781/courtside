@@ -83,13 +83,13 @@ struct IOSSportSidebar: View {
                 Image(systemName: symbol)
                     .foregroundStyle(Theme.accent)
                     .frame(width: 26)
-                Text(name)
+                Text(tr(name))
                     .foregroundStyle(Theme.text)
                 Spacer()
                 if live > 0 {
                     IOSBadge(text: "\(live)/\(total) LIVE", fill: Theme.accent, color: Theme.onAccent)
                 } else {
-                    Text(detail).font(.caption).foregroundStyle(Theme.muted)
+                    Text(tr(detail)).font(.caption).foregroundStyle(Theme.muted)
                 }
             }
         }
@@ -171,10 +171,10 @@ struct IOSGamesList: View {
         NavigationLink(value: redZone.id) {
             HStack(spacing: 10) {
                 Text("LIVE").font(.caption.bold()).foregroundStyle(Theme.accent)
-                Text(redZone.title).font(.subheadline.bold()).foregroundStyle(Theme.text)
+                Text(tr(redZone.title)).font(.subheadline.bold()).foregroundStyle(Theme.text)
                 Spacer(minLength: 8)
                 let n = model.streamCount(redZone.id)
-                Text(n == 1 ? "1 channel" : "\(n) channels").font(.caption).foregroundStyle(Theme.muted)
+                Text(tr(n == 1 ? "1 channel" : "\(n) channels")).font(.caption).foregroundStyle(Theme.muted)
                 Image(systemName: "chevron.right").font(.caption.bold()).foregroundStyle(Theme.muted)
             }
             .padding(.horizontal, 12)
@@ -200,7 +200,7 @@ struct IOSGamesList: View {
                 if !showsSportChips, let sport = nav.selectedSport, hasChips(sport) { leagueChips(sport) }
 
                 if let error = model.errorMessage {
-                    Label(error, systemImage: "exclamationmark.triangle")
+                    Label(tr(error), systemImage: "exclamationmark.triangle")
                         .font(.footnote)
                         .foregroundStyle(Theme.muted)
                         .padding(.horizontal)
@@ -211,8 +211,8 @@ struct IOSGamesList: View {
                 if let redZone, !sections.contains(where: { $0.id == "nfl" }) { redZoneBar(redZone) }
 
                 if sections.isEmpty {
-                    Text(model.homeDay > 0 ? (model.dayLoading ? "Loading…" : "No games on \(model.dayTabs[model.homeDay]).")
-                         : model.isLoading || model.games.isEmpty ? "Loading today's games…" : "No games today.")
+                    Text(tr(model.homeDay > 0 ? (model.dayLoading ? "Loading…" : "No games on \(model.dayTabs[model.homeDay]).")
+                         : model.isLoading || model.games.isEmpty ? "Loading today's games…" : "No games today."))
                         .foregroundStyle(Theme.muted)
                         .padding(.horizontal)
                 }
@@ -229,7 +229,7 @@ struct IOSGamesList: View {
                                 foldHeading(section)
                                 if !isFolded(section) { ForEach(section.games) { game in
                                     IOSCardLink(game: game) { IOSGameCard(game: game, compact: true, outlined: nav.homeSelection != .liveNow).equatable() }
-                                        .contextMenu { if game.state == .live { IOSWatchAlongsideButton(game: game) } }
+                                        .contextMenu { IOSCardMenu(game: game) }
                                 } }
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -255,7 +255,7 @@ struct IOSGamesList: View {
                                 IOSCardLink(game: game) {
                                     IOSGameCard(game: game, compact: showsSportChips, outlined: nav.homeSelection != .liveNow).equatable()
                                 }
-                                .contextMenu { if game.state == .live { IOSWatchAlongsideButton(game: game) } }
+                                .contextMenu { IOSCardMenu(game: game) }
                             }
                         }
                         .padding(.horizontal)
@@ -269,7 +269,7 @@ struct IOSGamesList: View {
         }
         .background(PageBackground())
         // The sport is already picked in the chips (iPhone) or the sidebar (iPad), so no big title repeats it.
-        .navigationTitle(title)
+        .navigationTitle(tr(title))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(showsSportChips ? .hidden : .automatic, for: .navigationBar)
         .refreshable { await model.refresh(force: true) }
@@ -289,7 +289,7 @@ struct IOSGamesList: View {
             HStack(spacing: 6) {
                 Image(systemName: set.wrappedValue.contains(id) ? "chevron.down" : "chevron.right")
                     .font(.caption.bold())
-                Text(text).font(.subheadline.weight(.semibold))
+                Text(tr(text)).font(.subheadline.weight(.semibold))
             }
             .foregroundStyle(Theme.muted)
         }
@@ -385,7 +385,7 @@ struct IOSGamesList: View {
             IOSChip(selected: nav.homeSelection == .league(league.id), action: { nav.homeSelection = .league(league.id) }) {
                 HStack(spacing: 6) {
                     IOSLeagueLogo(league: league, size: 18)
-                    Text(league.name)
+                    Text(tr(league.name))
                     if count > 0 { Text("\(count)").opacity(0.8) }
                 }
             }
@@ -449,7 +449,7 @@ struct IOSGamesList: View {
                 } else if let symbol = section.symbol {
                     Image(systemName: symbol).foregroundStyle(Theme.accent)
                 }
-                Text(section.title).font(.title3.bold()).foregroundStyle(Theme.text).lineLimit(1)
+                Text(tr(section.title)).font(.title3.bold()).foregroundStyle(Theme.text).lineLimit(1)
                 if canFold(section) {
                     Image(systemName: folded ? "chevron.down" : "chevron.up").font(.footnote.weight(.semibold)).foregroundStyle(Theme.muted)
                 }
@@ -478,7 +478,7 @@ struct IOSGamesList: View {
                     IOSChip(selected: nav.homeSelection == .league(league.id), action: { nav.homeSelection = .league(league.id) }) {
                         HStack(spacing: 6) {
                             IOSLeagueLogo(league: league, size: 18)
-                            Text(league.name)
+                            Text(tr(league.name))
                             if count > 0 { Text("\(count)").opacity(0.8) }
                         }
                     }
@@ -523,7 +523,7 @@ struct IOSDayTabs: View {
                 ForEach(Array(model.dayTabs.enumerated()), id: \.offset) { i, name in
                     let on = model.homeDay == i
                     Button { model.showDay(i) } label: {
-                        Text(name)
+                        Text(tr(name))
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(on ? Theme.text : Theme.soft)
                             .padding(.horizontal, 14)
@@ -560,7 +560,7 @@ struct IOSGameCard: View, Equatable {
         let _ = redGreen
         VStack(alignment: .leading, spacing: compact ? 8 : 12) {
             HStack(spacing: 6) {
-                Text(showLeague ? "\(game.league.name) · \(game.headerText)" : game.headerText)
+                Text(tr(showLeague ? "\(game.league.name) · \(game.headerText)" : game.headerText))
                     .font(.caption.bold())
                     .foregroundStyle(game.state == .live ? Theme.accent : Theme.soft)
                     .lineLimit(1)
@@ -572,7 +572,7 @@ struct IOSGameCard: View, Equatable {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(game.eventTitle).font(compact ? .subheadline.weight(.semibold) : .headline).foregroundStyle(Theme.text).lineLimit(2)
                     if !game.eventDetail.isEmpty {
-                        Text(game.eventDetail).font(.subheadline).foregroundStyle(Theme.soft).lineLimit(2)
+                        Text(tr(game.eventDetail)).font(.subheadline).foregroundStyle(Theme.soft).lineLimit(2)
                     }
                 }
             } else {
@@ -596,8 +596,8 @@ struct IOSGameCard: View, Equatable {
             IOSTeamLogo(team: team, size: compact ? 22 : 28)
                 .grayscale(game.greyed(team) ? 1 : 0).opacity(game.greyed(team) ? 0.6 : 1)   // 3.124 (Sunny)
             VStack(alignment: .leading, spacing: 1) {
-                Text(compact && !team.abbr.isEmpty && (team.shortName.isEmpty ? team.name : team.shortName).count > 11
-                     ? team.abbr : (team.shortName.isEmpty ? team.name : team.shortName))
+                Text(tr(compact && !team.abbr.isEmpty && (team.shortName.isEmpty ? team.name : team.shortName).count > 11
+                     ? team.abbr : (team.shortName.isEmpty ? team.name : team.shortName)))
                     .font(compact ? .subheadline.weight(.semibold) : .body.weight(.semibold))
                     .foregroundStyle(game.nameColor(team))   // finished: grey except the winner (3.124)
                     .lineLimit(2)
@@ -616,5 +616,21 @@ struct IOSGameCard: View, Equatable {
                     .foregroundStyle(game.scoreColor(team))
             }
         }
+    }
+}
+
+/// Press and hold on a score card: a start alert before the game (3.171), Watch alongside while it's live.
+struct IOSCardMenu: View {
+    @Environment(AppModel.self) var model
+    let game: Game
+
+    var body: some View {
+        if model.canAlert(game) {
+            Button { model.toggleAlert(game) } label: {
+                Label(tr(model.hasAlert(game.id) ? "Turn off start alert" : "Alert me when it starts"),
+                      systemImage: model.hasAlert(game.id) ? "bell.slash" : "bell")
+            }
+        }
+        if game.state == .live { IOSWatchAlongsideButton(game: game) }
     }
 }

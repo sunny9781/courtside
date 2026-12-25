@@ -22,7 +22,7 @@ struct SpecialGamesView: View {
                 if let redZone, !leagueSections.contains(where: { $0.league.id == "nfl" }) { MacRedZoneBar(game: redZone, outlined: false, onOpen: onOpen) }
                 let sections = leagueSections
                 if sections.isEmpty {
-                    Text(only4K ? "No live 4K games right now." : "No live games right now.")
+                    Text(tr(only4K ? "No live 4K games right now." : "No live games right now."))
                         .font(.system(size: 15)).foregroundStyle(Theme.muted)
                 } else {
                     ForEach(sections, id: \.league.id) { item in
@@ -118,7 +118,7 @@ struct SportView: View {
     @ViewBuilder
     private var emptyState: some View {
         if model.homeDay > 0 {
-            Text(model.dayLoading ? "Loading…" : "No \(league?.name ?? sport.rawValue) games on \(model.dayTabs[model.homeDay]).")
+            Text(tr(model.dayLoading ? "Loading…" : "No \(league?.name ?? sport.rawValue) games on \(model.dayTabs[model.homeDay])."))
                 .font(.system(size: 15))
                 .foregroundStyle(Theme.muted)
         } else if model.isLoading {
@@ -221,11 +221,11 @@ struct LeagueSummary: View {
         let finished = games.filter { $0.state == .finished }.count
         HStack(spacing: 10) {
             LeagueLogo(league: league, size: 24)
-            Text(league.name)
+            Text(tr(league.name))
                 .font(.system(size: 17, weight: .bold))
                 .foregroundStyle(Theme.text)
-            Text([live == 0 ? nil : "\(live) live", upcoming == 0 ? nil : "\(upcoming) coming up",
-                  finished == 0 ? nil : "\(finished) finished"].compactMap { $0 }.joined(separator: " · "))
+            Text(tr([live == 0 ? nil : "\(live) live", upcoming == 0 ? nil : "\(upcoming) coming up",
+                  finished == 0 ? nil : "\(finished) finished"].compactMap { $0 }.joined(separator: " · ")))
                 .font(.system(size: 13))
                 .foregroundStyle(Theme.muted)
         }
@@ -243,7 +243,7 @@ struct FoldButton: View {
             HStack(spacing: 8) {
                 Image(systemName: open ? "chevron.down" : "chevron.right")
                     .font(.system(size: 11, weight: .bold))
-                Text(text)
+                Text(tr(text))
                     .font(.system(size: 13, weight: .semibold))
             }
             .foregroundStyle(colour)
@@ -266,7 +266,7 @@ struct MacSportChannels: View {
             LazyVStack(alignment: .leading, spacing: 6) {
                 if let error = model.errorMessage { Banner(text: error) }
                 ForEach(groups, id: \.category) { group in
-                    Text(group.category.uppercased())
+                    Text(tr(group.category).uppercased())
                         .font(.system(size: 12, weight: .bold))
                         .foregroundStyle(Theme.muted)
                         .padding(.top, 14)
@@ -306,7 +306,7 @@ struct MacChannelLine: View {
                     .foregroundStyle(playing ? Theme.accent : Theme.text)
                     .lineLimit(1)
                     .frame(width: 260, alignment: .leading)
-                Text(now?.title ?? "")
+                Text(tr(now?.title ?? ""))
                     .font(.system(size: 13))
                     .foregroundStyle(Theme.soft)
                     .lineLimit(1)
@@ -391,7 +391,7 @@ struct LiveGameCard: View, Equatable {
         CardButton(radius: 16, action: action) {
             VStack(alignment: .leading, spacing: 16) {
                 HStack {
-                    Text(header)
+                    Text(tr(header))
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(game.state == .live ? Theme.accent : Theme.soft)
                         .lineLimit(1)
@@ -409,12 +409,12 @@ struct LiveGameCard: View, Equatable {
                     if !game.isChannel && model.homeDay == 0 {
                         let count = model.mainStreams(game.id).count
                         HStack(spacing: 4) {
-                            Text(count == 0 ? "No feeds" : "\(count)")
+                            Text(tr(count == 0 ? "No feeds" : "\(count)"))
                                 .font(.system(size: 12, weight: .semibold))
                             if count > 0 { Image(systemName: "play.tv").font(.system(size: 11)) }
                         }
                         .foregroundStyle(count == 0 ? Theme.losing : Theme.muted)
-                        .help(count == 0 ? "No streams found yet" : "\(count) streams")
+                        .help(tr(count == 0 ? "No streams found yet" : "\(count) streams"))
                     }
                 }
                 if game.isEvent {
@@ -434,9 +434,12 @@ struct LiveGameCard: View, Equatable {
             if outlined && game.state == .live && !game.isChannel { RoundedRectangle(cornerRadius: 16).strokeBorder(Theme.accent, lineWidth: 2) }
         }
         .opacity(game.state == .upcoming ? 0.55 : 1)
-        .help(model.homeDay > 0 ? "" : game.state == .upcoming ? "Starts \(game.statusText). Click to see its streams." : "")
+        .help(tr(model.homeDay > 0 ? "" : game.state == .upcoming ? "Starts \(game.statusText). Click to see its streams." : ""))
         // Right-click › Watch alongside (2.44, like the TVs): the best stream of this game beside the one playing.
         .contextMenu {
+            if model.canAlert(game) {
+                Button(tr(model.hasAlert(game.id) ? "Turn off start alert" : "Alert me when it starts")) { model.toggleAlert(game) }
+            }
             if !game.isChannel, game.state != .finished { MacWatchAlongsideButton(game: game) }
         }
     }
@@ -504,7 +507,7 @@ struct GameRowCard: View {
     var body: some View {
         CardButton(radius: 12, action: action) {
             HStack(spacing: 20) {
-                Text(game.statusText)
+                Text(tr(game.statusText))
                     .font(.system(size: 14, weight: .bold))
                     .foregroundStyle(Theme.text)
                     .lineLimit(1)
@@ -515,13 +518,13 @@ struct GameRowCard: View {
                         .frame(width: 130, alignment: .trailing)
                 }
 
-                Text(game.broadcasters.joined(separator: " · "))
+                Text(tr(game.broadcasters.joined(separator: " · ")))
                     .font(.system(size: 12, weight: .medium))
                     .foregroundStyle(Theme.muted)
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(width: 150, alignment: .leading)
-                    .help(game.broadcasters.joined(separator: ", "))
+                    .help(tr(game.broadcasters.joined(separator: ", ")))
 
                 if game.isEvent {
                     HStack(spacing: 10) {
@@ -532,7 +535,7 @@ struct GameRowCard: View {
                             Text(game.eventTitle)
                                 .lineLimit(1)
                             if !game.eventDetail.isEmpty {
-                                Text(game.eventDetail)
+                                Text(tr(game.eventDetail))
                                     .font(.system(size: 12))
                                     .foregroundStyle(Theme.muted)
                                     .lineLimit(1)
@@ -565,7 +568,7 @@ struct GameRowCard: View {
 
                 Spacer(minLength: 0)
 
-                Text(streamCountText(streams))
+                Text(tr(streamCountText(streams)))
                     .font(.system(size: 12))
                     .foregroundStyle(streams == 0 ? Theme.danger : Theme.muted)
                     .frame(width: 80, alignment: .trailing)
@@ -595,7 +598,7 @@ struct EventLines: View {
                     .foregroundStyle(Theme.text)
                     .lineLimit(2)
                 if !game.eventDetail.isEmpty {
-                    Text(game.eventDetail)
+                    Text(tr(game.eventDetail))
                         .font(.system(size: big ? 15 : 13))
                         .foregroundStyle(Theme.soft)
                         .lineLimit(2)
@@ -620,7 +623,7 @@ struct MacRedZoneBar: View {
                 Text(game.title).font(.system(size: 14, weight: .bold)).foregroundStyle(Theme.text)
                 Spacer(minLength: 8)
                 let n = model.streamCount(game.id)
-                Text(n == 1 ? "1 channel" : "\(n) channels").font(.system(size: 12)).foregroundStyle(Theme.muted)
+                Text(tr(n == 1 ? "1 channel" : "\(n) channels")).font(.system(size: 12)).foregroundStyle(Theme.muted)
                 Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold)).foregroundStyle(Theme.muted)
             }
             .padding(.horizontal, 14)

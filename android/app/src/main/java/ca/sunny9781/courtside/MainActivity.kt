@@ -39,6 +39,8 @@ class MainActivity : ComponentActivity() {
         intent.getStringExtra("missing")?.let { Billing.missing = it }
         // (`--ez locked true` is the same, for the live TV check, where `free` is the storage.)
         Premium.debugFree = intent.getBooleanExtra("free", false) || intent.getBooleanExtra("locked", false)
+        // `--es lang fr`: the app in French (es: Spanish, en: back to English).
+        intent.getStringExtra("lang")?.let { Tr.choose(it) }
         // `--ez owned true`: as if Premium was bought (the Premium panel then says how to manage it).
         if (intent.hasExtra("owned")) Premium.owned = intent.getBooleanExtra("owned", false)
         intent.getStringExtra("section")?.let { model.settingsSection = it }
@@ -77,6 +79,7 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)
         shot(intent)
+        if (intent.data != null) { leftWhilePlaying = false; model.remotePressed() }
         openLink(intent)
     }
 
@@ -92,6 +95,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         // 3.152: before the model is made (below), so someone who owns Premium never starts locked.
         Premium.loadSaved(this)
+        Tr.init(this)
         if (BuildConfig.DEBUG) Demo.many = getSharedPreferences("courtside", MODE_PRIVATE).getBoolean("demoMany", false)
         if (BuildConfig.DEBUG) Demo.busy = getSharedPreferences("courtside", MODE_PRIVATE).getBoolean("demoBusy", false)
         shot(intent)
@@ -238,6 +242,10 @@ class MainActivity : ComponentActivity() {
         }
         setContent {
             CourtsideApp(model)
+            val ask2 = model.askNotifications
+            LaunchedEffect(ask2) {
+                if (ask2 > 0 && Build.VERSION.SDK_INT >= 33) requestPermissions(arrayOf("android.permission.POST_NOTIFICATIONS"), 1)
+            }
             // 3.139: a brand new home screen row: the TV asks, once, whether to show it.
             val ask = HomeChannel.pendingAsk
             LaunchedEffect(ask) {
@@ -249,6 +257,7 @@ class MainActivity : ComponentActivity() {
             // 3.110: the Premium panel (never opens while Premium.LOCKS_ON is false).
             PremiumPanel()
             PinQuestion(model)
+            CatchupDialog(model)
             // In full screen, switch the TV to a refresh rate that matches the stream (Settings › Player).
             val full = model.nowPlaying != null
             // While a stream is opening or playing (full screen or the player in the corner), keep the TV awake: without

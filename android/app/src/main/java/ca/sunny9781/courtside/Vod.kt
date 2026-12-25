@@ -109,6 +109,8 @@ class VodPlay(
     val episode: VodEpisode? = null,
     /** The episodes after this one, each with its address, in order. */
     val next: List<Pair<VodEpisode, String>> = emptyList(),
+    /** 3.172: false for a saved live programme, which keeps no place and stays out of Continue watching. */
+    val saves: Boolean = true,
 )
 
 /**
@@ -174,7 +176,7 @@ class VodProgress(context: Context) {
 
     /** Saves where a film or episode is (called every 10 s while it plays, and when it stops). */
     fun save(play: VodPlay, episode: VodEpisode?, position: Long, duration: Long) {
-        if (owner.isEmpty() || duration <= 0) return
+        if (!play.saves || owner.isEmpty() || duration <= 0) return
         val key = episode?.key ?: play.item.key
         val now = System.currentTimeMillis()
         val spot = Spot(position, duration, now)
@@ -661,6 +663,15 @@ class VodStore(private val context: Context, private val scope: CoroutineScope, 
         lastItemKey = item.key
         ConnLog.add("Opening movie ${item.id}")
         playing = VodPlay(item, item.name, url, item.key, start)
+    }
+
+    /** 3.172: start over / catch-up, in the film player (so it pauses and seeks). */
+    fun playCatchup(channel: Channel, show: Programme, url: String) {
+        val item = VodItem(VodKind.MOVIE, -channel.id, channel.name, channel.icon, null, null, "")
+        beforePlay()
+        lastItemKey = null
+        ConnLog.add("Opening a saved programme on channel ${channel.id}")
+        playing = VodPlay(item, "${show.title} · ${channel.name}", url, "catchup:${channel.id}", 0L, saves = false)
     }
 
     fun playEpisode(item: VodItem, episode: VodEpisode, fromStart: Boolean = false) {

@@ -12,6 +12,7 @@ struct CourtsideApp: App {
         WindowGroup {
             RootView()
                 .pinQuestion()
+                .catchupSheet()
                 .environment(model)
                 .frame(minWidth: 1000, minHeight: 680)
                 .preferredColorScheme(.dark)

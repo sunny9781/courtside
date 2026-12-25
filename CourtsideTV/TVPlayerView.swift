@@ -60,7 +60,7 @@ struct TVPlayerView: View {
             // 2.66: clicking left/right on the remote (not swiping) flips back to the last stream.
             TVArrowClick { dir in
                 if !showDetails {
-                    if model.clutch != nil { clutchDismissSelected = dir > 0 } else { flipToLast() }
+                    if model.bannerID != nil { clutchDismissSelected = dir > 0 } else { flipToLast() }
                 }
             }
                 .frame(width: 0, height: 0)
@@ -92,10 +92,10 @@ struct TVPlayerView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
                 .padding(.top, 50)
                 .padding(.trailing, 60)
-                .onChange(of: model.clutch?.id) { clutchDismissSelected = false }
+                .onChange(of: model.bannerID) { clutchDismissSelected = false }
 
             if let flipLabel {
-                Text(flipLabel)
+                Text(tr(flipLabel))
                     .font(.system(size: 29, weight: .semibold))
                     .foregroundStyle(Theme.text)
                     .padding(.horizontal, 32)
@@ -117,9 +117,9 @@ struct TVPlayerView: View {
                 moveInStrip(-1)
             case .right where showDetails:
                 moveInStrip(1)
-            case .left where !showDetails && model.clutch != nil:
+            case .left where !showDetails && model.bannerID != nil:
                 clutchDismissSelected = false
-            case .right where !showDetails && model.clutch != nil:
+            case .right where !showDetails && model.bannerID != nil:
                 clutchDismissSelected = true
             default: poke()
             }
@@ -128,13 +128,13 @@ struct TVPlayerView: View {
             get: { choosing != nil }, set: { if !$0 { choosing = nil } })) {
             if choosing == .audio {
                 ForEach(controller.audioTracks) { t in
-                    Button(t.id == controller.audioTrack ? "✓ \(t.name)" : t.name) { controller.setAudioTrack(t.id) }
+                    Button(tr(t.id == controller.audioTrack ? "✓ \(t.name)" : t.name)) { controller.setAudioTrack(t.id) }
                 }
                 if !controller.subtitleTracks.isEmpty { Button("Subtitles…") { Task { choosing = .subtitles } } }
             } else {
-                Button(controller.subtitleTrack < 0 ? "✓ Off" : "Off") { controller.setSubtitleTrack(-1) }
+                Button(tr(controller.subtitleTrack < 0 ? "✓ Off" : "Off")) { controller.setSubtitleTrack(-1) }
                 ForEach(controller.subtitleTracks) { t in
-                    Button(t.id == controller.subtitleTrack ? "✓ \(t.name)" : t.name) { controller.setSubtitleTrack(t.id) }
+                    Button(tr(t.id == controller.subtitleTrack ? "✓ \(t.name)" : t.name)) { controller.setSubtitleTrack(t.id) }
                 }
             }
             Button("Cancel", role: .cancel) {}
@@ -150,7 +150,7 @@ struct TVPlayerView: View {
             if showDetails {
                 detailsTask?.cancel()
                 withAnimation(.easeOut(duration: 0.2)) { showDetails = false }
-            } else if let g = model.takeClutchForBack() {
+            } else if let g = model.takeBannerForBack() {
                 // 3.98 (Sunny): Back with the Clutch Alert showing opens that game's feed screen (the stream you
                 // were on carries on in the mini player); OK is what switches to it.
                 model.closePlayer()
@@ -299,8 +299,8 @@ struct TVPlayerView: View {
         // The release that ends a hold (watch alongside) isn't a click.
         guard !TVRemoteHold.justHeld else { return }
         // 3.64/3.92: while the Clutch Alert banner shows, Select watches (or dismisses if X is selected via Right).
-        if !showDetails, model.clutch != nil {
-            if clutchDismissSelected { model.dismissClutch() } else { model.watchClutch() }
+        if !showDetails, model.bannerID != nil {
+            if clutchDismissSelected { model.dismissBanner() } else { model.watchBanner() }
             clutchDismissSelected = false
             return
         }
@@ -347,8 +347,8 @@ struct TVPlayerView: View {
     private var recentStrip: some View {
         let list = recents
         return VStack(alignment: .leading, spacing: 12) {
-            Text(picked == -3 ? "AUDIO AND SUBTITLES · CLICK" : picked == -2 ? "RECONNECT TO THIS STREAM · CLICK" : picked == -1 ? "CLEAR RECENT STREAMS · CLICK"
-                 : "RECENTLY WATCHED · CLICK TO SWITCH · HOLD TO WATCH ALONGSIDE")
+            Text(tr(picked == -3 ? "AUDIO AND SUBTITLES · CLICK" : picked == -2 ? "RECONNECT TO THIS STREAM · CLICK" : picked == -1 ? "CLEAR RECENT STREAMS · CLICK"
+                 : "RECENTLY WATCHED · CLICK TO SWITCH · HOLD TO WATCH ALONGSIDE"))
                 .font(.system(size: 23, weight: .bold))
                 .foregroundStyle(Theme.muted)
             ScrollViewReader { proxy in
@@ -367,7 +367,7 @@ struct TVPlayerView: View {
                     HStack(spacing: 14) {
                         TVChannelIcon(url: recent.channel.icon, size: 56)
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(model.playerTitle(recent))
+                            Text(tr(model.playerTitle(recent)))
                                 .font(.system(size: 25, weight: .semibold))
                                 .foregroundStyle(Theme.text)
                             Text(recent.channel.name)
@@ -462,12 +462,12 @@ struct TVPlayerView: View {
                 Image(systemName: "exclamationmark.triangle.fill")
                     .font(.system(size: 56))
                     .foregroundStyle(Theme.accent)
-                Text(why)
+                Text(tr(why))
                     .font(.system(size: 29))
                     .foregroundStyle(Theme.soft)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: 900)
-                Text(item.lineup.count > 1 ? "Swipe up or down for another stream." : "Press Back to choose another channel.")
+                Text(tr(item.lineup.count > 1 ? "Swipe up or down for another stream." : "Press Back to choose another channel."))
                     .font(.system(size: 29))
                     .foregroundStyle(Theme.muted)
             }
@@ -488,12 +488,12 @@ struct TVPlayerView: View {
         HStack(alignment: .center, spacing: 24) {
             TVChannelIcon(url: item.channel.icon, size: 72)
             VStack(alignment: .leading, spacing: 6) {
-                Text(model.playerTitle(item))
+                Text(tr(model.playerTitle(item)))
                     .font(.system(size: 34, weight: .bold))
                     .foregroundStyle(Theme.text)
-                Text(item.lineup.count > 1
+                Text(tr(item.lineup.count > 1
                      ? "\(item.channel.name) · \(position) of \(item.lineup.count) · Swipe up or down to switch"
-                     : item.channel.name)
+                     : item.channel.name))
                     .font(.system(size: 29))
                     .foregroundStyle(Theme.soft)
             }

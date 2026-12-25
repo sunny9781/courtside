@@ -72,6 +72,8 @@ struct VodPlay: Identifiable {
     var episode: VodEpisode? = nil
     /// The episodes after this one, each with its address, in order.
     var next: [(VodEpisode, URL)] = []
+    /// 3.172: false for a saved live programme, which keeps no place and stays out of Continue watching.
+    var saves = true
 }
 
 /// Newest release first; the same date (or none) → most recently added first. Undated items after the dated ones.
@@ -532,6 +534,16 @@ final class VodStore: ObservableObject {
         playing = VodPlay(item: item, title: item.name, url: url, key: item.key, startAt: start)
     }
 
+    /// 3.172: start over / catch-up, in the film player.
+    func playCatchup(_ channel: Channel, show: Programme, url: URL) {
+        let item = VodItem(kind: .movie, id: -channel.id, name: channel.name, poster: channel.icon?.absoluteString,
+                           rating: nil, year: nil, categoryID: "")
+        beforePlay()
+        ConnLog.add("Opening a saved programme on channel \(channel.id)")
+        playing = VodPlay(item: item, title: "\(show.title) · \(channel.name)", url: url, key: "catchup:\(channel.id)",
+                          startAt: 0, saves: false)
+    }
+
     func playEpisode(_ item: VodItem, _ episode: VodEpisode, fromStart: Bool = false) {
         if asksPin(locked(item), { [weak self] in self?.playEpisode(item, episode, fromStart: fromStart) }) { return }
         guard let url = episodeAddress(episode) else { return }
@@ -583,6 +595,7 @@ final class VodStore: ObservableObject {
 
     /// Saves where a film or episode is (every 10 s while it plays, and when it stops).
     func saveProgress(_ play: VodPlay, episode: VodEpisode?, position: Int, duration: Int) {
+        guard play.saves else { return }
         guard !owner.isEmpty, duration > 0 else { return }
         let key = episode?.key ?? play.item.key
         let now = Date().timeIntervalSince1970

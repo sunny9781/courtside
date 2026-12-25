@@ -18,7 +18,7 @@ struct WhatsNewList: View {
                             .font(.system(size: 10, weight: .bold))
                             .foregroundStyle(Theme.muted)
                             .rotationEffect(.degrees(open.contains(release.id) ? 90 : 0))
-                        Text(release.heading)
+                        Text(tr(release.heading))
                             .font(.system(size: 14, weight: .semibold))
                             .foregroundStyle(Theme.text)
                         if index == 0 {
@@ -29,7 +29,7 @@ struct WhatsNewList: View {
                                 .background(Capsule().fill(Theme.accent))
                         }
                         Spacer()
-                        Text(release.dateLabel)
+                        Text(tr(release.dateLabel))
                             .font(.system(size: 12))
                             .foregroundStyle(Theme.muted)
                     }
@@ -43,7 +43,7 @@ struct WhatsNewList: View {
                         ForEach(release.changes, id: \.self) { change in
                             HStack(alignment: .firstTextBaseline, spacing: 8) {
                                 Circle().fill(Theme.accent).frame(width: 5, height: 5)
-                                Text(change.text)
+                                Text(tr(change.text))
                                     .font(.system(size: 13))
                                     .foregroundStyle(Theme.soft)
                                     .fixedSize(horizontal: false, vertical: true)

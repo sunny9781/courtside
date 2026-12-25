@@ -358,7 +358,7 @@ struct PhoneSetupPanel: View {
                 Text("or go to")
                     .font(.system(size: 12 * scale))
                     .foregroundStyle(Color.white.opacity(0.6))
-                Text(base.replacingOccurrences(of: "http://", with: ""))
+                Text(tr(base.replacingOccurrences(of: "http://", with: "")))
                     .font(.system(size: 15 * scale, weight: .semibold))
                     .foregroundStyle(Color.white)
                 Text("PIN  \(server.pin)")
@@ -370,7 +370,7 @@ struct PhoneSetupPanel: View {
                     .foregroundStyle(Color.white.opacity(0.6))
                     .multilineTextAlignment(.center)
             } else {
-                Text(address == nil ? "Connect to your home network to use your phone." : "Starting…")
+                Text(tr(address == nil ? "Connect to your home network to use your phone." : "Starting…"))
                     .font(.system(size: 13 * scale))
                     .foregroundStyle(Color.white.opacity(0.6))
                     .multilineTextAlignment(.center)

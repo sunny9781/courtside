@@ -100,6 +100,8 @@ struct Channel: Identifiable, Hashable, Codable {
     /// 2.96: an M3U channel's own stream address (nil for Xtream, where it's built from the login).
     /// Contains the provider's login, so never log or share it.
     var url: URL? = nil
+    /// 3.172: how many days back the provider keeps this channel (start over and catch-up); nil or 0 = not at all.
+    var archiveDays: Int? = nil
 }
 
 struct Programme: Hashable, Codable {

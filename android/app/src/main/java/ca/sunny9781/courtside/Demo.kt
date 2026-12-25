@@ -107,7 +107,13 @@ object Demo {
 
     val channels: List<Channel> get() {
         val names = categories.associate { it.id to it.name }
-        return list.mapIndexed { i, c -> Channel(c.id, i + 1, c.name, c.category, names[c.category] ?: "", "demo.${c.id}", null) }
+        return list.mapIndexed { i, c -> Channel(c.id, i + 1, c.name, c.category, names[c.category] ?: "", "demo.${c.id}", null, archiveDays = 3) }
+    }
+
+    /** 3.172: a pretend archive: the show on now and a few hours before it. */
+    fun archive(now: Long): List<Programme> = (0..8).map { i ->
+        val start = now - now % 3_600_000L - i * 3_600_000L
+        Programme(if (i == 0) "Pregame Live" else "Replay: Classic Game $i", start, start + 3_600_000L)
     }
 
     fun streamUrl(channel: Channel): String = testUrls[channel.id] ?: streams[channel.id] ?: BUNNY

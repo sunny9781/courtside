@@ -14,17 +14,25 @@ struct ClutchBanner: View {
     @State private var hiddenInSettings = false
 
     var body: some View {
-        if let g = model.clutch, !(inSettings && hiddenInSettings) {
+        if let alert = model.startAlert {
+            banner(heading: "STARTING NOW · \(alert.league)", main: alert.title, detail: "The game you asked about", id: alert.id)
+        } else if let g = model.clutch, !(inSettings && hiddenInSettings) {
             let away = g.away.abbr.isEmpty ? g.away.shortName : g.away.abbr
             let home = g.home.abbr.isEmpty ? g.home.shortName : g.home.abbr
+            banner(heading: "CLUTCH ALERT · \(g.league.name)",
+                   // 3.118 Hide scores: the teams and "Close game" instead of the score (which the app no longer has).
+                   main: g.hasScore ? "\(away) \(g.away.score) – \(g.home.score) \(home)" : "\(away) at \(home) · Close game",
+                   detail: g.statusText, id: g.id)
+        }
+    }
+
+    private func banner(heading: String, main: String, detail: String, id: String) -> some View {
             HStack(spacing: s(12)) {
                 Image(systemName: "flame.fill").font(.system(size: f(20))).foregroundStyle(Theme.accent)
                 VStack(alignment: .leading, spacing: s(2)) {
-                    Text("CLUTCH ALERT · \(g.league.name)").font(.system(size: f(11), weight: .bold)).foregroundStyle(Theme.accent)
-                    // 3.118 Hide scores: the teams and "Close game" instead of the score (which the app no longer has).
-                    Text(g.hasScore ? "\(away) \(g.away.score) – \(g.home.score) \(home)" : "\(away) at \(home) · Close game").font(.system(size: f(16), weight: .bold))
-                        .foregroundStyle(Theme.text).lineLimit(1)
-                    Text(g.statusText).font(.system(size: f(12))).foregroundStyle(Theme.soft).lineLimit(1)
+                    Text(tr(heading)).font(.system(size: f(11), weight: .bold)).foregroundStyle(Theme.accent)
+                    Text(tr(main)).font(.system(size: f(16), weight: .bold)).foregroundStyle(Theme.text).lineLimit(1)
+                    Text(tr(detail)).font(.system(size: f(12))).foregroundStyle(Theme.soft).lineLimit(1)
                 }
                 #if os(tvOS)
                 if fullScreen {
@@ -39,25 +47,25 @@ struct ClutchBanner: View {
                         .frame(width: s(26), height: s(26))
                         .background(Circle().fill(dismissSelected ? Theme.accent : Theme.raised))
                 } else {
-                    Button { model.watchClutch() } label: {
+                    Button { model.watchBanner() } label: {
                         Text("Watch").font(.system(size: f(12), weight: .bold))
                             .padding(.horizontal, s(10)).padding(.vertical, s(4))
                     }
                     .buttonStyle(TVPillButtonStyle())
-                    Button { model.dismissClutch() } label: {
+                    Button { model.dismissBanner() } label: {
                         Image(systemName: "xmark").font(.system(size: f(12), weight: .bold))
                             .frame(width: s(24), height: s(24))
                     }
                     .buttonStyle(TVPillButtonStyle())
                 }
                 #else
-                Button("Watch") { model.watchClutch() }
+                Button("Watch") { model.watchBanner() }
                     .font(.system(size: 13, weight: .bold))
                     .foregroundStyle(Theme.onAccent)
                     .padding(.horizontal, 12).padding(.vertical, 6)
                     .background(Capsule().fill(Theme.accent))
                     .buttonStyle(.plain)
-                Button { model.dismissClutch() } label: {
+                Button { model.dismissBanner() } label: {
                     Image(systemName: "xmark").font(.system(size: 12, weight: .bold)).foregroundStyle(Theme.muted)
                         .frame(width: 44, height: 44)   // 3.124: Apple's 44-point tap target (was 26)
                         .contentShape(Rectangle())
@@ -73,14 +81,13 @@ struct ClutchBanner: View {
             .overlay(RoundedRectangle(cornerRadius: s(14)).strokeBorder(
                 LinearGradient(colors: [Theme.accent, Theme.accentPink], startPoint: .leading, endPoint: .trailing), lineWidth: s(1.5)))
             .transition(.opacity)
-            .task(id: "\(inSettings)|\(g.id)") {
+            .task(id: "\(inSettings)|\(id)") {
                 hiddenInSettings = false
                 guard inSettings else { return }
                 try? await Task.sleep(for: .seconds(10))
                 guard !Task.isCancelled else { return }
                 hiddenInSettings = true
             }
-        }
     }
 
     /// Text: Apple TV about double, never under 24 pt there (3.124, readable from the couch).
