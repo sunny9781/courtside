@@ -182,7 +182,8 @@ key BACK 1.5
 prefs() { adb shell run-as $APP cat shared_prefs/courtside.xml | tr '\r\n' '  '; }
 saved() { prefs | grep -o "name=\"$1\">[^<]*"; }
 if ! prefs | grep -q '<map>'; then echo "FAIL prefs: can't read what the app saved" | tee -a "$OUT/result.txt"; FAILS=$((FAILS+1)); fi
-if saved hiddenChannels | grep -q '>.*[0-9]'; then echo "FAIL free-hide: a channel was hidden" | tee -a "$OUT/result.txt"; FAILS=$((FAILS+1)); else echo "PASS free-hide: nothing hidden" | tee -a "$OUT/result.txt"; fi
+# 3.170: hiding is free.
+if saved hiddenChannels | grep -q '>.*[0-9]'; then echo "PASS free-hide: a channel was hidden" | tee -a "$OUT/result.txt"; else echo "FAIL free-hide: nothing hidden" | tee -a "$OUT/result.txt"; FAILS=$((FAILS+1)); fi
 free -S -W --es shot home --ez free true; sleep 14
 key DPAD_LEFT 1; for i in 1 2; do key DPAD_LEFT 1; done; key DPAD_RIGHT 1; key DPAD_DOWN 2; shot 13-free-basketball
 key DPAD_RIGHT 1; key DPAD_UP 1; key DPAD_UP 1; shot 13-free-up-to-tabs
@@ -208,18 +209,18 @@ free --es shot settings --es section HIDDEN; sleep 5; shot 18-pin-settings
 key DPAD_RIGHT 1.5; key DPAD_RIGHT 1.5; key DPAD_CENTER 1.5; shot 18-pin-turn-off
 key BACK 1
 
-# 8. (3.161) Sports: without Premium, hiding or favouriting one opens the Premium panel and saves nothing; with it, Settings › Sports
+# 8. (3.170) Sports: hiding and favouriting are free; Settings › Sports
 #    switches one off and on again. The Premium panel says how to manage it from a phone or computer (no button on TVs).
 none() { if saved "$2" | grep -q '>[A-Za-z]'; then echo "FAIL $1: $(saved "$2")" | tee -a "$OUT/result.txt"; FAILS=$((FAILS+1)); else echo "PASS $1: nothing saved" | tee -a "$OUT/result.txt"; fi; }
 some() { if saved "$2" | grep -q '>[A-Za-z]'; then echo "PASS $1: $(saved "$2")" | tee -a "$OUT/result.txt"; else echo "FAIL $1: nothing saved" | tee -a "$OUT/result.txt"; FAILS=$((FAILS+1)); fi; }
 hold_sport() { free -S -W --es shot home "$@"; sleep 14; for i in 1 2 3; do key DPAD_LEFT 1; done; key DPAD_RIGHT 1; key DPAD_LEFT 1; key DPAD_DOWN 2; adb shell input keyevent --longpress DPAD_CENTER; sleep 1.5; }   # Right lands on the games, Left on the sports
 hold_sport --ez free true; shot 19-free-sport-hold
-key DPAD_CENTER 2; shot 19-free-sport-favourite-panel; none free-sport-favourite favoriteSports
-hold_sport --ez free true; key DPAD_DOWN 0.8; key DPAD_CENTER 2; shot 19-free-sport-hide-panel; none free-sport-hide hiddenSports
-hold_sport --ez free false; key DPAD_CENTER 2; some premium-sport-favourite favoriteSports
-hold_sport --ez free false; shot 19-premium-sport-hold; key DPAD_DOWN 0.8; key DPAD_CENTER 2; shot 19-premium-sport-hidden; some premium-sport-hide hiddenSports
-free -S -W --es shot settings --es section SPORTS --ez free true; sleep 9; key DPAD_RIGHT 1.5; key DPAD_RIGHT 1.5; for i in 1 2 3 4; do key DPAD_DOWN 0.8; done; shot 19-free-sports-settings-hidden
-key DPAD_CENTER 2; none free-sport-show-again hiddenSports; key BACK 1
+key DPAD_CENTER 2; some free-sport-favourite favoriteSports
+hold_sport --ez free true; key DPAD_DOWN 0.8; key DPAD_CENTER 2; shot 19-free-sport-hidden; some free-sport-hide hiddenSports
+# Put it back for the checks below.
+adb shell am force-stop "$APP"
+adb shell "run-as $APP sed -i '/name=\"hiddenSports\"/d' shared_prefs/courtside.xml"
+none free-sport-reset hiddenSports
 free -S -W --es shot settings --es section SPORTS; sleep 9; key DPAD_RIGHT 1.5; key DPAD_RIGHT 1.5; shot 20-sports-settings-top
 # 3.164: the long lists start folded; the heading opens and closes them.
 for i in 1 2 3; do key DPAD_DOWN 0.8; done; shot 20-sports-settings-folded; key DPAD_CENTER 1.5; shot 20-sports-settings-unfolded; none sport-heading-only-folds hiddenSports
@@ -285,7 +286,7 @@ done
 adb logcat -d -v time > "$OUT/logcat.txt"
 log > "$OUT/tvtest-log.txt"
 # 3.170: opens on the channel watched last. Live TV, a channel full screen, closed, opened again.
-adb shell am start -S -W -n "$APP/$ACTIVITY" --es shot epg-sports >/dev/null
+adb shell am start -S -W -n "$APP/$ACTIVITY" --es shot epg-sports --ez pin false >/dev/null
 sleep 30
 key DPAD_RIGHT 2
 for i in 1 2 3; do case "$(focus)" in c:*) break ;; *) key DPAD_RIGHT 1.5 ;; esac; done
