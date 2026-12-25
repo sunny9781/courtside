@@ -869,6 +869,8 @@ enum TVGuide {
     static let span: TimeInterval = 150 * 60
     static let rowHeight: CGFloat = 92
     static let gap: CGFloat = 8
+    /// 3.174: the game screen's grid: its header, categories and feed rows are all this tall (a TVRowButtonStyle row).
+    static let gridHeight: CGFloat = 72
 
     /// The guide starts at the last half hour, so up to 30 minutes of what's on is behind the line.
     static func windowStart(_ now: Date) -> Date {
@@ -913,6 +915,10 @@ struct TVGuideHeader: View {
     var leading: CGFloat = 0
     /// 3.119: Stats for nerds on the game screen: the column names over the rows' columns (in the trailing space).
     var columns: FeedColumns.Spec? = nil
+    /// 3.174: the game screen's header: category-sized type in a row as tall as a category.
+    var large = false
+
+    private var textSize: CGFloat { large ? 29 : 23 }
 
     var body: some View {
         HStack(spacing: TVGuide.gap) {
@@ -925,7 +931,7 @@ struct TVGuideHeader: View {
                     Text("◀ Now").fixedSize()
                 }
             }
-            .font(.system(size: 23, weight: .bold))
+            .font(.system(size: textSize, weight: .bold))
             .foregroundStyle(Theme.muted)
             .frame(width: TVGuide.channelWidth, alignment: .leading)
             GeometryReader { geo in
@@ -936,7 +942,7 @@ struct TVGuideHeader: View {
                         let from = max(tipOff, start)
                         RoundedRectangle(cornerRadius: 6)
                             .fill(Theme.matchBG)
-                            .frame(width: start.addingTimeInterval(TVGuide.span).timeIntervalSince(from) * perSecond, height: 30)
+                            .frame(width: start.addingTimeInterval(TVGuide.span).timeIntervalSince(from) * perSecond, height: large ? 40 : 30)
                             .offset(x: from.timeIntervalSince(start) * perSecond, y: -2)
                     }
                     // 3.124 (Sunny): a half-hour label the "now" pill would touch is left out, so they never overlap.
@@ -946,10 +952,10 @@ struct TVGuideHeader: View {
                         let t = start.addingTimeInterval(Double(i) * 1800)
                         let x = CGFloat(i) * 1800 * perSecond
                         // On a narrow guide (the game screen with Stats for nerds) only every other half hour.
-                        let every = 1800 * perSecond < 100 ? 2 : 1
-                        let covered = (showNow && x < nowX + 50 + 14 && x + 88 > nowX - 28 - 14) || i % every != 0
+                        let every = 1800 * perSecond < (large ? 126 : 100) ? 2 : 1
+                        let covered = (showNow && x < nowX + (large ? 62 : 50) + 14 && x + (large ? 112 : 88) > nowX - (large ? 36 : 28) - 14) || i % every != 0
                         Text(tr(i == 0 && otherDay ? "\(t.formatted(.dateTime.weekday(.abbreviated))) \(TVGuide.time(t))" : TVGuide.time(t)))
-                            .font(.system(size: 23, weight: i == 0 && otherDay ? .bold : .medium))
+                            .font(.system(size: large ? 27 : 23, weight: i == 0 && otherDay ? .bold : .medium))
                             .foregroundStyle(Theme.muted)
                             .fixedSize()
                             .offset(x: x)
@@ -958,23 +964,26 @@ struct TVGuideHeader: View {
                     if now >= start && now <= start.addingTimeInterval(TVGuide.span) {
                         Text(tr(now.formatted(date: .omitted, time: .shortened).replacingOccurrences(of: " AM", with: "")
                             .replacingOccurrences(of: " PM", with: "")))
-                            .font(.system(size: 23, weight: .bold))
+                            .font(.system(size: large ? 27 : 23, weight: .bold))
                             .foregroundStyle(Theme.onAccent)
                             .padding(.horizontal, 10)
                             .padding(.vertical, 3)
                             .background(Capsule().fill(Theme.accent))
                             .fixedSize()
-                            .offset(x: now.timeIntervalSince(start) * perSecond - 28, y: -2)
+                            .offset(x: now.timeIntervalSince(start) * perSecond - (large ? 36 : 28), y: -2)
                     }
                 }
             }
+            .offset(y: large ? 3 : 0)
             .padding(.trailing, trailing)
         }
         .overlay(alignment: .trailing) {
             if let columns { FeedColumnsHeader(spec: columns) }
         }
-        .frame(height: 30)
-        .padding(.bottom, 4)
+        // The large header's labels sit in the middle of its row (they are laid out from the top of a 40-point band).
+        .frame(height: large ? 40 : 30)
+        .frame(height: large ? TVGuide.gridHeight : 30)
+        .padding(.bottom, large ? 0 : 4)
     }
 }
 
@@ -1002,12 +1011,16 @@ struct TVGuideRow: View, Equatable {
     var columns = false
     /// 3.119: the resolution the stream's name says (the columns grey it until the stream has played).
     var nameQuality = ""
+    /// 3.174: the game screen's rows are one grid row (as tall as a category): one title line, no "Next".
+    var height: CGFloat = TVGuide.rowHeight
+
+    private var compact: Bool { height < TVGuide.rowHeight }
 
     static func == (a: Self, b: Self) -> Bool {
         a.channel.id == b.channel.id && a.playing == b.playing && a.start == b.start && a.now == b.now
             && a.timelineWidth == b.timelineWidth && a.guideCount == b.guideCount && a.favorite == b.favorite
             && a.tags == b.tags && a.gameKey?.game.id == b.gameKey?.game.id
-            && a.columns == b.columns && a.nameQuality == b.nameQuality
+            && a.columns == b.columns && a.nameQuality == b.nameQuality && a.height == b.height
     }
 
     var body: some View {
@@ -1031,10 +1044,10 @@ struct TVGuideRow: View, Equatable {
                         .font(.system(size: 23))
                         .foregroundStyle(Theme.muted)
                         .padding(.horizontal, 16)
-                        .frame(width: timelineWidth, height: TVGuide.rowHeight, alignment: .leading)
+                        .frame(width: timelineWidth, height: height, alignment: .leading)
                         .background(RoundedRectangle(cornerRadius: 12).fill(Theme.card))
                 } else if dense {
-                    denseCell(programmes: programmes, height: TVGuide.rowHeight)
+                    denseCell(programmes: programmes, height: height)
                 } else {
                     // The current time, when it's in view (not once scrubbed later, 2.91). 3.124 (Sunny): drawn behind
                     // the programmes, so it shows in the gaps but never cuts through a title; the live programme shows
@@ -1042,15 +1055,15 @@ struct TVGuideRow: View, Equatable {
                     if now >= start && now <= end {
                         Rectangle()
                             .fill(Theme.accent)
-                            .frame(width: 3, height: TVGuide.rowHeight)
+                            .frame(width: 3, height: height)
                             .offset(x: now.timeIntervalSince(start) * perSecond - 1)
                     }
                     ForEach(programmes, id: \.self) { p in
-                        cell(p, perSecond: perSecond, height: TVGuide.rowHeight)
+                        cell(p, perSecond: perSecond, height: height)
                     }
                 }
             }
-            .frame(width: timelineWidth, height: TVGuide.rowHeight, alignment: .topLeading)
+            .frame(width: timelineWidth, height: height, alignment: .topLeading)
             .clipped()
             // 3.103: on the game screen the stream's tags sit at the end of the row, not on the channel name.
             if columns {
@@ -1061,7 +1074,7 @@ struct TVGuideRow: View, Equatable {
             }
         }
         // The row you're on stays the same height (no growing as you move).
-        .frame(height: TVGuide.rowHeight)
+        .frame(height: height)
     }
 
     private var tile: some View {
@@ -1069,11 +1082,11 @@ struct TVGuideRow: View, Equatable {
         let shown = ChannelName.split(channel.name)
         return HStack(spacing: 12) {
             TVChannelIcon(url: channel.icon, size: 56)
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: compact ? 3 : 6) {
                 HStack(spacing: 8) {
                     Text(tr(shown.name))
                         .font(.system(size: 25, weight: .semibold))
-                        .lineLimit(shown.tags.isEmpty ? 3 : 2)
+                        .lineLimit(compact ? (shown.tags.isEmpty ? 2 : 1) : (shown.tags.isEmpty ? 3 : 2))
                         .minimumScaleFactor(0.75)
                         .foregroundStyle(playing && !focused ? Theme.accent : (focused ? Theme.bg : Theme.text))
                     // 3.103: on the game screen the quality shows as the outline round the channel, not a dot.
@@ -1122,7 +1135,7 @@ struct TVGuideRow: View, Equatable {
         if let range = model.measuredHDR[channel.id] { chips.append((range, false)) }
         if fps > 0 { chips.append((PlaybackController.fpsLabel(fps), false)) }
         if let sound = model.measuredAudio[channel.id] { chips.append((sound, false)) }
-        return VStack(alignment: .leading, spacing: 6) {
+        return VStack(alignment: .leading, spacing: compact ? 1 : 6) {
             ForEach(Array(stride(from: 0, to: chips.count, by: 2)), id: \.self) { i in
                 HStack(spacing: 6) {
                     ForEach(Array(chips[i..<min(i + 2, chips.count)].enumerated()), id: \.offset) { _, c in
@@ -1163,7 +1176,7 @@ struct TVGuideRow: View, Equatable {
                     .font(.system(size: 23, weight: .bold))
                     .foregroundStyle(lit ? Theme.bg : timing.title)
                     .lineLimit(1)
-                if let upNext {
+                if let upNext, !compact {
                     Text("Next: \(upNext.title)")
                         .font(.system(size: 23))
                         .foregroundStyle(sub)
@@ -1220,7 +1233,7 @@ struct TVGuideRow: View, Equatable {
                 Text(p.title)
                     .font(.system(size: 23, weight: focused || isNow ? .bold : .medium))
                     .foregroundStyle(lit ? Theme.bg : timing.title)
-                    .lineLimit(2)
+                    .lineLimit(compact ? 1 : 2)
                     .minimumScaleFactor(0.85)
             }
             .padding(.horizontal, 12)

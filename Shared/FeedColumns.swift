@@ -20,7 +20,7 @@ enum FeedColumns {
         var width: CGFloat { res + mbps + fps + hdr + audio + gap * 4 }
     }
 
-    static let tv = Spec(res: 72, mbps: 60, fps: 66, hdr: 74, audio: 120, gap: 10, text: 20, head: 15, compact: false)
+    static let tv = Spec(res: 82, mbps: 74, fps: 76, hdr: 88, audio: 140, gap: 8, text: 25, head: 22, compact: false)
     static let mac = Spec(res: 42, mbps: 36, fps: 40, hdr: 46, audio: 72, gap: 6, text: 11.5, head: 9.5, compact: false)
     static let tablet = Spec(res: 44, mbps: 38, fps: 40, hdr: 46, audio: 70, gap: 6, text: 12, head: 9.5, compact: false)
     static let phone = Spec(res: 36, mbps: 28, fps: 20, hdr: 28, audio: 34, gap: 3, text: 11, head: 8.5, compact: true)

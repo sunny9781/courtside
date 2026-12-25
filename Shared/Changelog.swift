@@ -75,6 +75,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.174", date: "2026-12-25", time: "13:50", title: "Neater game screen", changes: [
+        Change(text: "On TVs, the game screen lines up as one grid: bigger header, \"All\" level with the first feed, and feed rows the same height as the categories.", apps: [.tv, .android]),
+    ]),
         Release(version: "3.173", date: "2026-12-25", time: "02:00", title: "French and Spanish", changes: [
         Change(text: "The app can be used in French or Spanish: Settings › Playback (General on phones) › Language. It follows your device's language to start with. Channel and show names stay as your provider sends them. On Apple devices, close and reopen the app after changing it.", apps: everywhere),
     ]),
