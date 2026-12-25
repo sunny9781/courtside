@@ -82,7 +82,7 @@ Details and code pointers are in `NOTES.md`.
   the Play Store on a phone or play.google.com on a computer instead. Phones keep the button, which opens Google Play.
 - Settings has its own **Premium** and **About** tabs in TipoffTV (3.156; they were under Account / General).
 - **Prices:** $1/month, $6/year, $12 lifetime, set in Play Console (the app shows Play's prices). A free trial is an
-  offer on a base plan in Play Console; the app uses it if present (`Premium.USE_TRIAL`). 3-day free trials are active (3.145).
+  offer on a base plan in Play Console; the app uses it if present (`Premium.USE_TRIAL`). 7-day free trials are active (3-day until 2026-12-25).
 - **Switched on since 3.145** (`Premium.LOCKS_ON = true` in `Premium.kt`): one constant; locks only ever apply to the Play
   flavor. Courtside (sideload) and the Apple apps are never locked.
 - Locked features stay visible with a lock and a short reason; switches read Off and open the one Premium panel.
