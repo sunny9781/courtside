@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct GameDetailView: View {
+    /// 3.177 (Sunny): one grid, like the TVs: the header, categories and feed rows are all this tall.
+    static let gridHeight: CGFloat = 48
     @Environment(AppModel.self) var model
     @AppStorage(Prefs.hideSD) private var hideSD = true
     /// The filter box in the top bar.
@@ -12,7 +14,7 @@ struct GameDetailView: View {
     /// The list's full width (measured); the timeline gets what the channel and the end columns leave.
     @State private var listWidth: CGFloat = 1100
     private var area: CGFloat {
-        max(listWidth - 56 - GameStreamLine.channelWidth - FeedColumns.mac.width
+        max(listWidth - 48 - GameStreamLine.channelWidth - FeedColumns.mac.width
             - GameStreamLine.gutter - 16, 240)
     }
     let game: Game
@@ -80,7 +82,6 @@ struct GameDetailView: View {
 
             HStack(alignment: .top, spacing: 0) {
                 categoryList
-                Rectangle().fill(Theme.raised).frame(width: 1)
                 streamList
             }
         }
@@ -91,17 +92,21 @@ struct GameDetailView: View {
 
     private var categoryList: some View {
         ScrollView {
-            VStack(spacing: 8) {
+            VStack(spacing: 6) {
                 ForEach(categories, id: \.name) { category in
                     CategoryRow(name: category.name, count: category.streams.count,
-                                selected: selected == category.name) { selected = category.name }
+                                selected: selected == category.name, height: Self.gridHeight) { selected = category.name }
                         .opacity(category.streams.isEmpty && category.name != "All" ? 0.5 : 1)
                 }
             }
-            .padding(12)
+            .padding(.bottom, 12)
         }
-        .frame(width: 230)
-        .background(Theme.sidebar)
+        // The system's "always show" scroll bar is a thick strip beside the list.
+        .scrollIndicators(.never)
+        // Level with the score panel on the left; "All" starts one grid row down, level with the first feed.
+        .frame(width: 200)
+        .padding(.leading, 32)
+        .padding(.top, 12 + Self.gridHeight + 6)
     }
 
     private var streamList: some View {
@@ -121,8 +126,11 @@ struct GameDetailView: View {
                                 start: start, now: now, tipOff: game.start, area: area,
                                 columns: FeedColumns.mac,
                                 back: shift > 0 ? { shift -= 1 } : nil, on: shift < limit ? { shift += 1 } : nil)
-                    .padding(.horizontal, 28)
+                    .frame(height: Self.gridHeight)
+                    .padding(.leading, 16)
+                    .padding(.trailing, 32)
                     .padding(.top, 12)
+                    .padding(.bottom, 6)
             }
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 6) {
@@ -134,12 +142,15 @@ struct GameDetailView: View {
                                icon: "magnifyingglass")
                     }
                     ForEach(shown, id: \.name) { group in
-                        if selected == "All" && !group.streams.isEmpty {
+                        // The first group has no heading (its first feed sits level with "All"); each later one takes
+                        // a whole grid row, so the feeds under it stay level with the categories.
+                        if selected == "All" && !group.streams.isEmpty && group.name != shown.first(where: { !$0.streams.isEmpty })?.name {
                             Text(tr(group.name).uppercased())
                                 .font(.system(size: 12, weight: .bold))
                                 .foregroundStyle(Theme.muted)
-                                .padding(.leading, 4)
-                                .padding(.top, 24)
+                                .padding(.leading, GameStreamLine.gutter)
+                                .padding(.bottom, 6)
+                                .frame(height: Self.gridHeight, alignment: .bottom)
                         }
                         ForEach(group.streams) { match in
                             GameStreamLine(match: match, playing: match.channel.id == previewChannel?.id,
@@ -152,8 +163,8 @@ struct GameDetailView: View {
                         }
                     }
                 }
-                .padding(.horizontal, 28)
-                .padding(.top, 6)
+                .padding(.leading, 16)
+                .padding(.trailing, 32)
                 .padding(.bottom, 40)
                 .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { listWidth = $0 }
             }
@@ -195,7 +206,7 @@ struct GameStreamLine: View {
     let area: CGFloat
     let gameKey: Matcher.GameKey?
     @ObservedObject private var stats = StreamStats.shared
-    private let rowHeight: CGFloat = 56
+    private let rowHeight = GameDetailView.gridHeight
 
     var body: some View {
         let channel = match.channel
@@ -317,9 +328,10 @@ struct GameGuideHeader: View {
     var body: some View {
         let perSecond = area / GameGuide.span
         HStack(spacing: 8) {
-            Color.clear.frame(width: GameStreamLine.gutter - 8)
+            // A height, or this spacer stretches and leaves big gaps above and below the header (3.177).
+            Color.clear.frame(width: GameStreamLine.gutter - 8, height: 1)
             HStack(spacing: 6) {
-                Text(tr(title)).font(.system(size: 12, weight: .bold)).foregroundStyle(Theme.muted).lineLimit(1)
+                Text(tr(title)).font(.system(size: 13, weight: .bold)).foregroundStyle(Theme.muted).lineLimit(1)
                 Spacer(minLength: 4)
                 Button { back?() } label: { Image(systemName: "chevron.left") }
                     .buttonStyle(.borderless).disabled(back == nil).help("Earlier")

@@ -7,6 +7,9 @@ Workflow since 2026-12-19: checks run on every branch push; merge with `scripts/
 - Score cards at least 300 pt (were about 224, which cut off "STARTS…"/"LIVE…"); day chips, league chips and cards share
   a 32 pt left edge. Not device-tested.
 
+- Game screen: the header's width-only `Color.clear` spacer stretched vertically (the big gaps). Now one grid like the
+  TVs (`GameDetailView.gridHeight` 48), no category sidebar or forced scroll bar.
+
 ## 3.176 Mac mute button (Sunny)
 - Speaker button in the Mac full-screen bar and mini player buttons (and M in full screen), using
   `PlaybackController.setMuted`. MainView unmutes once nothing is playing. Pop-out window and movies unchanged.
