@@ -1,0 +1,19 @@
+--------- beginning of main
+12-25 21:13:25.448  5285  5285 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=510
+12-25 21:13:26.029  5285  5285 D TVTEST  : tracks audio=[] text=[]
+12-25 21:13:27.602  5285  5285 D TVTEST  : live PLAYING at=3817 buffer=3088 picture=true sound=Stereo got=728
+12-25 21:13:28.611  5285  5285 D TVTEST  : live PLAYING at=4822 buffer=3217 picture=true sound=Stereo got=833
+12-25 21:13:29.837  5285  5285 D TVTEST  : restore effect shown=false restore=false channels=1
+12-25 21:13:29.870  5285  5285 D TVTEST  : live PLAYING at=6088 buffer=3164 picture=true sound=Stereo got=956
+12-25 21:13:30.874  5285  5285 D TVTEST  : live PLAYING at=7092 buffer=3099 picture=true sound=Stereo got=1059
+12-25 21:13:31.877  5285  5285 D TVTEST  : live PLAYING at=8093 buffer=3037 picture=true sound=Stereo got=1158
+12-25 21:13:32.881  5285  5285 D TVTEST  : live PLAYING at=9101 buffer=3178 picture=true sound=Stereo got=1263
+12-25 21:13:33.884  5285  5285 D TVTEST  : live PLAYING at=10017 buffer=3225 picture=true sound=Stereo got=1366
+12-25 21:13:34.887  5285  5285 D TVTEST  : live PLAYING at=10928 buffer=3252 picture=true sound=Stereo got=1466
+12-25 21:13:35.889  5285  5285 D TVTEST  : live PLAYING at=11930 buffer=3189 picture=true sound=Stereo got=1568
+12-25 21:13:36.893  5285  5285 D TVTEST  : live PLAYING at=12939 buffer=3353 picture=true sound=Stereo got=1675
+12-25 21:13:37.897  5285  5285 D TVTEST  : live PLAYING at=13944 buffer=3287 picture=true sound=Stereo got=1776
+12-25 21:13:38.899  5285  5285 D TVTEST  : live PLAYING at=14944 buffer=3225 picture=true sound=Stereo got=1878
+12-25 21:13:39.902  5285  5285 D TVTEST  : live PLAYING at=15946 buffer=3373 picture=true sound=Stereo got=1981
+12-25 21:13:40.908  5285  5285 D TVTEST  : live PLAYING at=16949 buffer=3332 picture=true sound=Stereo got=2082
+12-25 21:13:41.912  5285  5285 D TVTEST  : live PLAYING at=17950 buffer=3270 picture=true sound=Stereo got=2184

@@ -1,0 +1,514 @@
+--------- beginning of system
+12-25 21:13:22.593   484  1350 D CompatibilityChangeReporter: Compat change id reported: 161252188; UID 10122; state: DISABLED
+12-25 21:13:22.593   484  1350 W ActivityTaskManager: callingPackage for (uid=2000, pid=5282) has no WPC
+12-25 21:13:22.594   484  1350 D CompatibilityChangeReporter: Compat change id reported: 265464455; UID 10122; state: DISABLED
+12-25 21:13:22.594   484  1350 D CompatibilityChangeReporter: Compat change id reported: 265452344; UID 10122; state: DISABLED
+12-25 21:13:22.594   484  1350 D CompatibilityChangeReporter: Compat change id reported: 266124927; UID 10122; state: DISABLED
+12-25 21:13:22.594   484  1350 D CompatibilityChangeReporter: Compat change id reported: 265451093; UID 10122; state: DISABLED
+12-25 21:13:22.595   484  1350 D CompatibilityChangeReporter: Compat change id reported: 265456536; UID 10122; state: DISABLED
+12-25 21:13:22.595   484  1350 D CompatibilityChangeReporter: Compat change id reported: 255940284; UID 10122; state: DISABLED
+12-25 21:13:22.595   484  1350 D CompatibilityChangeReporter: Compat change id reported: 236283604; UID 10122; state: DISABLED
+12-25 21:13:22.595   484  1350 D CompatibilityChangeReporter: Compat change id reported: 263959004; UID 10122; state: DISABLED
+12-25 21:13:22.595   484  1350 D CompatibilityChangeReporter: Compat change id reported: 264304459; UID 10122; state: DISABLED
+12-25 21:13:22.595   484  1350 D CompatibilityChangeReporter: Compat change id reported: 264301586; UID 10122; state: DISABLED
+12-25 21:13:22.595   484  1350 D CompatibilityChangeReporter: Compat change id reported: 254631730; UID 10122; state: DISABLED
+12-25 21:13:22.595   484  1350 D CompatibilityChangeReporter: Compat change id reported: 273509367; UID 10122; state: DISABLED
+12-25 21:13:22.595   484  1350 D CompatibilityChangeReporter: Compat change id reported: 263259275; UID 10122; state: DISABLED
+12-25 21:13:22.595   484  1350 D CompatibilityChangeReporter: Compat change id reported: 174042980; UID 10122; state: DISABLED
+12-25 21:13:22.595   484  1350 D CompatibilityChangeReporter: Compat change id reported: 174042936; UID 10122; state: DISABLED
+12-25 21:13:22.595   484  1350 D CompatibilityChangeReporter: Compat change id reported: 181136395; UID 10122; state: DISABLED
+12-25 21:13:22.596   484  1350 D CompatibilityChangeReporter: Compat change id reported: 194480991; UID 10122; state: ENABLED
+--------- beginning of main
+12-25 21:13:22.597   484  1350 E CellBroadcastUtils: getDefaultCellBroadcastReceiverPackageName: no package found
+12-25 21:13:22.598   484  1350 D CompatibilityChangeReporter: Compat change id reported: 184838306; UID 10122; state: DISABLED
+12-25 21:13:22.598   484  1350 D CompatibilityChangeReporter: Compat change id reported: 185004937; UID 10122; state: DISABLED
+12-25 21:13:22.599   484  1350 D CompatibilityChangeReporter: Compat change id reported: 205907456; UID 10122; state: ENABLED
+12-25 21:13:22.601   777   812 V WindowManagerShell: Transition requested: android.os.BinderProxy@bc2c1ab TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=11 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=ca.sunny9781.courtside/.MainActivity } baseActivity=ComponentInfo{ca.sunny9781.courtside/ca.sunny9781.courtside.MainActivity} topActivity=ComponentInfo{ca.sunny9781.courtside/ca.sunny9781.courtside.MainActivity} origActivity=null realActivity=ComponentInfo{ca.sunny9781.courtside/ca.sunny9781.courtside.MainActivity} numActivities=1 lastActiveTime=372411 supportsMultiWindow=false resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@e30c008} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=true launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{37463a1 ca.sunny9781.courtside.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-25 21:13:22.601   484  1350 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=ca.sunny9781.courtside/.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-25 21:13:22.602   484   503 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 10122; state: DISABLED
+12-25 21:13:22.603   484   512 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 10122; state: ENABLED
+12-25 21:13:22.605   484   503 D OomAdjuster: Not killing cached processes
+12-25 21:13:22.607   484   553 D CompatibilityChangeReporter: Compat change id reported: 265195908; UID 10122; state: ENABLED
+12-25 21:13:22.616   323   323 D Zygote  : Forked child process 5285
+12-25 21:13:22.616   484   512 I ActivityManager: Start proc 5285:ca.sunny9781.courtside/u0a122 for next-top-activity {ca.sunny9781.courtside/ca.sunny9781.courtside.MainActivity}
+12-25 21:13:22.637  1434  1536 D EGL_emulation: app_time_stats: avg=16.77ms min=3.30ms max=64.36ms count=50
+12-25 21:13:22.668  5285  5285 I y9781.courtside: Late-enabling -Xcheck:jni
+12-25 21:13:22.688  5285  5285 I y9781.courtside: Using CollectorTypeCC GC.
+12-25 21:13:22.689  5285  5285 W y9781.courtside: Unexpected CPU variant for x86: x86.
+12-25 21:13:22.689  5285  5285 W y9781.courtside: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-25 21:13:22.727  1429  1461 I adbd    : jdwp connection from 5285
+12-25 21:13:22.727   777   812 D WindowManagerShell: TvPipController: onTaskStackChanged()
+12-25 21:13:22.745  5285  5285 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 10122; state: ENABLED
+12-25 21:13:22.749  5285  5285 D CompatibilityChangeReporter: Compat change id reported: 242716250; UID 10122; state: ENABLED
+12-25 21:13:22.753   484  1349 D CompatibilityChangeReporter: Compat change id reported: 170503758; UID 10122; state: ENABLED
+12-25 21:13:22.753   381   381 I BpBinder: onLastStrongRef automatically unlinking death recipients: 
+12-25 21:13:22.758  5285  5285 W ziparchive: Unable to open '/data/app/~~E_d8Wgry0UFcUw3kWknnIQ==/ca.sunny9781.courtside-ILjbJ_e1rem-XrHjKd5hqA==/base.dm': No such file or directory
+12-25 21:13:22.758  5285  5285 W ziparchive: Unable to open '/data/app/~~E_d8Wgry0UFcUw3kWknnIQ==/ca.sunny9781.courtside-ILjbJ_e1rem-XrHjKd5hqA==/base.dm': No such file or directory
+12-25 21:13:23.234  5285  5285 D nativeloader: Configuring clns-6 for other apk /data/app/~~E_d8Wgry0UFcUw3kWknnIQ==/ca.sunny9781.courtside-ILjbJ_e1rem-XrHjKd5hqA==/base.apk. target_sdk_version=35, uses_libraries=, library_path=/data/app/~~E_d8Wgry0UFcUw3kWknnIQ==/ca.sunny9781.courtside-ILjbJ_e1rem-XrHjKd5hqA==/lib/x86:/data/app/~~E_d8Wgry0UFcUw3kWknnIQ==/ca.sunny9781.courtside-ILjbJ_e1rem-XrHjKd5hqA==/base.apk!/lib/x86, permitted_path=/data:/mnt/expand:/data/user/0/ca.sunny9781.courtside
+12-25 21:13:23.240  5285  5285 V GraphicsEnvironment: Currently set values for:
+12-25 21:13:23.240  5285  5285 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-25 21:13:23.240  5285  5285 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-25 21:13:23.241  5285  5285 V GraphicsEnvironment: ANGLE GameManagerService for ca.sunny9781.courtside: false
+12-25 21:13:23.241  5285  5285 V GraphicsEnvironment: ca.sunny9781.courtside is not listed in per-application setting
+12-25 21:13:23.241  5285  5285 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-25 21:13:23.252  5285  5285 D WM-WrkMgrInitializer: Initializing WorkManager with default configuration.
+12-25 21:13:23.271  5285  5285 D WM-PackageManagerHelper: Skipping component enablement for androidx.work.impl.background.systemjob.SystemJobService
+12-25 21:13:23.271  5285  5285 D WM-Schedulers: Created SystemJobScheduler and enabled SystemJobService
+12-25 21:13:23.287  5285  5301 D WM-ForceStopRunnable: The default process name was not specified.
+12-25 21:13:23.287  5285  5301 D WM-ForceStopRunnable: Performing cleanup operations.
+12-25 21:13:23.299   484  1349 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10122. pid: 5285
+12-25 21:13:23.310  5285  5301 D WM-SystemJobScheduler: Reconciling jobs
+12-25 21:13:23.315  5285  5301 D CompatibilityChangeReporter: Compat change id reported: 160794467; UID 10122; state: ENABLED
+12-25 21:13:23.317  5285  5301 D WM-ForceStopRunnable: Application was force-stopped, rescheduling.
+12-25 21:13:23.330  5285  5304 D libEGL  : loaded /vendor/lib/egl/libEGL_emulation.so
+12-25 21:13:23.331  5285  5301 D CompatibilityChangeReporter: Compat change id reported: 194532703; UID 10122; state: ENABLED
+12-25 21:13:23.332  5285  5304 D libEGL  : loaded /vendor/lib/egl/libGLESv1_CM_emulation.so
+12-25 21:13:23.333  5285  5304 D libEGL  : loaded /vendor/lib/egl/libGLESv2_emulation.so
+12-25 21:13:23.333  5285  5301 D CompatibilityChangeReporter: Compat change id reported: 253665015; UID 10122; state: ENABLED
+12-25 21:13:23.334  5285  5301 D WM-SystemJobScheduler: Scheduling work ID 4756cb9f-634f-485c-b22f-143af128cf21Job ID 0
+12-25 21:13:23.334   484  1349 D CompatibilityChangeReporter: Compat change id reported: 271850009; UID 10122; state: ENABLED
+12-25 21:13:23.334   484  1349 D CompatibilityChangeReporter: Compat change id reported: 253665015; UID 10122; state: ENABLED
+12-25 21:13:23.334   484  1349 D CompatibilityChangeReporter: Compat change id reported: 194532703; UID 10122; state: ENABLED
+12-25 21:13:23.337  5285  5301 D WM-SystemJobScheduler: Scheduling work ID 42e3164c-629e-4136-aa7a-1b2765a78493Job ID 2
+12-25 21:13:23.367  5285  5301 D WM-PackageManagerHelper: Skipping component enablement for androidx.work.impl.background.systemalarm.RescheduleReceiver
+12-25 21:13:23.397  5285  5285 I ExoPlayerImpl: Init 1ebc20 [AndroidXMedia3/1.5.1] [emulator_x86_arm, AOSP TV on x86, Google, 34]
+12-25 21:13:23.408   484  1349 D CompatibilityChangeReporter: Compat change id reported: 161145287; UID 10122; state: ENABLED
+12-25 21:13:23.417  5285  5285 W y9781.courtside: Accessing hidden method Landroid/media/AudioTrack;->getLatency()I (unsupported, reflection, allowed)
+12-25 21:13:23.419  5285  5285 I DefaultRenderersFactory: Loaded FfmpegAudioRenderer.
+12-25 21:13:23.427  5285  5285 W libc    : Access denied finding property "vendor.display-size"
+12-25 21:13:23.464  5285  5285 D EventLogger: timeline [eventTime=0.00, mediaPos=0.00, window=0, periodCount=1, windowCount=1, reason=PLAYLIST_CHANGED
+12-25 21:13:23.464  5285  5285 D EventLogger:   period [?]
+12-25 21:13:23.464  5285  5285 D EventLogger:   window [?, seekable=false, dynamic=true]
+12-25 21:13:23.464  5285  5285 D EventLogger: ]
+12-25 21:13:23.465  5285  5285 D EventLogger: mediaItem [eventTime=0.01, mediaPos=0.00, window=0, reason=PLAYLIST_CHANGED]
+12-25 21:13:23.466  5285  5285 D EventLogger: state [eventTime=0.01, mediaPos=0.00, window=0, BUFFERING]
+12-25 21:13:23.466  5285  5285 D EventLogger: playWhenReady [eventTime=0.01, mediaPos=0.00, window=0, true, USER_REQUEST]
+12-25 21:13:23.477  5285  5313 D TrafficStats: tagSocket(94) with statsTag=0xffffffff, statsUid=-1
+12-25 21:13:23.507  5285  5285 D CompatibilityChangeReporter: Compat change id reported: 237531167; UID 10122; state: DISABLED
+12-25 21:13:23.508  5285  5285 W OpenGLRenderer: Unknown dataspace 0
+12-25 21:13:23.583  5285  5311 W VideoCapabilities: Unrecognized profile/level 0/3 for video/mpeg2
+12-25 21:13:23.583  5285  5311 W VideoCapabilities: Unrecognized profile/level 0/3 for video/mpeg2
+12-25 21:13:23.610  5285  5311 I DMCodecAdapterFactory: Creating an asynchronous MediaCodec adapter for track type audio
+12-25 21:13:23.618  5285  5319 D CCodec  : allocate(c2.android.aac.decoder)
+12-25 21:13:23.618  5285  5319 I Codec2Client: Available Codec2 services: "default" "software"
+12-25 21:13:23.619  5285  5319 I CCodec  : setting up 'default' as default (vendor) store
+12-25 21:13:23.622  5285  5319 I CCodec  : Created component [c2.android.aac.decoder]
+12-25 21:13:23.622  5285  5319 D CCodecConfig: read media type: audio/mp4a-latm
+12-25 21:13:23.623  5285  5319 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.max-count.values
+12-25 21:13:23.623  5285  5319 D ReflectedParamUpdater: extent() != 1 for single value type: output.subscribed-indices.values
+12-25 21:13:23.623  5285  5319 D ReflectedParamUpdater: extent() != 1 for single value type: input.buffers.allocator-ids.values
+12-25 21:13:23.623  5285  5319 D ReflectedParamUpdater: extent() != 1 for single value type: output.buffers.allocator-ids.values
+12-25 21:13:23.623  5285  5319 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.allocator-ids.values
+12-25 21:13:23.623  5285  5319 D ReflectedParamUpdater: extent() != 1 for single value type: output.buffers.pool-ids.values
+12-25 21:13:23.623  5285  5319 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.pool-ids.values
+12-25 21:13:23.624  5285  5319 I CCodecConfig: query failed after returning 20 values (BAD_INDEX)
+12-25 21:13:23.624  5285  5319 D CCodecConfig: c2 config diff is Dict {
+12-25 21:13:23.624  5285  5319 D CCodecConfig:   c2::u32 coded.aac-packaging.value = 0
+12-25 21:13:23.624  5285  5319 D CCodecConfig:   c2::u32 coded.bitrate.value = 64000
+12-25 21:13:23.624  5285  5319 D CCodecConfig:   c2::u32 coded.pl.level = 0
+12-25 21:13:23.624  5285  5319 D CCodecConfig:   c2::u32 coded.pl.profile = 8192
+12-25 21:13:23.624  5285  5319 D CCodecConfig:   c2::i32 coding.drc.album-mode.value = 0
+12-25 21:13:23.624  5285  5319 D CCodecConfig:   c2::float coding.drc.attenuation-factor.value = 1
+12-25 21:13:23.624  5285  5319 D CCodecConfig:   c2::float coding.drc.boost-factor.value = 1
+12-25 21:13:23.624  5285  5319 D CCodecConfig:   c2::i32 coding.drc.compression-mode.value = 3
+12-25 21:13:23.624  5285  5319 D CCodecConfig:   c2::i32 coding.drc.effect-type.value = 3
+12-25 21:13:23.624  5285  5319 D CCodecConfig:   c2::float coding.drc.encoded-level.value = 0.25
+12-25 21:13:23.624  5285  5319 D CCodecConfig:   c2::float coding.drc.reference-level.value = -16
+12-25 21:13:23.624  5285  5319 D CCodecConfig:   c2::u32 input.buffers.max-size.value = 8192
+12-25 21:13:23.624  5285  5319 D CCodecConfig:   c2::u32 input.delay.value = 0
+12-25 21:13:23.624  5285  5319 D CCodecConfig:   string input.media-type.value = "audio/mp4a-latm"
+12-25 21:13:23.624  5285  5319 D CCodecConfig:   c2::u32 output.delay.value = 2
+12-25 21:13:23.624  5285  5319 D CCodecConfig:   c2::float output.drc.output-loudness.value = 0.25
+12-25 21:13:23.624  5285  5319 D CCodecConfig:   string output.media-type.value = "audio/raw"
+12-25 21:13:23.624  5285  5319 D CCodecConfig:   c2::u32 raw.channel-count.value = 1
+12-25 21:13:23.624  5285  5319 D CCodecConfig:   c2::u32 raw.channel-mask.value = 0
+12-25 21:13:23.624  5285  5319 D CCodecConfig:   c2::u32 raw.max-channel-count.value = 8
+12-25 21:13:23.624  5285  5319 D CCodecConfig:   c2::u32 raw.sample-rate.value = 44100
+12-25 21:13:23.624  5285  5319 D CCodecConfig: }
+12-25 21:13:23.630  5285  5319 I MediaCodec: MediaCodec will operate in async mode
+12-25 21:13:23.630  5285  5319 D MediaCodec: flushMediametrics
+12-25 21:13:23.630  5285  5319 D CCodec  : [c2.android.aac.decoder] buffers are bound to CCodec for this session
+12-25 21:13:23.630  5285  5319 D CCodecConfig: no c2 equivalents for log-session-id
+12-25 21:13:23.630  5285  5319 D CCodecConfig: no c2 equivalents for flags
+12-25 21:13:23.630  5285  5319 D CCodecConfig: c2 config diff is   c2::u32 raw.channel-count.value = 2
+12-25 21:13:23.630  5285  5319 D CCodecConfig:   c2::u32 raw.sample-rate.value = 48000
+12-25 21:13:23.630  5285  5319 W Codec2Client: query -- param skipped: index = 1107298332.
+12-25 21:13:23.630  5285  5319 D CCodec  : encoding statistics level = 0
+12-25 21:13:23.630  5285  5319 D CCodec  : setup formats input: AMessage(what = 0x00000000) = {
+12-25 21:13:23.630  5285  5319 D CCodec  :   int32_t aac-drc-album-mode = 0
+12-25 21:13:23.630  5285  5319 D CCodec  :   int32_t aac-drc-boost-level = 127
+12-25 21:13:23.630  5285  5319 D CCodec  :   int32_t aac-drc-cut-level = 127
+12-25 21:13:23.630  5285  5319 D CCodec  :   int32_t aac-drc-effect-type = 3
+12-25 21:13:23.630  5285  5319 D CCodec  :   int32_t aac-encoded-target-level = -1
+12-25 21:13:23.630  5285  5319 D CCodec  :   int32_t aac-max-output-channel_count = 8
+12-25 21:13:23.630  5285  5319 D CCodec  :   int32_t aac-target-ref-level = 64
+12-25 21:13:23.630  5285  5319 D CCodec  :   int32_t bitrate = 64000
+12-25 21:13:23.630  5285  5319 D CCodec  :   int32_t channel-count = 2
+12-25 21:13:23.630  5285  5319 D CCodec  :   int32_t channel-mask = 0
+12-25 21:13:23.630  5285  5319 D CCodec  :   int32_t level = 0
+12-25 21:13:23.630  5285  5319 D CCodec  :   int32_t max-input-size = 8192
+12-25 21:13:23.630  5285  5319 D CCodec  :   int32_t max-output-channel-count = 8
+12-25 21:13:23.630  5285  5319 D CCodec  :   string mime = "audio/mp4a-latm"
+12-25 21:13:23.630  5285  5319 D CCodec  :   int32_t profile = 2
+12-25 21:13:23.630  5285  5319 D CCodec  :   int32_t sample-rate = 48000
+12-25 21:13:23.630  5285  5319 D CCodec  : }
+12-25 21:13:23.630  5285  5319 D CCodec  : setup formats output: AMessage(what = 0x00000000) = {
+12-25 21:13:23.630  5285  5319 D CCodec  :   int32_t aac-drc-album-mode = 0
+12-25 21:13:23.630  5285  5319 D CCodec  :   int32_t aac-drc-boost-level = 127
+12-25 21:13:23.630  5285  5319 D CCodec  :   int32_t aac-drc-cut-level = 127
+12-25 21:13:23.630  5285  5319 D CCodec  :   int32_t aac-drc-effect-type = 3
+12-25 21:13:23.630  5285  5319 D CCodec  :   int32_t aac-drc-output-loudness = -1
+12-25 21:13:23.630  5285  5319 D CCodec  :   int32_t aac-encoded-target-level = -1
+12-25 21:13:23.630  5285  5319 D CCodec  :   int32_t aac-max-output-channel_count = 8
+12-25 21:13:23.630  5285  5319 D CCodec  :   int32_t aac-target-ref-level = 64
+12-25 21:13:23.630  5285  5319 D CCodec  :   int32_t channel-count = 2
+12-25 21:13:23.630  5285  5319 D CCodec  :   int32_t channel-mask = 0
+12-25 21:13:23.630  5285  5319 D CCodec  :   int32_t max-output-channel-count = 8
+12-25 21:13:23.630  5285  5319 D CCodec  :   string mime = "audio/raw"
+12-25 21:13:23.630  5285  5319 D CCodec  :   int32_t sample-rate = 48000
+12-25 21:13:23.630  5285  5319 D CCodec  :   int32_t android._config-pcm-encoding = 2
+12-25 21:13:23.630  5285  5319 D CCodec  : }
+12-25 21:13:23.630  5285  5319 I CCodecConfig: query failed after returning 20 values (BAD_INDEX)
+12-25 21:13:23.631  5285  5311 D MediaCodec: keep callback message for reclaim
+12-25 21:13:23.632  5285  5319 W Codec2Client: query -- param skipped: index = 1342179345.
+12-25 21:13:23.632  5285  5319 W Codec2Client: query -- param skipped: index = 2415921170.
+12-25 21:13:23.632  5285  5319 W Codec2Client: query -- param skipped: index = 1610614798.
+12-25 21:13:23.632  5285  5319 D C2Store : Using DMABUF Heaps
+12-25 21:13:23.632  5285  5319 D CCodecBufferChannel: [c2.android.aac.decoder#18] Created input block pool with allocatorID 16 => poolID 17 - OK (0)
+12-25 21:13:23.633  5285  5319 I CCodecBufferChannel: [c2.android.aac.decoder#18] Created output block pool with allocatorID 16 => poolID 29 - OK
+12-25 21:13:23.633  5285  5319 D CCodecBufferChannel: [c2.android.aac.decoder#18] Configured output block pool ids 29 => OK
+12-25 21:13:23.633  5285  5319 I DMABUFHEAPS: Using DMA-BUF heap named: system
+12-25 21:13:23.633   441  5324 D SimpleC2Component: Using output block pool with poolID 29 => got 29 - 0
+12-25 21:13:23.636   441  5324 I C2SoftAacDec: Reconfiguring decoder: 0->48000 Hz, 0->2 channels
+12-25 21:13:23.662  5285  5319 D CCodecConfig: c2 config diff is   c2::u32 raw.channel-mask.value = 12
+12-25 21:13:23.662  5285  5319 D CCodecBuffers: [c2.android.aac.decoder#18:Output[N]] popFromStashAndRegister: at 999999909333us, output format changed to AMessage(what = 0x00000000) = {
+12-25 21:13:23.662  5285  5319 D CCodecBuffers:   int32_t aac-drc-album-mode = 0
+12-25 21:13:23.662  5285  5319 D CCodecBuffers:   int32_t aac-drc-boost-level = 127
+12-25 21:13:23.662  5285  5319 D CCodecBuffers:   int32_t aac-drc-cut-level = 127
+12-25 21:13:23.662  5285  5319 D CCodecBuffers:   int32_t aac-drc-effect-type = 3
+12-25 21:13:23.662  5285  5319 D CCodecBuffers:   int32_t aac-drc-output-loudness = -1
+12-25 21:13:23.662  5285  5319 D CCodecBuffers:   int32_t aac-encoded-target-level = -1
+12-25 21:13:23.662  5285  5319 D CCodecBuffers:   int32_t aac-max-output-channel_count = 8
+12-25 21:13:23.662  5285  5319 D CCodecBuffers:   int32_t aac-target-ref-level = 64
+12-25 21:13:23.662  5285  5319 D CCodecBuffers:   int32_t channel-count = 2
+12-25 21:13:23.662  5285  5319 D CCodecBuffers:   int32_t channel-mask = 12
+12-25 21:13:23.662  5285  5319 D CCodecBuffers:   int32_t max-output-channel-count = 8
+12-25 21:13:23.662  5285  5319 D CCodecBuffers:   string mime = "audio/raw"
+12-25 21:13:23.662  5285  5319 D CCodecBuffers:   int32_t sample-rate = 48000
+12-25 21:13:23.662  5285  5319 D CCodecBuffers:   int32_t android._config-pcm-encoding = 2
+12-25 21:13:23.662  5285  5319 D CCodecBuffers: }
+12-25 21:13:23.677   378   890 W AudioFlinger: createTrack_l(): mismatch between requested flags (00000008) and output flags (00000002)
+12-25 21:13:23.677   378   890 D AudioFlinger: Client defaulted notificationFrames to 8720 for frameCount 17440
+12-25 21:13:23.678   378   890 D AF::TrackHandle: OpPlayAudio: track:67 usage:1 not muted
+12-25 21:13:23.681   378   890 D audioserver: FGS Logger Transaction failed
+12-25 21:13:23.681   378   890 D audioserver: -129
+12-25 21:13:23.742  5285  5311 D AudioTrack: getTimestamp_l(27): device stall time corrected using current time 373553526360
+12-25 21:13:23.799  5285  5285 D CompatibilityChangeReporter: Compat change id reported: 210923482; UID 10122; state: ENABLED
+12-25 21:13:23.811  5285  5285 D CompatibilityChangeReporter: Compat change id reported: 171228096; UID 10122; state: ENABLED
+12-25 21:13:23.839  5285  5285 D EventLogger: surfaceSize [eventTime=0.38, mediaPos=0.00, window=0, 0, 0]
+12-25 21:13:23.884  5285  5285 W WindowOnBackDispatcher: OnBackInvokedCallback is not enabled for the application.
+12-25 21:13:23.884  5285  5285 W WindowOnBackDispatcher: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+12-25 21:13:23.889   484   497 D CoreBackPreview: Window{35efee2 u0 ca.sunny9781.courtside/ca.sunny9781.courtside.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@2d0dceb, mPriority=0, mIsAnimationCallback=false}
+12-25 21:13:23.997   133   133 I hwservicemanager: getTransport: Cannot find entry android.hardware.configstore@1.0::ISurfaceFlingerConfigs/default in either framework or device VINTF manifest.
+12-25 21:13:23.997  5285  5302 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-25 21:13:24.017   133   133 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-25 21:13:24.018  5285  5302 I Gralloc4: mapper 4.x is not supported
+12-25 21:13:24.060  5285  5311 I DMCodecAdapterFactory: Creating an asynchronous MediaCodec adapter for track type video
+12-25 21:13:24.060  5285  5285 D EventLogger: surfaceSize [eventTime=0.60, mediaPos=0.00, window=0, 1920, 1080]
+12-25 21:13:24.062  5285  5329 D CCodec  : allocate(c2.goldfish.h264.decoder)
+12-25 21:13:24.062  5285  5329 I CCodec  : setting up 'default' as default (vendor) store
+12-25 21:13:24.063   335   369 I GoldfishComponentStore: in init
+12-25 21:13:24.063   335   369 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_avcdec.so
+12-25 21:13:24.063   335   369 I GoldfishComponentStore: Create()
+12-25 21:13:24.064   335   369 I GoldfishComponentStore: created interface
+12-25 21:13:24.064   335   369 I GoldfishComponentStore: created component
+12-25 21:13:24.065  5285  5329 I CCodec  : Created component [c2.goldfish.h264.decoder]
+12-25 21:13:24.065  5285  5329 D CCodecConfig: read media type: video/avc
+12-25 21:13:24.066  5285  5329 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.max-count.values
+12-25 21:13:24.066  5285  5329 D ReflectedParamUpdater: extent() != 1 for single value type: output.subscribed-indices.values
+12-25 21:13:24.066  5285  5329 D ReflectedParamUpdater: extent() != 1 for single value type: input.buffers.allocator-ids.values
+12-25 21:13:24.066  5285  5329 D ReflectedParamUpdater: extent() != 1 for single value type: output.buffers.allocator-ids.values
+12-25 21:13:24.066  5285  5329 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.allocator-ids.values
+12-25 21:13:24.066  5285  5329 D ReflectedParamUpdater: extent() != 1 for single value type: output.buffers.pool-ids.values
+12-25 21:13:24.066  5285  5329 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.pool-ids.values
+12-25 21:13:24.066  5285  5329 D ReflectedParamUpdater: ignored struct field coded.color-format.locations
+12-25 21:13:24.066  5285  5329 D CCodecConfig: ignoring local param raw.size (0xd2001800) as it is already supported
+12-25 21:13:24.066  5285  5329 D CCodecConfig: ignoring local param default.color (0x5200180b) as it is already supported
+12-25 21:13:24.066  5285  5329 D ReflectedParamUpdater: ignored struct field raw.hdr-static-info.mastering
+12-25 21:13:24.067  5285  5329 I CCodecConfig: query failed after returning 12 values (BAD_INDEX)
+12-25 21:13:24.067  5285  5329 D CCodecConfig: c2 config diff is Dict {
+12-25 21:13:24.067  5285  5329 D CCodecConfig:   c2::u32 coded.pl.level = 20496
+12-25 21:13:24.067  5285  5329 D CCodecConfig:   c2::u32 coded.pl.profile = 20481
+12-25 21:13:24.067  5285  5329 D CCodecConfig:   c2::u32 coded.vui.color.matrix = 0
+12-25 21:13:24.067  5285  5329 D CCodecConfig:   c2::u32 coded.vui.color.primaries = 0
+12-25 21:13:24.067  5285  5329 D CCodecConfig:   c2::u32 coded.vui.color.range = 2
+12-25 21:13:24.067  5285  5329 D CCodecConfig:   c2::u32 coded.vui.color.transfer = 0
+12-25 21:13:24.067  5285  5329 D CCodecConfig:   c2::u32 default.color.matrix = 0
+12-25 21:13:24.067  5285  5329 D CCodecConfig:   c2::u32 default.color.primaries = 0
+12-25 21:13:24.067  5285  5329 D CCodecConfig:   c2::u32 default.color.range = 0
+12-25 21:13:24.067  5285  5329 D CCodecConfig:   c2::u32 default.color.transfer = 0
+12-25 21:13:24.067  5285  5329 D CCodecConfig:   c2::u32 input.buffers.max-size.value = 6291456
+12-25 21:13:24.067  5285  5329 D CCodecConfig:   c2::u32 input.delay.value = 0
+12-25 21:13:24.067  5285  5329 D CCodecConfig:   string input.media-type.value = "video/avc"
+12-25 21:13:24.067  5285  5329 D CCodecConfig:   c2::u32 output.delay.value = 8
+12-25 21:13:24.067  5285  5329 D CCodecConfig:   string output.media-type.value = "video/raw"
+12-25 21:13:24.067  5285  5329 D CCodecConfig:   c2::u32 raw.color.matrix = 0
+12-25 21:13:24.067  5285  5329 D CCodecConfig:   c2::u32 raw.color.primaries = 0
+12-25 21:13:24.067  5285  5329 D CCodecConfig:   c2::u32 raw.color.range = 2
+12-25 21:13:24.067  5285  5329 D CCodecConfig:   c2::u32 raw.color.transfer = 0
+12-25 21:13:24.067  5285  5329 D CCodecConfig:   c2::u32 raw.max-size.height = 240
+12-25 21:13:24.067  5285  5329 D CCodecConfig:   c2::u32 raw.max-size.width = 320
+12-25 21:13:24.067  5285  5329 D CCodecConfig:   c2::u32 raw.pixel-format.value = 35
+12-25 21:13:24.067  5285  5329 D CCodecConfig:   c2::i32 raw.rotation.flip = 0
+12-25 21:13:24.067  5285  5329 D CCodecConfig:   c2::i32 raw.rotation.value = 0
+12-25 21:13:24.067  5285  5329 D CCodecConfig:   c2::u32 raw.sar.height = 1
+12-25 21:13:24.067  5285  5329 D CCodecConfig:   c2::u32 raw.sar.width = 1
+12-25 21:13:24.067  5285  5329 D CCodecConfig:   c2::u32 raw.size.height = 240
+12-25 21:13:24.067  5285  5329 D CCodecConfig:   c2::u32 raw.size.width = 320
+12-25 21:13:24.067  5285  5329 D CCodecConfig:   c2:
+12-25 21:13:24.067  5285  5329 W ColorUtils: expected specified color aspects (2:0:0:0)
+12-25 21:13:24.078  5285  5328 I MediaCodec: MediaCodec will operate in async mode
+12-25 21:13:24.078  5285  5328 D MediaCodec: flushMediametrics
+12-25 21:13:24.078  5285  5328 D SurfaceUtils: connecting to surface 0xeb31dea8, reason connectToSurface
+12-25 21:13:24.078  5285  5328 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 5411841
+12-25 21:13:24.078  5285  5328 D SurfaceUtils: disconnecting from surface 0xeb31dea8, reason connectToSurface(reconnect)
+12-25 21:13:24.078  5285  5328 D SurfaceUtils: connecting to surface 0xeb31dea8, reason connectToSurface(reconnect)
+12-25 21:13:24.079  5285  5329 I CCodecBufferChannel: Using latch times for frame rendered signals - present fences not supported
+12-25 21:13:24.079  5285  5329 D CCodec  : [c2.goldfish.h264.decoder] buffers are bound to CCodec for this session
+12-25 21:13:24.087  5285  5329 D CCodecConfig: no c2 equivalents for csd-1
+12-25 21:13:24.087  5285  5329 D CCodecConfig: no c2 equivalents for log-session-id
+12-25 21:13:24.087  5285  5329 D CCodecConfig: no c2 equivalents for native-window
+12-25 21:13:24.087  5285  5329 D CCodecConfig: no c2 equivalents for flags
+12-25 21:13:24.087  5285  5329 D CCodecConfig: config failed => CORRUPTED
+12-25 21:13:24.087  5285  5329 D CCodecConfig: c2 config diff is   c2::u32 raw.max-size.height = 360
+12-25 21:13:24.087  5285  5329 D CCodecConfig:   c2::u32 raw.max-size.width = 640
+12-25 21:13:24.087  5285  5329 D CCodecConfig:   c2::u32 raw.size.height = 360
+12-25 21:13:24.087  5285  5329 D CCodecConfig:   c2::u32 raw.size.width = 640
+12-25 21:13:24.088  5285  5329 W Codec2Client: query -- param skipped: index = 1107298332.
+12-25 21:13:24.088  5285  5329 D CCodec  : client requested max input size 176640, which is smaller than what component recommended (6291456); overriding with component recommendation.
+12-25 21:13:24.088  5285  5329 W CCodec  : This behavior is subject to change. It is recommended that app developers double check whether the requested max input size is in reasonable range.
+12-25 21:13:24.088  5285  5329 D CCodec  : encoding statistics level = 0
+12-25 21:13:24.088  5285  5329 D CCodec  : setup formats input: AMessage(what = 0x00000000) = {
+12-25 21:13:24.088  5285  5329 D CCodec  :   int32_t height = 360
+12-25 21:13:24.088  5285  5329 D CCodec  :   int32_t level = 65536
+12-25 21:13:24.088  5285  5329 D CCodec  :   int32_t max-input-size = 6291456
+12-25 21:13:24.088  5285  5329 D CCodec  :   string mime = "video/avc"
+12-25 21:13:24.088  5285  5329 D CCodec  :   int32_t profile = 65536
+12-25 21:13:24.088  5285  5329 D CCodec  :   int32_t width = 640
+12-25 21:13:24.088  5285  5329 D CCodec  :   Rect crop(0, 0, 639, 359)
+12-25 21:13:24.088  5285  5329 D CCodec  : }
+12-25 21:13:24.089  5285  5329 D CCodec  : setup formats output: AMessage(what = 0x00000000) = {
+12-25 21:13:24.089  5285  5329 D CCodec  :   int32_t android._color-format = 2135033992
+12-25 21:13:24.089  5285  5329 D CCodec  :   int32_t android._video-scaling = 1
+12-25 21:13:24.089  5285  5329 D CCodec  :   int32_t rotation-degrees = 0
+12-25 21:13:24.089  5285  5329 D CCodec  :   int32_t color-standard = 4
+12-25 21:13:24.089  5285  5329 D CCodec  :   int32_t color-range = 2
+12-25 21:13:24.089  5285  5329 D CCodec  :   int32_t color-transfer = 3
+12-25 21:13:24.089  5285  5329 D CCodec  :   int32_t sar-height = 1
+12-25 21:13:24.089  5285  5329 D CCodec  :   int32_t sar-width = 1
+12-25 21:13:24.089  5285  5329 D CCodec  :   Rect crop(0, 0, 639, 359)
+12-25 21:13:24.089  5285  5329 D CCodec  :   int32_t width = 640
+12-25 21:13:24.089  5285  5329 D CCodec  :   int32_t height = 360
+12-25 21:13:24.089  5285  5329 D CCodec  :   int32_t max-height = 360
+12-25 21:13:24.089  5285  5329 D CCodec  :   int32_t max-width = 640
+12-25 21:13:24.089  5285  5329 D CCodec  :   string mime = "video/raw"
+12-25 21:13:24.089  5285  5329 D CCodec  :   int32_t android._dataspace = 259
+12-25 21:13:24.089  5285  5329 D CCodec  :   int32_t color-format = 2130708361
+12-25 21:13:24.089  5285  5329 D CCodec  : }
+12-25 21:13:24.089  5285  5329 I CCodecConfig: query failed after returning 12 values (BAD_INDEX)
+12-25 21:13:24.089  5285  5311 D MediaCodec: keep callback message for reclaim
+12-25 21:13:24.089   335  5330 D C2GoldfishAvcDec: calling onInit
+12-25 21:13:24.089  5285  5329 W Codec2Client: query -- param skipped: index = 1342179345.
+12-25 21:13:24.089  5285  5329 W Codec2Client: query -- param skipped: index = 2415921170.
+12-25 21:13:24.089  5285  5329 W Codec2Client: query -- param skipped: index = 1610614798.
+12-25 21:13:24.090  5285  5329 W Codec2Client: query -- param skipped: index = 2684356609.
+12-25 21:13:24.090  5285  5329 D CCodecBufferChannel: [c2.goldfish.h264.decoder#891] Created input block pool with allocatorID 16 => poolID 18 - OK (0)
+12-25 21:13:24.090  5285  5329 D CCodecBufferChannel: [c2.goldfish.h264.decoder#891] Query output surface allocator returned 0 params => BAD_INDEX (6)
+12-25 21:13:24.090  5285  5329 I CCodecBufferChannel: [c2.goldfish.h264.decoder#891] Created output block pool with allocatorID 18 => poolID 23 - OK
+12-25 21:13:24.090  5285  5329 D CCodecBufferChannel: [c2.goldfish.h264.decoder#891] Configured output block pool ids 23 => OK
+12-25 21:13:24.090  5285  5329 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-25 21:13:24.090  5285  5329 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-25 21:13:24.090  5285  5329 D Codec2Client: setOutputSurface -- generation=5411841 consumer usage=0x900
+12-25 21:13:24.091   335  3113 D C2BqBuffer: local generation change 5411841 , bqId: 22698902159361 migrated buffers # 0
+12-25 21:13:24.092  5285  5329 D Codec2Client: Surface configure completed
+12-25 21:13:24.092   434  3052 W ResourceManagerService: Ignoring request to add new resource entry with value <= 0
+12-25 21:13:24.094   335  5330 D SimpleC2Component: Using output block pool with poolID 23 => got 23 - 0
+12-25 21:13:24.151  5285  5329 D CCodecConfig: c2 config diff is   c2::u32 raw.crop.height = 360
+12-25 21:13:24.151  5285  5329 D CCodecConfig:   c2::u32 raw.crop.left = 0
+12-25 21:13:24.151  5285  5329 D CCodecConfig:   c2::u32 raw.crop.top = 0
+12-25 21:13:24.151  5285  5329 D CCodecConfig:   c2::u32 raw.crop.width = 640
+12-25 21:13:24.180   378   469 D AudioFlinger: mixer(0xf0a57e20) throttle end: throttle time(2)
+12-25 21:13:24.199   133   133 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-25 21:13:24.620  5285  5328 D CCodecBufferChannel: no latch time for frame 2
+12-25 21:13:24.733  5285  5328 D CCodecBufferChannel: no latch time for frame 6
+12-25 21:13:24.790   378   469 D AudioFlinger: mixer(0xf0a57e20) throttle end: throttle time(204)
+12-25 21:13:24.792  5285  5328 D CCodecBufferChannel: no latch time for frame 8
+12-25 21:13:24.953  5285  5328 D CCodecBufferChannel: no latch time for frame 12
+12-25 21:13:25.036   378   469 D AudioFlinger: mixer(0xf0a57e20) throttle end: throttle time(11)
+12-25 21:13:25.105  5285  5331 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(wmsSync-VRI[MainActivity]#1) as ready
+12-25 21:13:25.111  5285  5328 D CCodecBufferChannel: no latch time for frame 15
+12-25 21:13:25.134  5285  5331 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(VRI[MainActivity]#2) as ready
+12-25 21:13:25.144   484   500 W ziparchive: Unable to open '/data/app/~~E_d8Wgry0UFcUw3kWknnIQ==/ca.sunny9781.courtside-ILjbJ_e1rem-XrHjKd5hqA==/base.dm': No such file or directory
+12-25 21:13:25.146   484   500 I ActivityTaskManager: Displayed ca.sunny9781.courtside/.MainActivity for user 0: +2s539ms
+12-25 21:13:25.148   484   500 V WindowManager: Sent Transition #12 createdAt=12-25 21:13:22.596 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=11 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=ca.sunny9781.courtside/.MainActivity } baseActivity=ComponentInfo{ca.sunny9781.courtside/ca.sunny9781.courtside.MainActivity} topActivity=ComponentInfo{ca.sunny9781.courtside/ca.sunny9781.courtside.MainActivity} origActivity=null realActivity=ComponentInfo{ca.sunny9781.courtside/ca.sunny9781.courtside.MainActivity} numActivities=1 lastActiveTime=372411 supportsMultiWindow=false resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{5c52f4 Task{374a7fc #11 type=standard A=10122:ca.sunny9781.courtside}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=true launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{54dda1d ca.sunny9781.courtside.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-25 21:13:25.148   484   500 V WindowManager:     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+12-25 21:13:25.148   484   500 V WindowManager:     info={id=12 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{5c52f4 Task{374a7fc #11 type=standard A=10122:ca.sunny9781.courtside}}} m=OPEN f=NONE leash=Surface(name=Task=11)/@0x32210e1 sb=Rect(0, 0 - 1920, 1080) eb=Rect(0, 0 - 1920, 1080) d=0},{WCT{RemoteToken{9110d94 Task{15cf10f #1 type=home}}} m=TO_BACK f=NONE leash=Surface(name=Task=1)/@0x489f5f3 sb=Rect(0, 0 - 1920, 1080) eb=Rect(0, 0 - 1920, 1080) d=0}]}
+12-25 21:13:25.246   777   812 V WindowManagerShell: onTransitionReady android.os.BinderProxy@bc2c1ab: {id=12 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@fac9c52} m=OPEN f=NONE leash=Surface(name=Task=11)/@0xe6fa9c6 sb=Rect(0, 0 - 1920, 1080) eb=Rect(0, 0 - 1920, 1080) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@d8bbb23} m=TO_BACK f=NONE leash=Surface(name=Task=1)/@0x715d4b4 sb=Rect(0, 0 - 1920, 1080) eb=Rect(0, 0 - 1920, 1080) d=0}]}
+12-25 21:13:25.246   777   812 V WindowManagerShell: Playing animation for (#12)android.os.BinderProxy@bc2c1ab@0
+12-25 21:13:25.246   777   812 V WindowManagerShell:  try handler com.android.wm.shell.keyguard.KeyguardTransitionHandler@472640a
+12-25 21:13:25.246   777   812 V WindowManagerShell:  try handler com.android.wm.shell.activityembedding.ActivityEmbeddingController@8ebd47b
+12-25 21:13:25.246   777   812 V WindowManagerShell:  try handler com.android.wm.shell.pip.tv.TvPipTransition@9492298
+12-25 21:13:25.246   777   812 V WindowManagerShell:  try handler com.android.wm.shell.transition.RemoteTransitionHandler@63e3af1
+12-25 21:13:25.246   777   812 V WindowManagerShell: Transition doesn't have explicit remote, search filters for match for {id=12 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@fac9c52} m=OPEN f=NONE leash=Surface(name=Task=11)/@0xe6fa9c6 sb=Rect(0, 0 - 1920, 1080) eb=Rect(0, 0 - 1920, 1080) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@d8bbb23} m=TO_BACK f=NONE leash=Surface(name=Task=1)/@0x715d4b4 sb=Rect(0, 0 - 1920, 1080) eb=Rect(0, 0 - 1920, 1080) d=0}]}
+12-25 21:13:25.246   777   812 V WindowManagerShell:  Delegate animation for #12 to null
+12-25 21:13:25.246   777   812 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultTransitionHandler@5dab6d6
+12-25 21:13:25.246   777   812 V WindowManagerShell: start default transition animation, info = {id=12 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@fac9c52} m=OPEN f=NONE leash=Surface(name=Task=11)/@0xe6fa9c6 sb=Rect(0, 0 - 1920, 1080) eb=Rect(0, 0 - 1920, 1080) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@d8bbb23} m=TO_BACK f=NONE leash=Surface(name=Task=1)/@0x715d4b4 sb=Rect(0, 0 - 1920, 1080) eb=Rect(0, 0 - 1920, 1080) d=0}]}
+12-25 21:13:25.247   777   812 V WindowManagerShell: loadAnimation: anim=android.view.animation.AlphaAnimation@8542b9e animAttr=0x9 type=OPEN isEntrance=false
+12-25 21:13:25.247   777   812 V WindowManagerShell: loadAnimation: anim=android.view.animation.AlphaAnimation@69b064c animAttr=0x8 type=OPEN isEntrance=true
+12-25 21:13:25.248   777   812 V WindowManagerShell:  animated by com.android.wm.shell.transition.DefaultTransitionHandler@5dab6d6
+12-25 21:13:25.255   777   812 V WindowManagerShell: Transition animation finished (aborted=false), notifying core (#12)android.os.BinderProxy@bc2c1ab@0
+12-25 21:13:25.264   777   812 V WindowManagerShell: Track 0 became idle
+12-25 21:13:25.264   777   812 V WindowManagerShell: All active transition animations finished
+12-25 21:13:25.264   484   500 V WindowManager: Finish Transition #12: created at 12-25 21:13:22.596 collect-started=0.048ms request-sent=4.207ms started=10.137ms ready=146.33ms sent=2546.156ms finished=2665.47ms
+12-25 21:13:25.396   378   469 D AudioFlinger: mixer(0xf0a57e20) throttle end: throttle time(147)
+12-25 21:13:25.448  5285  5285 D TVTEST  : live OPENING at=0 buffer=0 picture=false sound= got=510
+12-25 21:13:25.459  5285  5298 I OpenGLRenderer: Davey! duration=2126ms; Flags=1, FrameTimelineVsyncId=35564, IntendedVsync=373063921642, Vsync=373313921632, InputEventId=0, HandleInputStart=373323906214, AnimationStart=373323909148, PerformTraversalsStart=373323969668, DrawStart=373876730434, FrameDeadline=373080588308, FrameInterval=373323805294, FrameStartTime=16666666, SyncQueued=373984300017, SyncStart=374057785068, IssueDrawCommandsStart=374065251563, SwapBuffers=375136290817, FrameCompleted=375264110364, DequeueBufferDuration=3524657, QueueBufferDuration=312154, GpuCompleted=375264110364, SwapBuffersCompleted=375254230324, DisplayPresentTime=0, CommandSubmissionCompleted=375136290817, 
+12-25 21:13:25.468  5285  5285 D EventLogger: loading [eventTime=2.01, mediaPos=0.00, window=0, period=0, true]
+12-25 21:13:25.470  5285  5285 D EventLogger: timeline [eventTime=2.01, mediaPos=0.00, window=0, period=0, periodCount=1, windowCount=1, reason=SOURCE_UPDATE
+12-25 21:13:25.473  5285  5285 D EventLogger:   period [?]
+12-25 21:13:25.473  5285  5285 D EventLogger:   window [?, seekable=false, dynamic=false]
+12-25 21:13:25.473  5285  5285 D EventLogger: ]
+12-25 21:13:25.493   378   469 D AudioFlinger: mixer(0xf0a57e20) throttle end: throttle time(16)
+12-25 21:13:25.502  5285  5285 D EventLogger: timeline [eventTime=2.04, mediaPos=0.00, window=0, period=0, periodCount=1, windowCount=1, reason=SOURCE_UPDATE
+12-25 21:13:25.502  5285  5285 D EventLogger:   period [?]
+12-25 21:13:25.502  5285  5285 D EventLogger:   window [?, seekable=false, dynamic=false]
+12-25 21:13:25.502  5285  5285 D EventLogger: ]
+12-25 21:13:25.503  5285  5285 I Choreographer: Skipped 117 frames!  The application may be doing too much work on its main thread.
+12-25 21:13:25.566  5285  5316 D TrafficStats: tagSocket(145) with statsTag=0xffffffff, statsUid=-1
+12-25 21:13:25.652  3558  3558 I Finsky  : [2] SCH: job service start with id 9154.
+12-25 21:13:25.663  3558  5347 I Finsky  : [177] SCH: Satisfied jobs for 9154 are: 10-93
+12-25 21:13:25.666  3558  5346 I Finsky  : [176] SCH: Job 10-93 starting
+12-25 21:13:25.667  3558  3558 I Finsky  : [2] WM::SCH: Logging work start for 10-93
+12-25 21:13:25.668  3558  3558 I Finsky  : [2] AIM: AppInfoManager-Perf > getLocalApps > called: REFRESH_LOCAL_CACHE
+12-25 21:13:25.676  3558  3651 I Finsky  : [64] AIM: AppInfoManager-Perf > getInstalledAppsFromPackageStateRepository > packageNames ready: Installed: 142 + Unowned: 0
+12-25 21:13:25.702  3558  3637 I Finsky  : [60] AIM: AppInfoManager-Perf > getLocalApps > packageNames ready: Installed: 142 + Install Queue: 12, Queue only: 0 sample: []
+12-25 21:13:25.702  3558  3637 I Finsky  : [60] AIM: AppInfoManager-Perf > getApps > called for 142 apps
+12-25 21:13:25.705  3558  3637 I Finsky  : [60] AIM: AppInfoManager-Perf > OnDeviceAppInfo > cacheHitCount=0, cacheMissCount=142. Missed  in cache (limit 10) : [com.google.android.youtube.tv, com.android.printspooler, com.google.android.adservices.api, com.android.emulator.multidisplay, com.google.android.tv.bugreportsender, android.auto_generated_rro_vendor__, com.android.pacprocessor, com.google.android.backdrop, com.google.android.packageinstaller, com.android.tv.overlay.settingsprovider]
+12-25 21:13:25.722  3558  3608 I Finsky  : [58] AIM: Got app ownership map. App counts: . Unique apps: 0
+12-25 21:13:25.722  3558  3608 E Finsky  : [58] [Counters] attempted to use a non-positive increment for: 4752
+12-25 21:13:25.731  5285  5328 D CCodecBufferChannel: no latch time for frame 29
+12-25 21:13:25.740   378   469 D AudioFlinger: mixer(0xf0a57e20) throttle end: throttle time(41)
+12-25 21:13:25.763  3558  3608 E Finsky  : [58] [Counters] attempted to use a non-positive increment for: 4753
+12-25 21:13:25.763   484  1867 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-25 21:13:25.767  3558  3558 W Finsky  : [2] STU: Failed to get storage stats for package 'com.android.virt' (1601: Error getting stats: android.content.pm.PackageManager.NameNotFoundException)
+12-25 21:13:25.768  3558  3558 W Finsky  : [2] STU: Failed to get storage stats for package 'com.google.android.vndk.v34' (1601: Error getting stats: android.content.pm.PackageManager.NameNotFoundException)
+12-25 21:13:25.769  3558  3558 W Finsky  : [2] STU: Failed to get storage stats for package 'com.android.i18n' (1601: Error getting stats: android.content.pm.PackageManager.NameNotFoundException)
+12-25 21:13:25.810  3558  3558 W Finsky  : [2] STU: Failed to get storage stats for package 'com.google.android.runtime' (1601: Error getting stats: android.content.pm.PackageManager.NameNotFoundException)
+12-25 21:13:25.842  3558  3558 W Finsky  : [2] STU: Failed to get storage stats for package 'com.google.android.devicelock' (1601: Error getting stats: android.content.pm.PackageManager.NameNotFoundException)
+12-25 21:13:25.842  3558  3651 I Finsky  : [64] AIM: AppInfoManager-Perf > ItemModel > CacheSize=142, cacheHitCount=128, cacheMissCount=14, total appsWithNoServerDataCount=128. Missed  in cache (limit 10) : [com.google.android.marvin.talkback, com.google.android.youtube.tvmusic, com.google.android.tts, com.google.android.apps.mediashell, com.google.android.play.games, com.google.android.backdrop, com.google.android.webview, com.google.android.gms, com.google.android.tvlauncher, com.google.android.tvrecommendations]
+12-25 21:13:25.842  3558  3651 I Finsky  : [64] AIM: AppInfoManager-Perf > ItemModel > ItemStore Called 14 apps cacheOptions = REFRESH_LOCAL_CACHE
+12-25 21:13:25.844  3558  3651 I Finsky  : [64] AIM: ItemModel fetch - unauth(14), auth()
+12-25 21:13:25.873  3558  3558 W Finsky  : [2] STU: Failed to get storage stats for package 'com.android.apex.cts.shim' (1601: Error getting stats: android.content.pm.PackageManager.NameNotFoundException)
+12-25 21:13:25.888  3558  3637 E Finsky  : [60] [Counters] attempted to use a non-positive increment for: 4751
+12-25 21:13:25.895   378   469 D AudioFlinger: mixer(0xf0a57e20) throttle end: throttle time(5)
+12-25 21:13:25.957  3558  3608 I Finsky  : [58] AIM: AppInfoManager-Perf > getApps > data collection finished
+12-25 21:13:25.957  3558  3608 I Finsky  : [58] AppInfoManager-Perf > Successful cache refresh from My Apps Caching hygiene job. Refresh happened: true
+12-25 21:13:25.957  3558  3608 I Finsky  : [58] AIM: AppInfoManager-Perf > maybeDestroyAppInfoManager is called. actives = 1
+12-25 21:13:25.958  3558  3608 I Finsky  : [58] SCH: jobFinished: 10-93. TimeElapsed: 291ms.
+12-25 21:13:25.958  3558  3608 I Finsky  : [58] WM::SCH: Logging work end for 10-93
+12-25 21:13:25.970  3558  3637 I Finsky  : [60] SCH: Scheduling phonesky job Id: 1-1337, CT: 1798232903453, Constraints: [{ L: 43079569, D: 86279569, C: CHARGING_NONE, I: IDLE_NONE, N: NET_ANY, B: BATTERY_ANY }]
+12-25 21:13:25.970  3558  3637 I Finsky  : [60] SCH: Scheduling phonesky job Id: 10-4, CT: 1798232903325, Constraints: [{ L: 1200000, D: 86400000, C: CHARGING_NONE, I: IDLE_NONE, N: NET_ANY, B: BATTERY_ANY }]
+12-25 21:13:25.970  3558  3637 I Finsky  : [60] SCH: Scheduling phonesky job Id: 10-11, CT: 1798232903326, Constraints: [{ L: 600000, D: 86400000, C: CHARGING_NONE, I: IDLE_NONE, N: NET_ANY, B: BATTERY_ANY }]
+12-25 21:13:25.970  3558  3637 I Finsky  : [60] SCH: Scheduling phonesky job Id: 10-26, CT: 1798232903327, Constraints: [{ L: 600000, D: 86400000, C: CHARGING_NONE, I: IDLE_NONE, N: NET_ANY, B: BATTERY_ANY }]
+12-25 21:13:25.970  3558  3637 I Finsky  : [60] SCH: Scheduling phonesky job Id: 10-123, CT: 1798232903328, Constraints: [{ L: 600000, D: 86400000, C: CHARGING_NONE, I: IDLE_NONE, N: NET_ANY, B: BATTERY_ANY }]
+12-25 21:13:25.985  3558  3651 I Finsky  : [64] SCH: Scheduling 1 system job(s)
+12-25 21:13:25.985  3558  3651 I Finsky  : [64] SCH: Scheduling system job Id: 9160, L: 297341, D: 85977037, C: false, I: false, N: 1
+12-25 21:13:25.992  3558  5346 I Finsky  : [176] SCH: job service finished with id 9154.
+12-25 21:13:26.002  5285  5285 D EventLogger: videoEnabled [eventTime=2.54, mediaPos=0.00, window=0, period=0]
+12-25 21:13:26.003  5285  5285 D EventLogger: audioEnabled [eventTime=2.54, mediaPos=0.00, window=0, period=0]
+12-25 21:13:26.008  5285  5285 D EventLogger: tracks [eventTime=2.55, mediaPos=0.00, window=0, period=0
+12-25 21:13:26.008  5285  5285 D EventLogger:   group [
+12-25 21:13:26.022  5285  5285 D EventLogger:     [X] Track:0, id=1/256, mimeType=video/avc, codecs=avc1.42C01E, res=640x360, color=NA/NA/NA/8/8, supported=YES
+12-25 21:13:26.023  5285  5285 D EventLogger:   ]
+12-25 21:13:26.023  5285  5285 D EventLogger:   group [
+12-25 21:13:26.024  5285  5285 D EventLogger:     [X] Track:0, id=1/257, mimeType=audio/mp4a-latm, codecs=mp4a.40.2, channels=2, sample_rate=48000, language=en, supported=YES
+12-25 21:13:26.024  5285  5285 D EventLogger:   ]
+12-25 21:13:26.024  5285  5285 D EventLogger:   group [
+12-25 21:13:26.027  5285  5285 D EventLogger:     [ ] Track:0, id=1/8448, mimeType=application/cea-608, supported=YES
+12-25 21:13:26.027  5285  5285 D EventLogger:   ]
+12-25 21:13:26.027  5285  5285 D EventLogger: ]
+12-25 21:13:26.029  5285  5285 D TVTEST  : tracks audio=[] text=[]
+12-25 21:13:26.037   441   775 D BufferPoolAccessor2.0: evictor expired: 1, evicted: 0
+12-25 21:13:26.047  5285  5285 D EventLogger: downstreamFormat [eventTime=2.59, mediaPos=0.00, window=0, period=0, id=1/256, mimeType=video/avc, codecs=avc1.42C01E, res=640x360, color=NA/NA/NA/8/8]
+12-25 21:13:26.062  5285  5285 D EventLogger: videoInputFormat [eventTime=2.60, mediaPos=0.00, window=0, period=0, id=1/256, mimeType=video/avc, codecs=avc1.42C01E, res=640x360, color=NA/NA/NA/8/8]
+12-25 21:13:26.063  5285  5285 D EventLogger: downstreamFormat [eventTime=2.60, mediaPos=0.00, window=0, period=0, id=1/257, mimeType=audio/mp4a-latm, codecs=mp4a.40.2, channels=2, sample_rate=48000, language=en]
+12-25 21:13:26.066  5285  5285 D EventLogger: audioDecoderInitialized [eventTime=2.61, mediaPos=0.00, window=0, period=0, c2.android.aac.decoder]
+12-25 21:13:26.066  5285  5285 D EventLogger: audioInputFormat [eventTime=2.61, mediaPos=0.00, window=0, period=0, id=1/257, mimeType=audio/mp4a-latm, codecs=mp4a.40.2, channels=2, sample_rate=48000, language=en]
+12-25 21:13:26.067  5285  5285 D EventLogger: rendererReady [eventTime=2.61, mediaPos=0.00, window=0, period=0, rendererIndex=1, audio, true]
+12-25 21:13:26.067  5285  5285 D EventLogger: rendererReady [eventTime=2.61, mediaPos=0.00, window=0, period=0, rendererIndex=0, video, true]
+12-25 21:13:26.075  5285  5285 D EventLogger: state [eventTime=2.62, mediaPos=2.25, window=0, period=0, READY]
+12-25 21:13:26.076  5285  5285 D EventLogger: isPlaying [eventTime=2.62, mediaPos=2.25, window=0, period=0, true]
+12-25 21:13:26.077  5285  5285 D EventLogger: audioTrackInit [eventTime=2.62, mediaPos=2.25, window=0, period=0, 2,12,48000,false,false,69760]
+12-25 21:13:26.081  5285  5285 D EventLogger: videoDecoderInitialized [eventTime=2.62, mediaPos=2.25, window=0, period=0, c2.goldfish.h264.decoder]
+12-25 21:13:26.087  5285  5285 D EventLogger: videoSize [eventTime=2.63, mediaPos=2.25, window=0, period=0, 640, 360]
+12-25 21:13:26.088  5285  5285 D EventLogger: renderedFirstFrame [eventTime=2.63, mediaPos=2.31, window=0, period=0, Surface(name=null)/@0xb50b50d]
+12-25 21:13:26.099   378   469 D AudioFlinger: mixer(0xf0a57e20) throttle end: throttle time(6)
+12-25 21:13:26.100   484   498 D CompatibilityChangeReporter: Compat change id reported: 214016041; UID 10122; state: ENABLED
+12-25 21:13:26.106   484   498 I ImeTracker: ca.sunny9781.courtside:dfaaa78b: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-25 21:13:26.106   484   498 I ImeTracker: ca.sunny9781.courtside:dfaaa78b: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-25 21:13:26.123  1043  1043 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3264 
+12-25 21:13:26.124  1043  1043 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2111 repeatCheckTimes = 0, locked = false
+12-25 21:13:26.124  1043  1043 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1899 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=ca.sunny9781.courtside fieldId=0 fieldName=null extras=null hintLocales=[]}, false)
+12-25 21:13:26.124  1043  1043 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4091 ShouldHideHeaderOnInitialState = false
+12-25 21:13:26.130  1043  1043 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2111 repeatCheckTimes = 1, locked = false
+12-25 21:13:26.131  5285  5297 I OpenGLRenderer: Davey! duration=2585ms; Flags=0, FrameTimelineVsyncId=35609, IntendedVsync=373347254964, Vsync=375297254886, InputEventId=0, HandleInputStart=375314181996, AnimationStart=375314187594, PerformTraversalsStart=375587458843, DrawStart=375593489763, FrameDeadline=375297254886, FrameInterval=375313818095, FrameStartTime=16666666, SyncQueued=375778000777, SyncStart=375778059234, IssueDrawCommandsStart=375778215417, SwapBuffers=375910713712, FrameCompleted=375932796636, DequeueBufferDuration=5219262, QueueBufferDuration=2515841, GpuCompleted=375932796636, SwapBuffersCompleted=375928508138, DisplayPresentTime=0, CommandSubmissionCompleted=375910713712, 
+12-25 21:13:26.142  5285  5285 I Choreographer: Skipped 37 frames!  The application may be doing too much work on its main thread.
+12-25 21:13:26.149  3621  4515 I FontLog : (REDACTED) Received query %s, URI %s
+12-25 21:13:26.150  3621  4515 I FontLog : (REDACTED) Query [%s] resolved to %s
+12-25 21:13:26.174  3621  4515 I FontLog : (REDACTED) Fetch %s end status %s
+12-25 21:13:26.193  3621  4515 I FontLog : (REDACTED) Pulling font file for id = %d, cache size = %d
+12-25 21:13:26.233  3621  4515 I FontLog : (REDACTED) Pulling font file for id = %d, cache size = %d
+12-25 21:13:26.282   378   469 D AudioFlinger: mixer(0xf0a57e20) throttle end: throttle time(5)
+12-25 21:13:26.314   378   469 D AudioFlinger: mixer(0xf0a57e20) throttle end: throttle time(8)
+12-25 21:13:26.464  5285  5297 I OpenGLRenderer: Davey! duration=925ms; Flags=0, FrameTimelineVsyncId=35780, IntendedVsync=375330588218, Vsync=375947254860, InputEventId=0, HandleInputStart=375953495642, AnimationStart=375953501281, PerformTraversalsStart=375968529783, DrawStart=375968982286, FrameDeadline=375963921526, FrameInterval=375953320221, FrameStartTime=16666666, SyncQueued=375995244415, SyncStart=375995285867, IssueDrawCommandsStart=375995417202, SwapBuffers=376179560044, FrameCompleted=376255861904, DequeueBufferDuration=4387, QueueBufferDuration=188480, GpuCompleted=376255861904, SwapBuffersCompleted=376244220259, DisplayPresentTime=0, CommandSubmissionCompleted=376179560044, 
+12-25 21:13:27.198  5285  5328 D CCodecBufferChannel: no latch time for frame 66
+12-25 21:13:27.250  5285  5328 D CCodecBufferChannel: no latch time for frame 67
+12-25 21:13:27.338  5285  5328 D CCodecBufferChannel: no latch time for frame 69
+12-25 21:13:27.368   378   469 D AudioFlinger: mixer(0xf0a57e20) throttle end: throttle time(4)
+12-25 21:13:27.426   484   559 D ActivityManager: freezing 2745 com.google.android.gms.unstable
+12-25 21:13:27.450  5285  5302 D EGL_emulation: app_time_stats: avg=399.87ms min=19.93ms max=882.53ms count=5
+12-25 21:13:27.464  5285  5298 I OpenGLRenderer: Davey! duration=804ms; Flags=0, FrameTimelineVsyncId=35948, IntendedVsync=376463921506, Vsync=376463921506, InputEventId=0, HandleInputStart=376465613709, AnimationStart=376465617104, PerformTraversalsStart=376622687586, DrawStart=376622929216, FrameDeadline=376480588172, FrameInterval=376465571076, FrameStartTime=16666666, SyncQueued=376836852029, SyncStart=376836886461, IssueDrawCommandsStart=376837079067, SwapBuffers=377240696476, FrameCompleted=377268742379, DequeueBufferDuration=5217, QueueBufferDuration=106608, GpuCompleted=377268742379, SwapBuffersCompleted=377261296024, DisplayPresentTime=0, CommandSubmissionCompleted=377240696476, 
+12-25 21:13:27.602  5285  5285 D TVTEST  : live PLAYING at=3817 buffer=3088 picture=true sound=Stereo got=728
+12-25 21:13:27.630  5285  5285 I Choreographer: Skipped 32 frames!  The application may be doing too much work on its main thread.
+12-25 21:13:27.641  5285  5298 I OpenGLRenderer: Davey! duration=902ms; Flags=0, FrameTimelineVsyncId=35959, IntendedVsync=376530588170, Vsync=376880588156, InputEventId=0, HandleInputStart=376889852808, AnimationStart=376889854961, PerformTraversalsStart=377126528102, DrawStart=377126804253, FrameDeadline=377297254806, FrameInterval=376889371492, FrameStartTime=16666666, SyncQueued=377411827380, SyncStart=377411867389, IssueDrawCommandsStart=377412023001, SwapBuffers=377416218621, FrameCompleted=377432854574, DequeueBufferDuration=2825, QueueBufferDuration=184394, GpuCompleted=377432854574, SwapBuffersCompleted=377431990078, DisplayPresentTime=0, CommandSubmissionCompleted=377416218621, 
+12-25 21:13:28.611  5285  5285 D TVTEST  : live PLAYING at=4822 buffer=3217 picture=true sound=Stereo got=833
+12-25 21:13:28.808  5285  5319 D BufferPoolAccessor2.0: bufferpool2 0xeb2c7728 : 5(40960 size) total buffers - 4(32768 size) used buffers - 255/265 (recycle/alloc) - 10/262 (fetch/transfer)
+12-25 21:13:28.912   441  5324 D BufferPoolAccessor2.0: bufferpool2 0xf2380ac8 : 4(16384 size) total buffers - 1(4096 size) used buffers - 258/262 (recycle/alloc) - 8/261 (fetch/transfer)
+12-25 21:13:28.979   378   469 D AudioFlinger: mixer(0xf0a57e20) throttle end: throttle time(1)
+12-25 21:13:29.304  5285  5329 D BufferPoolAccessor2.0: bufferpool2 0xeb2cd178 : 5(31457280 size) total buffers - 4(25165824 size) used buffers - 139/144 (recycle/alloc) - 5/143 (fetch/transfer)
+12-25 21:13:29.438  5285  5352 D ProfileInstaller: Installing profile for ca.sunny9781.courtside
+12-25 21:13:29.658  5285  5285 D CompatibilityChangeReporter: Compat change id reported: 289878283; UID 10122; state: ENABLED
+12-25 21:13:29.837  5285  5285 D TVTEST  : restore effect shown=false restore=false channels=1
+12-25 21:13:29.847  5285  5302 D EGL_emulation: app_time_stats: avg=598.66ms min=10.63ms max=2073.17ms count=4
+12-25 21:13:29.870  5285  5285 D TVTEST  : live PLAYING at=6088 buffer=3164 picture=true sound=Stereo got=956
+12-25 21:13:30.669   484  3226 D OomAdjuster: Not killing cached processes
+12-25 21:13:30.672  3720  3720 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.feedback.internal.IFeedbackService pkg=com.google.android.gms }
+12-25 21:13:30.874  5285  5285 D TVTEST  : live PLAYING at=7092 buffer=3099 picture=true sound=Stereo got=1059
+12-25 21:13:31.877  5285  5285 D TVTEST  : live PLAYING at=8093 buffer=3037 picture=true sound=Stereo got=1158
+12-25 21:13:32.881  5285  5285 D TVTEST  : live PLAYING at=9101 buffer=3178 picture=true sound=Stereo got=1263
+12-25 21:13:33.884  5285  5285 D TVTEST  : live PLAYING at=10017 buffer=3225 picture=true sound=Stereo got=1366
+12-25 21:13:34.048  5285  5319 D BufferPoolAccessor2.0: bufferpool2 0xeb2c7728 : 5(40960 size) total buffers - 1(8192 size) used buffers - 501/511 (recycle/alloc) - 10/511 (fetch/transfer)
+12-25 21:13:34.357   441  5324 D BufferPoolAccessor2.0: bufferpool2 0xf2380ac8 : 4(16384 size) total buffers - 1(4096 size) used buffers - 514/518 (recycle/alloc) - 8/517 (fetch/transfer)
+12-25 21:13:34.587  5285  5329 D BufferPoolAccessor2.0: bufferpool2 0xeb2cd178 : 5(31457280 size) total buffers - 4(25165824 size) used buffers - 267/272 (recycle/alloc) - 5/271 (fetch/transfer)
+12-25 21:13:34.887  5285  5285 D TVTEST  : live PLAYING at=10928 buffer=3252 picture=true sound=Stereo got=1466
+12-25 21:13:35.889  5285  5285 D TVTEST  : live PLAYING at=11930 buffer=3189 picture=true sound=Stereo got=1568
+12-25 21:13:36.893  5285  5285 D TVTEST  : live PLAYING at=12939 buffer=3353 picture=true sound=Stereo got=1675
+12-25 21:13:37.897  5285  5285 D TVTEST  : live PLAYING at=13944 buffer=3287 picture=true sound=Stereo got=1776
+12-25 21:13:38.899  5285  5285 D TVTEST  : live PLAYING at=14944 buffer=3225 picture=true sound=Stereo got=1878
+12-25 21:13:39.253  5285  5319 D BufferPoolAccessor2.0: bufferpool2 0xeb2c7728 : 5(40960 size) total buffers - 1(8192 size) used buffers - 745/755 (recycle/alloc) - 10/755 (fetch/transfer)
+12-25 21:13:39.637   441  5324 D BufferPoolAccessor2.0: bufferpool2 0xf2380ac8 : 4(16384 size) total buffers - 1(4096 size) used buffers - 762/766 (recycle/alloc) - 8/765 (fetch/transfer)
+12-25 21:13:39.778  5285  5329 D BufferPoolAccessor2.0: bufferpool2 0xeb2cd178 : 5(31457280 size) total buffers - 4(25165824 size) used buffers - 397/402 (recycle/alloc) - 5/401 (fetch/transfer)
+12-25 21:13:39.902  5285  5285 D TVTEST  : live PLAYING at=15946 buffer=3373 picture=true sound=Stereo got=1981
+12-25 21:13:40.721   484   559 D ActivityManager: freezing 3720 com.google.android.gms
+12-25 21:13:40.908  5285  5285 D TVTEST  : live PLAYING at=16949 buffer=3332 picture=true sound=Stereo got=2082
+12-25 21:13:41.912  5285  5285 D TVTEST  : live PLAYING at=17950 buffer=3270 picture=true sound=Stereo got=2184

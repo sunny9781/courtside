@@ -1,0 +1,55 @@
+PASS pause only: plays
+shift available=true live=true behind=0 back=0 saving=false kept=0
+PASS pause is offered
+PASS nothing saved while watching live, KB (0)
+PASS paused
+PASS seconds behind while paused (19)
+PASS saved while paused, KB (2284)
+PASS OK plays on from there
+PASS still behind (20)
+PASS left: 10 seconds further back (30)
+PASS plays after going back
+PASS right: 10 seconds forward (21)
+PASS plays after going forward
+shift available=true live=true behind=0 back=0 saving=false kept=0
+PASS back to live from the strip
+PASS plays at live
+PASS at live the saving stops
+PASS at live the storage is empty again, KB (16)
+PASS one connection for all of that (1)
+PASS hung up while paused: plays on
+PASS hung up while paused: still behind (12)
+PASS hung up while paused: opened once more (2)
+PASS next channel plays
+PASS next channel is live
+PASS next channel: storage empty, KB (8)
+saved before the crash: 1224 KB
+PASS left behind by the crash, KB (1224)
+PASS cleaned up at the next start, KB (8)
+PASS left the app while paused: storage empty, KB (8)
+open after leaving: {"opened": {"two.ts": 2, "plain.ts": 2}, "open": {"two.ts": 0, "plain.ts": 0}, "peak": {"two.ts": 1, "plain.ts": 1}}
+shift available=true live=true behind=0 back=29 saving=false kept=3355
+PASS rewind: seconds that can be gone back (29)
+PASS rewind key twice: behind (21)
+PASS plays after rewinding
+PASS forward to the end is live
+PASS plays at live again
+PASS rewind: one connection (1)
+PASS nearly full: plays
+shift available=false live=true behind=0 back=0 saving=false kept=0
+PASS nearly full: not offered
+PASS nearly full: nothing saved, KB (16)
+PASS nearly full: pauses
+PASS nearly full: plays on
+PASS locked: plays
+PASS locked: it knows
+PASS locked: not offered
+PASS locked: nothing saved, KB (8)
+PASS locked: pauses
+PASS locked and paused: nothing saved, KB (8)
+PASS locked: plays on
+PASS locked: still playing after the panel
+PASS off: plays
+PASS off: not offered
+{"opened": {"two.ts": 2, "plain.ts": 5, "captions.ts": 1}, "open": {"two.ts": 0, "plain.ts": 1, "captions.ts": 0}, "peak": {"two.ts": 1, "plain.ts": 1, "captions.ts": 1}}
+FAILS=0
