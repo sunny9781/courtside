@@ -99,13 +99,9 @@ struct TVGameView: View {
     var body: some View {
         HStack(alignment: .top, spacing: TVLayout.playerGap) {
             if let game {
-                VStack(spacing: 14) {
-                    // 3.174 (Sunny): "All" starts one grid row down, level with the first feed.
-                    categoryList
-                        .padding(.top, Self.topGap + TVGuide.gridHeight + TVGuide.gap - Self.listInset)
-                    // 3.171 (Sunny): the score, where the corner player sits, while nothing plays there.
-                    if model.pinned == nil || model.backdropSession { scoreCard(game) }
-                }
+                // 3.174 (Sunny): "All" starts one grid row down, level with the first feed.
+                categoryList
+                    .padding(.top, Self.topGap + TVGuide.gridHeight + TVGuide.gap - Self.listInset)
                     // Left on the categories (the screen's left edge) goes back, like Back.
                     .onMoveCommand { if $0 == .left, !nav.homePath.isEmpty { nav.lockRail(); nav.homePath.removeLast() } }
                     .frame(width: TVLayout.sidebar)
@@ -164,28 +160,6 @@ struct TVGameView: View {
             Task { @MainActor in
                 try? await Task.sleep(for: .milliseconds(250))
                 focusedStream = id
-            }
-        }
-    }
-
-    /// Select: a start alert before the game, else its top stream full screen.
-    private func scoreCard(_ game: Game) -> some View {
-        VStack(spacing: 8) {
-            Button {
-                if model.canAlert(game) {
-                    model.toggleAlert(game)
-                } else if let first = main.first {
-                    model.play(first.channel, gameTitle: game.title, lineup: main.map(\.channel))
-                }
-            } label: {
-                TVScoreCard(game: game, streamCount: main.count, has4K: main.contains(where: \.is4K), isLaterDay: false)
-            }
-            .buttonStyle(TVCardButtonStyle(live: game.state == .live))
-            if model.canAlert(game) {
-                Label(tr(model.hasAlert(game.id) ? "Start alert on" : "Press OK for a start alert"),
-                      systemImage: model.hasAlert(game.id) ? "bell.fill" : "bell")
-                    .font(.system(size: 23))
-                    .foregroundStyle(Theme.muted)
             }
         }
     }

@@ -44,7 +44,8 @@ Workflow since 2026-12-19: checks run on every branch push; merge with `scripts/
 - Android: `GameAlerts.kt` (phones also get a system notification via AlarmManager; Android TV only alerts while open).
   Apple: `GameAlert` in `Shared/AppModel.swift` (iPhone/iPad/Mac notifications; Apple TV only while open).
 - An alert more than 30 minutes late is dropped. It shares the Clutch Alert banner.
-- Game screen: score card under the feed categories on TV when the corner player is empty (iOS: at the top).
+- Game screen: the TV score card under the feed categories was removed in 3.178 (Sunny: cluttered). TVs set alerts by
+  holding the score card on Sports (iOS still shows its card at the top).
 
 ## 3.170 Open on last channel (Android TV / Fire TV + Apple TV, Sunny 2026-12-25)
 - TVs only (a phone or Mac opening by itself would take the provider connection from the TV). Settings › Playback, on by default, free.
