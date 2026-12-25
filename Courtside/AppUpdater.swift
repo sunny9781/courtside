@@ -13,6 +13,39 @@ import Foundation
 final class AppUpdater: ObservableObject {
     static let shared = AppUpdater()
 
+    /// The app's file was Courtside.app until 3.175. Updates still arrive as Courtside.app (copies from before look
+    /// for that name), and the installer puts them wherever this copy is, so the app renames its own file once, then
+    /// reopens. Logins and settings don't depend on the file name. Call this before any window opens.
+    static func renameAppFile() {
+        let files = FileManager.default
+        let old = Bundle.main.bundleURL
+        let build = Int(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "") ?? 0
+        // Not for copies being worked on (Xcode, build folders) or the read-only spot macOS runs downloads from.
+        guard old.lastPathComponent == "Courtside.app", build > 1,
+              !["/AppTranslocation/", "/DerivedData/", "/build"].contains(where: { old.path.contains($0) })
+        else { return }
+        let new = old.deletingLastPathComponent().appendingPathComponent("TipoffTV.app")
+        // A TipoffTV.app already there is replaced only if it's an older copy of this app.
+        if let other = Bundle(url: new) {
+            guard other.bundleIdentifier == Bundle.main.bundleIdentifier,
+                  let theirs = Int(other.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""), theirs <= build,
+                  (try? files.removeItem(at: new)) != nil else { return }
+        }
+        // Fails without permission to change that folder; the app then just carries on under the old name.
+        guard (try? files.moveItem(at: old, to: new)) != nil else { return }
+        let helper = Process()
+        helper.executableURL = URL(fileURLWithPath: "/bin/sh")
+        helper.arguments = ["-c", "while kill -0 \"$1\" 2>/dev/null; do sleep 0.2; done; /usr/bin/open \"$2\"",
+                            "sh", String(ProcessInfo.processInfo.processIdentifier), new.path]
+        do {
+            try helper.run()
+        } catch {
+            try? files.moveItem(at: new, to: old)
+            return
+        }
+        exit(0)
+    }
+
     enum State: Equatable {
         case idle
         case checking
@@ -120,7 +153,7 @@ final class AppUpdater: ObservableObject {
     private var installLocation: URL {
         let here = Bundle.main.bundleURL
         if here.path.contains("/AppTranslocation/") {
-            return URL(fileURLWithPath: "/Applications/Courtside.app")
+            return URL(fileURLWithPath: "/Applications/TipoffTV.app")
         }
         return here
     }

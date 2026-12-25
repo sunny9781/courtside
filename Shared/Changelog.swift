@@ -75,6 +75,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.175", date: "2026-12-25", time: "15:10", title: "The Mac app file is now TipoffTV", changes: [
+            Change(text: "The app in your Applications folder is now TipoffTV.app. After updating it renames itself once and reopens. Your logins and settings stay.", apps: [.mac]),
+        ]),
         Release(version: "3.174", date: "2026-12-25", time: "13:50", title: "Neater game screen", changes: [
         Change(text: "On TVs, the game screen lines up as one grid: bigger header, \"All\" level with the first feed, and feed rows the same height as the categories.", apps: [.tv, .android]),
     ]),

@@ -50,7 +50,7 @@ test -d "$NEW"
 # Where it's installed now (wherever you keep it), otherwise Applications.
 TARGET=$(mdfind 'kMDItemCFBundleIdentifier == "local.courtside.app"' 2>/dev/null \
   | grep -v -e "/build" -e "/DerivedData/" -e "AppTranslocation" | head -1 || true)
-TARGET=${TARGET:-/Applications/Courtside.app}
+TARGET=${TARGET:-/Applications/TipoffTV.app}
 
 osascript -e 'tell application id "local.courtside.app" to quit' >/dev/null 2>&1 || true
 for _ in 1 2 3 4 5 6 7 8 9 10; do pgrep -xq Courtside || break; sleep 0.5; done

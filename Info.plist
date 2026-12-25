@@ -2,10 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<!-- Finder and the Dock show "TipoffTV" (Courtside/en.lproj/InfoPlist.strings). The file stays Courtside.app,
-	     which the installed copies' updater looks for. -->
-	<key>LSHasLocalizedDisplayName</key>
-	<true/>
+	<key>CFBundleName</key>
+	<string>TipoffTV</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>TipoffTV shows a sign-in page on your home network so you can type your Xtream details on your phone.</string>
 	<key>NSAppTransportSecurity</key>

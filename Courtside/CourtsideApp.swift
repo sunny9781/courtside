@@ -5,6 +5,7 @@ struct CourtsideApp: App {
     @State private var model = AppModel()
 
     init() {
+        AppUpdater.renameAppFile()
         Prefs.register()
     }
 
