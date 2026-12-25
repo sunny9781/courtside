@@ -75,6 +75,16 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.177", date: "2026-12-25", time: "15:00", title: "Roomier Sports page on the Mac", changes: [
+        Change(text: "Score cards are wider so times, clocks and team names fit, and the day chips, league chips and cards have more room and line up.", apps: [.mac]),
+        Change(text: "The game screen no longer has big gaps above and below its time bar, and lines up as one grid with \"All\" level with the first feed.", apps: [.mac]),
+    ]),
+        Release(version: "3.176", date: "2026-12-25", time: "14:45", title: "Mute on the Mac", changes: [
+        Change(text: "The video now has a mute button, in full screen and on the mini player. In full screen you can also press M.", apps: [.mac]),
+    ]),
+        Release(version: "3.175", date: "2026-12-25", time: "14:40", title: "Feed stats always shown", changes: [
+        Change(text: "Game screens always show each feed's stats in columns. Settings › Stats for nerds now only turns the full-screen player's panel on or off.", apps: everywhere),
+    ]),
         Release(version: "3.174", date: "2026-12-25", time: "13:50", title: "Neater game screen", changes: [
         Change(text: "On TVs, the game screen lines up as one grid: bigger header, \"All\" level with the first feed, and feed rows the same height as the categories.", apps: [.tv, .android]),
     ]),

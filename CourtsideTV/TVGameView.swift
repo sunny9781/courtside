@@ -16,7 +16,6 @@ struct TVGameView: View {
     @FocusState private var focusedStream: Int?
     /// The rows' full width (measured once); the timeline gets what the channel and the end columns leave.
     @State private var rowsWidth: CGFloat = 1600
-    @AppStorage(Prefs.statsForNerds) private var statsForNerds = true
     private var timelineWidth: CGFloat { max(0, rowsWidth - TVGuide.channelWidth - endWidth - 3 * TVGuide.gap - TVGuideRow.barWidth) }
     let gameID: String
 
@@ -221,8 +220,8 @@ struct TVGameView: View {
     private static let topGap: CGFloat = 10
     private static let listInset: CGFloat = 12
 
-    /// 3.119: the end of each row: Stats for nerds columns (Settings, on by default) or the old chips.
-    private var endWidth: CGFloat { statsForNerds ? FeedColumns.tv.width : TVGuide.chipsWidth }
+    /// The end of each row: the stats columns (3.119; always on since 3.175).
+    private var endWidth: CGFloat { FeedColumns.tv.width }
 
     private func channelList(_ game: Game) -> some View {
         let list = current
@@ -237,7 +236,7 @@ struct TVGameView: View {
                 TVGuideHeader(title: game.start.map { "Tip-off \(TVGuide.time($0))" } ?? "", start: start, now: now,
                               scrubbed: false, tipOff: game.start,
                               trailing: endWidth + TVGuide.gap, leading: TVGuideRow.barWidth,
-                              columns: statsForNerds ? FeedColumns.tv : nil, large: true)
+                              columns: FeedColumns.tv, large: true)
                     .padding(.top, Self.topGap)
                 ScrollView(.vertical) {
                     LazyVStack(alignment: .leading, spacing: TVGuide.gap) {
@@ -272,7 +271,7 @@ struct TVGameView: View {
                                                guideCount: model.guide[match.channel.epgID]?.count ?? 0,
                                                favorite: model.isFavorite(channel: match.channel.id),
                                                tags: model.measuredQuality[match.channel.id] ?? match.quality, gameKey: key,
-                                               columns: statsForNerds, nameQuality: match.quality, height: TVGuide.gridHeight)
+                                               columns: true, nameQuality: match.quality, height: TVGuide.gridHeight)
                                         .equatable()
                                 }
                                 .buttonStyle(TVGuideButtonStyle())

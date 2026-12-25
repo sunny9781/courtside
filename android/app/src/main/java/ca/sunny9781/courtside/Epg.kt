@@ -847,8 +847,6 @@ private fun HitHeader(hit: EpgSearch.Hit, open: Boolean, onClick: () -> Unit) {
 internal object Guide {
     const val SPAN = 150 * 60_000L
     val channelWidth = 165.dp
-    /** 3.103: room at the end of a game-screen row for the quality / fps / sound tags. */
-    val chipsWidth = 88.dp
     /** 3.124: taller on TVs, for the bigger TV type (two title lines plus the time). */
     val rowHeight get() = if (Device.tv) 58.dp else 46.dp
     /** 3.174: the TV game screen's grid: its header, categories and feed rows are all this tall. */
@@ -1054,7 +1052,7 @@ internal fun GuideRow(model: AppModel, channel: Channel, playing: Boolean, start
                       timelineWidth: androidx.compose.ui.unit.Dp, modifier: Modifier,
                       onLongClick: (() -> Unit)? = null, span: Long = Guide.SPAN, slideMs: (() -> Long)? = null,
                       tags: String? = null, isGame: ((Programme) -> Boolean)? = null,
-                      channelWidth: androidx.compose.ui.unit.Dp = Guide.channelWidth, chipsWidth: androidx.compose.ui.unit.Dp = Guide.chipsWidth,
+                      channelWidth: androidx.compose.ui.unit.Dp = Guide.channelWidth, endWidth: androidx.compose.ui.unit.Dp = 0.dp,
                       columns: Boolean = false, compactColumns: Boolean = false, selectAt: Long? = null,
                       grid: Boolean = false, onFocus: () -> Unit, onClick: () -> Unit) {
     // 3.97 (game screen mini guide): tags = the stream's quality, shown with its other measured tags under the name;
@@ -1232,38 +1230,11 @@ internal fun GuideRow(model: AppModel, channel: Channel, playing: Boolean, start
                 }
                 }
             }
-            // 3.103: on the game screen the tags sit at the end of the row, not on the channel name (3.107: 2 x 2, phones too).
-            if (tags != null) Box(Modifier.width(chipsWidth).fillMaxHeight(), contentAlignment = Alignment.CenterStart) {
-                // 3.116: Stats for nerds on: plain aligned columns instead of the chips (FeedStats.kt).
-                if (columns && grid) FeedColumnsRow(model, channel.id, tags, playing, compactColumns, FeedColumns.tvGrid)
-                else if (columns) FeedColumnsRow(model, channel.id, tags, playing, compactColumns)
-                else StreamTags(model, channel.id, tags, focused)
-            }
-        }
-    }
-}
-
-/** 3.97: a stream's quality, frame rate, sound and HDR tags in one small row (the game screen's mini guide). */
-@Composable
-internal fun StreamTags(model: AppModel, channelId: Int, badge: String, focused: Boolean) {
-    val quality = badge.takeIf { it.isNotEmpty() } ?: model.measuredQuality[channelId]
-    val fps = model.measuredFrameRate[channelId]
-    val sound = model.measuredAudio[channelId]
-    val hdr = model.measuredHdr[channelId]
-    if (quality.isNullOrEmpty() && (fps == null || fps <= 0) && sound.isNullOrEmpty() && hdr.isNullOrEmpty()) return
-    val plain = if (focused) Theme.soft else Theme.raised
-    val plainText = if (focused) Theme.bg else Theme.soft
-    // 3.107: stacked 2 x 2 (up to four chips: quality, fps, sound, HDR) so none is cut off, phones included.
-    val chips = buildList<Pair<String, Boolean>> {
-        if (!quality.isNullOrEmpty()) add(quality to (quality == "4K"))
-        if (fps != null && fps > 0) add(Playback.fpsLabel(fps) to false)
-        if (!sound.isNullOrEmpty()) add(sound to false)
-        if (!hdr.isNullOrEmpty()) add(hdr to false)
-    }
-    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-        chips.chunked(2).forEach { pair ->
-            Row(horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.CenterVertically) {
-                pair.forEach { (text, hot) -> Badge(text, fill = if (hot) Theme.accent else plain, color = if (hot) Theme.onAccent else plainText) }
+            // Game screen: the stream's stats in aligned columns at the end of the row (3.116; always on since 3.175,
+            // Premium on Android: locked, the row just ends with its timeline).
+            if (tags != null && columns) Box(Modifier.width(endWidth).fillMaxHeight(), contentAlignment = Alignment.CenterStart) {
+                if (grid) FeedColumnsRow(model, channel.id, tags, playing, compactColumns, FeedColumns.tvGrid)
+                else FeedColumnsRow(model, channel.id, tags, playing, compactColumns)
             }
         }
     }

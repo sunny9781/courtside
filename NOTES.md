@@ -3,6 +3,22 @@
 Look things up here by searching for the feature you touch (it is long; don't read it all). Keep sections current.
 Workflow since 2026-12-19: checks run on every branch push; merge with `scripts/merge-main.sh` (see docs/DECISIONS.md).
 
+## 3.177 Mac Sports spacing (Sunny)
+- Score cards at least 300 pt (were about 224, which cut off "STARTS…"/"LIVE…"); day chips, league chips and cards share
+  a 32 pt left edge. Not device-tested.
+
+- Game screen: the header's width-only `Color.clear` spacer stretched vertically (the big gaps). Now one grid like the
+  TVs (`GameDetailView.gridHeight` 48), no category sidebar or forced scroll bar.
+
+## 3.176 Mac mute button (Sunny)
+- Speaker button in the Mac full-screen bar and mini player buttons (and M in full screen), using
+  `PlaybackController.setMuted`. MainView unmutes once nothing is playing. Pop-out window and movies unchanged.
+
+## 3.175 Feed stats always on (Sunny, all apps)
+- Settings › Stats for nerds now only switches the full-screen player panel. Game screens always show the RES / MBPS /
+  FPS / HDR / AUDIO columns; the old row chips are removed. Android keeps them Premium (locked = nothing at the row end).
+  Phone feed cards already showed their stats as chips and are unchanged.
+
 ## 3.174 Game screen grid (Apple TV + Android TV, Sunny 2026-12-25)
 - The TV game screen is one grid: header, categories and feed rows are all one height (Apple `TVGuide.gridHeight` 72pt,
   Android `Guide.gridHeight` 40dp) with the same gap. "All" starts one row down, level with the first feed. The header

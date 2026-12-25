@@ -32,7 +32,7 @@ struct SpecialGamesView: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 40)
+            .padding(.horizontal, 32)   // 3.177: level with the day and league chips
             .padding(.top, 20)
             .padding(.bottom, 48)
         }
@@ -77,7 +77,7 @@ struct SportView: View {
                 }
 
                 // 2.48 (Sunny): every league on its own row again (sharing rows, 2.43, stays on phones only).
-                let cardMin = cardWidth(for: allGames, charWidth: 9.5, fixed: 112, minimum: 260, maximum: 560) * 0.86
+                let cardMin = cardWidth(for: allGames, charWidth: 9.5, fixed: 112, minimum: 300, maximum: 560)
                 let cols = max(1, Int((width + 16) / (cardMin + 16)))
                 let packs = sections.map { [$0] }
                 ForEach(packs, id: \.first!.id) { pack in
@@ -109,7 +109,7 @@ struct SportView: View {
             // Always full width on the left: with every game folded away it used to shrink and sit in the middle.
             .frame(maxWidth: .infinity, alignment: .leading)
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
-            .padding(.horizontal, 40)
+            .padding(.horizontal, 32)   // 3.177: level with the day and league chips
             .padding(.top, 20)
             .padding(.bottom, 48)
         }
@@ -186,7 +186,8 @@ struct LeagueSection: View {
             let byStart: (Game, Game) -> Bool = { ($0.start ?? .distantFuture) < ($1.start ?? .distantFuture) }
             // The smallest width that fits the longest names; the grid fits as many as it can per row and stretches
             // them to fill it (no empty band on the right).
-            let width = cardWidth(for: model.games(for: league.sport), charWidth: 9.5, fixed: 112, minimum: 260, maximum: 560) * 0.86
+            // 3.177 (Sunny: too tight): never under 300, so the time, clock and long team names fit.
+            let width = cardWidth(for: model.games(for: league.sport), charWidth: 9.5, fixed: 112, minimum: 300, maximum: 560)
             grid(finishedPage ? finished.sorted(by: byStart) : sortedGames(live) + upcoming.sorted(by: byStart), width: width)
             if !finished.isEmpty && !finishedPage {
                 FoldButton(text: "Finished · \(finished.count)", open: $showFinished)
@@ -199,8 +200,8 @@ struct LeagueSection: View {
     @ViewBuilder
     private func grid(_ cards: [Game], width: CGFloat) -> some View {
         if !cards.isEmpty {
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: width), spacing: 16, alignment: .top)],
-                      alignment: .leading, spacing: 16) {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: width), spacing: 18, alignment: .top)],
+                      alignment: .leading, spacing: 18) {
                 ForEach(cards) { game in
                     LiveGameCard(game: game, streams: model.streamCount(game.id), outlined: !liveNow) { onOpen(game) }.equatable()
                 }

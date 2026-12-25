@@ -252,7 +252,7 @@ struct SettingsView: View {
                 }
                 toggle("Switch to the next stream when one stalls (USA and Canada first)", $autoSwitch)
                 toggle("Mini player previews (Live TV and game screens)", $guidePreview)
-                toggle("Stats for nerds (speed, buffer, stalls and dropped frames on the player; resolution, Mbps, fps, HDR and sound beside each feed)", $statsForNerds)
+                toggle("Stats for nerds (speed, buffer, stalls and dropped frames on the player)", $statsForNerds)
                 toggle("Hide SD streams", $hideSD)   // 3.162 (Sunny): moved here from Hidden
                 engineNote
             }

@@ -63,7 +63,7 @@ struct DashboardView: View {
     /// 3.64/3.65 (Sunny): Today, then the next six days ("Thu 10th"…).
     private var dayTabs: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
+            HStack(spacing: 10) {
                 ForEach(Array(model.dayTabs.enumerated()), id: \.offset) { i, name in
                     let on = model.homeDay == i
                     Button {
@@ -73,8 +73,8 @@ struct DashboardView: View {
                         Text(tr(name))
                             .font(.system(size: 13, weight: .semibold))
                             .foregroundStyle(on ? Theme.text : Theme.soft)
-                            .padding(.horizontal, 14)
-                            .frame(height: 28)
+                            .padding(.horizontal, 16)
+                            .frame(height: 34)
                             .background(Capsule().fill(on ? Theme.selectedFill : AnyShapeStyle(Theme.card)))
                             .overlay(Capsule().stroke(on ? .clear : Theme.border, lineWidth: 1))
                             .contentShape(Capsule())
@@ -83,9 +83,9 @@ struct DashboardView: View {
                 }
                 if model.homeDay > 0 && model.dayLoading { ProgressView().controlSize(.small) }
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, 32)
         }
-        .padding(.top, 12)
+        .padding(.top, 16)
     }
 
     /// Home opens on a sport (no Live Now page): a favourite with something live, else any sport with something
@@ -191,7 +191,7 @@ struct DashboardView: View {
                 ?? model.leagues(for: sport).filter { l in games.contains { $0.league == l } }
         return HStack(spacing: 16) {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
+            HStack(spacing: 10) {
                 Button { selectedLeague = nil } label: {
                     HStack(spacing: 6) {
                         Text("All")
@@ -231,7 +231,7 @@ struct DashboardView: View {
                 }
             }
             .padding(.leading, 32)
-            .padding(.vertical, 12)
+            .padding(.vertical, 14)
         }
             if shown.count == 1, let league = shown.first {
                 LeagueSummary(league: league, games: games.filter { $0.league == league })
