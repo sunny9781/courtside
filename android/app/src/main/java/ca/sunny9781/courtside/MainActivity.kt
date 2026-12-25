@@ -238,6 +238,10 @@ class MainActivity : ComponentActivity() {
         }
         setContent {
             CourtsideApp(model)
+            val ask2 = model.askNotifications
+            LaunchedEffect(ask2) {
+                if (ask2 > 0 && Build.VERSION.SDK_INT >= 33) requestPermissions(arrayOf("android.permission.POST_NOTIFICATIONS"), 1)
+            }
             // 3.139: a brand new home screen row: the TV asks, once, whether to show it.
             val ask = HomeChannel.pendingAsk
             LaunchedEffect(ask) {

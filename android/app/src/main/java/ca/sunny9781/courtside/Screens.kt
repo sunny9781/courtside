@@ -296,7 +296,7 @@ fun Shell(model: AppModel) {
     BackHandler(enabled = full || model.openGameId != null || model.tab != Tab.HOME || !model.tabsFocused || backdrop) {
         when {
             // 3.98 (Sunny): Back with the Clutch Alert showing opens that game's feed screen (OK switches to it).
-            model.nowPlaying != null && model.clutch != null -> model.showClutchGame()
+            model.nowPlaying != null && model.bannerUp -> model.showBannerGame()
             model.nowPlaying != null -> model.closePlayer()
             model.tabsFocused && model.tab != Tab.HOME -> { model.tab = Tab.HOME; model.focusMoves.tryEmit("tabs") }
             model.tabsFocused && backdrop -> model.pinned?.let { model.play(it.channel, it.gameTitle, it.lineup) }
@@ -428,7 +428,11 @@ fun Shell(model: AppModel) {
         if (multi && !full) Box(Modifier.fillMaxSize().zIndex(3f)) { MultiviewScreen(model) }
         model.nowPlaying?.let { Box(Modifier.fillMaxSize().zIndex(3f)) { FullScreenPlayer(model, it) } }
         // Clutch Alert (3.64/3.92): top right, persistent with X dismiss (temporary 10s when in Settings).
-        if (!multi && model.vod.playing == null) ClutchBanner(model, tv = true, fullScreen = full,
+        val starting = model.startAlert
+        if (starting != null && !full && !multi && model.vod.playing == null) HoldMenu(HoldPrompt("Starting now: ${starting.title}", listOf(
+            HoldOption("Watch", Icons.Filled.PlayArrow) { model.watchBanner() },
+            HoldOption("Not now", Icons.Filled.Close) { model.dismissBanner() }))) { if (model.startAlert == starting) model.dismissBanner() }
+        if (!multi && model.vod.playing == null && (full || model.startAlert == null)) ClutchBanner(model, tv = true, fullScreen = full,
             inSettings = !full && model.tab == Tab.SETTINGS,
             modifier = Modifier.align(Alignment.TopEnd).zIndex(4f).padding(top = 24.dp, end = 30.dp))
         // The movie player (3.1) covers everything while a film or episode plays.
@@ -881,8 +885,8 @@ fun FullScreenPlayer(model: AppModel, item: NowPlaying) {
                     }
                     KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> {
                         // 3.64/3.92: while Clutch Alert shows, OK watches (or dismisses if X is selected via Right).
-                        if (!showDetails && model.clutch != null) {
-                            if (model.clutchDismissSelected) model.dismissClutch() else model.watchClutch()
+                        if (!showDetails && model.bannerUp) {
+                            if (model.clutchDismissSelected) model.dismissBanner() else model.watchBanner()
                             poke++; return@onKeyEvent true
                         }
                         // 3.159: paused, OK plays (remotes without a Play/Pause button).
@@ -915,9 +919,9 @@ fun FullScreenPlayer(model: AppModel, item: NowPlaying) {
                             val d = if (e.key.nativeKeyCode == KeyEvent.KEYCODE_DPAD_LEFT) -1 else 1
                             recentIndex = stripItems[(stripItems.indexOf(picked) + d).coerceIn(0, stripItems.size - 1)]
                             detailsTick++
-                        } else if (shifted && TimeShift.canMove && model.clutch == null) {
+                        } else if (shifted && TimeShift.canMove && !model.bannerUp) {
                             if (e.nativeKeyEvent.repeatCount % 4 == 0) Playback.step(forward = e.key.nativeKeyCode == KeyEvent.KEYCODE_DPAD_RIGHT)
-                        } else if (model.clutch != null) {
+                        } else if (model.bannerUp) {
                             // 3.92: Left highlights Watch, Right highlights X dismiss on the Clutch Alert banner.
                             model.clutchDismissSelected = e.key.nativeKeyCode == KeyEvent.KEYCODE_DPAD_RIGHT
                         } else if (e.nativeKeyEvent.repeatCount == 0) {
@@ -1434,6 +1438,8 @@ private fun GamesPane(model: AppModel, targets: FocusTargets, onOpen: (String) -
             model.notice = "${l.label} is hidden. Settings › Sports brings it back."
         }))
     fun cardHold(game: Game, canAlongside: Boolean) = HoldPrompt(game.title, listOfNotNull(
+        if (model.canAlert(game)) HoldOption(if (model.hasAlert(game.id)) "Turn off start alert" else "Alert me when it starts",
+            if (model.hasAlert(game.id)) Icons.Filled.NotificationsOff else Icons.Filled.NotificationsActive) { model.toggleAlert(game) } else null,
         if (canAlongside) HoldOption("Watch alongside", if (Premium.locked(Premium.Feature.MULTIVIEW)) Icons.Filled.Lock else Icons.Filled.ViewColumn) { model.watchAlongside(game.id) } else null,
         HoldOption("Hide ${game.league.label}", Icons.Filled.VisibilityOff) {
             if (model.homeSelection == HomeSelection.OfLeague(game.league.id)) model.homeSelection = HomeSelection.OfSport(game.league.sport)
@@ -1479,7 +1485,7 @@ private fun GamesPane(model: AppModel, targets: FocusTargets, onOpen: (String) -
                 horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 row.forEachIndexed { i, game ->
                     val main = model.mainStreams(game.id)
-                    GameCard(game, main.size, main.any { it.is4K }, later = model.homeDay > 0, outlined = selection != HomeSelection.LiveNow,
+                    GameCard(game, main.size, main.any { it.is4K }, later = model.homeDay > 0, alert = model.hasAlert(game.id), outlined = selection != HomeSelection.LiveNow,
                         modifier = Modifier.weight(1f).tracked(targets, "game:${game.id}")
                             .then(if (i == row.size - 1) rowEnd else Modifier)
                             // 3.144 (Sunny): Up from any card of a league's first row reaches its heading (the heading is
@@ -1693,7 +1699,7 @@ private fun GameButton(live: Boolean, onClick: () -> Unit, modifier: Modifier, o
  * logo and score. Upcoming games are dimmer, so live games stand out. 
  */
 @Composable
-private fun GameCard(game: Game, streams: Int, has4K: Boolean, later: Boolean = false, outlined: Boolean, modifier: Modifier, onFocus: () -> Unit,
+private fun GameCard(game: Game, streams: Int, has4K: Boolean, later: Boolean = false, alert: Boolean = false, outlined: Boolean, modifier: Modifier, onFocus: () -> Unit,
                      onHold: (() -> Unit)? = null, onClick: () -> Unit) {
     // Only plain values come in (not the whole app model), so when the scores update, a card whose game didn't
     // change isn't drawn again.
@@ -1715,6 +1721,8 @@ private fun GameCard(game: Game, streams: Int, has4K: Boolean, later: Boolean = 
                 Label(status, size = 11.sp, weight = FontWeight.Bold,
                     color = if (isLive) Theme.accent else quiet,
                     modifier = Modifier.weight(1f))
+                if (alert && game.state == GameState.UPCOMING) Icon(Icons.Filled.NotificationsActive, "Alert on", tint = Theme.accent,
+                    modifier = Modifier.size(12.dp))
                 if (has4K) Badge("4K", fill = if (done) Theme.raised else Theme.accent, color = if (done) Theme.muted else Theme.onAccent)
                 // A later day (3.64): no streams yet, so no count. 3.124: "No feeds" in grey, not a red "None".
                 if (!later) Label(if (streams == 0) "No feeds" else "$streams", size = 11.sp, weight = FontWeight.SemiBold,
@@ -1900,7 +1908,9 @@ fun GameScreen(model: AppModel, gameId: String) {
     Row(Modifier.fillMaxSize().padding(end = Theme.margin).enterAt { rows["s:$previewId"] },
         horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         // Categories, on top of the player.
-        LazyColumn(Modifier.width(Theme.playerWidth).fillMaxHeight().padding(bottom = topInset(model)).leftPanel(model)
+        Column(Modifier.width(Theme.playerWidth).fillMaxHeight().padding(bottom = topInset(model)),
+            verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        LazyColumn(Modifier.weight(1f).fillMaxWidth().leftPanel(model)
             .onFocusChanged { model.sideFocused = it.hasFocus }
             .flushOn(catSettle, androidx.compose.ui.focus.FocusDirection.Right).enterAt { cats["cat:$selected"] },
             verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(top = 4.dp, bottom = 8.dp)) {
@@ -1910,6 +1920,20 @@ fun GameScreen(model: AppModel, gameId: String) {
                     catSettle.now { selected = name }
                 }
             }
+        }
+        // 3.171 (Sunny): the game's score card where the corner player sits, while nothing is in the corner. OK on a
+        // game that hasn't started turns its start alert on or off; on a live one it plays the top feed.
+        if (model.pinned == null || model.backdropSession) {
+            val toggle = if (model.canAlert(game)) ({ model.toggleAlert(game) }) else null
+            GameCard(game, main.size, main.any { it.is4K }, alert = model.hasAlert(game.id), outlined = true,
+                modifier = Modifier.fillMaxWidth().padding(bottom = Theme.margin), onFocus = { catSettle.cancel() },
+                onHold = toggle?.let { t -> { prompt = HoldPrompt(game.title, listOf(HoldOption(
+                    if (model.hasAlert(game.id)) "Turn off start alert" else "Alert me when it starts", Icons.Filled.NotificationsActive, t))) } }) {
+                if (toggle != null) toggle() else everything.firstOrNull()?.let { select(it) }
+            }
+            if (model.canAlert(game)) Label(if (model.hasAlert(game.id)) "Alert is on. OK on the card turns it off." else "OK on the card to be told when it starts.",
+                size = 11.sp, color = Theme.muted, maxLines = 2, modifier = Modifier.padding(bottom = 8.dp))
+        }
         }
         // 3.97 (Sunny): the channels in that category as a mini Live TV guide: each stream's programmes by time from the
         // half hour before tip-off (the game in its sport colour, other shows dulled), its quality tags under its name.

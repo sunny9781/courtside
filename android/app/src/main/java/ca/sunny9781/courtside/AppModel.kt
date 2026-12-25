@@ -136,6 +136,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         // and everything else reading `games` aren't rebuilt for nothing.
         if (next.size == games.size && next.indices.all { next[it] === games[it] }) return
         games = next
+        moveAlerts(next)
     }
     private var allGames: List<Game> = emptyList()
     /** 3.94: Leagues that failed both ESPN and official fallbacks on the latest fetch, so rematch can build TV guide cards. */
@@ -295,6 +296,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     /** Back on screen: scores right away if they're more than a minute old. */
     fun cameBack() {
         onScreen = true
+        alerts = GameAlerts.load(context)
         reloadGuideIfNewer()
         refreshIfDue()
         if (System.currentTimeMillis() - lastScores > 60_000 && allGames.isNotEmpty()) {
@@ -550,6 +552,97 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         dayJob = self
     }
 
+    // MARK: Game-start alerts (3.171, Sunny)
+
+    var alerts by mutableStateOf(GameAlerts.load(app))
+        private set
+    /** The alerted game that is starting now: shown until watched or dismissed. */
+    var startAlert by mutableStateOf<GameAlert?>(null)
+        private set
+    /** Phones: MainActivity asks for the notification permission when this goes up. */
+    var askNotifications by mutableIntStateOf(0)
+
+    fun hasAlert(gameId: String): Boolean = alerts.any { it.id == gameId }
+
+    fun canAlert(game: Game): Boolean = game.state == GameState.UPCOMING && !game.isChannel &&
+        (game.start ?: 0L) > System.currentTimeMillis()
+
+    fun toggleAlert(game: Game) {
+        val old = alerts.firstOrNull { it.id == game.id }
+        if (old != null) {
+            GameAlerts.cancel(context, old)
+            alerts = alerts - old
+            notice = "Alert off for ${game.title}"
+        } else {
+            val start = game.start ?: return
+            val alert = GameAlert(game.id, start, game.title, game.league.label)
+            alerts = alerts + alert
+            GameAlerts.schedule(context, alert)
+            if (!Device.tv) askNotifications++
+            notice = if (Device.tv) "You'll get an alert when ${game.title} starts, if TipoffTV is open"
+                .replace("TipoffTV", BuildConfig.APP_NAME)
+            else "You'll get an alert when ${game.title} starts"
+        }
+        GameAlerts.save(context, alerts)
+    }
+
+    /** A game moved: its alert moves with it. */
+    private fun moveAlerts(list: List<Game>) {
+        if (alerts.isEmpty()) return
+        var changed = false
+        alerts = alerts.map { a ->
+            val start = list.firstOrNull { it.id == a.id }?.start
+            if (start == null || start == a.start) a
+            else a.copy(start = start).also { changed = true; GameAlerts.cancel(context, a); GameAlerts.schedule(context, it) }
+        }
+        if (changed) GameAlerts.save(context, alerts)
+    }
+
+    /** Called every few seconds while the app is on screen. */
+    private fun checkAlerts() {
+        if (alerts.isEmpty()) {
+            // The phone's notification may have taken one off the saved list.
+            return
+        }
+        val now = System.currentTimeMillis()
+        val due = alerts.filter { it.start <= now }
+        if (due.isEmpty()) return
+        // Over half an hour late (the app was closed): not "starting" any more.
+        startAlert = due.lastOrNull { now - it.start < 30 * 60_000L } ?: startAlert
+        due.forEach { GameAlerts.cancel(context, it) }
+        alerts = alerts - due.toSet()
+        GameAlerts.save(context, alerts)
+    }
+
+    /** A banner is up (game start or Clutch Alert), so full screen's OK, Left, Right and Back go to it. */
+    val bannerUp: Boolean get() = startAlert != null || clutch != null
+
+    fun dismissBanner() {
+        if (startAlert != null) { startAlert = null; clutchDismissSelected = false } else dismissClutch()
+    }
+
+    fun watchBanner() {
+        val alert = startAlert ?: return watchClutch()
+        startAlert = null
+        val main = mainStreams(alert.id)
+        val first = main.firstOrNull()
+        if (first == null || Premium.locked(Premium.Feature.GAME_FEEDS)) { openAlertGame(alert); return }
+        play(first.channel, game(alert.id)?.title ?: alert.title, main.map { it.channel })
+    }
+
+    fun showBannerGame() {
+        val alert = startAlert ?: return showClutchGame()
+        startAlert = null
+        openAlertGame(alert)
+    }
+
+    private fun openAlertGame(alert: GameAlert) {
+        closePlayer()
+        tab = Tab.HOME
+        homeDay = 0
+        openGame(alert.id)
+    }
+
     // MARK: Clutch Alert (3.64, Sunny)
 
     /** A close game near its end, shown as a small banner while you watch another stream; null = no banner. */
@@ -701,6 +794,12 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         Playback.onRepeatedFreezing = { skipFrozenStream() }
         Playback.onNotice = { notice = it }
         if (credentials != null) refresh()
+        viewModelScope.launch(kotlinx.coroutines.Dispatchers.Main) {
+            while (true) {
+                delay(10_000)
+                if (onScreen) checkAlerts()
+            }
+        }
         viewModelScope.launch(kotlinx.coroutines.Dispatchers.Main) {
             while (true) {
                 delay(60_000)

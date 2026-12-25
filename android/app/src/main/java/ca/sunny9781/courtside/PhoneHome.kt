@@ -506,15 +506,19 @@ private fun PhoneGameCard(model: AppModel, game: Game, modifier: Modifier, onCli
     var menu by remember { mutableStateOf(false) }
     val alongside = model.canWatchAlongside && main.isNotEmpty() && game.state != GameState.FINISHED && model.homeDay == 0
     val later = model.homeDay > 0
+    val canAlert = model.canAlert(game)
     Box(modifier) {
     androidx.compose.material3.DropdownMenu(menu, { menu = false }) {
-        androidx.compose.material3.DropdownMenuItem(text = { androidx.compose.material3.Text(if (Premium.locked(Premium.Feature.MULTIVIEW)) "Watch alongside (Premium)" else "Watch alongside") },
+        if (canAlert) androidx.compose.material3.DropdownMenuItem(
+            text = { androidx.compose.material3.Text(if (model.hasAlert(game.id)) "Turn off start alert" else "Alert me when it starts") },
+            onClick = { menu = false; model.toggleAlert(game) })
+        if (alongside) androidx.compose.material3.DropdownMenuItem(text = { androidx.compose.material3.Text(if (Premium.locked(Premium.Feature.MULTIVIEW)) "Watch alongside (Premium)" else "Watch alongside") },
             onClick = { menu = false; model.watchAlongside(game.id) })
     }
     // 3.165 (Sunny): a live game has an orange outline (3.166: not on Live Now, where they all are).
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Theme.card)
         .outline(game.state == GameState.LIVE && model.homeSelection != HomeSelection.LiveNow, shape = RoundedCornerShape(14.dp))
-        .combinedClickable(onClick = onClick, onLongClick = if (alongside) ({ menu = true }) else null)
+        .combinedClickable(onClick = onClick, onLongClick = if (alongside || canAlert) ({ menu = true }) else null)
         .alpha(if (game.state == GameState.UPCOMING) 0.6f else 1f)
         .padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -522,6 +526,7 @@ private fun PhoneGameCard(model: AppModel, game: Game, modifier: Modifier, onCli
                 color = if (game.state == GameState.LIVE) Theme.accent else Theme.soft, modifier = Modifier.weight(1f))
             if (main.any { it.is4K }) Badge("4K", fill = if (game.state == GameState.FINISHED) Theme.raised else Theme.accent,
                 color = if (game.state == GameState.FINISHED) Theme.muted else Theme.onAccent)
+            if (canAlert && model.hasAlert(game.id)) Icon(Icons.Filled.NotificationsActive, "Alert on", tint = Theme.accent, modifier = Modifier.size(12.dp))
             // 3.110: game feeds are Premium; locked = a small lock (tapping opens the Premium panel).
             if (!later && Premium.locked(Premium.Feature.GAME_FEEDS)) Icon(Icons.Filled.Lock, "Premium", tint = Theme.muted, modifier = Modifier.size(12.dp))
             // A later day (3.64): no streams yet, so no count.
@@ -729,6 +734,10 @@ private fun ScoreCard(model: AppModel, game: Game) {
             game.venue.ifEmpty { null },
             if (game.broadcasters.isEmpty()) null else "On " + game.broadcasters.joinToString(", "))
         if (info.isNotEmpty()) Label(info.joinToString(" · "), size = 12.sp, color = Theme.muted, maxLines = 3)
+        if (model.canAlert(game)) Label(if (model.hasAlert(game.id)) "Turn off start alert" else "Alert me when it starts",
+            size = 14.sp, weight = FontWeight.Bold, color = Theme.onAccent,
+            modifier = Modifier.clip(RoundedCornerShape(14.dp)).background(Theme.accent)
+                .clickable { model.toggleAlert(game) }.padding(horizontal = 16.dp, vertical = 9.dp))
     }
 }
 
