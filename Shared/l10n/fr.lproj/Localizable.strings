@@ -213,9 +213,6 @@
 "Alert me when it starts" = "M'avertir au début";
 "Alert on" = "Alerte activée";
 "Start alert on" = "Alerte de début activée";
-"Press OK for a start alert" = "Appuyez sur OK pour une alerte au début";
-"Alert is on. OK on the card turns it off." = "Alerte activée. OK sur la carte la désactive.";
-"OK on the card to be told when it starts." = "OK sur la carte pour être averti au début.";
 "Favourite · open in %@" = "Favori · ouvrir dans %1$@";
 "Favourite · open in %lld" = "Favori · ouvrir dans %1$lld";
 "Open in %@" = "Ouvrir dans %1$@";
