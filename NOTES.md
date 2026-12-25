@@ -3,6 +3,10 @@
 Look things up here by searching for the feature you touch (it is long; don't read it all). Keep sections current.
 Workflow since 2026-12-19: checks run on every branch push; merge with `scripts/merge-main.sh` (see docs/DECISIONS.md).
 
+## 3.177 Mac Sports spacing (Sunny)
+- Score cards at least 300 pt (were about 224, which cut off "STARTS…"/"LIVE…"); day chips, league chips and cards share
+  a 32 pt left edge. Not device-tested.
+
 ## 3.176 Mac mute button (Sunny)
 - Speaker button in the Mac full-screen bar and mini player buttons (and M in full screen), using
   `PlaybackController.setMuted`. MainView unmutes once nothing is playing. Pop-out window and movies unchanged.
