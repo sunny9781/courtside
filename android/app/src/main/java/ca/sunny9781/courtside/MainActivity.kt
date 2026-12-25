@@ -143,7 +143,13 @@ class MainActivity : ComponentActivity() {
         // 3.63: keeps the guide fresh while the app is closed.
         GuideWorker.schedule(applicationContext)
         HomeChannel.schedule(applicationContext)   // 3.139: the Android TV home screen row, kept fresh while closed
+        // 3.170: the first start since the app was closed opens the last channel (not from a home screen card).
+        val linked = intent?.data != null
         if (savedInstanceState == null) openLink(intent)
+        if (!model.askedLastChannel) {
+            model.askedLastChannel = true
+            if (!linked && intent?.getStringExtra("shot") == null) model.openLastChannel()
+        }
         // 3.146: edge to edge on every device (Play's Android 15 warning); newer androidx.activity no longer calls the
         // deprecated status/navigation bar colour and cutout APIs on Android 15+.
         if (Device.tv) {
@@ -363,7 +369,10 @@ class MainActivity : ComponentActivity() {
             if (event.action == android.view.KeyEvent.ACTION_DOWN) Cast.volumeStep(event.keyCode == android.view.KeyEvent.KEYCODE_VOLUME_UP)
             return true
         }
-        if (Device.tv && event.action == android.view.KeyEvent.ACTION_DOWN) RemoteKeys.saw(this, event.keyCode)
+        if (Device.tv && event.action == android.view.KeyEvent.ACTION_DOWN) {
+            RemoteKeys.saw(this, event.keyCode)
+            model.remotePressed()
+        }
         if (BuildConfig.DEBUG && event.action == android.view.KeyEvent.ACTION_DOWN) Dbg.log("key ${event.keyCode}")
         // 2.87: a remote press that moves focus to a spot that has just left the screen made Compose throw
         // "FocusRequester is not initialized" and close the app (Chromecast). That press is now ignored instead.
@@ -403,10 +412,22 @@ class MainActivity : ComponentActivity() {
         super.onStart()
         GuideRefresh.appInFront = true
         model.cameBack()
+        // Home while watching, then back: the same channel again.
+        if (leftWhilePlaying) {
+            leftWhilePlaying = false
+            if (intent?.data == null) model.openLastChannel()
+        }
     }
+
+    private var leftWhilePlaying = false
 
     override fun onStop() {
         super.onStop()
+        if (!isChangingConfigurations) {
+            leftWhilePlaying = model.nowPlaying != null || model.pinned != null
+            // Left on purpose while it was still opening: that isn't the app closing on it.
+            LastChannel.setOpening(this, false)
+        }
         if (!isChangingConfigurations) model.lock.close()   // 3.157: the parental PIN is asked for again next time
         model.settings.lastSettingsSection = if (model.tab == Tab.SETTINGS) model.settingsSection else ""
         model.settings.lastTab = model.tab.name

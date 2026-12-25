@@ -51,6 +51,7 @@ class Settings(context: Context) {
         get() = backdropBrowseSaved && !Premium.locked(Premium.Feature.TRANSPARENT)
         set(value) { if (value && Premium.gate(Premium.Feature.TRANSPARENT)) return; backdropBrowseSaved = value }
     var matchFrameRate by Flag("matchFrameRate", false)   // 3.162 (Sunny): off until switched on
+    var openLastChannel by Flag("openLastChannel", true)   // 3.170, TVs
     /**
      * 3.64 Clutch Alert (Sunny): while you watch, a small banner when another game in a watched league is close near
      * the end, with a way to switch to it. 3.95: configurable per sport/league in Settings › Sports.
@@ -184,16 +185,8 @@ class Settings(context: Context) {
     var collapsedLeagues by Words("collapsedLeagues")
     var favoriteSports by Words("favoriteSports")
     /** EPG favourites, in the order added: channel ids (comma-separated) and category or group ids (one per line). */
-    private var favoriteChannelsSaved by Words("favoriteChannels")
-    /** 3.110: Premium (FAVOURITES). Locked = none show (the saved list is kept); AppModel's toggles open the panel. */
-    var favoriteChannels: String
-        get() = if (Premium.locked(Premium.Feature.FAVOURITES)) "" else favoriteChannelsSaved
-        set(value) { if (!Premium.locked(Premium.Feature.FAVOURITES)) favoriteChannelsSaved = value }
-    private var favoriteCategoriesSaved by Words("favoriteCategories")
-    /** 3.110: Premium (FAVOURITES). Locked = none show (the saved list is kept); AppModel's toggles open the panel. */
-    var favoriteCategories: String
-        get() = if (Premium.locked(Premium.Feature.FAVOURITES)) "" else favoriteCategoriesSaved
-        set(value) { if (!Premium.locked(Premium.Feature.FAVOURITES)) favoriteCategoriesSaved = value }
+    var favoriteChannels by Words("favoriteChannels")
+    var favoriteCategories by Words("favoriteCategories")
     /** Hidden from the EPG (and game screens): channel ids (comma-separated) and category or group ids (one per line). */
     var hiddenChannels by Words("hiddenChannels")
     var hiddenCategories by Words("hiddenCategories")

@@ -3,6 +3,14 @@
 Look things up here by searching for the feature you touch (it is long; don't read it all). Keep sections current.
 Workflow since 2026-12-19: checks run on every branch push; merge with `scripts/merge-main.sh` (see docs/DECISIONS.md).
 
+## 3.170 Open on last channel (Android TV / Fire TV + Apple TV, Sunny 2026-12-25)
+- TVs only (a phone or Mac opening by itself would take the provider connection from the TV). Settings › Playback, on by default, free.
+- Opens full screen at app start, and on return if something was playing when you left. Not from a home screen / Top Shelf card.
+- "Not the next day": anything watched in the last 4 hours, or since the day turned over at 5 AM (device clock). The time is
+  refreshed every minute while playing. A film started afterwards cancels it; per account; PIN-locked and hidden channels never open.
+- `openingLast` is set for the first 15 s; still set at the next start means the app closed on that channel, so it's skipped once.
+- Android: `LastChannel.kt`, `AppModel.openLastChannel`, checked by the last steps of `android/tv-focus-test.sh`.
+
 ## 3.169 TV icon and banner (TipoffTV, Google Play rejection of 3.168, 2026-12-24)
 - "No full-size app banner and/or icon": the round TV mask cut the icon's top corners. `src/play/res/mipmap-anydpi-v26/ic_launcher.xml`
   insets the drawing 9% (outer corners now ~30 of the 36 units of mask radius; keep any new art within 33). `ic_ball.xml` itself is

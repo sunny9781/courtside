@@ -212,10 +212,9 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
         val cats = model.categoriesAt(key)
         prompt = HoldPrompt(name, listOfNotNull(
             HoldOption(if (fav) "Remove from Favourites" else "Add to Favourites",
-                if (fav) Icons.Filled.HeartBroken else if (Premium.locked(Premium.Feature.FAVOURITES)) Icons.Filled.Lock else Icons.Filled.Favorite) { model.toggleFavoriteCategory(key) },
+                if (fav) Icons.Filled.HeartBroken else Icons.Filled.Favorite) { model.toggleFavoriteCategory(key) },
             lockOption(model, cats.isNotEmpty() && cats.all { model.lock.locked(it) }) { model.setLocked(name, cats, it) },
-            HoldOption("Hide", if (Premium.locked(Premium.Feature.HIDE)) Icons.Filled.Lock else Icons.Filled.VisibilityOff) {
-                if (Premium.gate(Premium.Feature.HIDE)) return@HoldOption
+            HoldOption("Hide", Icons.Filled.VisibilityOff) {
                 if (fav) model.toggleFavoriteCategory(key)
                 model.setCategoryHidden(key, true)
                 model.notice = "$name is hidden. Settings › Hide & Lock brings it back."
@@ -228,10 +227,9 @@ fun EpgScreen(model: AppModel, shown: Boolean = true) {
             listOf(HoldOption("Watch alongside", if (Premium.locked(Premium.Feature.MULTIVIEW)) Icons.Filled.Lock else Icons.Filled.ViewColumn) { model.watchChannelAlongside(ch) }) else emptyList()
         prompt = HoldPrompt(ch.name, alongside + listOfNotNull(
             HoldOption(if (fav) "Remove from Favourites" else "Add to Favourites",
-                if (fav) Icons.Filled.HeartBroken else if (Premium.locked(Premium.Feature.FAVOURITES)) Icons.Filled.Lock else Icons.Filled.Favorite) { keepPlace(ch); model.toggleFavoriteChannel(ch.id) },
+                if (fav) Icons.Filled.HeartBroken else Icons.Filled.Favorite) { keepPlace(ch); model.toggleFavoriteChannel(ch.id) },
             lockOption(model, model.lock.locked(ch)) { model.setLocked(ch, it) },
-            HoldOption("Hide", if (Premium.locked(Premium.Feature.HIDE)) Icons.Filled.Lock else Icons.Filled.VisibilityOff) {
-                if (Premium.gate(Premium.Feature.HIDE)) return@HoldOption
+            HoldOption("Hide", Icons.Filled.VisibilityOff) {
                 keepPlace(ch)
                 if (fav) model.toggleFavoriteChannel(ch.id)
                 model.setChannelHidden(ch.id, true)

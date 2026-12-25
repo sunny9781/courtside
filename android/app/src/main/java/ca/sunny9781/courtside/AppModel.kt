@@ -71,6 +71,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             stopMultiview()
             if (nowPlaying != null) { nowPlaying = null }
             stopPinned()
+            LastChannel.forget(app)
         }
     }
     /** The Movies & Shows tab is in the rail / tab bar. */
@@ -417,12 +418,10 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         return id in favCategorySet
     }
     fun toggleFavoriteChannel(id: Int) {
-        if (Premium.gate(Premium.Feature.FAVOURITES)) return
         val list = favoriteChannelIds
         settings.favoriteChannels = (if (id in list) list - id else list + id).joinToString(",")
     }
     fun toggleFavoriteCategory(id: String) {
-        if (Premium.gate(Premium.Feature.FAVOURITES)) return
         val list = favoriteCategoryIds
         settings.favoriteCategories = (if (id in list) list - id else list + id).joinToString("\n")
     }
@@ -436,15 +435,12 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     // Hidden categories, groups and channels (Settings › Hide & Lock turns them back on).
     val hiddenChannelIds: List<Int> get() = settings.hiddenChannels.split(",").mapNotNull { it.toIntOrNull() }
     val hiddenCategoryIds: List<String> get() = settings.hiddenCategories.split("\n").filter { it.isNotEmpty() }
-    /** 3.156 (Sunny): hiding is Premium; showing something again never is, and what's hidden stays hidden without it. */
     fun setChannelHidden(id: Int, hidden: Boolean) {
-        if (hidden && Premium.gate(Premium.Feature.HIDE)) return
         val list = hiddenChannelIds - id
         settings.hiddenChannels = (if (hidden) list + id else list).joinToString(",")
         filtersChanged()
     }
     fun setCategoryHidden(id: String, hidden: Boolean) {
-        if (hidden && Premium.gate(Premium.Feature.HIDE)) return
         val list = hiddenCategoryIds - id
         settings.hiddenCategories = (if (hidden) list + id else list).joinToString("\n")
         filtersChanged()
@@ -705,6 +701,12 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         Playback.onRepeatedFreezing = { skipFrozenStream() }
         Playback.onNotice = { notice = it }
         if (credentials != null) refresh()
+        viewModelScope.launch(kotlinx.coroutines.Dispatchers.Main) {
+            while (true) {
+                delay(60_000)
+                if (onScreen) (nowPlaying ?: pinned)?.let(::saveLastChannel)
+            }
+        }
         // Checks for a new version now and every 30 minutes and downloads it, so "Install update" appears on its own.
         // 3.13: TVs download by themselves again (2.20 had them only look), but never while a stream or film plays,
         // so a slower TV's stream isn't held up: the download waits until you stop watching.
@@ -1487,15 +1489,13 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         return League.all.filter { it.sport !in sports && it.id !in leagues }
     }
 
-    /** Favourite a sport (it moves to the top of the Sports tab). 3.161 (Sunny): Premium; taking it off again is free. */
+    /** Favourite a sport (it moves to the top of the Sports tab). Free (3.170). */
     fun toggleFavoriteSport(sport: Sport) {
-        if (sport !in settings.favoriteSet && Premium.gate(Premium.Feature.SPORTS)) return
         settings.toggleFavorite(sport)
     }
 
-    /** Hide (switch off) or show a sport: nothing is fetched or matched for it while hidden. 3.161: hiding is Premium. */
+    /** Hide (switch off) or show a sport: nothing is fetched or matched for it while hidden. */
     fun setSportHidden(sport: Sport, hidden: Boolean) {
-        if (hidden && Premium.gate(Premium.Feature.SPORTS)) return
         settings.setHidden(sport, hidden)
         scheduleSignature = ""
         invalidateDayGames()
@@ -1503,7 +1503,6 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun setLeagueHidden(id: String, hidden: Boolean) {
-        if (hidden && Premium.gate(Premium.Feature.SPORTS)) return
         settings.setLeagueHidden(id, hidden)
         scheduleSignature = ""
         invalidateDayGames()
@@ -1617,6 +1616,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         val now = System.currentTimeMillis()
         val previous = watching
         watching = item
+        saveLastChannel(item)
         if (previous?.channel?.id == item.channel.id) return
         if (previous != null && now - watchingSince >= 5000) {
             watched.removeAll { it.channel.id == previous.channel.id }
@@ -1643,6 +1643,43 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         if (Premium.locked(Premium.Feature.RECENT)) emptyList() else watched.filter { it.channel.id != item.channel.id }.take(limit)
 
     /** Opens a stream here, or on the Chromecast while one is connected (phone app; the phone's player then stops). */
+    private fun saveLastChannel(item: NowPlaying) {
+        credentials?.let { LastChannel.save(context, it, item.channel.id) }
+    }
+
+    /** MainActivity has asked once since the app process started. */
+    var askedLastChannel = false
+    private var openLastJob: kotlinx.coroutines.Job? = null
+
+    /** A remote press while the channels are still loading: you're doing something else, so nothing opens by itself. */
+    fun remotePressed() { openLastJob?.cancel(); openLastJob = null }
+
+    /** 3.170: full screen on the channel watched last (TVs, Settings › Playback). */
+    fun openLastChannel() {
+        if (!Device.tv || !settings.openLastChannel) return
+        // The last try never got as far as playing for a while: skip this once.
+        if (LastChannel.opening(context)) { LastChannel.setOpening(context, false); return }
+        val creds = credentials ?: return
+        val id = LastChannel.due(context, creds) ?: return
+        openLastJob?.cancel()
+        openLastJob = viewModelScope.launch(kotlinx.coroutines.Dispatchers.Main) {
+            val channel = kotlinx.coroutines.withTimeoutOrNull(15_000) {
+                androidx.compose.runtime.snapshotFlow { channelById[id] }.first { it != null }
+            } ?: return@launch
+            if (nowPlaying != null || pinned != null || multiview || vod.playing != null) return@launch
+            // Never a PIN question at start-up, and never a channel that has been hidden since.
+            if (lock.locked(channel) || channel.id in hiddenChannelIds) return@launch
+            openLastJob = null
+            Dbg.log("open last channel ${channel.id}")
+            LastChannel.setOpening(context, true)
+            play(channel, lineup = channelsByCategory[channel.categoryId].orEmpty(), from = "strip")
+            viewModelScope.launch {
+                delay(15_000)
+                LastChannel.setOpening(context, false)
+            }
+        }
+    }
+
     private fun startStream(item: NowPlaying) {
         val (ts, hls) = urls(item.channel) ?: return
         if (Cast.connected) {

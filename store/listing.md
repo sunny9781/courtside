@@ -17,6 +17,8 @@ FREE TO USE
 • Today's games by sport, with live scores and the game clock, and a switch to turn scores off for spoiler-free viewing
 • A fast timeline guide, coloured by sport, with a "now" line
 • Your channels, movies and series, with continue watching
+• Favourite sports and channels
+• Hide the sports, leagues, channels and categories you never watch
 • Picture in the corner while you browse, full screen in one click
 • One saved login
 
@@ -26,9 +28,8 @@ WITH PREMIUM
 • Multiview: up to four streams at once, when your provider allows it
 • Clutch Alert: a banner when another game is close near the end, in the leagues you pick
 • Channels, movies and series sorted into country and language folders
-• Favourite sports and channels, and recently watched
-• Hide the sports and leagues you don't follow
-• Hide the channels, categories and SD streams you never use
+• Recently watched
+• Hide SD streams
 • Parental PIN: lock any channel or category with a four-digit code
 • Stats for nerds and quality marks that show which streams have been steady
 • The game stays on screen behind the menus while you browse

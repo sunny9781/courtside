@@ -75,6 +75,10 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.170", date: "2026-12-25", time: "00:30", title: "Opens on your last channel", changes: [
+            Change(text: "TVs: opening the app goes straight back to the channel you watched last, in full screen. Not the next day (the day turns over at 5 AM, and watching across midnight still carries on). Switch it off in Settings › Playback.", apps: tvAndroid),
+            Change(text: "TipoffTV: favourites (channels, categories and sports) and hiding channels, categories, sports and leagues are now free for everyone.", apps: android),
+        ]),
         Release(version: "3.169", date: "2026-12-24", time: "13:40", title: "Icon fits round frames", changes: [
             Change(text: "TipoffTV on Google TV: the whole icon now fits inside the round frame, and the home screen banner is the size Google asks for.", apps: android),
         ]),

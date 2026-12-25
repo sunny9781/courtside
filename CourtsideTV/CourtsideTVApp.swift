@@ -205,6 +205,16 @@ struct TVShell: View {
     @AppStorage(Prefs.vodTab) private var vodTab = true
     @AppStorage(Prefs.backdropBrowse) private var backdropBrowse = true
 
+    /// 3.170: a stream was on when you left, so coming back opens it again.
+    @State private var leftWhilePlaying = false
+    @State private var askedLastChannel = false
+
+    private func openLastChannel() {
+        Task {
+            await model.openLastChannel { nav.homePath.isEmpty && vod.playing == nil && !multiview.active }
+        }
+    }
+
     private var backdrop: Bool {
         model.backdropSession && model.pinned != nil && model.nowPlaying == nil && !multiview.active && vod.playing == nil
     }
@@ -371,13 +381,29 @@ struct TVShell: View {
             if model.pinned == nil && model.nowPlaying == nil { DisplayMatcher.reset() }
         }
         .task { await model.refresh() }
+        .task {
+            guard !askedLastChannel else { return }
+            askedLastChannel = true
+            openLastChannel()
+        }
+        .task {
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(60))
+                if scenePhase == .active { model.keepLastChannelFresh() }
+            }
+        }
         .onChange(of: scenePhase) {
             if scenePhase == .inactive { vodPlayer.pause() }
             if scenePhase == .background { vodPlayer.pauseAndSave() }
-            if scenePhase == .active { Task { await model.cameBack() } }
+            if scenePhase == .active {
+                Task { await model.cameBack() }
+                if leftWhilePlaying { leftWhilePlaying = false; openLastChannel() }
+            }
             // Leaving the app or Apple TV going to sleep (3.90): stop any active/pinned live stream and reset HDR so
             // waking up later never leaves a dead black backdrop covering the purple gradient or holds a stale connection.
             if scenePhase == .background {
+                leftWhilePlaying = model.nowPlaying != nil || model.pinned != nil
+                UserDefaults.standard.set(false, forKey: "openingLast")   // left on purpose, not a crash
                 multiview.end(model: model)
                 if model.nowPlaying != nil || model.pinned != nil {
                     PlaybackController.shared.stop()
