@@ -300,7 +300,7 @@ struct TVSettingsView: View {
             }
             settingsPanel("Advanced") {
                 toggle("Stats for nerds",
-                       detail: "Shows how well a stream plays.\nFull screen: speed, buffer, stalls and dropped frames, with the centre button.\nGame screens: resolution, Mbps, fps, HDR and sound beside each feed.",
+                       detail: "Shows how well a stream plays, in full screen: speed, buffer, stalls and dropped frames, with the centre button.",
                        $statsForNerds)
                 action("Buffer", detail: "More buffer means fewer stalls but a longer delay behind live.",
                        value: "\(bufferMs / 1000) s",

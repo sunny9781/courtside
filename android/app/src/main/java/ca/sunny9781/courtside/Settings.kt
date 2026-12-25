@@ -78,8 +78,8 @@ class Settings(context: Context) {
         get() = parentalPinSaved.ifEmpty { "0000" }
         set(value) { parentalPinSaved = value }
     /**
-     * Stats for nerds: the panel in full screen (2.83) and the columns at the end of each feed on a game screen (3.113). One
-     * switch since 3.164 (Sunny), on unless both of the old two ("statsOverlay", "feedStats") were off.
+     * Stats for nerds: the panel in full screen (2.83). The game screen's columns are always on since 3.175 (Sunny).
+     * On unless both of the old two ("statsOverlay", "feedStats") were off.
      * Premium (STATS): locked = reads Off and turning it on opens the Premium panel; the saved choice stays.
      */
     private var statsSaved by Flag("statsForNerds", p.getBoolean("statsOverlay", false) || p.getBoolean("feedStats", true))

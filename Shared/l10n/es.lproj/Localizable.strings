@@ -466,7 +466,7 @@
 "Hide SD streams" = "Ocultar señales SD";
 "Most providers have HD versions of the same channels." = "La mayoría de proveedores tiene versiones HD de los mismos canales.";
 "Stats for nerds" = "Estadísticas avanzadas";
-"Shows how well a stream plays: speed, buffer, stalls and dropped frames on the player, and resolution, Mbps, fps, HDR and sound beside each feed on a game screen." = "Muestra cómo va una transmisión: velocidad, búfer, cortes y fotogramas perdidos en el reproductor, y resolución, Mbps, fps, HDR y sonido junto a cada señal de un partido.";
+"Shows how well a stream plays: speed, buffer, stalls and dropped frames on the full-screen player." = "Muestra cómo va una transmisión: velocidad, búfer, cortes y fotogramas perdidos en el reproductor a pantalla completa.";
 "Games" = "Partidos";
 "On: Today and the next six days sit above the games. Off: only today." = "Activado: hoy y los seis días siguientes sobre los partidos. Desactivado: solo hoy.";
 "Future days" = "Próximos días";
@@ -736,7 +736,7 @@
 "Switches your TV to each stream's frame rate (50 or 60 fps) in full screen, for smoother motion." = "Ajusta el televisor a la frecuencia de cada señal (50 o 60 fps) en pantalla completa, para más fluidez.";
 "Leaves out low-quality copies. Most providers have HD versions of the same channels." = "Omite las copias de baja calidad. La mayoría de proveedores tiene versiones HD.";
 "Advanced" = "Avanzado";
-"Shows how well a stream plays.\nFull screen: speed, buffer, stalls and dropped frames, with the centre button.\nGame screens: resolution, Mbps, fps, HDR and sound beside each feed." = "Muestra cómo va la transmisión.\nPantalla completa: velocidad, búfer, cortes y fotogramas perdidos, con el botón central.\nPartidos: resolución, Mbps, fps, HDR y sonido junto a cada señal.";
+"Shows how well a stream plays, in full screen: speed, buffer, stalls and dropped frames, with the centre button." = "Muestra cómo va la transmisión en pantalla completa: velocidad, búfer, cortes y fotogramas perdidos, con el botón central.";
 "Which version of each stream to open first. If it shows no picture within 8 seconds, the other one is tried." = "Qué versión de cada señal abrir primero. Si no hay imagen en 8 segundos, se prueba la otra.";
 "HLS first" = "HLS primero";
 "TS first" = "TS primero";
@@ -1085,7 +1085,7 @@
 "Player" = "Reproductor";
 "Switch to the next stream when one stalls (USA and Canada first)" = "Pasar a la siguiente señal si una se corta (EE. UU. y Canadá primero)";
 "Mini player previews (Live TV and game screens)" = "Vistas previas del minirreproductor (TV en vivo y partidos)";
-"Stats for nerds (speed, buffer, stalls and dropped frames on the player; resolution, Mbps, fps, HDR and sound beside each feed)" = "Estadísticas avanzadas (velocidad, búfer, cortes y fotogramas; resolución, Mbps, fps, HDR y sonido por señal)";
+"Stats for nerds (speed, buffer, stalls and dropped frames on the player)" = "Estadísticas avanzadas (velocidad, búfer, cortes y fotogramas perdidos en el reproductor)";
 "Watch alongside (right-click a stream, a game or a Live TV channel while something plays)" = "Ver al lado (clic derecho en una señal, partido o canal mientras ves algo)";
 "Clicking a tile" = "Al hacer clic en una ventana";
 "Moves the sound there; the tiles stay the same size." = "Mueve el sonido; las ventanas no cambian de tamaño.";
@@ -1423,3 +1423,9 @@
 "To manage or cancel a subscription, use your phone or computer: %@ Lifetime never renews, so there's nothing to cancel." = "Para gestionar o cancelar, usa tu teléfono o computadora: %1$@ De por vida no se renueva, no hay nada que cancelar.";
 "To manage or cancel a subscription, use your phone or computer: %lld Lifetime never renews, so there's nothing to cancel." = "Para gestionar o cancelar, usa tu teléfono o computadora: %1$lld De por vida no se renueva, no hay nada que cancelar.";
 "Close the app and open it again to finish." = "Cierra la app y vuelve a abrirla para terminar.";
+"Mute" = "Silenciar";
+"Sound on" = "Activar sonido";
+"Mute (M)" = "Silenciar (M)";
+"Sound on (M)" = "Activar sonido (M)";
+"M, or the speaker button" = "M, o el botón del altavoz";
+"Turns the sound off and back on." = "Apaga y vuelve a encender el sonido.";

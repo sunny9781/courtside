@@ -816,6 +816,8 @@ struct CategoryRow: View {
     var alignWithArrows = false
     var expanded: Bool? = nil
     var onToggle: (() -> Void)? = nil
+    /// 3.177: the game screen's rows are as tall as its feed rows.
+    var height: CGFloat = 40
     let action: () -> Void
     @State private var hovering = false
 
@@ -852,7 +854,7 @@ struct CategoryRow: View {
                 }
                 .padding(.leading, onToggle == nil && !alignWithArrows ? 12 : 2)
                 .padding(.trailing, onFavorite == nil ? 12 : 4)
-                .frame(height: 40)
+                .frame(height: height)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)

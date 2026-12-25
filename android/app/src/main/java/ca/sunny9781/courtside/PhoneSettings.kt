@@ -327,8 +327,8 @@ private fun PlaybackSettings(model: AppModel) {
         // 3.162 (Sunny): moved here from Hidden.
         Toggle("Hide SD streams", s.hideSD, detail = "Most providers have HD versions of the same channels.", lock = Premium.Feature.SD) { s.hideSD = it }
         Divider()
-        // 3.164 (Sunny): one switch for the player's panel and the game screen's columns.
-        Toggle("Stats for nerds", s.statsForNerds, detail = "Shows how well a stream plays: speed, buffer, stalls and dropped frames on the player, and resolution, Mbps, fps, HDR and sound beside each feed on a game screen.",
+        // 3.175 (Sunny): only the player's panel; the game screen's columns are always on.
+        Toggle("Stats for nerds", s.statsForNerds, detail = "Shows how well a stream plays: speed, buffer, stalls and dropped frames on the full-screen player.",
             lock = Premium.Feature.STATS) { s.statsForNerds = it }
     }
 }

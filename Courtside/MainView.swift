@@ -48,6 +48,10 @@ struct ShellView: View {
             }
             .background(PageBackground())
             .ignoresSafeArea()
+            // A mute lasts while something is playing; the next thing you start has sound.
+            .onChange(of: model.pinned == nil && model.nowPlaying == nil) { _, idle in
+                if idle { PlaybackController.shared.setMuted(false) }
+            }
 
             if let item = model.nowPlaying {
                 PlayerView(item: item)

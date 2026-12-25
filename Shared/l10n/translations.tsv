@@ -360,7 +360,7 @@ Stream format|Format du flux|Formato de transmisión
 Hide SD streams|Masquer les flux SD|Ocultar señales SD
 Most providers have HD versions of the same channels.|La plupart des fournisseurs ont des versions HD des mêmes chaînes.|La mayoría de proveedores tiene versiones HD de los mismos canales.
 Stats for nerds|Statistiques avancées|Estadísticas avanzadas
-Shows how well a stream plays: speed, buffer, stalls and dropped frames on the player, and resolution, Mbps, fps, HDR and sound beside each feed on a game screen.|Montre la qualité de lecture : débit, tampon, coupures et images perdues sur le lecteur, puis résolution, Mb/s, ips, HDR et son à côté de chaque flux d'un match.|Muestra cómo va una transmisión: velocidad, búfer, cortes y fotogramas perdidos en el reproductor, y resolución, Mbps, fps, HDR y sonido junto a cada señal de un partido.
+Shows how well a stream plays: speed, buffer, stalls and dropped frames on the full-screen player.|Montre la qualité de lecture : débit, tampon, coupures et images perdues sur le lecteur plein écran.|Muestra cómo va una transmisión: velocidad, búfer, cortes y fotogramas perdidos en el reproductor a pantalla completa.
 Games|Matchs|Partidos
 On: Today and the next six days sit above the games. Off: only today.|Activé : aujourd'hui et les six jours suivants au-dessus des matchs. Désactivé : aujourd'hui seulement.|Activado: hoy y los seis días siguientes sobre los partidos. Desactivado: solo hoy.
 Future days|Jours à venir|Próximos días
@@ -559,7 +559,7 @@ Match frame rate|Adapter la fréquence d'images|Igualar la frecuencia de imagen
 Switches your TV to each stream's frame rate (50 or 60 fps) in full screen, for smoother motion.|Règle le téléviseur sur la fréquence de chaque flux (50 ou 60 ips) en plein écran, pour plus de fluidité.|Ajusta el televisor a la frecuencia de cada señal (50 o 60 fps) en pantalla completa, para más fluidez.
 Leaves out low-quality copies. Most providers have HD versions of the same channels.|Écarte les copies de basse qualité. La plupart des fournisseurs ont des versions HD.|Omite las copias de baja calidad. La mayoría de proveedores tiene versiones HD.
 Advanced|Avancé|Avanzado
-Shows how well a stream plays.\nFull screen: speed, buffer, stalls and dropped frames, with the centre button.\nGame screens: resolution, Mbps, fps, HDR and sound beside each feed.|Montre la qualité de lecture.\nPlein écran : débit, tampon, coupures et images perdues, avec le bouton central.\nMatchs : résolution, Mb/s, ips, HDR et son à côté de chaque flux.|Muestra cómo va la transmisión.\nPantalla completa: velocidad, búfer, cortes y fotogramas perdidos, con el botón central.\nPartidos: resolución, Mbps, fps, HDR y sonido junto a cada señal.
+Shows how well a stream plays, in full screen: speed, buffer, stalls and dropped frames, with the centre button.|Montre la qualité de lecture en plein écran : débit, tampon, coupures et images perdues, avec le bouton central.|Muestra cómo va la transmisión en pantalla completa: velocidad, búfer, cortes y fotogramas perdidos, con el botón central.
 Which version of each stream to open first. If it shows no picture within 8 seconds, the other one is tried.|Version de chaque flux à ouvrir en premier. Sans image après 8 secondes, l'autre est essayée.|Qué versión de cada señal abrir primero. Si no hay imagen en 8 segundos, se prueba la otra.
 HLS first|HLS d'abord|HLS primero
 TS first|TS d'abord|TS primero
@@ -845,7 +845,7 @@ They're kept for a day; this downloads them again now.|Gardées un jour ; ceci l
 Player|Lecteur|Reproductor
 Switch to the next stream when one stalls (USA and Canada first)|Passer au flux suivant quand un flux bloque (É.-U. et Canada d'abord)|Pasar a la siguiente señal si una se corta (EE. UU. y Canadá primero)
 Mini player previews (Live TV and game screens)|Aperçus du mini-lecteur (TV en direct et matchs)|Vistas previas del minirreproductor (TV en vivo y partidos)
-Stats for nerds (speed, buffer, stalls and dropped frames on the player; resolution, Mbps, fps, HDR and sound beside each feed)|Statistiques avancées (débit, tampon, coupures et images perdues ; résolution, Mb/s, ips, HDR et son par flux)|Estadísticas avanzadas (velocidad, búfer, cortes y fotogramas; resolución, Mbps, fps, HDR y sonido por señal)
+Stats for nerds (speed, buffer, stalls and dropped frames on the player)|Statistiques avancées (débit, tampon, coupures et images perdues sur le lecteur)|Estadísticas avanzadas (velocidad, búfer, cortes y fotogramas perdidos en el reproductor)
 Watch alongside (right-click a stream, a game or a Live TV channel while something plays)|Regarder à côté (clic droit sur un flux, un match ou une chaîne pendant une lecture)|Ver al lado (clic derecho en una señal, partido o canal mientras ves algo)
 Clicking a tile|Cliquer sur une fenêtre|Al hacer clic en una ventana
 Moves the sound there; the tiles stay the same size.|Y déplace le son ; même taille pour toutes.|Mueve el sonido; las ventanas no cambian de tamaño.
@@ -1099,3 +1099,9 @@ After a free trial ends, the plan's price is charged unless you cancel before th
 Lifetime is a single payment.|À vie : un seul paiement.|De por vida es un solo pago.
 To manage or cancel a subscription, use your phone or computer: {} Lifetime never renews, so there's nothing to cancel.|Pour gérer ou annuler un abonnement, utilisez votre téléphone ou ordinateur : {} « À vie » ne se renouvelle pas, rien à annuler.|Para gestionar o cancelar, usa tu teléfono o computadora: {} De por vida no se renueva, no hay nada que cancelar.
 Close the app and open it again to finish.|Fermez l'appli et rouvrez-la pour terminer.|Cierra la app y vuelve a abrirla para terminar.
+Mute|Couper le son|Silenciar
+Sound on|Remettre le son|Activar sonido
+Mute (M)|Couper le son (M)|Silenciar (M)
+Sound on (M)|Remettre le son (M)|Activar sonido (M)
+M, or the speaker button|M, ou le bouton haut-parleur|M, o el botón del altavoz
+Turns the sound off and back on.|Coupe et remet le son.|Apaga y vuelve a encender el sonido.

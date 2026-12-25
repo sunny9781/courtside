@@ -13,3 +13,6 @@ build-mac/
 build-mac.log
 build-packages/
 build-auto/
+# Signing keys never go in git (CI also fails if one is committed).
+*.jks
+*.keystore

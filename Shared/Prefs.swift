@@ -19,7 +19,7 @@ enum Prefs {
     static let measuredFrameRate = "measuredFrameRate"
     static let matchFrameRate = "matchFrameRate"
     static let openLastChannel = "openLastChannel"   // 3.170, Apple TV
-    /// The player's stats panel (2.83) and the columns on game-screen feed rows (3.119): one switch since 3.164 (Sunny).
+    /// The player's stats panel (2.83). The columns on game-screen feed rows (3.119) are always on since 3.175 (Sunny).
     static let statsForNerds = "statsForNerds"
     static let backdropBrowse = "backdropBrowse"   // 3.71: TiviMate-style full-screen background while browsing (TV); default off
     static let hdrPlayerFor4K = "hdrPlayerFor4K"   // Apple TV: 4K channels play with the HDR player (KSPlayer, real HDR); default on

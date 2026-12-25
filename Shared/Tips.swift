@@ -93,6 +93,7 @@ enum Tips {
         Group(title: "Full screen", tips: [
             tip("↑ / ↓", "The previous or next stream for the same game."),
             tip("Click the video, or I", "Shows the details and your recent streams. ← / → pick one, Return plays it; right-click one to watch it alongside."),
+            tip("M, or the speaker button", "Turns the sound off and back on."),
             tip("Esc, or double-click", "Back to the mini player."),
         ]),
         Group(title: "Sports", tips: [

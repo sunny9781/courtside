@@ -491,6 +491,21 @@ struct PlayerView: View {
                 .help("Audio language and subtitles")
             }
 
+            // 3.176 (Sunny): mute / sound back on, also M.
+            Button {
+                controller.setMuted(!controller.muted)
+                poke()
+            } label: {
+                Image(systemName: controller.muted ? "speaker.slash.fill" : "speaker.wave.2.fill")
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(controller.muted ? Theme.accent : Theme.text)
+                    .frame(width: 44, height: 44)
+                    .background(Circle().fill(.white.opacity(0.12)))
+                    .contentShape(Circle())
+            }
+            .buttonStyle(.plain)
+            .help(tr(controller.muted ? "Sound on (M)" : "Mute (M)"))
+
             Button {
                 exitPlayer()
             } label: {
@@ -520,6 +535,8 @@ struct PlayerView: View {
                 .keyboardShortcut(.upArrow, modifiers: [])
             Button("Next stream") { model.step(1) }
                 .keyboardShortcut(.downArrow, modifiers: [])
+            Button("Mute") { controller.setMuted(!controller.muted); poke() }
+                .keyboardShortcut("m", modifiers: [])
             Button("Stream information") { toggleDetails() }
                 .keyboardShortcut("i", modifiers: [])
             // While the information shows: Left/Right pick a recent stream, Return plays it.

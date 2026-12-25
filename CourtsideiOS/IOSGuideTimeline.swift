@@ -302,18 +302,15 @@ struct IOSGameGuideRow: View {
     @Environment(AppModel.self) var model
     @ObservedObject private var stats = StreamStats.shared
     static let channelWidth: CGFloat = 112
-    /// 3.107: the tags sit at the end of the row, stacked 2 x 2.
-    static let chipsWidth: CGFloat = 84
     static let barWidth: CGFloat = 4
     let match: StreamMatch
-    let quality: String
     let playing: Bool
     let start: Date
     let now: Date
     let area: CGFloat
     let gameKey: Matcher.GameKey?
-    /// 3.119: Stats for nerds on: plain RES / MBPS / FPS / HDR / AUDIO columns instead of the chips.
-    var columns: FeedColumns.Spec? = nil
+    /// The RES / MBPS / FPS / HDR / AUDIO columns at the end of the row (3.119).
+    let columns: FeedColumns.Spec
     /// 3.119: the resolution the stream's name says (greyed in the columns until it has played).
     var nameQuality = ""
     private let rowHeight: CGFloat = 52
@@ -351,35 +348,10 @@ struct IOSGameGuideRow: View {
             .frame(width: area, height: rowHeight, alignment: .leading)
             .clipped()
 
-            if let columns {
-                FeedColumnsRow(channelID: id, nameQuality: nameQuality,
-                               live: playing ? IOSPlayback.shared.live : nil, spec: columns)
-                    .frame(height: rowHeight)
-            } else {
-                chips
-                    .frame(width: Self.chipsWidth, height: rowHeight, alignment: .leading)
-            }
+            FeedColumnsRow(channelID: id, nameQuality: nameQuality,
+                           live: playing ? IOSPlayback.shared.live : nil, spec: columns)
+                .frame(height: rowHeight)
         }
         .contentShape(Rectangle())
-    }
-
-    /// 3.107: quality, frame rate and sound stacked 2 x 2 at the end of the row.
-    private var chips: some View {
-        let id = match.channel.id
-        var list: [(String, Bool)] = []
-        if !quality.isEmpty { list.append((quality, quality == "4K")) }
-        if let fps = model.measuredFrameRate[id] { list.append((PlaybackController.fpsLabel(fps), false)) }
-        if let audio = model.measuredAudio[id], !audio.isEmpty { list.append((audio, false)) }
-        if let hdr = model.measuredHDR[id], !hdr.isEmpty { list.append((hdr, false)) }
-        return VStack(alignment: .leading, spacing: 3) {
-            ForEach(Array(stride(from: 0, to: list.count, by: 2)), id: \.self) { i in
-                HStack(spacing: 3) {
-                    ForEach(Array(list[i..<min(i + 2, list.count)].enumerated()), id: \.offset) { _, c in
-                        IOSBadge(text: c.0, fill: c.1 ? Theme.accent : Theme.raised, color: c.1 ? Theme.onAccent : Theme.soft)
-                    }
-                }
-            }
-        }
-        .fixedSize()
     }
 }

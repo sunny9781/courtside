@@ -864,8 +864,6 @@ struct TVChannelRow: View {
 enum TVGuide {
     /// Half as wide again since 2.21 (was 220), with a bigger logo and name, like Android.
     static let channelWidth: CGFloat = 330
-    /// 3.103: room at the end of a game-screen row for the resolution / fps / sound chips.
-    static let chipsWidth: CGFloat = 200
     static let span: TimeInterval = 150 * 60
     static let rowHeight: CGFloat = 92
     static let gap: CGFloat = 8
@@ -1007,7 +1005,7 @@ struct TVGuideRow: View, Equatable {
     var tags: String? = nil
     /// 3.97: which programmes are this game; the rest are dulled and marked "not this game".
     var gameKey: Matcher.GameKey? = nil
-    /// 3.119: Stats for nerds on: plain RES / MBPS / FPS / HDR / AUDIO columns instead of the chips.
+    /// Game screen: the RES / MBPS / FPS / HDR / AUDIO columns at the end of the row (3.119).
     var columns = false
     /// 3.119: the resolution the stream's name says (the columns grey it until the stream has played).
     var nameQuality = ""
@@ -1065,12 +1063,10 @@ struct TVGuideRow: View, Equatable {
             }
             .frame(width: timelineWidth, height: height, alignment: .topLeading)
             .clipped()
-            // 3.103: on the game screen the stream's tags sit at the end of the row, not on the channel name.
+            // Game screen: the stream's stats at the end of the row.
             if columns {
                 FeedColumnsRow(channelID: channel.id, nameQuality: nameQuality,
                                live: playing ? PlaybackController.shared.live : nil, spec: FeedColumns.tv)
-            } else if let tags {
-                streamTags(tags).frame(width: TVGuide.chipsWidth, alignment: .leading)
             }
         }
         // The row you're on stays the same height (no growing as you move).
@@ -1122,29 +1118,6 @@ struct TVGuideRow: View, Equatable {
     private var qualityBar: Color? {
         guard tags != nil, let rating = stats.ratings[channel.id] else { return nil }
         return ReliabilityDot.colour(rating)
-    }
-
-    private func streamTags(_ badge: String) -> some View {
-        let quality = badge.isEmpty ? model.measuredQuality[channel.id] : badge
-        let fps = model.measuredFrameRate[channel.id] ?? 0
-        let plain = focused ? Theme.soft : Theme.raised
-        let plainText = focused ? Theme.bg : Theme.soft
-        // 3.107: stacked 2 x 2 (quality, HDR, fps, sound) so up to four fit at the end of the row.
-        var chips: [(String, Bool)] = []
-        if let quality, !quality.isEmpty { chips.append((quality, quality == "4K")) }
-        if let range = model.measuredHDR[channel.id] { chips.append((range, false)) }
-        if fps > 0 { chips.append((PlaybackController.fpsLabel(fps), false)) }
-        if let sound = model.measuredAudio[channel.id] { chips.append((sound, false)) }
-        return VStack(alignment: .leading, spacing: compact ? 1 : 6) {
-            ForEach(Array(stride(from: 0, to: chips.count, by: 2)), id: \.self) { i in
-                HStack(spacing: 6) {
-                    ForEach(Array(chips[i..<min(i + 2, chips.count)].enumerated()), id: \.offset) { _, c in
-                        TVBadge(text: c.0, fill: c.1 ? Theme.accent : plain, color: c.1 ? Theme.onAccent : plainText)
-                    }
-                }
-            }
-        }
-        .fixedSize()
     }
 
     /// 3.89: One full-width readable card for short-clip channels (e.g. 24/7 music videos) showing Now + Next.
