@@ -466,7 +466,7 @@
 "Hide SD streams" = "Masquer les flux SD";
 "Most providers have HD versions of the same channels." = "La plupart des fournisseurs ont des versions HD des mêmes chaînes.";
 "Stats for nerds" = "Statistiques avancées";
-"Shows how well a stream plays: speed, buffer, stalls and dropped frames on the player, and resolution, Mbps, fps, HDR and sound beside each feed on a game screen." = "Montre la qualité de lecture : débit, tampon, coupures et images perdues sur le lecteur, puis résolution, Mb/s, ips, HDR et son à côté de chaque flux d'un match.";
+"Shows how well a stream plays: speed, buffer, stalls and dropped frames on the full-screen player." = "Montre la qualité de lecture : débit, tampon, coupures et images perdues sur le lecteur plein écran.";
 "Games" = "Matchs";
 "On: Today and the next six days sit above the games. Off: only today." = "Activé : aujourd'hui et les six jours suivants au-dessus des matchs. Désactivé : aujourd'hui seulement.";
 "Future days" = "Jours à venir";
@@ -736,7 +736,7 @@
 "Switches your TV to each stream's frame rate (50 or 60 fps) in full screen, for smoother motion." = "Règle le téléviseur sur la fréquence de chaque flux (50 ou 60 ips) en plein écran, pour plus de fluidité.";
 "Leaves out low-quality copies. Most providers have HD versions of the same channels." = "Écarte les copies de basse qualité. La plupart des fournisseurs ont des versions HD.";
 "Advanced" = "Avancé";
-"Shows how well a stream plays.\nFull screen: speed, buffer, stalls and dropped frames, with the centre button.\nGame screens: resolution, Mbps, fps, HDR and sound beside each feed." = "Montre la qualité de lecture.\nPlein écran : débit, tampon, coupures et images perdues, avec le bouton central.\nMatchs : résolution, Mb/s, ips, HDR et son à côté de chaque flux.";
+"Shows how well a stream plays, in full screen: speed, buffer, stalls and dropped frames, with the centre button." = "Montre la qualité de lecture en plein écran : débit, tampon, coupures et images perdues, avec le bouton central.";
 "Which version of each stream to open first. If it shows no picture within 8 seconds, the other one is tried." = "Version de chaque flux à ouvrir en premier. Sans image après 8 secondes, l'autre est essayée.";
 "HLS first" = "HLS d'abord";
 "TS first" = "TS d'abord";
@@ -1085,7 +1085,7 @@
 "Player" = "Lecteur";
 "Switch to the next stream when one stalls (USA and Canada first)" = "Passer au flux suivant quand un flux bloque (É.-U. et Canada d'abord)";
 "Mini player previews (Live TV and game screens)" = "Aperçus du mini-lecteur (TV en direct et matchs)";
-"Stats for nerds (speed, buffer, stalls and dropped frames on the player; resolution, Mbps, fps, HDR and sound beside each feed)" = "Statistiques avancées (débit, tampon, coupures et images perdues ; résolution, Mb/s, ips, HDR et son par flux)";
+"Stats for nerds (speed, buffer, stalls and dropped frames on the player)" = "Statistiques avancées (débit, tampon, coupures et images perdues sur le lecteur)";
 "Watch alongside (right-click a stream, a game or a Live TV channel while something plays)" = "Regarder à côté (clic droit sur un flux, un match ou une chaîne pendant une lecture)";
 "Clicking a tile" = "Cliquer sur une fenêtre";
 "Moves the sound there; the tiles stay the same size." = "Y déplace le son ; même taille pour toutes.";

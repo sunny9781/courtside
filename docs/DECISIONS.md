@@ -234,7 +234,7 @@ Details and code pointers are in `NOTES.md`.
 - **Clutch Alert on TV full screen (3.98, Sunny):** OK switches to the alert's game; Back opens that game's screen
   (feed list / mini guide) instead of the old Back. The banner clears once you are watching that game.
 - **Stats for nerds on game screens** (3.113, columns since 3.116 Android, 3.119 Apple apps): plain aligned columns at the end of each
-  feed row (RES, MBPS, FPS, HDR, AUDIO), not a separate panel (Sunny). On by default, Settings toggle, Premium (STATS).
+  feed row (RES, MBPS, FPS, HDR, AUDIO), not a separate panel (Sunny). Always on (3.175), Premium (STATS).
   Only real numbers: the playing feed's Mbps live, other feeds from their last real play on this device, never-played
   feeds only the name's resolution (grey). No background probing of feeds (one-connection plans). Values and
   headings centred in their columns (3.122, Sunny).
@@ -243,7 +243,8 @@ Details and code pointers are in `NOTES.md`.
   save only while paused. Premium in TipoffTV (3.161, Sunny); locked, nothing is saved. Not on Apple (see NOTES.md).
 - **Audio language and subtitles on live TV** (3.158): shown only when the channel really sends a choice, never as an
   empty menu. The choice is remembered for later channels. Free.
-- **Stats for nerds is one switch** (3.164, Sunny): the full-screen panel and the game screen's columns together, on by default.
+- **Stats for nerds switch** (3.175, Sunny, replaces 3.164): only the full-screen player panel. The game screen's columns
+  are always on (Premium on Android: locked users see neither columns nor chips); the old row chips are gone.
 - **"Stats for nerds" name** (3.112): Sunny chose it as the official user-facing name for the playback stats display.
 - **Playback stats & full-screen overlay** (3.80–3.81): channel info, resolution/fps chips, and compact stream metrics sit
   at the top; recent channel history sits along the bottom. Playback stats are toggle-only on Android (3.30), shown with

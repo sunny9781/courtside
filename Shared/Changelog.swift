@@ -75,6 +75,9 @@ enum Changelog {
     }
 
     static let releases: [Release] = [
+        Release(version: "3.175", date: "2026-12-25", time: "14:40", title: "Feed stats always shown", changes: [
+        Change(text: "Game screens always show each feed's stats in columns. Settings › Stats for nerds now only turns the full-screen player's panel on or off.", apps: everywhere),
+    ]),
         Release(version: "3.174", date: "2026-12-25", time: "13:50", title: "Neater game screen", changes: [
         Change(text: "On TVs, the game screen lines up as one grid: bigger header, \"All\" level with the first feed, and feed rows the same height as the categories.", apps: [.tv, .android]),
     ]),

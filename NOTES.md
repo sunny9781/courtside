@@ -3,6 +3,11 @@
 Look things up here by searching for the feature you touch (it is long; don't read it all). Keep sections current.
 Workflow since 2026-12-19: checks run on every branch push; merge with `scripts/merge-main.sh` (see docs/DECISIONS.md).
 
+## 3.175 Feed stats always on (Sunny, all apps)
+- Settings › Stats for nerds now only switches the full-screen player panel. Game screens always show the RES / MBPS /
+  FPS / HDR / AUDIO columns; the old row chips are removed. Android keeps them Premium (locked = nothing at the row end).
+  Phone feed cards already showed their stats as chips and are unchanged.
+
 ## 3.174 Game screen grid (Apple TV + Android TV, Sunny 2026-12-25)
 - The TV game screen is one grid: header, categories and feed rows are all one height (Apple `TVGuide.gridHeight` 72pt,
   Android `Guide.gridHeight` 40dp) with the same gap. "All" starts one row down, level with the first feed. The header

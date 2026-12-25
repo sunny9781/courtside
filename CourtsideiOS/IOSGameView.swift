@@ -17,14 +17,13 @@ struct IOSGameView: View {
     /// The list's full width (measured); the timeline gets what the channel and the end columns leave.
     @State private var listWidth: CGFloat = 390
     private var area: CGFloat {
-        max(listWidth - 32 - IOSGameGuideRow.channelWidth - (endSpec?.width ?? IOSGameGuideRow.chipsWidth)
+        max(listWidth - 32 - IOSGameGuideRow.channelWidth - endSpec.width
             - IOSGameGuideRow.barWidth - 24, 56)
     }
-    /// 3.119: Stats for nerds columns at the end of each row (Settings, on by default); off = the old chips.
-    @AppStorage(Prefs.statsForNerds) private var statsForNerds = true
+    /// The stats columns at the end of each row (3.119; always on since 3.175).
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-    private var endSpec: FeedColumns.Spec? {
-        statsForNerds ? (horizontalSizeClass == .regular ? FeedColumns.tablet : FeedColumns.phone) : nil
+    private var endSpec: FeedColumns.Spec {
+        horizontalSizeClass == .regular ? FeedColumns.tablet : FeedColumns.phone
     }
     @State private var dragFrom: Int?
     @State private var sideways: Bool?
@@ -203,7 +202,7 @@ struct IOSGameView: View {
                                 .onTapGesture { tap(match) }
                                 .contextMenu { CatchupButton(channel: match.channel); IOSWatchAlongsideButton(channel: match.channel, game: game) }
                         } else {
-                        IOSGameGuideRow(match: match, quality: model.measuredQuality[match.channel.id] ?? match.quality,
+                        IOSGameGuideRow(match: match,
                                         playing: match.channel.id == previewID, start: start, now: now, area: area, gameKey: key,
                                         columns: endSpec, nameQuality: match.quality)
                             .onTapGesture { tap(match) }

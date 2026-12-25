@@ -401,8 +401,8 @@ private fun PlaybackSection(model: AppModel) {
         Toggle("Hide SD streams", "Leaves out low-quality copies. Most providers have HD versions of the same channels.", s.hideSD, lock = Premium.Feature.SD) { s.hideSD = it }
     }
     SettingsPanel("Advanced") {
-        // 3.164 (Sunny): one switch for the full-screen panel and the game screen's columns.
-        Toggle("Stats for nerds", "Shows how well a stream plays.\nFull screen: speed, buffer, stalls and dropped frames, with the centre button.\nGame screens: resolution, Mbps, fps, HDR and sound beside each feed.",
+        // 3.175 (Sunny): only the full-screen panel; the game screen's columns are always on.
+        Toggle("Stats for nerds", "Shows how well a stream plays, in full screen: speed, buffer, stalls and dropped frames, with the centre button.",
             s.statsForNerds, lock = Premium.Feature.STATS) { s.statsForNerds = it }
         Action("Stream format", "Which version of each stream to open first. If it shows no picture within 8 seconds, the other one is tried.",
             value = if (s.preferHls) "HLS first" else "TS first",

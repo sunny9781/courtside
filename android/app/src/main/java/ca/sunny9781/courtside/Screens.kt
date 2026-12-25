@@ -1857,9 +1857,10 @@ fun GameScreen(model: AppModel, gameId: String) {
     }
     val everything = groups.flatMap { it.second }
     val categories = listOf("All" to everything) + groups
-    // 3.116: Stats for nerds (Settings, on by default): each row ends in RES / MBPS / FPS / HDR / AUDIO columns.
-    val nerds = s.statsForNerds
-    val endWidth = if (nerds) FeedColumns.tvGrid.width else Guide.chipsWidth
+    // 3.116: each row ends in RES / MBPS / FPS / HDR / AUDIO columns. Always on since 3.175 (Sunny: the Stats for
+    // nerds switch is only the full-screen panel); still Premium (STATS).
+    val nerds = !Premium.locked(Premium.Feature.STATS)
+    val endWidth = if (nerds) FeedColumns.tvGrid.width else 0.dp
     var selected by remember(gameId) { mutableStateOf("All") }
     val catSettle = rememberSettle()
     val current = categories.firstOrNull { it.first == selected }?.second ?: everything
@@ -1972,7 +1973,7 @@ fun GameScreen(model: AppModel, gameId: String) {
                     val k = "s:${m.channel.id}"
                     GuideRow(model, m.channel, m.channel.id == previewId, guideStart, now, timelineWidth, Modifier.tracked(rows, k),
                         onLongClick = hold(m), tags = model.measuredQuality[m.channel.id] ?: m.quality, isGame = isGame,
-                        chipsWidth = endWidth, columns = nerds, grid = true, onFocus = { lastRow = k }) { select(m) }
+                        endWidth = endWidth, columns = nerds, grid = true, onFocus = { lastRow = k }) { select(m) }
                 }
             }
         }

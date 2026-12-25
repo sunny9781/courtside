@@ -12,11 +12,9 @@ struct GameDetailView: View {
     /// The list's full width (measured); the timeline gets what the channel and the end columns leave.
     @State private var listWidth: CGFloat = 1100
     private var area: CGFloat {
-        max(listWidth - 56 - GameStreamLine.channelWidth - (statsForNerds ? FeedColumns.mac.width : GameStreamLine.chipsWidth)
+        max(listWidth - 56 - GameStreamLine.channelWidth - FeedColumns.mac.width
             - GameStreamLine.gutter - 16, 240)
     }
-    /// 3.119: Stats for nerds columns at the end of each row (Settings, on by default); off = the old chips.
-    @AppStorage(Prefs.statsForNerds) private var statsForNerds = true
     let game: Game
     let onBack: () -> Void
 
@@ -121,7 +119,7 @@ struct GameDetailView: View {
             if !current.isEmpty {
                 GameGuideHeader(title: game.start.map { "Tip-off \($0.formatted(date: .omitted, time: .shortened))" } ?? "",
                                 start: start, now: now, tipOff: game.start, area: area,
-                                columns: statsForNerds ? FeedColumns.mac : nil,
+                                columns: FeedColumns.mac,
                                 back: shift > 0 ? { shift -= 1 } : nil, on: shift < limit ? { shift += 1 } : nil)
                     .padding(.horizontal, 28)
                     .padding(.top, 12)
@@ -150,8 +148,7 @@ struct GameDetailView: View {
                                                else { preview(match.channel) }
                                            },
                                            onWatch: { watch(match.channel) }, game: game,
-                                           start: start, now: now, area: area, gameKey: key,
-                                           columns: statsForNerds)
+                                           start: start, now: now, area: area, gameKey: key)
                         }
                     }
                 }
@@ -185,8 +182,6 @@ struct GameDetailView: View {
 struct GameStreamLine: View {
     @Environment(AppModel.self) var model
     static let channelWidth: CGFloat = 300
-    /// 3.103: the tags sit at the end of the row.
-    static let chipsWidth: CGFloat = 130
     /// 3.109: room left of the row for the quality bar.
     static let gutter: CGFloat = 10
     let match: StreamMatch
@@ -199,16 +194,11 @@ struct GameStreamLine: View {
     let now: Date
     let area: CGFloat
     let gameKey: Matcher.GameKey?
-    /// 3.119: Stats for nerds on: plain RES / MBPS / FPS / HDR / AUDIO columns instead of the chips.
-    var columns = false
     @ObservedObject private var stats = StreamStats.shared
     private let rowHeight: CGFloat = 56
 
     var body: some View {
         let channel = match.channel
-        let quality = model.measuredQuality[channel.id] ?? (match.quality.isEmpty ? nil : match.quality)
-        let tags = [quality, model.measuredHDR[channel.id], model.measuredFrameRate[channel.id].map(PlaybackController.fpsLabel),
-                    model.measuredAudio[channel.id]].compactMap { $0 }.filter { !$0.isEmpty }
         CardButton(radius: 10, action: onSelect) {
             HStack(spacing: 8) {
                 HStack(spacing: 10) {
@@ -236,21 +226,8 @@ struct GameStreamLine: View {
                 .frame(width: Self.channelWidth, height: rowHeight, alignment: .leading)
                 .clipped()
                 timeline(channel)
-                if columns {
-                    FeedColumnsRow(channelID: channel.id, nameQuality: match.quality,
-                                   live: playing ? PlaybackController.shared.live : nil, spec: FeedColumns.mac)
-                } else {
-                // 3.107: stacked 2 x 2 so up to four fit.
-                VStack(alignment: .leading, spacing: 4) {
-                    ForEach(Array(stride(from: 0, to: tags.count, by: 2)), id: \.self) { i in
-                        HStack(spacing: 4) {
-                            ForEach(Array(tags[i..<min(i + 2, tags.count)].enumerated()), id: \.offset) { _, t in Badge(text: t) }
-                        }
-                    }
-                }
-                .frame(width: Self.chipsWidth, alignment: .leading)
-                .clipped()
-                }
+                FeedColumnsRow(channelID: channel.id, nameQuality: match.quality,
+                               live: playing ? PlaybackController.shared.live : nil, spec: FeedColumns.mac)
             }
             .overlay(RoundedRectangle(cornerRadius: 10).stroke(playing ? Theme.accent : Color.clear, lineWidth: 1.5))
         }

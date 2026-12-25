@@ -594,13 +594,12 @@ fun PhoneGame(model: AppModel, gameId: String) {
     // Turning the phone sideways while one of this game's streams plays goes full screen.
     val landscape = isLandscape()
     val tablet = isTablet()
-    // 3.116: Stats for nerds (Settings, on by default): each row ends in RES / MBPS / FPS / HDR / AUDIO columns
-    // (narrower on phones).
-    val nerds = s.statsForNerds
+    // 3.116: tablet rows end in RES / MBPS / FPS / HDR / AUDIO columns (always on since 3.175; Premium).
+    val nerds = !Premium.locked(Premium.Feature.STATS)
     // 3.124 (Sunny): on phones each feed is a card (channel, what's on with a progress bar, its stats as chips);
     // the sideways timeline was squeezed into slivers there. Tablets keep the timeline.
     val cards = !tablet
-    val endWidth = if (nerds) FeedColumns.spec(!tablet).width else PHONE_FEED_CHIPS
+    val endWidth = if (nerds) FeedColumns.spec(!tablet).width else 0.dp
     LaunchedEffect(landscape) {
         val p = model.pinned
         // (Not on tablets: sideways is how they're usually held.)
@@ -642,7 +641,7 @@ fun PhoneGame(model: AppModel, gameId: String) {
         else if (open) items(sec.streams, key = { "${sec.name}:${it.channel.id}" }, contentType = { "stream" }) { m ->
             GuideRow(model, m.channel, m.channel.id == previewId, guideStart, now, timelineWidth,
                 Modifier.padding(horizontal = 16.dp, vertical = 2.dp), tags = model.measuredQuality[m.channel.id] ?: m.quality,
-                isGame = isGame, channelWidth = PHONE_FEED_CHANNEL, chipsWidth = endWidth,
+                isGame = isGame, channelWidth = PHONE_FEED_CHANNEL, endWidth = endWidth,
                 columns = nerds, compactColumns = !tablet, onFocus = {},
                 onLongClick = if (model.canCatchUp(m.channel)) ({ model.openCatchup(m.channel) }) else null) { tap(m) }
         }
@@ -835,7 +834,6 @@ private fun PhoneFeedCard(model: AppModel, m: StreamMatch, playing: Boolean, now
         }
     }
 }
-private val PHONE_FEED_CHIPS = 80.dp
 
 /** NFL RedZone (2.42): a slim bar across the row, at the top of the NFL league's cards (3.150). */
 @Composable
