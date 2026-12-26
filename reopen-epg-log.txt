@@ -1,0 +1,11 @@
+12-26 18:03:00.806 I/TVTEST  ( 4948): mark reopen-epg
+12-26 18:03:02.350 D/TVTEST  ( 4979): rail hasFocus=false locked=false
+12-26 18:03:03.269 D/TVTEST  ( 4979): restore effect shown=true restore=true channels=30
+12-26 18:03:03.269 D/TVTEST  ( 4979): restore start c:111 of 30
+12-26 18:03:03.533 D/TVTEST  ( 4979): focus String:cat:1
+12-26 18:03:03.533 D/TVTEST  ( 4979): restore try 0 live=true ok=true focused=null
+12-26 18:03:03.617 D/TVTEST  ( 4979): focus String:c:111
+12-26 18:03:03.617 D/TVTEST  ( 4979): restore try 1 live=true ok=true focused=111
+12-26 18:03:03.678 D/TVTEST  ( 4979): restore end focused=111
+12-26 18:03:03.695 D/TVTEST  ( 4979): cover off
+12-26 18:03:03.726 D/TVTEST  ( 4979): restore effect shown=true restore=false channels=30

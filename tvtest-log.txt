@@ -1,0 +1,552 @@
+--------- beginning of main
+12-26 18:01:04.842 D/TVTEST  ( 2996): rail hasFocus=false locked=false
+12-26 18:01:04.846 D/TVTEST  ( 2996): epg loading-channels shown
+12-26 18:01:04.921 D/TVTEST  ( 2996): rail hasFocus=true locked=false
+12-26 18:01:04.923 D/TVTEST  ( 2996): focus Tab:EPG
+12-26 18:01:07.043 D/TVTEST  ( 2996): restore effect shown=true restore=false channels=30
+12-26 18:01:45.543 D/TVTEST  ( 2996): key 22
+12-26 18:01:45.545 D/TVTEST  ( 2996): rail hasFocus=false locked=false
+12-26 18:01:45.546 D/TVTEST  ( 2996): focus String:cat:1
+12-26 18:01:47.632 D/TVTEST  ( 2996): key 22
+12-26 18:01:47.641 D/TVTEST  ( 2996): focus String:c:101
+12-26 18:01:49.651 D/TVTEST  ( 2996): key 20
+12-26 18:01:49.658 D/TVTEST  ( 2996): focus String:c:102
+12-26 18:01:50.182 D/TVTEST  ( 2996): key 20
+12-26 18:01:50.187 D/TVTEST  ( 2996): focus String:c:103
+12-26 18:01:50.709 D/TVTEST  ( 2996): key 20
+12-26 18:01:50.714 D/TVTEST  ( 2996): focus String:c:104
+12-26 18:01:51.236 D/TVTEST  ( 2996): key 20
+12-26 18:01:51.241 D/TVTEST  ( 2996): focus String:c:105
+12-26 18:01:51.763 D/TVTEST  ( 2996): key 20
+12-26 18:01:51.767 D/TVTEST  ( 2996): focus String:c:106
+12-26 18:01:52.318 D/TVTEST  ( 2996): key 20
+12-26 18:01:52.323 D/TVTEST  ( 2996): focus String:c:107
+12-26 18:01:52.845 D/TVTEST  ( 2996): key 20
+12-26 18:01:52.850 D/TVTEST  ( 2996): focus String:c:108
+12-26 18:01:53.423 D/TVTEST  ( 2996): key 20
+12-26 18:01:53.427 D/TVTEST  ( 2996): focus String:c:109
+12-26 18:01:53.949 D/TVTEST  ( 2996): key 20
+12-26 18:01:53.954 D/TVTEST  ( 2996): focus String:c:110
+12-26 18:01:54.476 D/TVTEST  ( 2996): key 20
+12-26 18:01:54.481 D/TVTEST  ( 2996): focus String:c:111
+12-26 18:01:55.003 D/TVTEST  ( 2996): key 20
+12-26 18:01:55.007 D/TVTEST  ( 2996): focus String:c:112
+12-26 18:01:55.529 D/TVTEST  ( 2996): key 20
+12-26 18:01:55.534 D/TVTEST  ( 2996): focus String:c:113
+12-26 18:01:56.086 D/TVTEST  ( 2996): key 20
+12-26 18:01:56.090 D/TVTEST  ( 2996): focus String:c:114
+12-26 18:01:56.612 D/TVTEST  ( 2996): key 20
+12-26 18:01:56.616 D/TVTEST  ( 2996): focus String:c:115
+12-26 18:01:57.163 D/TVTEST  ( 2996): key 20
+12-26 18:01:57.167 D/TVTEST  ( 2996): focus String:c:116
+12-26 18:01:59.026 D/TVTEST  ( 2996): key 21
+12-26 18:01:59.038 D/TVTEST  ( 2996): focus String:cat:1
+12-26 18:02:00.619 D/TVTEST  ( 2996): key 22
+12-26 18:02:00.769 D/TVTEST  ( 2996): focus String:c:101
+12-26 18:02:02.571 D/TVTEST  ( 2996): key 21
+12-26 18:02:02.582 D/TVTEST  ( 2996): focus String:cat:1
+12-26 18:02:03.824 D/TVTEST  ( 2996): key 19
+12-26 18:02:03.826 D/TVTEST  ( 2996): focus String:cat:3
+12-26 18:02:04.142 D/TVTEST  ( 2996): restore effect shown=true restore=false channels=1
+12-26 18:02:05.891 D/TVTEST  ( 2996): key 22
+12-26 18:02:05.896 D/TVTEST  ( 2996): focus String:c:301
+12-26 18:02:07.735 D/TVTEST  ( 2996): key 21
+12-26 18:02:07.742 D/TVTEST  ( 2996): focus String:cat:3
+12-26 18:02:08.967 D/TVTEST  ( 2996): key 19
+12-26 18:02:08.970 D/TVTEST  ( 2996): focus String:cat:toggle
+12-26 18:02:09.794 D/TVTEST  ( 2996): key 19
+12-26 18:02:10.618 D/TVTEST  ( 2996): key 19
+12-26 18:02:11.442 D/TVTEST  ( 2996): key 19
+12-26 18:02:12.264 D/TVTEST  ( 2996): key 19
+12-26 18:02:13.088 D/TVTEST  ( 2996): key 19
+12-26 18:02:14.038 D/TVTEST  ( 2996): key 20
+12-26 18:02:14.040 D/TVTEST  ( 2996): focus String:cat:toggle
+12-26 18:02:15.595 D/TVTEST  ( 2996): key 20
+12-26 18:02:15.598 D/TVTEST  ( 2996): focus String:cat:3
+12-26 18:02:17.148 D/TVTEST  ( 2996): key 20
+12-26 18:02:17.150 D/TVTEST  ( 2996): focus String:cat:1
+12-26 18:02:17.587 D/TVTEST  ( 2996): restore effect shown=true restore=false channels=30
+12-26 18:02:18.718 D/TVTEST  ( 2996): key 22
+12-26 18:02:18.724 D/TVTEST  ( 2996): focus String:c:101
+12-26 18:02:20.276 I/TVTEST  ( 4564): mark wraps
+12-26 18:02:20.290 D/TVTEST  ( 2996): key 19
+12-26 18:02:20.417 D/TVTEST  ( 2996): wrap start to c:130
+12-26 18:02:20.440 D/TVTEST  ( 2996): focus String:c:130
+12-26 18:02:20.440 D/TVTEST  ( 2996): wrap end focused=130
+12-26 18:02:22.224 D/TVTEST  ( 2996): key 20
+12-26 18:02:22.296 D/TVTEST  ( 2996): wrap start to c:101
+12-26 18:02:22.335 D/TVTEST  ( 2996): focus String:c:101
+12-26 18:02:22.335 D/TVTEST  ( 2996): wrap end focused=101
+12-26 18:02:24.204 D/TVTEST  ( 2996): key 19
+12-26 18:02:24.353 D/TVTEST  ( 2996): wrap start to c:130
+12-26 18:02:24.452 D/TVTEST  ( 2996): focus String:c:130
+12-26 18:02:24.452 D/TVTEST  ( 2996): wrap end focused=130
+12-26 18:02:26.264 D/TVTEST  ( 2996): key 20
+12-26 18:02:26.326 D/TVTEST  ( 2996): wrap start to c:101
+12-26 18:02:26.381 D/TVTEST  ( 2996): focus String:c:101
+12-26 18:02:26.381 D/TVTEST  ( 2996): wrap end focused=101
+12-26 18:02:28.177 D/TVTEST  ( 2996): key 19
+12-26 18:02:28.260 D/TVTEST  ( 2996): wrap start to c:130
+12-26 18:02:28.287 D/TVTEST  ( 2996): focus String:c:130
+12-26 18:02:28.287 D/TVTEST  ( 2996): wrap end focused=130
+12-26 18:02:30.095 D/TVTEST  ( 2996): key 20
+12-26 18:02:30.152 D/TVTEST  ( 2996): wrap start to c:101
+12-26 18:02:30.183 D/TVTEST  ( 2996): focus String:c:101
+12-26 18:02:30.183 D/TVTEST  ( 2996): wrap end focused=101
+12-26 18:02:31.995 D/TVTEST  ( 2996): key 20
+12-26 18:02:32.001 D/TVTEST  ( 2996): focus String:c:102
+12-26 18:02:32.404 D/TVTEST  ( 2996): key 20
+12-26 18:02:32.407 D/TVTEST  ( 2996): focus String:c:103
+12-26 18:02:32.779 D/TVTEST  ( 2996): key 20
+12-26 18:02:32.782 D/TVTEST  ( 2996): focus String:c:104
+12-26 18:02:33.156 D/TVTEST  ( 2996): key 20
+12-26 18:02:33.159 D/TVTEST  ( 2996): focus String:c:105
+12-26 18:02:33.530 D/TVTEST  ( 2996): key 20
+12-26 18:02:33.533 D/TVTEST  ( 2996): focus String:c:106
+12-26 18:02:33.924 D/TVTEST  ( 2996): key 20
+12-26 18:02:33.927 D/TVTEST  ( 2996): focus String:c:107
+12-26 18:02:34.299 D/TVTEST  ( 2996): key 20
+12-26 18:02:34.302 D/TVTEST  ( 2996): focus String:c:108
+12-26 18:02:34.696 D/TVTEST  ( 2996): key 20
+12-26 18:02:34.699 D/TVTEST  ( 2996): focus String:c:109
+12-26 18:02:35.071 D/TVTEST  ( 2996): key 20
+12-26 18:02:35.074 D/TVTEST  ( 2996): focus String:c:110
+12-26 18:02:35.446 D/TVTEST  ( 2996): key 20
+12-26 18:02:35.449 D/TVTEST  ( 2996): focus String:c:111
+12-26 18:02:35.821 D/TVTEST  ( 2996): key 20
+12-26 18:02:35.824 D/TVTEST  ( 2996): focus String:c:112
+12-26 18:02:36.195 D/TVTEST  ( 2996): key 20
+12-26 18:02:36.197 D/TVTEST  ( 2996): focus String:c:113
+12-26 18:02:36.569 D/TVTEST  ( 2996): key 20
+12-26 18:02:36.571 D/TVTEST  ( 2996): focus String:c:114
+12-26 18:02:36.945 D/TVTEST  ( 2996): key 20
+12-26 18:02:36.948 D/TVTEST  ( 2996): focus String:c:115
+12-26 18:02:37.319 D/TVTEST  ( 2996): key 20
+12-26 18:02:37.322 D/TVTEST  ( 2996): focus String:c:116
+12-26 18:02:37.693 D/TVTEST  ( 2996): key 20
+12-26 18:02:37.695 D/TVTEST  ( 2996): focus String:c:117
+12-26 18:02:38.066 D/TVTEST  ( 2996): key 20
+12-26 18:02:38.069 D/TVTEST  ( 2996): focus String:c:118
+12-26 18:02:38.440 D/TVTEST  ( 2996): key 20
+12-26 18:02:38.442 D/TVTEST  ( 2996): focus String:c:119
+12-26 18:02:38.813 D/TVTEST  ( 2996): key 20
+12-26 18:02:38.815 D/TVTEST  ( 2996): focus String:c:120
+12-26 18:02:39.197 D/TVTEST  ( 2996): key 20
+12-26 18:02:39.199 D/TVTEST  ( 2996): focus String:c:121
+12-26 18:02:39.576 D/TVTEST  ( 2996): key 20
+12-26 18:02:39.578 D/TVTEST  ( 2996): focus String:c:122
+12-26 18:02:39.950 D/TVTEST  ( 2996): key 20
+12-26 18:02:39.952 D/TVTEST  ( 2996): focus String:c:123
+12-26 18:02:40.351 D/TVTEST  ( 2996): key 20
+12-26 18:02:40.353 D/TVTEST  ( 2996): focus String:c:124
+12-26 18:02:40.724 D/TVTEST  ( 2996): key 20
+12-26 18:02:40.726 D/TVTEST  ( 2996): focus String:c:125
+12-26 18:02:41.098 D/TVTEST  ( 2996): key 20
+12-26 18:02:41.101 D/TVTEST  ( 2996): focus String:c:126
+12-26 18:02:41.487 D/TVTEST  ( 2996): key 20
+12-26 18:02:41.489 D/TVTEST  ( 2996): focus String:c:127
+12-26 18:02:41.860 D/TVTEST  ( 2996): key 20
+12-26 18:02:41.862 D/TVTEST  ( 2996): focus String:c:128
+12-26 18:02:42.234 D/TVTEST  ( 2996): key 20
+12-26 18:02:42.237 D/TVTEST  ( 2996): focus String:c:129
+12-26 18:02:42.621 D/TVTEST  ( 2996): key 20
+12-26 18:02:42.624 D/TVTEST  ( 2996): focus String:c:130
+12-26 18:02:44.536 D/TVTEST  ( 2996): key 20
+12-26 18:02:44.606 D/TVTEST  ( 2996): wrap start to c:101
+12-26 18:02:44.632 D/TVTEST  ( 2996): focus String:c:101
+12-26 18:02:44.633 D/TVTEST  ( 2996): wrap end focused=101
+12-26 18:02:46.440 D/TVTEST  ( 2996): key 19
+12-26 18:02:46.506 D/TVTEST  ( 2996): wrap start to c:130
+12-26 18:02:46.532 D/TVTEST  ( 2996): focus String:c:130
+12-26 18:02:46.532 D/TVTEST  ( 2996): wrap end focused=130
+12-26 18:02:46.702 D/TVTEST  ( 2996): key 19
+12-26 18:02:46.704 D/TVTEST  ( 2996): focus String:c:129
+12-26 18:02:46.876 D/TVTEST  ( 2996): key 19
+12-26 18:02:46.878 D/TVTEST  ( 2996): focus String:c:128
+12-26 18:02:48.437 D/TVTEST  ( 2996): key 20
+12-26 18:02:48.439 D/TVTEST  ( 2996): focus String:c:129
+12-26 18:02:48.611 D/TVTEST  ( 2996): key 20
+12-26 18:02:48.612 D/TVTEST  ( 2996): focus String:c:130
+12-26 18:02:48.785 D/TVTEST  ( 2996): key 20
+12-26 18:02:48.827 D/TVTEST  ( 2996): wrap start to c:101
+12-26 18:02:48.856 D/TVTEST  ( 2996): focus String:c:101
+12-26 18:02:48.856 D/TVTEST  ( 2996): wrap end focused=101
+12-26 18:02:49.028 D/TVTEST  ( 2996): key 20
+12-26 18:02:49.030 D/TVTEST  ( 2996): focus String:c:102
+12-26 18:02:50.831 D/TVTEST  ( 2996): key 20
+12-26 18:02:50.836 D/TVTEST  ( 2996): focus String:c:103
+12-26 18:02:51.360 D/TVTEST  ( 2996): key 20
+12-26 18:02:51.362 D/TVTEST  ( 2996): focus String:c:104
+12-26 18:02:51.884 D/TVTEST  ( 2996): key 20
+12-26 18:02:51.886 D/TVTEST  ( 2996): focus String:c:105
+12-26 18:02:52.408 D/TVTEST  ( 2996): key 20
+12-26 18:02:52.410 D/TVTEST  ( 2996): focus String:c:106
+12-26 18:02:52.932 D/TVTEST  ( 2996): key 20
+12-26 18:02:52.934 D/TVTEST  ( 2996): focus String:c:107
+12-26 18:02:53.480 D/TVTEST  ( 2996): key 20
+12-26 18:02:53.482 D/TVTEST  ( 2996): focus String:c:108
+12-26 18:02:54.004 D/TVTEST  ( 2996): key 20
+12-26 18:02:54.006 D/TVTEST  ( 2996): focus String:c:109
+12-26 18:02:54.527 D/TVTEST  ( 2996): key 20
+12-26 18:02:54.529 D/TVTEST  ( 2996): focus String:c:110
+12-26 18:02:55.051 D/TVTEST  ( 2996): key 20
+12-26 18:02:55.052 D/TVTEST  ( 2996): focus String:c:111
+12-26 18:03:00.806 I/TVTEST  ( 4948): mark reopen-epg
+12-26 18:03:02.350 D/TVTEST  ( 4979): rail hasFocus=false locked=false
+12-26 18:03:03.269 D/TVTEST  ( 4979): restore effect shown=true restore=true channels=30
+12-26 18:03:03.269 D/TVTEST  ( 4979): restore start c:111 of 30
+12-26 18:03:03.533 D/TVTEST  ( 4979): focus String:cat:1
+12-26 18:03:03.533 D/TVTEST  ( 4979): restore try 0 live=true ok=true focused=null
+12-26 18:03:03.617 D/TVTEST  ( 4979): focus String:c:111
+12-26 18:03:03.617 D/TVTEST  ( 4979): restore try 1 live=true ok=true focused=111
+12-26 18:03:03.678 D/TVTEST  ( 4979): restore end focused=111
+12-26 18:03:03.695 D/TVTEST  ( 4979): cover off
+12-26 18:03:03.726 D/TVTEST  ( 4979): restore effect shown=true restore=false channels=30
+12-26 18:03:10.739 D/TVTEST  ( 4979): key 20
+12-26 18:03:10.746 D/TVTEST  ( 4979): focus String:c:112
+12-26 18:03:12.006 D/TVTEST  ( 4979): key 21
+12-26 18:03:12.021 D/TVTEST  ( 4979): focus String:cat:1
+12-26 18:03:13.090 D/TVTEST  ( 4979): key 21
+12-26 18:03:13.096 D/TVTEST  ( 4979): rail hasFocus=true locked=false
+12-26 18:03:13.097 D/TVTEST  ( 4979): focus Tab:EPG
+12-26 18:03:14.150 D/TVTEST  ( 4979): key 19
+12-26 18:03:14.153 D/TVTEST  ( 4979): focus Tab:HOME
+12-26 18:03:15.193 D/TVTEST  ( 4979): key 19
+12-26 18:03:16.214 D/TVTEST  ( 4979): key 19
+12-26 18:03:17.272 D/TVTEST  ( 4979): key 22
+12-26 18:03:17.464 D/TVTEST  ( 4979): restore effect shown=false restore=false channels=30
+12-26 18:03:17.676 D/TVTEST  ( 4979): rail hasFocus=false locked=false
+12-26 18:03:17.678 D/TVTEST  ( 4979): focus String:game:demo-1
+12-26 18:03:19.831 D/TVTEST  ( 4979): key 22
+12-26 18:03:22.244 D/TVTEST  ( 4979): key 22
+12-26 18:03:23.065 D/TVTEST  ( 4979): key 22
+12-26 18:03:23.885 D/TVTEST  ( 4979): key 19
+12-26 18:03:23.887 D/TVTEST  ( 4979): focus String:head:nba
+12-26 18:03:24.754 D/TVTEST  ( 4979): key 20
+12-26 18:03:24.756 D/TVTEST  ( 4979): focus String:game:demo-1
+12-26 18:03:25.618 D/TVTEST  ( 4979): key 19
+12-26 18:03:25.620 D/TVTEST  ( 4979): focus String:head:nba
+12-26 18:03:26.816 D/TVTEST  ( 4979): key 23
+12-26 18:03:28.139 D/TVTEST  ( 4979): key 20
+12-26 18:03:28.144 D/TVTEST  ( 4979): focus String:head:nfl
+12-26 18:03:29.003 D/TVTEST  ( 4979): key 19
+12-26 18:03:29.006 D/TVTEST  ( 4979): focus String:head:nba
+12-26 18:03:29.829 D/TVTEST  ( 4979): key 23
+12-26 18:03:31.150 D/TVTEST  ( 4979): key 20
+12-26 18:03:31.153 D/TVTEST  ( 4979): focus String:game:demo-1
+12-26 18:03:36.125 I/TVTEST  ( 5230): mark reopen-sports
+12-26 18:03:37.604 D/TVTEST  ( 5268): rail hasFocus=false locked=false
+12-26 18:03:37.705 D/TVTEST  ( 5268): focus String:BASKETBALL
+12-26 18:03:38.713 D/TVTEST  ( 5268): home restore game:demo-1 try game:demo-1 live=true homeFocus=side
+12-26 18:03:38.716 D/TVTEST  ( 5268): focus String:game:demo-1
+12-26 18:03:38.939 D/TVTEST  ( 5268): home restore end homeFocus=game:demo-1
+12-26 18:03:39.017 D/TVTEST  ( 5268): cover off
+12-26 18:03:41.625 D/TVTEST  ( 5268): restore effect shown=false restore=false channels=30
+12-26 18:03:46.180 D/TVTEST  ( 5268): key 21
+12-26 18:03:46.193 D/TVTEST  ( 5268): focus String:live
+12-26 18:03:47.216 D/TVTEST  ( 5268): key 21
+12-26 18:03:47.227 D/TVTEST  ( 5268): rail hasFocus=true locked=false
+12-26 18:03:47.228 D/TVTEST  ( 5268): focus Tab:HOME
+12-26 18:03:48.250 D/TVTEST  ( 5268): key 21
+12-26 18:03:49.271 D/TVTEST  ( 5268): key 21
+12-26 18:03:50.291 D/TVTEST  ( 5268): key 20
+12-26 18:03:50.294 D/TVTEST  ( 5268): focus Tab:EPG
+12-26 18:03:50.914 D/TVTEST  ( 5268): key 20
+12-26 18:03:50.916 D/TVTEST  ( 5268): focus Tab:MOVIES
+12-26 18:03:51.536 D/TVTEST  ( 5268): key 20
+12-26 18:03:51.538 D/TVTEST  ( 5268): focus Tab:SHOWS
+12-26 18:03:52.158 D/TVTEST  ( 5268): key 20
+12-26 18:03:52.161 D/TVTEST  ( 5268): focus Tab:SETTINGS
+12-26 18:03:52.781 D/TVTEST  ( 5268): key 20
+12-26 18:03:53.401 D/TVTEST  ( 5268): key 20
+12-26 18:03:54.052 D/TVTEST  ( 5268): key 22
+12-26 18:03:54.260 D/TVTEST  ( 5268): rail hasFocus=false locked=false
+12-26 18:03:54.264 D/TVTEST  ( 5268): focus Section:SPORTS
+12-26 18:03:55.574 D/TVTEST  ( 5268): key 22
+12-26 18:03:57.399 D/TVTEST  ( 5268): key 20
+12-26 18:03:58.521 D/TVTEST  ( 5268): key 20
+12-26 18:03:59.645 D/TVTEST  ( 5268): key 20
+12-26 18:04:00.794 D/TVTEST  ( 5268): key 20
+12-26 18:04:01.938 D/TVTEST  ( 5268): key 20
+12-26 18:04:03.055 D/TVTEST  ( 5268): key 20
+12-26 18:04:04.180 D/TVTEST  ( 5268): key 20
+12-26 18:04:05.310 D/TVTEST  ( 5268): key 20
+12-26 18:04:07.756 D/TVTEST  ( 5496): rail hasFocus=false locked=false
+12-26 18:04:07.757 D/TVTEST  ( 5496): epg loading-channels shown
+12-26 18:04:07.793 D/TVTEST  ( 5496): rail hasFocus=true locked=false
+12-26 18:04:07.795 D/TVTEST  ( 5496): focus Tab:EPG
+12-26 18:04:08.764 D/TVTEST  ( 5496): restore effect shown=true restore=false channels=30
+12-26 18:04:20.245 D/TVTEST  ( 5496): key 22
+12-26 18:04:20.249 D/TVTEST  ( 5496): rail hasFocus=false locked=false
+12-26 18:04:20.250 D/TVTEST  ( 5496): focus String:cat:1
+12-26 18:04:21.855 D/TVTEST  ( 5496): key 22
+12-26 18:04:21.863 D/TVTEST  ( 5496): focus String:c:101
+12-26 18:04:23.461 D/TVTEST  ( 5496): key 23
+12-26 18:04:23.863 D/TVTEST  ( 5496): key 23
+12-26 18:04:28.580 D/TVTEST  ( 5496): focus String:cat:1
+12-26 18:04:28.645 D/TVTEST  ( 5496): restore effect shown=true restore=false channels=29
+12-26 18:04:28.744 D/TVTEST  ( 5496): focus String:c:102
+12-26 18:04:30.753 D/TVTEST  ( 5496): key 4
+12-26 18:04:30.763 D/TVTEST  ( 5496): focus String:cat:1
+12-26 18:04:33.604 D/TVTEST  ( 5621): rail hasFocus=false locked=false
+12-26 18:04:33.721 D/TVTEST  ( 5621): focus String:BASKETBALL
+12-26 18:04:34.820 D/TVTEST  ( 5621): focus String:game:demo-1
+12-26 18:04:37.711 D/TVTEST  ( 5621): restore effect shown=false restore=false channels=29
+12-26 18:04:48.156 D/TVTEST  ( 5621): key 21
+12-26 18:04:48.168 D/TVTEST  ( 5621): focus String:live
+12-26 18:04:49.217 D/TVTEST  ( 5621): key 21
+12-26 18:04:49.224 D/TVTEST  ( 5621): rail hasFocus=true locked=false
+12-26 18:04:49.224 D/TVTEST  ( 5621): focus Tab:HOME
+12-26 18:04:50.245 D/TVTEST  ( 5621): key 21
+12-26 18:04:51.266 D/TVTEST  ( 5621): key 22
+12-26 18:04:51.268 D/TVTEST  ( 5621): rail hasFocus=false locked=false
+12-26 18:04:51.269 D/TVTEST  ( 5621): focus String:game:demo-1
+12-26 18:04:52.291 D/TVTEST  ( 5621): key 20
+12-26 18:04:52.294 D/TVTEST  ( 5621): focus String:game:demo-3
+12-26 18:04:54.630 D/TVTEST  ( 5621): key 22
+12-26 18:04:55.653 D/TVTEST  ( 5621): key 19
+12-26 18:04:55.657 D/TVTEST  ( 5621): focus String:head:nfl
+12-26 18:04:56.680 D/TVTEST  ( 5621): key 19
+12-26 18:04:56.684 D/TVTEST  ( 5621): focus String:game:demo-1
+12-26 18:06:05.829 D/TVTEST  ( 5744): rail hasFocus=false locked=false
+12-26 18:06:05.831 D/TVTEST  ( 5744): epg loading-channels shown
+12-26 18:06:05.867 D/TVTEST  ( 5744): rail hasFocus=true locked=false
+12-26 18:06:05.881 D/TVTEST  ( 5744): focus Tab:EPG
+12-26 18:06:06.797 D/TVTEST  ( 5744): restore effect shown=true restore=false channels=29
+12-26 18:06:18.286 D/TVTEST  ( 5744): key 22
+12-26 18:06:18.291 D/TVTEST  ( 5744): rail hasFocus=false locked=false
+12-26 18:06:18.292 D/TVTEST  ( 5744): focus String:cat:1
+12-26 18:06:19.848 D/TVTEST  ( 5744): key 22
+12-26 18:06:19.857 D/TVTEST  ( 5744): focus String:c:102
+12-26 18:06:21.470 D/TVTEST  ( 5744): key 23
+12-26 18:06:21.873 D/TVTEST  ( 5744): key 23
+12-26 18:06:30.870 D/TVTEST  ( 5744): key 23
+12-26 18:06:37.614 D/TVTEST  ( 5744): live OPENING at=0 buffer=0 picture=false sound= got=0
+12-26 18:06:38.616 D/TVTEST  ( 5744): live OPENING at=0 buffer=0 picture=false sound= got=1
+12-26 18:06:38.737 D/TVTEST  ( 5744): tracks audio=[] text=[]
+12-26 18:06:39.648 D/TVTEST  ( 5744): live PLAYING at=0 buffer=4031 picture=true sound= got=143
+12-26 18:06:40.650 D/TVTEST  ( 5744): live PLAYING at=999 buffer=11032 picture=true sound=Stereo got=754
+12-26 18:06:41.652 D/TVTEST  ( 5744): live PLAYING at=1999 buffer=18032 picture=true sound=Stereo got=3432
+12-26 18:06:42.656 D/TVTEST  ( 5744): live PLAYING at=3008 buffer=17023 picture=true sound=Stereo got=3432
+12-26 18:06:43.657 D/TVTEST  ( 5744): live PLAYING at=4008 buffer=16023 picture=true sound=Stereo got=3432
+12-26 18:06:44.028 D/TVTEST  ( 5744): key 4
+12-26 18:06:44.095 D/TVTEST  ( 5744): rail hasFocus=false locked=false
+12-26 18:06:44.106 D/TVTEST  ( 5744): focus String:cat:1
+12-26 18:06:44.405 D/TVTEST  ( 5744): focus String:c:102
+12-26 18:06:44.774 D/TVTEST  ( 5744): live PLAYING at=5120 buffer=14911 picture=true sound=Stereo got=3432
+12-26 18:06:45.778 D/TVTEST  ( 5744): live PLAYING at=6124 buffer=13907 picture=true sound=Stereo got=3432
+12-26 18:06:46.518 D/TVTEST  ( 5744): tracks audio=[] text=[]
+12-26 18:06:55.400 D/TVTEST  ( 5744): key 23
+12-26 18:06:59.261 D/TVTEST  ( 5744): restore effect shown=false restore=false channels=29
+12-26 18:06:59.294 D/TVTEST  ( 5744): rail hasFocus=true locked=false
+12-26 18:06:59.294 D/TVTEST  ( 5744): focus Tab:SETTINGS
+12-26 18:07:04.431 D/TVTEST  ( 5744): key 22
+12-26 18:07:04.435 D/TVTEST  ( 5744): rail hasFocus=false locked=false
+12-26 18:07:04.436 D/TVTEST  ( 5744): focus Section:HIDDEN
+12-26 18:07:05.983 D/TVTEST  ( 5744): key 22
+12-26 18:07:07.509 D/TVTEST  ( 5744): key 23
+12-26 18:07:11.558 D/TVTEST  ( 6057): rail hasFocus=false locked=false
+12-26 18:07:11.689 D/TVTEST  ( 6057): focus String:BASKETBALL
+12-26 18:07:12.840 D/TVTEST  ( 6057): focus String:game:demo-1
+12-26 18:07:15.767 D/TVTEST  ( 6057): restore effect shown=false restore=false channels=29
+12-26 18:07:26.140 D/TVTEST  ( 6057): key 21
+12-26 18:07:26.158 D/TVTEST  ( 6057): focus String:live
+12-26 18:07:27.222 D/TVTEST  ( 6057): key 21
+12-26 18:07:27.229 D/TVTEST  ( 6057): rail hasFocus=true locked=false
+12-26 18:07:27.230 D/TVTEST  ( 6057): focus Tab:HOME
+12-26 18:07:28.250 D/TVTEST  ( 6057): key 21
+12-26 18:07:29.271 D/TVTEST  ( 6057): key 22
+12-26 18:07:29.273 D/TVTEST  ( 6057): rail hasFocus=false locked=false
+12-26 18:07:29.274 D/TVTEST  ( 6057): focus String:game:demo-1
+12-26 18:07:30.296 D/TVTEST  ( 6057): key 21
+12-26 18:07:30.306 D/TVTEST  ( 6057): focus String:live
+12-26 18:07:31.339 D/TVTEST  ( 6057): key 20
+12-26 18:07:31.344 D/TVTEST  ( 6057): focus String:BASKETBALL
+12-26 18:07:33.367 D/TVTEST  ( 6057): key 23
+12-26 18:07:33.769 D/TVTEST  ( 6057): key 23
+12-26 18:07:38.855 D/TVTEST  ( 6162): rail hasFocus=false locked=false
+12-26 18:07:38.987 D/TVTEST  ( 6162): focus String:BASKETBALL
+12-26 18:07:40.235 D/TVTEST  ( 6162): focus String:game:demo-1
+12-26 18:07:43.142 D/TVTEST  ( 6162): restore effect shown=false restore=false channels=29
+12-26 18:07:53.519 D/TVTEST  ( 6162): key 21
+12-26 18:07:53.535 D/TVTEST  ( 6162): focus String:live
+12-26 18:07:54.592 D/TVTEST  ( 6162): key 21
+12-26 18:07:54.600 D/TVTEST  ( 6162): rail hasFocus=true locked=false
+12-26 18:07:54.600 D/TVTEST  ( 6162): focus Tab:HOME
+12-26 18:07:55.623 D/TVTEST  ( 6162): key 21
+12-26 18:07:56.644 D/TVTEST  ( 6162): key 22
+12-26 18:07:56.646 D/TVTEST  ( 6162): rail hasFocus=false locked=false
+12-26 18:07:56.647 D/TVTEST  ( 6162): focus String:game:demo-1
+12-26 18:07:57.670 D/TVTEST  ( 6162): key 21
+12-26 18:07:57.680 D/TVTEST  ( 6162): focus String:live
+12-26 18:07:58.703 D/TVTEST  ( 6162): key 20
+12-26 18:07:58.709 D/TVTEST  ( 6162): focus String:BASKETBALL
+12-26 18:08:00.730 D/TVTEST  ( 6162): key 23
+12-26 18:08:01.133 D/TVTEST  ( 6162): key 23
+12-26 18:08:03.520 D/TVTEST  ( 6162): focus String:game:demo-1
+12-26 18:08:03.544 D/TVTEST  ( 6162): focus String:live
+12-26 18:08:07.280 D/TVTEST  ( 6279): rail hasFocus=false locked=false
+12-26 18:08:07.405 D/TVTEST  ( 6279): focus Section:SPORTS
+12-26 18:08:11.525 D/TVTEST  ( 6279): restore effect shown=false restore=false channels=29
+12-26 18:08:17.027 D/TVTEST  ( 6279): key 22
+12-26 18:08:18.603 D/TVTEST  ( 6279): key 22
+12-26 18:08:20.424 D/TVTEST  ( 6279): key 20
+12-26 18:08:21.272 D/TVTEST  ( 6279): key 20
+12-26 18:08:22.099 D/TVTEST  ( 6279): key 20
+12-26 18:08:23.234 D/TVTEST  ( 6279): key 23
+12-26 18:08:25.076 D/TVTEST  ( 6279): key 20
+12-26 18:08:25.935 D/TVTEST  ( 6279): key 23
+12-26 18:08:27.790 D/TVTEST  ( 6279): key 23
+12-26 18:08:29.628 D/TVTEST  ( 6279): key 19
+12-26 18:08:30.463 D/TVTEST  ( 6279): key 23
+12-26 18:08:32.281 D/TVTEST  ( 6279): key 20
+12-26 18:08:33.114 D/TVTEST  ( 6279): key 23
+12-26 18:08:34.635 D/TVTEST  ( 6279): key 20
+12-26 18:08:35.465 D/TVTEST  ( 6279): key 23
+12-26 18:08:38.690 D/TVTEST  ( 6440): rail hasFocus=false locked=false
+12-26 18:08:38.811 D/TVTEST  ( 6440): focus Section:SPORTS
+12-26 18:08:42.806 D/TVTEST  ( 6440): restore effect shown=false restore=false channels=29
+12-26 18:08:48.354 D/TVTEST  ( 6440): key 22
+12-26 18:08:49.914 D/TVTEST  ( 6440): key 22
+12-26 18:08:51.438 D/TVTEST  ( 6440): key 23
+12-26 18:08:53.749 D/TVTEST  ( 6440): key 4
+12-26 18:08:53.756 D/TVTEST  ( 6440): focus Section:SPORTS
+12-26 18:08:56.136 D/TVTEST  ( 6514): rail hasFocus=false locked=false
+12-26 18:08:56.238 D/TVTEST  ( 6514): focus Section:SPORTS
+12-26 18:09:00.381 D/TVTEST  ( 6514): restore effect shown=false restore=false channels=29
+12-26 18:09:05.849 D/TVTEST  ( 6514): key 22
+12-26 18:09:07.384 D/TVTEST  ( 6514): key 22
+12-26 18:09:08.907 D/TVTEST  ( 6514): key 23
+12-26 18:09:11.216 D/TVTEST  ( 6514): key 20
+12-26 18:09:11.846 D/TVTEST  ( 6514): key 20
+12-26 18:09:12.796 D/TVTEST  ( 6514): key 4
+12-26 18:09:12.804 D/TVTEST  ( 6514): focus Section:SPORTS
+12-26 18:09:15.162 D/TVTEST  ( 6602): rail hasFocus=false locked=false
+12-26 18:09:15.291 D/TVTEST  ( 6602): focus String:BASKETBALL
+12-26 18:09:16.549 D/TVTEST  ( 6602): focus String:game:demo-1
+12-26 18:09:19.399 D/TVTEST  ( 6602): restore effect shown=false restore=false channels=29
+12-26 18:09:29.795 D/TVTEST  ( 6602): key 21
+12-26 18:09:29.810 D/TVTEST  ( 6602): focus String:live
+12-26 18:09:30.835 D/TVTEST  ( 6602): key 21
+12-26 18:09:30.842 D/TVTEST  ( 6602): rail hasFocus=true locked=false
+12-26 18:09:30.843 D/TVTEST  ( 6602): focus Tab:HOME
+12-26 18:09:31.863 D/TVTEST  ( 6602): key 21
+12-26 18:09:32.884 D/TVTEST  ( 6602): key 22
+12-26 18:09:32.886 D/TVTEST  ( 6602): rail hasFocus=false locked=false
+12-26 18:09:32.887 D/TVTEST  ( 6602): focus String:game:demo-1
+12-26 18:09:33.950 D/TVTEST  ( 6602): key 21
+12-26 18:09:33.962 D/TVTEST  ( 6602): focus String:live
+12-26 18:09:35.249 D/TVTEST  ( 6602): key 20
+12-26 18:09:35.256 D/TVTEST  ( 6602): focus String:BASKETBALL
+12-26 18:09:36.821 D/TVTEST  ( 6602): key 22
+12-26 18:09:36.828 D/TVTEST  ( 6602): focus String:game:demo-1
+12-26 18:09:38.679 D/TVTEST  ( 6602): key 22
+12-26 18:09:38.685 D/TVTEST  ( 6602): focus String:game:busy-nba-1
+12-26 18:09:39.523 D/TVTEST  ( 6602): key 22
+12-26 18:09:39.526 D/TVTEST  ( 6602): focus String:game:busy-nba-2
+12-26 18:09:40.349 D/TVTEST  ( 6602): key 19
+12-26 18:09:40.351 D/TVTEST  ( 6602): focus String:chip:nba
+12-26 18:09:41.431 D/TVTEST  ( 6602): key 22
+12-26 18:09:41.434 D/TVTEST  ( 6602): focus String:chip:ncaam
+12-26 18:09:43.268 D/TVTEST  ( 6602): key 20
+12-26 18:09:43.271 D/TVTEST  ( 6602): focus String:game:busy-ncaam-1
+12-26 18:09:44.345 D/TVTEST  ( 6602): key 20
+12-26 18:09:44.350 D/TVTEST  ( 6602): focus String:game:busy-ncaam-4
+12-26 18:09:45.184 D/TVTEST  ( 6602): key 20
+12-26 18:09:45.188 D/TVTEST  ( 6602): focus String:game:busy-ncaam-7
+12-26 18:09:46.279 D/TVTEST  ( 6602): key 19
+12-26 18:09:46.286 D/TVTEST  ( 6602): focus String:game:busy-ncaam-4
+12-26 18:09:47.111 D/TVTEST  ( 6602): key 19
+12-26 18:09:47.115 D/TVTEST  ( 6602): focus String:game:busy-ncaam-1
+12-26 18:09:47.938 D/TVTEST  ( 6602): key 22
+12-26 18:09:47.942 D/TVTEST  ( 6602): focus String:game:busy-ncaam-2
+12-26 18:09:48.765 D/TVTEST  ( 6602): key 19
+12-26 18:09:48.766 D/TVTEST  ( 6602): focus String:chip:ncaam
+12-26 18:09:49.841 D/TVTEST  ( 6602): key 22
+12-26 18:09:49.843 D/TVTEST  ( 6602): focus String:chip:ncaaw
+12-26 18:09:49.965 D/TVTEST  ( 6602): key 20
+12-26 18:09:50.168 D/TVTEST  ( 6602): focus String:game:busy-ncaaw-1
+12-26 18:09:51.227 D/TVTEST  ( 6602): key 19
+12-26 18:09:51.229 D/TVTEST  ( 6602): focus String:chip:ncaaw
+12-26 18:09:52.250 D/TVTEST  ( 6602): key 19
+12-26 18:09:53.535 D/TVTEST  ( 6602): key 20
+12-26 18:09:53.538 D/TVTEST  ( 6602): focus String:chip:ncaaw
+12-26 18:09:54.613 D/TVTEST  ( 6602): key 22
+12-26 18:09:54.615 D/TVTEST  ( 6602): focus String:chip:all
+12-26 18:09:56.468 D/TVTEST  ( 6602): key 21
+12-26 18:09:56.472 D/TVTEST  ( 6602): focus String:chip:ncaaw
+12-26 18:09:57.996 D/TVTEST  ( 6602): key 23
+12-26 18:09:58.399 D/TVTEST  ( 6602): key 23
+12-26 18:10:00.278 D/TVTEST  ( 6602): focus String:BASKETBALL
+12-26 18:10:00.361 D/TVTEST  ( 6602): focus String:game:busy-nba-2
+12-26 18:10:03.804 D/TVTEST  ( 6861): rail hasFocus=false locked=false
+12-26 18:10:03.919 D/TVTEST  ( 6861): focus Section:SPORTS
+12-26 18:10:08.103 D/TVTEST  ( 6861): restore effect shown=false restore=false channels=29
+12-26 18:10:14.539 D/TVTEST  ( 6861): key 22
+12-26 18:10:16.115 D/TVTEST  ( 6861): key 22
+12-26 18:10:17.640 D/TVTEST  ( 6861): key 23
+12-26 18:10:20.809 D/TVTEST  ( 6936): rail hasFocus=false locked=false
+12-26 18:10:20.943 D/TVTEST  ( 6936): focus String:BASKETBALL
+12-26 18:10:21.941 D/TVTEST  ( 6936): rail hasFocus=true locked=false
+12-26 18:10:21.942 D/TVTEST  ( 6936): focus Tab:HOME
+12-26 18:10:24.987 D/TVTEST  ( 6936): restore effect shown=false restore=false channels=29
+12-26 18:10:34.456 D/TVTEST  ( 6936): key 21
+12-26 18:10:35.480 D/TVTEST  ( 6936): key 21
+12-26 18:10:36.500 D/TVTEST  ( 6936): key 21
+12-26 18:10:37.521 D/TVTEST  ( 6936): key 22
+12-26 18:10:37.524 D/TVTEST  ( 6936): rail hasFocus=false locked=false
+12-26 18:10:37.525 D/TVTEST  ( 6936): focus String:game:demo-1
+12-26 18:10:38.548 D/TVTEST  ( 6936): key 21
+12-26 18:10:38.560 D/TVTEST  ( 6936): focus String:live
+12-26 18:10:39.583 D/TVTEST  ( 6936): key 20
+12-26 18:10:39.589 D/TVTEST  ( 6936): focus String:BASKETBALL
+12-26 18:10:41.111 D/TVTEST  ( 6936): key 22
+12-26 18:10:41.118 D/TVTEST  ( 6936): focus String:game:demo-1
+12-26 18:10:46.177 D/TVTEST  ( 7035): rail hasFocus=false locked=false
+12-26 18:10:46.296 D/TVTEST  ( 7035): focus Section:PLAYBACK
+12-26 18:10:50.376 D/TVTEST  ( 7035): restore effect shown=false restore=false channels=29
+12-26 18:10:54.804 D/TVTEST  ( 7035): key 22
+12-26 18:10:56.613 D/TVTEST  ( 7035): key 22
+12-26 18:10:58.421 D/TVTEST  ( 7035): key 20
+12-26 18:10:59.735 D/TVTEST  ( 7035): key 23
+12-26 18:11:01.045 D/TVTEST  ( 7035): key 23
+12-26 18:11:01.868 D/TVTEST  ( 7035): key 23
+12-26 18:11:02.688 D/TVTEST  ( 7035): key 20
+12-26 18:11:03.315 D/TVTEST  ( 7035): key 20
+12-26 18:11:03.942 D/TVTEST  ( 7035): key 20
+12-26 18:11:04.568 D/TVTEST  ( 7035): key 20
+12-26 18:11:05.196 D/TVTEST  ( 7035): key 20
+12-26 18:11:05.835 D/TVTEST  ( 7035): key 20
+12-26 18:11:06.461 D/TVTEST  ( 7035): key 20
+12-26 18:11:09.220 D/TVTEST  ( 7423): rail hasFocus=false locked=false
+12-26 18:11:09.435 D/TVTEST  ( 7423): focus Section:SPORTS
+12-26 18:11:14.293 D/TVTEST  ( 7423): restore effect shown=false restore=false channels=29
+12-26 18:11:18.638 D/TVTEST  ( 7423): key 22
+12-26 18:11:20.454 D/TVTEST  ( 7423): key 22
+12-26 18:11:22.260 D/TVTEST  ( 7423): key 20
+12-26 18:11:40.530 D/TVTEST  ( 7819): rail hasFocus=false locked=false
+12-26 18:11:40.636 D/TVTEST  ( 7819): focus Section:ACCOUNT
+12-26 18:11:44.753 D/TVTEST  ( 7819): restore effect shown=false restore=false channels=29
+12-26 18:11:49.198 D/TVTEST  ( 7819): key 22
+12-26 18:11:51.010 D/TVTEST  ( 7819): key 22
+12-26 18:11:52.819 D/TVTEST  ( 7819): key 20
+12-26 18:11:56.839 D/TVTEST  ( 7900): rail hasFocus=false locked=false
+12-26 18:11:57.100 D/TVTEST  ( 7900): focus Section:HIDDEN
+12-26 18:12:01.891 D/TVTEST  ( 7900): restore effect shown=false restore=false channels=29
+12-26 18:12:06.267 D/TVTEST  ( 7900): key 22
+12-26 18:12:08.076 D/TVTEST  ( 7900): key 22
+12-26 18:12:12.125 D/TVTEST  ( 7973): rail hasFocus=false locked=false
+12-26 18:12:12.518 D/TVTEST  ( 7973): focus Section:TIPS
+12-26 18:12:16.836 D/TVTEST  ( 7973): restore effect shown=false restore=false channels=29
+12-26 18:12:21.280 D/TVTEST  ( 7973): key 22
+12-26 18:12:23.053 D/TVTEST  ( 7973): key 22
+12-26 18:12:27.524 D/TVTEST  ( 8069): rail hasFocus=false locked=false
+12-26 18:12:27.786 D/TVTEST  ( 8069): focus Section:ABOUT
+12-26 18:12:32.263 D/TVTEST  ( 8069): restore effect shown=false restore=false channels=29
+12-26 18:12:36.704 D/TVTEST  ( 8069): key 22
+12-26 18:12:38.534 D/TVTEST  ( 8069): key 22
+12-26 18:12:43.737 D/TVTEST  ( 8143): rail hasFocus=false locked=false
+12-26 18:12:44.227 D/TVTEST  ( 8143): focus Section:PLAYBACK
+12-26 18:12:48.858 D/TVTEST  ( 8143): restore effect shown=false restore=false channels=29
+12-26 18:12:53.276 D/TVTEST  ( 8143): key 22
+12-26 18:12:55.116 D/TVTEST  ( 8143): key 22

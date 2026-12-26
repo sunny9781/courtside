@@ -1,0 +1,63 @@
+start focus: EPG
+after right: cat:1
+in channels: c:101
+scrolled to: c:116
+PASS left-to-categories (focus cat:1)
+PASS right-from-category-goes-to-top (focus c:101)
+category: cat:3
+PASS right-from-other-category-goes-to-top (focus c:301)
+PASS back-to-sports-top (focus c:101)
+PASS wrap-up-1 (focus c:130)
+PASS wrap-down-1 (focus c:101)
+PASS wrap-up-2 (focus c:130)
+PASS wrap-down-2 (focus c:101)
+PASS wrap-up-3 (focus c:130)
+PASS wrap-down-3 (focus c:101)
+PASS walked-to-last (focus c:130)
+PASS wrap-down-after-walk (focus c:101)
+PASS quick-up-up-up (focus c:128)
+PASS quick-down-x4 (focus c:102)
+PASS on-channel-before-close (focus c:111)
+PASS reopen-epg: side menu stayed shut
+PASS reopen-epg: no Loading channels
+PASS reopen-epg-focus (focus c:111)
+PASS reopen-epg-down (focus c:112)
+rail: HOME
+sports list: game:demo-1
+PASS on-games-before-close (focus game:demo-1)
+PASS right-from-side-lands-on-top-card (focus game:demo-1)
+PASS up-from-right-card-reaches-heading (focus head:nba)
+PASS down-from-heading-goes-to-first-card (focus game:demo-1)
+PASS up-reaches-league-heading (focus head:nba)
+after fold + down: head:nfl
+PASS unfolded-down-reaches-games (focus game:demo-1)
+PASS reopen-sports: side menu stayed shut
+PASS reopen-sports-focus (focus game:demo-1)
+rail (settings?): 12-26 18:03:53.401 D/TVTEST  ( 5268): key 20
+settings walked down 8 rows: see 11-settings-*.png (read by eye)
+free, on: c:101
+PASS free-hide: a channel was hidden
+pin, on: c:102
+PASS pin-lock: name="pinLocked">ch:102&#9;Tipoff Sports 2
+PASS free-sport-favourite: name="favoriteSports">BASKETBALL
+PASS free-sport-hide: name="hiddenSports">BASKETBALL
+PASS free-sport-reset: nothing saved
+PASS sport-heading-only-folds: nothing saved
+PASS sport-off: name="hiddenSports">BASKETBALL
+PASS sport-on-again: nothing saved
+busy, on: BASKETBALL
+PASS busy-right-lands-on-first-league (focus game:demo-1)
+PASS busy-up-lands-on-chosen-chip (focus chip:nba)
+PASS busy-next-chip (focus chip:ncaam)
+PASS busy-down-to-its-first-game (focus game:busy-ncaam-1)
+PASS busy-back-up-to-its-chip (focus chip:ncaam)
+PASS busy-quick-right-down (focus game:busy-ncaaw-1)
+PASS busy-down-from-day-tabs (focus chip:ncaaw)
+PASS busy-all-chip (focus chip:all)
+PASS busy-chip-hides-league: name="hiddenLeagues">ncaaw
+PASS busy-focus-after-hiding (focus game:busy-nba-2)
+PASS future-days-off
+picking: c:102
+PASS opens-on-last-channel
+PASS reopens-after-home
+FAILS=0

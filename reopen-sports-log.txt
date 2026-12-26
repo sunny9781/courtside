@@ -1,0 +1,8 @@
+12-26 18:03:36.125 I/TVTEST  ( 5230): mark reopen-sports
+12-26 18:03:37.604 D/TVTEST  ( 5268): rail hasFocus=false locked=false
+12-26 18:03:37.705 D/TVTEST  ( 5268): focus String:BASKETBALL
+12-26 18:03:38.713 D/TVTEST  ( 5268): home restore game:demo-1 try game:demo-1 live=true homeFocus=side
+12-26 18:03:38.716 D/TVTEST  ( 5268): focus String:game:demo-1
+12-26 18:03:38.939 D/TVTEST  ( 5268): home restore end homeFocus=game:demo-1
+12-26 18:03:39.017 D/TVTEST  ( 5268): cover off
+12-26 18:03:41.625 D/TVTEST  ( 5268): restore effect shown=false restore=false channels=30
