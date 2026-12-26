@@ -83,7 +83,7 @@ jobs:
           COURTSIDE_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           PLAY_UPLOAD_KEYSTORE_PASSWORD: ${{ secrets.PLAY_UPLOAD_KEYSTORE_PASSWORD }}
         run: |
-          BUILD=$(( ${{ github.run_number }} + 1 ))
+          BUILD=724   # TESTERS-ONLY BUILD: fixed, below 3.169 (725) so production replaces it. Never merge into main.
           # The version is the newest one in What's new (Shared/Changelog.swift), like the Apple apps.
           VERSION=$(grep -o 'Release(version: "[0-9.]*"' Shared/Changelog.swift | head -1 | grep -o '[0-9][0-9.]*')
           VERSION=${VERSION:-1.0}
