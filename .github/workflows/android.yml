@@ -93,7 +93,7 @@ jobs:
           test -f android/app/build/outputs/apk/sideload/release/app-sideload-release.apk || { grep -E "^e: |error:" build.log | head -60; exit 1; }
           test -f android/app/build/outputs/bundle/playRelease/app-play-release.aab || { grep -E "^e: |error:" build.log | head -60; exit 1; }
           cp android/app/build/outputs/apk/sideload/release/app-sideload-release.apk Courtside.apk
-          cp android/app/build/outputs/bundle/playRelease/app-play-release.aab "TipoffTV-$VERSION-$BUILD.aab"
+          cp android/app/build/outputs/bundle/playRelease/app-play-release.aab "TipoffTV-UNLOCKED-testers-only-$VERSION-$BUILD.aab"
           ls -lh Courtside.apk TipoffTV-*.aab
 
       - name: TipoffTV checks
@@ -121,7 +121,7 @@ jobs:
       - name: Keep the TipoffTV bundle
         uses: actions/upload-artifact@v4
         with:
-          name: TipoffTV-${{ env.VERSION }}-${{ env.BUILD }}
+          name: TipoffTV-UNLOCKED-testers-only-${{ env.VERSION }}-${{ env.BUILD }}
           path: TipoffTV-*.aab
           retention-days: 30
 
