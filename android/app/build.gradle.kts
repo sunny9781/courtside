@@ -63,6 +63,7 @@ android {
         }
         create("play") {
             dimension = "dist"
+            versionNameSuffix = "-test" // TESTERS-ONLY BUILD, never merge into main
             applicationId = "com.sunnysideappsca.tipofftv"
             targetSdk = 36
             buildConfigField("String", "APP_NAME", "\"TipoffTV\"")
