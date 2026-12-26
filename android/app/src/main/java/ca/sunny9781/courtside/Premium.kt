@@ -24,7 +24,7 @@ import androidx.compose.runtime.setValue
  */
 object Premium {
     /** THE master switch. false = no locks anywhere (3.110 shipped this way; on since the launch release). Flip to true to enforce. */
-    const val LOCKS_ON = true
+    const val LOCKS_ON = false // TESTERS-ONLY BUILD. NEVER MERGE THIS BRANCH INTO MAIN.
 
     /**
      * Use Play's free-trial offer on monthly and yearly when Play Console has one (the trial's length lives there,
